@@ -72,7 +72,7 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
         progress[0] = tool = tool with { Changes = ToolResults.WithOutcomes(fresh.Changes, applied.Applied, applied.Failure is not null) };
         if (applied.Failure is not { } code) return ToolResults.Create(request, CliSemanticStatus.Complete, [tool]);
         var status = code == ToolFindingCode.Interrupted ? CliSemanticStatus.Interrupted : CliSemanticStatus.Failed;
-        return ToolResults.Create(request, status, [tool], [new(code, status, entry.Id, applied.Cause)]);
+        return ToolResults.Create(request, status, [tool], [new(code, status, entry.Id, applied.Cause)]) with { RecoveryPath = applied.RecoveryPath };
     }
 
     private async ValueTask<ToolWriteResult> InstallMissingAsync(

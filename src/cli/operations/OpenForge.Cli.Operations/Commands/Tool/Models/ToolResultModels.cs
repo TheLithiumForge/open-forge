@@ -67,6 +67,9 @@ internal sealed record ToolWriteResult : ICliCommandResult
     internal string? WorkspacePath => Workspace?.LexicalRoot;
     internal bool WorkspaceExplicit => Workspace?.SelectedBy == CliWorkspaceSelectionMethod.ExplicitWorkspace;
     public required ToolWriteData Data { get; init; }
+
+    /// <summary>The recovery bundle a failed write left behind, or null when there is none.</summary>
+    public string? RecoveryPath { get; init; }
     public IReadOnlyList<ToolFinding> Findings { get; init; } = [];
     public CliNextAction? Next { get; init; }
 }

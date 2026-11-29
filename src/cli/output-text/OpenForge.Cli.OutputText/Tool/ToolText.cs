@@ -198,6 +198,9 @@ internal static class ToolText
     // @OpenForgeText tool.finding.target-changed
     internal static string TargetChanged() => "A file changed while Open Forge was writing it. Nothing else was changed. Run the command again.";
 
+    // @OpenForgeText tool.finding.recovery-location
+    internal static string RecoveryLocation(string path) => $"Recovery files are in {path}.";
+
     // @OpenForgeText tool.finding.write-failed
     internal static string WriteFailed(string? cause) => $"Open Forge couldn't write its changes. {cause ?? string.Empty}".TrimEnd();
 

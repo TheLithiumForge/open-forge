@@ -31,8 +31,9 @@ internal static class ToolWritePresentation
         Headline = Headline(result),
         Workspace = result.WorkspacePath is { } path ? new(path, result.WorkspaceExplicit) : null,
         Data = result.Data,
+        Recovery = result.RecoveryPath is { } bundle ? new(bundle, CliRecoveryDisposition.Retained) : null,
         Findings = [.. result.Findings.Select(finding => ToolFindings.Create(result.Kind, result.Command, finding,
-            id => result.Data.Tools.FirstOrDefault(tool => tool.Id == id)?.Name))],
+            id => result.Data.Tools.FirstOrDefault(tool => tool.Id == id)?.Name, result.RecoveryPath))],
     };
 
     private static CliHeadline Headline(ToolWriteResult result) => result.Status switch

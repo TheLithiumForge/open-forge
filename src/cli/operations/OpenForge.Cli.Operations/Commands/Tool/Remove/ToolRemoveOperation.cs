@@ -40,7 +40,7 @@ internal sealed class ToolRemoveOperation(ToolObserver observer, ToolSteps runne
             if (applied.Failure is { } code)
             {
                 var status = code == ToolFindingCode.Interrupted ? CliSemanticStatus.Interrupted : CliSemanticStatus.Failed;
-                return ToolResults.Create(request, status, [tool], [new(code, status, entry.Id, applied.Cause)]);
+                return ToolResults.Create(request, status, [tool], [new(code, status, entry.Id, applied.Cause)]) with { RecoveryPath = applied.RecoveryPath };
             }
             var reply = uninstall.Count == 0 ? CliPromptReply<bool>.Answered(false)
                 : await ConfirmUninstallAsync(request, tool, cancellationToken).ConfigureAwait(false);

@@ -19,8 +19,8 @@ namespace OpenForge.Cli.Core.Commands.Tool.Shared.Application;
 /// <summary>One planned edit of a workspace file, with the observed state it was planned from.</summary>
 internal sealed record ToolFileEdit(PlannedFileChange Change, FileStateSnapshot Before);
 
-/// <summary>How many edits completed and, when one didn't, why.</summary>
-internal sealed record ToolFileApplicationResult(int Applied, ToolFindingCode? Failure, string? Cause);
+/// <summary>How many edits completed and, when one didn't, why and where the kept recovery bundle is.</summary>
+internal sealed record ToolFileApplicationResult(int Applied, ToolFindingCode? Failure, string? Cause, string? RecoveryPath = null);
 
 /// <summary>
 /// Applies Open Forge's own Tool edits through the shared write path: the workspace lock, one recovery bundle, an
@@ -48,7 +48,8 @@ internal sealed class ToolFileApplication(WorkspaceLockStoreRoot? lockStoreRoot)
             var prepared = await RecoveryBundleStore.PrepareAsync(
                 RecoveryBundleInput.Create(workspace, identity, attribution, operationId, targets), cancellationToken).ConfigureAwait(false);
             if (prepared.State is not (RecoveryBundlePreparationState.Prepared or RecoveryBundlePreparationState.NotNeeded))
-                return new(0, prepared.State == RecoveryBundlePreparationState.Cancelled ? ToolFindingCode.Interrupted : ToolFindingCode.WriteFailed, prepared.Cause);
+                return new(0, prepared.State == RecoveryBundlePreparationState.Cancelled ? ToolFindingCode.Interrupted : ToolFindingCode.WriteFailed,
+                    prepared.Cause, prepared.ResidualPath);
             var validator = new FileExpectationValidator(new PhysicalPathResolver());
             var applier = new FileChangeApplier(new MutationRevalidator(validator), validator);
             var applied = 0;
@@ -57,7 +58,7 @@ internal sealed class ToolFileApplication(WorkspaceLockStoreRoot? lockStoreRoot)
                 var check = await validator.ValidateAsync(workspace, edit.Change.Expectation, cancellationToken).ConfigureAwait(false);
                 if (check.State != FileExpectationValidationState.Matched)
                     return new(applied, check.State == FileExpectationValidationState.Cancelled ? ToolFindingCode.Interrupted : ToolFindingCode.TargetChangedDuringApply,
-                        check.Cause);
+                        check.Cause, prepared.Preparation?.BundlePath);
                 var receipt = await applier.ApplyAsync(lease, edit.Change, check, prepared.Preparation, cancellationToken).ConfigureAwait(false);
                 if (receipt.EffectState != FilesystemEffectState.Applied || receipt.VerificationState != FilesystemVerificationState.Verified)
                 {
@@ -66,7 +67,7 @@ internal sealed class ToolFileApplication(WorkspaceLockStoreRoot? lockStoreRoot)
                         FilesystemNotStartedReason.TargetChanged => ToolFindingCode.TargetChangedDuringApply,
                         FilesystemNotStartedReason.Cancelled => ToolFindingCode.Interrupted,
                         _ => ToolFindingCode.WriteFailed,
-                    }, receipt.Cause);
+                    }, receipt.Cause, prepared.Preparation?.BundlePath);
                 }
                 applied++;
             }
