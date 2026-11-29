@@ -33,7 +33,7 @@ Bare Install never runs project setup or changes files. The project configuratio
 ## Results
 
 Stop at the first failed command or change.
-Report done, failed and not-started steps separately.
+Report done, failed, interrupted and not-started steps separately.
 `--dry-run` runs no commands, changes no files and asks nothing.
 Use the common status precedence and shared schema-3 exits.
 

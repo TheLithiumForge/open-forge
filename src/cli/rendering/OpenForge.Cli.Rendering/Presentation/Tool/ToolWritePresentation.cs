@@ -123,6 +123,7 @@ internal static class ToolWritePresentation
         ToolWire.Failed => $"  ({ToolText.Failed()})",
         ToolWire.Skipped => $"  ({ToolText.Skipped()})",
         ToolWire.NotRun => $"  ({ToolText.NotRun()})",
+        ToolWire.Interrupted => $"  ({ToolText.InterruptedStep()})",
         ToolWire.NotStarted => $"  ({ToolText.NotStarted()})",
         _ => string.Empty,
     };

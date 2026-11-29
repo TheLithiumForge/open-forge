@@ -123,6 +123,9 @@ internal static class ToolText
     // @OpenForgeText tool.plan.not-run
     internal static string NotRun() => "not run";
 
+    // @OpenForgeText tool.plan.interrupted
+    internal static string InterruptedStep() => "interrupted";
+
     // @OpenForgeText tool.plan.not-started
     internal static string NotStarted() => "not started";
 

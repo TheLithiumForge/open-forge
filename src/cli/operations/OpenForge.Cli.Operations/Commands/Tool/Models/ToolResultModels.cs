@@ -121,6 +121,7 @@ internal static class ToolWire
     internal const string Done = "done";
     internal const string Skipped = "skipped";
     internal const string Failed = "failed";
+    internal const string Interrupted = "interrupted";
     internal const string NotStarted = "not-started";
     internal const string NotRun = "not-run";
 

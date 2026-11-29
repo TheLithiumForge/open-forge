@@ -17,19 +17,22 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
     internal async ValueTask<ToolWriteResult> ExecuteAsync(ToolWriteRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        // The tools as far as the run got, so a cancelled command still reports what it did.
+        var progress = new List<ToolWriteTool>();
         try
         {
-            if (request.Id is not { } id) return await InstallMissingAsync(request, cancellationToken).ConfigureAwait(false);
+            if (request.Id is not { } id) return await InstallMissingAsync(request, progress, cancellationToken).ConfigureAwait(false);
             return await InstallAsync(request, observer.Catalogue.Find(id) ?? throw new InvalidOperationException("Binding admits only catalogue IDs."),
-                cancellationToken).ConfigureAwait(false);
+                progress, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            return ToolResults.Stop(request, new(ToolFindingCode.Interrupted, CliSemanticStatus.Interrupted, request.Id));
+            return ToolResults.Interrupted(request, progress);
         }
     }
 
-    private async ValueTask<ToolWriteResult> InstallAsync(ToolWriteRequest request, ToolEntry entry, CancellationToken cancellationToken)
+    private async ValueTask<ToolWriteResult> InstallAsync(
+        ToolWriteRequest request, ToolEntry entry, List<ToolWriteTool> progress, CancellationToken cancellationToken)
     {
         var plan = await ToolEditPlanner.PlanAsync(entry, request.Workspace, removal: false, cancellationToken).ConfigureAwait(false);
         if (plan.Conflict is { } conflict) return ToolResults.Stop(request, conflict);
@@ -44,6 +47,7 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
             Steps = [.. planned.Select(item => item.Step)],
             Changes = plan.Changes,
         };
+        progress.Add(tool);
         if (version is null && await MissingAsync(entry, request, cancellationToken).ConfigureAwait(false) is { Count: > 0 } missing)
             return ToolResults.Create(request, CliSemanticStatus.Blocked, [tool], missing);
         // An installed tool with no project setup and every change in place leaves no plan to agree to.
@@ -55,9 +59,9 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
         if (consent != ToolConsent.Accepted) return ToolResults.Unconsented(request, consent, [tool]);
 
         var (ran, failure) = await runner.RunAsync(planned, entry.Id, request.Workspace, cancellationToken).ConfigureAwait(false);
-        tool = tool with { Steps = ran };
+        progress[0] = tool = tool with { Steps = ran };
         if (failure is not null)
-            return ToolResults.Create(request, CliSemanticStatus.Failed, [tool with { Changes = ToolResults.WithOutcomes(tool.Changes, 0, failed: false) }], [failure]);
+            return ToolResults.Stop(request, failure, [tool with { Changes = ToolResults.WithOutcomes(tool.Changes, 0, failed: false) }]);
 
         // The tool's own setup can touch the workspace, so Open Forge plans its edits again from what is there now.
         var fresh = await ToolEditPlanner.PlanAsync(entry, request.Workspace, removal: false, cancellationToken).ConfigureAwait(false);
@@ -65,13 +69,14 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
             return ToolResults.Create(request, CliSemanticStatus.Failed, [tool with { Changes = ToolResults.WithOutcomes(tool.Changes, 0, failed: false) }],
                 [later with { Status = CliSemanticStatus.Failed }]);
         var applied = await files.ApplyAsync(request.Workspace, request.Kind, fresh.Edits, cancellationToken).ConfigureAwait(false);
-        tool = tool with { Changes = ToolResults.WithOutcomes(fresh.Changes, applied.Applied, applied.Failure is not null) };
+        progress[0] = tool = tool with { Changes = ToolResults.WithOutcomes(fresh.Changes, applied.Applied, applied.Failure is not null) };
         if (applied.Failure is not { } code) return ToolResults.Create(request, CliSemanticStatus.Complete, [tool]);
         var status = code == ToolFindingCode.Interrupted ? CliSemanticStatus.Interrupted : CliSemanticStatus.Failed;
         return ToolResults.Create(request, status, [tool], [new(code, status, entry.Id, applied.Cause)]);
     }
 
-    private async ValueTask<ToolWriteResult> InstallMissingAsync(ToolWriteRequest request, CancellationToken cancellationToken)
+    private async ValueTask<ToolWriteResult> InstallMissingAsync(
+        ToolWriteRequest request, List<ToolWriteTool> tools, CancellationToken cancellationToken)
     {
         var settings = await ToolObserver.ReadSettingsAsync(request.Workspace, cancellationToken).ConfigureAwait(false);
         if (!settings.Usable)
@@ -79,7 +84,6 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
             {
                 Path = WorkspaceSettingsDefinitions.RelativePath,
             });
-        var tools = new List<ToolWriteTool>();
         var planned = new List<(ToolEntry Entry, List<ToolPlannedStep> Steps)>();
         var findings = new List<ToolFinding>();
         foreach (var entry in observer.Catalogue.Entries.Where(entry => settings.Tools.Contains(entry.Id, StringComparer.Ordinal)))
@@ -112,7 +116,7 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
         }
         return failure is null
             ? ToolResults.Create(request, CliSemanticStatus.Complete, tools)
-            : ToolResults.Create(request, CliSemanticStatus.Failed, tools, [failure]);
+            : ToolResults.Create(request, failure.Status, tools, [failure]);
     }
 
     private async ValueTask<List<ToolFinding>> MissingAsync(ToolEntry entry, ToolWriteRequest request, CancellationToken cancellationToken)

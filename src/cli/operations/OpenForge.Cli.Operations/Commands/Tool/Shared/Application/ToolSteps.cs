@@ -34,7 +34,7 @@ internal sealed class ToolSteps(IToolProcessHost processes)
             Outcome = outcome,
         }, command));
 
-    /// <summary>Runs every planned step and returns the reported steps with the first failure, if any.</summary>
+    /// <summary>Runs every planned step and returns the reported steps with the first failure or the cancellation, if any.</summary>
     internal async ValueTask<(List<ToolWriteStep> Steps, ToolFinding? Failure)> RunAsync(
         IReadOnlyList<ToolPlannedStep> planned, string toolId, CliWorkspace workspace, CancellationToken cancellationToken)
     {
@@ -47,8 +47,24 @@ internal sealed class ToolSteps(IToolProcessHost processes)
                 steps.Add(failure is not null && item.Step.Outcome == ToolWire.Planned ? item.Step with { Outcome = ToolWire.NotStarted } : item.Step);
                 continue;
             }
-            var result = await processes.RunAsync(new(item.Command, workspace.LexicalRoot, ToolDefinitions.CommandTimeout), cancellationToken).ConfigureAwait(false);
-            cancellationToken.ThrowIfCancellationRequested();
+            // Cancellation is a result here, not an exception, so the steps that already ran stay in the report.
+            if (cancellationToken.IsCancellationRequested)
+            {
+                steps.Add(item.Step with { Outcome = ToolWire.NotStarted });
+                failure = new(ToolFindingCode.Interrupted, CliSemanticStatus.Interrupted, toolId);
+                continue;
+            }
+            ToolProcessResult result;
+            try
+            {
+                result = await processes.RunAsync(new(item.Command, workspace.LexicalRoot, ToolDefinitions.CommandTimeout), cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                steps.Add(item.Step with { Outcome = ToolWire.Interrupted });
+                failure = new(ToolFindingCode.Interrupted, CliSemanticStatus.Interrupted, toolId);
+                continue;
+            }
             if (result.Succeeded)
             {
                 steps.Add(item.Step with { Outcome = ToolWire.Done });
