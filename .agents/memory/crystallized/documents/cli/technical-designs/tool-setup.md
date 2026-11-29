@@ -26,7 +26,7 @@ Composition takes an optional process host from `CliCompositionInputs`. Integrat
 
 ## Catalogue
 
-Each entry is one typed C# record. Commands are fixed strings with a shell kind: `System` runs through `cmd.exe /d /s /c` on Windows and `/bin/sh -c` elsewhere. `Bash` runs through `bash -o pipefail -c`, for a download piped into a shell. `PowerShell` runs through `powershell -NoProfile -NonInteractive -Command` with the text as one argument, because an encoded command makes PowerShell write its errors as CLIXML. An entry can give Windows and other platforms different command lists.
+Each entry is one typed C# record. Commands are fixed strings with a shell kind: `System` runs through `cmd.exe /d /s /c` on Windows and `/bin/sh -c` elsewhere. `Bash` runs through `bash -o pipefail -c`, for a download piped into a shell. `/bin/sh` starts that `bash`, so it comes from PATH and never from the current folder. `PowerShell` runs through `powershell -NoProfile -NonInteractive -Command` with the text as one argument, because an encoded command makes PowerShell write its errors as CLIXML. An entry can give Windows and other platforms different command lists.
 
 ### CodeGraph
 

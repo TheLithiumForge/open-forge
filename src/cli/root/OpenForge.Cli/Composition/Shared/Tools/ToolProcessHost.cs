@@ -95,7 +95,9 @@ internal sealed class ToolProcessHost : IToolProcessHost
         ToolShell.PowerShell => Arguments(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"),
             "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", command.Text),
         // A pipeline reports only its last command's exit code unless pipefail is set, and only bash is sure to have it.
-        ToolShell.Bash => Arguments("bash", "-o", "pipefail", "-c", command.Text),
+        // /bin/sh starts bash, so bash comes from PATH as it does for a person. Started by name, a file named bash in
+        // the current folder would run in its place. The text travels as $0, one argument, so it needs no quoting.
+        ToolShell.Bash => Arguments("/bin/sh", "-c", "exec bash -o pipefail -c \"$0\"", command.Text),
         // cmd.exe resolves npm.cmd and other shims from PATH. /s keeps the quoted text exactly as written.
         _ when OperatingSystem.IsWindows() => new(Path.Combine(Environment.SystemDirectory, "cmd.exe")) { Arguments = $"/d /s /c \"{command.Text}\"" },
         _ => Arguments("/bin/sh", "-c", command.Text),
