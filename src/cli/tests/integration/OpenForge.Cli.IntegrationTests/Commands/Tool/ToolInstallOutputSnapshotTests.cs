@@ -182,6 +182,24 @@ public sealed class ToolInstallOutputSnapshotTests
         Assert.Empty(nothing.Fixture.Processes.Effects);
     }
 
+    [Fact(DisplayName = "An installed, configured tool without project setup has nothing to do and asks nothing")]
+    public async Task NamedNothingToDo()
+    {
+        using var result = await ToolOutputCapture.MatchAsync(new("named-nothing-to-do", ToolCommandFixture.Install(CodebaseMemoryEntry.Id))
+        {
+            Arrange = static async fixture =>
+            {
+                Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete),
+                    (await fixture.RunAsync(ToolCommandFixture.Install(CodebaseMemoryEntry.Id, Yes))).ExitCode);
+                fixture.Processes.Installed(fixture.CodebaseMemory);
+            },
+        });
+
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), result.Run.ExitCode);
+        Assert.Equal(result.Before, result.Fixture.Files());
+        Assert.Empty(result.Fixture.Processes.Effects);
+    }
+
     [Fact(DisplayName = "A malformed integration file blocks Install and stays unchanged")]
     public async Task IntegrationConflict()
     {

@@ -46,6 +46,9 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
         };
         if (version is null && await MissingAsync(entry, request, cancellationToken).ConfigureAwait(false) is { Count: > 0 } missing)
             return ToolResults.Create(request, CliSemanticStatus.Blocked, [tool], missing);
+        // An installed tool with no project setup and every change in place leaves no plan to agree to.
+        if (plan.Changes.Count == 0 && planned.All(item => item.Step.Outcome == ToolWire.Skipped))
+            return ToolResults.Create(request, CliSemanticStatus.Complete, [tool]);
         if (request.Preview) return ToolResults.Create(request, CliSemanticStatus.Complete, [tool]);
         var consent = await ToolResults.AskAsync(request, interaction, ToolResults.Create(request, CliSemanticStatus.Complete, [tool]), cancellationToken)
             .ConfigureAwait(false);
