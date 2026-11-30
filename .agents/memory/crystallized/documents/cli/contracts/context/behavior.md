@@ -169,6 +169,17 @@ coverage `incomplete`. Invalid authored conditions report applicability as
 `invalid` and use the existing metadata-validation and incomplete-result policy;
 they do not change the report envelope or status vocabulary.
 
+After the closure, including followed links, is resolved, list on-demand
+matches for the same path set. A match is a source whose complete condition
+chain matches a supplied path and that the closure did not load. In the
+default `visible` scope, consider only Entries rows of loaded catalogues whose
+loading tag would not select them. In the `workspace` scope, consider every
+routed source in the default Find universe, including descendants of unselected
+scopes. Visit rows in route order, a catalogue's rows right after the row that
+lists it, and report each source once. Never load a match, and never let
+matches change status, findings, limitations, counts, or exit codes. Without
+`--for`, report no matches.
+
 For `--additions-only`, require explicit source operands as before. Resolve the
 filtered startup closure and the filtered startup-plus-explicit closure using
 the same complete path set, then calculate their ordered difference. If
@@ -201,7 +212,9 @@ all explicit sources with `--additions-only` remains invalid-input.
 Normalize operation-specific flags before resolving a closure. Repeated
 `--additions-only` occurrences collapse to one enabled selection and are
 idempotent. A repeated `--follow-links` occurrence is invalid-input even when its value
-matches the first occurrence. A repeated `--content` flag is invalid-input, while
+matches the first occurrence. A repeated `--on-demand-matches` flag, or a value
+other than exactly `visible` or `workspace`, is invalid-input under
+`context.invalid-on-demand-matches`. A repeated `--content` flag is invalid-input, while
 repeated parts inside its single value are deduplicated without changing the
 projection. Shared global flags and source-operand repetition use their linked
 shared contracts. Invalid input stops before operation resolution.

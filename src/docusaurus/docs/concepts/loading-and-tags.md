@@ -127,6 +127,8 @@ Extension Memory categories, such as Decisions from [Planning](../extensions/pla
 
 Run `open-forge context skills/open-forge-cli` to batch the tag-derived startup context and the required CLI guide. Plain `context` reports the loading-tag closure. It does not interpret explicit read instructions in prose. When task paths are unknown, only conditioned `#LoadNow` and `#KeepInMind` entries that a loaded parent exposes are reported as pending. Other conditioned entries stay on demand. If any entries are pending, the command returns `incomplete` with exit 3. Pass known or planned working paths with `--for` to check the matching entries.
 
+With `--for`, Context also lists on-demand matches: untagged entries of loaded catalogues whose conditions match a working path but which it didn't load. They're pointers, not content, so open one with `open-forge context <source> --for <path>` when it fits the task. Add `--on-demand-matches workspace` to list every matching source in the workspace, including those below scopes nobody selected. To make a scope load whenever a matching file is worked on, tag it `#LoadNow` and give it `applyTo`.
+
 ## Status tags
 
 These classify whether content is accepted and whether it must stay current. They don't grant authority on their own.

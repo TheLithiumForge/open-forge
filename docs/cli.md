@@ -408,6 +408,10 @@ open-forge context directives/backend/csharp --for src/Order.cs
   default is `frontmatter,body`.
 - `--follow-links=positive-depth|all` follows contained local Markdown links to
   the requested positive depth or through the complete reachable link set.
+- `--on-demand-matches=visible|workspace` chooses which unloaded matching
+  sources to list when `--for` is given. `visible`, the default, lists untagged
+  entries of loaded catalogues. `workspace` lists every routed source whose
+  condition chain matches, including those below unselected scopes.
 
 See [global options](#global-options) for shared flags.
 
@@ -452,6 +456,14 @@ least one supplied working path satisfies every condition in its inherited
 chain. Patterns match paths regardless of case, and results report each path as
 you supplied it. A condition does not select a hidden ancestor or grant or restrict edit
 permission.
+
+With `--for`, Context also reports on-demand matches: sources whose complete
+condition chain matches a working path but that it did not load. Text output
+lists them after the sources with a command to load one, and JSON reports them
+in `data.onDemandMatches`, an empty array when nothing matches. They are
+pointers, never loaded content, and they don't change the status or exit code.
+An untagged entry with `applyTo` stays on demand, so tag a scope `#LoadNow` when
+it must load for matching work.
 
 To look further than the loading rules, use Find for discovery and Context to
 load what you choose. `find --for` lists every compatible source, including

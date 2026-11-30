@@ -125,6 +125,16 @@ same normalized path set filters both the startup closure and the
 startup-plus-explicit closure before `--additions-only` calculates their
 difference.
 
+`ContextOnDemandMatchCollector` forms on-demand matches after link expansion,
+from the combined closure and the same normalized path set. It reads Entries
+rows through `ContextVisibleEntryReader`, the reader that closure selection
+also uses, so both agree on which child a row names and which loading tags take
+effect. It evaluates each candidate's chain with `ContextApplicabilityProjector`
+and walks rows depth-first from the Loader, expanding only loaded catalogues in
+the `visible` scope and every catalogue in the `workspace` scope, which then
+also visits routed sources no row reaches. The operation attaches the matches to
+the typed result. Selection, status and findings do not consume them.
+
 The Context operation projects shared Framework facts into Context-owned typed
 result values. Presentation consumes that result, and the registered
 source-generated JSON graph serializes its public projection. Framework metadata
@@ -154,6 +164,7 @@ accepted Architecture boundary.
 | Heading and section projection | Use fixed Markdig structural nodes, visible text, source forms, strict UTF-8, and exact source ranges.                                          |
 | Authored frontmatter           | Use YamlDotNet source-generated semantics while preserving the authored representation required by the contracts.                               |
 | Path-scoped applicability      | Read typed declarations once, evaluate visible source chains against normalized paths, and retain pending conditions.                           |
+| On-demand matches              | Walk Entries rows with the shared reader after closure resolution, and report unloaded matching chains without changing selection.              |
 | Human and structured results   | Form one typed result, render human views from it, and serialize the shared JSON shape with source-generated JSON.                              |
 | Read-only safety               | Use real BCL-first `System.IO` reads and no persistent graph, session, receipt, cache key, or mutation plan.                                    |
 

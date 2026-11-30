@@ -355,9 +355,9 @@
       "startup": {
         "shipped": {
           "files": 7,
-          "characters": 15909,
-          "bytes": 15909,
-          "tokens": 3978
+          "characters": 16161,
+          "bytes": 16161,
+          "tokens": 4041
         },
         "current": {
           "files": null,
