@@ -76,7 +76,7 @@ The startup run's `pendingConditions` can't replace Find for this test. Context 
 | `subagent`      | `SubagentStart`    | not registered     | `subagentStart`       |
 | `pre-compact`   | `PreCompact`       | not registered     | not registered        |
 
-Copilot runs a failing `preToolUse` command as a denial of the tool call, so the plugin never registers it there. Claude Code delivers `PreToolUse` context together with the tool result, so `after-tool` covers the same moment without a second registration. Claude Code reads `PreCompact` output as instructions for its compaction summary, so `pre-compact` output goes to the summarizer and never carries notices for the agent.
+Copilot runs a failing `preToolUse` command as a denial of the tool call, so the plugin never registers it there. Claude Code delivers `PreToolUse` context together with the tool result, so `after-tool` covers the same moment without a second registration. Claude Code reads `PreCompact` output as instructions for its compaction summary, so `pre-compact` output goes to the summarizer and never carries notices for the agent. Copilot's built-in `general-purpose` agent fires no `subagentStart`, so `subagent` never runs for it.
 
 ## Delivery
 

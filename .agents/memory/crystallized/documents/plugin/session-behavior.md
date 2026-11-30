@@ -102,6 +102,7 @@ A subagent starts with an empty conversation:
 - It receives the paths of the parent's `read` and `rule` sources, so it can load the same scopes when its task needs them.
 - In Claude Code it gets its own ledger, keyed by its agent ID, so its reads don't mix with the parent's.
 - In Copilot, tool events inside a subagent carry its agent ID, so they use a separate ledger too. That ledger starts at the subagent's first tool call, because Copilot reports no ID when the subagent starts.
+- Copilot's built-in `general-purpose` agent fires no `subagentStart`, so it gets neither the startup set nor the parent's paths.
 
 Codex subagents get nothing yet. Codex documents `SubagentStart` context delivery, but the plugin registers the event only after a live session confirms it.
 

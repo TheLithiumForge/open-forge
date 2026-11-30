@@ -13,6 +13,7 @@ The [harness plugin](index.md) runs the same behavior in Claude Code, Codex, and
 | Feature                                  | Claude Code                          | Codex                           | GitHub Copilot                                                                    |
 | ---------------------------------------- | ------------------------------------ | ------------------------------- | --------------------------------------------------------------------------------- |
 | Startup context when a session starts    | Yes                                  | Yes                             | Yes                                                                               |
+| Required rules listed at startup         | Yes                                  | Yes                             | Yes                                                                               |
 | Leaves out what the harness loads itself | Files `CLAUDE.md` imports            | `AGENTS.md`                     | `AGENTS.md`                                                                       |
 | `applyTo` rules when a file is read      | With the read's result               | With the shell command's result | With the read's result                                                            |
 | `applyTo` rules when a file is edited    | With the edit's result               | With the patch's result         | With the edit's result                                                            |
@@ -34,7 +35,7 @@ The plugin learns which files the agent touched from the tool call:
 - **Codex:** no separate read tool, so files named in shell commands count as reads. `apply_patch` edits every file its patch adds, updates, deletes, or moves.
 - **GitHub Copilot:** `view`, and `str_replace_editor` with its `view` command, for reads. `edit`, `create`, `apply_patch`, and the other `str_replace_editor` commands for edits. Files named in `bash` and `powershell` commands count as reads.
 
-A file named in a shell command counts only when it exists in the workspace. Words with glob or variable characters, such as `src/*.cs`, are skipped.
+A file named in a shell command counts only when it exists in the workspace. Words with glob or variable characters, such as `src/*.cs`, are skipped. For an Open Forge source, a shell command counts as a read only when its output shows the source's whole text. Naming the source, as in `git status -- <path>`, doesn't count.
 
 ## When context reaches the agent
 

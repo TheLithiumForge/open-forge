@@ -16,8 +16,8 @@ function lastGlobIndex(pattern: string): number {
  * literal text before the pattern's first glob character must start the path,
  * and the literal text after its last one must end it. A separator beside the
  * glob is dropped, because `**` can stand for no folders at all. Letters are
- * compared without case, because `applyTo` matching is case-insensitive, like
- * an IDE's glob search, so the test stays a superset of the CLI's matches.
+ * compared without case, so the test stays a superset of the CLI's matches,
+ * whether or not the CLI matches without case yet (PR #53).
  */
 export function couldMatch(pattern: string, path: string): boolean {
   const file = path.toLowerCase();

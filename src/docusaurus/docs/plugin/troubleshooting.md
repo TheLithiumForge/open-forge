@@ -54,6 +54,6 @@ The plugin keeps one small JSON record per session in the harness's plugin data 
 | Codex          | `sessions/` in the folder Codex gives the plugin as `PLUGIN_DATA`                    |
 | GitHub Copilot | `sessions/` in the folder Copilot gives the plugin as `PLUGIN_DATA`                  |
 
-Each file is named after the session ID, and a subagent's record adds its agent ID. The plugin removes records untouched for 14 days.
+Each file is named after the session ID, and a subagent's record adds its agent ID. The plugin removes records untouched for 14 days. After an update changes the record's format, a running session starts a new record, and the next tool call may deliver the startup set again.
 
 The record holds no workspace meaning, so it's always safe to delete. The session it belongs to may then get a duplicate or missing notice. When the harness gives the plugin no data folder, the plugin delivers startup context and skips everything that depends on the record: rule checks, change notices, and the list of released sources after compaction.
