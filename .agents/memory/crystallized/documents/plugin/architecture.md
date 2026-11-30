@@ -23,7 +23,7 @@ The plugin keeps the routing contract, and only that:
 
 Choosing possibly relevant material for a prompt belongs to a separate search tool, such as rune, which can ship its own prompt hook beside this plugin. The [harness plugin boundary decision](../../decisions/product/harness-plugin-boundary.md) records why.
 
-The plugin also never blocks a tool call, a prompt, or a stop, and never changes tool input or output. It only adds context.
+The plugin also never blocks a tool call, a prompt, or a stop, and never changes tool input or output. It only adds context. It also never writes harness-native rule files, such as `.github/instructions/*.instructions.md` or `.claude/rules/*.md`, so the Framework stays harness-agnostic and hooks are the only delivery path.
 
 ## Components
 
