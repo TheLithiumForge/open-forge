@@ -16,24 +16,21 @@ export const SessionSource = {
   compact: "compact",
 } as const;
 
-function freshStart(workspace: Workspace, startup: StartupSet): EventResult {
-  return {
-    ledger: withStartupSet(workspace, startup),
-    notices: [packSources(startupIntroduction, startup.deliverable, workspace.budget).text],
-  };
+export function freshStart(workspace: Workspace, startup: StartupSet, base?: Ledger): EventResult {
+  const packed = packSources(startupIntroduction, startup.deliverable, workspace.budget);
+  return { ledger: withStartupSet(workspace, startup, packed.included, base), notices: [packed.text] };
 }
 
 /**
  * Compaction keeps the startup set and the sources loaded during the latest
  * prompt, delivered again in full, and releases every other loaded source.
+ * Only what goes out in full stays recorded as loaded.
  */
 function afterCompaction(workspace: Workspace, startup: StartupSet, existing: Ledger): EventResult {
   const startupPaths = new Set(startup.sources.map((source) => source.path));
   const taskSources = Object.entries(existing.sources).filter(([path, source]) => source.origin !== SourceOrigin.startup && !startupPaths.has(path));
   const latest = taskSources.filter(([, source]) => source.prompt === existing.prompt);
   const released = releasedNotice(taskSources.filter(([, source]) => source.prompt !== existing.prompt).map(([path]) => path));
-  const base: Ledger = { ...existing, sources: Object.fromEntries(latest), checked: {}, generation: existing.generation + 1 };
-  const kept: Ledger = withStartupSet(workspace, startup, base);
   const restored = [
     ...startup.deliverable,
     ...readSources(
@@ -41,10 +38,10 @@ function afterCompaction(workspace: Workspace, startup: StartupSet, existing: Le
       latest.map(([path]) => path),
     ),
   ];
-  return {
-    ledger: kept,
-    notices: [packSources(compactionIntroduction, restored, budgetBeside(workspace.budget, released)).text, released],
-  };
+  const packed = packSources(compactionIntroduction, restored, budgetBeside(workspace.budget, released));
+  const kept = latest.filter(([path]) => packed.included.includes(path));
+  const base: Ledger = { ...existing, sources: Object.fromEntries(kept), checked: {}, generation: existing.generation + 1 };
+  return { ledger: withStartupSet(workspace, startup, packed.included, base), notices: [packed.text, released] };
 }
 
 /** The earlier context is still in the conversation, so only the startup paths and changes are delivered. */

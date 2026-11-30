@@ -52,6 +52,14 @@ test("a startup set larger than the budget arrives as an ordered path list", () 
   assert.ok(text.indexOf(SourcePath.directives) < text.indexOf(SourcePath.memory));
 });
 
+test("startup sources listed only by path aren't recorded as loaded, while natively loaded ones are", () => {
+  const workspace = memoryWorkspace({ budget: tinyBudget * 100 });
+  workspace.files.set(SourcePath.memory, "x".repeat(workspace.budget));
+  const ledger = startSession(workspace, SessionSource.startup, undefined).ledger;
+  assert.ok(ledger.sources[SourcePath.agents] !== undefined);
+  assert.equal(ledger.sources[SourcePath.memory], undefined);
+});
+
 test("without the CLI, the session start says so and records nothing", () => {
   const result = startSession(memoryWorkspace({ cliUnavailable: true }), SessionSource.startup, undefined);
   assert.deepEqual(result.notices, [unavailableNotice]);

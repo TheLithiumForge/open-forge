@@ -13,6 +13,9 @@ import { readSources, type Workspace } from "../workspace.ts";
 const csharpRules = [SourcePath.csharpScope, SourcePath.csharpRules];
 const rulesForCsharp = () => csharpRules;
 const textPattern = "**/*.txt";
+/** Room for a rule notice's introduction and a list of paths, but not for a rule's body. */
+const pathListBudget = 600;
+const oversizedRule = "x".repeat(pathListBudget);
 
 function started(workspace: Workspace): Ledger {
   return startSession(workspace, SessionSource.startup, undefined).ledger;
@@ -72,6 +75,20 @@ test("a failed context lookup leaves the file unchecked", () => {
   const failing: Workspace = { ...workspace, readContext: () => undefined };
   const failed = checkRules(failing, started(workspace), [WorkingFile.csharp], []);
   assert.equal(checkRules(workspace, failed.ledger, [WorkingFile.csharp], []).notices.length, 1);
+});
+
+test("a rule listed only by path isn't recorded as loaded, and the next read of its file lists it again", () => {
+  const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions: csharpConditions, budget: pathListBudget });
+  csharpRules.forEach((path) => workspace.files.set(path, oversizedRule));
+  const first = checkRules(workspace, started(workspace), [], [WorkingFile.csharp]);
+  assert.equal(first.notices.length, 1);
+  assert.deepEqual(
+    csharpRules.map((path) => first.ledger.sources[path]),
+    [undefined, undefined],
+  );
+  const second = checkRules(workspace, first.ledger, [], [WorkingFile.csharp]);
+  assert.equal(workspace.requests.length, 2);
+  assert.deepEqual(second.notices, first.notices);
 });
 
 test("a named file that doesn't exist is never checked", () => {

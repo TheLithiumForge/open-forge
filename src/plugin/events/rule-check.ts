@@ -61,9 +61,10 @@ export function checkRules(workspace: Workspace, ledger: Ledger, editedFiles: re
     return { ledger: known, notices: [] };
   }
   const additions = result.filter((source) => known.sources[source.path] === undefined);
-  const paths = additions.map((source) => source.path);
-  const withRules = addSources(known, hashSources(workspace, paths), SourceOrigin.rule);
   const introduction = files.some((file) => edited.includes(file)) ? ruleIntroduction(files) : readRuleIntroduction(files);
-  const notice = additions.length === 0 ? "" : packSources(introduction, additions, workspace.budget).text;
-  return { ledger: markChecked(withRules, answerable), notices: notice === "" ? [] : [notice] };
+  const packed = packSources(introduction, additions, workspace.budget);
+  // Only bodies that went out count as loaded. While a rule is only listed by path, its files stay unchecked, so the next read or edit lists or delivers it again.
+  const withRules = addSources(known, hashSources(workspace, packed.included), SourceOrigin.rule);
+  const checked = packed.listed.length === 0 ? answerable : answerable.filter((file) => !files.includes(file));
+  return { ledger: markChecked(withRules, checked), notices: packed.text === "" ? [] : [packed.text] };
 }

@@ -18,6 +18,9 @@ The [plugin architecture](architecture.md) defines the events, the delivery tabl
   - `startup`, delivered from the startup set
   - `read`, read by the agent through a tool
   - `rule`, delivered because a working file matched its `applyTo` condition
+
+  A source enters the ledger only when its whole text went out in a notice, the agent read it, or the harness loads it by itself. A source that didn't fit the budget and was only listed by path isn't loaded until the agent reads it.
+
 - **Working file:** a file outside `.agents/` that the agent creates or edits.
 - **Read file:** a file outside `.agents/` that the agent reads, or that a shell command names. The plugin checks its rules early because a read usually comes before an edit. That doesn't make it a working file in the loader's sense, since reading a file for context doesn't make it one.
 - **Conditioned source:** a source whose loading depends on a working file, because it or an ancestor in its route chain declares `applyTo`.
@@ -73,7 +76,7 @@ When the agent reads or edits a file outside `.agents/`, the plugin asks the CLI
 2. For each file, the plugin looks for conditioned sources that aren't loaded yet and whose every condition could match the file. When there are none, the file is marked checked without a CLI run. The [architecture](architecture.md#cli-calls) defines this test.
 3. For the remaining files, it runs `open-forge context` with the loaded entrypoints as arguments and each file as `--for`.
 4. Sources in the result that aren't loaded yet are the additions. They're delivered in full, packed within the budget, with the files they apply to named.
-5. The additions are recorded with the `rule` origin.
+5. The additions delivered in full are recorded with the `rule` origin. When some were only listed by path, the files sent to the CLI stay unchecked, so the next read or edit of them lists or delivers those rules again.
 
 Read tools are Claude Code's `Read` and Copilot's `view`. In every harness, a file named in a shell command counts as read when it exists in the workspace. Words that start with `-` or contain glob or variable characters are skipped, and only the first 32 named files are considered. Codex has no separate read tool, so shell commands are how its reads reach the check.
 
@@ -84,6 +87,10 @@ Every harness delivers tool-hook context with the tool's result. Rules found thr
 A file is checked once per ledger generation. Loading another source raises the generation, so a later read or edit of the same file is checked again against the larger set.
 
 When Find can't report the conditions, edits are still checked through the CLI, and reads are skipped and stay unchecked, so a later edit of the same file asks the CLI. A file counts as checked only when the lookup that applies to it answered: a Find inventory that rules it out, or a Context run that completed.
+
+### Joining a Session Late
+
+When a tool event finds no startup sources in the ledger, because the plugin was enabled mid-session or the CLI failed at session start, the plugin delivers the startup set with that event, as at a session start. The exception is a Copilot subagent's first tool event: its start already delivered the set, so the set is only recorded.
 
 ## Subagent Start
 

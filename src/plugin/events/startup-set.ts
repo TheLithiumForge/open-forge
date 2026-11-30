@@ -18,8 +18,13 @@ export function loadStartupSet(workspace: Workspace): StartupSet | undefined {
   return { sources, deliverable: sources.filter((source) => !workspace.natives.has(source.path)) };
 }
 
-/** Record every startup source, including natively loaded ones, in `base`. */
-export function withStartupSet(workspace: Workspace, startup: StartupSet, base: Ledger = emptyLedger()): Ledger {
-  const paths = startup.sources.map((source) => source.path);
+/**
+ * Record in `base` the startup sources the agent has: the ones the harness
+ * loads by itself and the ones `delivered` in full. A source that was only
+ * listed by path isn't loaded, so a later check can deliver it.
+ */
+export function withStartupSet(workspace: Workspace, startup: StartupSet, delivered: readonly string[], base: Ledger = emptyLedger()): Ledger {
+  const deliverable = new Set(startup.deliverable.map((source) => source.path));
+  const paths = startup.sources.map((source) => source.path).filter((path) => !deliverable.has(path) || delivered.includes(path));
   return addSources(base, hashSources(workspace, paths), SourceOrigin.startup);
 }

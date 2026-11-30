@@ -54,7 +54,7 @@ The plugin reuses CLI results for every Open Forge fact it delivers. It runs fix
 
 | Command                                                       | Used for                                          | When                                                                     |
 | ------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------ |
-| `open-forge context --format json --content frontmatter,body` | The startup set                                   | Session start, subagent start, and a tool event without a ledger         |
+| `open-forge context --format json --content frontmatter,body` | The startup set                                   | Session start, subagent start, and a tool event without startup sources  |
 | The same, with loaded entrypoints and `--for <file>`          | The `applyTo` rules that apply to a working file  | A read or edit that an unloaded conditioned source could match           |
 | `open-forge find --detail standard --format json`             | Every conditioned source with its condition chain | The first rule check in a session, and the first one after a source edit |
 | `open-forge index --dry-run --format json`                    | Generated navigation that Index would change      | The first prompt after the agent edits a source                          |
@@ -106,6 +106,8 @@ Each harness keeps only part of a long hook message:
 The plugin packs sources in loading order. Each source goes in whole while it fits. The sources that don't fit follow as an ordered list of paths for the agent to read.
 
 The budget covers the whole hook message, not one notice. Notices go out whole and in order while they fit, and the rest wait in the session ledger for the next event that delivers. A list of paths that is too long for one message is cut and says so.
+
+Only sources whose whole text went out are recorded as loaded. A listed path isn't delivered context, so a source that was only listed, or cut from an overflowing list, stays unloaded until the agent reads it or a later event delivers it.
 
 ## Session Ledger
 
