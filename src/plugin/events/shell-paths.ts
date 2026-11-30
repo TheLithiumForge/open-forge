@@ -47,7 +47,7 @@ function printedSources(location: ToolLocation, command: string, response: strin
     return [];
   }
   const headers = [...response.matchAll(contextHeader)].flatMap((match) => match.groups?.["path"] ?? []);
-  const fromJson = (parseContextResult(response.trim()) ?? []).map((source) => source.path);
+  const fromJson = (parseContextResult(response.trim())?.sources ?? []).map((source) => source.path);
   return workspacePaths(location, [...headers, ...fromJson]).filter(isSourcePath);
 }
 

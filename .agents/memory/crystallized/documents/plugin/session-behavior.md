@@ -39,6 +39,8 @@ What happens depends on why the session started:
 
 With a ledger on resume, the earlier context is still in the conversation, so the plugin lists the startup paths instead of repeating their contents. When a resumed conversation turns out to lack them, the agent reads them from the list.
 
+Wherever the startup set is delivered in full, after a start, a compaction, or for a subagent, a short notice follows it with the required rules that wait for a working file. It names each one's path and patterns from the CLI's `pendingConditions` and asks the agent to read it before changing a matching file. That covers a question about a file answered without any tool call, where no rule check runs.
+
 Every start also removes ledgers untouched for 14 days.
 
 ## Prompt

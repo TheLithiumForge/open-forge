@@ -52,16 +52,39 @@ function parseSource(value: unknown): ResolvedSource | undefined {
   };
 }
 
+/** An applyTo condition of a required source that waits for a working file, as Context reports it without one. */
+export type PendingCondition = {
+  readonly source: string;
+  readonly patterns: readonly string[];
+};
+
+/** The sources Context returned in loading order, and the conditions still waiting for a working file. */
+export type ContextResult = {
+  readonly sources: readonly ResolvedSource[];
+  readonly pendingConditions: readonly PendingCondition[];
+};
+
+function parsePending(value: unknown): PendingCondition[] {
+  if (!isRecord(value) || typeof value["source"] !== "string") {
+    return [];
+  }
+  const patterns = stringList(value["patterns"]);
+  return patterns.length === 0 ? [] : [{ source: value["source"], patterns }];
+}
+
 /**
  * Read the JSON result of `open-forge context --format json`.
  * Returns undefined when the output isn't a readable context result, or the
  * request failed, such as for a selected source that doesn't exist.
  */
-export function parseContextResult(stdout: string): readonly ResolvedSource[] | undefined {
-  const sources = answeredData(stdout, contextCommandName)?.["sources"];
-  if (!Array.isArray(sources)) {
+export function parseContextResult(stdout: string): ContextResult | undefined {
+  const data = answeredData(stdout, contextCommandName);
+  const sources = data?.["sources"];
+  if (data === undefined || !Array.isArray(sources)) {
     return undefined;
   }
   const parsed = sources.map(parseSource);
-  return parsed.every((source) => source !== undefined) ? parsed : undefined;
+  const pending = data["pendingConditions"];
+  const pendingConditions = Array.isArray(pending) ? pending.flatMap(parsePending) : [];
+  return parsed.every((source) => source !== undefined) ? { sources: parsed, pendingConditions } : undefined;
 }

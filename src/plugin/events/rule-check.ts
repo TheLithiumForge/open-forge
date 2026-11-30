@@ -56,7 +56,7 @@ export function checkRules(workspace: Workspace, ledger: Ledger, editedFiles: re
   const files = answerable.filter((file) => couldAddRules(known, file));
   // The CLI refuses the whole request when one selected source is gone, so only entrypoints it can read are passed.
   const selected = sourcesWithOrigin(known, [SourceOrigin.read, SourceOrigin.rule]).filter((path) => isEntrypoint(path) && isSafeCliArgument(path) && workspace.isFile(path));
-  const result = files.length === 0 ? [] : workspace.readContext({ sources: selected, workingFiles: files });
+  const result = files.length === 0 ? [] : workspace.readContext({ sources: selected, workingFiles: files })?.sources;
   if (result === undefined) {
     return { ledger: known, notices: [] };
   }

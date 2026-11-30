@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { memoryWorkspace, SourcePath, startupPaths, tinyBudget } from "../../__tests__/memory-workspace.ts";
+import { csharpPattern, memoryWorkspace, SourcePath, startupPaths, tinyBudget } from "../../__tests__/memory-workspace.ts";
 import { addSources, SourceOrigin, startPrompt, type Ledger } from "../../ledger/ledger.ts";
-import { changedNotice, releasedNotice, resumeNotice, unavailableNotice } from "../../notices/notice-text.ts";
+import { changedNotice, joinNotices, pendingRulesNotice, releasedNotice, resumeNotice, unavailableNotice } from "../../notices/notice-text.ts";
 import { SessionSource, startSession } from "../session-start.ts";
 import { hashSources, type Workspace } from "../workspace.ts";
 
@@ -64,4 +64,12 @@ test("without the CLI, the session start says so and records nothing", () => {
   const result = startSession(memoryWorkspace({ cliUnavailable: true }), SessionSource.startup, undefined);
   assert.deepEqual(result.notices, [unavailableNotice]);
   assert.deepEqual(result.ledger.sources, {});
+});
+
+test("rules waiting for a working file are named after the startup sources, within the budget", () => {
+  const pendingConditions = [{ source: SourcePath.csharpScope, patterns: [csharpPattern] }];
+  const workspace = memoryWorkspace({ pendingConditions, budget: tinyBudget * 100 });
+  const notices = startSession(workspace, SessionSource.startup, undefined).notices;
+  assert.equal(notices.at(-1), pendingRulesNotice(pendingConditions));
+  assert.ok(joinNotices(notices).length <= workspace.budget);
 });

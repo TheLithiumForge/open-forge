@@ -6,7 +6,7 @@ import { claudeImports, nativelyLoadedPaths, agentsFile } from "../native-source
 import { isSafeCliArgument } from "../open-forge-cli.ts";
 import { isSourcePath, toWorkspacePath } from "../source-files.ts";
 import { Harness } from "../../harness.ts";
-import { SourcePath, workspaceDirectory, WorkingFile } from "../../__tests__/memory-workspace.ts";
+import { csharpPattern, SourcePath, workspaceDirectory, WorkingFile } from "../../__tests__/memory-workspace.ts";
 
 const dottedName = "..notes.md";
 
@@ -28,7 +28,7 @@ const contextResult = (command: string, status: string = CliStatus.incomplete): 
   });
 
 test("a context result yields its sources, skipping parts a source doesn't have", () => {
-  assert.deepEqual(parseContextResult(contextResult(contextCommandName)), [{ path: SourcePath.agents, text: SourcePath.agents, matchingPaths: [], includedBecause: [] }]);
+  assert.deepEqual(parseContextResult(contextResult(contextCommandName))?.sources, [{ path: SourcePath.agents, text: SourcePath.agents, matchingPaths: [], includedBecause: [] }]);
   assert.equal(parseContextResult(contextResult(`${contextCommandName}-other`)), undefined);
   assert.equal(parseContextResult(contextResult(contextCommandName).slice(1)), undefined);
 });
@@ -42,7 +42,15 @@ test("a standard-detail source carries the working files its applyTo chain match
     parts: [{ part: "body", text: SourcePath.csharpRules }],
   };
   const stdout = JSON.stringify({ command: contextCommandName, status: CliStatus.completed, data: { sources: [source] } });
-  assert.deepEqual(parseContextResult(stdout), [{ path: SourcePath.csharpRules, text: SourcePath.csharpRules, matchingPaths: [WorkingFile.csharp], includedBecause: [reason] }]);
+  assert.deepEqual(parseContextResult(stdout)?.sources, [
+    { path: SourcePath.csharpRules, text: SourcePath.csharpRules, matchingPaths: [WorkingFile.csharp], includedBecause: [reason] },
+  ]);
+});
+
+test("a startup result carries the conditions still waiting for a working file", () => {
+  const pending = { source: SourcePath.csharpScope, patterns: [csharpPattern] };
+  const stdout = JSON.stringify({ command: contextCommandName, status: CliStatus.incomplete, data: { sources: [], pendingConditions: [pending, { source: SourcePath.memory }] } });
+  assert.deepEqual(parseContextResult(stdout), { sources: [], pendingConditions: [pending] });
 });
 
 test("a context request the CLI refused yields nothing, even with an empty source list", () => {

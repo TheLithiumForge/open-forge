@@ -1,5 +1,5 @@
 import type { ConditionedSource } from "../context/applicability.ts";
-import type { ResolvedSource } from "../context/context-result.ts";
+import type { PendingCondition, ResolvedSource } from "../context/context-result.ts";
 import type { ContextRequest } from "../context/open-forge-cli.ts";
 import { candidateSources } from "../context/pattern-prefilter.ts";
 import type { Workspace } from "../events/workspace.ts";
@@ -52,6 +52,8 @@ type Options = {
   readonly budget?: number;
   /** Sources the CLI adds for a request with working files, after the startup set. */
   readonly rules?: (request: ContextRequest) => readonly string[];
+  /** Conditions the startup set reports as waiting for a working file. */
+  readonly pendingConditions?: readonly PendingCondition[];
   /** The workspace's conditioned sources. Without them, the CLI can't report conditions. */
   readonly conditions?: readonly ConditionedSource[];
   readonly cliUnavailable?: boolean;
@@ -91,7 +93,8 @@ export function memoryWorkspace(options: Options = {}): MemoryWorkspace {
         requests.push(request);
       }
       const extra = request === undefined ? [] : [...request.sources, ...(options.rules?.(request) ?? [])];
-      return asSources([...new Set([...startupPaths, ...extra])], request?.workingFiles ?? []);
+      const sources = asSources([...new Set([...startupPaths, ...extra])], request?.workingFiles ?? []);
+      return { sources, pendingConditions: request === undefined ? (options.pendingConditions ?? []) : [] };
     },
     readFile: (path) => files.get(path),
     readIndexPlan: () => (options.cliUnavailable === true || options.indexPlanUnavailable === true ? undefined : (options.indexPlan ?? [])),

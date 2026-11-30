@@ -61,6 +61,8 @@ The plugin reuses CLI results for every Open Forge fact it delivers. It runs fix
 
 Find reports a conditioned source as `pending` when no working file is supplied, with the patterns of every condition in its route chain. The plugin uses those patterns only to skip CLI runs that can't add a rule. A file could match a pattern when the pattern's literal text before its first glob character starts the path and its literal text after its last glob character ends it. Every real match comes from `context --for`, so the plugin never applies its own glob meaning. A skipped run can't hide a rule, because every file that matches a pattern also passes that test.
 
+The startup run's `pendingConditions` can't replace Find for this test. Context reports them only for required sources in the startup closure, so conditioned sources under a scope the agent selects later are missing. It also lists each condition once by the source that declares it, without the chain of the source it gates. The plugin delivers `pendingConditions` to the agent at startup instead.
+
 `status` and `references` stay out of hooks. Status reports intentional local edits to managed files as needing attention, and an agent told to run `open-forge update` could overwrite them. References needs the source to exist, so it can't describe the links to a source the agent just deleted.
 
 ## Normalized Events

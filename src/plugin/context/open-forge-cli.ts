@@ -2,7 +2,7 @@ import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parseConditionedSources, type ConditionedSource } from "./applicability.ts";
-import { parseContextResult, type ResolvedSource } from "./context-result.ts";
+import { parseContextResult, type ContextResult } from "./context-result.ts";
 import { parseIndexPlan } from "./index-plan.ts";
 
 export const loaderPath = join(".agents", "loader.md");
@@ -70,7 +70,7 @@ function commandLine(request: ContextRequest): string | undefined {
  * context stays incomplete, such as pending applyTo conditions, and still
  * prints a full result, so stdout is read regardless of the exit code.
  */
-export function readContext(directory: string, request: ContextRequest = startupRequest): readonly ResolvedSource[] | undefined {
+export function readContext(directory: string, request: ContextRequest = startupRequest): ContextResult | undefined {
   const command = commandLine(request);
   const stdout = command === undefined ? undefined : runCli(directory, command);
   return stdout === undefined ? undefined : parseContextResult(stdout);

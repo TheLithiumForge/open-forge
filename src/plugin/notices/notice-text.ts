@@ -1,4 +1,4 @@
-import type { ResolvedSource } from "../context/context-result.ts";
+import type { PendingCondition, ResolvedSource } from "../context/context-result.ts";
 
 /**
  * Notice wording. Claude Code advises factual statements over imperative
@@ -48,6 +48,14 @@ export function ruleIntroduction(rules: readonly ResolvedSource[]): string {
 /** Rules found through a read arrive with the read's result, before any edit. */
 export function readRuleIntroduction(rules: readonly ResolvedSource[]): string {
   return `These Open Forge sources apply to the working files named beside them through their applyTo conditions. Follow them when you change or review these files.\n${ruleLines(rules)}`;
+}
+
+/** Rules the startup set requires once a working file matches, which Context reports as pending without one. */
+export function pendingRulesNotice(pending: readonly PendingCondition[]): string {
+  return withPaths(
+    "These Open Forge rules apply when you create or edit matching files. Read each one before you change a file that matches its patterns:",
+    pending.map((condition) => `${condition.source} (applies to ${condition.patterns.join(", ")})`),
+  );
 }
 
 export function resumeNotice(startupPaths: readonly string[]): string {
