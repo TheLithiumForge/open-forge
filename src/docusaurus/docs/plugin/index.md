@@ -9,27 +9,64 @@ Without the plugin, your agent reads `AGENTS.md`, follows it to the loader, read
 
 The plugin holds no Open Forge meaning. Everything it delivers comes from your workspace files through the `open-forge` CLI, so removing it changes nothing about the workspace. Like the CLI, it speeds the work up without being required.
 
+## Requirements
+
+- The [`open-forge` CLI](../getting-started/installation.md) on the `PATH` that your harness sees. `open-forge --version` checks it.
+- Node.js 22.18 or later, also on that `PATH`. The hooks run the plugin's TypeScript directly with `node`, and older versions can't. `node --version` checks it.
+- An Open Forge workspace. The plugin does nothing outside a folder that has `.agents/loader.md` at or above the agent's current folder, so it's safe to leave on for every project.
+
 ## Install
 
-You need the [`open-forge` CLI](../getting-started/installation.md) on your `PATH` and Node.js 22.18 or later. The Open Forge repository is also a plugin marketplace, so each harness can add it from GitHub:
+The Open Forge repository is also a plugin marketplace. Each harness adds the marketplace once and then installs the `open-forge` plugin from it. Start a new session afterward, because the startup context arrives when a session starts.
 
-```sh
-# Claude Code
+### Claude Code
+
+Run these in a Claude Code session:
+
+```text
 /plugin marketplace add TheLithiumForge/open-forge
 /plugin install open-forge@open-forge
+```
 
-# Codex
+The same commands work from your shell as `claude plugin marketplace add TheLithiumForge/open-forge` and `claude plugin install open-forge@open-forge`.
+
+### Codex
+
+```sh
 codex plugin marketplace add TheLithiumForge/open-forge
 codex plugin add open-forge@open-forge
+```
 
-# GitHub Copilot CLI
+You can also install it from the `/plugins` browser in a Codex session. Codex skips plugin hooks until you trust them. Open `/hooks` in an interactive session, review the Open Forge hooks, and trust them. Codex records that trust against the hook's content, so a plugin update that changes the hooks asks for a new review. Until you trust them, you get the plugin's skills and the ordinary `AGENTS.md` flow.
+
+### GitHub Copilot CLI
+
+```sh
 copilot plugin marketplace add TheLithiumForge/open-forge
 copilot plugin install open-forge@open-forge
 ```
 
-Codex skips plugin hooks until you review and trust them with `/hooks` in an interactive session. Until then you get the plugin's skills and the ordinary `AGENTS.md` flow.
+Inside a Copilot session, `/plugin marketplace add` and `/plugin install` do the same.
 
-The plugin does nothing outside a folder with `.agents/loader.md`, so it's safe to leave on for every project.
+## Check that it works
+
+Start a new session in an Open Forge workspace and ask the agent which Open Forge sources it received when the session started. With the plugin working, it names the startup sources without reading them, because the first notice says they're already read. In Claude Code and Codex, `/hooks` also lists the plugin's hooks.
+
+Then ask the agent to read a file that an `applyTo` rule covers. The rule arrives with the read's result, once.
+
+If nothing arrives, see [Troubleshooting](troubleshooting.md).
+
+## Turn it off or uninstall
+
+Turning the plugin off leaves your workspace as it is. The agent goes back to following `AGENTS.md` by itself.
+
+| Harness            | Turn off                                                                        | Uninstall                                       |
+| ------------------ | ------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Claude Code        | `claude plugin disable open-forge@open-forge`                                   | `claude plugin uninstall open-forge@open-forge` |
+| Codex              | Press Space on the plugin in `/plugins`, or turn off only its hooks in `/hooks` | `codex plugin remove open-forge@open-forge`     |
+| GitHub Copilot CLI | `copilot plugin disable open-forge`                                             | `copilot plugin uninstall open-forge`           |
+
+The change applies from the next session. To remove the marketplace too, run `claude plugin marketplace remove open-forge` or `codex plugin marketplace remove open-forge`.
 
 ## What you get
 
@@ -39,7 +76,7 @@ The plugin does nothing outside a folder with `.agents/loader.md`, so it's safe 
 - **Stale navigation.** After the agent edits sources, the plugin reports generated `Entries` that `open-forge index` would still change.
 - **Compaction that keeps the right things.** After compaction, the startup set comes back with the sources from the latest prompt. Older sources are listed by path, so the agent can read one again if the work returns to it.
 - **Subagents.** A subagent gets the startup set and the paths of what its parent loaded.
-- **Skills.** `install` previews and applies an Essentials install after you confirm the plan. `context` loads the rules for specific files. `remember` saves an outcome in the right Memory record.
+- **Skills.** `install` previews and applies an Essentials install after you confirm the plan. `context` loads the rules for specific files. `remember` saves an outcome in the right Memory record. The agent uses a skill when a request fits it, and you can also ask for one by its full name, such as `open-forge:install`.
 
 Each harness supports these to a different degree. [What's supported where](support.md) compares them.
 
@@ -52,7 +89,7 @@ The plugin tries not to deliver anything twice:
 - It reads the workspace's `applyTo` conditions once per session. A file that no unloaded rule could match costs no CLI run.
 - Compaction is the one point where context is dropped, so that's where the plugin decides what comes back.
 
-It keeps a small record of what it delivered for each session in the harness's plugin data folder. That record never holds workspace meaning, and the plugin removes records untouched for 14 days.
+It keeps a small record of what it delivered for each session in the harness's plugin data folder. That record never holds workspace meaning, and the plugin removes records untouched for 14 days. [Troubleshooting](troubleshooting.md#the-session-record) says where it lives and when to delete it.
 
 ## Limits
 

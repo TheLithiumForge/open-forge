@@ -42,7 +42,9 @@ copilot plugin marketplace add TheLithiumForge/open-forge
 copilot plugin install open-forge@open-forge
 ```
 
-Codex skips plugin hooks until you review and trust them with `/hooks` in an interactive session. Until then you get the skills and the ordinary `AGENTS.md` flow.
+Start a new session afterward, because the startup context arrives when a session starts. Codex skips plugin hooks until you review and trust them with `/hooks` in an interactive session, and asks again when an update changes them. Until then you get the skills and the ordinary `AGENTS.md` flow.
+
+The [harness plugin guide](../docusaurus/docs/plugin/index.md#check-that-it-works) shows how to check that it works and how to turn it off, and [Troubleshooting](../docusaurus/docs/plugin/troubleshooting.md) covers silent sessions, a missing CLI, and where the session record lives.
 
 ## Limits
 
@@ -57,7 +59,9 @@ Codex skips plugin hooks until you review and trust them with `/hooks` in an int
 .codex-plugin/plugin.json     Codex manifest
 .github/plugin/plugin.json    GitHub Copilot manifest
 hooks/                        one registration file per harness, all running hook/hook.ts
+harness.ts                    the harnesses and normalized event names
 hook/                         entry point, harness input and output, delivery table
+json/                         JSON reading shared by hook input, CLI results, and the ledger
 context/                      CLI calls, applyTo conditions, source files, natively loaded sources
 ledger/                       the per-session record and its storage
 events/                       what each event does

@@ -45,7 +45,7 @@ const sidebars: SidebarsConfig = {
       type: "category",
       label: "Harness plugin",
       link: { type: "doc", id: "plugin/index" },
-      items: ["plugin/support"],
+      items: ["plugin/support", "plugin/troubleshooting"],
     },
     {
       type: "category",
