@@ -122,7 +122,7 @@ jobs:
 
   pypi:
     needs: [select, publish]
-    if: vars.PUBLISH_PYPI == 'true' && needs.select.outputs.target == 'all'
+    if: ${{ !cancelled() && needs.publish.result == 'success' && vars.PUBLISH_PYPI == 'true' && needs.select.outputs.target == 'all' }}
     runs-on: ubuntu-24.04
     environment:
       name: pypi
