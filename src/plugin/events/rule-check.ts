@@ -61,7 +61,7 @@ export function checkRules(workspace: Workspace, ledger: Ledger, editedFiles: re
     return { ledger: known, notices: [] };
   }
   const additions = result.filter((source) => known.sources[source.path] === undefined);
-  const introduction = files.some((file) => edited.includes(file)) ? ruleIntroduction(files) : readRuleIntroduction(files);
+  const introduction = files.some((file) => edited.includes(file)) ? ruleIntroduction(additions) : readRuleIntroduction(additions);
   const packed = packSources(introduction, additions, workspace.budget);
   // Only bodies that went out count as loaded. While a rule is only listed by path, its files stay unchecked, so the next read or edit lists or delivers it again.
   const withRules = addSources(known, hashSources(workspace, packed.included), SourceOrigin.rule);

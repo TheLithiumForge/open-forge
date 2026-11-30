@@ -7,7 +7,23 @@ export type ContextSource = {
   readonly text: string;
 };
 
+/**
+ * A source as `open-forge context --detail standard` returns it. `matchingPaths`
+ * are the working files that satisfy its whole applyTo chain, empty for a
+ * source without one, and `includedBecause` says why the CLI included it.
+ */
+export type ResolvedSource = ContextSource & {
+  readonly matchingPaths: readonly string[];
+  readonly includedBecause: readonly string[];
+};
+
 export const contextCommandName = "context";
+
+const isString = (value: unknown): value is string => typeof value === "string";
+
+function stringList(value: unknown): readonly string[] {
+  return Array.isArray(value) ? value.filter(isString) : [];
+}
 
 function isPart(value: unknown): value is JsonRecord {
   return isRecord(value) && typeof value["part"] === "string";
@@ -18,7 +34,7 @@ function partText(part: JsonRecord): string {
   return typeof part["text"] === "string" ? part["text"] : "";
 }
 
-function parseSource(value: unknown): ContextSource | undefined {
+function parseSource(value: unknown): ResolvedSource | undefined {
   if (!isRecord(value) || typeof value["path"] !== "string" || !Array.isArray(value["parts"])) {
     return undefined;
   }
@@ -27,7 +43,13 @@ function parseSource(value: unknown): ContextSource | undefined {
     return undefined;
   }
   const texts = parts.map(partText).filter((text) => text !== "");
-  return { path: value["path"], text: texts.join("\n") };
+  const applicability = value["applicability"];
+  return {
+    path: value["path"],
+    text: texts.join("\n"),
+    matchingPaths: isRecord(applicability) ? stringList(applicability["matchingPaths"]) : [],
+    includedBecause: stringList(value["includedBecause"]),
+  };
 }
 
 /**
@@ -35,7 +57,7 @@ function parseSource(value: unknown): ContextSource | undefined {
  * Returns undefined when the output isn't a readable context result, or the
  * request failed, such as for a selected source that doesn't exist.
  */
-export function parseContextResult(stdout: string): readonly ContextSource[] | undefined {
+export function parseContextResult(stdout: string): readonly ResolvedSource[] | undefined {
   const sources = answeredData(stdout, contextCommandName)?.["sources"];
   if (!Array.isArray(sources)) {
     return undefined;

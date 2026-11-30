@@ -28,9 +28,21 @@ const contextResult = (command: string, status: string = CliStatus.incomplete): 
   });
 
 test("a context result yields its sources, skipping parts a source doesn't have", () => {
-  assert.deepEqual(parseContextResult(contextResult(contextCommandName)), [{ path: SourcePath.agents, text: SourcePath.agents }]);
+  assert.deepEqual(parseContextResult(contextResult(contextCommandName)), [{ path: SourcePath.agents, text: SourcePath.agents, matchingPaths: [], includedBecause: [] }]);
   assert.equal(parseContextResult(contextResult(`${contextCommandName}-other`)), undefined);
   assert.equal(parseContextResult(contextResult(contextCommandName).slice(1)), undefined);
+});
+
+test("a standard-detail source carries the working files its applyTo chain matched and why it was included", () => {
+  const reason = `#LoadNow from ${SourcePath.csharpScope}`;
+  const source = {
+    path: SourcePath.csharpRules,
+    includedBecause: [reason],
+    applicability: { state: "matched", conditions: [], matchingPaths: [WorkingFile.csharp] },
+    parts: [{ part: "body", text: SourcePath.csharpRules }],
+  };
+  const stdout = JSON.stringify({ command: contextCommandName, status: CliStatus.completed, data: { sources: [source] } });
+  assert.deepEqual(parseContextResult(stdout), [{ path: SourcePath.csharpRules, text: SourcePath.csharpRules, matchingPaths: [WorkingFile.csharp], includedBecause: [reason] }]);
 });
 
 test("a context request the CLI refused yields nothing, even with an empty source list", () => {

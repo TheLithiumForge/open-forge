@@ -1,5 +1,5 @@
 import type { ConditionedSource } from "../context/applicability.ts";
-import type { ContextSource } from "../context/context-result.ts";
+import type { ContextSource, ResolvedSource } from "../context/context-result.ts";
 import type { ContextRequest } from "../context/open-forge-cli.ts";
 import type { HashedSource, Ledger } from "../ledger/ledger.ts";
 import { hashText } from "../context/source-files.ts";
@@ -11,7 +11,7 @@ export type Workspace = {
   readonly budget: number;
   /** Sources the harness loads by itself, which the plugin never delivers. */
   readonly natives: ReadonlySet<string>;
-  readonly readContext: (request?: ContextRequest) => readonly ContextSource[] | undefined;
+  readonly readContext: (request?: ContextRequest) => readonly ResolvedSource[] | undefined;
   readonly readFile: (path: string) => string | undefined;
   /** Files `open-forge index` would change, or undefined when the CLI can't tell. */
   readonly readIndexPlan: () => readonly string[] | undefined;

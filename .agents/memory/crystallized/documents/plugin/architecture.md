@@ -52,12 +52,12 @@ The plugin needs the CLI on `PATH` and Node.js 22.18 or later, which runs the Ty
 
 The plugin reuses CLI results for every Open Forge fact it delivers. It runs fixed command lines and reads their JSON:
 
-| Command                                                       | Used for                                          | When                                                                     |
-| ------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------ |
-| `open-forge context --format json --content frontmatter,body` | The startup set                                   | Session start, subagent start, and a tool event without startup sources  |
-| The same, with loaded entrypoints and `--for <file>`          | The `applyTo` rules that apply to a working file  | A read or edit that an unloaded conditioned source could match           |
-| `open-forge find --detail standard --format json`             | Every conditioned source with its condition chain | The first rule check in a session, and the first one after a source edit |
-| `open-forge index --dry-run --format json`                    | Generated navigation that Index would change      | The first prompt after the agent edits a source                          |
+| Command                                                                         | Used for                                          | When                                                                     |
+| ------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------ |
+| `open-forge context --detail standard --format json --content frontmatter,body` | The startup set                                   | Session start, subagent start, and a tool event without startup sources  |
+| The same, with loaded entrypoints and `--for <file>`                            | The `applyTo` rules that apply to a working file  | A read or edit that an unloaded conditioned source could match           |
+| `open-forge find --detail standard --format json`                               | Every conditioned source with its condition chain | The first rule check in a session, and the first one after a source edit |
+| `open-forge index --dry-run --format json`                                      | Generated navigation that Index would change      | The first prompt after the agent edits a source                          |
 
 Find reports a conditioned source as `pending` when no working file is supplied, with the patterns of every condition in its route chain. The plugin uses those patterns only to skip CLI runs that can't add a rule. A file could match a pattern when the pattern's literal text before its first glob character starts the path and its literal text after its last glob character ends it. Every real match comes from `context --for`, so the plugin never applies its own glob meaning. A skipped run can't hide a rule, because every file that matches a pattern also passes that test.
 

@@ -2,12 +2,13 @@ import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parseConditionedSources, type ConditionedSource } from "./applicability.ts";
-import { parseContextResult, type ContextSource } from "./context-result.ts";
+import { parseContextResult, type ResolvedSource } from "./context-result.ts";
 import { parseIndexPlan } from "./index-plan.ts";
 
 export const loaderPath = join(".agents", "loader.md");
 
-const contextCommand = "open-forge context --format json --content frontmatter,body";
+/** Standard detail adds each source's applyTo matches and the reason the CLI included it. */
+const contextCommand = "open-forge context --detail standard --format json --content frontmatter,body";
 const indexPlanCommand = "open-forge index --dry-run --format json";
 /** Standard detail adds each conditioned source's applyTo chain to Find's result. */
 const conditionsCommand = "open-forge find --detail standard --format json";
@@ -69,7 +70,7 @@ function commandLine(request: ContextRequest): string | undefined {
  * context stays incomplete, such as pending applyTo conditions, and still
  * prints a full result, so stdout is read regardless of the exit code.
  */
-export function readContext(directory: string, request: ContextRequest = startupRequest): readonly ContextSource[] | undefined {
+export function readContext(directory: string, request: ContextRequest = startupRequest): readonly ResolvedSource[] | undefined {
   const command = commandLine(request);
   const stdout = command === undefined ? undefined : runCli(directory, command);
   return stdout === undefined ? undefined : parseContextResult(stdout);

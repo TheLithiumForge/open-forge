@@ -1,6 +1,7 @@
 import type { ConditionedSource } from "../context/applicability.ts";
-import type { ContextSource } from "../context/context-result.ts";
+import type { ResolvedSource } from "../context/context-result.ts";
 import type { ContextRequest } from "../context/open-forge-cli.ts";
+import { candidateSources } from "../context/pattern-prefilter.ts";
 import type { Workspace } from "../events/workspace.ts";
 
 /** Paths and contents shaped like a small Open Forge workspace. */
@@ -11,6 +12,7 @@ export const SourcePath = {
   memory: ".agents/memory/_memory.md",
   csharpScope: ".agents/directives/csharp/_csharp.md",
   csharpRules: ".agents/directives/csharp/style.md",
+  pythonRules: ".agents/directives/python/style.md",
   decision: ".agents/memory/crystallized/decisions/choice.md",
   checkpoint: ".agents/memory/working/checkpoint.md",
 } as const;
@@ -19,12 +21,16 @@ export const WorkingFile = {
   csharp: "src/Order.cs",
   otherCsharp: "src/Invoice.cs",
   readme: "README.md",
+  python: "scripts/build.py",
 } as const;
 
 export const csharpPattern = "**/*.cs";
 
 /** The C# rules apply to every C# file, through the scope's condition. */
 export const csharpConditions: readonly ConditionedSource[] = [SourcePath.csharpScope, SourcePath.csharpRules].map((path) => ({ path, conditions: [[csharpPattern]] }));
+
+export const pythonPattern = "**/*.py";
+export const pythonConditions: readonly ConditionedSource[] = [{ path: SourcePath.pythonRules, conditions: [[pythonPattern]] }];
 
 export const workspaceDirectory = "/workspace";
 export const generousBudget = 100_000;
@@ -60,10 +66,15 @@ export function memoryWorkspace(options: Options = {}): MemoryWorkspace {
   const files = new Map<string, string>(paths.map((path) => [path, `${path} contents`]));
   const requests: ContextRequest[] = [];
   const conditionReads = { count: 0 };
-  const asSources = (paths: readonly string[]): ContextSource[] =>
+  // The fake CLI matches a source's applyTo chain with the prefilter, which is exact for the fixture patterns.
+  const matchingPaths = (path: string, workingFiles: readonly string[]): readonly string[] => {
+    const conditioned = (options.conditions ?? []).filter((source) => source.path === path);
+    return conditioned.length === 0 ? [] : workingFiles.filter((file) => candidateSources(conditioned, file).length > 0);
+  };
+  const asSources = (paths: readonly string[], workingFiles: readonly string[]): ResolvedSource[] =>
     paths.flatMap((path) => {
       const text = files.get(path);
-      return text === undefined ? [] : [{ path, text }];
+      return text === undefined ? [] : [{ path, text, matchingPaths: matchingPaths(path, workingFiles), includedBecause: [] }];
     });
   return {
     directory: workspaceDirectory,
@@ -80,7 +91,7 @@ export function memoryWorkspace(options: Options = {}): MemoryWorkspace {
         requests.push(request);
       }
       const extra = request === undefined ? [] : [...request.sources, ...(options.rules?.(request) ?? [])];
-      return asSources([...new Set([...startupPaths, ...extra])]);
+      return asSources([...new Set([...startupPaths, ...extra])], request?.workingFiles ?? []);
     },
     readFile: (path) => files.get(path),
     readIndexPlan: () => (options.cliUnavailable === true || options.indexPlanUnavailable === true ? undefined : (options.indexPlan ?? [])),

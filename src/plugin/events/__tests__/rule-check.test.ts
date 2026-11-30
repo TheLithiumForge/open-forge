@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { csharpConditions, memoryWorkspace, SourcePath, WorkingFile } from "../../__tests__/memory-workspace.ts";
+import { csharpConditions, memoryWorkspace, pythonConditions, SourcePath, WorkingFile } from "../../__tests__/memory-workspace.ts";
+import type { ResolvedSource } from "../../context/context-result.ts";
 import { SourceOrigin, type Ledger } from "../../ledger/ledger.ts";
-import { readRuleIntroduction } from "../../notices/notice-text.ts";
+import { readRuleIntroduction, ruleIntroduction } from "../../notices/notice-text.ts";
 import { packSources } from "../../notices/pack-sources.ts";
 import { checkRules, maxReadFiles } from "../rule-check.ts";
 import { SessionSource, startSession } from "../session-start.ts";
@@ -17,6 +18,11 @@ const textPattern = "**/*.txt";
 const pathListBudget = 600;
 const oversizedRule = "x".repeat(pathListBudget);
 
+/** Sources as the CLI returns them when their applyTo chains match `files`. */
+function matched(workspace: Workspace, paths: readonly string[], files: readonly string[]): ResolvedSource[] {
+  return readSources(workspace, paths).map((source) => ({ ...source, matchingPaths: files, includedBecause: [] }));
+}
+
 function started(workspace: Workspace): Ledger {
   return startSession(workspace, SessionSource.startup, undefined).ledger;
 }
@@ -24,9 +30,18 @@ function started(workspace: Workspace): Ledger {
 test("reading a working file delivers its applyTo rules before any edit", () => {
   const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions: csharpConditions });
   const result = checkRules(workspace, started(workspace), [], [WorkingFile.csharp]);
-  const expected = packSources(readRuleIntroduction([WorkingFile.csharp]), readSources(workspace, csharpRules), workspace.budget).text;
+  const rules = matched(workspace, csharpRules, [WorkingFile.csharp]);
+  const expected = packSources(readRuleIntroduction(rules), rules, workspace.budget).text;
   assert.deepEqual(result.notices, [expected]);
   assert.equal(result.ledger.sources[SourcePath.csharpRules]?.origin, SourceOrigin.rule);
+});
+
+test("an edit of files with different rules names each rule with the files it applies to", () => {
+  const conditions = [...csharpConditions, ...pythonConditions];
+  const workspace = memoryWorkspace({ rules: () => [...csharpRules, SourcePath.pythonRules], conditions });
+  const result = checkRules(workspace, started(workspace), [WorkingFile.csharp, WorkingFile.python], []);
+  const rules = [...matched(workspace, csharpRules, [WorkingFile.csharp]), ...matched(workspace, [SourcePath.pythonRules], [WorkingFile.python])];
+  assert.deepEqual(result.notices, [packSources(ruleIntroduction(rules), rules, workspace.budget).text]);
 });
 
 test("a read that no unloaded condition could match never runs the CLI check", () => {

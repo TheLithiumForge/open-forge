@@ -1,3 +1,5 @@
+import type { ResolvedSource } from "../context/context-result.ts";
+
 /**
  * Notice wording. Claude Code advises factual statements over imperative
  * instructions in hook context, so each notice says what is true and what
@@ -23,17 +25,29 @@ function withPaths(sentence: string, paths: readonly string[]): string {
   return paths.length === 0 ? "" : `${sentence}\n${pathList(paths)}`;
 }
 
+/** One line per rule: the working files its applyTo chain matched, or why the CLI included it with the others. */
+function ruleLines(rules: readonly ResolvedSource[]): string {
+  return rules
+    .map((rule) => {
+      if (rule.matchingPaths.length > 0) {
+        return `- ${rule.path} applies to ${rule.matchingPaths.join(", ")}`;
+      }
+      return rule.includedBecause.length === 0 ? `- ${rule.path} is required with them` : `- ${rule.path} is required with them: ${rule.includedBecause.join("; ")}`;
+    })
+    .join("\n");
+}
+
 /**
  * Every harness delivers tool-hook context with the tool's result, so rules
  * for a file arrive after its first edit has run.
  */
-export function ruleIntroduction(workingFiles: readonly string[]): string {
-  return `These Open Forge sources apply to ${workingFiles.join(", ")} through their applyTo conditions. They arrived with the result of the first edit to these files, so that edit was made without them. Check it against them and correct it where it doesn't follow them.`;
+export function ruleIntroduction(rules: readonly ResolvedSource[]): string {
+  return `These Open Forge sources apply to the working files named beside them through their applyTo conditions. They arrived with the result of the first edit to these files, so that edit was made without them. Check it against them and correct it where it doesn't follow them.\n${ruleLines(rules)}`;
 }
 
 /** Rules found through a read arrive with the read's result, before any edit. */
-export function readRuleIntroduction(workingFiles: readonly string[]): string {
-  return `These Open Forge sources apply to ${workingFiles.join(", ")} through their applyTo conditions. Follow them when you change or review these files.`;
+export function readRuleIntroduction(rules: readonly ResolvedSource[]): string {
+  return `These Open Forge sources apply to the working files named beside them through their applyTo conditions. Follow them when you change or review these files.\n${ruleLines(rules)}`;
 }
 
 export function resumeNotice(startupPaths: readonly string[]): string {
