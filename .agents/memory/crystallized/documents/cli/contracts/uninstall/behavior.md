@@ -11,7 +11,7 @@ The [Interface Contract](interface.md) defines what uninstall removes and keeps.
 
 ## Select Removals
 
-Read the layout, settings and ownership once. Absent ownership means nothing is owned, so uninstall plans no removals at all, and a second run after a complete one reports `Nothing to do.` Unreadable or unknown ownership stops the run as `uninstall.ownership-unavailable`. A recorded Library stops it as `uninstall.library-attached`.
+Read the layout, settings and ownership once. Absent ownership means nothing is owned, so uninstall plans nothing at all. It plans no removals, strip edits or moves, and it does not check the flatten folder. A second run after a complete one therefore reports `Nothing to do.` with the same options. Unreadable or unknown ownership stops the run as `uninstall.ownership-unavailable`. A recorded Library stops it as `uninstall.library-attached`.
 
 Read every owned Framework and Extension target through the shared lifecycle target readers, rendered in the workspace's frontmatter form. A current file becomes a deletion. A current managed section becomes a rewrite of its host, or the host's deletion when nothing else remains. An edited target becomes a kept entry, unless `--remove-edited` names it. A missing target adds nothing. A root host the target reader blocks because its managed section is gone adds nothing too. An unavailable or blocked target stops the run. Matching bytes never establish ownership for a file the lock does not name, with one exception: route scaffolds.
 

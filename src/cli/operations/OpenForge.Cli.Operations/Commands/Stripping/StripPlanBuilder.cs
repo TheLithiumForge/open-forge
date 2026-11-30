@@ -37,6 +37,13 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
                 read.Issues.FirstOrDefault()?.Cause ?? read.Settings.Cause ?? "The workspace layout cannot be read safely.");
         }
 
+        // Only ownership records make a workspace Open Forge's. Without them uninstall has nothing to remove, strip or move,
+        // so a second run is a no-op that takes no lock. Export has no such requirement.
+        if (request.Command == StripCommandKind.Uninstall && read.Ownership.State == WorkspaceOwnershipReadState.Absent)
+        {
+            return new StripPlanBuild(null, new StripPlan { Request = request, LayoutRead = read, Entries = [], Files = [], Directories = [] });
+        }
+
         string? folder = null;
         if (request.Flatten is { } flatten && (folder = ReadFlattenFolder(layout, flatten)) is null)
         {

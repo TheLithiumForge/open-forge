@@ -70,7 +70,7 @@ Its frontmatter may hold only Open Forge keys. Any other line, key or section me
 
 ## Strip And Flatten
 
-`--strip` and `--flatten` apply the [shared parts and flatten](../shared/plain-docs/interface.md#parts) to the documents that stay. Deleted files are not stripped. Strip and flatten run after the removals are planned, so a flatten folder can empty once its scaffold goes.
+`--strip` and `--flatten` apply the [shared parts and flatten](../shared/plain-docs/interface.md#parts) to the documents that stay. Deleted files are not stripped. Without ownership records uninstall strips and moves nothing either. `export` strips a copy of a project Open Forge never installed. Strip and flatten run after the removals are planned, so a flatten folder can empty once its scaffold goes.
 
 ## Preview And Consent
 

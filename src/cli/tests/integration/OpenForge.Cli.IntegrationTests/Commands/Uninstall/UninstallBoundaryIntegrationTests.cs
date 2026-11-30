@@ -12,6 +12,7 @@ using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 using OpenForge.Cli.Core.Commands.Stripping.Shared.Application;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
+using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.IntegrationTests.Commands.Extension.Install;
@@ -192,19 +193,30 @@ public sealed class UninstallBoundaryIntegrationTests
         Assert.False(workspace.Exists(StripRuntimeFolder.Path));
     }
 
-    [Fact(DisplayName = "Uninstall without ownership records changes nothing, even a file with the scaffold's shape"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    // Strip and flatten change nothing either. A folder that is no longer a registered route, as after a complete
+    // uninstall with --flatten docs, is no reason to refuse.
+    [Fact(DisplayName = "Uninstall without ownership records changes nothing, even with strip and flatten or over a file with the scaffold's shape"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
     public async Task AbsentOwnershipChangesNothing()
     {
         using var workspace = StripIntegrationWorkspace.Create("uninstall-absent-ownership");
         workspace.Write(WorkspaceLayout.DefaultMainRoot + "/notes/_notes.md",
             $"# Notes\n\nNotes.\n\n{RouteScaffoldComposer.AxiomsHeading}\n\n{RouteScaffoldComposer.InheritedAxiomsMarker}\n");
+        workspace.Write(GuideFolder + "/team/a.md", "---\ntitle: A\n---\n# A\n\nSee [the guide](../_notes.md).\n");
+        workspace.Write(WorkspaceLayout.NativeSkillsPath + "/foo/" + SourceFormClassifier.NativeSkillFileName, "---\nname: foo\ndescription: Foo\ntags: [Tools]\n---\n# Foo\n");
+        workspace.Write(Docs + "/rules/rules.md", "# Rules\n");
         var before = workspace.SnapshotHashes();
 
-        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, []));
+        StripResult[] results =
+        [
+            await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [])),
+            await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall,
+                [StripPart.Frontmatter, StripPart.Entrypoints, StripPart.Links], WorkspaceLayout.DefaultMainRoot)),
+            await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Metadata, StripPart.Entrypoints], Docs)),
+        ];
 
-        Assert.Equal(CliSemanticStatus.Complete, result.Status);
-        Assert.True(result.NoOp);
+        Assert.All(results, result => Assert.Equal((CliSemanticStatus.Complete, true), (result.Status, result.NoOp)));
         Assert.Equal(before, workspace.SnapshotHashes());
+        Assert.False(workspace.Exists(StripRuntimeFolder.Path));
     }
 
     [Fact(DisplayName = "Uninstall stops before any write while a Library is attached and points at library detach"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]

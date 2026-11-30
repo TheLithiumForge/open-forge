@@ -12,7 +12,8 @@ using OpenForge.Cli.Core.Shell.Definitions;
 namespace OpenForge.Cli.IntegrationTests.Commands.Stripping;
 
 // The uninstall Behavior contract requires a changed file under the lease and an interruption to stop, say how many
-// changes it made and keep its recovery data.
+// changes it made and keep its recovery data. Each workspace is installed, because uninstall changes nothing without
+// ownership records.
 public sealed class StripApplicationIntegrationTests
 {
     private const string Notes = WorkspaceLayout.DefaultMainRoot + "/notes";
@@ -24,6 +25,7 @@ public sealed class StripApplicationIntegrationTests
     public async Task ChangedFileUnderTheLease()
     {
         using var workspace = StripIntegrationWorkspace.Create("strip-target-changed");
+        await workspace.InstallAsync();
         workspace.Write(Note, Original);
         var (request, builder, plan) = await PlanAsync(workspace, null);
         var changed = Original + "\nA later edit.\n";
@@ -42,6 +44,7 @@ public sealed class StripApplicationIntegrationTests
     public async Task ChangedFileDuringApply()
     {
         using var workspace = StripIntegrationWorkspace.Create("strip-target-changed-during-apply");
+        await workspace.InstallAsync();
         workspace.Write(Note, Original);
         workspace.Write(Other, Original);
         var (request, builder, plan) = await PlanAsync(workspace, null);
@@ -69,6 +72,7 @@ public sealed class StripApplicationIntegrationTests
     public async Task InterruptedBeforeEffects()
     {
         using var workspace = StripIntegrationWorkspace.Create("strip-interrupted");
+        await workspace.InstallAsync();
         workspace.Write(Note, Original);
         var (request, builder, plan) = await PlanAsync(workspace, null);
         using var cancellation = new CancellationTokenSource();

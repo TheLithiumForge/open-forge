@@ -11,6 +11,7 @@ using OpenForge.Cli.Core.Shell.Definitions;
 namespace OpenForge.Cli.IntegrationTests.Commands.Stripping;
 
 // Covers the plain-docs Behavior contract's Required Evidence for single parts, folder links and every document refusal.
+// The parts run through export, because uninstall changes nothing in a workspace without ownership records.
 public sealed class StripDocumentBoundaryIntegrationTests
 {
     private const string Docs = "docs";
@@ -74,13 +75,13 @@ public sealed class StripDocumentBoundaryIntegrationTests
         workspace.Write(Notes + "/broken.md", "---\nname: [\n---\n# Broken\n");
         workspace.Write(skill, "---\nname: notes\ndescription: Notes\ntags: [Docs]\n---\n# Notes\n");
 
-        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Metadata, StripPart.Frontmatter]));
+        var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Metadata, StripPart.Frontmatter]));
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
         Assert.All(result.Plan, entry => Assert.Equal(StripRewritePart.Frontmatter, Assert.Single(entry.Parts)));
-        Assert.Equal(Encoding.UTF8.GetBytes("\uFEFF# Note\r\n"), workspace.ReadBytes(Note));
-        Assert.Equal("# Broken\n", workspace.Read(Notes + "/broken.md"));
-        Assert.Equal(SkillDocument, workspace.Read(skill));
+        Assert.Equal(Encoding.UTF8.GetBytes("\uFEFF# Note\r\n"), workspace.ReadExportBytes(Note));
+        Assert.Equal("# Broken\n", workspace.ReadExport(Notes + "/broken.md"));
+        Assert.Equal(SkillDocument, workspace.ReadExport(skill));
     }
 
     // Links between documents go everywhere, generated Entries lists included, and so does the whole comment around a
@@ -93,11 +94,11 @@ public sealed class StripDocumentBoundaryIntegrationTests
         workspace.Write(Notes + "/_notes.md", "# Notes\n\n## Entries\n\n- [Other](other.md) - #Docs\n");
         workspace.Write(Note, "# Note\n\n<!-- @open-forge ./other.md explains this -->\nKept text <!-- @rune other.md defines it --> stays.\n<!--\n  @open-forge ./other.md first\n  @rune ./other.md second\n-->\nEnd.\n");
 
-        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Links]));
+        var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Links]));
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
-        Assert.Equal("# Notes\n\n## Entries\n\n- Other - #Docs\n", workspace.Read(Notes + "/_notes.md"));
-        Assert.Equal("# Note\n\nKept text  stays.\nEnd.\n", workspace.Read(Note));
+        Assert.Equal("# Notes\n\n## Entries\n\n- Other - #Docs\n", workspace.ReadExport(Notes + "/_notes.md"));
+        Assert.Equal("# Note\n\nKept text  stays.\nEnd.\n", workspace.ReadExport(Note));
     }
 
     [Fact(DisplayName = "Strip links removes a link to a folder, which reads as its entrypoint, and keeps a link to another file"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
@@ -107,10 +108,10 @@ public sealed class StripDocumentBoundaryIntegrationTests
         workspace.Write(Notes + "/rules/rules.md", "# Rules\n");
         workspace.Write(Note, $"# Note\n\nSee [the rules](rules/) and [the chart]({Chart}).\n");
 
-        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Links]));
+        var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Links]));
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
-        var link = Assert.Single(new MarkdownDocumentParser().Parse(workspace.Read(Note)).Links);
+        var link = Assert.Single(new MarkdownDocumentParser().Parse(workspace.ReadExport(Note)).Links);
         Assert.Equal(Chart, link.RawDestination);
     }
 
@@ -123,12 +124,13 @@ public sealed class StripDocumentBoundaryIntegrationTests
         var before = workspace.SnapshotHashes();
 
         var part = Enum.GetValues<StripPart>().Single(value => StrippingDefinitions.PartName(value) == partName);
-        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [part]));
+        var result = await workspace.ExportAsync(workspace.ExportRequest([part]));
 
         Assert.Equal(CliSemanticStatus.Blocked, result.Status);
         var finding = Assert.Single(result.Findings);
         Assert.Equal((StripFindingCode.DocumentUnsupported, Note), (finding.Code, finding.Path));
         Assert.Equal(before, workspace.SnapshotHashes());
+        Assert.Empty(workspace.ExportFiles());
     }
 
     // Another program can open a document so that nothing else may read it until it closes the file.
@@ -167,12 +169,12 @@ public sealed class StripDocumentBoundaryIntegrationTests
         workspace.WriteBytes(Note, document);
         var before = workspace.SnapshotHashes();
 
-        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Metadata]));
+        var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Metadata]));
 
         Assert.Equal(refused ? CliSemanticStatus.Blocked : CliSemanticStatus.Complete, result.Status);
         StripFindingCode[] expected = refused ? [StripFindingCode.DocumentUnsupported] : [];
         Assert.Equal(expected, result.Findings.Select(finding => finding.Code));
-        Assert.Equal(!refused, result.NoOp);
+        Assert.Empty(result.Plan);
         Assert.Equal(before, workspace.SnapshotHashes());
     }
 }
