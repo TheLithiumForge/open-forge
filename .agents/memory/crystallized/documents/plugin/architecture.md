@@ -133,6 +133,7 @@ A hook must never break the session. Every failure ends the same way: no added c
 - Outside an Open Forge workspace, every event does nothing. The workspace is the nearest folder at or above the agent's current folder that holds the loader, so an agent that moved into a subfolder is still inside it.
 - When the CLI is missing or its output is unreadable, `session-start` delivers one short line telling the agent to follow `AGENTS.md`, and other events do nothing.
 - Unreadable hook input falls back to the process directory and an empty session.
+- The plugin reads or hashes a file only when its real path stays inside the workspace's real root, as the CLI requires. A source that now resolves through a symbolic link or junction to a place outside the workspace counts as missing, so compaction never restores it and the next prompt reports it gone.
 - A CLI result counts only when its `status` says the request was answered: `completed`, `completed-with-warnings`, or `incomplete`, exit codes 0, 2, and 3. A `failed`, `invalid-input`, `blocked`, or `cancelled` result, exit codes 1, 4, 5, and 130, is a failed lookup even when its `data` looks like an empty answer. So is a run that can't start, times out, or prints more than 16 MiB. The plugin caches nothing from a failed lookup and asks again when it next needs the answer.
 
 ## Evidence
