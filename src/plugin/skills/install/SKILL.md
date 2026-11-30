@@ -12,4 +12,4 @@ Open Forge is a small Markdown framework of rules and project knowledge that age
 3. Preview the recommended setup with `open-forge install --preset essentials --dry-run`. Summarize the plan for the user: the files it adds, the files it changes, and what stays out of Git.
 4. Mention the other choices in one line. `--preset full-core` installs every built-in folder, and running `open-forge install` in their own terminal asks each question interactively.
 5. Apply only after the user confirms the plan: `open-forge install --preset essentials --automatic`.
-6. Ask the user to review the result with `git status` and `git diff` and commit it. A new session loads the startup context automatically when this plugin is enabled.
+6. Ask the user to review the result with `git status` and `git diff` and commit it. A new session loads the startup context automatically when this plugin is enabled. In Codex, that starts once the user trusts the plugin's hooks in `/hooks`.
