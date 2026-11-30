@@ -18,13 +18,13 @@ The [harness plugin](index.md) runs the same behavior in Claude Code, Codex, and
 | `applyTo` rules when a file is edited    | With the edit's result               | With the patch's result         | With the edit's result                                                            |
 | Notices about changed or deleted sources | On each prompt                       | On each prompt                  | At the next tool call                                                             |
 | Stale navigation after source edits      | On the next prompt                   | On the next prompt              | At the first tool call after the next prompt                                      |
-| Context restored after compaction        | Yes                                  | Not yet                         | Not yet                                                                           |
+| Context restored after compaction        | Yes                                  | Yes, not checked live           | Not yet                                                                           |
 | Instructions for the compaction summary  | Yes                                  | Not yet                         | Not yet                                                                           |
 | Subagents                                | Startup set and the parent's sources | Not yet                         | Startup set and the parent's sources, except the built-in `general-purpose` agent |
 | Skills                                   | Yes                                  | Yes                             | Yes                                                                               |
 | Checked in a live session                | Not yet                              | Yes                             | Not yet                                                                           |
 
-"Not yet" means the plugin doesn't register that hook for the harness, because nobody has verified how the harness handles its output. The live Codex session covered startup context, skills, and rules on edits. Rules on reads, and every Claude Code and Copilot row, come from documentation and from simulated sessions through the real hook and CLI.
+"Not yet" means the plugin doesn't register that hook for the harness, because nobody has verified how the harness handles its output. Codex restores context after compaction through the same session-start hook as a new session, which its documentation runs with source `compact`. The live Codex session covered startup context, skills, and rules on edits. Rules on reads, and every Claude Code and Copilot row, come from documentation and from simulated sessions through the real hook and CLI.
 
 ## How each harness reads and edits files
 
@@ -52,6 +52,6 @@ The plugin packs whole sources in loading order until the limit. The sources tha
 
 ## Harness setup notes
 
-- **Codex** runs plugin hooks only after you trust them with `/hooks`. It passes context from prompt and pre-tool hooks, and ignores it from post-tool hooks, so the plugin checks rules before a tool runs and the result carries them.
+- **Codex** runs plugin hooks only after you trust them with `/hooks`. It passes context from prompt and pre-tool hooks. A live Codex 0.164.0 session on 2026-11-22 ignored context from post-tool hooks, so the plugin checks rules before a tool runs and the result carries them. [Codex's current documentation](https://developers.openai.com/codex/hooks) says post-tool context and subagent-start context both reach the model. The plugin keeps the pre-tool check, and leaves Codex subagents out, until a live session on a current version confirms that.
 - **GitHub Copilot** treats a failing pre-tool hook as a denial of the tool call, so the plugin never registers one there. It ignores context from prompt hooks, so prompt notices wait for the next tool call.
 - **Claude Code** passes context from every hook the plugin registers. Its pre-compaction hook steers the summary, so the summary keeps which sources the task relied on rather than their text.

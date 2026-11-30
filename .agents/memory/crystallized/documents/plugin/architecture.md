@@ -91,7 +91,16 @@ A harness accepts added context on some events and ignores it on others. The plu
 
 Every event can produce notices. A notice produced on an event that delivers goes out at once. A notice produced on an event that ignores context waits in the session ledger and goes out at the next event that delivers. This keeps behavior the same across harnesses, and only the timing differs. For example, a Codex agent that reads a source through the shell learns about it at its next tool call or prompt.
 
-The Codex `after-tool` and Copilot `prompt` entries come from observation and documentation on 2026-11-22. A live Codex session received context from `UserPromptSubmit` and `PreToolUse` but not from `PostToolUse`. In Claude Code, Codex, and Copilot alike, tool-hook context reaches the model with the tool's result, never before the tool runs.
+The Codex `after-tool` and Copilot `prompt` entries come from observation and documentation on 2026-11-22. A live Codex 0.164.0 session received context from `UserPromptSubmit` and `PreToolUse` but not from `PostToolUse`. In Claude Code, Codex, and Copilot alike, tool-hook context reaches the model with the tool's result, never before the tool runs.
+
+[Codex's current hooks documentation](https://developers.openai.com/codex/hooks) says more than that observation:
+
+- `PostToolUse` `additionalContext` is added as extra developer context, for Bash, `apply_patch`, and MCP tool calls.
+- `SubagentStart` `additionalContext`, and plain stdout, are added as developer context for the subagent.
+- After a root session compacts, `SessionStart` runs with source `compact` before the next model request. The plugin's `SessionStart` registration has no matcher, so its compaction restore already answers it.
+- `PreCompact` ignores plain stdout, so it can't steer a Codex summary the way Claude Code's does.
+
+The delivery table keeps Codex `after-tool` as `ignores` and `subagent` as `none` until a live session on a current Codex version confirms the documented behavior. Until then, Codex rules arrive through `PreToolUse`, and Codex subagents get no startup set.
 
 ## Budgets
 

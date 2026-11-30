@@ -101,7 +101,7 @@ A subagent starts with an empty conversation:
 - In Claude Code it gets its own ledger, keyed by its agent ID, so its reads don't mix with the parent's.
 - In Copilot, tool events inside a subagent carry its agent ID, so they use a separate ledger too. That ledger starts at the subagent's first tool call, because Copilot reports no ID when the subagent starts.
 
-Codex subagents get nothing yet, because Codex delivery on this event isn't verified.
+Codex subagents get nothing yet. Codex documents `SubagentStart` context delivery, but the plugin registers the event only after a live session confirms it.
 
 ## Releasing Sources
 
@@ -129,5 +129,5 @@ These would help, and each needs evidence or a decision first:
 - **Skipping duplicate reads.** Denying a read of a loaded, unchanged source, with a short reason, would save the source's tokens. Where the plugin can't observe compaction, the content may already be gone, so only the first such read would be denied. This also blocks a tool call. The ledger's reread count can show whether duplicate reads cost enough to justify it.
 - **Stale navigation before the agent stops.** The navigation check now runs on the next prompt. Reporting it before the agent ends its turn needs a blocking stop hook, which the [boundary](architecture.md#boundary) currently excludes.
 - **A loaded-sources view.** A skill that shows the ledger would make injected context inspectable from the session.
-- **Codex compaction and subagents,** once Codex output on `PreCompact` and `SubagentStart` is verified.
+- **Codex subagents,** once a live session confirms the `SubagentStart` delivery Codex documents. Codex compaction restore already runs through `SessionStart` with source `compact`, and Codex's `PreCompact` ignores plain stdout, so it has no summary instructions.
 - **Measurement.** Comparing sessions with and without the plugin would show its effect on dropped startup reads, missed `applyTo` rules, and the ledger's reread counts.
