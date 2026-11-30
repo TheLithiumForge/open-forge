@@ -118,14 +118,14 @@ The plugin packs sources in loading order. Each source goes in whole while it fi
 
 The budget covers the whole hook message, not one notice. Notices go out whole and in order while they fit, and the rest wait in the session ledger for the next event that delivers. A list of paths that is too long for one message is cut and says so.
 
-Only sources whose whole text went out are recorded as loaded. A listed path isn't delivered context, so a source that was only listed, or cut from an overflowing list, stays unloaded until the agent reads it or a later event delivers it.
+Only sources whose whole text went out are recorded as loaded. A source a notice named only by path is recorded as listed: the agent was pointed at it but hasn't read it. No later notice sends a listed source again, so startup sources never return as rules, and a listed rule goes out again only when it changes or after compaction. Reading a listed source makes it loaded. A path cut from an overflowing list also counts as listed, and the cut notice says the list is incomplete.
 
 ## Session Ledger
 
 The ledger is the plugin's only state. It records which Open Forge sources entered the session's context and how, so later events can tell what's already loaded, what changed, and what compaction removed.
 
 - **Location:** `<plugin data>/sessions/<session id>.json`, where the plugin data folder is the harness's `PLUGIN_DATA`, `CLAUDE_PLUGIN_DATA`, or `COPILOT_PLUGIN_DATA`. Events inside a subagent use a separate ledger, `<session id>--<agent id>.json`, keyed by the agent ID that Claude Code and Copilot report. Claude Code documents its data folder as `~/.claude/plugins/data/open-forge-open-forge/` and deletes it when the plugin is uninstalled. Codex and Copilot don't document a fixed path.
-- **Content:** the prompt count, a generation number that grows whenever a source is added, and one entry per source with its origin, the prompt it arrived in, and a hash of its content at that time. It also holds:
+- **Content:** the prompt count, a generation number that grows whenever a source is added, and one entry per source with its origin, the prompt it arrived in, and a hash of its content at that time. Sources a notice listed only by path have their own entries, with the origin of the delivery that listed them and their hash. It also holds:
   - pending notices
   - the working files already checked for `applyTo` rules at a given generation
   - the workspace's conditioned sources from Find, once read, cleared when the agent edits a source

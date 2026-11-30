@@ -1,6 +1,6 @@
 import type { ConditionedSource } from "../context/applicability.ts";
 import { isRecord, type JsonRecord } from "../json/json-value.ts";
-import { ledgerSchemaVersion, SourceOrigin, type Ledger, type LoadedSource } from "./ledger.ts";
+import { ledgerSchemaVersion, SourceOrigin, type Ledger, type ListedSource, type LoadedSource } from "./ledger.ts";
 
 const origins: readonly SourceOrigin[] = Object.values(SourceOrigin);
 
@@ -20,6 +20,20 @@ function loadedSource(value: unknown): LoadedSource | undefined {
   }
   const origin = origins.find((candidate) => candidate === value["origin"]);
   return origin === undefined ? undefined : { origin, prompt: value["prompt"], hash: value["hash"] };
+}
+
+function listedSource(value: unknown): ListedSource | undefined {
+  const origin = isRecord(value) ? origins.find((candidate) => candidate === value["origin"]) : undefined;
+  return origin === undefined || !isRecord(value) || typeof value["hash"] !== "string" ? undefined : { origin, hash: value["hash"] };
+}
+
+function listedSources(value: unknown): Readonly<Record<string, ListedSource>> | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const entries = Object.entries(value).map(([path, entry]) => [path, listedSource(entry)] as const);
+  const parsed = entries.flatMap(([path, entry]) => (entry === undefined ? [] : [[path, entry] as const]));
+  return parsed.length === entries.length ? Object.fromEntries(parsed) : undefined;
 }
 
 function loadedSources(value: JsonRecord): Readonly<Record<string, LoadedSource>> | undefined {
@@ -43,7 +57,7 @@ export function parseLedger(value: unknown): Ledger | undefined {
   if (!isRecord(value) || value["schemaVersion"] !== ledgerSchemaVersion) {
     return undefined;
   }
-  const { prompt, generation, sources, checked, conditions, rereads, pending, sourcesEdited } = value;
+  const { prompt, generation, sources, listed, checked, conditions, rereads, pending, sourcesEdited } = value;
   if (typeof prompt !== "number" || typeof generation !== "number" || typeof rereads !== "number" || !isRecord(sources) || !isNumberRecord(checked)) {
     return undefined;
   }
@@ -51,7 +65,8 @@ export function parseLedger(value: unknown): Ledger | undefined {
     return undefined;
   }
   const parsedSources = loadedSources(sources);
-  return parsedSources === undefined
+  const parsedListed = listedSources(listed);
+  return parsedSources === undefined || parsedListed === undefined
     ? undefined
-    : { schemaVersion: ledgerSchemaVersion, prompt, generation, sources: parsedSources, checked, conditions, rereads, pending, sourcesEdited };
+    : { schemaVersion: ledgerSchemaVersion, prompt, generation, sources: parsedSources, listed: parsedListed, checked, conditions, rereads, pending, sourcesEdited };
 }

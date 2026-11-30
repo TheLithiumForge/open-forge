@@ -21,7 +21,8 @@ const nothing = (ledger: Ledger | undefined): EventResult => ({ ledger: ledger ?
  * when the subagent starts, but that start delivered the set, so it is only recorded.
  */
 function startupForTools(workspace: Workspace, ledger: Ledger | undefined, agentId: string | undefined): EventResult {
-  if (ledger !== undefined && sourcesWithOrigin(ledger, [SourceOrigin.startup]).length > 0) {
+  const listedStartup = Object.values(ledger?.listed ?? {}).some((source) => source.origin === SourceOrigin.startup);
+  if (ledger !== undefined && (listedStartup || sourcesWithOrigin(ledger, [SourceOrigin.startup]).length > 0)) {
     return nothing(ledger);
   }
   const startup = loadStartupSet(workspace);
@@ -32,7 +33,7 @@ function startupForTools(workspace: Workspace, ledger: Ledger | undefined, agent
   if (agentId === undefined) {
     return freshStart(workspace, startup, base);
   }
-  const delivered = startup.deliverable.map((source) => source.path);
+  const delivered = { included: startup.deliverable.map((source) => source.path), listed: [] };
   return { ledger: withStartupSet(workspace, startup, delivered, base), notices: [] };
 }
 

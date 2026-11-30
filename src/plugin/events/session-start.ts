@@ -1,8 +1,8 @@
-import { emptyLedger, SourceOrigin, type Ledger } from "../ledger/ledger.ts";
+import { emptyLedger, listSources, SourceOrigin, type Ledger } from "../ledger/ledger.ts";
 import { compactionIntroduction, releasedNotice, resumeNotice, startupIntroduction, unavailableNotice } from "../notices/notice-text.ts";
 import { checkSourceChanges } from "./source-changes.ts";
 import { loadStartupSet, packStartup, withStartupSet, type StartupSet } from "./startup-set.ts";
-import { readSources, type EventResult, type Workspace } from "./workspace.ts";
+import { hashSources, readSources, type EventResult, type Workspace } from "./workspace.ts";
 
 /** Why a session started, as Claude Code, Codex, and Copilot report it. */
 export const SessionSource = {
@@ -17,7 +17,7 @@ export const SessionSource = {
 /** Deliver the startup set and the rules waiting for a working file, and record what went out in full. */
 export function freshStart(workspace: Workspace, startup: StartupSet, base?: Ledger): EventResult {
   const delivery = packStartup(workspace, startup, startupIntroduction, startup.deliverable, []);
-  return { ledger: withStartupSet(workspace, startup, delivery.packed.included, base), notices: delivery.notices };
+  return { ledger: withStartupSet(workspace, startup, delivery.packed, base), notices: delivery.notices };
 }
 
 /**
@@ -38,10 +38,13 @@ function afterCompaction(workspace: Workspace, startup: StartupSet, existing: Le
     ),
   ];
   const delivery = packStartup(workspace, startup, compactionIntroduction, restored, [released]);
-  const included = delivery.packed.included;
+  const { included, listed } = delivery.packed;
   const kept = latest.filter(([path]) => included.includes(path));
-  const base: Ledger = { ...existing, sources: Object.fromEntries(kept), checked: {}, generation: existing.generation + 1 };
-  return { ledger: withStartupSet(workspace, startup, included, base), notices: delivery.notices };
+  const base: Ledger = { ...existing, sources: Object.fromEntries(kept), listed: {}, checked: {}, generation: existing.generation + 1 };
+  const withLatestListed = latest
+    .filter(([path]) => listed.includes(path))
+    .reduce((ledger, [path, source]) => listSources(ledger, hashSources(workspace, [path]), source.origin), base);
+  return { ledger: withStartupSet(workspace, startup, delivery.packed, withLatestListed), notices: delivery.notices };
 }
 
 /** The earlier context is still in the conversation, so only the startup paths and changes are delivered. */

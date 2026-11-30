@@ -1,5 +1,5 @@
 import type { ContextSource, PendingCondition } from "../context/context-result.ts";
-import { addSources, emptyLedger, SourceOrigin, type Ledger } from "../ledger/ledger.ts";
+import { addSources, emptyLedger, listSources, SourceOrigin, type Ledger } from "../ledger/ledger.ts";
 import { budgetBeside } from "../notices/fit-notices.ts";
 import { joinNotices, pendingRulesNotice } from "../notices/notice-text.ts";
 import { packSources, type PackedSources } from "../notices/pack-sources.ts";
@@ -42,11 +42,14 @@ export function packStartup(workspace: Workspace, startup: StartupSet, introduct
 
 /**
  * Record in `base` the startup sources the agent has: the ones the harness
- * loads by itself and the ones `delivered` in full. A source that was only
- * listed by path isn't loaded, so a later check can deliver it.
+ * loads by itself and the ones `packed` included in full. The ones it only
+ * listed by path are recorded as listed, not loaded, so no later notice
+ * sends them again as rules.
  */
-export function withStartupSet(workspace: Workspace, startup: StartupSet, delivered: readonly string[], base: Ledger = emptyLedger()): Ledger {
+export function withStartupSet(workspace: Workspace, startup: StartupSet, packed: Pick<PackedSources, "included" | "listed">, base: Ledger = emptyLedger()): Ledger {
   const deliverable = new Set(startup.deliverable.map((source) => source.path));
-  const paths = startup.sources.map((source) => source.path).filter((path) => !deliverable.has(path) || delivered.includes(path));
-  return addSources(base, hashSources(workspace, paths), SourceOrigin.startup);
+  const paths = startup.sources.map((source) => source.path);
+  const loaded = paths.filter((path) => !deliverable.has(path) || packed.included.includes(path));
+  const listed = paths.filter((path) => packed.listed.includes(path));
+  return listSources(addSources(base, hashSources(workspace, loaded), SourceOrigin.startup), hashSources(workspace, listed), SourceOrigin.startup);
 }

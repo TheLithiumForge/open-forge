@@ -5,6 +5,7 @@ import type { ResolvedSource } from "../../context/context-result.ts";
 import { SourceOrigin, type Ledger } from "../../ledger/ledger.ts";
 import { readRuleIntroduction, ruleIntroduction } from "../../notices/notice-text.ts";
 import { packSources } from "../../notices/pack-sources.ts";
+import { submitPrompt } from "../prompt.ts";
 import { checkRules, maxReadFiles } from "../rule-check.ts";
 import { SessionSource, startSession } from "../session-start.ts";
 import { noEffects } from "../tool-paths.ts";
@@ -92,18 +93,38 @@ test("a failed context lookup leaves the file unchecked", () => {
   assert.equal(checkRules(workspace, failed.ledger, [WorkingFile.csharp], []).notices.length, 1);
 });
 
-test("a rule listed only by path isn't recorded as loaded, and the next read of its file lists it again", () => {
+test("a rule listed only by path is listed, not loaded, and goes out again only after it changes", () => {
   const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions: csharpConditions, budget: pathListBudget });
   csharpRules.forEach((path) => workspace.files.set(path, oversizedRule));
   const first = checkRules(workspace, started(workspace), [], [WorkingFile.csharp]);
   assert.equal(first.notices.length, 1);
   assert.deepEqual(
-    csharpRules.map((path) => first.ledger.sources[path]),
-    [undefined, undefined],
+    csharpRules.map((path) => [first.ledger.sources[path], first.ledger.listed[path]?.origin]),
+    csharpRules.map(() => [undefined, SourceOrigin.rule]),
   );
+  assert.deepEqual(checkRules(workspace, first.ledger, [], [WorkingFile.otherCsharp]).notices, []);
+  assert.equal(workspace.requests.length, 1);
+  workspace.files.set(SourcePath.csharpRules, `${oversizedRule} revised`);
+  const prompted = submitPrompt(workspace, first.ledger).ledger;
+  assert.equal(checkRules(workspace, prompted, [], [WorkingFile.csharp]).notices.length, 1);
+});
+
+test("after a startup set too large for one message, repeated reads of a conditioned file deliver only its rules, once", () => {
+  const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions: csharpConditions, budget: pathListBudget * 2 });
+  const listedStartup = [SourcePath.directives, SourcePath.memory];
+  listedStartup.forEach((path) => workspace.files.set(path, oversizedRule.repeat(2)));
+  const ledger = started(workspace);
+  assert.deepEqual(
+    listedStartup.map((path) => ledger.listed[path]?.origin),
+    listedStartup.map(() => SourceOrigin.startup),
+  );
+  const first = checkRules(workspace, ledger, [], [WorkingFile.csharp]);
+  const rules = matched(workspace, csharpRules, [WorkingFile.csharp]);
+  assert.deepEqual(first.notices, [packSources(readRuleIntroduction(rules), rules, workspace.budget).text]);
   const second = checkRules(workspace, first.ledger, [], [WorkingFile.csharp]);
-  assert.equal(workspace.requests.length, 2);
-  assert.deepEqual(second.notices, first.notices);
+  const third = checkRules(workspace, second.ledger, [], [WorkingFile.csharp]);
+  assert.deepEqual([second.notices, third.notices], [[], []]);
+  assert.equal(workspace.requests.length, 1);
 });
 
 test("a named file that doesn't exist is never checked", () => {

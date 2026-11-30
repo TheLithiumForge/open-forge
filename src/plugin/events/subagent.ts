@@ -14,5 +14,5 @@ export function startSubagent(workspace: Workspace, parent: Ledger | undefined):
   }
   const parentSources = parentSourcesNotice(parent === undefined ? [] : sourcesWithOrigin(parent, [SourceOrigin.read, SourceOrigin.rule]));
   const delivery = packStartup(workspace, startup, subagentIntroduction, startup.deliverable, [parentSources]);
-  return { ledger: withStartupSet(workspace, startup, delivery.packed.included), notices: delivery.notices };
+  return { ledger: withStartupSet(workspace, startup, delivery.packed), notices: delivery.notices };
 }

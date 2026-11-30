@@ -19,7 +19,7 @@ The [plugin architecture](architecture.md) defines the events, the delivery tabl
   - `read`, read by the agent through a tool
   - `rule`, delivered because a working file matched its `applyTo` condition
 
-  A source enters the ledger only when its whole text went out in a notice, the agent read it, or the harness loads it by itself. A source that didn't fit the budget and was only listed by path isn't loaded until the agent reads it.
+  A source is loaded only when its whole text went out in a notice, the agent read it, or the harness loads it by itself. A source that didn't fit the budget and was only listed by path is recorded as listed, not loaded, until the agent reads it. No later notice sends a listed source again.
 
 - **Working file:** a file the agent creates or edits. That includes sources: editing one is work on its Markdown file, so a `**/*.md` rule applies, and the edit also counts as a source change.
 - **Read file:** a file outside `.agents/` that the agent reads, or that a shell command names. The plugin checks its rules early because a read usually comes before an edit. That doesn't make it a working file in the loader's sense, since reading a file for context doesn't make it one.
@@ -78,7 +78,7 @@ When the agent reads a file outside `.agents/`, or edits any file, the plugin as
 2. For each file, the plugin looks for conditioned sources that aren't loaded yet and whose every condition could match the file. When there are none, the file is marked checked without a CLI run. The [architecture](architecture.md#cli-calls) defines this test.
 3. For the remaining files, it runs `open-forge context` with the loaded entrypoints as arguments and each file as `--for`.
 4. Sources in the result that aren't loaded yet are the additions. They're delivered in full, packed within the budget. The notice names the working files each one applies to, from the CLI's `applicability.matchingPaths`, so one batch never labels a rule with another file's match. An addition that matched no file itself, such as a required child of a selected scope, says why the CLI included it instead.
-5. The additions delivered in full are recorded with the `rule` origin. When some were only listed by path, the files sent to the CLI stay unchecked, so the next read or edit of them lists or delivers those rules again.
+5. The additions delivered in full are recorded with the `rule` origin, and those listed only by path as listed. Additions are only sources the session doesn't have, loaded or listed, so a startup source never appears as a rule. The files are marked checked either way. A listed rule goes out again when the prompt check finds it changed, or after compaction.
 
 Read tools are Claude Code's `Read`, Copilot's `view`, and Copilot's `str_replace_editor` with its `view` command. In every harness, a file named in a shell command counts as read when it exists in the workspace. Words that start with `-` or contain glob or variable characters are skipped, and only the first 32 named files are considered. Codex has no separate read tool, so shell commands are how its reads reach the check.
 

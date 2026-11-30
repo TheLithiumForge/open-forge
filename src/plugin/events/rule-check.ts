@@ -1,6 +1,6 @@
 import { isSafeCliArgument } from "../context/open-forge-cli.ts";
 import { candidateSources } from "../context/pattern-prefilter.ts";
-import { addSources, SourceOrigin, sourcesWithOrigin, type Ledger } from "../ledger/ledger.ts";
+import { addSources, hasSource, listSources, SourceOrigin, sourcesWithOrigin, type Ledger } from "../ledger/ledger.ts";
 import { markChecked, needsRuleCheck, withConditions } from "../ledger/rule-checks.ts";
 import { readRuleIntroduction, ruleIntroduction } from "../notices/notice-text.ts";
 import { packSources } from "../notices/pack-sources.ts";
@@ -29,13 +29,14 @@ function withKnownConditions(workspace: Workspace, ledger: Ledger): Ledger {
 
 /**
  * Whether the CLI check could add anything for this file: some conditioned
- * source that isn't loaded could match it. Without known conditions, it could.
+ * source that the session doesn't have, loaded or listed, could match it.
+ * Without known conditions, it could.
  */
 function couldAddRules(ledger: Ledger, file: string): boolean {
   if (ledger.conditions === null) {
     return true;
   }
-  return candidateSources(ledger.conditions, file).some((source) => ledger.sources[source.path] === undefined);
+  return candidateSources(ledger.conditions, file).some((source) => !hasSource(ledger, source.path));
 }
 
 /**
@@ -60,11 +61,12 @@ export function checkRules(workspace: Workspace, ledger: Ledger, editedFiles: re
   if (result === undefined) {
     return { ledger: known, notices: [] };
   }
-  const additions = result.filter((source) => known.sources[source.path] === undefined);
+  // Sources the session already has, including startup sources listed by path, are never sent again as rules.
+  const additions = result.filter((source) => !hasSource(known, source.path));
   const introduction = files.some((file) => edited.includes(file)) ? ruleIntroduction(additions) : readRuleIntroduction(additions);
   const packed = packSources(introduction, additions, workspace.budget);
-  // Only bodies that went out count as loaded. While a rule is only listed by path, its files stay unchecked, so the next read or edit lists or delivers it again.
-  const withRules = addSources(known, hashSources(workspace, packed.included), SourceOrigin.rule);
-  const checked = packed.listed.length === 0 ? answerable : answerable.filter((file) => !files.includes(file));
-  return { ledger: markChecked(withRules, checked), notices: packed.text === "" ? [] : [packed.text] };
+  // Only bodies that went out count as loaded. A rule that fit only as a path is listed, so it goes out again only when it changes or after compaction.
+  const delivered = addSources(known, hashSources(workspace, packed.included), SourceOrigin.rule);
+  const withRules = listSources(delivered, hashSources(workspace, packed.listed), SourceOrigin.rule);
+  return { ledger: markChecked(withRules, answerable), notices: packed.text === "" ? [] : [packed.text] };
 }
