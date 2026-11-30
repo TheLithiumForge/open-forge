@@ -11,15 +11,18 @@ import { sourceIdentity } from "../source.ts";
 import { inspectPackageContents } from "../package-contents.ts";
 import { resetOutput } from "../output.ts";
 import { expectedHostWheel } from "../pypi/validate-wheel.ts";
+import { sourceLicenses } from "../pypi/wheel.ts";
+import { repositoryRoot } from "../repository.ts";
 import { PythonPackage } from "../pypi/wheel-model.ts";
 import { aliasManifest } from "../npm/package-manifests.ts";
 
 import { parseArgs } from "node:util";
 import { AllTargets, parseTargets, readTargets, targetDependencies } from "../targets.ts";
 
-export function collectPackages(input: string, output: string, sha: string, version: string, targets: readonly SupportedRuntime[] = AllTargets): void {
+export function collectPackages(input: string, output: string, sha: string, version: string, targets: readonly SupportedRuntime[] = AllTargets, root = repositoryRoot): void {
   targets = readTargets(targets);
   const dependencies = targetDependencies(version, targets);
+  const licenses = sourceLicenses(root);
   const selected = new Map<string, { source: string; sha256: string }>();
   let mainContents: string | undefined;
   let aliasContents: string | undefined;
@@ -35,7 +38,7 @@ export function collectPackages(input: string, output: string, sha: string, vers
     assert.ok(Array.isArray(files) && files.length === HostArtifactCount, "Incomplete packaged artifacts.");
     let mainFound = false;
     let aliasFound = false;
-    const expectedWheel = expectedHostWheel(directory, version, platform.runtime);
+    const expectedWheel = expectedHostWheel(directory, version, platform.runtime, licenses);
     let wheelFound = false;
     let platformFound = false;
     let archiveFound = false;
@@ -112,5 +115,5 @@ if (import.meta.main) {
     "Release input and output directories must be separate.",
   );
   resetOutput(process.cwd(), output);
-  collectPackages(input, output, source.sha, version, targets);
+  collectPackages(input, output, source.sha, version, targets, process.cwd());
 }

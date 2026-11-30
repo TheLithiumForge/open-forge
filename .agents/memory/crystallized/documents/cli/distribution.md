@@ -145,7 +145,9 @@ candidates. Tests and packaging reject missing or mismatched artifacts and
 preserve the native payload bytes.
 
 Portable archives contain the native executable, license, and third-party notices for one supported
-OS/architecture. They need no npm installation. npm tarballs contain the thin
+OS/architecture. They need no npm installation. Release collection compares the
+license and third-party notices in every portable archive with the checkout
+before any GitHub, npm or PyPI publication. npm tarballs contain the thin
 launcher and appropriate native package. All local outputs remain under ignored
 artifacts; explicit native and wrapper publication commands consume validated
 tarballs independently, while the pipeline coordinates complete releases.
