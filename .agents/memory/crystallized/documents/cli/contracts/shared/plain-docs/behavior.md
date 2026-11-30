@@ -13,7 +13,7 @@ The [Interface Contract](interface.md) defines the flags, parts, document set an
 
 Read the workspace layout, settings and ownership once. Invalid or unavailable settings stop the run as `<command>.workspace-unavailable`. Select removals as the [uninstall Behavior](../../uninstall/behavior.md#select-removals) defines. Enumerate the documents below the inventory roots without following links, and read each one as strict UTF-8. A document that cannot be read, for example because another program holds it open, stops the run as `<command>.workspace-unavailable` and names the document. Parse each document through the shared Markdown and YAML readers. The plan adds no second parser. It uses the parser's frontmatter and link spans and edits only those spans, or the comment that holds a comment link.
 
-Form every edit for every document before the first effect. Edits never overlap, and an edit inside a removed span is dropped. A document that cannot be edited safely blocks the whole plan before any write. Resolve link destinations through the shared local-destination rules, against each document's current location, then compute flattened spellings from the new locations.
+Form every edit for every document before the first effect. Edits never overlap, and an edit inside a removed span is dropped. A stripped link loses only the source around its text, so an edit inside that text still applies, such as the flatten relink of an image. A document that cannot be edited safely blocks the whole plan before any write. Resolve link destinations through the shared local-destination rules, against each document's current location, then compute flattened spellings from the new locations.
 
 ## Determinism
 

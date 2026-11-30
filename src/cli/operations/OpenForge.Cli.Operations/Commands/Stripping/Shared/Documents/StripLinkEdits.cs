@@ -82,7 +82,10 @@ internal static class StripLinkEdits
                     return StripDocumentEdits.Refuse($"The link at character {link.Span.Start} has no readable text.");
                 }
 
-                edits.Add(new StripTextEdit(link.Span.Start, link.Span.End, facts.Source[label.Start..label.End], StripRewritePart.Links));
+                // The link keeps its text by losing the source around it, so an edit inside the text, such as the
+                // flatten relink of an image, still applies.
+                edits.Add(new StripTextEdit(link.Span.Start, label.Start, string.Empty, StripRewritePart.Links));
+                edits.Add(new StripTextEdit(label.End, link.Span.End, string.Empty, StripRewritePart.Links));
                 if (use is not null)
                 {
                     use.Stripped++;

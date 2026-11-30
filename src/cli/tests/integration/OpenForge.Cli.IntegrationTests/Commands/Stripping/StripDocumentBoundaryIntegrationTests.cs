@@ -115,6 +115,22 @@ public sealed class StripDocumentBoundaryIntegrationTests
         Assert.Equal(Chart, link.RawDestination);
     }
 
+    // The stripped link keeps its text, so the image inside that text still gets its flatten relink.
+    [Fact(DisplayName = "Strip links with flatten keeps an image inside a stripped link and relinks it from the moved document"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    public async Task ImageInsideStrippedLinkIsRelinked()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("strip-image-inside-link");
+        workspace.Write(Notes + "/rules/rules.md", $"See [![diagram](./img/{Chart})](../guide/setup.md).\n");
+        workspace.Write(Notes + "/rules/img/" + Chart, "png");
+        workspace.Write(Notes + "/guide/setup.md", "# Setup\n");
+
+        var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Links], flatten: Notes));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal($"See ![diagram](rules/img/{Chart}).\n", workspace.ReadExport(Notes + "/rules.md"));
+        Assert.Contains(Notes + "/rules/img/" + Chart, workspace.ExportFiles());
+    }
+
     [Theory(DisplayName = "Strip refuses a document it cannot edit safely and writes nothing"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
     [MemberData(nameof(Refusals))]
     public async Task DocumentUnsupportedWritesNothing(string document, string partName)
