@@ -1,5 +1,6 @@
 import { isRecord, type JsonRecord } from "../json/json-value.ts";
 import { answeredData } from "./cli-result.ts";
+import { onDemandMatchesField, parseOnDemandMatches, type OnDemandMatch } from "./on-demand-matches.ts";
 
 /** One source returned by `open-forge context`, in loading order. */
 export type ContextSource = {
@@ -58,10 +59,15 @@ export type PendingCondition = {
   readonly patterns: readonly string[];
 };
 
-/** The sources Context returned in loading order, and the conditions still waiting for a working file. */
+/**
+ * The sources Context returned in loading order, the conditions still waiting
+ * for a working file, and the on-demand sources that match a working file
+ * without being loaded.
+ */
 export type ContextResult = {
   readonly sources: readonly ResolvedSource[];
   readonly pendingConditions: readonly PendingCondition[];
+  readonly onDemandMatches: readonly OnDemandMatch[];
 };
 
 function parsePending(value: unknown): PendingCondition[] {
@@ -86,5 +92,6 @@ export function parseContextResult(stdout: string): ContextResult | undefined {
   const parsed = sources.map(parseSource);
   const pending = data["pendingConditions"];
   const pendingConditions = Array.isArray(pending) ? pending.flatMap(parsePending) : [];
-  return parsed.every((source) => source !== undefined) ? { sources: parsed, pendingConditions } : undefined;
+  const onDemandMatches = parseOnDemandMatches(data[onDemandMatchesField]);
+  return parsed.every((source) => source !== undefined) ? { sources: parsed, pendingConditions, onDemandMatches } : undefined;
 }

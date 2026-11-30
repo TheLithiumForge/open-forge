@@ -50,7 +50,7 @@ test("a standard-detail source carries the working files its applyTo chain match
 test("a startup result carries the conditions still waiting for a working file", () => {
   const pending = { source: SourcePath.csharpScope, patterns: [csharpPattern] };
   const stdout = JSON.stringify({ command: contextCommandName, status: CliStatus.incomplete, data: { sources: [], pendingConditions: [pending, { source: SourcePath.memory }] } });
-  assert.deepEqual(parseContextResult(stdout), { sources: [], pendingConditions: [pending] });
+  assert.deepEqual(parseContextResult(stdout), { sources: [], pendingConditions: [pending], onDemandMatches: [] });
 });
 
 test("a context request the CLI refused yields nothing, even with an empty source list", () => {
