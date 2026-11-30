@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parseConditionedSources, type ConditionedSource } from "./applicability.ts";
@@ -87,10 +87,28 @@ export function readConditionedSources(directory: string): readonly ConditionedS
   return stdout === undefined ? undefined : parseConditionedSources(stdout);
 }
 
+/**
+ * Milliseconds the next CLI run may take, or undefined when the hook's time is
+ * up. Node accepts only a whole number of milliseconds as a timeout, and
+ * process uptime is fractional, so the remainder is rounded down.
+ */
+export function remainingTimeout(uptimeMilliseconds: number): number | undefined {
+  const timeout = Math.floor(Math.min(cliTimeoutMilliseconds, hookTimeLimitMilliseconds - uptimeMilliseconds));
+  return timeout > 0 ? timeout : undefined;
+}
+
+/**
+ * The stdout of a finished CLI run. A run that couldn't start, timed out, or
+ * printed more than the output limit is a failed lookup, whatever it printed.
+ */
+export function cliOutput(run: Pick<SpawnSyncReturns<string>, "error" | "stdout">): string | undefined {
+  return run.error === undefined && typeof run.stdout === "string" ? run.stdout : undefined;
+}
+
 /** Run a fixed CLI command line in the workspace and return its stdout. */
 function runCli(directory: string, command: string): string | undefined {
-  const timeout = Math.min(cliTimeoutMilliseconds, hookTimeLimitMilliseconds - process.uptime() * millisecondsPerSecond);
-  if (timeout <= 0) {
+  const timeout = remainingTimeout(process.uptime() * millisecondsPerSecond);
+  if (timeout === undefined) {
     return undefined;
   }
   const run = spawnSync(command, {
@@ -101,5 +119,5 @@ function runCli(directory: string, command: string): string | undefined {
     timeout,
     windowsHide: true,
   });
-  return typeof run.stdout === "string" ? run.stdout : undefined;
+  return cliOutput(run);
 }
