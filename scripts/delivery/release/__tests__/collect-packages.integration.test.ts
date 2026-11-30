@@ -122,16 +122,22 @@ for (const targets of [AllTargets, ["osx-x64", "win-x64"]] as const)
     const lastTarget = targets.at(-1) ?? assert.fail();
     const inputWheel = wheelName(pythonVersion(version), lastTarget);
     const originalInputWheel = readFileSync(join(last, inputWheel));
+    const expectedDigest = hashArtifact(last, inputWheel);
     writeFileSync(join(last, inputWheel), "tampered wheel with refreshed outer hash");
+    const tamperedDigest = hashArtifact(last, inputWheel);
     const wheelMetadata = readPackage(metadata);
     const wheelFiles = wheelMetadata["files"];
     assert.ok(Array.isArray(wheelFiles));
     wheelMetadata["files"] = wheelFiles.map((file: unknown) => {
       assert.ok(typeof file === "object" && file !== null && "path" in file);
-      return file.path === inputWheel ? { path: inputWheel, sha256: hashArtifact(last, inputWheel) } : file;
+      return file.path === inputWheel ? { path: inputWheel, sha256: tamperedDigest } : file;
     });
     writeFileSync(metadata, JSON.stringify(wheelMetadata));
-    assert.throws(() => collectPackages(input, join(root, "wrong-wheel"), sha, version, targets));
+    // Digests, not whole wheels, so a failure never builds a byte-by-byte assertion diff.
+    assert.throws(
+      () => collectPackages(input, join(root, "wrong-wheel"), sha, version, targets),
+      (error: unknown) => error instanceof AssertionError && error.actual === tamperedDigest && error.expected === expectedDigest,
+    );
     writeFileSync(metadata, originalMetadata);
     writeFileSync(join(last, inputWheel), originalInputWheel);
     const nativePack = readdirSync(last).find((file) => file.endsWith(".tgz") && file.includes(targets.at(-1) ?? "missing"));

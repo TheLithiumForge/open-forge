@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { AliasPackageName, HostArtifactCount, MainPackageName, PlatformPackages, type SupportedRuntime } from "../package-model.ts";
 import { hashArtifact } from "../manifest.ts";
@@ -43,7 +43,8 @@ export function collectPackages(input: string, output: string, sha: string, vers
       assert.ok(typeof value === "object" && value !== null && "path" in value && typeof value.path === "string" && "sha256" in value && typeof value.sha256 === "string");
       const path = value.path;
       assert.equal(basename(path), path);
-      assert.equal(hashArtifact(directory, path), value.sha256, "Changed package bytes.");
+      const sha256 = hashArtifact(directory, path);
+      assert.equal(sha256, value.sha256, "Changed package bytes.");
       if (path.endsWith(".tgz")) {
         const contents = inspectPackageContents(directory, path);
         assert.equal(contents.version, version);
@@ -73,7 +74,7 @@ export function collectPackages(input: string, output: string, sha: string, vers
         assert.equal(path, expectedWheel.name, "Unexpected wheel in host artifacts.");
         assert.equal(wheelFound, false, "Repeated host wheel.");
         wheelFound = true;
-        assert.deepEqual(readFileSync(join(directory, path)), expectedWheel.bytes, "Wheel differs from the staged native release.");
+        assert.equal(sha256, expectedWheel.sha256, `Wheel ${join(directory, path)} differs from the staged native release.`);
       } else {
         assert.equal(path, `open-forge-${version}-${platform.runtime}.tar.gz`);
         assert.equal(archiveFound, false);
