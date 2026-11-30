@@ -45,13 +45,13 @@ Load startup context or selected sources with their required route context. No o
 
 Both root and scoped frontmatter are read. An `open-forge` mapping supplies ordinary Open Forge metadata without merging root fields.
 
-| Flag                                       | Meaning                                                                                                                                                                       |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--for <path>`                             | Evaluate `applyTo` against a workspace-relative working file. Repeat for the complete set, including planned files                                                            |
-| `--additions-only`                         | Omit the startup closure. Requires an explicit source. Does not track every file read earlier                                                                                 |
-| `--content <part[,part...]>`               | Select `metadata`, `paths`, `frontmatter`, `headings`, `body`, or `section:<heading>`. Supply one value. Escape commas and backslashes within section names                   |
-| `--follow-links <positive-depth\|all>`     | Follow contained local Markdown links breadth-first to a positive depth or all reachable links. Reports broken edges and never fetches external URLs                          |
-| `--on-demand-matches <visible\|workspace>` | With `--for`, list unloaded matching sources. `visible`, the default, lists untagged entries of loaded catalogues. `workspace` lists every match, below unselected scopes too |
+| Flag                                       | Meaning                                                                                                                                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--for <path>`                             | Evaluate `applyTo` against a workspace-relative working file. Repeat for the complete set, including planned files                                                                         |
+| `--additions-only`                         | Omit the startup closure. Requires an explicit source. Does not track every file read earlier                                                                                              |
+| `--content <part[,part...]>`               | Select `metadata`, `paths`, `frontmatter`, `headings`, `body`, or `section:<heading>`. Supply one value. Escape commas and backslashes within section names                                |
+| `--follow-links <positive-depth\|all>`     | Follow contained local Markdown links breadth-first to a positive depth or all reachable links. Reports broken edges and never fetches external URLs                                       |
+| `--on-demand-matches <visible\|workspace>` | With `--for`, list unloaded matching sources. `visible`, the default, lists entries of loaded catalogues without a loading tag. `workspace` lists every match, below unselected scopes too |
 
 Select the scope, then apply file conditions. One supplied path must satisfy all conditions inherited along that source's route. `--for` alone does not select a hidden scope. Reading a Markdown source for context does not make its path a working file or grant edit permission.
 

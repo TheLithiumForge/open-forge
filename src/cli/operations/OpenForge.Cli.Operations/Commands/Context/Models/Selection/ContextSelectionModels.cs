@@ -77,7 +77,7 @@ internal sealed record ContextContentSelection
 /// </summary>
 internal enum ContextOnDemandMatchScope
 {
-    /// <summary>Untagged entries that a loaded catalogue lists.</summary>
+    /// <summary>Entries without a loading tag that a loaded catalogue lists.</summary>
     Visible,
 
     /// <summary>Every routed source in the workspace, including descendants of unselected scopes.</summary>

@@ -285,7 +285,7 @@ internal static class ContextText
         ];
     // @OpenForgeText context.help.details-1
     internal static string HelpSelectionDetails()
-        => "All inherited file conditions must match the same --for path. Without paths, affected selection is incomplete. On-demand matches list untagged entries of loaded catalogues by default. --on-demand-matches workspace lists every matching source, including those below unselected scopes. Matches are pointers, never loaded content.";
+        => "All inherited file conditions must match the same --for path. Without paths, affected selection is incomplete. On-demand matches list entries of loaded catalogues without a loading tag by default. --on-demand-matches workspace lists every matching source, including those below unselected scopes. Matches are pointers, never loaded content.";
 
     // @OpenForgeText context.help.details-2
     internal static string HelpContentAndLinksDetails()

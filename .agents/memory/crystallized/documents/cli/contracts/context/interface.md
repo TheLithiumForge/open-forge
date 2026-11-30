@@ -168,7 +168,8 @@ contains each deferred `{ source, patterns }` pair, and the result is `incomplet
 with exit 3 and a visible limitation. For example, parent `src/**` and child
 `**/*.cs` conditions apply together to `src/Order.cs`; neither `src/readme.md`
 nor `tests/Order.cs` satisfies both on the same path. Supplying `--for` does not
-change source references, projection, or the shared schema-3 envelope.
+change source references, projection, or the shared schema-3 envelope; it adds
+only `data.onDemandMatches`.
 
 ### On-demand matches
 
@@ -803,6 +804,22 @@ Standard and full detail retain the distinct missing or unreadable findings.
 The install preview applies to a known absence, not unsafe or unreadable
 existing state. Incomplete results remain on stdout with exit 3.
 
+With `--for` and at least one on-demand match, every detail level adds a section
+after the sources and before any links section. It starts with a blank line and
+the heading `On-demand sources matching --for (not loaded):`. Each match follows
+in route order on one line indented by two spaces: its path, then
+` - <description>` when it has one, then its matching paths in parentheses,
+separated by `, `. The last line is
+`Load one with: open-forge context <first match id> --for <path>`. When the
+workspace was chosen explicitly, `--workspace <path>` comes before `--for`.
+Without matches the section is omitted.
+
+```text
+On-demand sources matching --for (not loaded):
+  .agents/directives/csharp/_csharp.md - C# rules (src/Game/Board.cs)
+Load one with: open-forge context directives/csharp --for <path>
+```
+
 A missing `--for` value says `Option --for needs one workspace file path.`
 and `For example: open-forge context --for src/app.cs`, followed by
 `Next: open-forge context --help`. The example does not assert that the file
@@ -970,6 +987,8 @@ Each status has one representative native text transcript above. JSON uses the s
 - Perform tag, literal, fuzzy, semantic, vector, or ranked search.
 - Create or consume a session, receipt, cache key, or `--since` state.
 - Treat link proximity as relevance or authority.
+- Rank or choose on-demand matches by relevance. They are `applyTo` facts,
+  listed in route order.
 - Fetch external links.
 - Summarize, paraphrase, or truncate requested authored content silently.
 - Repair malformed files, links, indexes, or overwrites.
@@ -1050,6 +1069,7 @@ claiming that the suite or artifacts exist.
 - [Route Scope And Inheritance](../../../framework/routing/scope.md)
 - [Routing Paths And Identity](../../../framework/routing/paths.md)
 - [Overwrite Customization](../../../framework/routing/overwrites.md)
+- [Context On-Demand Matches Decision](../../../../decisions/framework/context-on-demand-matches.md)
 
 ## Executable Wording References
 
@@ -1059,9 +1079,13 @@ Exact wording is owned by the linked typed factories. Selection, output coordina
 
 CLI help syntax: [`context.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Context/ContextText.cs).
 
+On-demand match text: [`context.heading.on-demand-matches`, `context.wording.on-demand-load-hint`, `context.message.invalid-on-demand-matches-value` and `context.title.invalid-on-demand-matches`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Context/ContextText.cs).
+
+<!-- @OpenForgeTextRef context.heading.on-demand-matches -->
 <!-- @OpenForgeTextRef context.help.syntax -->
 <!-- @OpenForgeTextRef context.label.the-requested-source -->
 <!-- @OpenForgeTextRef context.message.invalid-follow-links-value -->
+<!-- @OpenForgeTextRef context.message.invalid-on-demand-matches-value -->
 <!-- @OpenForgeTextRef context.phrase.content-is-not-a-known-part-use-metadata-paths-frontmatter-headings-body-or-section-name -->
 <!-- @OpenForgeTextRef context.phrase.could-not-be-parsed-as-markdown-so-its-was-not-produced -->
 <!-- @OpenForgeTextRef context.phrase.could-not-be-read-so-it-was-not-included -->
@@ -1075,6 +1099,8 @@ CLI help syntax: [`context.help.syntax`](../../../../../../../src/cli/output-tex
 <!-- @OpenForgeTextRef context.phrase.the-link-at-points-to-which-does-not-exist-it-was-not-followed -->
 <!-- @OpenForgeTextRef context.phrase.the-link-at-points-to-which-has-no-heading-it-was-not-followed -->
 <!-- @OpenForgeTextRef context.phrase.the-startup-files-could-not-be-resolved -->
+<!-- @OpenForgeTextRef context.title.invalid-on-demand-matches -->
+<!-- @OpenForgeTextRef context.wording.on-demand-load-hint -->
 <!-- @OpenForgeTextRef shared.phrase.could-belong-to-more-than-one-base-file -->
 <!-- @OpenForgeTextRef shared.phrase.has-no-section-named -->
 <!-- @OpenForgeTextRef shared.phrase.the-of-could-not-be-produced -->

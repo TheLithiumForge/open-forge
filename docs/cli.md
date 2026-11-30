@@ -409,9 +409,10 @@ open-forge context directives/backend/csharp --for src/Order.cs
 - `--follow-links=positive-depth|all` follows contained local Markdown links to
   the requested positive depth or through the complete reachable link set.
 - `--on-demand-matches=visible|workspace` chooses which unloaded matching
-  sources to list when `--for` is given. `visible`, the default, lists untagged
-  entries of loaded catalogues. `workspace` lists every routed source whose
-  condition chain matches, including those below unselected scopes.
+  sources to list when `--for` is given. `visible`, the default, lists entries
+  of loaded catalogues without a loading tag. `workspace` lists every routed
+  source whose condition chain matches, including those below unselected
+  scopes. Any other value, or repeating the flag, is invalid input (exit 4).
 
 See [global options](#global-options) for shared flags.
 
@@ -445,9 +446,9 @@ Command output does not change those rules.
 include. It never selects or loads an entry by itself. Context includes a
 conditioned entry only when a loading tag, an explicit source selection, or a
 followed link would include it. With no `--for` paths, only entries that would
-otherwise load automatically are deferred and reported as pending. Untagged
-conditioned entries stay on demand and are not reported as pending. The command
-returns `incomplete`, exit 3, and shows those pending conditions until you
+otherwise load automatically are deferred and reported as pending. Conditioned
+entries without a loading tag stay on demand and are not reported as pending.
+The command returns `incomplete`, exit 3, and shows those pending conditions until you
 provide working paths. The CLI does not infer paths from Git or discover code
 dependencies. Repeat `--for` for the full working set, including planned files
 and related callers or tests. Reading a Markdown source only to obtain context
@@ -462,8 +463,8 @@ condition chain matches a working path but that it did not load. Text output
 lists them after the sources with a command to load one, and JSON reports them
 in `data.onDemandMatches`, an empty array when nothing matches. They are
 pointers, never loaded content, and they don't change the status or exit code.
-An untagged entry with `applyTo` stays on demand, so tag a scope `#LoadNow` when
-it must load for matching work.
+An entry with `applyTo` but without a loading tag stays on demand, so tag a
+scope `#LoadNow` when it must load for matching work.
 
 To look further than the loading rules, use Find for discovery and Context to
 load what you choose. `find --for` lists every compatible source, including

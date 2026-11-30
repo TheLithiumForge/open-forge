@@ -41,9 +41,9 @@ Global options: --workspace, --format, --detail, --detail-filter, --help,
 Details:
   Selection: All inherited file conditions must match the same --for path.
   Without paths, affected selection is incomplete. On-demand matches list
-  untagged entries of loaded catalogues by default. --on-demand-matches
-  workspace lists every matching source, including those below unselected
-  scopes. Matches are pointers, never loaded content.
+  entries of loaded catalogues without a loading tag by default.
+  --on-demand-matches workspace lists every matching source, including those
+  below unselected scopes. Matches are pointers, never loaded content.
   Content and links: Content parts are metadata, paths, frontmatter, headings,
   body, and section:<name>. Supply one comma-separated --content value. Escape
   commas and backslashes in section names. Generated delimiters surround each

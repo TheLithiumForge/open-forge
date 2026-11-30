@@ -49,7 +49,7 @@ Workspace: <workspace>
          open-forge index
          Rebuild the Entries section.
 Startup context
-  Shipped by this CLI:  7 files, about 4.0k tokens
+  Shipped by this CLI:  7 files, about 4.1k tokens
   This workspace:       2 files, about 0.0k tokens
 Compared with shipped: 5 fewer files, about 4.0k fewer tokens
 All routed files: 5 files, about 0.1k tokens (startup is 21%)

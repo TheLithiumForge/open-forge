@@ -445,6 +445,12 @@ Not read until selected or required by a loaded rule.
 
 Example: An optional workflow recipe opens for a task that needs it.
 
+### On-demand match
+
+An unloaded source whose full `applyTo` chain matches a working file. `context --for` lists it as a pointer and doesn't load it.
+
+Example: A C# rules scope without a loading tag appears under on-demand matches for `src/Order.cs`.
+
 ### Refresh point
 
 `KeepInMind` context is read again at task start or resume, after context restoration, and before handoff or closeout while its scope stays active.

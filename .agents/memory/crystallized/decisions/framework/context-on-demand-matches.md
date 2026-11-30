@@ -8,7 +8,7 @@ open-forge:
 
 ## Context
 
-`applyTo` only filters. An untagged entry with a matching condition stays on demand, so `context --for` loads nothing for it and, until now, never mentioned it. A reader who relied on the command saw only what loaded and could not tell that a matching rule scope, such as an untagged `directives/csharp/_csharp.md` with `applyTo: ["src/**/*.cs"]`, was one selection away. The resolver already evaluated every visible entry's condition chain and dropped the untagged ones.
+`applyTo` only filters. An entry with a matching condition but no loading tag stays on demand, so `context --for` loads nothing for it and, until now, never mentioned it. A reader who relied on the command saw only what loaded and could not tell that a matching rule scope, such as `directives/csharp/_csharp.md` with `applyTo: ["src/**/*.cs"]` and no loading tag, was one selection away. The resolver already evaluated every visible entry's condition chain and dropped the ones without a loading tag.
 
 ## Decision
 
@@ -26,7 +26,7 @@ A pointer costs one line and keeps the reader's choice explicit, while loading t
 
 ## Consequences
 
-Loader guidance says that a scope which must load for matching files needs `#LoadNow` and `applyTo`, and that an untagged entry with `applyTo` stays on demand and appears under on-demand matches. Text output gains one section only when there are matches. Consumers of the JSON envelope see a new optional field.
+Loader guidance says that a scope which must load for matching files needs `#LoadNow` and `applyTo`, and that an entry with `applyTo` but no loading tag stays on demand and appears under on-demand matches. Text output gains one section only when there are matches. Consumers of the JSON envelope see a new optional field.
 
 ## Authoritative Sources
 
