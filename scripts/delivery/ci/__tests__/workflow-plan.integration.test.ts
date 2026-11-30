@@ -13,17 +13,20 @@ const Rid = "win-x64";
 // Release skips its build job when it reuses a Build. GitHub then skips every later job whose `if:` has no status function.
 const ReleaseJob = { build: "build", pypi: "pypi" } as const;
 const StatusFunction = "!cancelled()";
+const IdTokenPermission = "id-token: write";
+// An exact release tag, not a branch or major tag that moves under the job.
+const ExactRelease = /@v\d+\.\d+\.\d+$/u;
 
 function runLines(text: string): string[] {
   return [...text.matchAll(/^(?: {6}- | {8})run: (.+)$/gmu)].map((match) => match[1] ?? assert.fail());
 }
 
-function workflowJobs(text: string): { name: string; needs: string[]; condition: string }[] {
+function workflowJobs(text: string): { name: string; needs: string[]; condition: string; body: string }[] {
   const jobs = text.slice(text.indexOf("\njobs:\n"));
   return [...jobs.matchAll(/^ {2}([\w-]+):\n((?:(?: {4}.*)?\n)*)/gmu)].map((match) => {
     const body = match[2] ?? assert.fail();
     const needs = /^ {4}needs: \[?([^\]\n]+)\]?$/mu.exec(body)?.[1] ?? "";
-    return { name: match[1] ?? assert.fail(), needs: needs.split(",").map((need) => need.trim()), condition: /^ {4}if: (.+)$/mu.exec(body)?.[1] ?? "" };
+    return { name: match[1] ?? assert.fail(), needs: needs.split(",").map((need) => need.trim()), condition: /^ {4}if: (.+)$/mu.exec(body)?.[1] ?? "", body };
   });
 }
 
@@ -54,6 +57,19 @@ test("Release jobs after a reused Build still run, and only when the job they fo
     for (const need of job.needs.filter((name) => afterBuild.has(name))) assert.ok(job.condition.includes(`needs.${need}.result`), `${job.name} ignores ${need}.`);
   }
   assert.ok(afterBuild.has(ReleaseJob.pypi));
+});
+
+test("the Release job holding the PyPI OIDC token runs only actions pinned to an exact release", () => {
+  const jobs = workflowJobs(readFileSync(ReleaseWorkflow, "utf8")).filter((job) => job.body.includes(IdTokenPermission));
+  assert.deepEqual(
+    jobs.map((job) => job.name),
+    [ReleaseJob.pypi],
+  );
+  for (const job of jobs) {
+    const actions = [...job.body.matchAll(/^(?: {6}- | {8})uses: (.+)$/gmu)].map((match) => match[1] ?? assert.fail());
+    assert.ok(actions.length > 0);
+    for (const action of actions) assert.match(action, ExactRelease);
+  }
 });
 
 test("documentation plan mirrors the unchanged documentation workflow commands", () => {
