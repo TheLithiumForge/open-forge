@@ -99,6 +99,9 @@ internal sealed class StripIntegrationWorkspace : IDisposable
 
     internal bool Exists(string path) => File.Exists(Combine(path)) || Directory.Exists(Combine(path));
 
+    // A directory link at the workspace root that the temporary workspace owns and removes without touching its target.
+    internal void CreateDirectoryLink(string path, string target) => _temporary.CreateDirectorySymbolicLink(path, target);
+
     internal IReadOnlyDictionary<string, string> SnapshotHashes() => _temporary.SnapshotHashes();
 
     internal async Task InstallAsync()

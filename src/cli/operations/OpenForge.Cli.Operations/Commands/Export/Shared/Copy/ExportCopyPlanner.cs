@@ -33,22 +33,12 @@ internal static class ExportCopyPlanner
                 continue;
             }
 
-            FileAttributes attributes;
-            try
+            var (file, link) = Read(root, path);
+            if (link is not null)
             {
-                attributes = File.GetAttributes(Path.Combine(root, path.Replace('/', Path.DirectorySeparatorChar)));
+                linked.Add(link);
             }
-            catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
-            {
-                // Git still lists a tracked file that was deleted from the work tree.
-                continue;
-            }
-
-            if (attributes.HasFlag(FileAttributes.ReparsePoint))
-            {
-                linked.Add(path);
-            }
-            else if (!attributes.HasFlag(FileAttributes.Directory))
+            else if (file)
             {
                 files.Add(path);
             }
@@ -87,6 +77,40 @@ internal static class ExportCopyPlanner
             [.. copied.OrderBy(file => file.Target, StringComparer.Ordinal)],
             [.. plan.Entries.Where(entry => entry.Action != StripPlanAction.DeleteDirectory && files.Contains(entry.Path))],
             [.. linked]);
+    }
+
+    // Reads every component below the root, because Git for Windows lists the files inside a junction as ordinary
+    // paths. The first linked component is the link to report. A missing component means Git still lists a tracked
+    // file that was deleted from the work tree.
+    private static (bool File, string? Link) Read(string root, string path)
+    {
+        var parts = path.Split('/');
+        var current = root;
+        for (var index = 0; index < parts.Length; index++)
+        {
+            current = Path.Combine(current, parts[index]);
+            FileAttributes attributes;
+            try
+            {
+                attributes = File.GetAttributes(current);
+            }
+            catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+            {
+                return (false, null);
+            }
+
+            if (attributes.HasFlag(FileAttributes.ReparsePoint))
+            {
+                return (false, string.Join('/', parts[..(index + 1)]));
+            }
+
+            if (!attributes.HasFlag(FileAttributes.Directory))
+            {
+                return (index == parts.Length - 1, null);
+            }
+        }
+
+        return (false, null);
     }
 
     private static bool Within(string path, string folder)
