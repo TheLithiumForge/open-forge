@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { memoryWorkspace, SourcePath, WorkingFile, workspaceDirectory } from "../../__tests__/memory-workspace.ts";
 import { CliStatus } from "../../context/cli-result.ts";
-import { noEffects, toolEffects, type ToolCall } from "../tool-paths.ts";
+import { editorTool, noEffects, patchTool, rawInputField, toolEffects, type ToolCall } from "../tool-paths.ts";
 
 const call = (name: string, input: ToolCall["input"], response = ""): ToolCall => ({ name, input, response });
 const workspace = memoryWorkspace();
@@ -47,9 +47,19 @@ test("a Codex patch yields every added, updated, deleted, and moved path", () =>
   const patch = ["*** Begin Patch", `*** Update File: ${WorkingFile.csharp}`, `*** Move to: ${WorkingFile.readme}`, `*** Add File: ${SourcePath.decision}`, "*** End Patch"].join(
     "\n",
   );
-  const result = effects(call("apply_patch", { command: patch }));
+  const result = effects(call(patchTool, { command: patch }));
   assert.deepEqual(result.workingFiles, [WorkingFile.csharp, WorkingFile.readme, SourcePath.decision]);
   assert.deepEqual(result.editedSources, [SourcePath.decision]);
+});
+
+test("a Copilot patch sent as plain text yields its paths", () => {
+  const patch = ["*** Begin Patch", `*** Add File: ${WorkingFile.csharp}`, "*** End Patch"].join("\n");
+  assert.deepEqual(effects(call(patchTool, { [rawInputField]: patch })).workingFiles, [WorkingFile.csharp]);
+});
+
+test("Copilot's text editor tool reads with its view command and edits with the others", () => {
+  assert.deepEqual(effects(call(editorTool, { command: "view", path: WorkingFile.csharp })), { ...noEffects, readFiles: [WorkingFile.csharp] });
+  assert.deepEqual(effects(call(editorTool, { command: "str_replace", path: WorkingFile.csharp })), { ...noEffects, workingFiles: [WorkingFile.csharp] });
 });
 
 test("a shell command reads the sources it names whose whole text its output shows", () => {

@@ -60,7 +60,7 @@ Copilot ignores context on this event. There, the plugin still counts the prompt
 
 After a tool runs, the plugin records every source the agent read:
 
-- **File read tools:** Claude Code's `Read` and Copilot's `view`, when the path is a source.
+- **File read tools:** Claude Code's `Read`, Copilot's `view`, and Copilot's `str_replace_editor` with its `view` command, when the path is a source.
 - **Shell commands** (`Bash`, `PowerShell`, `bash`, `powershell`): every source the command names whose whole text its output shows. A command that only names a source, such as `git status -- <path>`, doesn't read it.
 - **`open-forge context` output:** every source the result lists, in text or JSON form.
 
@@ -78,9 +78,9 @@ When the agent reads a file outside `.agents/`, or edits any file, the plugin as
 4. Sources in the result that aren't loaded yet are the additions. They're delivered in full, packed within the budget. The notice names the working files each one applies to, from the CLI's `applicability.matchingPaths`, so one batch never labels a rule with another file's match. An addition that matched no file itself, such as a required child of a selected scope, says why the CLI included it instead.
 5. The additions delivered in full are recorded with the `rule` origin. When some were only listed by path, the files sent to the CLI stay unchecked, so the next read or edit of them lists or delivers those rules again.
 
-Read tools are Claude Code's `Read` and Copilot's `view`. In every harness, a file named in a shell command counts as read when it exists in the workspace. Words that start with `-` or contain glob or variable characters are skipped, and only the first 32 named files are considered. Codex has no separate read tool, so shell commands are how its reads reach the check.
+Read tools are Claude Code's `Read`, Copilot's `view`, and Copilot's `str_replace_editor` with its `view` command. In every harness, a file named in a shell command counts as read when it exists in the workspace. Words that start with `-` or contain glob or variable characters are skipped, and only the first 32 named files are considered. Codex has no separate read tool, so shell commands are how its reads reach the check.
 
-Edit tools are Claude Code's `Edit`, `Write`, `MultiEdit`, and `NotebookEdit`, Codex's `apply_patch` with the paths of every `Add`, `Update`, `Delete`, and `Move to` line, and Copilot's `edit` and `create`.
+Edit tools are Claude Code's `Edit`, `Write`, `MultiEdit`, and `NotebookEdit`, Codex's `apply_patch` with the paths of every `Add`, `Update`, `Delete`, and `Move to` line, and Copilot's `edit`, `create`, `apply_patch`, and `str_replace_editor` with any other command. GitHub lists Copilot's `apply_patch` and `str_replace_editor` without documenting their arguments, so the plugin reads a patch from plain-text arguments or a `command`, `input`, or `patch` field, and the editor's `path` and `command` fields as the text editor tool defines them.
 
 Every harness delivers tool-hook context with the tool's result. Rules found through a read therefore arrive before the agent's next step, and their notice asks the agent to follow them when it changes or reviews the file. Rules found through an edit arrive after that edit has run. Their notice says so and asks the agent to check the edit against them. Codex checks on `PreToolUse`, and Claude Code and Copilot after the tool, because those are the phases whose context reaches the model.
 

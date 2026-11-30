@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { editorTool, patchTool, rawInputField } from "../../events/tool-paths.ts";
 import { Harness, parseHarness, parsePluginEvent, PluginEvent } from "../../harness.ts";
+import { isRecord, stringField } from "../../json/json-value.ts";
 import { SourcePath, workspaceDirectory } from "../../__tests__/memory-workspace.ts";
 import { parseHookInput } from "../hook-input.ts";
 import { hookEventName, renderHookOutput } from "../hook-output.ts";
@@ -9,6 +14,7 @@ const sessionId = "session-1";
 const agentId = "agent-1";
 const toolName = "Read";
 const toolResponse = "file text";
+const copilotHooksFile = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "hooks", "copilot-hooks.json");
 
 test("Claude Code and Codex input uses snake_case fields", () => {
   const stdin = JSON.stringify({ session_id: sessionId, cwd: workspaceDirectory, tool_name: toolName, tool_input: { file_path: SourcePath.memory }, tool_response: toolResponse });
@@ -27,6 +33,23 @@ test("Copilot input uses camelCase fields, with tool arguments as a JSON string 
     toolResult: { textResultForLlm: toolResponse },
   });
   assert.deepEqual(parseHookInput(stdin, "").tool, { name: toolName, input: { path: SourcePath.memory }, response: toolResponse });
+});
+
+test("Copilot tool arguments sent as plain text, such as a patch, are kept as one field", () => {
+  const patch = `*** Begin Patch\n*** Add File: ${SourcePath.memory}\n*** End Patch`;
+  for (const toolArgs of [patch, JSON.stringify(patch)]) {
+    const stdin = JSON.stringify({ sessionId, toolName: patchTool, toolArgs });
+    assert.deepEqual(parseHookInput(stdin, "").tool?.input, { [rawInputField]: patch });
+  }
+});
+
+test("the Copilot after-tool matcher covers its patch and text editor tools", () => {
+  const hooks: unknown = JSON.parse(readFileSync(copilotHooksFile, "utf8"));
+  const matcher = isRecord(hooks) && isRecord(hooks["hooks"]) && Array.isArray(hooks["hooks"]["postToolUse"]) ? hooks["hooks"]["postToolUse"][0] : undefined;
+  const pattern = isRecord(matcher) ? stringField(matcher, "matcher") : undefined;
+  // Copilot compiles the matcher as ^(?:PATTERN)$ against the full tool name.
+  const matches = new RegExp(`^(?:${pattern ?? ""})$`, "u");
+  assert.ok([patchTool, editorTool].every((name) => matches.test(name)));
 });
 
 test("an event inside a subagent carries its agent ID in either spelling", () => {
