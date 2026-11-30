@@ -1,7 +1,7 @@
 {
   "name": "open-forge",
   "version": "0.1.0",
-  "description": "Loads Open Forge startup context when a session starts, and adds skills to install Open Forge, load context for files, and save outcomes to Memory.",
+  "description": "Delivers Open Forge startup context, applyTo rules on reads and edits, change notices, and restored context after compaction, with skills to install Open Forge, load context for files, and save outcomes to Memory.",
   "author": { "name": "TheLithiumForge" },
   "homepage": "https://thelithiumforge.github.io/open-forge/",
   "repository": "https://github.com/TheLithiumForge/open-forge",

@@ -196,6 +196,8 @@ Full Core supplies 20 Markdown files, including a guide for people and four supp
 
 I built Open Forge to work beside your harness, the tool that runs your agent. Anything that reads `AGENTS.md` (or the `CLAUDE.md` bridge) can use it. Keep your hooks, custom agents, and tools. If you want to define them once for several harnesses, a translator such as [APM](https://github.com/microsoft/apm) can install them where each harness looks for them.
 
+For Claude Code, Codex, and GitHub Copilot, the optional [harness plugin](https://thelithiumforge.github.io/open-forge/docs/plugin) delivers this context through hooks.
+
 ## What you get
 
 This is the Full Core inventory with the default `.agents` context folder. Essentials omits Guidance, Maps, Templates, and Archived Memory. Minimal keeps `AGENTS.md`, `CLAUDE.md`, the loader, the guide for people, Directives and Crystallized Memory. Custom follows your selection. No preset installs optional Extensions.
@@ -518,6 +520,7 @@ Some limits to know before you adopt it:
 - [Documentation site](https://thelithiumforge.github.io/open-forge/): getting started, concepts, and a file-by-file tour of every Extension.
 - [Demos](demos/): try Open Forge on a new project and on a half-built one, with checks for the result.
 - [CLI reference](docs/cli.md): every command, option, status, and exit code.
+- [Harness plugin guide](https://thelithiumforge.github.io/open-forge/docs/plugin): optional hooks for Claude Code, Codex, and GitHub Copilot, and what they deliver.
 - [Extension guide](docs/extensions.md): packages, dependencies, and customization.
 - [Development guide](docs/development.md): local setup, contributions, and verification.
 

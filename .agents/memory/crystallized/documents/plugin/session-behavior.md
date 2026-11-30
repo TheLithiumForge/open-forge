@@ -123,4 +123,4 @@ These would help, and each needs evidence or a decision first:
 - **Stale navigation before the agent stops.** The navigation check now runs on the next prompt. Reporting it before the agent ends its turn needs a blocking stop hook, which the [boundary](architecture.md#boundary) currently excludes.
 - **A loaded-sources view.** A skill that shows the ledger would make injected context inspectable from the session.
 - **Codex compaction and subagents,** once Codex output on `PreCompact` and `SubagentStart` is verified.
-- **Measurement.** The help pointer harness can compare sessions with and without the plugin on dropped startup reads, missed `applyTo` rules, and the ledger's reread counts.
+- **Measurement.** Comparing sessions with and without the plugin would show its effect on dropped startup reads, missed `applyTo` rules, and the ledger's reread counts.

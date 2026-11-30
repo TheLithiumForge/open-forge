@@ -55,7 +55,7 @@ An agent doesn't need to know everything, but it does need to know where everyth
 
 This is **Adaptive Context Engineering (ACE)**: start from the task, bring in context as the work unfolds, and keep what's useful next time. [Loading and tags](concepts/loading-and-tags.md) explains the exact rules.
 
-Open Forge works with any harness, the tool that runs your agent, that reads `AGENTS.md` or the `CLAUDE.md` bridge. Keep your hooks, custom agents, and tools. A translator such as [APM](https://github.com/microsoft/apm) can help install harness-specific definitions in several tools.
+Open Forge works with any harness, the tool that runs your agent, that reads `AGENTS.md` or the `CLAUDE.md` bridge. Keep your hooks, custom agents, and tools. A translator such as [APM](https://github.com/microsoft/apm) can help install harness-specific definitions in several tools. For Claude Code, Codex, and GitHub Copilot, the optional [harness plugin](plugin/index.md) delivers Open Forge context through hooks.
 
 ## Three parts, one of them required
 
@@ -64,6 +64,8 @@ Open Forge works with any harness, the tool that runs your agent, that reads `AG
 | **Framework**  | The Markdown files listed below: Core (routing, loading, content roles) and Memory (what's worth remembering). | Yes. This is Open Forge.                             |
 | **Extensions** | Optional packages of more files: planning records, workflows, templates, project documents.                    | No. Install the ones that fit.                       |
 | **CLI**        | The `open-forge` command. It finds context, keeps navigation correct, and installs or updates files.           | No. Everything it does, you can do by editing files. |
+
+The harness plugin is an optional add-on to the CLI. It runs the CLI from Claude Code, Codex, and GitHub Copilot hooks, and the workspace means the same without it.
 
 ## How it fits together
 

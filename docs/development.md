@@ -12,6 +12,8 @@ Read `AGENTS.md` and `.agents/loader.md`, then select the scopes relevant to you
 | `src/extensions/`       | First-party Extension packages                                   |
 | `src/cli/`              | Native CLI implementation and tests                              |
 | `src/docusaurus/`       | The documentation site                                           |
+| `src/plugin/`           | The optional harness plugin for Claude Code, Codex, and Copilot  |
+| `.claude-plugin/`       | The plugin marketplace that harnesses install the plugin from    |
 | `demos/`                | Demo projects for trying Open Forge with an agent                |
 | `scripts/`              | Repository build, delivery, package, and agent tooling           |
 | `.agents/`              | This repository's own rules, current knowledge, and work context |
@@ -108,6 +110,7 @@ Use `npm run check:delivery` for delivery TypeScript, lint and formatting,
 `npm run check:dotnet` for C# formatting and warning-level diagnostics, and
 `npm run test:delivery` for the delivery helpers. `npm run test:agent-tooling`
 checks the separate repository agent tools.
+Use `npm run test:plugin` for the harness plugin.
 
 Use `npm run check:docs` for the offline documentation gate. It reuses the
 pinned .NET Markdown parser to check local links and anchors in `README.md`,

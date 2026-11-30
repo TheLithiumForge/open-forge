@@ -123,13 +123,13 @@ Putting adapters in the CLI would tie a harness-neutral tool to four changing ho
 
 ## Phases
 
-1. **Thin plugin.** Marketplace files in this repository, one plugin folder with Claude Code, Codex, and Copilot manifests, the startup hook, the four skills, and the launcher. An OpenCode module published from the existing npm package. Measure startup adherence and token cost against the plain files with the eval harness before claiming any gain. The 2026-11-13 help pointer experiment showed that a pointer in the managed block does nothing, so the measurement must test injected content, not another pointer.
+1. **Thin plugin.** Marketplace files in this repository, one plugin folder with Claude Code, Codex, and Copilot manifests, the startup hook, the four skills, and the launcher. An OpenCode module published from the existing npm package. Measure startup adherence and token cost against the plain files before claiming any gain. The measurement should test injected content, not another pointer in the managed block.
 2. **Loader hooks.** `applyTo` injection, #KeepInMind refresh after compaction and at subagent start, and the closeout reminder. Measure `applyTo` adherence specifically, and compare Claude Code's before-edit injection with Copilot's after-read injection.
 3. **Optional reach.** Agents for Extension roles and tools or an MCP server, each only with evidence.
 
 ## MVP
 
-The maintainer asked for an MVP for Claude Code, Codex, and Copilot on 2026-11-22. It lives in [`src/plugin/`](../../../../src/plugin/README.md) on `feature/harness-plugin-mvp` and covers the startup part of Phase 1: three manifests, one hook file per harness calling one TypeScript script, and the `install`, `context`, and `remember` skills. It has no `bin/` launcher, so it needs the CLI on `PATH` and Node.js 22.18 or later.
+The maintainer asked for an MVP for Claude Code, Codex, and Copilot on 2026-11-22. It lives in [`src/plugin/`](../../../../src/plugin/README.md) on `feature/harness-plugin` and covers the startup part of Phase 1: three manifests, one hook file per harness calling one TypeScript script, and the `install`, `context`, and `remember` skills. It has no `bin/` launcher, so it needs the CLI on `PATH` and Node.js 22.18 or later.
 
 It answers the startup ownership decision provisionally, and reversibly: the hook leaves out what each harness already loads. In Claude Code that's every file `CLAUDE.md` imports, so the bridge keeps the loader and the hook adds the rest. In Codex and Copilot it's `AGENTS.md`.
 
@@ -149,7 +149,7 @@ The maintainer asked on 2026-11-22 whether the startup hook helps with compactio
 
 What the startup hook covers:
 
-- **Dropped startup reads.** The 2026-11-13 help pointer experiment found that weaker agents skip required startup files even after `open-forge context` returns them. Injected text can't be skipped that way, which makes this the gap the MVP most directly addresses.
+- **Dropped startup reads.** Weaker agents can skip required startup files even after `open-forge context` returns them. Injected text can't be skipped that way, which makes this the gap the MVP most directly addresses.
 - **Compaction.** The hook matches the `compact` source in Claude Code and Codex, so the startup set returns after compaction. Copilot's `preCompact` only notifies. Codex compaction wasn't exercised in the live run.
 
 What it doesn't cover:
@@ -164,9 +164,9 @@ Recommended next hooks, all deterministic and computed by the CLI from the files
 2. **`applyTo` on file access.** Inject `context --for <path> --additions-only` when a tool reads or edits a file. Claude Code supports this before the call. Copilot supports it after the call. Codex `PreToolUse` and `PostToolUse` context injection is unconfirmed.
 3. **Paths named in the prompt.** A prompt hook takes file paths that appear literally in the user's prompt and injects their `applyTo` additions. This is the deterministic part of a prompt-time injection.
 
-Not recommended for this plugin: injecting docs chosen by searching the prompt's meaning. Choosing relevant material is a search tool's job, not the routing contract the CLI keeps. The 2026-11-20 search baselines also showed that a search tool cut agent cost without changing accuracy for a strong model, and CodeGraph's always-on prompt hook was an open concern there, not a model to copy. A separate search tool can offer its own prompt hook, and the user can install both.
+Not recommended for this plugin: injecting docs chosen by searching the prompt's meaning. Choosing relevant material is a search tool's job, not the routing contract the CLI keeps. A separate search tool can offer its own prompt hook, and the user can install both.
 
-Measure before building: the help pointer harness can run the same Open Forge tasks with the hook on and off, with a weaker model, and count dropped startup reads and missed `applyTo` rules.
+Measure before building: run the same Open Forge tasks with the hook on and off, with a weaker model, and count dropped startup reads and missed `applyTo` rules.
 
 ## Risks And Interactions
 

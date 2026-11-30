@@ -253,4 +253,8 @@ open-forge extension install development-toolkit --dry-run
 
 The [Extensions](../extensions/index.md) section explains what each package installs and what every file is for.
 
+## Add the harness plugin (optional)
+
+If you use Claude Code, Codex, or GitHub Copilot, the optional harness plugin delivers Open Forge context through their hooks: the startup set when a session starts, `applyTo` rules when work reaches a file, and notices when a source changes. It needs the CLI from step 1. [Install the plugin](../plugin/index.md#install) from the Open Forge marketplace in your harness.
+
 **Next:** [Ten-minute guide](ten-minute-guide.md).

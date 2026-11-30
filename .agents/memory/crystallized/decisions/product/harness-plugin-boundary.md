@@ -8,15 +8,15 @@ open-forge:
 
 ## Context
 
-Every Open Forge loading rule depends on the agent choosing to follow the loader. On 2026-11-13, an experiment with 222 trials found that weaker agents skip required startup files even after `open-forge context` returns them. Claude Code, Codex, and GitHub Copilot all offer plugins with hooks that can add context at session start, around tool calls, and at subagent start.
+Every Open Forge loading rule depends on the agent choosing to follow the loader. Weaker agents can skip required startup files even after `open-forge context` returns them. Claude Code, Codex, and GitHub Copilot all offer plugins with hooks that can add context at session start, around tool calls, and at subagent start.
 
-Hooks could also inject material chosen by searching the prompt's meaning, the way CodeGraph adds a prompt hook. On 2026-11-20, search baselines showed that a search tool cut agent cost without changing a strong model's accuracy.
+Hooks could also inject material chosen by searching the prompt's meaning, the way CodeGraph adds a prompt hook. Choosing material by meaning is a search tool's job, not the CLI's routing contract.
 
 ## Decision
 
 The maintainer accepted this boundary on 2026-11-22.
 
-Open Forge ships an optional plugin for Claude Code, Codex, and GitHub Copilot. The plugin delivers only what the routing contract determines: the startup set, sources returned after compaction, `applyTo` rules for files the agent edits, and facts about loaded sources, such as a change on disk. The CLI computes all of it from the workspace files.
+Open Forge ships an optional plugin for Claude Code, Codex, and GitHub Copilot. The plugin delivers only what the routing contract determines: the startup set, sources returned after compaction, `applyTo` rules for files the agent reads or edits, and facts about loaded sources, such as a change on disk. The CLI computes all of it from the workspace files.
 
 Choosing possibly relevant files for a prompt is relevance judgment. It belongs to a separate search tool, such as rune, which can ship its own prompt hook.
 
