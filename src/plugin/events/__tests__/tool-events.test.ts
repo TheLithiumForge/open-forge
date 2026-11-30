@@ -31,7 +31,7 @@ test("a prompt reports a changed source once and drops a deleted one", () => {
 
 test("a read through a tool is recorded with the read origin", () => {
   const workspace = memoryWorkspace();
-  const read = toolEffects({ name: "Read", input: { file_path: `${workspaceDirectory}/${SourcePath.decision}` }, response: "" }, workspaceDirectory);
+  const read = toolEffects({ name: "Read", input: { file_path: `${workspaceDirectory}/${SourcePath.decision}` }, response: "" }, workspace);
   const ledger = recordToolEffects(workspace, started(workspace), read);
   assert.equal(ledger.sources[SourcePath.decision]?.origin, SourceOrigin.read);
 });
@@ -50,7 +50,7 @@ test("applyTo rules for an edited file are delivered once and recorded with the 
 test("an edit to a source checks the rules for its Markdown file", () => {
   const writingRules = SourcePath.pythonRules;
   const workspace = memoryWorkspace({ rules: () => [writingRules], conditions: [{ path: writingRules, conditions: [[markdownPattern]] }] });
-  const edit = toolEffects({ name: "Edit", input: { file_path: SourcePath.decision }, response: "" }, workspaceDirectory);
+  const edit = toolEffects({ name: "Edit", input: { file_path: SourcePath.decision }, response: "" }, workspace);
   const result = checkRules(workspace, recordToolEffects(workspace, started(workspace), edit), edit.workingFiles, edit.readFiles);
   assert.deepEqual(workspace.requests.at(-1)?.workingFiles, [SourcePath.decision]);
   assert.equal(result.ledger.sources[writingRules]?.origin, SourceOrigin.rule);

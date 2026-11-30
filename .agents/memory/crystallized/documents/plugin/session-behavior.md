@@ -61,7 +61,7 @@ Copilot ignores context on this event. There, the plugin still counts the prompt
 After a tool runs, the plugin records every source the agent read:
 
 - **File read tools:** Claude Code's `Read` and Copilot's `view`, when the path is a source.
-- **Shell commands** (`Bash`, `PowerShell`, `bash`, `powershell`): every source path named in the command.
+- **Shell commands** (`Bash`, `PowerShell`, `bash`, `powershell`): every source the command names whose whole text its output shows. A command that only names a source, such as `git status -- <path>`, doesn't read it.
 - **`open-forge context` output:** every source the result lists, in text or JSON form.
 
 A source the agent edits itself gets a new hash without a change notice.

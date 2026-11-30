@@ -40,7 +40,7 @@ function toolUse(event: PluginEvent, harness: Harness, input: HookInput, workspa
   if (input.tool === undefined) {
     return nothing(ledger);
   }
-  const effects = toolEffects(input.tool, workspace.directory, input.cwd);
+  const effects = toolEffects(input.tool, workspace, input.cwd);
   const startup = startupForTools(workspace, ledger, input.agentId);
   const recorded = event === PluginEvent.afterTool ? recordToolEffects(workspace, startup.ledger, effects) : startup.ledger;
   const rules = ruleCheckEvent[harness] === event ? checkRules(workspace, recorded, effects.workingFiles, effects.readFiles) : nothing(recorded);

@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SourcePath, WorkingFile, workspaceDirectory } from "../../__tests__/memory-workspace.ts";
+import { memoryWorkspace, SourcePath, WorkingFile, workspaceDirectory } from "../../__tests__/memory-workspace.ts";
 import { CliStatus } from "../../context/cli-result.ts";
 import { noEffects, toolEffects, type ToolCall } from "../tool-paths.ts";
 
 const call = (name: string, input: ToolCall["input"], response = ""): ToolCall => ({ name, input, response });
-const effects = (tool: ToolCall) => toolEffects(tool, workspaceDirectory);
+const workspace = memoryWorkspace();
+const effects = (tool: ToolCall) => toolEffects(tool, workspace);
+/** What a shell prints for a source: its text with Windows line ends and a trailing line break. */
+const printed = (path: string): string => `${(workspace.files.get(path) ?? "").replaceAll("\n", "\r\n")}\r\n`;
 const subfolder = "src";
 const csharpFileName = WorkingFile.csharp.slice(subfolder.length + 1);
 /** More words than a caller checks as read files, so the file's position in the command can't hide it. */
@@ -29,7 +32,7 @@ test("a file named after many other words of a shell command is still found", ()
 });
 
 test("a relative path starts at the agent's current folder, which can be below the workspace root", () => {
-  const fromSubfolder = (tool: ToolCall) => toolEffects(tool, workspaceDirectory, `${workspaceDirectory}/${subfolder}`);
+  const fromSubfolder = (tool: ToolCall) => toolEffects(tool, workspace, `${workspaceDirectory}/${subfolder}`);
   assert.deepEqual(fromSubfolder(call("Bash", { command: `cat ${csharpFileName}` })).readFiles, ["src/cat", WorkingFile.csharp]);
   assert.deepEqual(fromSubfolder(call("apply_patch", { command: `*** Update File: ${csharpFileName}` })).workingFiles, [WorkingFile.csharp]);
   assert.deepEqual(fromSubfolder(call("Read", { file_path: `${workspaceDirectory}/${SourcePath.memory}` })).readSources, [SourcePath.memory]);
@@ -49,9 +52,16 @@ test("a Codex patch yields every added, updated, deleted, and moved path", () =>
   assert.deepEqual(result.editedSources, [SourcePath.decision]);
 });
 
-test("a shell command records the sources it names", () => {
+test("a shell command reads the sources it names whose whole text its output shows", () => {
   const command = `Get-Content -LiteralPath '${SourcePath.memory}'; cat ${SourcePath.loader.replaceAll("/", "\\")}`;
-  assert.deepEqual(effects(call("Bash", { command })).readSources, [SourcePath.memory, SourcePath.loader]);
+  workspace.files.set(SourcePath.memory, [SourcePath.memory, SourcePath.loader].join("\n"));
+  const output = [printed(SourcePath.memory), printed(SourcePath.loader)].join("");
+  assert.deepEqual(effects(call("Bash", { command }, output)).readSources, [SourcePath.memory, SourcePath.loader]);
+});
+
+test("a shell command that only names a source doesn't read it", () => {
+  const command = `git status -- ${SourcePath.memory}`;
+  assert.deepEqual(effects(call("Bash", { command }, `modified: ${SourcePath.memory}`)).readSources, []);
 });
 
 test("an open-forge context run records the sources it printed, in text or JSON", () => {

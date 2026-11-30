@@ -1,6 +1,7 @@
-import { parseContextResult } from "../context/context-result.ts";
-import { agentsFolder, isSourcePath, toWorkspacePath } from "../context/source-files.ts";
+import { isSourcePath } from "../context/source-files.ts";
 import { stringField, type JsonRecord } from "../json/json-value.ts";
+import { shellReads } from "./shell-paths.ts";
+import { isWorkingFile, workspacePaths, type ToolLocation } from "./tool-location.ts";
 
 /** One tool call as the hook sees it, with the harness's field names removed. */
 export type ToolCall = {
@@ -30,28 +31,7 @@ const patchTools = new Set(["apply_patch"]);
 
 const pathFields = ["file_path", "notebook_path", "path"] as const;
 const commandField = "command";
-const cliName = "open-forge";
 const patchFileLine = /^\*\*\* (?:Add File|Update File|Delete File|Move to): (?<path>.+)$/gmu;
-const sourceInText = /[^\s'"`;|&<>()]*\.agents[\\/][^\s'"`;|&<>()]*?\.md\b/giu;
-const contextHeader = /^=== (?<path>\S+)(?: \([^)]*\))? ===$/gmu;
-/** Shell words that can't be part of a plain path, and characters a glob would expand. */
-const shellWordBreak = /[\s'"`;|&<>()=,]+/u;
-const globWord = /[*?[\]{}$]/u;
-const optionPrefix = "-";
-/** A long script has many words; only the first ones are tried as file names. The rule check caps the files that exist. */
-const maxNamedWords = 512;
-
-const isWorkingFile = (path: string): boolean => !path.startsWith(agentsFolder);
-
-/** Where the tool ran: the workspace root, and the agent's current folder, which relative paths start from. */
-type ToolLocation = {
-  readonly directory: string;
-  readonly cwd: string;
-};
-
-function workspacePaths(location: ToolLocation, rawPaths: readonly string[]): string[] {
-  return rawPaths.flatMap((raw) => toWorkspacePath(location.directory, raw.trim().replaceAll("\\", "/"), location.cwd) ?? []);
-}
 
 /**
  * Every edited path is a working file, and an edited source is also a source
@@ -61,25 +41,9 @@ function editEffects(paths: readonly string[]): ToolEffects {
   return { ...noEffects, editedSources: paths.filter(isSourcePath), workingFiles: paths };
 }
 
-/** Words of a shell command that could name a working file. The caller checks that each exists. */
-function shellNamedFiles(location: ToolLocation, command: string): string[] {
-  const words = command.split(shellWordBreak).filter((word) => word !== "" && !word.startsWith(optionPrefix) && !globWord.test(word));
-  return [...new Set(workspacePaths(location, words.slice(0, maxNamedWords)).filter(isWorkingFile))];
-}
-
-/** Sources a shell command names, and the sources an `open-forge context` run printed. */
-function shellReads(command: string, response: string): string[] {
-  const named = [...command.matchAll(sourceInText)].map((match) => match[0]);
-  if (!command.includes(cliName)) {
-    return named;
-  }
-  const printed = [...response.matchAll(contextHeader)].flatMap((match) => match.groups?.["path"] ?? []);
-  const fromJson = (parseContextResult(response.trim()) ?? []).map((source) => source.path);
-  return [...named, ...printed, ...fromJson];
-}
-
-export function toolEffects(tool: ToolCall, directory: string, cwd: string = directory): ToolEffects {
-  const location: ToolLocation = { directory, cwd };
+/** What a tool call did, judged from its name, input, and output. Relative paths start at `cwd`. */
+export function toolEffects(tool: ToolCall, workspace: Omit<ToolLocation, "cwd">, cwd: string = workspace.directory): ToolEffects {
+  const location: ToolLocation = { directory: workspace.directory, readFile: workspace.readFile, cwd };
   const name = tool.name.toLowerCase();
   const filePath = stringField(tool.input, ...pathFields);
   const command = stringField(tool.input, commandField) ?? "";
@@ -99,8 +63,7 @@ export function toolEffects(tool: ToolCall, directory: string, cwd: string = dir
     );
   }
   if (shellTools.has(name)) {
-    const reads = [...new Set(workspacePaths(location, shellReads(command, tool.response)).filter(isSourcePath))];
-    return { ...noEffects, readSources: reads, readFiles: shellNamedFiles(location, command) };
+    return { ...noEffects, ...shellReads(location, command, tool.response) };
   }
   return noEffects;
 }
