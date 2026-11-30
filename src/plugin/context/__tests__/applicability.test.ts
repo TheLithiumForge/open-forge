@@ -45,6 +45,13 @@ test("a pattern could match a file only when its literal start and end fit", () 
   assert.equal(couldMatch(emojiPattern, emojiFile), true);
 });
 
+test("a pattern could match a file whose letters differ only in case", () => {
+  assert.equal(couldMatch(csharpPattern, WorkingFile.csharp.toUpperCase()), true);
+  assert.equal(couldMatch(folderPattern.toUpperCase(), WorkingFile.csharp), true);
+  assert.equal(couldMatch(exactPattern, exactPattern.toUpperCase()), true);
+  assert.equal(couldMatch(exactPattern, WorkingFile.readme.toLowerCase()), false);
+});
+
 test("a source is a candidate only when every condition in its chain could match", () => {
   const chained = [{ path: SourcePath.csharpRules, conditions: [[exactPattern], [csharpPattern]] }];
   assert.deepEqual(candidateSources(chained, WorkingFile.csharp), []);
