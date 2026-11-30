@@ -34,10 +34,13 @@ src/plugin/
   .codex-plugin/plugin.json         Codex manifest
   .github/plugin/plugin.json        GitHub Copilot manifest
   hooks/<harness>-hooks.json        each harness's hook registrations
-  hook/                             entry point, harness input and output shapes
-  context/                          CLI calls and natively loaded sources
-  ledger/                           per-session record of loaded sources
+  harness.ts                        the harnesses and normalized event names
+  hook/                             entry point, harness input and output shapes, delivery table
+  context/                          CLI calls, applyTo conditions and prefilter, source files, natively loaded sources
+  ledger/                           per-session record of loaded sources, and its storage
   events/                           behavior for each normalized event
+  notices/                          notice wording, source packing, and fitting notices within a budget
+  json/                             JSON reading shared by hook input, CLI results, and the ledger
   skills/                           install, context, and remember
 ```
 
@@ -108,7 +111,7 @@ The budget covers the whole hook message, not one notice. Notices go out whole a
 
 The ledger is the plugin's only state. It records which Open Forge sources entered the session's context and how, so later events can tell what's already loaded, what changed, and what compaction removed.
 
-- **Location:** `<plugin data>/sessions/<session id>.json`, where the plugin data folder is the harness's `PLUGIN_DATA`, `CLAUDE_PLUGIN_DATA`, or `COPILOT_PLUGIN_DATA`. Events inside a subagent use a separate ledger, keyed by the agent ID that Claude Code and Copilot report.
+- **Location:** `<plugin data>/sessions/<session id>.json`, where the plugin data folder is the harness's `PLUGIN_DATA`, `CLAUDE_PLUGIN_DATA`, or `COPILOT_PLUGIN_DATA`. Events inside a subagent use a separate ledger, `<session id>--<agent id>.json`, keyed by the agent ID that Claude Code and Copilot report. Claude Code documents its data folder as `~/.claude/plugins/data/open-forge-open-forge/` and deletes it when the plugin is uninstalled. Codex and Copilot don't document a fixed path.
 - **Content:** the prompt count, a generation number that grows whenever a source is added, and one entry per source with its origin, the prompt it arrived in, and a hash of its content at that time. It also holds:
   - pending notices
   - the working files already checked for `applyTo` rules at a given generation
@@ -138,4 +141,4 @@ A hook must never break the session. Every failure ends the same way: no added c
 - Claude Code's validator accepts the plugin and the marketplace. A live Claude Code session isn't verified.
 - The Copilot hook commands run in Windows PowerShell 5, PowerShell 7, and Git Bash. A live Copilot session isn't verified.
 
-The [session behavior](session-behavior.md) defines what each event does. The user guide's [support comparison](../../../../../src/docusaurus/docs/plugin/support.md) presents the same harness differences for readers.
+The [session behavior](session-behavior.md) defines what each event does. The user guide's [support comparison](../../../../../src/docusaurus/docs/plugin/support.md) presents the same harness differences for readers, and its [troubleshooting page](../../../../../src/docusaurus/docs/plugin/troubleshooting.md) turns this failure behavior and the ledger location into checks for users.
