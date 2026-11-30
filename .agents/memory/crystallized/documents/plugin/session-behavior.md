@@ -48,7 +48,7 @@ Every start also removes ledgers untouched for 14 days.
 Each prompt starts a new prompt number in the ledger. Then the plugin checks every loaded source against the file on disk:
 
 - **Changed** since it was loaded: the notice names it and asks the agent to read it again. This is the loader's #KeepInMind recheck, done for every loaded source.
-- **Gone:** the notice names it and says to disregard it. The ledger drops it.
+- **Gone:** the notice names it and says to disregard it. The ledger drops it. A source whose real path now leaves the workspace, through a symbolic link or junction, counts as gone, as the [architecture](architecture.md#failure-behavior) defines.
 
 The ledger stores the new hashes, so each change is reported once. Pending notices go out with these.
 

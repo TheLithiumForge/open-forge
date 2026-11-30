@@ -70,8 +70,8 @@ The change applies from the next session. To remove the marketplace too, run `cl
 
 ## What you get
 
-- **Startup context.** The startup set arrives already read when a session starts. The plugin leaves out what the harness loads by itself.
-- **`applyTo` rules when work reaches a file.** When the agent reads or edits a file, the plugin asks the CLI which rules apply and delivers the new ones once. A read usually comes before an edit, so the rules are usually in context before the agent changes anything.
+- **Startup context.** The startup set arrives already read when a session starts. The plugin leaves out what the harness loads by itself. A short list follows it with the required rules that wait for a matching file, so the agent knows to read one before it changes such a file, even without a tool call.
+- **`applyTo` rules when work reaches a file.** When the agent reads or edits a file, the plugin asks the CLI which rules apply and delivers the new ones once, each labeled with the files it applies to. Editing a source counts too, so a rule for `**/*.md` reaches an agent that edits workspace Markdown. A read usually comes before an edit, so the rules are usually in context before the agent changes anything.
 - **Change notices.** The agent hears which sources it read have changed or been deleted since, so it doesn't keep following an old version.
 - **Stale navigation.** After the agent edits sources, the plugin reports generated `Entries` that `open-forge index` would still change.
 - **Compaction that keeps the right things.** After compaction, the startup set comes back with the sources from the latest prompt. Older sources are listed by path, so the agent can read one again if the work returns to it.
@@ -87,6 +87,7 @@ The plugin tries not to deliver anything twice:
 - It never delivers files the harness already loaded, such as the files your `CLAUDE.md` imports.
 - It delivers each `applyTo` rule once per session, however many matching files the agent touches.
 - It reads the workspace's `applyTo` conditions once per session. A file that no unloaded rule could match costs no CLI run.
+- When sources don't all fit in one hook message, the rest are named by path for the agent to read. A named source isn't sent again unless it changes or compaction removes it.
 - Compaction is the one point where context is dropped, so that's where the plugin decides what comes back.
 
 It keeps a small record of what it delivered for each session in the harness's plugin data folder. That record never holds workspace meaning, and the plugin removes records untouched for 14 days. [Troubleshooting](troubleshooting.md#the-session-record) says where it lives and when to delete it.
@@ -97,4 +98,5 @@ It keeps a small record of what it delivered for each session in the harness's p
 - **Rules from an edit arrive after that edit.** Every harness delivers hook context with a tool's result. When the agent edits a file it never read, the rules come with the edit's result, and the agent has to check its edit against them. In one Codex session, a low-effort agent cited the rule and still didn't fix its edit.
 - **It never blocks the agent.** It doesn't stop a tool call, a prompt, or the end of a turn.
 - **It doesn't choose by relevance.** The plugin delivers what loading tags, `applyTo` conditions, and the files themselves determine. Finding material that might be relevant to a prompt is a separate search tool's job, and such a tool can run its own hook beside this one.
+- **It doesn't write harness rule files.** The plugin never generates files such as `.github/instructions/*.instructions.md` or `.claude/rules/*.md`. Your workspace stays the same for every harness, and the hooks are the only way the plugin delivers rules.
 - **Edits outside the session aren't picked up at once.** If someone else changes an `applyTo` condition during a session, the plugin uses the new condition after the agent edits a source or when the next session starts.

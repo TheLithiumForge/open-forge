@@ -32,6 +32,12 @@ When the plugin can't run `open-forge`, the session starts with one line instead
 
 Install the CLI as the [installation guide](../getting-started/installation.md) describes, and check it with `open-forge --version`. The harness needs to see it on its `PATH`. A harness started from a desktop app or an editor may keep the `PATH` it started with, so restart it after you install the CLI.
 
+The plugin remembers nothing from a failed CLI run, so it asks again when it next needs the answer. Once the CLI works, the next tool call in the same session delivers the startup set that the session start couldn't.
+
+## A source is missing from what arrives
+
+The plugin reads a source only when its real path stays inside the workspace, as the CLI does. A source that a symbolic link or junction resolves to a place outside the workspace counts as missing. The plugin never delivers it, and the next prompt reports it as gone if it was loaded. Move the file into the workspace, or point the link at a place inside it.
+
 ## The first rule check is slow
 
 The first time a session checks a file for `applyTo` rules, the plugin runs `open-forge find` once to read the workspace's conditions. In the Open Forge repository that first check took about 2.6 seconds. Later reads that no unloaded rule could match need no CLI run and took about 170 milliseconds. The conditions are read again only after the agent edits a source.

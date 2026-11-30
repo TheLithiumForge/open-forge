@@ -8,8 +8,8 @@ The [harness plugin guide](../docusaurus/docs/plugin/index.md) covers installing
 
 ## What you get
 
-- **Startup context.** When a session starts, the startup set arrives already read. The plugin leaves out what the harness loads by itself: the files your `CLAUDE.md` imports in Claude Code, and `AGENTS.md` in Codex and Copilot.
-- **`applyTo` rules when work reaches a file.** When the agent reads or edits a file, the plugin asks the CLI which rules apply and delivers the new ones, once each. A read usually comes before an edit, so the rules are usually in context before the agent changes the file.
+- **Startup context.** When a session starts, the startup set arrives already read. The plugin leaves out what the harness loads by itself: the files your `CLAUDE.md` imports in Claude Code, and `AGENTS.md` in Codex and Copilot. A short list follows with the required rules that wait for a matching file.
+- **`applyTo` rules when work reaches a file.** When the agent reads or edits a file, the plugin asks the CLI which rules apply and delivers the new ones, once each, labeled with the files they apply to. A read usually comes before an edit, so the rules are usually in context before the agent changes the file.
 - **Compaction that keeps the right things.** After compaction, the startup set comes back with the sources loaded during the latest prompt. Sources from earlier prompts are released and listed by path, so the agent can reload one if the work returns to it.
 - **Compaction summaries that keep the reasoning.** In Claude Code, the plugin tells the summarizer it can drop the text the plugin restores, and to keep which sources the task relied on and why.
 - **Change notices.** On each prompt, the plugin tells the agent which loaded sources changed or disappeared since it read them.
