@@ -44,6 +44,10 @@ function loadedSources(value: JsonRecord): Readonly<Record<string, LoadedSource>
   return Object.fromEntries(entries.flatMap(([path, entry]) => (entry === undefined ? [] : [[path, entry]])));
 }
 
+function isPointed(value: unknown): value is Readonly<Record<string, readonly string[]>> {
+  return isRecord(value) && Object.values(value).every(isStringList);
+}
+
 function isConditionedSource(value: unknown): value is ConditionedSource {
   return isRecord(value) && isString(value["path"]) && Array.isArray(value["conditions"]) && value["conditions"].every(isStringList);
 }
@@ -57,16 +61,16 @@ export function parseLedger(value: unknown): Ledger | undefined {
   if (!isRecord(value) || value["schemaVersion"] !== ledgerSchemaVersion) {
     return undefined;
   }
-  const { prompt, generation, sources, listed, checked, conditions, rereads, pending, sourcesEdited } = value;
+  const { prompt, generation, sources, listed, pointed, checked, conditions, rereads, pending, sourcesEdited } = value;
   if (typeof prompt !== "number" || typeof generation !== "number" || typeof rereads !== "number" || !isRecord(sources) || !isNumberRecord(checked)) {
     return undefined;
   }
-  if (!isConditions(conditions) || !isStringList(pending) || typeof sourcesEdited !== "boolean") {
+  if (!isConditions(conditions) || !isStringList(pending) || typeof sourcesEdited !== "boolean" || !isPointed(pointed)) {
     return undefined;
   }
   const parsedSources = loadedSources(sources);
   const parsedListed = listedSources(listed);
   return parsedSources === undefined || parsedListed === undefined
     ? undefined
-    : { schemaVersion: ledgerSchemaVersion, prompt, generation, sources: parsedSources, listed: parsedListed, checked, conditions, rereads, pending, sourcesEdited };
+    : { schemaVersion: ledgerSchemaVersion, prompt, generation, sources: parsedSources, listed: parsedListed, pointed, checked, conditions, rereads, pending, sourcesEdited };
 }
