@@ -80,6 +80,34 @@ internal sealed class ContextRequestParser
         return ContextLinkExpansion.Bounded(depth);
     }
 
+    internal ContextOnDemandMatchScope ParseOnDemandMatches(ContextBindingInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        if (input.OnDemandMatchesFacts is not { IsExplicit: true } facts)
+        {
+            return ContextOnDemandMatchScope.Visible;
+        }
+
+        var spelling = input.OnDemandMatchesValues.LastOrDefault();
+        if (facts.IdentifierCount != 1 || facts.ValueCount != 1)
+        {
+            throw new ContextBindingException(
+                error: ContextBindingError.OnDemandMatches,
+                subject: spelling,
+                message: "On-demand-matches must occur exactly once with visible or workspace.");
+        }
+
+        return spelling switch
+        {
+            ContextDefinitions.Visible => ContextOnDemandMatchScope.Visible,
+            ContextDefinitions.Workspace => ContextOnDemandMatchScope.Workspace,
+            _ => throw new ContextBindingException(
+                error: ContextBindingError.OnDemandMatches,
+                subject: spelling,
+                message: "On-demand-matches must be visible or workspace."),
+        };
+    }
+
     private static IReadOnlyList<string> SplitContent(string value)
     {
         var parts = new List<string>();

@@ -14,6 +14,8 @@ Behavior:
   Repeat --for for every known working file, including planned files.
   File conditions are evaluated against those workspace paths. Without them,
   affected conditions remain pending.
+  Unloaded sources whose applyTo matches a --for path are listed as on-demand
+  matches.
   --additions-only needs a source and omits the startup set.
   By default, return frontmatter and body. Source content stays exact.
   This command changes no files and asks no questions.
@@ -29,13 +31,19 @@ Options:
       Follow contained local Markdown links to a positive depth or all.
   --for <path>                Workspace file path used to evaluate applyTo
                               conditions. Repeat for additional files.
+  --on-demand-matches <visible|workspace>
+      List unloaded sources that match --for from visible Entries or the whole
+      workspace. Default: visible.
 
 Global options: --workspace, --format, --detail, --detail-filter, --help,
 --version. See open-forge --help.
 
 Details:
   Selection: All inherited file conditions must match the same --for path.
-  Without paths, affected selection is incomplete.
+  Without paths, affected selection is incomplete. On-demand matches list
+  untagged entries of loaded catalogues by default. --on-demand-matches
+  workspace lists every matching source, including those below unselected
+  scopes. Matches are pointers, never loaded content.
   Content and links: Content parts are metadata, paths, frontmatter, headings,
   body, and section:<name>. Supply one comma-separated --content value. Escape
   commas and backslashes in section names. Generated delimiters surround each

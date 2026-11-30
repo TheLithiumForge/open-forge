@@ -7,6 +7,15 @@ internal static class ContextText
     // @OpenForgeText context.message.invalid-follow-links-value
     internal static string InvalidFollowLinks(string value) => $"Invalid --follow-links value: {value}. Use a positive number or all.";
 
+    // @OpenForgeText context.message.invalid-on-demand-matches-value
+    internal static string InvalidOnDemandMatches(string value) => $"Invalid --on-demand-matches value: {value}. Use visible or workspace.";
+
+    // @OpenForgeText context.heading.on-demand-matches
+    internal static string HeadingOnDemandMatches() => "On-demand sources matching --for (not loaded):";
+
+    // @OpenForgeText context.wording.on-demand-load-hint
+    internal static string OnDemandLoadHint(string command) => $"Load one with: {command}";
+
     // @OpenForgeText context.wording.startup-unavailable
     internal static string StartupUnavailable(string path) => $"Startup context is unavailable in {path}.";
 
@@ -166,6 +175,10 @@ internal static class ContextText
     internal static string TitleInvalidWorkingPath()
         => "Invalid working path";
 
+    // @OpenForgeText context.title.invalid-on-demand-matches
+    internal static string TitleInvalidOnDemandMatches()
+        => "Invalid on-demand matches";
+
     // @OpenForgeText context.title.applicability-pending
     internal static string TitleApplicabilityPending()
         => "applyTo conditions are pending";
@@ -260,7 +273,7 @@ internal static class ContextText
 
     // @OpenForgeText context.context.help.behavior
     internal static string HelpBehavior()
-        => "With no source, read the required startup files.\nAdd source IDs or exact .agents paths to read their required context.\nRepeat --for for every known working file, including planned files.\nFile conditions are evaluated against those workspace paths. Without them, affected conditions remain pending.\n--additions-only needs a source and omits the startup set.\nBy default, return frontmatter and body. Source content stays exact.\nThis command changes no files and asks no questions.";
+        => "With no source, read the required startup files.\nAdd source IDs or exact .agents paths to read their required context.\nRepeat --for for every known working file, including planned files.\nFile conditions are evaluated against those workspace paths. Without them, affected conditions remain pending.\nUnloaded sources whose applyTo matches a --for path are listed as on-demand matches.\n--additions-only needs a source and omits the startup set.\nBy default, return frontmatter and body. Source content stays exact.\nThis command changes no files and asks no questions.";
 
     // @OpenForgeText context.context.help.relatedcommands
     internal static IReadOnlyList<(string Label, string? Description)> HelpRelatedCommands()
@@ -272,7 +285,7 @@ internal static class ContextText
         ];
     // @OpenForgeText context.help.details-1
     internal static string HelpSelectionDetails()
-        => "All inherited file conditions must match the same --for path. Without paths, affected selection is incomplete.";
+        => "All inherited file conditions must match the same --for path. Without paths, affected selection is incomplete. On-demand matches list untagged entries of loaded catalogues by default. --on-demand-matches workspace lists every matching source, including those below unselected scopes. Matches are pointers, never loaded content.";
 
     // @OpenForgeText context.help.details-2
     internal static string HelpContentAndLinksDetails()

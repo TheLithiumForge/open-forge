@@ -72,6 +72,18 @@ internal sealed record ContextContentSelection
     }
 }
 
+/// <summary>
+/// Which unloaded sources Context lists as on-demand matches for the supplied working paths.
+/// </summary>
+internal enum ContextOnDemandMatchScope
+{
+    /// <summary>Untagged entries that a loaded catalogue lists.</summary>
+    Visible,
+
+    /// <summary>Every routed source in the workspace, including descendants of unselected scopes.</summary>
+    Workspace,
+}
+
 internal enum ContextLinkExpansionMode
 {
     None,

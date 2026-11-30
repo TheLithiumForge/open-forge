@@ -15,6 +15,7 @@ internal enum ContextFindingCode
     InvalidContent,
     InvalidLinkDepth,
     InvalidWorkingPath,
+    InvalidOnDemandMatches,
     WorkspaceUnavailable,
     WorkspaceUnsafe,
     SourceAmbiguous,
@@ -118,6 +119,11 @@ internal sealed record ContextFinding
 internal sealed record ContextResult : ICliCommandResult
 {
     internal string? SelectedLoaderPath { get; init; }
+
+    /// <summary>
+    /// Unloaded sources whose applyTo chain matches a supplied working path, in route traversal order. Empty without --for.
+    /// </summary>
+    internal IReadOnlyList<ContextOnDemandMatch> OnDemandMatches { get; init; } = [];
 
     internal ContextResult(
         CliWorkspace? workspace,
