@@ -115,6 +115,20 @@ public sealed class StripDocumentBoundaryIntegrationTests
         Assert.Equal(Chart, link.RawDestination);
     }
 
+    // A quoted line after a definition is its title only when the Markdown parser reads it as one. The first line below
+    // continues with text, so it is a paragraph and stays. The indented line after the second definition is its title.
+    [Fact(DisplayName = "Strip links removes a definition with the title the Markdown parser reads and keeps a following line that is not a title"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    public async Task DefinitionTitleComesFromTheParser()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("strip-definition-title");
+        workspace.Write(Note, "# Note\n\n[c]: ./setup.md\n\"A\" is not a \"title\"\nUse [c][c] and [d].\n\n[d]: ./setup.md\n  \"A real title\"\n");
+
+        var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Links]));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal("# Note\n\n\"A\" is not a \"title\"\nUse c and d.\n\n", workspace.ReadExport(Note));
+    }
+
     // The stripped link keeps its text, so the image inside that text still gets its flatten relink.
     [Fact(DisplayName = "Strip links with flatten keeps an image inside a stripped link and relinks it from the moved document"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
     public async Task ImageInsideStrippedLinkIsRelinked()

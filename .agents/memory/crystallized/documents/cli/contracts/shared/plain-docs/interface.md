@@ -69,7 +69,7 @@ Removes every link between documents. Turns each Markdown link to a document int
 - its path resolves inside the workspace to a file whose name ends in `.md`, whether or not that file exists;
 - its path resolves to an existing folder, which [folder links](../../../shared-operation-contract.md#authored-local-destinations) read as that folder's entrypoint.
 
-The link's text is the exact source between its brackets, so emphasis and code inside it stay. A document link whose text cannot be read is `<command>.document-unsupported`. Inline, full, collapsed and shortcut reference links all count, and so do links in generated `Entries` lists. When every use of a reference definition is stripped, its definition line goes too, together with a title on the following line. Unused definitions stay.
+The link's text is the exact source between its brackets, so emphasis and code inside it stay. A document link whose text cannot be read is `<command>.document-unsupported`. Inline, full, collapsed and shortcut reference links all count, and so do links in generated `Entries` lists. When every use of a reference definition is stripped, the whole lines of its definition go too. A title on a following line goes with it only when the Markdown parser reads that line as the title, so a quoted line that is ordinary text stays. Unused definitions stay.
 
 These stay unchanged:
 

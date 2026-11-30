@@ -68,7 +68,7 @@ internal static class StripLinkEdits
                 var key = link.DestinationSpan!.Start;
                 if (!definitionUses.TryGetValue(key, out use))
                 {
-                    use = new DefinitionUse(link.DestinationSpan);
+                    use = new DefinitionUse(link.Link.DefinitionSpan);
                     definitionUses.Add(key, use);
                 }
 
@@ -102,10 +102,12 @@ internal static class StripLinkEdits
             AddRebase(context, facts.Source, image, isComment: false, edits, rebasedDefinitions);
         }
 
-        foreach (var uses in definitionUses.Values.Where(use => use.Total == use.Stripped).OrderBy(use => use.Span.Start))
+        // A definition goes with the whole lines it spans, its title included when the parser reads one.
+        var unused = definitionUses.Values.Where(use => use.Total == use.Stripped).Select(use => use.Definition).OfType<MarkdownTextSpan>();
+        foreach (var definition in unused.OrderBy(definition => definition.Start))
         {
-            var start = StripSourceLines.LineStart(facts.Source, uses.Span.Start);
-            var end = TitleLineEnd(facts.Source, uses.Span.End, StripSourceLines.NextLineStart(facts.Source, uses.Span.End));
+            var start = StripSourceLines.LineStart(facts.Source, definition.Start);
+            var end = StripSourceLines.NextLineStart(facts.Source, definition.End);
             edits.RemoveAll(edit => edit.Start >= start && edit.End <= end);
             edits.Add(new StripTextEdit(start, end, string.Empty, StripRewritePart.Links));
         }
@@ -129,19 +131,6 @@ internal static class StripLinkEdits
         return StripSourceLines.IsBlank(source, lineStart, start) && StripSourceLines.IsBlank(source, end, lineEnd)
             ? new StripTextEdit(lineStart, lineEnd, string.Empty, StripRewritePart.Links)
             : new StripTextEdit(start, end, string.Empty, StripRewritePart.Links);
-    }
-
-    // A reference definition may put its title on the next line. That line goes with the definition.
-    private static int TitleLineEnd(string source, int destinationEnd, int lineEnd)
-    {
-        if (!StripSourceLines.IsBlank(source, destinationEnd, lineEnd) || lineEnd >= source.Length)
-        {
-            return lineEnd;
-        }
-
-        var next = StripSourceLines.NextLineStart(source, lineEnd);
-        var title = source[lineEnd..next].Trim();
-        return title.Length >= 2 && (title[0], title[^1]) is ('"', '"') or ('\'', '\'') or ('(', ')') ? next : lineEnd;
     }
 
     private static bool IsDocumentLink(StripLinkContext context, string raw)
@@ -223,9 +212,9 @@ internal static class StripLinkEdits
         return slash < 0 ? string.Empty : path[..slash];
     }
 
-    private sealed class DefinitionUse(MarkdownTextSpan span)
+    private sealed class DefinitionUse(MarkdownTextSpan? definition)
     {
-        internal MarkdownTextSpan Span { get; } = span;
+        internal MarkdownTextSpan? Definition { get; } = definition;
 
         internal int Total { get; set; }
 

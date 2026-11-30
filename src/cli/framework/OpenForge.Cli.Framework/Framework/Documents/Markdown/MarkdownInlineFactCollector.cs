@@ -111,8 +111,14 @@ internal static class MarkdownInlineFactCollector
             label: MarkdownInlineTextReader.ReadLinkLabel(link))
         {
             LabelSpan = ReadLabelSpan(link, span, bodyStart),
+            DefinitionSpan = link.Reference is { } definition ? ReadDefinitionSpan(definition, bodyStart) : null,
         });
     }
+
+    // Markdig keeps the span of a title it rejected and reports no title, so a definition without a title ends at its
+    // destination.
+    private static MarkdownTextSpan? ReadDefinitionSpan(LinkReferenceDefinition definition, int bodyStart)
+        => ToDocumentSpan(new SourceSpan(definition.Span.Start, definition.Title is null ? definition.UrlSpan.End : definition.Span.End), bodyStart);
 
     private static MarkdownTextSpan? ReadLabelSpan(LinkInline link, MarkdownTextSpan span, int bodyStart)
     {
