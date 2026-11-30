@@ -21,7 +21,7 @@ The [plugin architecture](architecture.md) defines the events, the delivery tabl
 
   A source enters the ledger only when its whole text went out in a notice, the agent read it, or the harness loads it by itself. A source that didn't fit the budget and was only listed by path isn't loaded until the agent reads it.
 
-- **Working file:** a file outside `.agents/` that the agent creates or edits.
+- **Working file:** a file the agent creates or edits. That includes sources: editing one is work on its Markdown file, so a `**/*.md` rule applies, and the edit also counts as a source change.
 - **Read file:** a file outside `.agents/` that the agent reads, or that a shell command names. The plugin checks its rules early because a read usually comes before an edit. That doesn't make it a working file in the loader's sense, since reading a file for context doesn't make it one.
 - **Conditioned source:** a source whose loading depends on a working file, because it or an ancestor in its route chain declares `applyTo`.
 - **Notice:** a short piece of context the plugin delivers, such as source contents, a list of paths, or a fact about a loaded source.
@@ -70,7 +70,7 @@ A read of a source that's already loaded with the same content counts as a rerea
 
 ### applyTo Rules
 
-When the agent reads or edits a file outside `.agents/`, the plugin asks the CLI which sources now apply:
+When the agent reads a file outside `.agents/`, or edits any file, the plugin asks the CLI which sources now apply:
 
 1. The first check in a session reads the conditioned sources with `open-forge find --detail standard`, and the ledger keeps them. An edit to a source clears them, so the next check reads them again.
 2. For each file, the plugin looks for conditioned sources that aren't loaded yet and whose every condition could match the file. When there are none, the file is marked checked without a CLI run. The [architecture](architecture.md#cli-calls) defines this test.

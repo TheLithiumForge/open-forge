@@ -12,6 +12,7 @@ import type { Workspace } from "../workspace.ts";
 import { noEffects, toolEffects } from "../tool-paths.ts";
 
 const rulesForCsharp = () => [SourcePath.csharpScope, SourcePath.csharpRules];
+const markdownPattern = "**/*.md";
 
 function started(workspace: Workspace): Ledger {
   return startSession(workspace, SessionSource.startup, undefined).ledger;
@@ -44,6 +45,15 @@ test("applyTo rules for an edited file are delivered once and recorded with the 
   );
   assert.equal(first.notices.length, 1);
   assert.deepEqual(checkRules(workspace, first.ledger, [WorkingFile.csharp], []).notices, []);
+});
+
+test("an edit to a source checks the rules for its Markdown file", () => {
+  const writingRules = SourcePath.pythonRules;
+  const workspace = memoryWorkspace({ rules: () => [writingRules], conditions: [{ path: writingRules, conditions: [[markdownPattern]] }] });
+  const edit = toolEffects({ name: "Edit", input: { file_path: SourcePath.decision }, response: "" }, workspaceDirectory);
+  const result = checkRules(workspace, recordToolEffects(workspace, started(workspace), edit), edit.workingFiles, edit.readFiles);
+  assert.deepEqual(workspace.requests.at(-1)?.workingFiles, [SourcePath.decision]);
+  assert.equal(result.ledger.sources[writingRules]?.origin, SourceOrigin.rule);
 });
 
 test("the rule check passes only loaded entrypoints from the task, since the CLI adds the startup set", () => {

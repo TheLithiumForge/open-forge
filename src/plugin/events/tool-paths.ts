@@ -14,7 +14,7 @@ export type ToolCall = {
 export type ToolEffects = {
   readonly readSources: readonly string[];
   readonly editedSources: readonly string[];
-  /** Working files the tool created or edited. */
+  /** Files the tool created or edited, including sources, which Markdown rules can match. */
   readonly workingFiles: readonly string[];
   /** Working files the tool read, or that a shell command names. They may not exist. */
   readonly readFiles: readonly string[];
@@ -53,9 +53,12 @@ function workspacePaths(location: ToolLocation, rawPaths: readonly string[]): st
   return rawPaths.flatMap((raw) => toWorkspacePath(location.directory, raw.trim().replaceAll("\\", "/"), location.cwd) ?? []);
 }
 
-/** Split edited paths into Open Forge sources and working files outside `.agents/`. */
+/**
+ * Every edited path is a working file, and an edited source is also a source
+ * change. Editing a source is work on its Markdown file, so its rules apply.
+ */
 function editEffects(paths: readonly string[]): ToolEffects {
-  return { ...noEffects, editedSources: paths.filter(isSourcePath), workingFiles: paths.filter(isWorkingFile) };
+  return { ...noEffects, editedSources: paths.filter(isSourcePath), workingFiles: paths };
 }
 
 /** Words of a shell command that could name a working file. The caller checks that each exists. */

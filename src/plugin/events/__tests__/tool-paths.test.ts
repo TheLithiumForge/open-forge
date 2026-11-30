@@ -35,9 +35,9 @@ test("a relative path starts at the agent's current folder, which can be below t
   assert.deepEqual(fromSubfolder(call("Read", { file_path: `${workspaceDirectory}/${SourcePath.memory}` })).readSources, [SourcePath.memory]);
 });
 
-test("edit tools split edited sources from working files", () => {
+test("an edited file is a working file, and an edited source is also a source change", () => {
   assert.deepEqual(effects(call("Edit", { file_path: WorkingFile.csharp })), { ...noEffects, workingFiles: [WorkingFile.csharp] });
-  assert.deepEqual(effects(call("create", { path: SourcePath.decision })).editedSources, [SourcePath.decision]);
+  assert.deepEqual(effects(call("create", { path: SourcePath.decision })), { ...noEffects, editedSources: [SourcePath.decision], workingFiles: [SourcePath.decision] });
 });
 
 test("a Codex patch yields every added, updated, deleted, and moved path", () => {
@@ -45,7 +45,7 @@ test("a Codex patch yields every added, updated, deleted, and moved path", () =>
     "\n",
   );
   const result = effects(call("apply_patch", { command: patch }));
-  assert.deepEqual(result.workingFiles, [WorkingFile.csharp, WorkingFile.readme]);
+  assert.deepEqual(result.workingFiles, [WorkingFile.csharp, WorkingFile.readme, SourcePath.decision]);
   assert.deepEqual(result.editedSources, [SourcePath.decision]);
 });
 
