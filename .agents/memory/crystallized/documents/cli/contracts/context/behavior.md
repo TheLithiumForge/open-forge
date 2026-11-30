@@ -136,7 +136,10 @@ complete path set for the invocation, including planned paths that do not exist.
 Do not discover paths from Git, prior invocations, open files, or dependency
 relationships. Reject a path that lexically escapes the selected workspace;
 never silently discard it. Repeated values that normalize to the same path are
-one path for matching.
+one path for matching. Path identity stays ordinal, so values that differ only in
+case remain separate paths. Patterns match paths case-insensitively under
+[Canonical Markdown Syntax](../../../framework/markdown/syntax.md#file-conditions),
+and `matchingPaths` keeps each path's supplied spelling.
 
 Evaluate entries top-down from visible loaded parents. A condition only
 filters. Include a conditioned entry only when a loading tag, an explicit

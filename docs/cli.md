@@ -449,7 +449,8 @@ dependencies. Repeat `--for` for the full working set, including planned files
 and related callers or tests. Reading a Markdown source only to obtain context
 does not add that source to the working set. A source passes the filter when at
 least one supplied working path satisfies every condition in its inherited
-chain. A condition does not select a hidden ancestor or grant or restrict edit
+chain. Patterns match paths regardless of case, and results report each path as
+you supplied it. A condition does not select a hidden ancestor or grant or restrict edit
 permission.
 
 To look further than the loading rules, use Find for discovery and Context to
@@ -794,7 +795,7 @@ open-forge:
 ---
 ```
 
-When an `open-forge` mapping exists, root descriptions and tags belong to another tool. Open Forge does not merge them. `applyTo` is read at both locations, with equivalent sets counting once and conflicting sets rejected.
+When an `open-forge` mapping exists, root descriptions and tags belong to another tool. Open Forge does not merge them. `applyTo` is read at both locations. Sets that list the same patterns count once, and conflicting sets are rejected. Patterns compare as written, so `**/*.cs` and `**/*.CS` conflict even though matching ignores case.
 
 The same precedence applies to `responsibility`. An explicit `open-forge` key
 with an invalid value never falls back to root fields. Unknown root keys are
@@ -829,8 +830,9 @@ Within a string expression, `\,` is a literal comma. A list entry is not split o
 that one atomic pattern. Empty expressions or entries, and non-string values,
 are invalid. New CLI-authored conditions use a quoted-string list in the
 workspace's chosen form. If both locations declare the field, equivalence
-compares their sets of atomic pattern texts, and conflicting sets are invalid. A brace
-shorthand is not equivalent to its expanded list. `route update` keeps an
+compares their sets of atomic pattern texts exactly as written, and conflicting sets are invalid. A brace
+shorthand is not equivalent to its expanded list, and `**/*.CS` is not equivalent
+to `**/*.cs`, even though matching ignores case. `route update` keeps an
 existing declaration at its authored location and updates equivalent root and
 scoped declarations together. For example, `applyTo: "**/*.cs"` and
 `applyTo: ["**/*.cs", "src/report,legacy.cs"]` are valid at either location.

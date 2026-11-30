@@ -87,7 +87,7 @@ Example: `Define the current CSV export limits`
 
 ### `applyTo`
 
-Optional frontmatter patterns that limit a source to work on matching files. They filter loading and applicability, without granting or restricting edit permission.
+Optional frontmatter patterns that limit a source to work on matching files. They match workspace-relative paths and ignore case. They filter loading and applicability, without granting or restricting edit permission.
 
 Example: `applyTo: ["**/*.cs"]` limits a rule to C# work.
 
