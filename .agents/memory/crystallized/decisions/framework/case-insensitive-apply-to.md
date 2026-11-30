@@ -1,6 +1,6 @@
 ---
 open-forge:
-  description: Why applyTo patterns match working paths case-insensitively while pattern identity and every other comparison keep their case
+  description: Why applyTo patterns match working paths case-insensitively while pattern identity, route identities and loading tags keep their case
   tags: [Memory, Decision, CurrentTruth, Framework, Routing, Loading]
 ---
 
@@ -14,7 +14,7 @@ open-forge:
 
 On 2026-11-30, the maintainer accepted case-insensitive `applyTo` matching. Literal characters, `?`, `*`, `**`, class members, negated classes and ranges match working paths regardless of case, on every host. Comparison is ordinal and culture-invariant. A range also matches a character whose invariant uppercase or lowercase form falls inside it, so `[a-c]` matches `B`.
 
-Only matching changes. Pattern sets still compare their authored text with ordinal, case-sensitive equality, so `**/*.cs` and `**/*.CS` in the two frontmatter locations remain different sets, as brace shorthand and its expansion already are. Route identities, source references, tags, flag values, working-path identity and the `route inspect` `.gitignore` fallback stay case-sensitive.
+Only matching changes. Pattern sets still compare their authored text with ordinal, case-sensitive equality, so `**/*.cs` and `**/*.CS` in the two frontmatter locations remain different sets, as brace shorthand and its expansion already are. Route identities, source references, tag identity and loading-tag recognition (Find's tag queries already ignore case), flag values, working-path identity and the `route inspect` `.gitignore` fallback stay case-sensitive.
 
 ## Rationale
 

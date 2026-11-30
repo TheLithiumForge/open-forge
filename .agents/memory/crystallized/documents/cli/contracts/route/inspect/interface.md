@@ -286,8 +286,9 @@ malformed output, discard any Git output and use the ignore-aware walk with
 scope `workspace-files`. The walk reads regular `.gitignore` files when entering
 eligible directories and applies the ten documented Open Forge translation
 rules. It reads nothing above the workspace, uses no global excludes or
-`.git/info/exclude`, and gives tracked files no exemption. Matching remains
-case-sensitive. It prunes excluded directories and counts unsupported lines.
+`.git/info/exclude`, and gives tracked files no exemption. `.gitignore` matching
+stays case-sensitive, although `applyTo` conditions match scanned files
+case-insensitively. It prunes excluded directories and counts unsupported lines.
 An unreadable or undecodable required `.gitignore` discards partial results and
 returns `files-unavailable`.
 
@@ -612,7 +613,9 @@ The result reports:
   and every path is compatible, while `matchingPaths` remains empty because no
   condition matched. With a condition, a path belongs to `matchingPaths` only
   when it satisfies every condition. Paths omitted from
-  `matchingPaths` do not match the chain. Invalid metadata has state `invalid`
+  `matchingPaths` do not match the chain. Patterns match supplied and scanned
+  paths case-insensitively. Paths that differ only in case stay separate, and
+  `matchingPaths` keeps each supplied spelling. Invalid metadata has state `invalid`
   and remains subject to the existing metadata finding. A pending condition
   does not claim unconditional `atStart` reading. A matched condition does not
   itself establish task-start membership. For parent `src/**` and child

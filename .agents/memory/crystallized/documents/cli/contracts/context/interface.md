@@ -145,7 +145,10 @@ behavior. When `--for` is supplied, its applicability state is `unconditioned`
 and every supplied path is compatible; `matchingPaths` remains empty because
 there is no declared condition to match. For a conditioned source, one source's
 patterns are alternatives, while conditions inherited from route ancestors must
-all match the same working path. Its state is `matched` when at least one path
+all match the same working path. Matching ignores case, and `matchingPaths`
+keeps the supplied spelling; see [File
+Conditions](../../../framework/markdown/syntax.md#file-conditions). Its state
+is `matched` when at least one path
 satisfies the complete chain and `unmatched` when none does. If no working paths
 are supplied, its state is `pending`. If invalid metadata prevents evaluation,
 its state is `invalid` and the existing metadata finding makes the result

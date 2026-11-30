@@ -43,7 +43,7 @@ open-forge:
 </TabItem>
 </Tabs>
 
-When an `open-forge` mapping exists, root descriptions and tags belong to another tool. Open Forge does not merge them. `applyTo` is read at both locations, with equivalent sets counting once and conflicting sets rejected.
+When an `open-forge` mapping exists, root descriptions and tags belong to another tool. Open Forge does not merge them. `applyTo` is read at both locations. Sets that list the same patterns count once, and conflicting sets are rejected. Patterns compare as written, so `**/*.cs` and `**/*.CS` conflict even though matching ignores case.
 
 The same precedence applies to `responsibility`. An explicit `open-forge` key with an invalid value never falls back to root fields. Unknown root keys are ignored and preserved. Root metadata alone does not make a file a routed source. Native `SKILL.md` keeps its own metadata contract. To change the output form and convert eligible owned files, use [`install --configure`](../getting-started/installation.md#configure-an-existing-workspace).
 

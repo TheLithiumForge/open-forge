@@ -128,7 +128,9 @@ Use the same route graph to collect the inspected source's declared condition
 and each inherited ancestor condition. Report those condition sources and their
 patterns, then evaluate each supplied path against the chain: patterns within a
 condition are OR alternatives, and conditioned ancestors are ANDed against the
-same path. For a conditioned source with supplied paths, the state is `matched`
+same path. Patterns match supplied and scanned paths case-insensitively. Paths
+that differ only in case stay separate, and `matchingPaths` keeps each supplied
+spelling. For a conditioned source with supplied paths, the state is `matched`
 when at least one path satisfies the full chain and `unmatched` when none does.
 `matchingPaths` contains only paths that satisfy every condition. With an
 effective condition and no supplied paths, the state is `pending` and

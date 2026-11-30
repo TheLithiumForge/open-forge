@@ -504,9 +504,9 @@ open-forge find --include=memory/crystallized/documents --content=headings
 - `--content=part[,part...]` chooses which parts of matched sources to return:
   `metadata`, `frontmatter`, `headings`, `body`, or `section:<name>`.
 - Repeat `--for <path>` to keep only sources whose declared or inherited file
-  conditions match at least one supplied working path. A source without an
-  effective condition matches every path. This is an additional filter over
-  `find` command's existing source universe. Ancestor facts are read to
+  conditions match at least one supplied working path (ignoring case). A source
+  without an effective condition matches every path. This is an additional
+  filter over `find` command's existing source universe. Ancestor facts are read to
   evaluate the condition, but ancestors are not added to the results.
 
 See [global options](#global-options) for shared flags.
@@ -707,8 +707,8 @@ applies its `.gitignore` files with the Open Forge matcher. It reports the scope
 as `workspace files filtered by .gitignore using Open Forge rules`.
 
 The walk reads only `.gitignore` files inside the workspace, and tracked files
-get no exemption. Matching is case-sensitive. The walk skips and counts lines it
-can't express. The [fallback rules](#gitignore-fallback-rules) list exactly how
+get no exemption. `.gitignore` matching is case-sensitive, unlike `applyTo`
+matching. The walk skips and counts lines it can't express. The [fallback rules](#gitignore-fallback-rules) list exactly how
 each pattern is translated.
 
 #### Next step
