@@ -1,4 +1,5 @@
-import { isRecord, parseJson, stringField } from "../json/json-value.ts";
+import { isRecord, stringField } from "../json/json-value.ts";
+import { answeredData } from "./cli-result.ts";
 
 export const indexCommandName = "index";
 
@@ -14,10 +15,6 @@ function groupPaths(value: unknown): string[] {
  * paths Index would change. An empty list means navigation is current.
  */
 export function parseIndexPlan(stdout: string): readonly string[] | undefined {
-  const result = parseJson(stdout);
-  if (!isRecord(result) || result["command"] !== indexCommandName || !isRecord(result["data"])) {
-    return undefined;
-  }
-  const data = result["data"];
-  return [...new Set(planGroups.flatMap((group) => groupPaths(data[group])))];
+  const data = answeredData(stdout, indexCommandName);
+  return data === undefined ? undefined : [...new Set(planGroups.flatMap((group) => groupPaths(data[group])))];
 }

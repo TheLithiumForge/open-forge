@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SourcePath, WorkingFile, workspaceDirectory } from "../../__tests__/memory-workspace.ts";
+import { CliStatus } from "../../context/cli-result.ts";
 import { noEffects, toolEffects, type ToolCall } from "../tool-paths.ts";
 
 const call = (name: string, input: ToolCall["input"], response = ""): ToolCall => ({ name, input, response });
@@ -56,7 +57,7 @@ test("a shell command records the sources it names", () => {
 test("an open-forge context run records the sources it printed, in text or JSON", () => {
   const text = [`=== ${SourcePath.directives} (directives) ===`, "body", `=== ${SourcePath.memory} ===`].join("\n");
   assert.deepEqual(effects(call("PowerShell", { command: "open-forge context" }, text)).readSources, [SourcePath.directives, SourcePath.memory]);
-  const json = JSON.stringify({ command: "context", data: { sources: [{ path: SourcePath.decision, parts: [] }] } });
+  const json = JSON.stringify({ command: "context", status: CliStatus.completed, data: { sources: [{ path: SourcePath.decision, parts: [] }] } });
   assert.deepEqual(effects(call("Bash", { command: "open-forge context --format json" }, json)).readSources, [SourcePath.decision]);
 });
 

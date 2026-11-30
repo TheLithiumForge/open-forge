@@ -58,6 +58,22 @@ test("without known conditions, edited files are still checked and reads are ski
   assert.equal(checkRules(workspace, started(workspace), [WorkingFile.csharp], []).notices.length, 1);
 });
 
+test("a read that Find couldn't answer stays unchecked, so a later edit of the file asks the CLI", () => {
+  const workspace = memoryWorkspace({ rules: rulesForCsharp });
+  const read = checkRules(workspace, started(workspace), [], [WorkingFile.csharp]);
+  assert.equal(workspace.requests.length, 0);
+  const edited = checkRules(workspace, read.ledger, [WorkingFile.csharp], []);
+  assert.equal(workspace.requests.length, 1);
+  assert.equal(edited.notices.length, 1);
+});
+
+test("a failed context lookup leaves the file unchecked", () => {
+  const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions: csharpConditions });
+  const failing: Workspace = { ...workspace, readContext: () => undefined };
+  const failed = checkRules(failing, started(workspace), [WorkingFile.csharp], []);
+  assert.equal(checkRules(workspace, failed.ledger, [WorkingFile.csharp], []).notices.length, 1);
+});
+
 test("a named file that doesn't exist is never checked", () => {
   const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions: csharpConditions });
   workspace.files.delete(WorkingFile.csharp);

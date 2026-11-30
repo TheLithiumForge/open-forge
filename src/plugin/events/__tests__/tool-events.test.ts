@@ -75,6 +75,12 @@ test("after the agent edits a source, the next prompt reports navigation Index w
   assert.deepEqual(checkNavigation(workspace, first.ledger).notices, []);
 });
 
+test("when the Index dry run fails, the navigation check stays pending for the next prompt", () => {
+  const workspace = memoryWorkspace({ indexPlanUnavailable: true });
+  const edited = recordToolEffects(workspace, started(workspace), { ...noEffects, editedSources: [SourcePath.csharpRules] });
+  assert.equal(submitPrompt(workspace, edited).ledger.sourcesEdited, true);
+});
+
 test("without source edits, the navigation check doesn't run", () => {
   const workspace = memoryWorkspace({ indexPlan: [SourcePath.directives] });
   assert.deepEqual(submitPrompt(workspace, started(workspace)).notices, []);

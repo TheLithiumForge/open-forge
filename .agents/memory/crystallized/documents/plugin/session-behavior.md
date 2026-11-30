@@ -47,7 +47,7 @@ Each prompt starts a new prompt number in the ledger. Then the plugin checks eve
 
 The ledger stores the new hashes, so each change is reported once. Pending notices go out with these.
 
-When the agent edited a source since the last check, the plugin also runs `open-forge index --dry-run`. If Index would change any file, the notice lists them and points to `open-forge index`, because generated `Entries` come from source frontmatter. The check runs once per prompt that follows such edits, so it costs nothing in sessions that don't change sources.
+When the agent edited a source since the last check, the plugin also runs `open-forge index --dry-run`. If Index would change any file, the notice lists them and points to `open-forge index`, because generated `Entries` come from source frontmatter. The check runs once per prompt that follows such edits, so it costs nothing in sessions that don't change sources. When the dry run fails, the check stays pending for the next prompt.
 
 Copilot ignores context on this event. There, the plugin still counts the prompt and queues the notices for the next tool call.
 
@@ -83,7 +83,7 @@ Every harness delivers tool-hook context with the tool's result. Rules found thr
 
 A file is checked once per ledger generation. Loading another source raises the generation, so a later read or edit of the same file is checked again against the larger set.
 
-When Find can't report the conditions, edits are still checked through the CLI, and reads are skipped.
+When Find can't report the conditions, edits are still checked through the CLI, and reads are skipped and stay unchecked, so a later edit of the same file asks the CLI. A file counts as checked only when the lookup that applies to it answered: a Find inventory that rules it out, or a Context run that completed.
 
 ## Subagent Start
 

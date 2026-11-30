@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { CliStatus } from "../cli-result.ts";
 import { contextCommandName, parseContextResult } from "../context-result.ts";
 import { claudeImports, nativelyLoadedPaths, agentsFile } from "../native-sources.ts";
 import { isSafeCliArgument } from "../open-forge-cli.ts";
@@ -9,9 +10,10 @@ import { SourcePath, workspaceDirectory, WorkingFile } from "../../__tests__/mem
 
 const dottedName = "..notes.md";
 
-const contextResult = (command: string): string =>
+const contextResult = (command: string, status: string = CliStatus.incomplete): string =>
   JSON.stringify({
     command,
+    status,
     data: {
       sources: [
         {
@@ -29,6 +31,14 @@ test("a context result yields its sources, skipping parts a source doesn't have"
   assert.deepEqual(parseContextResult(contextResult(contextCommandName)), [{ path: SourcePath.agents, text: SourcePath.agents }]);
   assert.equal(parseContextResult(contextResult(`${contextCommandName}-other`)), undefined);
   assert.equal(parseContextResult(contextResult(contextCommandName).slice(1)), undefined);
+});
+
+test("a context request the CLI refused yields nothing, even with an empty source list", () => {
+  const refused = JSON.stringify({ command: contextCommandName, status: CliStatus.invalidInput, data: { sources: [] } });
+  assert.equal(parseContextResult(refused), undefined);
+  for (const status of [CliStatus.failed, CliStatus.blocked, CliStatus.cancelled]) {
+    assert.equal(parseContextResult(contextResult(contextCommandName, status)), undefined, status);
+  }
 });
 
 test("Claude Code loads what CLAUDE.md imports with standalone @ lines, Codex and Copilot load AGENTS.md", () => {

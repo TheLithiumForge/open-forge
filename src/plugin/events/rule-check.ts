@@ -29,12 +29,11 @@ function withKnownConditions(workspace: Workspace, ledger: Ledger): Ledger {
 
 /**
  * Whether the CLI check could add anything for this file: some conditioned
- * source that isn't loaded could match it. Without known conditions, only
- * edited files are checked, as each check costs a CLI run.
+ * source that isn't loaded could match it. Without known conditions, it could.
  */
-function couldAddRules(ledger: Ledger, file: string, edited: boolean): boolean {
+function couldAddRules(ledger: Ledger, file: string): boolean {
   if (ledger.conditions === null) {
-    return edited;
+    return true;
   }
   return candidateSources(ledger.conditions, file).some((source) => ledger.sources[source.path] === undefined);
 }
@@ -52,7 +51,9 @@ export function checkRules(workspace: Workspace, ledger: Ledger, editedFiles: re
     return { ledger, notices: [] };
   }
   const known = withKnownConditions(workspace, ledger);
-  const files = [...edited, ...read].filter((file) => couldAddRules(known, file, edited.includes(file)));
+  // Without known conditions, each check costs a CLI run, so only edited files are checked. Reads stay unchecked for a later edit.
+  const answerable = known.conditions === null ? edited : [...edited, ...read];
+  const files = answerable.filter((file) => couldAddRules(known, file));
   // The CLI refuses the whole request when one selected source is gone, so only entrypoints it can read are passed.
   const selected = sourcesWithOrigin(known, [SourceOrigin.read, SourceOrigin.rule]).filter((path) => isEntrypoint(path) && isSafeCliArgument(path) && workspace.isFile(path));
   const result = files.length === 0 ? [] : workspace.readContext({ sources: selected, workingFiles: files });
@@ -64,5 +65,5 @@ export function checkRules(workspace: Workspace, ledger: Ledger, editedFiles: re
   const withRules = addSources(known, hashSources(workspace, paths), SourceOrigin.rule);
   const introduction = files.some((file) => edited.includes(file)) ? ruleIntroduction(files) : readRuleIntroduction(files);
   const notice = additions.length === 0 ? "" : packSources(introduction, additions, workspace.budget).text;
-  return { ledger: markChecked(withRules, [...edited, ...read]), notices: notice === "" ? [] : [notice] };
+  return { ledger: markChecked(withRules, answerable), notices: notice === "" ? [] : [notice] };
 }

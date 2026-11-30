@@ -51,6 +51,8 @@ type Options = {
   readonly cliUnavailable?: boolean;
   /** Files a dry run of Index reports, empty when navigation is current. */
   readonly indexPlan?: readonly string[];
+  /** The Index dry run fails while other CLI calls work. */
+  readonly indexPlanUnavailable?: boolean;
 };
 
 export function memoryWorkspace(options: Options = {}): MemoryWorkspace {
@@ -81,7 +83,7 @@ export function memoryWorkspace(options: Options = {}): MemoryWorkspace {
       return asSources([...new Set([...startupPaths, ...extra])]);
     },
     readFile: (path) => files.get(path),
-    readIndexPlan: () => (options.cliUnavailable === true ? undefined : (options.indexPlan ?? [])),
+    readIndexPlan: () => (options.cliUnavailable === true || options.indexPlanUnavailable === true ? undefined : (options.indexPlan ?? [])),
     readConditions: () => {
       conditionReads.count += 1;
       return options.cliUnavailable === true ? undefined : options.conditions;

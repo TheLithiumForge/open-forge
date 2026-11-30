@@ -1,4 +1,5 @@
-import { isRecord, parseJson, type JsonRecord } from "../json/json-value.ts";
+import { isRecord, type JsonRecord } from "../json/json-value.ts";
+import { answeredData } from "./cli-result.ts";
 
 /** One source returned by `open-forge context`, in loading order. */
 export type ContextSource = {
@@ -31,14 +32,11 @@ function parseSource(value: unknown): ContextSource | undefined {
 
 /**
  * Read the JSON result of `open-forge context --format json`.
- * Returns undefined when the output isn't a readable context result.
+ * Returns undefined when the output isn't a readable context result, or the
+ * request failed, such as for a selected source that doesn't exist.
  */
 export function parseContextResult(stdout: string): readonly ContextSource[] | undefined {
-  const result = parseJson(stdout);
-  if (!isRecord(result) || result["command"] !== contextCommandName || !isRecord(result["data"])) {
-    return undefined;
-  }
-  const sources = result["data"]["sources"];
+  const sources = answeredData(stdout, contextCommandName)?.["sources"];
   if (!Array.isArray(sources)) {
     return undefined;
   }
