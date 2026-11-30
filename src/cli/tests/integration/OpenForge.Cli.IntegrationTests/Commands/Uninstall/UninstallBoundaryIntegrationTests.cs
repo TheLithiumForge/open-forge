@@ -71,6 +71,24 @@ public sealed class UninstallBoundaryIntegrationTests
         Assert.False(workspace.Exists(WorkspaceLayout.DefaultMainRoot));
     }
 
+    // The user may remove the section by hand, or an earlier uninstall may rewrite the host and then stop part way.
+    [Fact(DisplayName = "Uninstall plans no effect for a root host whose managed section is already gone and removes the rest"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    public async Task HostWithoutManagedSectionNeedsNoEffect()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("uninstall-host-section-gone");
+        await workspace.InstallAsync();
+        workspace.Write(WorkspaceLayoutNames.AgentHostFileName, Heading);
+        var request = workspace.Request(StripCommandKind.Uninstall, []);
+
+        var preview = await workspace.UninstallAsync(request with { DryRun = true });
+        var result = await workspace.UninstallAsync(request);
+
+        Assert.Equal((CliSemanticStatus.Complete, CliSemanticStatus.Complete), (preview.Status, result.Status));
+        Assert.DoesNotContain(result.Plan, entry => entry.Path == WorkspaceLayoutNames.AgentHostFileName);
+        Assert.Equal(Heading, workspace.Read(WorkspaceLayoutNames.AgentHostFileName));
+        Assert.False(workspace.Exists(WorkspaceLayout.DefaultMainRoot));
+    }
+
     [Fact(DisplayName = "Uninstall deletes a file two Extensions share once"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
     public async Task SharedPackageFileGoesOnce()
     {

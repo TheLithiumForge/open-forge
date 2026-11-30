@@ -135,6 +135,15 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
         StripPlanReason reason,
         CancellationToken token)
     {
+        // The target reader blocks a root host without its managed section. The user may have removed the section by hand,
+        // or an earlier uninstall rewrote the host and then stopped part way. Nothing in the host is left to remove.
+        if (state == OperationalTargetState.Blocked && reason == StripPlanReason.RootHost
+            && await input.Read(path, token).ConfigureAwait(false) is { Kind: FileExpectationKind.File } host
+            && ReadSection(host) is { State: StripManagedSectionState.Absent })
+        {
+            return null;
+        }
+
         switch (state)
         {
             case OperationalTargetState.Missing:
@@ -165,17 +174,11 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
             return null;
         }
 
-        string source;
-        try
-        {
-            source = StrictUtf8.GetString(file.Bytes.AsSpan());
-        }
-        catch (DecoderFallbackException)
+        if (ReadSection(file) is not { } section)
         {
             return Stop(StripFindingCode.TargetUnavailable, $"'{path}' is not UTF-8 text.", path);
         }
 
-        var section = StripDocumentShapes.RemoveManagedSection(source);
         switch (section.State)
         {
             case StripManagedSectionState.Absent:
@@ -188,6 +191,19 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
             default:
                 removals[path] = new StripRemoval { Path = path, Reason = reason, Before = file, After = section.Bytes };
                 return null;
+        }
+    }
+
+    // Null when the host is not UTF-8 text.
+    private static StripManagedSectionRemoval? ReadSection(FileStateSnapshot host)
+    {
+        try
+        {
+            return StripDocumentShapes.RemoveManagedSection(StrictUtf8.GetString(host.Bytes.AsSpan()));
+        }
+        catch (DecoderFallbackException)
+        {
+            return null;
         }
     }
 
