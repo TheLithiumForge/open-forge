@@ -143,7 +143,7 @@ internal sealed class StripIntegrationWorkspace : IDisposable
 
     // These workspaces are not Git work trees, so export lists their files with the .gitignore-aware walk.
     internal ValueTask<StripResult> ExportAsync(StripRequest request)
-        => new ExportOperation(WorkspaceFileList.ReadAsync).ExecuteAsync(request, TestContext.Current.CancellationToken);
+        => new ExportOperation(WorkspaceFileList.ReadForExportAsync).ExecuteAsync(request, TestContext.Current.CancellationToken);
 
     internal string ReadExport(string path) => File.ReadAllText(System.IO.Path.Combine(Destination, path), Utf8);
 

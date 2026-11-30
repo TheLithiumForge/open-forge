@@ -1,12 +1,16 @@
+using OpenForge.Cli.Composition.Shared.RouteInspectMatchingFiles;
+using OpenForge.Cli.Composition.Shared.WorkspaceFiles;
 using OpenForge.Cli.Core.Commands.Export;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
+using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.IntegrationTests.Commands.Stripping;
 using OpenForge.Cli.TestSupport;
 
 namespace OpenForge.Cli.IntegrationTests.Commands.Export;
 
-// Covers the export Interface contract's rule that the copy never holds a link or anything inside one.
+// Covers the export Interface contract's What The Copy Holds: Git's own list in a Git work tree, and never a link or
+// anything inside one.
 public sealed class ExportCopySafetyIntegrationTests
 {
     private const string Note = "docs/note.md";
@@ -30,5 +34,23 @@ public sealed class ExportCopySafetyIntegrationTests
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
         Assert.Equal([Note], workspace.ExportFiles());
         Assert.Equal(LinkedFolder, Assert.Single(result.Findings, finding => finding.Code == StripFindingCode.LinkedFileSkipped).Path);
+    }
+
+    // The .gitignore walk misses Git's own exclude files, so a Git work tree without a working Git has no safe list.
+    [Fact(DisplayName = "Export stops and writes nothing when the project is a Git work tree but Git cannot list its files"), Trait("Feature", "export"), Trait("Evidence", "Integration")]
+    public async Task GitWorkTreeWithoutGitStops()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("export-git-unavailable");
+        workspace.Write($"{WorkspaceLayoutNames.GitMetadataDirectoryName}/info/exclude", Secret + "\n");
+        workspace.Write(Secret, "TOKEN=excluded\n");
+        workspace.Write(Note, "# Note\n");
+        var git = new RouteInspectGitFileEnumerator(Path.Combine(workspace.Path, "missing-git"));
+        var export = new ExportOperation((root, token) => WorkspaceFileList.ReadForExportAsync(git, root, token));
+
+        var result = await export.ExecuteAsync(workspace.ExportRequest([]), TestContext.Current.CancellationToken);
+
+        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
+        Assert.Equal(StripFindingCode.WorkspaceUnavailable, Assert.Single(result.Findings).Code);
+        Assert.Empty(workspace.ExportFiles());
     }
 }
