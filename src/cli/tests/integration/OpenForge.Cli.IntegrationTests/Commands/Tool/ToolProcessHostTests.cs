@@ -27,11 +27,10 @@ public sealed class ToolProcessHostTests : IDisposable
         Assert.Contains(Greeting, result.OutputTail, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "On Windows a file in the project named like a command never runs in its place")]
-    public async Task WindowsIgnoresProgramsInTheProject()
+    [Fact(DisplayName = "A file in the project named like a command never runs in its place")]
+    public async Task IgnoresProgramsInTheProject()
     {
-        if (!OperatingSystem.IsWindows()) Assert.Skip("Only Windows looks for a program in the current folder before PATH.");
-        File.WriteAllText(Path.Combine(_folder.FullName, $"{PlantedCommand}.cmd"), $"@echo ran> {PlantedMarker}\r\n");
+        Plant();
 
         var result = await RunAsync(new($"{PlantedCommand} --version"));
 
@@ -42,7 +41,7 @@ public sealed class ToolProcessHostTests : IDisposable
     [Fact(DisplayName = "A PowerShell command arrives as written and a failure reports plain text")]
     public async Task PowerShellTextAndErrorsArePlain()
     {
-        if (!OperatingSystem.IsWindows()) Assert.Skip("The catalogue uses Windows PowerShell on Windows only.");
+        if (!OperatingSystem.IsWindows()) Assert.Skip("This evidence requires Windows PowerShell.");
 
         var quoted = await RunAsync(new($"Write-Output \"$env:SystemRoot\\{Greeting} two words\"", ToolShell.PowerShell));
         var failed = await RunAsync(new($"Write-Error '{ErrorText}'; exit {ErrorExitCode}", ToolShell.PowerShell));
@@ -57,7 +56,7 @@ public sealed class ToolProcessHostTests : IDisposable
     [Fact(DisplayName = "A failure before the pipe fails a command piped into bash")]
     public async Task PipedFailureFailsTheCommand()
     {
-        if (OperatingSystem.IsWindows()) Assert.Skip("The catalogue pipes a download into bash on Linux and macOS only.");
+        if (OperatingSystem.IsWindows()) Assert.Skip("This evidence requires bash on Linux or macOS.");
 
         var passed = await RunAsync(new("true | true", ToolShell.Bash));
         var failed = await RunAsync(new("false | true", ToolShell.Bash));
@@ -68,6 +67,22 @@ public sealed class ToolProcessHostTests : IDisposable
     }
 
     public void Dispose() => _folder.Delete(recursive: true);
+
+    /// <summary>
+    /// Puts a program named like a command in the project. Windows would look for it in the current folder before PATH.
+    /// /bin/sh searches only PATH, so on Linux and macOS this shows that the host adds no lookup of its own.
+    /// </summary>
+    private void Plant()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            File.WriteAllText(Path.Combine(_folder.FullName, $"{PlantedCommand}.cmd"), $"@echo ran> {PlantedMarker}\r\n");
+            return;
+        }
+        var path = Path.Combine(_folder.FullName, PlantedCommand);
+        File.WriteAllText(path, $"#!/bin/sh\necho ran > {PlantedMarker}\n");
+        File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+    }
 
     private Task<ToolProcessResult> RunAsync(ToolCommand command)
         => new ToolProcessHost().RunAsync(new(command, _folder.FullName, Timeout), TestContext.Current.CancellationToken);
