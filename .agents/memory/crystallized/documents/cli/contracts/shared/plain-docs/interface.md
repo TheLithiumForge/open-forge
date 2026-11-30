@@ -123,7 +123,7 @@ These codes carry the command's prefix, `uninstall.` or `export.`:
 | Code                    | Meaning                                                                               |
 | ----------------------- | ------------------------------------------------------------------------------------- |
 | `invalid-input`         | A part, flatten folder, named edited file or other input is invalid.                  |
-| `workspace-unavailable` | The workspace layout or settings cannot be read safely.                               |
+| `workspace-unavailable` | The workspace layout, its settings or a document cannot be read safely.               |
 | `ownership-unavailable` | The ownership lock cannot be read, so the plan cannot tell what Open Forge installed. |
 | `library-attached`      | A Library is attached. Detach it first.                                               |
 | `target-unavailable`    | An owned target cannot be read or compared with its payload.                          |

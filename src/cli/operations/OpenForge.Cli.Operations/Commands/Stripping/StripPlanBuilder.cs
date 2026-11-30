@@ -49,7 +49,12 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         foreach (var path in inventory.Documents)
         {
             var snapshot = await _files.ReadAsync(request.Workspace, path, token).ConfigureAwait(false);
-            if (snapshot is not { Kind: FileExpectationKind.File } file || !StripFileReader.TryDecode(file, out var source))
+            if (snapshot is not { Kind: FileExpectationKind.File } file)
+            {
+                return Stop(request, CliSemanticStatus.Blocked, StripFindingCode.WorkspaceUnavailable, $"'{path}' cannot be read.", path);
+            }
+
+            if (!StripFileReader.TryDecode(file, out var source))
             {
                 return Stop(request, CliSemanticStatus.Blocked, StripFindingCode.DocumentUnsupported,
                     $"'{path}' cannot be read as UTF-8 text.", path);

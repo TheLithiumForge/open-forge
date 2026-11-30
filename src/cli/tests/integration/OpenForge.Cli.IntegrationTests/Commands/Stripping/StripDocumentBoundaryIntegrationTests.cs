@@ -131,6 +131,34 @@ public sealed class StripDocumentBoundaryIntegrationTests
         Assert.Equal(before, workspace.SnapshotHashes());
     }
 
+    // Another program can open a document so that nothing else may read it until it closes the file.
+    [Fact(DisplayName = "Uninstall and export stop with workspace-unavailable on a document another program holds open"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    public async Task HeldDocumentStops()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("strip-held-document");
+        await workspace.InstallAsync();
+        workspace.Write(Note, "# Note\n");
+        var before = workspace.SnapshotHashes();
+        StripResult[] results;
+        using (new FileStream(workspace.Combine(Note), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            results =
+            [
+                await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [], dryRun: true)),
+                await workspace.ExportAsync(workspace.ExportRequest([], dryRun: true)),
+            ];
+        }
+
+        Assert.All(results, result =>
+        {
+            Assert.Equal(CliSemanticStatus.Blocked, result.Status);
+            var finding = Assert.Single(result.Findings);
+            Assert.Equal((StripFindingCode.WorkspaceUnavailable, Note), (finding.Code, finding.Path));
+        });
+        Assert.Equal(before, workspace.SnapshotHashes());
+        Assert.Empty(workspace.ExportFiles());
+    }
+
     [Theory(DisplayName = "Strip metadata handles the eval harness's frontmatter failure cases without changing their bytes"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
     [MemberData(nameof(HarnessFailureCases))]
     public async Task HarnessFrontmatterFailures(byte[] document, bool refused)
