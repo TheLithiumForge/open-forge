@@ -59,7 +59,7 @@ internal enum StripKeptReason
 
 internal sealed record StripKeptFile(string Path, StripKeptReason Reason);
 
-// KeepsFile marks a destination that a file which stays in place already occupies.
+// KeepsFile marks a destination that a file already in the flatten folder occupies, whether it stays or the plan removes it.
 internal sealed record StripCollision(string Path, ImmutableArray<string> Sources, bool KeepsFile = false)
 {
     internal int Count => Sources.Length + (KeepsFile ? 1 : 0);

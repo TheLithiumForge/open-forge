@@ -95,7 +95,7 @@ Without `links`, comment links stay. When `--flatten` moves a document, they are
 - Kept links in every document are rewritten when their source or target moved, so they still resolve. The new destination is the plain relative path from the document's new folder, with the original fragment. A comment link keeps its form. A root-relative target stays root-relative, and a `./` or `../` target gets a new relative path.
 - Links in files outside the document set, such as a root `README.md`, are not rewritten.
 
-Two documents that would land on the same name, or a document that would land on a file that stays, is a collision. Names match without regard to case, so the result works on every platform. The plan reports each collision as its own `<command>.flatten-collision` finding that names the destination and its sources, then stops before any write. It never overwrites a file.
+Two documents that would land on the same name, or a document that would land on a file already in the folder, is a collision. That includes a file the plan would remove, such as the installed loader, because one plan never creates and deletes the same path. Names match without regard to case, so the result works on every platform. The plan reports each collision as its own `<command>.flatten-collision` finding that names the destination and its sources, then stops before any write. It never overwrites a file.
 
 ## Results
 
@@ -129,7 +129,7 @@ These codes carry the command's prefix, `uninstall.` or `export.`:
 | `target-unavailable`    | An owned target cannot be read or compared with its payload.                          |
 | `edited-kept`           | Information. An edited managed file or section stays.                                 |
 | `document-unsupported`  | A document's frontmatter, link or comment cannot be edited without losing meaning.    |
-| `flatten-collision`     | Two documents, or a document and a kept file, would share a flattened name.           |
+| `flatten-collision`     | Two documents, or a document and an existing file, would share a flattened name.      |
 | `linked-file-skipped`   | Information. A symbolic link or junction was left unchanged.                          |
 | `interrupted`           | The run was cancelled.                                                                |
 

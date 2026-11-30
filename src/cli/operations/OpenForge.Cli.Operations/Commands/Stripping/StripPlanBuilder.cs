@@ -95,7 +95,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
 
         var flattenPlan = folder is null
             ? new StripFlattenPlan(ImmutableDictionary<string, string>.Empty, [])
-            : StripFlattenPlanner.Plan(layout, folder, remaining.Select(document => document.Path), deleted);
+            : StripFlattenPlanner.Plan(layout, folder, remaining.Select(document => document.Path));
         if (!flattenPlan.Collisions.IsEmpty)
         {
             // Every collision is its own finding, with its destination and the files that would land there.

@@ -127,6 +127,25 @@ public sealed class UninstallBoundaryIntegrationTests
         Assert.True(workspace.Exists(moved.To!));
     }
 
+    // The plan deletes the installed loader, so the user's own loader.md would land on a file the same plan removes.
+    [Fact(DisplayName = "Uninstall reports a flatten collision with a file the same plan deletes and writes nothing"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    public async Task FlattenOntoRemovedFileCollides()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("uninstall-flatten-onto-removed");
+        await workspace.InstallAsync();
+        var loader = WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.LoaderFileName;
+        var own = WorkspaceLayout.DefaultMainRoot + "/memory/" + WorkspaceLayoutNames.LoaderFileName;
+        workspace.Write(own, "# Our loader notes\n");
+        var before = workspace.SnapshotHashes();
+
+        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [], WorkspaceLayout.DefaultMainRoot));
+
+        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
+        Assert.Equal((StripFindingCode.FlattenCollision, loader), (Assert.Single(result.Findings).Code, Assert.Single(result.Collisions).Path));
+        Assert.Equal([own], result.Collisions[0].Sources);
+        Assert.Equal(before, workspace.SnapshotHashes());
+    }
+
     // Nothing stays managed after uninstall, so a kept edited file is a user document like any other.
     [Fact(DisplayName = "Uninstall flattens a folder holding an edited managed file it keeps, stripping and moving that file"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
     public async Task FlattenMovesKeptManagedFile()
