@@ -850,7 +850,7 @@ The command flags use the same concepts:
 - Each `--apply-to <glob>` on `route create`, `route init`, or
   `route update` accepts comma-separated patterns. Repeat the option to supply
   additional expressions. Patterns match from the workspace root and are
-  case-sensitive. For example, `*.py` matches only files at the root,
+  case-insensitive. For example, `*.py` matches only files at the root,
   `**/*.py` matches at any depth, and `docs/**` matches everything under
   `docs`. A trailing `/`, as in `docs/`, is rejected. A leading `!` is literal
   and does not exclude files.
@@ -2566,7 +2566,8 @@ ten rules:
    before pruning an excluded directory. Once a directory is pruned, nothing
    beneath it can be included again.
 7. Use Open Forge matching for `*`, `?`, bracket lists and ranges, and negated
-   character classes. Matching stays case-sensitive regardless of Git settings.
+   character classes. Unlike `applyTo` matching, this matching stays
+   case-sensitive regardless of Git settings.
 8. Keep recursive `**` segments, but translate a terminal `/**` to `/**/*`.
    That way `docs/**` excludes everything inside `docs` without excluding
    `docs` itself, so `!docs/keep.md` can still include that file.

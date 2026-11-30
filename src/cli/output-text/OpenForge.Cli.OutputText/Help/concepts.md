@@ -39,7 +39,7 @@ Use catalogues to find things. Don't open ordinary files just to discover more l
 An entry can end with `applies to` and one or more patterns. It then applies only when one of your working files matches it, and that same file also matches every conditioned catalogue above it.
 
 - Working files are the files you will investigate, review, create, change, rename or delete, including planned ones. A file you only read for background is not one.
-- Patterns are case-sensitive globs from the workspace root. `*.py` matches root files, `**/*.py` matches any depth and `docs/**` matches a folder's contents. A leading `!` is literal, not an exclusion.
+- Patterns are case-insensitive globs from the workspace root. `*.py` matches root files, `**/*.py` matches any depth and `docs/**` matches a folder's contents. A leading `!` is literal, not an exclusion.
 - Conditions never open a branch on their own and never grant edit permission.
 - While your working files are unknown, report conditioned required entries as pending, and resolve them before you touch a matching file.
 

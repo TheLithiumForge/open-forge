@@ -88,9 +88,14 @@ declarations do not become a preferred or combined value.
 patterns by splitting top-level comma expressions. A list entry remains one
 atomic pattern after trimming. `ApplyToPatternMatcher.Parse` parses each
 atomic pattern into slash-separated path segments, and
-`ApplyToPatternMatcher.IsMatch` performs ordinal, case-sensitive atomic
-matching against normalized working paths. It uses bounded dynamic programming
-over pattern and path segments for a standalone `**` and does not enumerate
+`ApplyToPatternMatcher.IsMatch` performs ordinal, case-insensitive atomic
+matching against normalized working paths. Literal characters and class
+members compare through `char.ToUpperInvariant`, the per-character form of
+`StringComparison.OrdinalIgnoreCase`, and a range also accepts a character's
+invariant uppercase or lowercase form. An overload taking
+`MatchCasing.CaseSensitive` keeps ordinal matching for the `route inspect`
+`.gitignore` fallback. Case folding adds no allocation. Matching uses bounded
+dynamic programming over pattern and path segments for a standalone `**` and does not enumerate
 files. Framework `Sources` uses `SourceApplicabilityEvaluator` to evaluate an
 ordered chain of typed conditions against normalized working paths. Patterns
 within one declaration are alternatives, each conditioned ancestor adds a
