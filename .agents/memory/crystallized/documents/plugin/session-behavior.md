@@ -1,6 +1,6 @@
 ---
 open-forge:
-  description: What the harness plugin does at each session event, including startup, compaction, resume, loaded-source tracking, applyTo rules on reads and edits, change notices, subagents, and releasing sources
+  description: What the harness plugin does at each session event, including startup, compaction, resume, loaded-source tracking, applyTo rules on reads and edits, on-demand pointers, change notices, subagents, and releasing sources
   responsibility: Define the observable behavior of every normalized plugin event and the rules for tracking, delivering, and releasing Open Forge sources in a session
   tags: [Memory, Document, CurrentTruth, Evergreen, Plugin, Hook, Loading, Compaction, Ledger, ApplyTo, KeepInMind]
 ---

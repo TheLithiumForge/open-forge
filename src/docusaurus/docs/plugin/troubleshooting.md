@@ -38,6 +38,10 @@ The plugin remembers nothing from a failed CLI run, so it asks again when it nex
 
 The plugin reads a source only when its real path stays inside the workspace, as the CLI does. A source that a symbolic link or junction resolves to a place outside the workspace counts as missing. The plugin never delivers it, and the next prompt reports it as gone if it was loaded. Move the file into the workspace, or point the link at a place inside it.
 
+## No on-demand pointers arrive
+
+Update the CLI. Pointers need an `open-forge` release whose `context --for` reports `onDemandMatches`, and older versions send none.
+
 ## The first rule check is slow
 
 The first time a session checks a file for `applyTo` rules, the plugin runs `open-forge find` once to read the workspace's conditions. In the Open Forge repository that first check took about 2.6 seconds. Later reads that no unloaded rule could match need no CLI run and took about 170 milliseconds. The conditions are read again only after the agent edits a source.

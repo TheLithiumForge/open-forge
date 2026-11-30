@@ -65,7 +65,7 @@ Find reports a conditioned source as `pending` when no working file is supplied,
 
 The startup run's `pendingConditions` can't replace Find for this test. Context reports them only for required sources in the startup closure, so conditioned sources under a scope the agent selects later are missing. It also lists each condition once by the source that declares it, without the chain of the source it gates. The plugin delivers `pendingConditions` to the agent at startup instead.
 
-The rule check's Context run also returns `onDemandMatches`: sources whose `applyTo` matches a working file but that routing doesn't load. The plugin uses the default `visible` mode, so it passes no `--on-demand-matches` option, and reads each item's `path`, `id`, `description`, and `matchingPaths`. A CLI without the field yields no pointers, and a malformed item is skipped. The [session behavior](session-behavior.md#applyto-rules) defines the pointer notice.
+The rule check's Context run also returns `onDemandMatches`: sources whose `applyTo` matches a working file but that routing doesn't load. The plugin uses the default `visible` mode, so it passes no `--on-demand-matches` option, and reads each item's `path`, `id`, `description`, and `matchingPaths`. A CLI without the field yields no pointers, and a malformed item is skipped. PR #54 defines `onDemandMatches`, the `--on-demand-matches` option, and its `visible` mode in the CLI. The [session behavior](session-behavior.md#applyto-rules) defines the pointer notice.
 
 `status` and `references` stay out of hooks. Status reports intentional local edits to managed files as needing attention, and an agent told to run `open-forge update` could overwrite them. References needs the source to exist, so it can't describe the links to a source the agent just deleted.
 
@@ -158,6 +158,7 @@ A hook must never break the session. Every failure ends the same way: no added c
 - In a later live Codex session, an `apply_patch` edit to a `.cs` file recorded the workspace's C# rule with the `rule` origin, and the agent cited the rule after the edit. That agent, at low reasoning effort, didn't correct its edit.
 - A simulated session through the real hook entry and CLI covered every event for all three harnesses: startup delivery, rules delivered once per file, change notices, the Copilot queue, compaction releasing an earlier rule, and a Copilot subagent.
 - In this repository, a simulated Claude Code `Read` of `package.json` delivered the build and delivery Map through its `applyTo` condition. The first check took 2.6 seconds, including the one Find run. Later reads that no unloaded condition could match took about 170 milliseconds without a CLI run. A Codex shell read and a Copilot `view` of the same file delivered the same rule.
+- Unit tests against a simulated CLI cover on-demand pointers. One live run went through the real hook against a local build of the PR #54 CLI in a scratch workspace. The first read of a matching file got one pointer, and after the agent read the pointed scope, an edit delivered its #LoadNow rule.
 - Claude Code's validator accepts the plugin and the marketplace. A live Claude Code session isn't verified.
 - The Copilot hook commands run in Windows PowerShell 5, PowerShell 7, and Git Bash. A live Copilot session isn't verified.
 
