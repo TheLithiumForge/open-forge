@@ -1,0 +1,57 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hook/hook.ts\" codex session-start",
+            "commandWindows": "node \"$env:PLUGIN_ROOT/hook/hook.ts\" codex session-start",
+            "statusMessage": "Loading Open Forge context",
+            "additionalContextLimit": 8000,
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hook/hook.ts\" codex prompt",
+            "commandWindows": "node \"$env:PLUGIN_ROOT/hook/hook.ts\" codex prompt",
+            "additionalContextLimit": 8000,
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hook/hook.ts\" codex before-tool",
+            "commandWindows": "node \"$env:PLUGIN_ROOT/hook/hook.ts\" codex before-tool",
+            "additionalContextLimit": 8000,
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hook/hook.ts\" codex after-tool",
+            "commandWindows": "node \"$env:PLUGIN_ROOT/hook/hook.ts\" codex after-tool",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

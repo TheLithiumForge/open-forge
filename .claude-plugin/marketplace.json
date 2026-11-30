@@ -1,0 +1,15 @@
+{
+  "name": "open-forge",
+  "owner": { "name": "TheLithiumForge", "url": "https://github.com/TheLithiumForge" },
+  "description": "Open Forge plugins for Claude Code, Codex, and GitHub Copilot",
+  "plugins": [
+    {
+      "name": "open-forge",
+      "source": "./src/plugin",
+      "description": "Loads Open Forge startup context when a session starts, and adds skills to install Open Forge, load context for files, and save outcomes to Memory.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "tags": ["context", "agents-md", "memory"]
+    }
+  ]
+}

@@ -254,7 +254,10 @@ and full detail, returned matches retain applicability state, the source and
 patterns for each condition in the chain, and the paths that satisfy the full
 chain. For an unconditioned source, `matchingPaths` remains empty because no
 declared condition matched; the state conveys compatibility with the supplied
-paths. Omit applicability when `--for` is omitted.
+paths. When `--for` is omitted, standard and full detail still report each
+conditioned match as `pending`, or `invalid` when its condition is malformed,
+with its condition chain and empty `matchingPaths`. Unconditioned matches then
+carry no applicability.
 
 ## Source-Universe Filter Responsibilities
 

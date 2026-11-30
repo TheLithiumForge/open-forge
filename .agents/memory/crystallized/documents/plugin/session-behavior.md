@@ -1,0 +1,126 @@
+---
+open-forge:
+  description: What the harness plugin does at each session event, including startup, compaction, resume, loaded-source tracking, applyTo rules on reads and edits, change notices, subagents, and releasing sources
+  responsibility: Define the observable behavior of every normalized plugin event and the rules for tracking, delivering, and releasing Open Forge sources in a session
+  tags: [Memory, Document, CurrentTruth, Evergreen, Plugin, Hook, Loading, Compaction, Ledger, ApplyTo, KeepInMind]
+---
+
+# Harness Plugin Session Behavior
+
+The [plugin architecture](architecture.md) defines the events, the delivery table, budgets, and the session ledger. This document defines what each event does.
+
+## Terms
+
+- **Source:** a Markdown file under `.agents/`, or `AGENTS.md` or `CLAUDE.md`.
+- **Startup set:** what `open-forge context` returns without arguments, in loading order.
+- **Natively loaded:** what the harness puts in context on its own. In Claude Code that's every file `CLAUDE.md` imports with a standalone `@path` line. In Codex and Copilot it's `AGENTS.md`. The plugin never delivers these.
+- **Loaded source:** a source the ledger records as in context, with one of three origins:
+  - `startup`, delivered from the startup set
+  - `read`, read by the agent through a tool
+  - `rule`, delivered because a working file matched its `applyTo` condition
+- **Working file:** a file outside `.agents/` that the agent creates or edits.
+- **Read file:** a file outside `.agents/` that the agent reads, or that a shell command names. The plugin checks its rules early because a read usually comes before an edit. That doesn't make it a working file in the loader's sense, since reading a file for context doesn't make it one.
+- **Conditioned source:** a source whose loading depends on a working file, because it or an ancestor in its route chain declares `applyTo`.
+- **Notice:** a short piece of context the plugin delivers, such as source contents, a list of paths, or a fact about a loaded source.
+
+## Session Start
+
+What happens depends on why the session started:
+
+| Source           | Ledger                                                                       | Delivered                                                                                |
+| ---------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `startup`, `new` | New ledger with the startup set                                              | The startup set                                                                          |
+| `clear`          | Replaced by a new ledger with the startup set                                | The startup set                                                                          |
+| `compact`        | Keeps the startup set and sources from the latest prompt. Releases the rest. | The startup set, then sources from the latest prompt, then the paths of released sources |
+| `resume`, `fork` | Kept when it exists                                                          | With a ledger: the startup paths and any change notices. Without one: the startup set    |
+
+With a ledger on resume, the earlier context is still in the conversation, so the plugin lists the startup paths instead of repeating their contents. When a resumed conversation turns out to lack them, the agent reads them from the list.
+
+Every start also removes ledgers untouched for 14 days.
+
+## Prompt
+
+Each prompt starts a new prompt number in the ledger. Then the plugin checks every loaded source against the file on disk:
+
+- **Changed** since it was loaded: the notice names it and asks the agent to read it again. This is the loader's #KeepInMind recheck, done for every loaded source.
+- **Gone:** the notice names it and says to disregard it. The ledger drops it.
+
+The ledger stores the new hashes, so each change is reported once. Pending notices go out with these.
+
+When the agent edited a source since the last check, the plugin also runs `open-forge index --dry-run`. If Index would change any file, the notice lists them and points to `open-forge index`, because generated `Entries` come from source frontmatter. The check runs once per prompt that follows such edits, so it costs nothing in sessions that don't change sources.
+
+Copilot ignores context on this event. There, the plugin still counts the prompt and queues the notices for the next tool call.
+
+## Tool Use
+
+### Tracking Reads
+
+After a tool runs, the plugin records every source the agent read:
+
+- **File read tools:** Claude Code's `Read` and Copilot's `view`, when the path is a source.
+- **Shell commands** (`Bash`, `PowerShell`, `bash`, `powershell`): every source path named in the command.
+- **`open-forge context` output:** every source the result lists, in text or JSON form.
+
+A source the agent edits itself gets a new hash without a change notice.
+
+A read of a source that's already loaded with the same content counts as a reread. The ledger keeps the count for measuring duplicate reads, and the plugin doesn't act on it.
+
+### applyTo Rules
+
+When the agent reads or edits a file outside `.agents/`, the plugin asks the CLI which sources now apply:
+
+1. The first check in a session reads the conditioned sources with `open-forge find --detail standard`, and the ledger keeps them. An edit to a source clears them, so the next check reads them again.
+2. For each file, the plugin looks for conditioned sources that aren't loaded yet and whose every condition could match the file. When there are none, the file is marked checked without a CLI run. The [architecture](architecture.md#cli-calls) defines this test.
+3. For the remaining files, it runs `open-forge context` with the loaded entrypoints as arguments and each file as `--for`.
+4. Sources in the result that aren't loaded yet are the additions. They're delivered in full, packed within the budget, with the files they apply to named.
+5. The additions are recorded with the `rule` origin.
+
+Read tools are Claude Code's `Read` and Copilot's `view`. In every harness, a file named in a shell command counts as read when it exists in the workspace. Words that start with `-` or contain glob or variable characters are skipped, and only the first 32 named files are considered. Codex has no separate read tool, so shell commands are how its reads reach the check.
+
+Edit tools are Claude Code's `Edit`, `Write`, `MultiEdit`, and `NotebookEdit`, Codex's `apply_patch` with the paths of every `Add`, `Update`, `Delete`, and `Move to` line, and Copilot's `edit` and `create`.
+
+Every harness delivers tool-hook context with the tool's result. Rules found through a read therefore arrive before the agent's next step, and their notice asks the agent to follow them when it changes or reviews the file. Rules found through an edit arrive after that edit has run. Their notice says so and asks the agent to check the edit against them. Codex checks on `PreToolUse`, and Claude Code and Copilot after the tool, because those are the phases whose context reaches the model.
+
+A file is checked once per ledger generation. Loading another source raises the generation, so a later read or edit of the same file is checked again against the larger set.
+
+When Find can't report the conditions, edits are still checked through the CLI, and reads are skipped.
+
+## Subagent Start
+
+A subagent starts with an empty conversation:
+
+- It receives the startup set, without natively loaded sources.
+- It receives the paths of the parent's `read` and `rule` sources, so it can load the same scopes when its task needs them.
+- In Claude Code it gets its own ledger, keyed by its agent ID, so its reads don't mix with the parent's.
+- In Copilot, tool events inside a subagent carry its agent ID, so they use a separate ledger too. That ledger starts at the subagent's first tool call, because Copilot reports no ID when the subagent starts.
+
+Codex subagents get nothing yet, because Codex delivery on this event isn't verified.
+
+## Releasing Sources
+
+No harness lets a hook remove context. Context leaves only through compaction or a clear, so those are the moments the plugin controls what comes back:
+
+- Before **compaction** in Claude Code, the plugin gives the summarizer instructions. The summary can leave out the text of the startup set and the latest prompt's sources, because they come back anyway. It keeps which Open Forge sources the task relied on and why, which `applyTo` rules applied to which files, and decisions the user accepted. The instructions list the task's `read` and `rule` sources by path.
+- After **compaction**, the startup set and the sources loaded during the latest prompt return in full. Every other loaded source is released. Its path is listed once, as a source that can be loaded again if the work returns to it, and it leaves the ledger.
+- After a **clear**, everything except the startup set is released, without a list.
+- A released source returns only when the agent reads it again or an edit brings it back through `applyTo`.
+- A **changed** source is flagged so the agent replaces its old version, and a **gone** source is flagged so the agent stops relying on it.
+
+The latest prompt is the plugin's only measure of what's still in use. It's deterministic and visible in the notice, and the agent decides whether a listed source still matters.
+
+## Skills
+
+- `install` previews an Essentials install, shows the plan, and applies it only after the user confirms.
+- `context` loads the context for named files, including `applyTo` rules.
+- `remember` saves an outcome in the right Memory record and refreshes generated navigation, following the workspace's own Memory rules.
+
+## Later Improvements
+
+These would help, and each needs evidence or a decision first:
+
+- **Rules before an edit to an unread file.** Rules found through a read now arrive before any edit. An edit to a file the agent never read still gets its rules with the edit's result. In a live Codex session on 2026-11-22, the agent received the C# rule that way, cited it, and still left the edit unchanged. Denying such a first edit, with the rules as the reason, would make the agent retry with them. This blocks a tool call, which the [boundary](architecture.md#boundary) currently excludes.
+- **Skipping duplicate reads.** Denying a read of a loaded, unchanged source, with a short reason, would save the source's tokens. Where the plugin can't observe compaction, the content may already be gone, so only the first such read would be denied. This also blocks a tool call. The ledger's reread count can show whether duplicate reads cost enough to justify it.
+- **Stale navigation before the agent stops.** The navigation check now runs on the next prompt. Reporting it before the agent ends its turn needs a blocking stop hook, which the [boundary](architecture.md#boundary) currently excludes.
+- **A loaded-sources view.** A skill that shows the ledger would make injected context inspectable from the session.
+- **Codex compaction and subagents,** once Codex output on `PreCompact` and `SubagentStart` is verified.
+- **Measurement.** The help pointer harness can compare sessions with and without the plugin on dropped startup reads, missed `applyTo` rules, and the ledger's reread counts.

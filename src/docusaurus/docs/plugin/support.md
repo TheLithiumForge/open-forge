@@ -1,0 +1,57 @@
+---
+title: What's supported where
+sidebar_label: Support by harness
+description: Which harness plugin features work in Claude Code, Codex, and GitHub Copilot, and when each one's context reaches the agent.
+---
+
+# What's supported where
+
+The [harness plugin](index.md) runs the same behavior in Claude Code, Codex, and GitHub Copilot. The difference is which hooks each harness offers and which of them pass added context to the model. When a hook's context would be ignored, the plugin keeps the notice and delivers it at the next hook that passes context, so a feature can still work with a delay.
+
+## Features
+
+| Feature                                  | Claude Code                          | Codex                           | GitHub Copilot                               |
+| ---------------------------------------- | ------------------------------------ | ------------------------------- | -------------------------------------------- |
+| Startup context when a session starts    | Yes                                  | Yes                             | Yes                                          |
+| Leaves out what the harness loads itself | Files `CLAUDE.md` imports            | `AGENTS.md`                     | `AGENTS.md`                                  |
+| `applyTo` rules when a file is read      | With the read's result               | With the shell command's result | With the read's result                       |
+| `applyTo` rules when a file is edited    | With the edit's result               | With the patch's result         | With the edit's result                       |
+| Notices about changed or deleted sources | On each prompt                       | On each prompt                  | At the next tool call                        |
+| Stale navigation after source edits      | On the next prompt                   | On the next prompt              | At the first tool call after the next prompt |
+| Context restored after compaction        | Yes                                  | Not yet                         | Not yet                                      |
+| Instructions for the compaction summary  | Yes                                  | Not yet                         | Not yet                                      |
+| Subagents                                | Startup set and the parent's sources | Not yet                         | Startup set and the parent's sources         |
+| Skills                                   | Yes                                  | Yes                             | Yes                                          |
+| Checked in a live session                | Not yet                              | Yes                             | Not yet                                      |
+
+"Not yet" means the plugin doesn't register that hook for the harness, because nobody has verified how the harness handles its output. The live Codex session covered startup context, skills, and rules on edits. Rules on reads, and every Claude Code and Copilot row, come from documentation and from simulated sessions through the real hook and CLI.
+
+## How each harness reads and edits files
+
+The plugin learns which files the agent touched from the tool call:
+
+- **Claude Code:** `Read` for reads. `Edit`, `Write`, `MultiEdit`, and `NotebookEdit` for edits. Files named in `Bash` and `PowerShell` commands count as reads.
+- **Codex:** no separate read tool, so files named in shell commands count as reads. `apply_patch` edits every file its patch adds, updates, deletes, or moves.
+- **GitHub Copilot:** `view` for reads. `edit` and `create` for edits. Files named in `bash` and `powershell` commands count as reads.
+
+A file named in a shell command counts only when it exists in the workspace. Words with glob or variable characters, such as `src/*.cs`, are skipped.
+
+## When context reaches the agent
+
+No harness shows a hook's context to the model before the tool runs. It always arrives with the tool's result. That's why rules found through a read land before the agent's next step, while rules found through an edit land just after it.
+
+Each harness also keeps only part of a long hook message:
+
+| Harness        | Kept per hook message                                  |
+| -------------- | ------------------------------------------------------ |
+| Claude Code    | 10,000 characters                                      |
+| Codex          | 8,000 tokens, set by the plugin's hook registration    |
+| GitHub Copilot | 10 KB for tool results, not documented for other hooks |
+
+The plugin packs whole sources in loading order until the limit. The sources that don't fit follow as a list of paths for the agent to read.
+
+## Harness setup notes
+
+- **Codex** runs plugin hooks only after you trust them with `/hooks`. It passes context from prompt and pre-tool hooks, and ignores it from post-tool hooks, so the plugin checks rules before a tool runs and the result carries them.
+- **GitHub Copilot** treats a failing pre-tool hook as a denial of the tool call, so the plugin never registers one there. It ignores context from prompt hooks, so prompt notices wait for the next tool call.
+- **Claude Code** passes context from every hook the plugin registers. Its pre-compaction hook steers the summary, so the summary keeps which sources the task relied on rather than their text.

@@ -1,0 +1,12 @@
+{
+  "name": "open-forge",
+  "version": "0.1.0",
+  "description": "Loads Open Forge startup context when a session starts, and adds skills to install Open Forge, load context for files, and save outcomes to Memory.",
+  "author": { "name": "TheLithiumForge" },
+  "homepage": "https://thelithiumforge.github.io/open-forge/",
+  "repository": "https://github.com/TheLithiumForge/open-forge",
+  "license": "MIT",
+  "keywords": ["open-forge", "context", "agents-md", "memory"],
+  "skills": "./skills/",
+  "hooks": "./hooks/codex-hooks.json"
+}

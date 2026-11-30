@@ -1,0 +1,57 @@
+import type { ConditionedSource } from "../context/applicability.ts";
+import { isRecord, type JsonRecord } from "../json/json-value.ts";
+import { ledgerSchemaVersion, SourceOrigin, type Ledger, type LoadedSource } from "./ledger.ts";
+
+const origins: readonly SourceOrigin[] = Object.values(SourceOrigin);
+
+const isString = (value: unknown): value is string => typeof value === "string";
+
+function isNumberRecord(value: unknown): value is Readonly<Record<string, number>> {
+  return isRecord(value) && Object.values(value).every((entry) => typeof entry === "number");
+}
+
+function isStringList(value: unknown): value is readonly string[] {
+  return Array.isArray(value) && value.every(isString);
+}
+
+function loadedSource(value: unknown): LoadedSource | undefined {
+  if (!isRecord(value) || typeof value["prompt"] !== "number" || typeof value["hash"] !== "string") {
+    return undefined;
+  }
+  const origin = origins.find((candidate) => candidate === value["origin"]);
+  return origin === undefined ? undefined : { origin, prompt: value["prompt"], hash: value["hash"] };
+}
+
+function loadedSources(value: JsonRecord): Readonly<Record<string, LoadedSource>> | undefined {
+  const entries = Object.entries(value).map(([path, entry]) => [path, loadedSource(entry)] as const);
+  if (entries.some(([, entry]) => entry === undefined)) {
+    return undefined;
+  }
+  return Object.fromEntries(entries.flatMap(([path, entry]) => (entry === undefined ? [] : [[path, entry]])));
+}
+
+function isConditionedSource(value: unknown): value is ConditionedSource {
+  return isRecord(value) && isString(value["path"]) && Array.isArray(value["conditions"]) && value["conditions"].every(isStringList);
+}
+
+function isConditions(value: unknown): value is readonly ConditionedSource[] | null {
+  return value === null || (Array.isArray(value) && value.every(isConditionedSource));
+}
+
+/** Read a ledger file's JSON. Anything unexpected yields undefined, and the session starts fresh. */
+export function parseLedger(value: unknown): Ledger | undefined {
+  if (!isRecord(value) || value["schemaVersion"] !== ledgerSchemaVersion) {
+    return undefined;
+  }
+  const { prompt, generation, sources, checked, conditions, rereads, pending, sourcesEdited } = value;
+  if (typeof prompt !== "number" || typeof generation !== "number" || typeof rereads !== "number" || !isRecord(sources) || !isNumberRecord(checked)) {
+    return undefined;
+  }
+  if (!isConditions(conditions) || !isStringList(pending) || typeof sourcesEdited !== "boolean") {
+    return undefined;
+  }
+  const parsedSources = loadedSources(sources);
+  return parsedSources === undefined
+    ? undefined
+    : { schemaVersion: ledgerSchemaVersion, prompt, generation, sources: parsedSources, checked, conditions, rereads, pending, sourcesEdited };
+}

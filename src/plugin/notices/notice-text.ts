@@ -1,0 +1,84 @@
+/**
+ * Notice wording. Claude Code advises factual statements over imperative
+ * instructions in hook context, so each notice says what is true and what
+ * the agent can do with it.
+ */
+
+export const startupIntroduction =
+  "Open Forge loaded this workspace's startup context for this session. The sources below are already read. Follow them, and read one again only when it changes.";
+
+export const compactionIntroduction =
+  "Open Forge restored this workspace's startup context after compaction, together with the sources loaded during the latest prompt. The sources below are already read.";
+
+export const subagentIntroduction =
+  "Open Forge loaded this workspace's startup context for this subagent. The sources below are already read. Follow them, and read one again only when it changes.";
+
+export const unavailableNotice = "This is an Open Forge workspace, but the open-forge CLI couldn't load its startup context. AGENTS.md describes how to load it by hand.";
+
+function pathList(paths: readonly string[]): string {
+  return paths.map((path) => `- ${path}`).join("\n");
+}
+
+function withPaths(sentence: string, paths: readonly string[]): string {
+  return paths.length === 0 ? "" : `${sentence}\n${pathList(paths)}`;
+}
+
+/**
+ * Every harness delivers tool-hook context with the tool's result, so rules
+ * for a file arrive after its first edit has run.
+ */
+export function ruleIntroduction(workingFiles: readonly string[]): string {
+  return `These Open Forge sources apply to ${workingFiles.join(", ")} through their applyTo conditions. They arrived with the result of the first edit to these files, so that edit was made without them. Check it against them and correct it where it doesn't follow them.`;
+}
+
+/** Rules found through a read arrive with the read's result, before any edit. */
+export function readRuleIntroduction(workingFiles: readonly string[]): string {
+  return `These Open Forge sources apply to ${workingFiles.join(", ")} through their applyTo conditions. Follow them when you change or review these files.`;
+}
+
+export function resumeNotice(startupPaths: readonly string[]): string {
+  return withPaths(
+    "Open Forge loaded this workspace's startup context earlier in this session. These startup sources are in the conversation. Read any that are missing:",
+    startupPaths,
+  );
+}
+
+export function releasedNotice(paths: readonly string[]): string {
+  return withPaths(
+    "Compaction removed these Open Forge sources, which were loaded before the latest prompt. They are no longer in context. Read one again only if the work returns to it:",
+    paths,
+  );
+}
+
+export function changedNotice(paths: readonly string[]): string {
+  return withPaths("These loaded Open Forge sources changed on disk since they were read. The version in context is out of date:", paths);
+}
+
+export function goneNotice(paths: readonly string[]): string {
+  return withPaths("These loaded Open Forge sources no longer exist. Their content in context no longer applies:", paths);
+}
+
+export function parentSourcesNotice(paths: readonly string[]): string {
+  return withPaths("The parent session also loaded these Open Forge sources for its task. Read the ones this task needs:", paths);
+}
+
+export function staleNavigationNotice(paths: readonly string[]): string {
+  return withPaths(
+    "Generated Open Forge navigation is out of date after edits to sources in this session. Entries are generated from source frontmatter, so `open-forge index` updates them, and a dry run shows the plan first. It would change:",
+    paths,
+  );
+}
+
+/** Instructions Claude Code uses for its compaction summary. */
+export function compactionInstructions(taskSources: readonly string[]): string {
+  const keep =
+    "Open Forge restores this workspace's startup context and the Open Forge sources loaded during the latest prompt after compaction, so the summary doesn't need their text. Keep which Open Forge sources the current task relied on and why, which applyTo rules applied to which files, and decisions the user accepted.";
+  return taskSources.length === 0 ? keep : `${keep}\nOpen Forge sources the task loaded beyond startup:\n${pathList(taskSources)}`;
+}
+
+export const noticeSeparator = "\n\n";
+
+/** Join non-empty notices into one delivery. */
+export function joinNotices(notices: readonly string[]): string {
+  return notices.filter((notice) => notice !== "").join(noticeSeparator);
+}

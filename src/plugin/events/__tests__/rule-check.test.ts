@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { csharpConditions, memoryWorkspace, SourcePath, WorkingFile } from "../../__tests__/memory-workspace.ts";
+import { SourceOrigin, type Ledger } from "../../ledger/ledger.ts";
+import { readRuleIntroduction } from "../../notices/notice-text.ts";
+import { packSources } from "../../notices/pack-sources.ts";
+import { checkRules, maxReadFiles } from "../rule-check.ts";
+import { SessionSource, startSession } from "../session-start.ts";
+import { noEffects } from "../tool-paths.ts";
+import { recordToolEffects } from "../tool-use.ts";
+import { readSources, type Workspace } from "../workspace.ts";
+
+const csharpRules = [SourcePath.csharpScope, SourcePath.csharpRules];
+const rulesForCsharp = () => csharpRules;
+const textPattern = "**/*.txt";
+
+function started(workspace: Workspace): Ledger {
+  return startSession(workspace, SessionSource.startup, undefined).ledger;
+}
+
+test("reading a working file delivers its applyTo rules before any edit", () => {
+  const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions: csharpConditions });
+  const result = checkRules(workspace, started(workspace), [], [WorkingFile.csharp]);
+  const expected = packSources(readRuleIntroduction([WorkingFile.csharp]), readSources(workspace, csharpRules), workspace.budget).text;
+  assert.deepEqual(result.notices, [expected]);
+  assert.equal(result.ledger.sources[SourcePath.csharpRules]?.origin, SourceOrigin.rule);
+});
+
+test("a read that no unloaded condition could match never runs the CLI check", () => {
+  const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions: csharpConditions });
+  const result = checkRules(workspace, started(workspace), [], [WorkingFile.readme]);
+  assert.deepEqual(result.notices, []);
+  assert.equal(workspace.requests.length, 0);
+});
+
+test("once a file's rules are loaded, another matching file skips the CLI check", () => {
+  const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions: csharpConditions });
+  const first = checkRules(workspace, started(workspace), [], [WorkingFile.csharp]);
+  const second = checkRules(workspace, first.ledger, [WorkingFile.otherCsharp], []);
+  assert.deepEqual(second.notices, []);
+  assert.equal(workspace.requests.length, 1);
+});
+
+test("conditions are read once per session and again after the agent edits a source", () => {
+  const workspace = memoryWorkspace({ conditions: csharpConditions });
+  const first = checkRules(workspace, started(workspace), [], [WorkingFile.readme]);
+  checkRules(workspace, first.ledger, [], [WorkingFile.csharp]);
+  assert.equal(workspace.conditionReads.count, 1);
+  const edited = recordToolEffects(workspace, first.ledger, { ...noEffects, editedSources: [SourcePath.csharpRules] });
+  checkRules(workspace, edited, [], [WorkingFile.csharp]);
+  assert.equal(workspace.conditionReads.count, 2);
+});
+
+test("without known conditions, edited files are still checked and reads are skipped", () => {
+  const workspace = memoryWorkspace({ rules: rulesForCsharp });
+  assert.deepEqual(checkRules(workspace, started(workspace), [], [WorkingFile.csharp]).notices, []);
+  assert.equal(workspace.requests.length, 0);
+  assert.equal(checkRules(workspace, started(workspace), [WorkingFile.csharp], []).notices.length, 1);
+});
+
+test("a named file that doesn't exist is never checked", () => {
+  const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions: csharpConditions });
+  workspace.files.delete(WorkingFile.csharp);
+  assert.deepEqual(checkRules(workspace, started(workspace), [], [WorkingFile.csharp]).notices, []);
+  assert.equal(workspace.requests.length, 0);
+});
+
+test("only the first existing files a shell command names are checked", () => {
+  const workspace = memoryWorkspace({ rules: () => [], conditions: [{ path: SourcePath.csharpRules, conditions: [[textPattern]] }] });
+  const named = Array.from({ length: maxReadFiles + 1 }, (_, index) => `notes/${String(index)}.txt`);
+  named.forEach((path) => workspace.files.set(path, path));
+  checkRules(workspace, started(workspace), [], ["missing.txt", ...named]);
+  assert.deepEqual(workspace.requests.at(-1)?.workingFiles, named.slice(0, maxReadFiles));
+});
+
+test("a loaded entrypoint that no longer exists is left out of the CLI check", () => {
+  const workspace = memoryWorkspace({ rules: rulesForCsharp });
+  const withScope = recordToolEffects(workspace, started(workspace), { ...noEffects, readSources: [SourcePath.csharpScope] });
+  workspace.files.delete(SourcePath.csharpScope);
+  checkRules(workspace, withScope, [WorkingFile.csharp], []);
+  assert.deepEqual(workspace.requests.at(-1)?.sources, []);
+});
+
+test("reading a loaded source again with the same content counts as a reread", () => {
+  const workspace = memoryWorkspace();
+  const read = { ...noEffects, readSources: [SourcePath.decision] };
+  const once = recordToolEffects(workspace, started(workspace), read);
+  const twice = recordToolEffects(workspace, once, read);
+  assert.deepEqual([once.rereads, twice.rereads], [0, 1]);
+  workspace.files.set(SourcePath.decision, `${SourcePath.decision} revised`);
+  assert.equal(recordToolEffects(workspace, twice, read).rereads, twice.rereads);
+});

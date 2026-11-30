@@ -20,6 +20,7 @@ Analysis preserves useful reasoning, investigation, or comparison that is not ac
 
 ## Entries
 
+- [How Open Forge could ship as a plugin for Claude Code, Codex, GitHub Copilot, and OpenCode, what each plugin system allows, and which pieces would help without moving meaning out of workspace files](agent-harness-plugins.md) - #Memory #Analysis #Contextual #Candidate #Distribution #Plugin #Claude #Codex #Copilot #OpenCode #Hook #Skill #CLI #Loading #Interoperability
 - [Unaccepted Memory authority proposal with links to historical CLI retrospective evidence](cli-design-retrospective/_cli-design-retrospective.md) - #Memory #Analysis #Contextual #Candidate #CLI #Framework #Retrospective #Design
 - [Research on moving routed metadata from the open-forge scope to root frontmatter keys, whether to align with Google's Open Knowledge Format, and other improvements found before 1.0](frontmatter-root-keys-and-okf.md) - #Memory #Analysis #Contextual #Candidate #Framework #Frontmatter #Metadata #Interoperability #Release
 - [Unaccepted October 2026 council proposal to simplify the loader and shipped Markdown, with its evidence](loader-council/_loader-council.md) - #Memory #Analysis #Contextual #Candidate #Framework #Loader #Simplification

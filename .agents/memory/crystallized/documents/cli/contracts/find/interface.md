@@ -101,16 +101,16 @@ Follow the [shared help template](../shared/global-flags/interface.md#--help): c
 
 ### Operation-Specific Flags
 
-| Flag                              | Role          | Accepted value                            | Omission                                                            | Repetition, ordering, and composition                                                                |
-| --------------------------------- | ------------- | ----------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Flag                              | Role          | Accepted value                            | Omission                                                                                                                                 | Repetition, ordering, and composition                                                                |
+| --------------------------------- | ------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `--include=<source-reference>`    | Selection     | One shared source reference               | Start from the normal complete eligible Markdown universe from primary content and registered outside routes, plus active included files | Repeatable. Occurrences form a union of source selections.                                           |
-| `--exclude=<source-reference>`    | Selection     | One shared source reference               | Subtract nothing                                                    | Repeatable. Occurrences form a union of exclusions, and exclusions win overlap.                      |
-| `--for=<workspace-relative-path>` | Applicability | One workspace-relative file path          | Keep the existing candidate universe when omitted                   | Repeatable. Paths form one normalized working set; duplicates have no additional effect.             |
-| `--tag=<tag>`                     | Selection     | One tag query value                       | No tag predicate is added                                           | Repeatable. Each occurrence adds one scalar predicate in command-line order.                         |
-| `--heading=<heading>`             | Selection     | One complete heading query value          | No heading predicate is added                                       | Repeatable. Each occurrence adds one scalar predicate in command-line order.                         |
-| `--require=all\|any`              | Selection     | `all` or `any`                            | `all`                                                               | Repeating is invalid. Its position among predicate flags has no effect.                              |
-| `--within=<part>[,<part>...]`     | Selection     | One escaped comma-separated region union  | Each predicate uses its natural authored region                     | Repeating the flag is invalid. Parts compose inside one value; duplicate parts have no extra effect. |
-| `--content=<part>[,<part>...]`    | Projection    | One escaped comma-separated content union | No content projection                                               | Repeating the flag is invalid. Parts compose inside one value in canonical result order.             |
+| `--exclude=<source-reference>`    | Selection     | One shared source reference               | Subtract nothing                                                                                                                         | Repeatable. Occurrences form a union of exclusions, and exclusions win overlap.                      |
+| `--for=<workspace-relative-path>` | Applicability | One workspace-relative file path          | Keep the existing candidate universe when omitted                                                                                        | Repeatable. Paths form one normalized working set; duplicates have no additional effect.             |
+| `--tag=<tag>`                     | Selection     | One tag query value                       | No tag predicate is added                                                                                                                | Repeatable. Each occurrence adds one scalar predicate in command-line order.                         |
+| `--heading=<heading>`             | Selection     | One complete heading query value          | No heading predicate is added                                                                                                            | Repeatable. Each occurrence adds one scalar predicate in command-line order.                         |
+| `--require=all\|any`              | Selection     | `all` or `any`                            | `all`                                                                                                                                    | Repeating is invalid. Its position among predicate flags has no effect.                              |
+| `--within=<part>[,<part>...]`     | Selection     | One escaped comma-separated region union  | Each predicate uses its natural authored region                                                                                          | Repeating the flag is invalid. Parts compose inside one value; duplicate parts have no extra effect. |
+| `--content=<part>[,<part>...]`    | Projection    | One escaped comma-separated content union | No content projection                                                                                                                    | Repeating the flag is invalid. Parts compose inside one value in canonical result order.             |
 
 - The shared `--detail` flag applies to `find`. Its values,
   default, repetition, composition, and JSON relationship remain defined only by
@@ -452,9 +452,11 @@ the source has no effective condition, or `matched` with its condition chain
 and matching paths. An unconditioned source has `matchingPaths: []`; its state
 conveys compatibility. Invalid condition metadata retains the existing
 incomplete-coverage finding and is not treated as a match. When `--for` is
-omitted, Find applies no path-compatibility filter or applicability projection
-and preserves the existing result universe and coverage behavior. Nonmatching
-sources are removed by the filter.
+omitted, Find applies no path-compatibility filter and preserves the existing
+result universe and coverage behavior. Standard and full detail then report
+each conditioned match as `pending` with its condition chain and empty
+`matchingPaths`, so a caller can read every `applyTo` condition in one run.
+Nonmatching sources are removed by the filter.
 
 ### Next rules
 

@@ -139,6 +139,8 @@ The CLI and compatible future tools perform deterministic operations over readab
 
 Tools must expose their effects through files or output. They may reduce reasoning and interaction cost, but they cannot silently infer accepted truth, become privately authoritative, or become required for ordinary inspection.
 
+The optional harness plugin applies the same boundary inside Claude Code, Codex, and GitHub Copilot sessions. Its hooks deliver what the CLI computes from the files at moments the agent might otherwise miss, such as session start, compaction, and edits to files with `applyTo` rules. It never chooses material by relevance.
+
 ## Cross-Cutting Invariants
 
 The following constraints apply across every Open Forge area:
@@ -168,6 +170,7 @@ The architecture is intentionally split by authoritative scope:
 - The [Open Forge Routing scope](framework/routing/_routing.md) is authoritative for navigation, recursive scope, inheritance, loading, continuity, and path identity
 - The [Extensions Architecture](extensions/architecture.md) defines optional package composition and its boundary with installed Framework behavior
 - The [CLI MVP Architecture](cli/mvp-architecture.md) is authoritative for shipped commands, deterministic state, safety, verification, implementation, and liabilities
+- The [Harness Plugin Architecture](plugin/architecture.md) defines how the optional plugin delivers context through harness hooks
 
 The Extensions view keeps package meaning separate from implementation mechanics. The [replacement CLI Architecture](cli/architecture.md) defines the current greenfield implementation boundary, while the [CLI-v2 archive](../../archived/cli-v2/_cli-v2.md) preserves deleted designs without making them current.
 
@@ -187,6 +190,7 @@ These decisions preserve useful rationale behind the current architecture. Their
 - [Routing model](../decisions/framework/routing-model.md)
 - [Memory model](../decisions/framework/memory-model.md)
 - [Extension package boundary](../decisions/extensions/extension-package-boundary.md)
+- [Harness plugin boundary](../decisions/product/harness-plugin-boundary.md)
 - [Scope and slugs](../decisions/framework/scope-and-slugs.md)
 - [Tag semantics](../decisions/framework/tags.md)
 - [Typed authority and role terminology](../decisions/framework/authoritative-source-terminology.md)
