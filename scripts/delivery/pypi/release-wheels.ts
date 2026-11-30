@@ -4,7 +4,7 @@ import { basename, join } from "node:path";
 import { hashArtifact } from "../manifest.ts";
 import { readPackage } from "../package-json.ts";
 import { readTargets } from "../targets.ts";
-import { validateOutput, resetOutput } from "../output.ts";
+import { assertSeparateDirectories, validateOutput, resetOutput } from "../output.ts";
 import { pythonVersion } from "./version.ts";
 import { PythonPackage, wheelName } from "./wheel-model.ts";
 
@@ -35,6 +35,7 @@ export function releaseWheels(root: string, directory: string, source: { sha: st
 }
 
 export function preparePyPI(root: string, directory: string, source: { sha: string; dirty: boolean }, version: string): void {
+  assertSeparateDirectories(validateOutput(root, directory), validateOutput(root, PyPIOutput));
   const wheels = releaseWheels(root, directory, source, version);
   const output = resetOutput(root, PyPIOutput);
   for (const wheel of wheels) copyFileSync(wheel, join(output, basename(wheel)));
