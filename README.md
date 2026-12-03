@@ -396,7 +396,7 @@ open-forge:
 ---
 ```
 
-When an `open-forge` mapping exists, root descriptions and tags belong to another tool. Open Forge does not merge them. `applyTo` is read at both locations, with equivalent sets counting once and conflicting sets rejected.
+When an `open-forge` mapping exists, root descriptions and tags belong to another tool. Open Forge does not merge them. `applyTo` is read at both locations. Sets that list the same patterns count once, and conflicting sets are rejected. Patterns compare as written, so `**/*.cs` and `**/*.CS` conflict even though matching ignores case.
 
 The same precedence applies to `responsibility`. Root metadata alone doesn't make a file a routed source. Native `SKILL.md` keeps its own metadata contract. `route update` edits existing metadata where it was authored, while new metadata follows the workspace setting.
 
@@ -413,7 +413,7 @@ The **description** helps a reader decide whether to open the file. The optional
 
 Tags don't grant authority. Loading tags act only through a parent that is already loaded, so they can't pull in a scope nobody selected. Any other tag is yours to describe your own subjects, and it adds no loading behavior.
 
-A file can also list `applyTo` patterns, such as `["**/*.cs"]`. The patterns only filter: a tagged or selected file applies only while the task works on a matching file. [Loading and tags](src/docusaurus/docs/concepts/loading-and-tags.md#file-conditions) has the details.
+A file can also list `applyTo` patterns, such as `["**/*.cs"]`. The patterns only filter: a tagged or selected file applies only while the task works on a matching file. Matching ignores case, so `**/*.cs` also covers `Order.CS`. [Loading and tags](src/docusaurus/docs/concepts/loading-and-tags.md#file-conditions) has the details.
 
 Each routed folder has an **entrypoint**, normally `_{folder-name}.md`. Under its title it states the one question its folder answers, then lists short links under `Entries`. Those links are the next choices an agent can make. Reading an entrypoint doesn't open the files it links to. The [loader](src/open-forge/.agents/loader.md) has the complete routing and tag rules, and the [Markdown reference](.agents/memory/crystallized/documents/framework/markdown/syntax.md#frontmatter) covers the format.
 
@@ -436,15 +436,15 @@ Commands that change files offer `--dry-run`, so you see the plan before anythin
 
 The flags you'll reach for most often are:
 
-| Flag                                   | Use it to                                                                           |
-| -------------------------------------- | ----------------------------------------------------------------------------------- |
-| `--dry-run`                            | Preview a change                                                                    |
-| `--workspace <path>`                   | Choose a project without changing directories                                       |
-| `--detail standard` or `--detail full` | See more reasons and evidence                                                       |
-| `--format json`                        | Return structured output for a script or agent                                      |
-| `--automatic`                          | Skip confirmation on commands that support it, after reviewing the plan             |
-| `--for <path>`                         | Supply working files to `context`, `find`, or `route inspect`. Repeat for each file |
-| `--help`                               | See the selected command's arguments and flags                                      |
+| Flag                                   | Use it to                                                                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--dry-run`                            | Preview a change                                                                                                                           |
+| `--workspace <path>`                   | Choose a project without changing directories                                                                                              |
+| `--detail standard` or `--detail full` | See more reasons and evidence                                                                                                              |
+| `--format json`                        | Return structured output for a script or agent                                                                                             |
+| `--automatic`                          | Skip confirmation on commands that support it, after reviewing the plan                                                                    |
+| `--for <path>`                         | Supply working files to `context`, `find`, or `route inspect`. Repeat for each file. With `context`, also lists matching on-demand sources |
+| `--help`                               | See the selected command's arguments and flags                                                                                             |
 
 `open-forge help concepts` explains the whole framework in one place: what agents use, how reading works, tags, content kinds, reuse and the file formats.
 

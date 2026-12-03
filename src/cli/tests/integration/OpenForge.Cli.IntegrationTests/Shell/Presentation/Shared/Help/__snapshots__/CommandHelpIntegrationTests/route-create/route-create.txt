@@ -42,7 +42,7 @@ Details:
   --description, --responsibility, and --template at most once. Tags are
   ordered. Exact duplicates are invalid. Repeated --apply-to values may contain
   comma-separated patterns.
-  Globs and Templates: Globs are case-sensitive and relative to the workspace:
+  Globs and Templates: Globs are case-insensitive and relative to the workspace:
   *.py at root, **/*.py at any depth, docs/** below docs. ! is literal.
   --template copies only the body of one exact routed Markdown source tagged
   Template, keeping explicit destination metadata and no continuing Template

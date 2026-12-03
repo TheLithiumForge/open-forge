@@ -151,7 +151,8 @@ Missing `applyTo` means no file condition. Empty strings, expressions with no
 fragments, empty lists, nulls, and non-string values are invalid. When both
 locations are present, each value normalizes to a set of distinct patterns
 compared with ordinal, case-sensitive equality. Equivalent sets count as one
-condition. Conflicting sets are invalid and are neither unioned nor resolved
+condition. This comparison concerns authored text. Matching working paths
+still ignores case. Conflicting sets are invalid and are neither unioned nor resolved
 by precedence. Updates preserve the authored location. When equivalent
 declarations exist in both locations, updates and clears apply to both.
 

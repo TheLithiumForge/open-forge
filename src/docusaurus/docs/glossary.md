@@ -87,7 +87,7 @@ Example: `Define the current CSV export limits`
 
 ### `applyTo`
 
-Optional frontmatter patterns that limit a source to work on matching files. They filter loading and applicability, without granting or restricting edit permission.
+Optional frontmatter patterns that limit a source to work on matching files. They match workspace-relative paths and ignore case. They filter loading and applicability, without granting or restricting edit permission.
 
 Example: `applyTo: ["**/*.cs"]` limits a rule to C# work.
 
@@ -444,6 +444,12 @@ Example: Templates and Archived Memory entrypoints stay on demand.
 Not read until selected or required by a loaded rule.
 
 Example: An optional workflow recipe opens for a task that needs it.
+
+### On-demand match
+
+An unloaded source whose full `applyTo` chain matches a working file. `context --for` lists it as a pointer and doesn't load it.
+
+Example: A C# rules scope without a loading tag appears under on-demand matches for `src/Order.cs`.
 
 ### Refresh point
 

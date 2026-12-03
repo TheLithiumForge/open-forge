@@ -323,9 +323,9 @@
       "startup": {
         "shipped": {
           "files": 7,
-          "characters": 15907,
-          "bytes": 15907,
-          "tokens": 3977
+          "characters": 16220,
+          "bytes": 16220,
+          "tokens": 4055
         },
         "current": {
           "files": 2,
@@ -335,9 +335,9 @@
         },
         "difference": {
           "files": -5,
-          "characters": -15833,
-          "bytes": -15833,
-          "tokens": -3958
+          "characters": -16146,
+          "bytes": -16146,
+          "tokens": -4036
         },
         "mayLoadAgain": {
           "files": 0,

@@ -107,9 +107,11 @@ Find uses Framework `Documents` typed YAML facts, `ApplyToMetadataReader`, and
 `ApplyToPatternMatcher` for `applyTo`, together with Framework `Sources`
 `SourceApplicabilityEvaluator` and `SourceWorkingPathNormalizer`. The metadata
 reader retains root and scoped declarations independently of required metadata
-completeness. The matcher handles ordinary path segments with
-`FileSystemName.MatchesSimpleExpression` and a standalone `**` with bounded
-dynamic programming over pattern and path segments. Working paths are normalized
+completeness. `ApplyToPatternMatcher` ignores case by default. It expands brace
+alternatives, then matches each path segment with its own `*`, `?` and
+character-class rules. A standalone `**` segment matches zero or more whole
+segments through dynamic programming over pattern and path segments. Inside a
+longer segment, `**` acts like `*`. Working paths are normalized
 against the selected workspace without checking that they exist.
 
 When `--for` is supplied, Find evaluates each eligible candidate against the
