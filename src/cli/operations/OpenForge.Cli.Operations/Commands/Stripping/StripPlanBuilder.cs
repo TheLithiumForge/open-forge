@@ -37,6 +37,13 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
                 read.Issues.FirstOrDefault()?.Cause ?? read.Settings.Cause ?? "The workspace layout cannot be read safely.");
         }
 
+        // Only ownership records make a workspace Open Forge's. Without them uninstall has nothing to remove, strip or move,
+        // so a second run is a no-op that takes no lock. Export has no such requirement.
+        if (request.Command == StripCommandKind.Uninstall && read.Ownership.State == WorkspaceOwnershipReadState.Absent)
+        {
+            return new StripPlanBuild(null, new StripPlan { Request = request, LayoutRead = read, Entries = [], Files = [], Directories = [] });
+        }
+
         string? folder = null;
         if (request.Flatten is { } flatten && (folder = ReadFlattenFolder(layout, flatten)) is null)
         {
@@ -49,7 +56,12 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         foreach (var path in inventory.Documents)
         {
             var snapshot = await _files.ReadAsync(request.Workspace, path, token).ConfigureAwait(false);
-            if (snapshot is not { Kind: FileExpectationKind.File } file || !StripFileReader.TryDecode(file, out var source))
+            if (snapshot is not { Kind: FileExpectationKind.File } file)
+            {
+                return Stop(request, CliSemanticStatus.Blocked, StripFindingCode.WorkspaceUnavailable, $"'{path}' cannot be read.", path);
+            }
+
+            if (!StripFileReader.TryDecode(file, out var source))
             {
                 return Stop(request, CliSemanticStatus.Blocked, StripFindingCode.DocumentUnsupported,
                     $"'{path}' cannot be read as UTF-8 text.", path);
@@ -83,7 +95,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
 
         var flattenPlan = folder is null
             ? new StripFlattenPlan(ImmutableDictionary<string, string>.Empty, [])
-            : StripFlattenPlanner.Plan(layout, folder, remaining.Select(document => document.Path), deleted);
+            : StripFlattenPlanner.Plan(layout, folder, remaining.Select(document => document.Path));
         if (!flattenPlan.Collisions.IsEmpty)
         {
             // Every collision is its own finding, with its destination and the files that would land there.

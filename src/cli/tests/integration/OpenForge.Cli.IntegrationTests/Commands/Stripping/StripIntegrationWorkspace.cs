@@ -99,6 +99,9 @@ internal sealed class StripIntegrationWorkspace : IDisposable
 
     internal bool Exists(string path) => File.Exists(Combine(path)) || Directory.Exists(Combine(path));
 
+    // A directory link at the workspace root that the temporary workspace owns and removes without touching its target.
+    internal void CreateDirectoryLink(string path, string target) => _temporary.CreateDirectorySymbolicLink(path, target);
+
     internal IReadOnlyDictionary<string, string> SnapshotHashes() => _temporary.SnapshotHashes();
 
     internal async Task InstallAsync()
@@ -140,7 +143,7 @@ internal sealed class StripIntegrationWorkspace : IDisposable
 
     // These workspaces are not Git work trees, so export lists their files with the .gitignore-aware walk.
     internal ValueTask<StripResult> ExportAsync(StripRequest request)
-        => new ExportOperation(WorkspaceFileList.ReadAsync).ExecuteAsync(request, TestContext.Current.CancellationToken);
+        => new ExportOperation(WorkspaceFileList.ReadForExportAsync).ExecuteAsync(request, TestContext.Current.CancellationToken);
 
     internal string ReadExport(string path) => File.ReadAllText(System.IO.Path.Combine(Destination, path), Utf8);
 
