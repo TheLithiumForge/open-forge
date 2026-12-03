@@ -90,7 +90,7 @@ Every harness delivers tool-hook context with the tool's result. Rules found thr
 
 A file is checked once per ledger generation. Loading another source raises the generation, so a later read or edit of the same file is checked again against the larger set.
 
-A pointed source is still a conditioned source the session doesn't have, so a file it could match reaches the CLI once per generation, even when nothing would load. Reading the pointed source records it with the `read` origin like any other read. That raises the generation, and the next check of a matching file passes the source to the CLI as a loaded entrypoint, so its required children arrive as rules. A CLI without `onDemandMatches` yields no pointers, and the check otherwise works as before.
+A pointed source is still a conditioned source the session doesn't have, so a file it could match reaches the CLI once per generation, even when nothing would load. Reading the pointed source records it with the `read` origin like any other read. That raises the generation, and the next check of a matching file passes the source to the CLI as a loaded entrypoint, so its required children arrive as rules.
 
 When Find can't report the conditions, edits are still checked through the CLI, and reads are skipped and stay unchecked, so a later edit of the same file asks the CLI. A file counts as checked only when the lookup that applies to it answered: a Find inventory that rules it out, or a Context run that completed.
 

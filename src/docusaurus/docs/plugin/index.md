@@ -11,8 +11,8 @@ The plugin holds no Open Forge meaning. Everything it delivers comes from your w
 
 ## Requirements
 
-- The [`open-forge` CLI](../getting-started/installation.md) on the `PATH` that your harness sees. `open-forge --version` checks it. On-demand pointers need an `open-forge` release whose `context --for` reports `onDemandMatches`. Older versions send none.
-- Node.js 22.18 or later, also on that `PATH`. The hooks run the plugin's TypeScript directly with `node`, and older versions can't. `node --version` checks it.
+- The [`open-forge` CLI](../getting-started/installation.md) on the `PATH` that your harness sees. Check it with `open-forge --version`.
+- Node.js 22.18 or later on the same `PATH`. The hooks use `node` to run TypeScript directly. Check it with `node --version`.
 - An Open Forge workspace. The plugin does nothing outside a folder that has `.agents/loader.md` at or above the agent's current folder, so it's safe to leave on for every project.
 
 ## Install

@@ -15,7 +15,7 @@ Check these in order:
 1. **A new session.** The startup context arrives when a session starts. A session that was already running when you installed the plugin may not run its hooks until you start another.
 2. **An Open Forge workspace.** The plugin looks for `.agents/loader.md` in the agent's current folder and the folders above it. Outside a workspace, it does nothing.
 3. **Codex hook trust.** Codex skips plugin hooks until you trust them in `/hooks`, and asks again after an update changes them. Codex prints a warning at startup when hooks wait for review.
-4. **Node.js.** The hooks run `node` from the `PATH` your harness sees, and they need version 22.18 or later. With an older version the hook fails, the harness may report a hook error, and nothing arrives.
+4. **Node.js.** Run `node --version` in the environment your harness uses. The hooks need Node.js 22.18 or later.
 5. **GitHub Copilot's plugin folder.** Copilot documents no variable that tells a hook where its plugin is installed. The plugin's commands accept `PLUGIN_ROOT`, `COPILOT_PLUGIN_ROOT`, or `CLAUDE_PLUGIN_ROOT`. When none is set, they do nothing.
 
 To see what the plugin would deliver without a harness, run its hook by hand from the workspace folder. Use the plugin's installed folder, or `src/plugin` in a clone of the Open Forge repository:
@@ -40,7 +40,9 @@ The plugin reads a source only when its real path stays inside the workspace, as
 
 ## No on-demand pointers arrive
 
-Update the CLI. Pointers need an `open-forge` release whose `context --for` reports `onDemandMatches`, and older versions send none.
+Run `open-forge context --for <file>` with the path the agent read or edited. To check the same scope, include the source IDs of any additional catalogues the agent read or received as rules before `--for`. The CLI lists on-demand matches after the loaded sources.
+
+If the source is missing, check that its catalogue is in scope and that the file matches the `applyTo` conditions on the source and its parents. If the CLI lists the source, check whether the session already loaded or listed it. The plugin also skips a pointer if it already named that source for the same file.
 
 ## The first rule check is slow
 

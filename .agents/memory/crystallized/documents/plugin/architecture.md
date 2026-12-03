@@ -65,7 +65,7 @@ Find reports a conditioned source as `pending` when no working file is supplied,
 
 The startup run's `pendingConditions` can't replace Find for this test. Context reports them only for required sources in the startup closure, so conditioned sources under a scope the agent selects later are missing. It also lists each condition once by the source that declares it, without the chain of the source it gates. The plugin delivers `pendingConditions` to the agent at startup instead.
 
-The rule check's Context run also returns `onDemandMatches`: sources whose `applyTo` matches a working file but that routing doesn't load. The plugin uses the default `visible` mode, so it passes no `--on-demand-matches` option, and reads each item's `path`, `id`, `description`, and `matchingPaths`. A CLI without the field yields no pointers, and a malformed item is skipped. PR #54 defines `onDemandMatches`, the `--on-demand-matches` option, and its `visible` mode in the CLI. The [session behavior](session-behavior.md#applyto-rules) defines the pointer notice.
+The plugin uses the default `visible` mode of [`open-forge context --for`](../../../../../docs/cli.md#context). The CLI returns matching on-demand sources in `onDemandMatches`. The plugin reads each item's `path`, `id`, `description` and `matchingPaths` and skips malformed items. The [session behavior](session-behavior.md#applyto-rules) defines the pointer notice.
 
 `status` and `references` stay out of hooks. Status reports intentional local edits to managed files as needing attention, and an agent told to run `open-forge update` could overwrite them. References needs the source to exist, so it can't describe the links to a source the agent just deleted.
 
