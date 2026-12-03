@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, join, resolve, sep } from "node:path";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { AliasPackageName, HostArtifactCount, MainPackageName, PlatformPackages, type SupportedRuntime } from "../package-model.ts";
 import { hashArtifact } from "../manifest.ts";
 import { readPackage } from "../package-json.ts";
 import { committedVersion } from "../version.ts";
 import { sourceIdentity } from "../source.ts";
 import { inspectPackageContents } from "../package-contents.ts";
-import { resetOutput } from "../output.ts";
+import { assertSeparateDirectories, resetOutput } from "../output.ts";
 import { expectedHostWheel } from "../pypi/validate-wheel.ts";
 import { PythonPackage } from "../pypi/wheel-model.ts";
 import { aliasManifest } from "../npm/package-manifests.ts";
@@ -43,7 +43,8 @@ export function collectPackages(input: string, output: string, sha: string, vers
       assert.ok(typeof value === "object" && value !== null && "path" in value && typeof value.path === "string" && "sha256" in value && typeof value.sha256 === "string");
       const path = value.path;
       assert.equal(basename(path), path);
-      assert.equal(hashArtifact(directory, path), value.sha256, "Changed package bytes.");
+      const sha256 = hashArtifact(directory, path);
+      assert.equal(sha256, value.sha256, "Changed package bytes.");
       if (path.endsWith(".tgz")) {
         const contents = inspectPackageContents(directory, path);
         assert.equal(contents.version, version);
@@ -73,7 +74,7 @@ export function collectPackages(input: string, output: string, sha: string, vers
         assert.equal(path, expectedWheel.name, "Unexpected wheel in host artifacts.");
         assert.equal(wheelFound, false, "Repeated host wheel.");
         wheelFound = true;
-        assert.deepEqual(readFileSync(join(directory, path)), expectedWheel.bytes, "Wheel differs from the staged native release.");
+        assert.equal(sha256, expectedWheel.sha256, `Wheel ${join(directory, path)} differs from the staged native release.`);
       } else {
         assert.equal(path, `open-forge-${version}-${platform.runtime}.tar.gz`);
         assert.equal(archiveFound, false);
@@ -105,12 +106,7 @@ if (import.meta.main) {
   const source = sourceIdentity(process.cwd());
   assert.equal(source.dirty, false, "Release collection requires committed source.");
   const version = committedVersion(process.cwd());
-  const inputPath = resolve(input);
-  const outputPath = resolve(output);
-  assert.ok(
-    inputPath !== outputPath && !inputPath.startsWith(`${outputPath}${sep}`) && !outputPath.startsWith(`${inputPath}${sep}`),
-    "Release input and output directories must be separate.",
-  );
+  assertSeparateDirectories(input, output);
   resetOutput(process.cwd(), output);
   collectPackages(input, output, source.sha, version, targets);
 }

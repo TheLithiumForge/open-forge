@@ -16,12 +16,15 @@ import { testInstalledNative } from "./npm/__tests__/installed-native.ts";
 import { runStage } from "./stage.ts";
 import { recordWrapper } from "./npm/wrapper-artifact.ts";
 import { hostWheel } from "./pypi/wheel.ts";
+import { pythonVersion } from "./pypi/version.ts";
 import { smokeAliases } from "./aliases/smoke.ts";
 
 export function pack(root: string, rid: SupportedRuntime, skipTests = false, targets: readonly SupportedRuntime[] = AllTargets): void {
   targets = readTargets(targets);
   assert.ok(targets.includes(rid), "The wrapper target selection must include the native package being packed.");
   const manifest = readBuilt(root, rid, !skipTests);
+  // A prerelease shape without a PEP 440 wheel version fails here, before any output is removed or written.
+  pythonVersion(manifest.version);
   if (skipTests) process.stderr.write("Warning: tests skipped; these packages are untested and cannot enter the native release publisher.\n");
   const directory = join(root, deliveryDirectory(rid));
   removeOutputs(root, [`${deliveryDirectory(rid)}/package-path.txt`]);

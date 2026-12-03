@@ -426,8 +426,9 @@ To restore public npm channels, preview
 `npx forge release:restore-channels --version <bad> --to <previous>`.
 It defaults to `latest` plus the bad version's prerelease channel. Use
 `--channels <tags>` to choose tags and `--apply` to apply the plan after checking
-the previous version of all eight packages. Packages without that version, such
-as an alias the bad release introduced, are skipped and named. It never unpublishes
+the previous version of all eight packages. Only the alias may lack that version,
+when the bad release introduced it. It is skipped and named. If any other package
+lacks that version, nothing changes. It never unpublishes
 or deprecates versions. GitHub release changes are manual. The [delivery guide](../scripts/delivery/README.md#reuse-builds-and-cancel-publication)
 describes cancellation and recovery at both destinations.
 
@@ -452,7 +453,9 @@ retains the setup and successful run. When retrying publication, keep the
 qualified source ref and build run and select only the unfinished destination.
 
 Configure `NPM_TOKEN` as a repository Actions secret. Its npm granular token
-needs package publishing access to `@thelithiumforge` and Bypass 2FA enabled.
+needs Bypass 2FA enabled and package publishing access to both the
+`@thelithiumforge` scope and the unscoped `open-forge` alias. Access to the
+scope alone cannot publish the alias.
 Organization-management access alone does not grant package publishing access.
 See [npm's token instructions](https://docs.npmjs.com/creating-and-viewing-access-tokens/).
 Local build/test/package commands do not publish, create GitHub

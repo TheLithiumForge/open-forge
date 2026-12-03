@@ -233,9 +233,10 @@ destination. Cancelling during that wait uploads nothing. During npm
 publication, SIGINT or SIGTERM stops further uploads and tag changes after the
 current effect settles and reports partial results with a non-zero exit.
 Channel restoration previews commands for all eight packages and applies them
-only with `--apply`, after checking every previous version. A package without
-the previous version, such as an alias the bad release introduced, is skipped
-and named, so its tags can be checked by hand. Before any npm upload, the shared
+only with `--apply`, after checking every previous version. Only the alias may
+lack the previous version, when the bad release introduced it. It is skipped
+and named, so its tags can be checked by hand. If any other package lacks that
+version, nothing changes. Before any npm upload, the shared
 publisher queries every selected exact version. An existing version emits a
 warning and is skipped without retagging when its identity matches. Existing
 wrappers must have exactly the selected dependencies; a mismatch rejects before

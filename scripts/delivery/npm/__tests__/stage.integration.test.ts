@@ -56,10 +56,12 @@ for (const platform of ExpectedPlatforms) {
       assert.deepEqual(readdirSync(stageRoot).sort(), [ExpectedMainDirectory, platform.directoryName, AliasDirectory].sort());
       assert.deepEqual(fileInventory(mainDirectory), ExpectedMainFiles);
       assert.deepEqual(fileInventory(platformDirectory), platformFiles);
-      assert.deepEqual(readFileSync(join(platformDirectory, nativePath)), FixtureNativeBytes);
+      // Buffer.equals, not deepEqual: a failing deepEqual on file bytes builds a byte-by-byte diff.
+      const sameBytes = (path: string, expected: Buffer) => assert.ok(readFileSync(path).equals(expected), `${path} differs from its source.`);
+      sameBytes(join(platformDirectory, nativePath), FixtureNativeBytes);
       const licenseBytes = readFileSync(join(repositoryRoot, licenseName));
-      assert.deepEqual(readFileSync(join(mainDirectory, licenseName)), licenseBytes);
-      assert.deepEqual(readFileSync(join(platformDirectory, licenseName)), licenseBytes);
+      sameBytes(join(mainDirectory, licenseName), licenseBytes);
+      sameBytes(join(platformDirectory, licenseName), licenseBytes);
       assert.equal(readFileSync(join(mainDirectory, readmeName), "utf8"), packageReadme(readFileSync(join(repositoryRoot, readmeName), "utf8")));
       if (process.platform !== "win32") {
         assert.equal(statSync(join(platformDirectory, nativePath)).mode & executablePermissions, executablePermissions);
@@ -128,7 +130,7 @@ test("Integration: unsupported package runtime fails before creating stage outpu
     assert.equal(completion.stdout, "");
     assert.equal(completion.stderr, `Unsupported package runtime "${UnsupportedRuntime}".\n`);
     assert.equal(existsSync(artifactsRoot), false);
-    assert.deepEqual(readFileSync(nativeArtifact), FixtureNativeBytes);
+    assert.ok(readFileSync(nativeArtifact).equals(FixtureNativeBytes), "A rejected stage changed the native artifact.");
   } finally {
     rmSync(temporaryRoot, { recursive: true, force: true });
   }

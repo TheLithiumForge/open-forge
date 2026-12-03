@@ -96,8 +96,9 @@ Cancelling during the publication checkpoint uploads nothing. During npm
 publication, SIGINT or SIGTERM stops further uploads after the current effect
 settles and reports partial results with a non-zero exit. Published uploads
 remain present. `release:restore-channels` previews npm channel recovery for all
-eight packages and applies it only with `--apply`. Packages without the previous
-version are skipped and named. The [delivery guide](../../../../../scripts/delivery/README.md#reuse-builds-and-cancel-publication)
+eight packages and applies it only with `--apply`. An alias without the previous
+version is skipped and named. Any other package without it stops the run before
+any change. The [delivery guide](../../../../../scripts/delivery/README.md#reuse-builds-and-cancel-publication)
 explains recovery, including manual GitHub release changes.
 
 ## Qualifying a release
