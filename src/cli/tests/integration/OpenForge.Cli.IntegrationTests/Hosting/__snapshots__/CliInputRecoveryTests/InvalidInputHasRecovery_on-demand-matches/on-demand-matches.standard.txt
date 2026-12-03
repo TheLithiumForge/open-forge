@@ -1,0 +1,5 @@
+Cannot read context: Invalid --on-demand-matches value: all. Use visible or workspace.
+Workspace: <workspace>
+Context counts are unavailable.
+  Correct the named Context input, then rerun the request.
+Next: open-forge context --help

@@ -43,6 +43,7 @@ internal sealed class ContextOperation
             return _resultBuilder.Build(request, closure, links, projection) with
             {
                 SelectedLoaderPath = graph.Catalogue.Layout.LoaderPath,
+                OnDemandMatches = ContextOnDemandMatchCollector.Collect(request, graph, links.CombinedSources),
             };
         }
         catch (OperationCanceledException)

@@ -80,6 +80,10 @@ internal static class ContextReportSelector
             WorkingPaths = result.Selection.WorkingPathsSupplied
                 ? result.Selection.WorkingPaths
                 : null,
+            OnDemandMatches = result.Selection.WorkingPathsSupplied
+                ? result.OnDemandMatches.Select(match => OnDemandMatch(match, standard)).ToArray()
+                : null,
+            OnDemandLoadCommand = OnDemandLoadCommand(result),
             PathsOnly = result.Presentation.Content.Effective is [{ Kind: ContextContentPartKind.Paths }],
             EmptyAdditions = result.Selection.AdditionsOnly && selectedLayers.Length == 0,
             SourceCount = result.Counts.Sources,
@@ -204,7 +208,7 @@ internal static class ContextReportSelector
 
     private static CliNextAction? Next(ContextResult result)
     {
-        if (result.Findings.Any(finding => finding.Code == ContextFindingCode.InvalidLinkDepth))
+        if (result.Findings.Any(finding => finding.Code is ContextFindingCode.InvalidLinkDepth or ContextFindingCode.InvalidOnDemandMatches))
             return result.Next;
 
         if (result.Status == CliSemanticStatus.Incomplete && result.Findings.Any(finding => finding.StartupMissing))
@@ -312,6 +316,42 @@ internal static class ContextReportSelector
                 }).ToArray(),
                 MatchingPaths = applicability.MatchingPaths,
             };
+
+    private static ContextDataOnDemandMatch OnDemandMatch(ContextOnDemandMatch match, bool standard)
+        => new()
+        {
+            Path = match.Path,
+            Id = match.Id,
+            Description = match.Description,
+            MatchingPaths = match.MatchingPaths,
+            Standard = standard
+                ? new ContextDataOnDemandMatchStandard
+                {
+                    ExposedBy = match.ExposedBy,
+                    Tags = match.Tags,
+                    Conditions = match.Conditions.Select(condition => new ContextDataApplicabilityCondition
+                    {
+                        Source = condition.Source,
+                        Patterns = condition.Patterns,
+                    }).ToArray(),
+                }
+                : null,
+        };
+
+    private static string? OnDemandLoadCommand(ContextResult result)
+    {
+        if (!result.Selection.WorkingPathsSupplied || result.OnDemandMatches.Count == 0)
+        {
+            return null;
+        }
+
+        var first = result.OnDemandMatches[0];
+        var command = OpenForge.Cli.Core.Shell.Definitions.Shared.Commands.CliRetryCommand.BuildInWorkspace(
+            ["context", first.Reference],
+            result.WorkspacePath,
+            result.WorkspaceExplicit);
+        return $"{command} --for <path>";
+    }
 
     private static ContextDataPendingCondition PendingCondition(ContextPendingCondition condition)
         => new()

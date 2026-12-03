@@ -217,7 +217,10 @@ assumes `directives/frontend/components` is an existing rule you wrote.
    Include every working file, including planned files. One supplied path must
    satisfy the source's whole inherited condition chain. `applyTo` only filters,
    so a matching rule also needs a loading tag or explicit selection. A missing
-   `LoadNow` tag or an unselected scope is a common cause.
+   `LoadNow` tag or an unselected scope is a common cause. If Context lists the
+   rule under on-demand matches, it matches but has no loading tag, so add
+   `#LoadNow` or select it. `--on-demand-matches workspace` also names matches
+   below scopes nobody selected.
 
 2. Load the scope you selected and verify that the rule is returned.
 

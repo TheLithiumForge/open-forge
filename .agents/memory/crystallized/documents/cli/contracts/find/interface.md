@@ -870,7 +870,9 @@ universe before tag or heading matching; it does not replace that universe or
 change source ordering. An unconditioned source remains compatible. A conditioned
 source matches if at least one working path satisfies its full route chain:
 patterns within each condition are alternatives, while ancestor conditions are
-ANDed against the same path.
+ANDed against the same path. Patterns match supplied paths case-insensitively.
+Paths that differ only in case stay separate, and `matchingPaths` keeps each
+supplied spelling.
 
 Find may inspect ancestor metadata needed to establish inherited conditions.
 That inspection does not add ancestors or other sources to the returned

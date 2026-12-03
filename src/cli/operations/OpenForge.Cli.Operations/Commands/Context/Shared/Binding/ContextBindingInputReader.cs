@@ -19,6 +19,7 @@ internal static class ContextBindingInputReader
         var contentFacts = CliOptionResultFactsReader.Read(result, symbols.Content);
         var followLinksFacts = CliOptionResultFactsReader.Read(result, symbols.FollowLinks);
         var forFacts = CliOptionResultFactsReader.Read(result, symbols.For);
+        var onDemandMatchesFacts = CliOptionResultFactsReader.Read(result, symbols.OnDemandMatches);
         return new ContextBindingInput
         {
             Sources = ReadSources(result, symbols.Sources),
@@ -26,10 +27,12 @@ internal static class ContextBindingInputReader
             ContentValues = ReadValues(result, symbols.Content),
             FollowLinksValues = ReadValues(result, symbols.FollowLinks),
             ForValues = ReadValues(result, symbols.For),
+            OnDemandMatchesValues = ReadValues(result, symbols.OnDemandMatches),
             AdditionsOnlyFacts = additionsFacts,
             ContentFacts = contentFacts,
             FollowLinksFacts = followLinksFacts,
             ForFacts = forFacts,
+            OnDemandMatchesFacts = onDemandMatchesFacts,
             SuppliedDetail = suppliedDetail,
             EffectiveView = effectiveView,
         };

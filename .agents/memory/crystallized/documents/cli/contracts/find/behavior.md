@@ -229,7 +229,9 @@ effect.
 
 Evaluate a conditioned candidate against the full ancestor chain. Patterns on
 one source are OR alternatives; each conditioned ancestor contributes an AND
-condition that must match the same working path. Any one working path that
+condition that must match the same working path. Patterns match supplied paths
+case-insensitively. Paths that differ only in case stay separate, and
+`matchingPaths` keeps each supplied spelling. Any one working path that
 satisfies the chain makes the candidate compatible. Sources with no effective
 condition remain compatible. A valid overwrite companion shares its base
 source's effective condition and remains adjacent to that source. Read ancestor

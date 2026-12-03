@@ -67,7 +67,8 @@
   ],
   "data": {
     "sources": [],
-    "workingPaths": []
+    "workingPaths": [],
+    "onDemandMatches": []
   },
   "recovery": null,
   "next": {

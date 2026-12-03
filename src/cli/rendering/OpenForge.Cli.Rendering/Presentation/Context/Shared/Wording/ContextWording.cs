@@ -57,6 +57,7 @@ internal static class ContextWording
             ContextFindingCode.InvalidContent => "context.invalid-content",
             ContextFindingCode.InvalidLinkDepth => "context.invalid-link-depth",
             ContextFindingCode.InvalidWorkingPath => "context.invalid-working-path",
+            ContextFindingCode.InvalidOnDemandMatches => "context.invalid-on-demand-matches",
             ContextFindingCode.WorkspaceUnavailable => "context.workspace-unavailable",
             ContextFindingCode.WorkspaceUnsafe => "context.workspace-unsafe",
             ContextFindingCode.SourceAmbiguous => "context.source-ambiguous",
@@ -158,6 +159,7 @@ internal static class ContextWording
             ContextFindingCode.InvalidContent => global::OpenForge.Cli.OutputText.Context.ContextText.TitleInvalidContent(),
             ContextFindingCode.InvalidLinkDepth => global::OpenForge.Cli.OutputText.Context.ContextText.TitleInvalidLinkDepth(),
             ContextFindingCode.InvalidWorkingPath => global::OpenForge.Cli.OutputText.Context.ContextText.TitleInvalidWorkingPath(),
+            ContextFindingCode.InvalidOnDemandMatches => global::OpenForge.Cli.OutputText.Context.ContextText.TitleInvalidOnDemandMatches(),
             ContextFindingCode.WorkspaceUnavailable => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleWorkspaceIsUnavailable(),
             ContextFindingCode.WorkspaceUnsafe => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleWorkspaceIsUnsafe(),
             ContextFindingCode.SourceAmbiguous => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleSourceIsAmbiguous(),
@@ -211,6 +213,7 @@ internal static class ContextWording
             ContextFindingCode.InvalidContent => global::OpenForge.Cli.OutputText.Context.ContextPhrases.FormatContentIsNotAKnownPartUseMetadataPathsFrontmatterHeadingsBodyOrSectionName($"{finding.Subject ?? "value"}"),
             ContextFindingCode.InvalidLinkDepth => global::OpenForge.Cli.OutputText.Context.ContextText.InvalidFollowLinks(finding.Subject ?? ""),
             ContextFindingCode.InvalidWorkingPath => global::OpenForge.Cli.OutputText.Context.ContextText.MessageForMustHaveOneWorkspaceFilePath(),
+            ContextFindingCode.InvalidOnDemandMatches => global::OpenForge.Cli.OutputText.Context.ContextText.InvalidOnDemandMatches(finding.Subject ?? ""),
             ContextFindingCode.ApplicabilityPending => global::OpenForge.Cli.OutputText.Context.ContextText.MessageApplyToCouldNotBeEvaluatedWithoutFor(),
             ContextFindingCode.ApplicabilityInvalid => global::OpenForge.Cli.OutputText.Context.ContextText.MessageApplyToInvalid(),
             ContextFindingCode.WorkspaceUnavailable => CliFindingWording.WorkspaceUnavailable(path),
@@ -241,6 +244,15 @@ internal static class ContextWording
     }
 
     internal static string LinksHeading() => global::OpenForge.Cli.OutputText.Context.ContextText.HeadingLinks();
+
+    internal static string OnDemandMatchesHeading() => global::OpenForge.Cli.OutputText.Context.ContextText.HeadingOnDemandMatches();
+
+    internal static string OnDemandLoadHint(string command) => global::OpenForge.Cli.OutputText.Context.ContextText.OnDemandLoadHint(command);
+
+    internal static string OnDemandMatchDetail(string? description, IReadOnlyList<string> matchingPaths)
+        => description is null
+            ? $" ({string.Join(", ", matchingPaths)})"
+            : $" - {description} ({string.Join(", ", matchingPaths)})";
 
     internal static string LinkArrow() => " -> ";
 

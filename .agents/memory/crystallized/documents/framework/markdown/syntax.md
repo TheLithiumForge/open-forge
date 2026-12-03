@@ -207,7 +207,9 @@ non-string values are invalid. If both locations declare `applyTo`, readers
 normalize each declaration to a set of distinct atomic pattern texts,
 comparing those texts with ordinal, case-sensitive equality. Equivalent sets
 represent one condition. Different sets make the metadata conflicting and
-invalid, and readers do not union the sets or choose one location.
+invalid, and readers do not union the sets or choose one location. Set
+comparison concerns authored text, not matching, so `**/*.cs` and `**/*.CS`
+are different sets even though both match the same paths.
 
 Atomic patterns use slash-separated, workspace-relative paths. A leading `/`
 or drive prefix fails with `AbsolutePath`. A `.` or `..` segment fails with
@@ -235,8 +237,13 @@ braces, and more than 1000 total alternatives fail with `UnsupportedSyntax`.
 Every expanded alternative must pass the path rules above. Matching succeeds
 when any alternative matches.
 
-Matching is anchored at the workspace root and is ordinal and case-sensitive on
-every host. Dot-prefixed names match normally. Working paths are matched
+Matching is anchored at the workspace root and ignores case on every host, as
+glob search in IDEs does. Literal characters and class members compare with
+ordinal, culture-invariant case-insensitive equality. A range also matches a
+character whose invariant uppercase or lowercase form falls inside it, so
+`[a-c]` matches `B` and `[!a-c]` does not. The
+[case-insensitive matching Decision](../../../decisions/framework/case-insensitive-apply-to.md)
+records why. Dot-prefixed names match normally. Working paths are matched
 lexically and need not exist. Use `**/*.py`, not `*.py`, for any depth.
 
 ## Tags
@@ -307,3 +314,4 @@ Prefer anchored relative links to repeated explanations when another authoritati
 - [Canonical Markdown authoring](../../../decisions/framework/canonical-markdown.md)
 - [User-facing writing](../../../decisions/framework/user-facing-writing.md)
 - [Tag semantics](../../../decisions/framework/tags.md)
+- [Case-insensitive applyTo matching](../../../decisions/framework/case-insensitive-apply-to.md)

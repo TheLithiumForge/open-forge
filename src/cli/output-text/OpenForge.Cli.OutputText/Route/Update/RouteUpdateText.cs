@@ -118,7 +118,7 @@ internal static class RouteUpdateText
 
     // @OpenForgeText route.update.help.metadata
     internal static string HelpMetadata()
-        => "Supply at least one metadata or Template operation. Description, responsibility, and Template values must each be supplied only once.\n  Repeated --tag <tag> values form one ordered replacement list. Empty or duplicate tags are invalid.\n  Repeated --apply-to <glob> values replace the complete local applyTo list, and --clear-apply-to removes local declarations. These options cannot be combined.\n  Patterns match from the workspace root and are case-sensitive. *.py matches root files, **/*.py any depth, and docs/** a folder. A leading ! is literal and does not exclude files.\n  An exact empty responsibility removes that field, while whitespace-only text is invalid.";
+        => "Supply at least one metadata or Template operation. Description, responsibility, and Template values must each be supplied only once.\n  Repeated --tag <tag> values form one ordered replacement list. Empty or duplicate tags are invalid.\n  Repeated --apply-to <glob> values replace the complete local applyTo list, and --clear-apply-to removes local declarations. These options cannot be combined.\n  Patterns match from the workspace root and are case-insensitive. *.py matches root files, **/*.py any depth, and docs/** a folder. A leading ! is literal and does not exclude files.\n  An exact empty responsibility removes that field, while whitespace-only text is invalid.";
 
     // @OpenForgeText route.update.help.template
     internal static string HelpTemplate()
@@ -154,7 +154,7 @@ internal static class RouteUpdateText
 
     // @OpenForgeText route.update.help.details-2
     internal static string HelpGlobsAndTemplatesDetails()
-        => "Globs are case-sensitive and workspace-relative: *.py at root, **/*.py at any depth, docs/** below docs. ! is literal. --template copies only the body of one exact routed Markdown source tagged Template into an empty or whitespace-only body. Authored target content is protected.";
+        => "Globs are case-insensitive and workspace-relative: *.py at root, **/*.py at any depth, docs/** below docs. ! is literal. --template copies only the body of one exact routed Markdown source tagged Template into an empty or whitespace-only body. Authored target content is protected.";
 
     // @OpenForgeText route.update.help.details-3
     internal static string HelpWriteBoundaryDetails()
