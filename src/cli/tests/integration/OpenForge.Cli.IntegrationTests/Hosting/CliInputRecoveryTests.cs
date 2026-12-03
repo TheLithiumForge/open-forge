@@ -29,6 +29,7 @@ public sealed class CliInputRecoveryTests
     [InlineData("direction")]
     [InlineData("require")]
     [InlineData("follow-links")]
+    [InlineData("on-demand-matches")]
     public async Task InvalidInputHasRecovery(string scenario)
     {
         using var workspace = TemporaryWorkspace.Create("input-recovery");
@@ -52,6 +53,7 @@ public sealed class CliInputRecoveryTests
             "direction" => "--direction",
             "require" => "--require",
             "follow-links" => "--follow-links",
+            "on-demand-matches" => "--on-demand-matches",
             _ => null,
         };
         if (invalidOption is not null)
@@ -130,6 +132,7 @@ public sealed class CliInputRecoveryTests
         "direction" => ["references", "--workspace", workspace, "--direction", "other", "memory"],
         "require" => ["find", "--workspace", workspace, "--tag", "Core", "--require", "other"],
         "follow-links" => ["context", "--workspace", workspace, "--follow-links", "-1"],
+        "on-demand-matches" => ["context", "--workspace", workspace, "--on-demand-matches", "all"],
         _ => throw new ArgumentOutOfRangeException(nameof(scenario)),
     };
 }

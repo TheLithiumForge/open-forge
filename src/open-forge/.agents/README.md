@@ -108,7 +108,7 @@ Each entry is one line:
 - The link text is the description. Write it so a reader can decide whether to open the file.
 - The path is relative to the file that holds the list. In the loader it can leave the folder, such as `../CONTRIBUTING.md`.
 - Tags come after ` - `, each with `#`. Only #LoadNow and #KeepInMind change loading. Leave them off when the file should be opened only when its description fits the task.
-- Conditions come last, as `applies to` followed by patterns in backticks, separated by a comma and a space. For a file in `.agents/`, they repeat the `applyTo` patterns in its frontmatter. For a file outside `.agents/`, the line is where they are set.
+- Conditions come last, as `applies to` followed by patterns in backticks, separated by a comma and a space. For a file in `.agents/`, they repeat the `applyTo` patterns in its frontmatter. For a file outside `.agents/`, the line is where they are set. Conditions only filter, so an entry that must load for matching files needs #LoadNow. Without a loading tag, the entry stays on demand, and `context --for` names it as an on-demand match.
 
 Keep each entry's path, description, tags and conditions current. With the CLI, preview `open-forge index --dry-run`, then run `open-forge index`. Without it, update the lines by hand.
 

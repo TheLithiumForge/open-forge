@@ -58,6 +58,10 @@
       "forms": ["Invalid --follow-links value: <value>. Use a positive number or all."]
     },
     {
+      "code": "context.invalid-on-demand-matches",
+      "forms": ["Invalid --on-demand-matches value: <value>. Use visible or workspace."]
+    },
+    {
       "code": "context.overwrite-ambiguous",
       "forms": ["<name>.overwrite.md could belong to more than one base file."]
     },

@@ -9,7 +9,7 @@ This topic explains the ideas. The selected workspace loader is the authority fo
 Agents read the selected loader before every task. It says what to read, how to use it and how to change what agents use.
 
 - Without the CLI, open the loader and follow its steps.
-- With the CLI, `open-forge context --for <file>`, once for each file you will work on, returns the required reads in one call. You still choose the other relevant entries yourself.
+- With the CLI, `open-forge context --for <file>`, once for each file you will work on, returns the required reads in one call and names matching on-demand entries it did not load. You still choose the other relevant entries yourself.
 
 `AGENTS.md` and `CLAUDE.md` at the workspace root point agent tools at the loader.
 
@@ -55,6 +55,7 @@ An entry can end with `applies to` and one or more patterns. It then applies onl
 - **#LoadNow** means a file is read whenever its parent loads.
 - **#KeepInMind** means it is read when its parent loads and read again when a task starts or resumes, after context is restored, and before handoff or closeout.
 - Both act only through catalogues that were read, so neither opens a branch nobody selected.
+- To load a scope whenever a matching file is worked on, tag it #LoadNow and give it `applyTo`.
 - Every other tag describes content for search and selection. #Evergreen marks material that must stay in step with accepted current state. #Core, #Memory and #Extension are labels.
 
 ## Content kinds
@@ -121,7 +122,7 @@ Each entry is one line:
 - The link text is the description. Write it so a reader can decide whether to open the file.
 - The path is relative to the file that holds the list. In the loader it can leave the folder, such as `../CONTRIBUTING.md`.
 - Tags come after ` - `, each with `#`. Only #LoadNow and #KeepInMind change loading. Leave them off when the file should be opened only when its description fits the task.
-- Conditions come last, as `applies to` followed by patterns in backticks, separated by a comma and a space. For a file in `.agents/`, they repeat the `applyTo` patterns in its frontmatter. For a file outside `.agents/`, the line is where they are set.
+- Conditions come last, as `applies to` followed by patterns in backticks, separated by a comma and a space. For a file in `.agents/`, they repeat the `applyTo` patterns in its frontmatter. For a file outside `.agents/`, the line is where they are set. Conditions only filter, so an entry that must load for matching files needs #LoadNow. Without a loading tag, the entry stays on demand, and `context --for` names it as an on-demand match.
 
 Keep each entry's path, description, tags and conditions current. With the CLI, preview `open-forge index --dry-run`, then run `open-forge index`. Without it, update the lines by hand.
 
