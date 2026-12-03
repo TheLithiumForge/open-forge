@@ -56,7 +56,7 @@ jobs:
           package-manager-cache: false
       - uses: actions/setup-dotnet@v6.0.0
         with:
-          dotnet-version: "10.0.111"
+          global-json-file: global.json
       - run: npm run setup
       - run: npm run verify
 
@@ -95,7 +95,7 @@ jobs:
         run: npm run ci:prepare
       - uses: actions/setup-dotnet@v6.0.0
         with:
-          dotnet-version: "10.0.111"
+          global-json-file: global.json
           architecture: ${{ matrix.architecture }}
       - run: npm run setup
       - name: Show delivery plan
