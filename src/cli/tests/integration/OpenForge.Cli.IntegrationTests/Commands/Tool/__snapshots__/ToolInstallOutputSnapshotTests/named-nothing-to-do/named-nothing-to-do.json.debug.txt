@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 3,
+  "command": "tool install",
+  "status": "completed",
+  "detail": "debug",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "current-directory"
+  },
+  "summary": {
+    "headline": "Nothing to do for tool install.",
+    "kind": "nothing-to-do"
+  },
+  "findings": [],
+  "effects": [],
+  "counts": {},
+  "limitations": [],
+  "data": {
+    "preview": false,
+    "tools": [
+      {
+        "id": "codebase-memory",
+        "name": "Codebase Memory",
+        "installedVersion": "0.12.1",
+        "uninstallDescription": null,
+        "steps": [
+          {
+            "kind": "install",
+            "command": "curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash",
+            "effect": "Codebase Memory's installer configures every coding agent it finds for your account and adds its folder to your PATH",
+            "notes": [],
+            "outcome": "skipped",
+            "exitCode": null,
+            "output": null
+          }
+        ],
+        "changes": []
+      }
+    ]
+  },
+  "recovery": null,
+  "next": null
+}

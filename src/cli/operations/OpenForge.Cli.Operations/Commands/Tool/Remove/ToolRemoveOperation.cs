@@ -16,13 +16,15 @@ internal sealed class ToolRemoveOperation(ToolObserver observer, ToolSteps runne
     {
         ArgumentNullException.ThrowIfNull(request);
         var entry = observer.Catalogue.Find(request.Id ?? string.Empty) ?? throw new InvalidOperationException("Binding admits only catalogue IDs.");
+        // The tool as far as the run got, so a cancelled command still reports what it did.
+        ToolWriteTool? tool = null;
         try
         {
             var plan = await ToolEditPlanner.PlanAsync(entry, request.Workspace, removal: true, cancellationToken).ConfigureAwait(false);
             if (plan.Conflict is { } conflict) return ToolResults.Stop(request, conflict);
             var version = await observer.DetectAsync(entry, request.Workspace, cancellationToken).ConfigureAwait(false);
             var uninstall = version is null ? [] : ToolSteps.Plan(entry.Uninstall, ToolWire.NotRun).ToList();
-            var tool = new ToolWriteTool
+            tool = new ToolWriteTool
             {
                 Id = entry.Id,
                 Name = entry.Name,
@@ -38,10 +40,12 @@ internal sealed class ToolRemoveOperation(ToolObserver observer, ToolSteps runne
             if (applied.Failure is { } code)
             {
                 var status = code == ToolFindingCode.Interrupted ? CliSemanticStatus.Interrupted : CliSemanticStatus.Failed;
-                return ToolResults.Create(request, status, [tool], [new(code, status, entry.Id, applied.Cause)]);
+                return ToolResults.Create(request, status, [tool], [new(code, status, entry.Id, applied.Cause)]) with { RecoveryPath = applied.RecoveryPath };
             }
-            if (uninstall.Count == 0 || !await ConfirmUninstallAsync(request, tool, cancellationToken).ConfigureAwait(false))
-                return ToolResults.Create(request, CliSemanticStatus.Complete, [tool]);
+            var reply = uninstall.Count == 0 ? CliPromptReply<bool>.Answered(false)
+                : await ConfirmUninstallAsync(request, tool, cancellationToken).ConfigureAwait(false);
+            if (reply.State == CliPromptState.Cancelled) return ToolResults.Interrupted(request, [tool]);
+            if (reply.State != CliPromptState.Answered || !reply.Value) return ToolResults.Create(request, CliSemanticStatus.Complete, [tool]);
 
             var (ran, failure) = await runner.RunAsync(
                 [.. uninstall.Select(item => item with { Step = item.Step with { Outcome = ToolWire.Planned } })],
@@ -49,19 +53,18 @@ internal sealed class ToolRemoveOperation(ToolObserver observer, ToolSteps runne
             tool = tool with { Steps = ran };
             return failure is null
                 ? ToolResults.Create(request, CliSemanticStatus.Complete, [tool])
-                : ToolResults.Create(request, CliSemanticStatus.Failed, [tool], [failure]);
+                : ToolResults.Create(request, failure.Status, [tool], [failure]);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            return ToolResults.Stop(request, new(ToolFindingCode.Interrupted, CliSemanticStatus.Interrupted, entry.Id));
+            return ToolResults.Interrupted(request, tool is null ? [] : [tool]);
         }
     }
 
     // The default is no. --yes takes the default, and a session that can't ask leaves the commands for the person to run.
-    private async ValueTask<bool> ConfirmUninstallAsync(ToolWriteRequest request, ToolWriteTool tool, CancellationToken cancellationToken)
+    private async ValueTask<CliPromptReply<bool>> ConfirmUninstallAsync(ToolWriteRequest request, ToolWriteTool tool, CancellationToken cancellationToken)
     {
-        if (request.Yes || request.Format == CliFormat.Json || !interaction.CanPrompt) return false;
-        var reply = await interaction.ConfirmUninstall(new(tool), new(true), cancellationToken).ConfigureAwait(false);
-        return reply.State == CliPromptState.Answered && reply.Value;
+        if (request.Yes || request.Format == CliFormat.Json || !interaction.CanPrompt) return CliPromptReply<bool>.Answered(false);
+        return await interaction.ConfirmUninstall(new(tool), new(true), cancellationToken).ConfigureAwait(false);
     }
 }

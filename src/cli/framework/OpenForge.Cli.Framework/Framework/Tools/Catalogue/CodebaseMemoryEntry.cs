@@ -28,7 +28,7 @@ internal static class CodebaseMemoryEntry
         Install = new(
             [platform == ToolPlatform.Windows
                 ? new($"irm {Raw}/install.ps1 | iex", ToolShell.PowerShell)
-                : new($"curl -fsSL {Raw}/install.sh | bash")],
+                : new($"curl -fsSL {Raw}/install.sh | bash", ToolShell.Bash)],
             "Codebase Memory's installer configures every coding agent it finds for your account and adds its folder to your PATH"),
         Uninstall = new(
             [platform == ToolPlatform.Windows
