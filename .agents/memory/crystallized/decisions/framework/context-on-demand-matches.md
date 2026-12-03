@@ -26,7 +26,7 @@ A pointer costs one line and keeps the reader's choice explicit, while loading t
 
 ## Consequences
 
-Loader guidance says that a scope which must load for matching files needs `#LoadNow` and `applyTo`, and that an entry with `applyTo` but no loading tag stays on demand and appears under on-demand matches. Text output gains one section only when there are matches. Consumers of the JSON envelope see a new optional field.
+The [CLI guide](../../../../skills/open-forge-cli/references/discovery.md) explains how to open an on-demand match. Text output gains one section only when there are matches. Consumers of the JSON envelope see a new optional field.
 
 ## Authoritative Sources
 
