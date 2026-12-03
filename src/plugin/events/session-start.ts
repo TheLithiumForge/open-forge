@@ -40,7 +40,7 @@ function afterCompaction(workspace: Workspace, startup: StartupSet, existing: Le
   const delivery = packStartup(workspace, startup, compactionIntroduction, restored, [released]);
   const { included, listed } = delivery.packed;
   const kept = latest.filter(([path]) => included.includes(path));
-  const base: Ledger = { ...existing, sources: Object.fromEntries(kept), listed: {}, checked: {}, generation: existing.generation + 1 };
+  const base: Ledger = { ...existing, sources: Object.fromEntries(kept), listed: {}, pointed: {}, checked: {}, generation: existing.generation + 1 };
   const withLatestListed = latest
     .filter(([path]) => listed.includes(path))
     .reduce((ledger, [path, source]) => listSources(ledger, hashSources(workspace, [path]), source.origin), base);

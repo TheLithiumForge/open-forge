@@ -21,6 +21,8 @@ The plugin keeps the routing contract, and only that:
 - It records which sources entered the session and delivers facts about them, such as a change on disk.
 - It never ranks, searches, or chooses material by meaning.
 
+Pointers to on-demand sources stay inside this boundary. The CLI reports a source whose `applyTo` chain matches a working file but that routing doesn't load, and the plugin passes that routing fact on by path, with no body and no ranking.
+
 Choosing possibly relevant material for a prompt belongs to a separate search tool, such as rune, which can ship its own prompt hook beside this plugin. The [harness plugin boundary decision](../../decisions/product/harness-plugin-boundary.md) records why.
 
 The plugin also never blocks a tool call, a prompt, or a stop, and never changes tool input or output. It only adds context. It also never writes harness-native rule files, such as `.github/instructions/*.instructions.md` or `.claude/rules/*.md`, so the Framework stays harness-agnostic and hooks are the only delivery path.
@@ -52,16 +54,18 @@ The plugin needs the CLI on `PATH` and Node.js 22.18 or later, which runs the Ty
 
 The plugin reuses CLI results for every Open Forge fact it delivers. It runs fixed command lines and reads their JSON:
 
-| Command                                                                         | Used for                                          | When                                                                     |
-| ------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------ |
-| `open-forge context --detail standard --format json --content frontmatter,body` | The startup set                                   | Session start, subagent start, and a tool event without startup sources  |
-| The same, with loaded entrypoints and `--for <file>`                            | The `applyTo` rules that apply to a working file  | A read or edit that an unloaded conditioned source could match           |
-| `open-forge find --detail standard --format json`                               | Every conditioned source with its condition chain | The first rule check in a session, and the first one after a source edit |
-| `open-forge index --dry-run --format json`                                      | Generated navigation that Index would change      | The first prompt after the agent edits a source                          |
+| Command                                                                         | Used for                                                                              | When                                                                     |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `open-forge context --detail standard --format json --content frontmatter,body` | The startup set                                                                       | Session start, subagent start, and a tool event without startup sources  |
+| The same, with loaded entrypoints and `--for <file>`                            | The `applyTo` rules that apply to a working file, and pointers from `onDemandMatches` | A read or edit that an unloaded conditioned source could match           |
+| `open-forge find --detail standard --format json`                               | Every conditioned source with its condition chain                                     | The first rule check in a session, and the first one after a source edit |
+| `open-forge index --dry-run --format json`                                      | Generated navigation that Index would change                                          | The first prompt after the agent edits a source                          |
 
 Find reports a conditioned source as `pending` when no working file is supplied, with the patterns of every condition in its route chain. The plugin uses those patterns only to skip CLI runs that can't add a rule. A file could match a pattern when the pattern's literal text before its first glob character starts the path and its literal text after its last glob character ends it, comparing letters without case. Every real match comes from `context --for`, so the plugin never applies its own glob meaning. A skipped run can't hide a rule, because every file that matches a pattern also passes that test.
 
 The startup run's `pendingConditions` can't replace Find for this test. Context reports them only for required sources in the startup closure, so conditioned sources under a scope the agent selects later are missing. It also lists each condition once by the source that declares it, without the chain of the source it gates. The plugin delivers `pendingConditions` to the agent at startup instead.
+
+The plugin uses the default `visible` mode of [`open-forge context --for`](../../../../../docs/cli.md#context). The CLI returns matching on-demand sources in `onDemandMatches`. The plugin reads each item's `path`, `id`, `description` and `matchingPaths` and skips malformed items. The [session behavior](session-behavior.md#applyto-rules) defines the pointer notice.
 
 `status` and `references` stay out of hooks. Status reports intentional local edits to managed files as needing attention, and an agent told to run `open-forge update` could overwrite them. References needs the source to exist, so it can't describe the links to a source the agent just deleted.
 
@@ -128,6 +132,7 @@ The ledger is the plugin's only state. It records which Open Forge sources enter
 - **Content:** the prompt count, a generation number that grows whenever a source is added, and one entry per source with its origin, the prompt it arrived in, and a hash of its content at that time. Sources a notice listed only by path have their own entries, with the origin of the delivery that listed them and their hash. It also holds:
   - pending notices
   - the working files already checked for `applyTo` rules at a given generation
+  - the on-demand sources a notice pointed at, each with the working files it named, cleared by compaction and a clear
   - the workspace's conditioned sources from Find, once read, cleared when the agent edits a source
   - whether the agent edited a source since generated navigation was last checked
   - how many reads returned a source that was already loaded and unchanged, kept to measure duplicate reads
@@ -153,6 +158,7 @@ A hook must never break the session. Every failure ends the same way: no added c
 - In a later live Codex session, an `apply_patch` edit to a `.cs` file recorded the workspace's C# rule with the `rule` origin, and the agent cited the rule after the edit. That agent, at low reasoning effort, didn't correct its edit.
 - A simulated session through the real hook entry and CLI covered every event for all three harnesses: startup delivery, rules delivered once per file, change notices, the Copilot queue, compaction releasing an earlier rule, and a Copilot subagent.
 - In this repository, a simulated Claude Code `Read` of `package.json` delivered the build and delivery Map through its `applyTo` condition. The first check took 2.6 seconds, including the one Find run. Later reads that no unloaded condition could match took about 170 milliseconds without a CLI run. A Codex shell read and a Copilot `view` of the same file delivered the same rule.
+- Unit tests against a simulated CLI cover on-demand pointers. One live run went through the real hook against a local build of the PR #54 CLI in a scratch workspace. The first read of a matching file got one pointer, and after the agent read the pointed scope, an edit delivered its #LoadNow rule.
 - Claude Code's validator accepts the plugin and the marketplace. A live Claude Code session isn't verified.
 - The Copilot hook commands run in Windows PowerShell 5, PowerShell 7, and Git Bash. A live Copilot session isn't verified.
 

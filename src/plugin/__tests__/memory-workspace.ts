@@ -1,5 +1,6 @@
 import type { ConditionedSource } from "../context/applicability.ts";
 import type { PendingCondition, ResolvedSource } from "../context/context-result.ts";
+import type { OnDemandMatch } from "../context/on-demand-matches.ts";
 import type { ContextRequest } from "../context/open-forge-cli.ts";
 import { candidateSources } from "../context/pattern-prefilter.ts";
 import type { Workspace } from "../events/workspace.ts";
@@ -29,6 +30,21 @@ export const csharpPattern = "**/*.cs";
 /** The C# rules apply to every C# file, through the scope's condition. */
 export const csharpConditions: readonly ConditionedSource[] = [SourcePath.csharpScope, SourcePath.csharpRules].map((path) => ({ path, conditions: [[csharpPattern]] }));
 
+/** An untagged C# scope as the CLI points at it: on demand, matching C# files, with its body never sent. */
+export function csharpScopeMatch(files: readonly string[]): OnDemandMatch {
+  return { path: SourcePath.csharpScope, id: "directives/csharp", description: "Binding C# rules for source and tests", matchingPaths: files };
+}
+
+/** The CLI for an untagged C# scope: it points at the scope until the agent selects it, then the scope's required rules load. */
+export const untaggedCsharpScope = {
+  onDemand: (request: ContextRequest): readonly OnDemandMatch[] => {
+    const files = request.workingFiles.filter((file) => candidateSources(csharpConditions, file).length > 0);
+    return request.sources.includes(SourcePath.csharpScope) || files.length === 0 ? [] : [csharpScopeMatch(files)];
+  },
+  rules: (request: ContextRequest): readonly string[] => (request.sources.includes(SourcePath.csharpScope) ? [SourcePath.csharpRules] : []),
+  conditions: csharpConditions,
+};
+
 export const pythonPattern = "**/*.py";
 export const pythonConditions: readonly ConditionedSource[] = [{ path: SourcePath.pythonRules, conditions: [[pythonPattern]] }];
 
@@ -52,6 +68,8 @@ type Options = {
   readonly budget?: number;
   /** Sources the CLI adds for a request with working files, after the startup set. */
   readonly rules?: (request: ContextRequest) => readonly string[];
+  /** On-demand sources the CLI reports as matching a request's working files. */
+  readonly onDemand?: (request: ContextRequest) => readonly OnDemandMatch[];
   /** Conditions the startup set reports as waiting for a working file. */
   readonly pendingConditions?: readonly PendingCondition[];
   /** The workspace's conditioned sources. Without them, the CLI can't report conditions. */
@@ -94,7 +112,8 @@ export function memoryWorkspace(options: Options = {}): MemoryWorkspace {
       }
       const extra = request === undefined ? [] : [...request.sources, ...(options.rules?.(request) ?? [])];
       const sources = asSources([...new Set([...startupPaths, ...extra])], request?.workingFiles ?? []);
-      return { sources, pendingConditions: request === undefined ? (options.pendingConditions ?? []) : [] };
+      const onDemandMatches = request === undefined ? [] : (options.onDemand?.(request) ?? []);
+      return { sources, pendingConditions: request === undefined ? (options.pendingConditions ?? []) : [], onDemandMatches };
     },
     readFile: (path) => files.get(path),
     readIndexPlan: () => (options.cliUnavailable === true || options.indexPlanUnavailable === true ? undefined : (options.indexPlan ?? [])),

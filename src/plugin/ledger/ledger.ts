@@ -28,7 +28,7 @@ export type ListedSource = {
   readonly hash: string;
 };
 
-export const ledgerSchemaVersion = 3;
+export const ledgerSchemaVersion = 4;
 
 /** The plugin's record of one session. It is disposable and never a source of meaning. */
 export type Ledger = {
@@ -39,6 +39,12 @@ export type Ledger = {
   readonly sources: Readonly<Record<string, LoadedSource>>;
   /** Sources a notice listed by path and the agent hasn't read yet. They aren't loaded, and they aren't sent again. */
   readonly listed: Readonly<Record<string, ListedSource>>;
+  /**
+   * On-demand sources a rule notice pointed at, with the working files it named
+   * for each. A pointer is never loaded or listed, and it isn't repeated for a
+   * file it already named.
+   */
+  readonly pointed: Readonly<Record<string, readonly string[]>>;
   /** Working files already checked for applyTo rules, with the generation they were checked at. */
   readonly checked: Readonly<Record<string, number>>;
   /** The workspace's conditioned sources, read once per session. Null until read or after the agent edits a source. */
@@ -57,7 +63,19 @@ export type HashedSource = {
 };
 
 export function emptyLedger(): Ledger {
-  return { schemaVersion: ledgerSchemaVersion, prompt: 0, generation: 0, sources: {}, listed: {}, checked: {}, conditions: null, rereads: 0, pending: [], sourcesEdited: false };
+  return {
+    schemaVersion: ledgerSchemaVersion,
+    prompt: 0,
+    generation: 0,
+    sources: {},
+    listed: {},
+    pointed: {},
+    checked: {},
+    conditions: null,
+    rereads: 0,
+    pending: [],
+    sourcesEdited: false,
+  };
 }
 
 /**

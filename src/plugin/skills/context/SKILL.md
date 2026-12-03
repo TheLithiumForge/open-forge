@@ -12,7 +12,8 @@ When this plugin's hooks run, rules for a file you read or edit arrive by themse
 1. Collect every file the task will investigate, create, change, delete, rename, or review, including planned files. Files read only for background don't count.
 2. Run `open-forge context --for <file> --for <file>`, one `--for` per file. This returns the startup context with those files' conditions applied.
 3. When the task also needs a selected scope, add its source ID and omit what's already loaded: `open-forge context <source-id> --additions-only --for <file>`. Find source IDs with `open-forge route list`.
-4. Read what the command returns and follow it. Follow the required-read links it contains too, since the CLI follows loading tags, not prose instructions.
-5. When the work reaches a new file, run the command again for that file.
+4. When a notice points at an on-demand source, load it with `open-forge context <source-id> --additions-only --for <file>` so its required rules arrive at once.
+5. Read what the command returns and follow it. Follow the required-read links it contains too, since the CLI follows loading tags, not prose instructions.
+6. When the work reaches a new file, run the command again for that file.
 
 If the CLI is missing, follow `AGENTS.md` and the loader by hand instead.

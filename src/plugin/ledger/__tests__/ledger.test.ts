@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { csharpConditions, SourcePath, WorkingFile } from "../../__tests__/memory-workspace.ts";
 import { addSources, emptyLedger, listSources, queueNotices, SourceOrigin, takePending, updateHashes } from "../ledger.ts";
+import { recordPointers } from "../pointers.ts";
 import { markChecked, needsRuleCheck, withConditions } from "../rule-checks.ts";
 import { parseLedger } from "../ledger-file.ts";
 import { ledgerFile, ledgerFolder, ledgerMaxAgeDays, loadLedger, millisecondsPerDay, pruneLedgers, saveLedger, sessionsFolder, temporarySuffix } from "../ledger-store.ts";
@@ -50,11 +51,13 @@ test("a saved ledger loads back, and an unexpected file loads as nothing", () =>
   try {
     const loaded = addSources(emptyLedger(), [{ path: SourcePath.memory, hash: firstHash }], SourceOrigin.startup);
     const listed = listSources(loaded, [{ path: SourcePath.directives, hash: secondHash }], SourceOrigin.startup);
-    const ledger = withConditions(queueNotices(listed, [notice]), csharpConditions);
+    const pointed = recordPointers(listed, [{ path: SourcePath.csharpScope, files: [WorkingFile.csharp] }]);
+    const ledger = withConditions(queueNotices(pointed, [notice]), csharpConditions);
     const file = ledgerFile(folder, sessionId, undefined);
     saveLedger(file, ledger);
     assert.deepEqual(loadLedger(file), ledger);
     assert.equal(parseLedger({ ...ledger, schemaVersion: ledger.schemaVersion + 1 }), undefined);
+    assert.equal(parseLedger({ ...ledger, pointed: { [SourcePath.csharpScope]: [1] } }), undefined);
     assert.equal(loadLedger(join(folder, notice)), undefined);
   } finally {
     rmSync(folder, { recursive: true, force: true });

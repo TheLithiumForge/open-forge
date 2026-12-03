@@ -32,6 +32,7 @@ Choosing possibly relevant files for a prompt is relevance judgment. It belongs 
 - The plugin adds context but never blocks a tool call, a prompt, or a stop.
 - A search tool's prompt hook and this plugin can run side by side. The search tool should leave out what the plugin already delivers, which it can learn from `open-forge context`.
 - Open Forge doesn't generate harness-native rule files, such as `.github/instructions/*.instructions.md` or `.claude/rules/*.md`. The Framework stays harness-agnostic, and the plugin delivers rules through hooks only. The maintainer decided this on 2026-11-30.
+- The plugin also points at on-demand sources whose `applyTo` matches a working file but that routing doesn't load, by path and without their text. These pointers are deterministic routing facts from `open-forge context`, not relevance ranking, so they fit this boundary.
 - `applyTo` matching is case-insensitive, like an IDE's glob search. The maintainer decided this on 2026-11-30. The CLI and the loader match case-insensitively once PR #53 lands. The plugin's pre-filter already ignores case, so it stays a superset of the CLI's matches either way.
 
 ## Related

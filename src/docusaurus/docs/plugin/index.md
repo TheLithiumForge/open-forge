@@ -11,8 +11,8 @@ The plugin holds no Open Forge meaning. Everything it delivers comes from your w
 
 ## Requirements
 
-- The [`open-forge` CLI](../getting-started/installation.md) on the `PATH` that your harness sees. `open-forge --version` checks it.
-- Node.js 22.18 or later, also on that `PATH`. The hooks run the plugin's TypeScript directly with `node`, and older versions can't. `node --version` checks it.
+- The [`open-forge` CLI](../getting-started/installation.md) on the `PATH` that your harness sees. Check it with `open-forge --version`.
+- Node.js 22.18 or later on the same `PATH`. The hooks use `node` to run TypeScript directly. Check it with `node --version`.
 - An Open Forge workspace. The plugin does nothing outside a folder that has `.agents/loader.md` at or above the agent's current folder, so it's safe to leave on for every project.
 
 ## Install
@@ -71,7 +71,7 @@ The change applies from the next session. To remove the marketplace too, run `cl
 ## What you get
 
 - **Startup context.** The startup set arrives already read when a session starts. The plugin leaves out what the harness loads by itself. A short list follows it with the required rules that wait for a matching file, so the agent knows to read one before it changes such a file, even without a tool call.
-- **`applyTo` rules when work reaches a file.** When the agent reads or edits a file, the plugin asks the CLI which rules apply and delivers the new ones once, each labeled with the files it applies to. Editing a source counts too, so a rule for `**/*.md` reaches an agent that edits workspace Markdown. A read usually comes before an edit, so the rules are usually in context before the agent changes anything.
+- **`applyTo` rules when work reaches a file.** When the agent reads or edits a file, the plugin asks the CLI which rules apply and delivers the new ones once, each labeled with the files it applies to. Editing a source counts too, so a rule for `**/*.md` reaches an agent that edits workspace Markdown. When an on-demand source, such as an untagged scope, also matches the file, the plugin names it with its description instead of sending it, and the agent reads it when the change needs it. A read usually comes before an edit, so the rules are usually in context before the agent changes anything.
 - **Change notices.** The agent hears which sources it read have changed or been deleted since, so it doesn't keep following an old version.
 - **Stale navigation.** After the agent edits sources, the plugin reports generated `Entries` that `open-forge index` would still change.
 - **Compaction that keeps the right things.** After compaction, the startup set comes back with the sources from the latest prompt. Older sources are listed by path, so the agent can read one again if the work returns to it.
@@ -87,6 +87,7 @@ The plugin tries not to deliver anything twice:
 - It never delivers files the harness already loaded, such as the files your `CLAUDE.md` imports.
 - It delivers each `applyTo` rule once per session, however many matching files the agent touches.
 - It reads the workspace's `applyTo` conditions once per session. A file that no unloaded rule could match costs no CLI run.
+- It names each on-demand source by path, with its description, once per source and file until compaction or a clear. It never sends the source's text.
 - When sources don't all fit in one hook message, the rest are named by path for the agent to read. A named source isn't sent again unless it changes or compaction removes it.
 - Compaction is the one point where context is dropped, so that's where the plugin decides what comes back.
 
@@ -97,6 +98,6 @@ It keeps a small record of what it delivered for each session in the harness's p
 - **Hooks add context, they can't remove it.** An outdated source stays in the conversation until compaction. The plugin can only tell the agent it's outdated.
 - **Rules from an edit arrive after that edit.** Every harness delivers hook context with a tool's result. When the agent edits a file it never read, the rules come with the edit's result, and the agent has to check its edit against them. In one Codex session, a low-effort agent cited the rule and still didn't fix its edit.
 - **It never blocks the agent.** It doesn't stop a tool call, a prompt, or the end of a turn.
-- **It doesn't choose by relevance.** The plugin delivers what loading tags, `applyTo` conditions, and the files themselves determine. Finding material that might be relevant to a prompt is a separate search tool's job, and such a tool can run its own hook beside this one.
+- **It doesn't choose by relevance.** The plugin delivers what loading tags, `applyTo` conditions, and the files themselves determine. Finding material that might be relevant to a prompt is a separate search tool's job, and such a tool can run its own hook beside this one. On-demand pointers are `applyTo` matches the CLI reports, not ranked suggestions.
 - **It doesn't write harness rule files.** The plugin never generates files such as `.github/instructions/*.instructions.md` or `.claude/rules/*.md`. Your workspace stays the same for every harness, and the hooks are the only way the plugin delivers rules.
 - **Edits outside the session aren't picked up at once.** If someone else changes an `applyTo` condition during a session, the plugin uses the new condition after the agent edits a source or when the next session starts.

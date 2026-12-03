@@ -50,6 +50,22 @@ export function readRuleIntroduction(rules: readonly ResolvedSource[]): string {
   return `These Open Forge sources apply to the working files named beside them through their applyTo conditions. Follow them when you change or review these files.\n${ruleLines(rules)}`;
 }
 
+/** An on-demand source a rule check points at, with the working files it matches. */
+export type PointerLine = {
+  readonly path: string;
+  readonly description: string;
+  readonly files: readonly string[];
+};
+
+/** On-demand sources whose applyTo matches a working file. They stay unloaded until the agent reads one. */
+export function onDemandNotice(pointers: readonly PointerLine[]): string {
+  const files = [...new Set(pointers.flatMap((pointer) => pointer.files))];
+  return withPaths(
+    `These on-demand Open Forge sources also match ${files.join(", ")} through applyTo. They aren't loaded. Read one when the change needs it:`,
+    pointers.map((pointer) => `${pointer.path} - ${pointer.description} (${pointer.files.join(", ")})`),
+  );
+}
+
 /** Rules the startup set requires once a working file matches, which Context reports as pending without one. */
 export function pendingRulesNotice(pending: readonly PendingCondition[]): string {
   return withPaths(

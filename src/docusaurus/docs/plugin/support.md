@@ -17,6 +17,7 @@ The [harness plugin](index.md) runs the same behavior in Claude Code, Codex, and
 | Leaves out what the harness loads itself | Files `CLAUDE.md` imports            | `AGENTS.md`                     | `AGENTS.md`                                                                       |
 | `applyTo` rules when a file is read      | With the read's result               | With the shell command's result | With the read's result                                                            |
 | `applyTo` rules when a file is edited    | With the edit's result               | With the patch's result         | With the edit's result                                                            |
+| On-demand pointers                       | With the `applyTo` rules             | With the `applyTo` rules        | With the `applyTo` rules                                                          |
 | Notices about changed or deleted sources | On each prompt                       | On each prompt                  | At the next tool call                                                             |
 | Stale navigation after source edits      | On the next prompt                   | On the next prompt              | At the first tool call after the next prompt                                      |
 | Context restored after compaction        | Yes                                  | Yes, not checked live           | Not yet                                                                           |
