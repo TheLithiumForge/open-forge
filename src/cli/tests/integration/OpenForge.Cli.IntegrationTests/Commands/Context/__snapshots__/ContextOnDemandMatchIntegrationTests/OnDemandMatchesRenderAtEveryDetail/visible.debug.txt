@@ -1,0 +1,10 @@
+Workspace: <workspace>
+4 sources, about 0.1k tokens.
+AGENTS.md
+.agents/loader.md
+.agents/directives/_directives.md
+.agents/directives/shared.md
+
+On-demand sources matching --for (not loaded):
+  .agents/directives/csharp/_csharp.md - C# rules (src/Game/Board.cs)
+Load one with: open-forge context directives/csharp --for <path>

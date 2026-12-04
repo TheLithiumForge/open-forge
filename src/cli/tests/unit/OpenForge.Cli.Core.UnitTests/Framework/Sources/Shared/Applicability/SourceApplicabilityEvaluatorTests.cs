@@ -122,15 +122,19 @@ public sealed class SourceApplicabilityEvaluatorTests
     }
 
     [Trait("Boundary", "Processing")]
-    [Fact(DisplayName = "Applicability matching remains case-sensitive")]
-    public void DoesNotMatchDifferentPathCase()
+    [Fact(DisplayName = "Applicability matching ignores case on every ancestor and keeps the authored working path")]
+    public void MatchesDifferentPathCaseOnEveryAncestor()
     {
-        var conditions = new[] { Condition("_root.md", "src/*.cs") };
+        var conditions = new[]
+        {
+            Condition("_root.md", "src/**"),
+            Condition("src/_src.md", "**/*.CS"),
+        };
 
-        var result = SourceApplicabilityEvaluator.Evaluate(conditions, ["Src/file.cs"]);
+        var result = SourceApplicabilityEvaluator.Evaluate(conditions, ["Src/File.cs", "docs/File.cs"]);
 
-        Assert.Equal(SourceApplicabilityState.Unmatched, result.State);
-        Assert.Empty(result.MatchingPaths);
+        Assert.Equal(SourceApplicabilityState.Matched, result.State);
+        Assert.Equal(["Src/File.cs"], result.MatchingPaths);
     }
 
     [Trait("Boundary", "Processing")]

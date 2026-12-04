@@ -38,6 +38,7 @@ internal sealed class ContextRequestBinder(ContextSymbols symbols)
         };
         var content = ReadContent(parser, input, findings);
         var linkExpansion = ReadLinkExpansion(parser, input, findings);
+        var onDemandMatches = ReadOnDemandMatches(parser, input, findings);
         if (findings.Count != 0)
         {
             return CliBindResult<ContextRequest, ContextResult>.Invalid(
@@ -65,6 +66,7 @@ internal sealed class ContextRequestBinder(ContextSymbols symbols)
             {
                 WorkingPaths = input.WorkingPaths,
                 WorkingPathsSupplied = input.WorkingPathsSupplied,
+                OnDemandMatches = onDemandMatches,
             });
     }
 
@@ -176,6 +178,25 @@ internal sealed class ContextRequestBinder(ContextSymbols symbols)
                 exception.Subject,
                 exception.Message));
             return ContextLinkExpansion.None;
+        }
+    }
+
+    internal static ContextOnDemandMatchScope ReadOnDemandMatches(
+        ContextRequestParser parser,
+        ContextBindingInput input,
+        ICollection<ContextFinding> findings)
+    {
+        try
+        {
+            return parser.ParseOnDemandMatches(input);
+        }
+        catch (ContextBindingException exception)
+        {
+            findings.Add(InvalidFinding(
+                ContextFindingCode.InvalidOnDemandMatches,
+                exception.Subject,
+                exception.Message));
+            return ContextOnDemandMatchScope.Visible;
         }
     }
 

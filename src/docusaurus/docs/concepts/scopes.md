@@ -48,7 +48,7 @@ An agent selects every scope that's relevant to the task and follows each one as
 
 Selecting several scopes doesn't merge them or rank them. If two selected scopes disagree about one result, path depth and load order don't decide it. The agent follows clear user direction or the source declared authoritative for that question, and reports anything still unresolved.
 
-A route scope narrows content by subject. An optional `applyTo` condition can further limit a source to work involving matching files. Conditions combine down the selected route chain, and every condition must match the same working file. A file match does not reveal an unselected scope. See [Loading and tags](loading-and-tags.md#file-conditions) for the matching and loading rules.
+A route scope narrows content by subject. An optional `applyTo` condition can further limit a source to work involving matching files. Conditions combine down the selected route chain, and every condition must match the same working file. A file match does not reveal an unselected scope. `context --on-demand-matches workspace` can name a matching source below it as a pointer, but that source still doesn't load. See [Loading and tags](loading-and-tags.md#file-conditions) for the matching and loading rules.
 
 ## Loading inside a scope
 

@@ -29,7 +29,7 @@ public sealed class ContextBindingContractTests
         Assert.Equal(ArgumentArity.ZeroOrMore, symbols.Sources.Arity);
         Assert.Equal(typeof(string[]), symbols.Sources.ValueType);
         Assert.Equal(
-            ["--additions-only", "--content", "--follow-links", "--for"],
+            ["--additions-only", "--content", "--follow-links", "--for", "--on-demand-matches"],
             symbols.ContextCommand.Options.Select(option => option.Name));
         Assert.Equal(ArgumentArity.Zero, symbols.AdditionsOnly.Arity);
         Assert.Equal(ArgumentArity.ZeroOrMore, symbols.Content.Arity);
@@ -40,6 +40,26 @@ public sealed class ContextBindingContractTests
         Assert.Equal("positive-depth|all", symbols.FollowLinks.HelpName);
         Assert.Equal(ArgumentArity.ZeroOrMore, symbols.For.Arity);
         Assert.Equal("path", symbols.For.HelpName);
+        Assert.Equal(ArgumentArity.ZeroOrMore, symbols.OnDemandMatches.Arity);
+        Assert.False(symbols.OnDemandMatches.AllowMultipleArgumentsPerToken);
+        Assert.Equal("visible|workspace", symbols.OnDemandMatches.HelpName);
+    }
+
+    [Trait("Boundary", "Input")]
+    [Theory(DisplayName = "Context binding reads the on-demand match scope and defaults to visible"), Trait("Feature", "context"), Trait("Evidence", "Unit")]
+    [InlineData(null, "Visible")]
+    [InlineData("visible", "Visible")]
+    [InlineData("workspace", "Workspace")]
+    public void BindingReadsOnDemandMatchScope(string? value, string expected)
+    {
+        var symbols = ContextBinding.CreateSymbols();
+        string[] arguments = value is null ? ["--for", "src/main.cs"] : ["--for", "src/main.cs", $"--on-demand-matches={value}"];
+
+        var bound = new ContextRequestBinder(symbols).Bind(
+            new CliBindingParse(symbols.ContextCommand.Parse(arguments), arguments),
+            Invocation(CliDetail.Minimal));
+
+        Assert.Equal(Enum.Parse<ContextOnDemandMatchScope>(expected), Assert.IsType<ContextRequest>(bound.Request).OnDemandMatches);
     }
 
     [Trait("Boundary", "Input")]
@@ -132,6 +152,9 @@ public sealed class ContextBindingContractTests
     [InlineData("invalid-source", "context.invalid-source")]
     [InlineData("invalid-for-path", "context.invalid-working-path")]
     [InlineData("additions-only-for-without-source", "context.invalid-input")]
+    [InlineData("unknown-on-demand-matches", "context.invalid-on-demand-matches")]
+    [InlineData("differently-cased-on-demand-matches", "context.invalid-on-demand-matches")]
+    [InlineData("repeated-on-demand-matches", "context.invalid-on-demand-matches")]
     public void BindingFormsTypedInvalidResults(string scenario, string expectedCode)
     {
         var symbols = ContextBinding.CreateSymbols();
@@ -166,6 +189,7 @@ public sealed class ContextBindingContractTests
             ("context.invalid-content", CliSemanticStatus.Invalid),
             ("context.invalid-link-depth", CliSemanticStatus.Invalid),
             ("context.invalid-working-path", CliSemanticStatus.Invalid),
+            ("context.invalid-on-demand-matches", CliSemanticStatus.Invalid),
             ("context.workspace-unavailable", CliSemanticStatus.Blocked),
             ("context.workspace-unsafe", CliSemanticStatus.Blocked),
             ("context.source-ambiguous", CliSemanticStatus.Blocked),
@@ -223,6 +247,9 @@ public sealed class ContextBindingContractTests
             "invalid-source" => [".agents/../outside.md"],
             "invalid-for-path" => ["--for", "../outside.cs"],
             "additions-only-for-without-source" => ["--additions-only", "--for", "src/main.cs"],
+            "unknown-on-demand-matches" => ["--for", "src/main.cs", "--on-demand-matches", "all"],
+            "differently-cased-on-demand-matches" => ["--for", "src/main.cs", "--on-demand-matches", "Workspace"],
+            "repeated-on-demand-matches" => ["--on-demand-matches", "visible", "--on-demand-matches", "visible"],
             _ => throw new ArgumentOutOfRangeException(nameof(scenario), scenario, "The Context invalid binding scenario is not defined."),
         };
 }
