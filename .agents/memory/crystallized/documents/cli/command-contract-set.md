@@ -117,6 +117,8 @@ Direct commands keep their detailed files in one local scope:
 | `install`    | [`install Interface`](contracts/install/interface.md)                 | [`install Behavior`](contracts/install/behavior.md)                 | None; no Technical Design exists.                                         |
 | `update`     | [`update Interface`](contracts/update/interface.md)                   | [`update Behavior`](contracts/update/behavior.md)                   | None; no Technical Design exists.                                         |
 | `remove`     | [`remove Interface`](contracts/remove/interface.md)                   | [`remove Behavior`](contracts/remove/behavior.md)                   | None; no Technical Design exists.                                         |
+| `uninstall`  | [`uninstall Interface`](contracts/uninstall/interface.md)             | [`uninstall Behavior`](contracts/uninstall/behavior.md)             | None; no Technical Design exists.                                         |
+| `export`     | [`export Interface`](contracts/export/interface.md)                   | [`export Behavior`](contracts/export/behavior.md)                   | None; no Technical Design exists.                                         |
 | `cleanup`    | [`cleanup Interface`](contracts/cleanup/interface.md)                 | [`cleanup Behavior`](contracts/cleanup/behavior.md)                 | None; no Technical Design exists.                                         |
 
 The public `index` command files are currently staged under
@@ -130,6 +132,11 @@ contracts to `contracts/index/_index.md` and
 `contracts/references/_references.md`. That migration is not implied by the
 proved identity behavior. Frozen `open-forge-old` compatibility does not change
 either command's public identity or the replacement's logical contract topology.
+
+The [Tool group](contracts/tool/_tool.md) has three leaves in this order:
+`list`, `install` and `remove`. Each leaf has its own Interface and Behavior.
+The [Tool setup design](technical-designs/tool-setup.md) defines their common
+implementation model.
 
 The grouped `route` command is routing-only. Each operation has its own local
 Interface and Behavior files. Route Update alone has a bounded local Technical
