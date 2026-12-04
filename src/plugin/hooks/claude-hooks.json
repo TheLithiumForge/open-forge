@@ -1,0 +1,15 @@
+{
+  "description": "Deliver Open Forge context at session start, on prompts, after file and shell tools, and to subagents, and steer compaction summaries",
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hook/hook.ts", "claude", "session-start"], "timeout": 30 }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hook/hook.ts", "claude", "prompt"], "timeout": 30 }] }],
+    "PostToolUse": [
+      {
+        "matcher": "Read|Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hook/hook.ts", "claude", "after-tool"], "timeout": 30 }]
+      }
+    ],
+    "SubagentStart": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hook/hook.ts", "claude", "subagent"], "timeout": 30 }] }],
+    "PreCompact": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hook/hook.ts", "claude", "pre-compact"], "timeout": 30 }] }]
+  }
+}

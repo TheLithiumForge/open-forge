@@ -536,6 +536,8 @@ meaning.
 `--for` is independent of tag and heading predicates. `--require=all|any` still
 combines only supplied tags and headings, and `--for` does not satisfy the
 existing tag or heading requirements for `--require` or `--within`.
+Without `--for`, standard and full detail report each conditioned match as
+`pending`, with its condition chain.
 
 Use an exact path when an ID is ambiguous. A blocked or incomplete result is
 not permission to guess which source was intended.

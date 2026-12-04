@@ -28,5 +28,5 @@
     "skipLibCheck": false,
     "erasableSyntaxOnly": true
   },
-  "include": ["eslint.config.ts", "scripts/**/*.ts"]
+  "include": ["eslint.config.ts", "scripts/**/*.ts", "src/plugin/**/*.ts"]
 }
