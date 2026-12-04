@@ -57,3 +57,9 @@ test("a source is a candidate only when every condition in its chain could match
   assert.deepEqual(candidateSources(chained, WorkingFile.csharp), []);
   assert.deepEqual(candidateSources(csharpConditions, WorkingFile.csharp), csharpConditions);
 });
+
+test("Unicode case variants reach the CLI for exact paths and glob patterns", () => {
+  // .NET's ordinal case-insensitive matcher treats capital and final sigma as equal.
+  assert.equal(couldMatch("docs/Σ.md", "docs/ς.md"), true);
+  assert.equal(couldMatch("docs/Σ*.md", "docs/ςheet.md"), true);
+});

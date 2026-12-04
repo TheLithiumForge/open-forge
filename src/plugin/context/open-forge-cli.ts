@@ -1,11 +1,12 @@
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { agentsFolder } from "../workspace-path.ts";
 import { parseConditionedSources, type ConditionedSource } from "./applicability.ts";
 import { parseContextResult, type ContextResult } from "./context-result.ts";
 import { parseIndexPlan } from "./index-plan.ts";
 
-export const loaderPath = join(".agents", "loader.md");
+export const loaderPath = join(agentsFolder, "loader.md");
 
 /** Standard detail adds each source's applyTo matches and the reason the CLI included it. */
 const contextCommand = "open-forge context --detail standard --format json --content frontmatter,body";

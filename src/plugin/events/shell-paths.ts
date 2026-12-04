@@ -1,6 +1,5 @@
 import { parseContextResult } from "../context/context-result.ts";
-import { isSourcePath } from "../context/source-files.ts";
-import { isWorkingFile, workspacePaths, type ToolLocation } from "./tool-location.ts";
+import { isSourcePath, isOutsideAgentsFolder, workspacePaths, type ToolLocation } from "./tool-location.ts";
 
 const cliName = "open-forge";
 const sourceInText = /[^\s'"`;|&<>()]*\.agents[\\/][^\s'"`;|&<>()]*?\.md\b/giu;
@@ -22,7 +21,7 @@ function plainText(text: string): string {
 /** Words of a shell command that could name a working file. The caller checks that each exists. */
 function namedFiles(location: ToolLocation, command: string): string[] {
   const words = command.split(shellWordBreak).filter((word) => word !== "" && !word.startsWith(optionPrefix) && !globWord.test(word));
-  return [...new Set(workspacePaths(location, words.slice(0, maxNamedWords)).filter(isWorkingFile))];
+  return [...new Set(workspacePaths(location, words.slice(0, maxNamedWords)).filter(isOutsideAgentsFolder))];
 }
 
 /**

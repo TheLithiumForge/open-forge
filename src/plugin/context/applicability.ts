@@ -1,4 +1,4 @@
-import { isRecord, stringField } from "../json/json-value.ts";
+import { isRecord, isString, stringField } from "../json/json-value.ts";
 import { answeredData } from "./cli-result.ts";
 
 export const findCommandName = "find";
@@ -15,8 +15,6 @@ export type ConditionedSource = {
   readonly path: string;
   readonly conditions: readonly (readonly string[])[];
 };
-
-const isString = (value: unknown): value is string => typeof value === "string";
 
 function patternLists(value: unknown): string[][] {
   if (!Array.isArray(value)) {

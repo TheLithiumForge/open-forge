@@ -1,7 +1,6 @@
-import { isSourcePath } from "../context/source-files.ts";
 import { stringField, type JsonRecord } from "../json/json-value.ts";
 import { shellReads } from "./shell-paths.ts";
-import { isWorkingFile, workspacePaths, type ToolLocation } from "./tool-location.ts";
+import { isSourcePath, isOutsideAgentsFolder, workspacePaths, type ToolLocation } from "./tool-location.ts";
 
 /** One tool call as the hook sees it, with the harness's field names removed. */
 export type ToolCall = {
@@ -47,7 +46,7 @@ const patchFileLine = /^\*\*\* (?:Add File|Update File|Delete File|Move to): (?<
 /** A file read tool's path: a source it read, or a working file to check for rules. */
 function readEffects(location: ToolLocation, filePath: string): ToolEffects {
   const paths = workspacePaths(location, [filePath]);
-  return { ...noEffects, readSources: paths.filter(isSourcePath), readFiles: paths.filter(isWorkingFile) };
+  return { ...noEffects, readSources: paths.filter(isSourcePath), readFiles: paths.filter(isOutsideAgentsFolder) };
 }
 
 /**
@@ -64,14 +63,13 @@ export function toolEffects(tool: ToolCall, workspace: Omit<ToolLocation, "cwd">
   const name = tool.name.toLowerCase();
   const filePath = stringField(tool.input, ...pathFields);
   const command = stringField(tool.input, commandField) ?? "";
-  if (name === editorTool && filePath !== undefined) {
-    return command === editorViewCommand ? readEffects(location, filePath) : editEffects(workspacePaths(location, [filePath]));
-  }
-  if (readTools.has(name) && filePath !== undefined) {
-    return readEffects(location, filePath);
-  }
-  if (editTools.has(name) && filePath !== undefined) {
-    return editEffects(workspacePaths(location, [filePath]));
+  if (filePath !== undefined) {
+    if (readTools.has(name) || (name === editorTool && command === editorViewCommand)) {
+      return readEffects(location, filePath);
+    }
+    if (editTools.has(name) || name === editorTool) {
+      return editEffects(workspacePaths(location, [filePath]));
+    }
   }
   if (name === patchTool) {
     const patch = stringField(tool.input, ...patchFields) ?? "";

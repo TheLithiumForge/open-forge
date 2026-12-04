@@ -1,10 +1,8 @@
 import type { ConditionedSource } from "../context/applicability.ts";
-import { isRecord, type JsonRecord } from "../json/json-value.ts";
+import { isRecord, isString, type JsonRecord } from "../json/json-value.ts";
 import { ledgerSchemaVersion, SourceOrigin, type Ledger, type ListedSource, type LoadedSource } from "./ledger.ts";
 
 const origins: readonly SourceOrigin[] = Object.values(SourceOrigin);
-
-const isString = (value: unknown): value is string => typeof value === "string";
 
 function isNumberRecord(value: unknown): value is Readonly<Record<string, number>> {
   return isRecord(value) && Object.values(value).every((entry) => typeof entry === "number");

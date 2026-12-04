@@ -1,4 +1,4 @@
-import { isRecord, type JsonRecord } from "../json/json-value.ts";
+import { isRecord, isString, type JsonRecord } from "../json/json-value.ts";
 import { answeredData } from "./cli-result.ts";
 import { onDemandMatchesField, parseOnDemandMatches, type OnDemandMatch } from "./on-demand-matches.ts";
 
@@ -19,8 +19,6 @@ export type ResolvedSource = ContextSource & {
 };
 
 export const contextCommandName = "context";
-
-const isString = (value: unknown): value is string => typeof value === "string";
 
 function stringList(value: unknown): readonly string[] {
   return Array.isArray(value) ? value.filter(isString) : [];

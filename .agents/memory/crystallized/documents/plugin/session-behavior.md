@@ -11,15 +11,15 @@ The [plugin architecture](architecture.md) defines the events, the delivery tabl
 
 ## Terms
 
-- **Source:** a Markdown file under `.agents/`, or `AGENTS.md` or `CLAUDE.md`.
+- **Source:** a file returned as context by the CLI or a Markdown file under `.agents/` that the agent reads or edits. During tool calls, the plugin tracks source activity under `.agents/`. Other paths, including a root `AGENTS.md` or `CLAUDE.md`, can trigger a rule check for the file.
 - **Startup set:** what `open-forge context` returns without arguments, in loading order.
 - **Natively loaded:** what the harness puts in context on its own. In Claude Code that's every file `CLAUDE.md` imports with a standalone `@path` line. In Codex and Copilot it's `AGENTS.md`. The plugin never delivers these.
 - **Loaded source:** a source the ledger records as in context, with one of three origins:
-  - `startup`, delivered from the startup set
-  - `read`, read by the agent through a tool
+  - `startup`, delivered from the startup set or already loaded by the harness
+  - `read`, first recorded when the agent read or edited the source through a tool
   - `rule`, delivered because a working file matched its `applyTo` condition
 
-  A source is loaded only when its whole text went out in a notice, the agent read it, or the harness loads it by itself. A source that didn't fit the budget and was only listed by path is recorded as listed, not loaded, until the agent reads it. No later notice sends a listed source again.
+  A source named only because its text didn't fit is recorded as listed. Reading or editing that source records it as loaded. A listed rule can be offered again if its contents change or after compaction.
 
 - **Working file:** a file the agent creates or edits. That includes sources: editing one is work on its Markdown file, so a `**/*.md` rule applies, and the edit also counts as a source change.
 - **Read file:** a file outside `.agents/` that the agent reads, or that a shell command names. The plugin checks its rules early because a read usually comes before an edit. That doesn't make it a working file in the loader's sense, since reading a file for context doesn't make it one.
@@ -31,12 +31,12 @@ The [plugin architecture](architecture.md) defines the events, the delivery tabl
 
 What happens depends on why the session started:
 
-| Source           | Ledger                                                                       | Delivered                                                                                |
-| ---------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `startup`, `new` | New ledger with the startup set                                              | The startup set                                                                          |
-| `clear`          | Replaced by a new ledger with the startup set                                | The startup set                                                                          |
-| `compact`        | Keeps the startup set and sources from the latest prompt. Releases the rest. | The startup set, then sources from the latest prompt, then the paths of released sources |
-| `resume`, `fork` | Kept when it exists                                                          | With a ledger: the startup paths and any change notices. Without one: the startup set    |
+| Source           | Ledger                                                                                           | Delivered                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `startup`, `new` | New ledger with the startup set                                                                  | The startup set                                                                       |
+| `clear`          | Replaced by a new ledger with the startup set                                                    | The startup set                                                                       |
+| `compact`        | Rebuilds the ledger from the startup set and task sources first loaded during the latest prompt. | The startup set, then those task sources, then the paths of earlier task sources      |
+| `resume`, `fork` | Kept when it exists                                                                              | With a ledger: the startup paths and any change notices. Without one: the startup set |
 
 With a ledger on resume, the earlier context is still in the conversation, so the plugin lists the startup paths instead of repeating their contents. When a resumed conversation turns out to lack them, the agent reads them from the list.
 
@@ -65,7 +65,7 @@ After a tool runs, the plugin records every source the agent read:
 
 - **File read tools:** Claude Code's `Read`, Copilot's `view`, and Copilot's `str_replace_editor` with its `view` command, when the path is a source.
 - **Shell commands** (`Bash`, `PowerShell`, `bash`, `powershell`): every source the command names whose whole text its output shows. A command that only names a source, such as `git status -- <path>`, doesn't read it.
-- **`open-forge context` output:** every source the result lists, in text or JSON form.
+- **`open-forge context` output:** the `.agents/` Markdown paths in source headers or the JSON `sources` array. An entry reported only in `onDemandMatches` stays a pointer.
 
 A source the agent edits itself gets a new hash without a change notice.
 
@@ -77,9 +77,9 @@ When the agent reads a file outside `.agents/`, or edits any file, the plugin as
 
 1. The first check in a session reads the conditioned sources with `open-forge find --detail standard`, and the ledger keeps them. An edit to a source clears them, so the next check reads them again.
 2. For each file, the plugin looks for conditioned sources that aren't loaded yet and whose every condition could match the file. When there are none, the file is marked checked without a CLI run. The [architecture](architecture.md#cli-calls) defines this test.
-3. For the remaining files, it runs `open-forge context` with the loaded entrypoints as arguments and each file as `--for`.
+3. For the remaining files, it runs `open-forge context` with one `--for` per file. It also passes existing `read` or `rule` sources whose filenames start with `_` as selected catalogues. It skips paths that it can't pass safely to the CLI.
 4. Sources in the result that aren't loaded yet are the additions. They're delivered in full, packed within the budget. The notice names the working files each one applies to, from the CLI's `applicability.matchingPaths`, so one batch never labels a rule with another file's match. An addition that matched no file itself, such as a required child of a selected scope, says why the CLI included it instead.
-5. The additions delivered in full are recorded with the `rule` origin, and those listed only by path as listed. Additions are only sources the session doesn't have, loaded or listed, so a startup source never appears as a rule. The files are marked checked either way. A listed rule goes out again when the prompt check finds it changed, or after compaction.
+5. The ledger records each addition delivered in full with the `rule` origin. It records the rest as listed and marks the files checked. If a prompt finds a listed rule has changed, the ledger drops its listing so a later check can deliver it again.
 6. The on-demand matches in the same result become pointers. After the rule notice, or alone when no rule was added, a separate notice says these on-demand sources also match the files through `applyTo`, that they aren't loaded, and that the agent can read one when the change needs it. Each line names a source's path, its description, and the files it matches. A source the session has, loaded or listed, gets no pointer, and a pointer names only files that no earlier pointer named for that source. The ledger records each pointed source with its files. A pointer is never loaded or listed. The rule notice leaves room for it within the budget, and when it still doesn't fit, it waits like any other notice.
 
 Read tools are Claude Code's `Read`, Copilot's `view`, and Copilot's `str_replace_editor` with its `view` command. In every harness, a file named in a shell command counts as read when it exists in the workspace. Words that start with `-` or contain glob or variable characters are skipped, and only the first 32 named files are considered. Codex has no separate read tool, so shell commands are how its reads reach the check.
@@ -90,7 +90,7 @@ Every harness delivers tool-hook context with the tool's result. Rules found thr
 
 A file is checked once per ledger generation. Loading another source raises the generation, so a later read or edit of the same file is checked again against the larger set.
 
-A pointed source is still a conditioned source the session doesn't have, so a file it could match reaches the CLI once per generation, even when nothing would load. Reading the pointed source records it with the `read` origin like any other read. That raises the generation, and the next check of a matching file passes the source to the CLI as a loaded entrypoint, so its required children arrive as rules.
+A pointer alone leaves the source unloaded. When the agent reads a pointed `.agents/` Markdown file, the plugin records it with the `read` origin and advances the generation. If it is a catalogue whose filename starts with `_`, the next Context check includes it and can deliver its applicable required children. Reading an ordinary file loads that file alone.
 
 When Find can't report the conditions, edits are still checked through the CLI, and reads are skipped and stay unchecked, so a later edit of the same file asks the CLI. A file counts as checked only when the lookup that applies to it answered: a Find inventory that rules it out, or a Context run that completed.
 
@@ -115,7 +115,7 @@ Codex subagents get nothing yet. Codex documents `SubagentStart` context deliver
 No harness lets a hook remove context. Context leaves only through compaction or a clear, so those are the moments the plugin controls what comes back:
 
 - Before **compaction** in Claude Code, the plugin gives the summarizer instructions. The summary can leave out the text of the startup set and the latest prompt's sources, because they come back anyway. It keeps which Open Forge sources the task relied on and why, which `applyTo` rules applied to which files, and decisions the user accepted. The instructions list the task's `read` and `rule` sources by path.
-- After **compaction**, the startup set and the sources loaded during the latest prompt return in full. Every other loaded source is released. Its path is listed once, as a source that can be loaded again if the work returns to it, and it leaves the ledger.
+- After **compaction**, the plugin packs startup sources first, followed by task sources first loaded during the latest prompt. Sources that fit return in full. For the rest, it lists paths to read. Rereading an already loaded source keeps its original prompt number. The plugin releases earlier task sources and lists their paths once.
 - After a **clear**, everything except the startup set is released, without a list.
 - Compaction and a clear also forget which on-demand sources were pointed at, so a later check points at them again.
 - A released source returns only when the agent reads it again or an edit brings it back through `applyTo`.

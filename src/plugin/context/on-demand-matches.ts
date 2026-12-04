@@ -1,4 +1,4 @@
-import { isRecord } from "../json/json-value.ts";
+import { isRecord, isString } from "../json/json-value.ts";
 
 /**
  * A source whose applyTo chain matches a working file but that routing
@@ -15,8 +15,6 @@ export type OnDemandMatch = {
 
 export const onDemandMatchesField = "onDemandMatches";
 
-const isString = (value: unknown): value is string => typeof value === "string";
-
 function parseMatch(value: unknown): OnDemandMatch[] {
   if (!isRecord(value)) {
     return [];
@@ -31,9 +29,8 @@ function parseMatch(value: unknown): OnDemandMatch[] {
 }
 
 /**
- * Read a context result's on-demand matches. A CLI older than the field
- * yields none, and a malformed item is skipped, because a pointer is a hint
- * the session can do without.
+ * Read valid pointers from the optional on-demand matches array. A missing
+ * array yields no pointers. A malformed item is skipped individually.
  */
 export function parseOnDemandMatches(value: unknown): readonly OnDemandMatch[] {
   return Array.isArray(value) ? value.flatMap(parseMatch) : [];

@@ -4,11 +4,8 @@ import { CliStatus } from "../cli-result.ts";
 import { contextCommandName, parseContextResult } from "../context-result.ts";
 import { claudeImports, nativelyLoadedPaths, agentsFile } from "../native-sources.ts";
 import { isSafeCliArgument } from "../open-forge-cli.ts";
-import { isSourcePath, toWorkspacePath } from "../source-files.ts";
 import { Harness } from "../../harness.ts";
-import { csharpPattern, SourcePath, workspaceDirectory, WorkingFile } from "../../__tests__/memory-workspace.ts";
-
-const dottedName = "..notes.md";
+import { csharpPattern, SourcePath, WorkingFile } from "../../__tests__/memory-workspace.ts";
 
 const contextResult = (command: string, status: string = CliStatus.incomplete): string =>
   JSON.stringify({
@@ -66,28 +63,6 @@ test("Claude Code loads what CLAUDE.md imports with standalone @ lines, Codex an
   assert.deepEqual(claudeImports(bridge), [SourcePath.agents, SourcePath.loader]);
   assert.equal(nativelyLoadedPaths(Harness.claude, undefined).size, 0);
   assert.deepEqual([...nativelyLoadedPaths(Harness.codex, bridge)], [agentsFile]);
-});
-
-test("workspace paths are relative with forward slashes, and paths outside the workspace are rejected", () => {
-  assert.equal(toWorkspacePath(workspaceDirectory, `${workspaceDirectory}/${WorkingFile.csharp}`), WorkingFile.csharp);
-  assert.equal(toWorkspacePath(workspaceDirectory, `../${WorkingFile.csharp}`), undefined);
-  assert.ok(isSourcePath(SourcePath.directives));
-  assert.equal(isSourcePath(SourcePath.agents), false);
-});
-
-test("a relative path starts at the agent's folder, and a name that only begins with two dots stays inside", () => {
-  const cwd = `${workspaceDirectory}/src`;
-  assert.equal(toWorkspacePath(workspaceDirectory, WorkingFile.csharp.replace("src/", ""), cwd), WorkingFile.csharp);
-  assert.equal(toWorkspacePath(workspaceDirectory, `../${WorkingFile.readme}`, cwd), WorkingFile.readme);
-  assert.equal(toWorkspacePath(workspaceDirectory, `../../${WorkingFile.readme}`, cwd), undefined);
-  assert.equal(toWorkspacePath(workspaceDirectory, dottedName), dottedName);
-});
-
-test("a Git Bash or WSL drive path names the same file as its Windows form", { skip: process.platform !== "win32" }, () => {
-  const windowsWorkspace = "D:\\Projects\\shop";
-  assert.equal(toWorkspacePath(windowsWorkspace, `/d/Projects/shop/${WorkingFile.csharp}`), WorkingFile.csharp);
-  assert.equal(toWorkspacePath(windowsWorkspace, `/mnt/d/Projects/shop/${WorkingFile.csharp}`), WorkingFile.csharp);
-  assert.equal(toWorkspacePath(windowsWorkspace, `/d/Projects/other/${WorkingFile.csharp}`), undefined);
 });
 
 test("CLI arguments are limited to characters both shells read literally inside double quotes", () => {

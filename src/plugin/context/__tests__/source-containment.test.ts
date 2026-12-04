@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { SourcePath } from "../../__tests__/memory-workspace.ts";
-import { agentsFolder, isWorkspaceFile, readWorkspaceFile } from "../source-files.ts";
+import { agentsFolder } from "../../workspace-path.ts";
+import { isWorkspaceFile, readWorkspaceFile } from "../source-files.ts";
 
 const workspaceFolder = "workspace";
 const outsideFolder = "outside";
