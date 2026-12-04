@@ -1,3 +1,5 @@
+import type { PendingCondition, ResolvedSource } from "../context/context-result.ts";
+
 /**
  * Notice wording. Claude Code advises factual statements over imperative
  * instructions in hook context, so each notice says what is true and what
@@ -23,17 +25,53 @@ function withPaths(sentence: string, paths: readonly string[]): string {
   return paths.length === 0 ? "" : `${sentence}\n${pathList(paths)}`;
 }
 
+/** One line per rule: the working files its applyTo chain matched, or why the CLI included it with the others. */
+function ruleLines(rules: readonly ResolvedSource[]): string {
+  return rules
+    .map((rule) => {
+      if (rule.matchingPaths.length > 0) {
+        return `- ${rule.path} applies to ${rule.matchingPaths.join(", ")}`;
+      }
+      return rule.includedBecause.length === 0 ? `- ${rule.path} is required with them` : `- ${rule.path} is required with them: ${rule.includedBecause.join("; ")}`;
+    })
+    .join("\n");
+}
+
 /**
  * Every harness delivers tool-hook context with the tool's result, so rules
  * for a file arrive after its first edit has run.
  */
-export function ruleIntroduction(workingFiles: readonly string[]): string {
-  return `These Open Forge sources apply to ${workingFiles.join(", ")} through their applyTo conditions. They arrived with the result of the first edit to these files, so that edit was made without them. Check it against them and correct it where it doesn't follow them.`;
+export function ruleIntroduction(rules: readonly ResolvedSource[]): string {
+  return `These Open Forge sources apply to the working files named beside them through their applyTo conditions. They arrived with the result of the first edit to these files, so that edit was made without them. Check it against them and correct it where it doesn't follow them.\n${ruleLines(rules)}`;
 }
 
 /** Rules found through a read arrive with the read's result, before any edit. */
-export function readRuleIntroduction(workingFiles: readonly string[]): string {
-  return `These Open Forge sources apply to ${workingFiles.join(", ")} through their applyTo conditions. Follow them when you change or review these files.`;
+export function readRuleIntroduction(rules: readonly ResolvedSource[]): string {
+  return `These Open Forge sources apply to the working files named beside them through their applyTo conditions. Follow them when you change or review these files.\n${ruleLines(rules)}`;
+}
+
+/** An on-demand source a rule check points at, with the working files it matches. */
+export type PointerLine = {
+  readonly path: string;
+  readonly description: string;
+  readonly files: readonly string[];
+};
+
+/** On-demand sources whose applyTo matches a working file. They stay unloaded until the agent reads one. */
+export function onDemandNotice(pointers: readonly PointerLine[]): string {
+  const files = [...new Set(pointers.flatMap((pointer) => pointer.files))];
+  return withPaths(
+    `These on-demand Open Forge sources also match ${files.join(", ")} through applyTo. They aren't loaded. Read one when the change needs it:`,
+    pointers.map((pointer) => `${pointer.path} - ${pointer.description} (${pointer.files.join(", ")})`),
+  );
+}
+
+/** Rules the startup set requires once a working file matches, which Context reports as pending without one. */
+export function pendingRulesNotice(pending: readonly PendingCondition[]): string {
+  return withPaths(
+    "These Open Forge rules apply when you create or edit matching files. Read each one before you change a file that matches its patterns:",
+    pending.map((condition) => `${condition.source} (applies to ${condition.patterns.join(", ")})`),
+  );
 }
 
 export function resumeNotice(startupPaths: readonly string[]): string {

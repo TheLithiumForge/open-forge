@@ -6,10 +6,12 @@ export function isRecord(value: unknown): value is JsonRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+export const isString = (value: unknown): value is string => typeof value === "string";
+
 export function stringField(record: JsonRecord, ...keys: readonly string[]): string | undefined {
   for (const key of keys) {
     const value = record[key];
-    if (typeof value === "string") {
+    if (isString(value)) {
       return value;
     }
   }

@@ -1,5 +1,8 @@
-import type { ContextSource } from "../context/context-result.ts";
-import { addSources, emptyLedger, SourceOrigin, type Ledger } from "../ledger/ledger.ts";
+import type { ContextSource, PendingCondition } from "../context/context-result.ts";
+import { addSources, emptyLedger, listSources, SourceOrigin, type Ledger } from "../ledger/ledger.ts";
+import { budgetBeside } from "../notices/fit-notices.ts";
+import { joinNotices, pendingRulesNotice } from "../notices/notice-text.ts";
+import { packSources, type PackedSources } from "../notices/pack-sources.ts";
 import { hashSources, type Workspace } from "./workspace.ts";
 
 export type StartupSet = {
@@ -7,19 +10,46 @@ export type StartupSet = {
   readonly sources: readonly ContextSource[];
   /** The startup sources the harness doesn't load by itself. */
   readonly deliverable: readonly ContextSource[];
+  /** Required rules whose applyTo conditions wait for a working file. */
+  readonly pending: readonly PendingCondition[];
 };
 
 /** Read the startup set through the CLI, or undefined when the CLI can't. */
 export function loadStartupSet(workspace: Workspace): StartupSet | undefined {
-  const sources = workspace.readContext();
-  if (sources === undefined) {
+  const result = workspace.readContext();
+  if (result === undefined) {
     return undefined;
   }
-  return { sources, deliverable: sources.filter((source) => !workspace.natives.has(source.path)) };
+  const deliverable = result.sources.filter((source) => !workspace.natives.has(source.path));
+  return { sources: result.sources, deliverable, pending: result.pendingConditions };
 }
 
-/** Record every startup source, including natively loaded ones, in `base`. */
-export function withStartupSet(workspace: Workspace, startup: StartupSet, base: Ledger = emptyLedger()): Ledger {
+/** A startup delivery: the notices in order, and the packed sources, whose included paths count as loaded. */
+export type StartupDelivery = {
+  readonly notices: readonly string[];
+  readonly packed: PackedSources;
+};
+
+/**
+ * Pack `sources` after `introduction`, followed by the pending rules and the
+ * `companions`, all within one message's budget.
+ */
+export function packStartup(workspace: Workspace, startup: StartupSet, introduction: string, sources: readonly ContextSource[], companions: readonly string[]): StartupDelivery {
+  const following = [pendingRulesNotice(startup.pending), ...companions];
+  const packed = packSources(introduction, sources, budgetBeside(workspace.budget, joinNotices(following)));
+  return { notices: [packed.text, ...following], packed };
+}
+
+/**
+ * Record in `base` the startup sources the agent has: the ones the harness
+ * loads by itself and the ones `packed` included in full. The ones it only
+ * listed by path are recorded as listed, not loaded, so no later notice
+ * sends them again as rules.
+ */
+export function withStartupSet(workspace: Workspace, startup: StartupSet, packed: Pick<PackedSources, "included" | "listed">, base: Ledger = emptyLedger()): Ledger {
+  const deliverable = new Set(startup.deliverable.map((source) => source.path));
   const paths = startup.sources.map((source) => source.path);
-  return addSources(base, hashSources(workspace, paths), SourceOrigin.startup);
+  const loaded = paths.filter((path) => !deliverable.has(path) || packed.included.includes(path));
+  const listed = paths.filter((path) => packed.listed.includes(path));
+  return listSources(addSources(base, hashSources(workspace, loaded), SourceOrigin.startup), hashSources(workspace, listed), SourceOrigin.startup);
 }

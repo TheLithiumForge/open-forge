@@ -1,13 +1,15 @@
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { agentsFolder } from "../workspace-path.ts";
 import { parseConditionedSources, type ConditionedSource } from "./applicability.ts";
-import { parseContextResult, type ContextSource } from "./context-result.ts";
+import { parseContextResult, type ContextResult } from "./context-result.ts";
 import { parseIndexPlan } from "./index-plan.ts";
 
-export const loaderPath = join(".agents", "loader.md");
+export const loaderPath = join(agentsFolder, "loader.md");
 
-const contextCommand = "open-forge context --format json --content frontmatter,body";
+/** Standard detail adds each source's applyTo matches and the reason the CLI included it. */
+const contextCommand = "open-forge context --detail standard --format json --content frontmatter,body";
 const indexPlanCommand = "open-forge index --dry-run --format json";
 /** Standard detail adds each conditioned source's applyTo chain to Find's result. */
 const conditionsCommand = "open-forge find --detail standard --format json";
@@ -69,7 +71,7 @@ function commandLine(request: ContextRequest): string | undefined {
  * context stays incomplete, such as pending applyTo conditions, and still
  * prints a full result, so stdout is read regardless of the exit code.
  */
-export function readContext(directory: string, request: ContextRequest = startupRequest): readonly ContextSource[] | undefined {
+export function readContext(directory: string, request: ContextRequest = startupRequest): ContextResult | undefined {
   const command = commandLine(request);
   const stdout = command === undefined ? undefined : runCli(directory, command);
   return stdout === undefined ? undefined : parseContextResult(stdout);
@@ -87,10 +89,28 @@ export function readConditionedSources(directory: string): readonly ConditionedS
   return stdout === undefined ? undefined : parseConditionedSources(stdout);
 }
 
+/**
+ * Milliseconds the next CLI run may take, or undefined when the hook's time is
+ * up. Node accepts only a whole number of milliseconds as a timeout, and
+ * process uptime is fractional, so the remainder is rounded down.
+ */
+export function remainingTimeout(uptimeMilliseconds: number): number | undefined {
+  const timeout = Math.floor(Math.min(cliTimeoutMilliseconds, hookTimeLimitMilliseconds - uptimeMilliseconds));
+  return timeout > 0 ? timeout : undefined;
+}
+
+/**
+ * The stdout of a finished CLI run. A run that couldn't start, timed out, or
+ * printed more than the output limit is a failed lookup, whatever it printed.
+ */
+export function cliOutput(run: Pick<SpawnSyncReturns<string>, "error" | "stdout">): string | undefined {
+  return run.error === undefined && typeof run.stdout === "string" ? run.stdout : undefined;
+}
+
 /** Run a fixed CLI command line in the workspace and return its stdout. */
 function runCli(directory: string, command: string): string | undefined {
-  const timeout = Math.min(cliTimeoutMilliseconds, hookTimeLimitMilliseconds - process.uptime() * millisecondsPerSecond);
-  if (timeout <= 0) {
+  const timeout = remainingTimeout(process.uptime() * millisecondsPerSecond);
+  if (timeout === undefined) {
     return undefined;
   }
   const run = spawnSync(command, {
@@ -101,5 +121,5 @@ function runCli(directory: string, command: string): string | undefined {
     timeout,
     windowsHide: true,
   });
-  return typeof run.stdout === "string" ? run.stdout : undefined;
+  return cliOutput(run);
 }

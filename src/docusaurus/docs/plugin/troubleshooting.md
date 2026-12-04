@@ -15,7 +15,7 @@ Check these in order:
 1. **A new session.** The startup context arrives when a session starts. A session that was already running when you installed the plugin may not run its hooks until you start another.
 2. **An Open Forge workspace.** The plugin looks for `.agents/loader.md` in the agent's current folder and the folders above it. Outside a workspace, it does nothing.
 3. **Codex hook trust.** Codex skips plugin hooks until you trust them in `/hooks`, and asks again after an update changes them. Codex prints a warning at startup when hooks wait for review.
-4. **Node.js.** The hooks run `node` from the `PATH` your harness sees, and they need version 22.18 or later. With an older version the hook fails, the harness may report a hook error, and nothing arrives.
+4. **Node.js.** Run `node --version` in the environment your harness uses. The hooks need Node.js 22.18 or later.
 5. **GitHub Copilot's plugin folder.** Copilot documents no variable that tells a hook where its plugin is installed. The plugin's commands accept `PLUGIN_ROOT`, `COPILOT_PLUGIN_ROOT`, or `CLAUDE_PLUGIN_ROOT`. When none is set, they do nothing.
 
 To see what the plugin would deliver without a harness, run its hook by hand from the workspace folder. Use the plugin's installed folder, or `src/plugin` in a clone of the Open Forge repository:
@@ -31,6 +31,18 @@ It prints the hook output Claude Code would receive, with the startup sources in
 When the plugin can't run `open-forge`, the session starts with one line instead of the startup sources: the workspace is an Open Forge workspace, but the CLI couldn't load its startup context. The agent can still follow `AGENTS.md` by hand. Other events deliver nothing until the CLI works.
 
 Install the CLI as the [installation guide](../getting-started/installation.md) describes, and check it with `open-forge --version`. The harness needs to see it on its `PATH`. A harness started from a desktop app or an editor may keep the `PATH` it started with, so restart it after you install the CLI.
+
+The plugin remembers nothing from a failed CLI run, so it asks again when it next needs the answer. Once the CLI works, the next tool call in the same session delivers the startup set that the session start couldn't.
+
+## A source is missing from what arrives
+
+The plugin reads a source only when its real path stays inside the workspace, as the CLI does. A source that a symbolic link or junction resolves to a place outside the workspace counts as missing. The plugin never delivers it, and the next prompt reports it as gone if it was loaded. Move the file into the workspace, or point the link at a place inside it.
+
+## No on-demand pointers arrive
+
+Run `open-forge context --for <file>` with the path the agent read or edited. To check the same scope, include the source IDs of any additional catalogues the agent read or received as rules before `--for`. The CLI lists on-demand matches after the loaded sources.
+
+If the source is missing, check that its catalogue is in scope and that the file matches the `applyTo` conditions on the source and its parents. If the CLI lists the source, check whether the session already loaded or listed it. The plugin also skips a pointer if it already named that source for the same file.
 
 ## The first rule check is slow
 
@@ -48,6 +60,6 @@ The plugin keeps one small JSON record per session in the harness's plugin data 
 | Codex          | `sessions/` in the folder Codex gives the plugin as `PLUGIN_DATA`                    |
 | GitHub Copilot | `sessions/` in the folder Copilot gives the plugin as `PLUGIN_DATA`                  |
 
-Each file is named after the session ID, and a subagent's record adds its agent ID. The plugin removes records untouched for 14 days.
+Each file is named after the session ID, and a subagent's record adds its agent ID. The plugin removes records untouched for 14 days. After an update changes the record's format, a running session starts a new record, and the next tool call may deliver the startup set again.
 
 The record holds no workspace meaning, so it's always safe to delete. The session it belongs to may then get a duplicate or missing notice. When the harness gives the plugin no data folder, the plugin delivers startup context and skips everything that depends on the record: rule checks, change notices, and the list of released sources after compaction.

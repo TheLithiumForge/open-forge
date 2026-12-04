@@ -5,15 +5,19 @@ import type { EventResult, Workspace } from "./workspace.ts";
 
 /**
  * After the agent edits sources, report generated navigation that Index would
- * change. The check runs once per prompt that follows such edits.
+ * change. The check runs once per prompt that follows such edits, and again
+ * on the next prompt when the CLI couldn't tell.
  */
 export function checkNavigation(workspace: Workspace, ledger: Ledger): EventResult {
   if (!ledger.sourcesEdited) {
     return { ledger, notices: [] };
   }
   const plan = workspace.readIndexPlan();
+  if (plan === undefined) {
+    return { ledger, notices: [] };
+  }
   const checked: Ledger = { ...ledger, sourcesEdited: false };
-  return { ledger: checked, notices: plan === undefined || plan.length === 0 ? [] : [staleNavigationNotice(plan)] };
+  return { ledger: checked, notices: plan.length === 0 ? [] : [staleNavigationNotice(plan)] };
 }
 
 /** A new prompt: count it, report loaded sources that changed or disappeared, and stale navigation. */

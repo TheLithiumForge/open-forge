@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { csharpConditions, SourcePath, WorkingFile } from "../../__tests__/memory-workspace.ts";
-import { addSources, emptyLedger, queueNotices, SourceOrigin, takePending, updateHashes } from "../ledger.ts";
+import { addSources, emptyLedger, listSources, queueNotices, SourceOrigin, takePending, updateHashes } from "../ledger.ts";
+import { recordPointers } from "../pointers.ts";
 import { markChecked, needsRuleCheck, withConditions } from "../rule-checks.ts";
 import { parseLedger } from "../ledger-file.ts";
 import { ledgerFile, ledgerFolder, ledgerMaxAgeDays, loadLedger, millisecondsPerDay, pruneLedgers, saveLedger, sessionsFolder, temporarySuffix } from "../ledger-store.ts";
@@ -23,6 +24,15 @@ test("adding a new source raises the generation, adding a loaded one only update
   assert.equal(updateHashes(twice, [{ path: SourcePath.loader, hash: firstHash }]).sources[SourcePath.loader], undefined);
 });
 
+test("listing a source loads nothing, and loading a listed source moves it out of the list", () => {
+  const listed = listSources(emptyLedger(), [{ path: SourcePath.memory, hash: firstHash }], SourceOrigin.rule);
+  assert.equal(listed.generation, 0);
+  assert.equal(listed.sources[SourcePath.memory], undefined);
+  const loaded = addSources(listed, [{ path: SourcePath.memory, hash: firstHash }], SourceOrigin.read);
+  assert.equal(loaded.listed[SourcePath.memory], undefined);
+  assert.equal(loaded.sources[SourcePath.memory]?.origin, SourceOrigin.read);
+});
+
 test("a working file is checked again after the generation grows", () => {
   const checked = markChecked(emptyLedger(), [WorkingFile.csharp]);
   assert.equal(needsRuleCheck(checked, WorkingFile.csharp), false);
@@ -39,11 +49,15 @@ test("queued notices are taken once", () => {
 test("a saved ledger loads back, and an unexpected file loads as nothing", () => {
   const folder = mkdtempSync(join(tmpdir(), "open-forge-ledger-"));
   try {
-    const ledger = withConditions(queueNotices(addSources(emptyLedger(), [{ path: SourcePath.memory, hash: firstHash }], SourceOrigin.startup), [notice]), csharpConditions);
+    const loaded = addSources(emptyLedger(), [{ path: SourcePath.memory, hash: firstHash }], SourceOrigin.startup);
+    const listed = listSources(loaded, [{ path: SourcePath.directives, hash: secondHash }], SourceOrigin.startup);
+    const pointed = recordPointers(listed, [{ path: SourcePath.csharpScope, files: [WorkingFile.csharp] }]);
+    const ledger = withConditions(queueNotices(pointed, [notice]), csharpConditions);
     const file = ledgerFile(folder, sessionId, undefined);
     saveLedger(file, ledger);
     assert.deepEqual(loadLedger(file), ledger);
     assert.equal(parseLedger({ ...ledger, schemaVersion: ledger.schemaVersion + 1 }), undefined);
+    assert.equal(parseLedger({ ...ledger, pointed: { [SourcePath.csharpScope]: [1] } }), undefined);
     assert.equal(loadLedger(join(folder, notice)), undefined);
   } finally {
     rmSync(folder, { recursive: true, force: true });

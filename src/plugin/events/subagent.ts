@@ -1,8 +1,6 @@
 import { emptyLedger, SourceOrigin, sourcesWithOrigin, type Ledger } from "../ledger/ledger.ts";
 import { parentSourcesNotice, subagentIntroduction } from "../notices/notice-text.ts";
-import { budgetBeside } from "../notices/fit-notices.ts";
-import { packSources } from "../notices/pack-sources.ts";
-import { loadStartupSet, withStartupSet } from "./startup-set.ts";
+import { loadStartupSet, packStartup, withStartupSet } from "./startup-set.ts";
 import type { EventResult, Workspace } from "./workspace.ts";
 
 /**
@@ -15,8 +13,6 @@ export function startSubagent(workspace: Workspace, parent: Ledger | undefined):
     return { ledger: emptyLedger(), notices: [] };
   }
   const parentSources = parentSourcesNotice(parent === undefined ? [] : sourcesWithOrigin(parent, [SourceOrigin.read, SourceOrigin.rule]));
-  return {
-    ledger: withStartupSet(workspace, startup),
-    notices: [packSources(subagentIntroduction, startup.deliverable, budgetBeside(workspace.budget, parentSources)).text, parentSources],
-  };
+  const delivery = packStartup(workspace, startup, subagentIntroduction, startup.deliverable, [parentSources]);
+  return { ledger: withStartupSet(workspace, startup, delivery.packed), notices: delivery.notices };
 }

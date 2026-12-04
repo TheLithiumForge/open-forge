@@ -3,9 +3,9 @@ import type { ConditionedSource } from "./applicability.ts";
 /** Characters that begin or end glob syntax in an `applyTo` pattern. */
 const globCharacters = ["*", "?", "[", "]", "{", "}"] as const;
 const globCharacter = /[*?[\]{}]/u;
+const nonAscii = /\P{ASCII}/u;
 const separator = "/";
 
-/** The index in UTF-16 units, as `slice` counts, so a pattern with characters outside the basic plane is cut in the right place. */
 function lastGlobIndex(pattern: string): number {
   return Math.max(...globCharacters.map((character) => pattern.lastIndexOf(character)));
 }
@@ -15,18 +15,24 @@ function lastGlobIndex(pattern: string): number {
  * real matches, so this test only rules out files that can't match: the
  * literal text before the pattern's first glob character must start the path,
  * and the literal text after its last one must end it. A separator beside the
- * glob is dropped, because `**` can stand for no folders at all.
+ * glob is dropped, because `**` can stand for no folders at all. The plugin
+ * compares the literal parts without case. The CLI evaluates the full pattern.
  */
 export function couldMatch(pattern: string, path: string): boolean {
+  // JavaScript and .NET fold some Unicode letters differently. Let the CLI decide those matches.
+  if (nonAscii.test(pattern) || nonAscii.test(path)) {
+    return true;
+  }
+  const file = path.toLowerCase();
   const first = pattern.search(globCharacter);
   if (first < 0) {
-    return pattern === path;
+    return pattern.toLowerCase() === file;
   }
   const prefix = pattern.slice(0, first);
   const suffix = pattern.slice(lastGlobIndex(pattern) + 1);
   const literalStart = prefix.endsWith(separator) ? prefix.slice(0, -separator.length) : prefix;
   const literalEnd = suffix.startsWith(separator) ? suffix.slice(separator.length) : suffix;
-  return path.startsWith(literalStart) && path.endsWith(literalEnd);
+  return file.startsWith(literalStart.toLowerCase()) && file.endsWith(literalEnd.toLowerCase());
 }
 
 /** Conditioned sources whose every condition could match the working file. */

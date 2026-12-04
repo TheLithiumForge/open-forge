@@ -1,4 +1,5 @@
-import { isRecord, parseJson, stringField } from "../json/json-value.ts";
+import { isRecord, isString, stringField } from "../json/json-value.ts";
+import { answeredData } from "./cli-result.ts";
 
 export const findCommandName = "find";
 
@@ -14,8 +15,6 @@ export type ConditionedSource = {
   readonly path: string;
   readonly conditions: readonly (readonly string[])[];
 };
-
-const isString = (value: unknown): value is string => typeof value === "string";
 
 function patternLists(value: unknown): string[][] {
   if (!Array.isArray(value)) {
@@ -38,12 +37,9 @@ function conditionedSource(match: unknown): ConditionedSource[] {
  * Read the JSON result of `open-forge find --detail standard --format json` as
  * the sources whose loading depends on a working file. Unconditioned sources
  * and malformed conditions are left out, as the CLI leaves them out of matches.
+ * A failed Find yields undefined, never an empty inventory.
  */
 export function parseConditionedSources(stdout: string): readonly ConditionedSource[] | undefined {
-  const result = parseJson(stdout);
-  if (!isRecord(result) || result["command"] !== findCommandName || !isRecord(result["data"])) {
-    return undefined;
-  }
-  const matches = result["data"]["matches"];
+  const matches = answeredData(stdout, findCommandName)?.["matches"];
   return Array.isArray(matches) ? matches.flatMap(conditionedSource) : undefined;
 }

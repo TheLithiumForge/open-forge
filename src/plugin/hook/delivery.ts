@@ -3,7 +3,9 @@ import { Harness, PluginEvent } from "../harness.ts";
 /**
  * Whether the harness passes added context to the model on each event.
  * Notices from an event that doesn't deliver wait for the next one that does.
- * Codex ignored PostToolUse context in one live session on 2026-11-22, and
+ * Codex 0.164.0 ignored PostToolUse context in one live session on 2026-11-22.
+ * Current Codex documentation says PostToolUse and SubagentStart context reach
+ * the model, and these entries stay off until a live session confirms that.
  * Copilot drops config hook output for userPromptSubmitted. Pre-compact
  * output steers the summary, so it never carries notices for the agent.
  */

@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { csharpConditions, memoryWorkspace, SourcePath, WorkingFile } from "../../__tests__/memory-workspace.ts";
+import { csharpConditions, memoryWorkspace, pythonConditions, SourcePath, WorkingFile } from "../../__tests__/memory-workspace.ts";
+import type { ResolvedSource } from "../../context/context-result.ts";
 import { SourceOrigin, type Ledger } from "../../ledger/ledger.ts";
-import { readRuleIntroduction } from "../../notices/notice-text.ts";
+import { readRuleIntroduction, ruleIntroduction } from "../../notices/notice-text.ts";
 import { packSources } from "../../notices/pack-sources.ts";
+import { submitPrompt } from "../prompt.ts";
 import { checkRules, maxReadFiles } from "../rule-check.ts";
 import { SessionSource, startSession } from "../session-start.ts";
 import { noEffects } from "../tool-paths.ts";
@@ -13,6 +15,14 @@ import { readSources, type Workspace } from "../workspace.ts";
 const csharpRules = [SourcePath.csharpScope, SourcePath.csharpRules];
 const rulesForCsharp = () => csharpRules;
 const textPattern = "**/*.txt";
+/** Room for a rule notice's introduction and a list of paths, but not for a rule's body. */
+const pathListBudget = 600;
+const oversizedRule = "x".repeat(pathListBudget);
+
+/** Sources as the CLI returns them when their applyTo chains match `files`. */
+function matched(workspace: Workspace, paths: readonly string[], files: readonly string[]): ResolvedSource[] {
+  return readSources(workspace, paths).map((source) => ({ ...source, matchingPaths: files, includedBecause: [] }));
+}
 
 function started(workspace: Workspace): Ledger {
   return startSession(workspace, SessionSource.startup, undefined).ledger;
@@ -21,9 +31,18 @@ function started(workspace: Workspace): Ledger {
 test("reading a working file delivers its applyTo rules before any edit", () => {
   const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions: csharpConditions });
   const result = checkRules(workspace, started(workspace), [], [WorkingFile.csharp]);
-  const expected = packSources(readRuleIntroduction([WorkingFile.csharp]), readSources(workspace, csharpRules), workspace.budget).text;
+  const rules = matched(workspace, csharpRules, [WorkingFile.csharp]);
+  const expected = packSources(readRuleIntroduction(rules), rules, workspace.budget).text;
   assert.deepEqual(result.notices, [expected]);
   assert.equal(result.ledger.sources[SourcePath.csharpRules]?.origin, SourceOrigin.rule);
+});
+
+test("an edit of files with different rules names each rule with the files it applies to", () => {
+  const conditions = [...csharpConditions, ...pythonConditions];
+  const workspace = memoryWorkspace({ rules: () => [...csharpRules, SourcePath.pythonRules], conditions });
+  const result = checkRules(workspace, started(workspace), [WorkingFile.csharp, WorkingFile.python], []);
+  const rules = [...matched(workspace, csharpRules, [WorkingFile.csharp]), ...matched(workspace, [SourcePath.pythonRules], [WorkingFile.python])];
+  assert.deepEqual(result.notices, [packSources(ruleIntroduction(rules), rules, workspace.budget).text]);
 });
 
 test("a read that no unloaded condition could match never runs the CLI check", () => {
@@ -56,6 +75,56 @@ test("without known conditions, edited files are still checked and reads are ski
   assert.deepEqual(checkRules(workspace, started(workspace), [], [WorkingFile.csharp]).notices, []);
   assert.equal(workspace.requests.length, 0);
   assert.equal(checkRules(workspace, started(workspace), [WorkingFile.csharp], []).notices.length, 1);
+});
+
+test("a read that Find couldn't answer stays unchecked, so a later edit of the file asks the CLI", () => {
+  const workspace = memoryWorkspace({ rules: rulesForCsharp });
+  const read = checkRules(workspace, started(workspace), [], [WorkingFile.csharp]);
+  assert.equal(workspace.requests.length, 0);
+  const edited = checkRules(workspace, read.ledger, [WorkingFile.csharp], []);
+  assert.equal(workspace.requests.length, 1);
+  assert.equal(edited.notices.length, 1);
+});
+
+test("a failed context lookup leaves the file unchecked", () => {
+  const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions: csharpConditions });
+  const failing: Workspace = { ...workspace, readContext: () => undefined };
+  const failed = checkRules(failing, started(workspace), [WorkingFile.csharp], []);
+  assert.equal(checkRules(workspace, failed.ledger, [WorkingFile.csharp], []).notices.length, 1);
+});
+
+test("a rule listed only by path is listed, not loaded, and goes out again only after it changes", () => {
+  const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions: csharpConditions, budget: pathListBudget });
+  csharpRules.forEach((path) => workspace.files.set(path, oversizedRule));
+  const first = checkRules(workspace, started(workspace), [], [WorkingFile.csharp]);
+  assert.equal(first.notices.length, 1);
+  assert.deepEqual(
+    csharpRules.map((path) => [first.ledger.sources[path], first.ledger.listed[path]?.origin]),
+    csharpRules.map(() => [undefined, SourceOrigin.rule]),
+  );
+  assert.deepEqual(checkRules(workspace, first.ledger, [], [WorkingFile.otherCsharp]).notices, []);
+  assert.equal(workspace.requests.length, 1);
+  workspace.files.set(SourcePath.csharpRules, `${oversizedRule} revised`);
+  const prompted = submitPrompt(workspace, first.ledger).ledger;
+  assert.equal(checkRules(workspace, prompted, [], [WorkingFile.csharp]).notices.length, 1);
+});
+
+test("after a startup set too large for one message, repeated reads of a conditioned file deliver only its rules, once", () => {
+  const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions: csharpConditions, budget: pathListBudget * 2 });
+  const listedStartup = [SourcePath.directives, SourcePath.memory];
+  listedStartup.forEach((path) => workspace.files.set(path, oversizedRule.repeat(2)));
+  const ledger = started(workspace);
+  assert.deepEqual(
+    listedStartup.map((path) => ledger.listed[path]?.origin),
+    listedStartup.map(() => SourceOrigin.startup),
+  );
+  const first = checkRules(workspace, ledger, [], [WorkingFile.csharp]);
+  const rules = matched(workspace, csharpRules, [WorkingFile.csharp]);
+  assert.deepEqual(first.notices, [packSources(readRuleIntroduction(rules), rules, workspace.budget).text]);
+  const second = checkRules(workspace, first.ledger, [], [WorkingFile.csharp]);
+  const third = checkRules(workspace, second.ledger, [], [WorkingFile.csharp]);
+  assert.deepEqual([second.notices, third.notices], [[], []]);
+  assert.equal(workspace.requests.length, 1);
 });
 
 test("a named file that doesn't exist is never checked", () => {

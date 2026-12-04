@@ -1,4 +1,4 @@
-import type { ToolCall } from "../events/tool-paths.ts";
+import { rawInputField, type ToolCall } from "../events/tool-paths.ts";
 import { isRecord, parseJson, stringField, type JsonRecord } from "../json/json-value.ts";
 
 export type HookInput = {
@@ -13,8 +13,12 @@ export type HookInput = {
 
 const unknownSession = "unknown";
 
+/** Copilot sends tool arguments as a JSON string, and a patch tool may send plain text, which is kept as one field. */
 function toolInput(value: unknown): JsonRecord {
-  const parsed = typeof value === "string" ? parseJson(value) : value;
+  const parsed = typeof value === "string" ? (parseJson(value) ?? value) : value;
+  if (typeof parsed === "string") {
+    return { [rawInputField]: parsed };
+  }
   return isRecord(parsed) ? parsed : {};
 }
 
