@@ -33,13 +33,13 @@ The answer is a starting point. It preselects the preset question and adds recom
 
 Each use maps to a preset, the Extensions it recommends and a next step:
 
-| Use            | Preset     | Recommended Extensions                                          | After install                                                      |
-| -------------- | ---------- | --------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Use            | Preset     | Recommended Extensions                                          | After install                                                       |
+| -------------- | ---------- | --------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `code`         | Essentials | Development Toolkit                                             | Suggests `open-forge tool install` for CodeGraph or Codebase Memory |
-| `product`      | Essentials | Project Documents, Planning, Flows and Scenarios, Collaboration | Nothing more                                                       |
-| `organization` | Full Core  | Collaboration, Observations and Handoffs, Workflow Support      | Nothing more                                                       |
-| `personal`     | Essentials | Core Templates                                                  | Nothing more                                                       |
-| Something else | Essentials | None                                                            | Nothing more                                                       |
+| `product`      | Essentials | Project Documents, Planning, Flows and Scenarios, Collaboration | Nothing more                                                        |
+| `organization` | Full Core  | Planning, Collaboration, Observations and Handoffs              | Nothing more                                                        |
+| `personal`     | Essentials | Planning, Core Templates                                        | Nothing more                                                        |
+| Something else | Essentials | None                                                            | Nothing more                                                        |
 
 The reason for each row:
 
@@ -48,6 +48,8 @@ The reason for each row:
 - `organization` - Full Core adds Guidance, Maps, Templates and Archived Memory, which a shared handbook uses for advice, where things live, shared forms and past records. It also keeps Working Memory in Git, so the team sees active work.
 - `personal` - Core Templates gives starting files for new notes. Essentials keeps the rest small.
 - Something else - today's behavior.
+
+Every use except Something else recommends Planning, because Planning ships Decisions. A Decision records what was chosen, why and where it applies, and every kind of work makes choices worth keeping: an architecture choice in code, a scope cut in a product, a policy in an organization, a move or a purchase in personal notes. `code` gets Planning through Development Toolkit. Planning also brings Ideas, Analysis, Checkpoints and the Task, Plan and Backlog Templates, and it pulls in Workflow Support.
 
 Several uses combine. The larger preset wins, so Full Core beats Essentials, and the recommended Extensions add up. `extension install` already pulls in their dependencies.
 
@@ -103,6 +105,7 @@ The plugin is in #51, which targets `main`, so this Skill change lands after #51
 - Does install add the recommended Extensions in the same plan, or end with the `extension install` command as a next step? One plan means one confirmation. A next step keeps install limited to Framework files.
 - Does the use question replace the preset question or only preselect it? Replacing saves a question. Preselecting keeps Custom one key away.
 - Are these the right four uses? Research and operations from the README could be uses of their own, or fold into `product` and `organization`.
+- Should Decisions ship on their own? Every use wants them, but today they come only with Planning and its task records. They could become a small Extension of their own, or join Essentials.
 - Is each row of the table right? The rows are a first guess from the Extension descriptions, not from real use.
 - Should agents see `uses`, e.g. through `context`? It could help an agent pick a Template. It also turns the setting into something agents read as context.
 - Is `--use` the right flag name? `--for` reads well but already means a file path on `context`.
