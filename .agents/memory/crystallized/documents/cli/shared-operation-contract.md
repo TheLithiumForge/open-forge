@@ -824,9 +824,12 @@ actual residual draft or final path. If preparation finished, the valid final
 bundle stays in place.
 
 After whole-command verification succeeds, follow the command's bundle policy.
-Framework Update, Extension Update, Extension Remove and the path mode of root
-Remove verify and keep their bundles for review. Every other command that prepares
-a bundle deletes it. Delete only the
+Framework Update, Extension Update and Extension Remove verify and keep their
+bundles for review. Root Remove keeps its bundle whenever it handles the selected
+path itself. When it hands the target to Route Remove, Extension Remove or
+Library Detach, the rule of that command applies. For example, a routed Markdown
+file or a category folder selected by path goes to Route Remove, which deletes its
+bundle. Every other command that prepares a bundle deletes it. Delete only the
 positively recognized bundle created by this operation. `Deleted` with disposition `Removed` permits
 normal completion. `Failed` with positively observed disposition `Retained`
 keeps target effects successful and produces `completed-with-warnings` with the

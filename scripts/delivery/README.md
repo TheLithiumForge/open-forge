@@ -32,8 +32,10 @@ npx forge dist --no-restore
 ```
 
 `setup` runs `npm ci` and .NET restore. It replaces `node_modules`; it does not
-install Node, the SDK or a native toolchain. `--offline` uses cached dependencies
-and fails if required packages are unavailable. An offline .NET restore does not
+install Node, the SDK or a native toolchain. `setup`, `restore`, `build`, `test`,
+`build:native`, `dist`, `ci:checks` and `ci:job` accept `--offline`. It uses
+cached dependencies and fails if required packages are unavailable. An offline
+.NET restore does not
 perform a fresh vulnerability audit. That evidence needs a normal connected
 restore. Builds restore by default; `--no-restore` reuses an earlier restore.
 Choose one of these flags, not both. A native build restores once during its

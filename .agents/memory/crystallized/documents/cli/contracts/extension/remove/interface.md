@@ -55,7 +55,8 @@ wizard to select managed IDs. There is no `--source`, `--all`, `--force`, packag
 path, semver selector, or `--yes` option on this command. Use root `remove` to
 select an ordinary path or managed route directly.
 
-Use [Global CLI Flags](../../shared/global-flags/interface.md).
+Use [Global CLI Flags](../../shared/global-flags/interface.md) and the
+repeatable [permission option](../_extension.md#consumer-permissions).
 
 ## Required Workspace Facts And Source Independence
 

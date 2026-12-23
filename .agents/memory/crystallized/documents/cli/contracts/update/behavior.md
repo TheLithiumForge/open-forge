@@ -13,7 +13,7 @@ See the [shared rules](../_contracts.md#shared-rules).
 
 For example, Update can replace an edited managed file while keeping a retired file. If a conflict blocks the plan, neither file changes.
 
-For inputs and results, see the [Update Interface](interface.md). The [Update contract set](_update.md) lists the implementation requirements for this technology-neutral contract.
+For inputs and results, see the [Update Interface](interface.md). The [implementation evidence rules](../_contracts.md#implementation-evidence) list the implementation requirements for this technology-neutral contract.
 
 ## Workspace Layout
 

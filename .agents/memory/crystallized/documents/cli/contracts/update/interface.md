@@ -25,7 +25,7 @@ This is the current Crystallized Interface Contract for root `update`.
 
 Use [Install](../install/interface.md) to set up management or verify an exact match. Initial `install --force` can't update a managed installation. Update requires a trusted managed state. It can't establish a missing or unknown installation or adopt an untracked one.
 
-The [Update contract set](_update.md) lists the implementation checks required at Gate 5.
+The [implementation evidence rules](../_contracts.md#implementation-evidence) list the checks required at Gate 5.
 
 ## Help
 

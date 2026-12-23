@@ -520,8 +520,8 @@ order. See [Forgiving Maintenance](#forgiving-maintenance) for their contents.
 ## Semantic Results
 
 With the `index.` prefix, `discovery-incomplete`, `metadata-incomplete`,
-`metadata-skipped` for ordinary Markdown, `projection-incomplete` and
-`recovery-unavailable` give `incomplete`. Unsafe, ambiguous, changed before
+`metadata-skipped`, `projection-incomplete` and `recovery-unavailable` give
+`incomplete`. Unsafe, ambiguous, changed before
 application or unavailable workspace and lock findings give `blocked`.
 Use the [finding definitions](../../../../../../../src/cli/operations/OpenForge.Cli.Operations/Commands/Index/IndexDefinitions.cs)
 for the full mapping.

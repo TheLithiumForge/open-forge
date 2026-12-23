@@ -108,8 +108,11 @@ You can still read a nonmatching source directly or by reference with the ancest
 to check it. This doesn't automatically load its children. Sources without
 conditions keep their normal loading behavior.
 
-Without working paths, each pending condition makes the result `incomplete`
-with exit 3 and a reported limitation.
+Without working paths, the command defers each conditioned entry it encounters
+that a loading tag would include. A deferred entry makes the result `incomplete`
+with exit 3 and a reported limitation. So does a conditioned source reached
+through a followed link. Requesting a conditioned source directly leaves it
+`pending`, but doesn't by itself make the result incomplete.
 
 For example, parent `src/**` and child
 `**/*.cs` conditions apply together to `src/Order.cs`; neither `src/readme.md`
@@ -644,7 +647,7 @@ exit 4. A headline's finding sentence is not repeated beneath it.
 
 [Preserved interface example](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractTranscripts.md#context-incomplete). [Matching reviewed capture](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Commands/Context/__snapshots__/ContextBeforeOutputSnapshotTests/Selection/unreadable-source.minimal.txt).
 
-[Pending conditions for an explicitly selected source](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Commands/Context/__snapshots__/ContextApplyToIntegrationTests/UnknownWorkingPathsReportPendingConditionWithContentProjection/pending-selected-source.minimal.txt)
+[Pending condition on a child of an explicitly selected source](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Commands/Context/__snapshots__/ContextApplyToIntegrationTests/UnknownWorkingPathsReportPendingConditionWithContentProjection/pending-selected-source.minimal.txt)
 shows `open-forge context rules '--content=metadata,paths' --detail minimal --for <path>` as the next action.
 
 ### Transcript — invalid-input
@@ -686,8 +689,9 @@ For each [applicability state](#path-scoped-applicability), `matchingPaths`
 lists only paths that satisfy the declared chain. It is empty for pending
 and unconditioned sources. Pending sources keep their conditions. At levels
 that show `applicability`, omit it only for an unconditioned source when you
-omit `--for`. If any conditions are pending, every level includes their
-`{ source, patterns }` pairs in `pendingConditions`, even for paths alone.
+omit `--for`. If pending conditions make the result incomplete, every level
+lists their `{ source, patterns }` pairs in `pendingConditions`, even for paths
+alone.
 
 ### Counts and limitations
 
