@@ -16,7 +16,7 @@ Find and follow installed workflows, or write your own. This package supplies th
 
 Set up the [base Framework](../getting-started/installation.md) first.
 
-If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters.
+If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters. Minimal also leaves out Skills, so restore `skills` the same way to get the `use-workflow` Skill.
 
 Preview the package in your workspace, review the plan, then apply it:
 

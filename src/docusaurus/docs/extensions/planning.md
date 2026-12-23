@@ -15,7 +15,7 @@ Turn an outcome into work that can be understood, carried out, and resumed. Keep
 
 Set up the [base Framework](../getting-started/installation.md) first.
 
-If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters. If Planning is already installed without them, restore the category, then preview and apply `open-forge extension update planning`.
+If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters. Minimal also leaves out `patterns`, `skills`, `memory/emerging` and `memory/working`. Restore the ones you want the same way to get the rest of the package. If Planning is already installed without some of its files, restore the category, then preview and apply `open-forge extension update planning`.
 
 Preview the package in your workspace, review the plan, then apply it:
 

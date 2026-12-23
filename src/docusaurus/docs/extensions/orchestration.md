@@ -15,6 +15,8 @@ Coordinate related tasks, assign responsibilities, manage dependencies, and veri
 
 Set up the [base Framework](../getting-started/installation.md) first.
 
+All files of this package belong to Skills. If your setup leaves that category out, as Minimal does, [restore it first](/guides/extensions#if-your-setup-leaves-out-templates). Otherwise the CLI records the package as installed without copying its files.
+
 Preview the package in your workspace, review the plan, then apply it:
 
 ```sh
