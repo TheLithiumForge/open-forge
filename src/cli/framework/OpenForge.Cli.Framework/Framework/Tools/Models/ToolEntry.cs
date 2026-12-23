@@ -36,6 +36,9 @@ internal enum ToolShell
 
     /// <summary>Windows PowerShell, for upstream commands documented only in PowerShell.</summary>
     PowerShell,
+
+    /// <summary>bash with pipefail, for a download piped into a shell, so a failed download fails the command.</summary>
+    Bash,
 }
 
 /// <summary>A command exactly as a person would type it in <see cref="Shell"/>.</summary>

@@ -40,8 +40,9 @@ internal static partial class WorkspaceSettingsCodec
 
     private static JsonArray? ToolArray(JsonObject settings)
     {
-        if (!settings.ContainsKey(WorkspaceSettingsDefinitions.ToolsProperty)) return null;
-        return settings[WorkspaceSettingsDefinitions.ToolsProperty] as JsonArray
+        // The settings reader takes a null list as an empty one, so the edits treat it as missing too.
+        if (settings[WorkspaceSettingsDefinitions.ToolsProperty] is not { } tools) return null;
+        return tools as JsonArray
             ?? throw new ArgumentException($"\"{WorkspaceSettingsDefinitions.ToolsProperty}\" must be an array of strings.");
     }
 }

@@ -17,6 +17,9 @@ internal sealed class ToolTestProcessHost(ToolCatalogue catalogue) : IToolProces
 
     internal List<string> Commands { get; } = [];
 
+    /// <summary>Runs before each command answers, so a test can cancel at an exact command.</summary>
+    internal Action<ToolProcessRequest>? OnRun { get; set; }
+
     internal void Installed(ToolEntry entry)
         => _results[entry.Detection.Text] = new() { Started = true, ExitCode = 0, OutputTail = entry.TestedVersion };
 
@@ -34,6 +37,9 @@ internal sealed class ToolTestProcessHost(ToolCatalogue catalogue) : IToolProces
     {
         ArgumentNullException.ThrowIfNull(request);
         Commands.Add(request.Command.Text);
+        OnRun?.Invoke(request);
+        // The real host stops the command and throws when the run is cancelled.
+        cancellationToken.ThrowIfCancellationRequested();
         if (_results.TryGetValue(request.Command.Text, out var result)) return Task.FromResult(result);
         var detection = catalogue.Entries.Any(entry => entry.Detection.Text == request.Command.Text);
         return Task.FromResult(detection ? new ToolProcessResult { Started = false } : new ToolProcessResult { Started = true, ExitCode = 0 });

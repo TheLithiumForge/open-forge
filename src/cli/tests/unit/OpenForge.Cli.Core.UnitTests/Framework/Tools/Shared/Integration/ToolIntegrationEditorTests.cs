@@ -70,6 +70,15 @@ public sealed class ToolIntegrationEditorTests
         Assert.Equal(ToolIntegrationState.Conflict, ToolIntegrationEditor.Read(block, [.. once, .. once], Archive).State);
     }
 
+    [Fact(DisplayName = "A JSON member named twice is a conflict")]
+    public void RepeatedMemberIsConflict()
+    {
+        var union = (ToolJsonUnion)CodeGraph.Integrations.Single();
+        var repeated = $$"""{"{{union.Member}}": [], "{{union.Member}}": []}""";
+
+        Assert.Equal(ToolIntegrationState.Conflict, ToolIntegrationEditor.Read(union, Encoding.UTF8.GetBytes(repeated), Archive).State);
+    }
+
     [Fact(DisplayName = "Detection reads the first version number a tool prints")]
     public void ReadsVersion()
     {

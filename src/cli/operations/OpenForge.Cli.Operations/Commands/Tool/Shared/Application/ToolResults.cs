@@ -28,6 +28,15 @@ internal static class ToolResults
     internal static ToolWriteResult Stop(ToolWriteRequest request, ToolFinding finding, IReadOnlyList<ToolWriteTool>? tools = null)
         => Create(request, finding.Status, tools ?? [], [finding]);
 
+    /// <summary>A cancelled command with what it had done. Anything still planned didn't start.</summary>
+    internal static ToolWriteResult Interrupted(ToolWriteRequest request, IReadOnlyList<ToolWriteTool> tools)
+        => Stop(request, new(ToolFindingCode.Interrupted, CliSemanticStatus.Interrupted, request.Id),
+            [.. tools.Select(tool => tool with
+            {
+                Steps = [.. tool.Steps.Select(step => step.Outcome == ToolWire.Planned ? step with { Outcome = ToolWire.NotStarted } : step)],
+                Changes = [.. tool.Changes.Select(change => change.Outcome == ToolWire.Planned ? change with { Outcome = ToolWire.NotStarted } : change)],
+            })]);
+
     internal static ToolWriteResult Invalid(ToolCommandKind kind, CliWorkspace? workspace, ToolFinding finding)
         => new()
         {

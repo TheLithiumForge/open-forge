@@ -25,6 +25,7 @@ When nothing is present and the tool isn't installed, Remove reports that there 
 
 Stop at the first failed change or command.
 A failed uninstall command shows its exit code, the tail of its output and a plain next step. Open Forge's completed changes stay done.
+Cancelling the uninstall question or a running uninstall command ends Remove as cancelled, and the report still shows those completed changes.
 `--dry-run` changes nothing, asks nothing and shows the uninstall commands as not run.
 Use the common status precedence and shared schema-3 exits.
 

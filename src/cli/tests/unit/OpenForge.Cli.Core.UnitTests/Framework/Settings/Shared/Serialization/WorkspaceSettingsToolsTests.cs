@@ -18,6 +18,16 @@ public sealed class WorkspaceSettingsToolsTests
         Assert.Equal(WorkspaceSettingsDefinitions.SchemaVersion, document.SchemaVersion);
     }
 
+    [Fact(DisplayName = "A null tools list counts as missing, so adding fills it and removing changes nothing")]
+    public void TreatsNullListAsMissing()
+    {
+        var settings = System.Text.Encoding.UTF8.GetBytes(new JsonObject { [WorkspaceSettingsDefinitions.ToolsProperty] = null }.ToJsonString());
+
+        Assert.Null(WorkspaceSettingsCodec.RemoveTool(settings, CodeGraphEntry.Id));
+        var added = WorkspaceSettingsCodec.AddTool(settings, CodeGraphEntry.Id)!;
+        Assert.Equal([CodeGraphEntry.Id], WorkspaceSettingsCodec.Read(added).Document!.Tools);
+    }
+
     [Fact(DisplayName = "Adding a listed tool changes nothing, and other keys survive adding and removing")]
     public void KeepsOtherKeys()
     {

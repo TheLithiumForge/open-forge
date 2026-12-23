@@ -64,7 +64,9 @@ If one is missing, Install runs nothing and says in plain words what to install.
 Open Forge runs each command the way a person would type it.
 Ordinary commands run through the platform shell, `cmd.exe` on Windows and `/bin/sh` elsewhere, so package-manager shims such as `npm.cmd` resolve normally.
 PowerShell commands run through `powershell -NoProfile -NonInteractive`.
+A download piped into `bash` runs through `bash` with `pipefail`, so a failed download fails the command.
 Commands run in the workspace root with the person's own environment and no input.
+On Windows the workspace root is left out of the program lookup, so a file in the project never runs in place of a tool or a package manager.
 Each command has a time limit, and cancellation stops its whole process tree.
 Open Forge keeps the tail of each command's output. A failed command reports its exit code, that tail and a plain next step.
 

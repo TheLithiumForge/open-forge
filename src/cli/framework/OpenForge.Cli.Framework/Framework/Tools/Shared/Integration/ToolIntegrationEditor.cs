@@ -19,7 +19,13 @@ internal enum ToolIntegrationState
 internal static class ToolIntegrationEditor
 {
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
-    private static readonly JsonDocumentOptions ReadOptions = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+    // A member named twice has no single value to edit, so the parser rejects it and the file is a conflict.
+    private static readonly JsonDocumentOptions ReadOptions = new()
+    {
+        CommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+        AllowDuplicateProperties = false,
+    };
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
 
     internal static string Pattern(ToolIntegration integration, string archivePath) => integration switch

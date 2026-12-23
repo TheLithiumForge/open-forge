@@ -51,4 +51,5 @@ Otherwise precedence is invalid input, blocked, failed, incomplete, completed wi
 Use the exact shared status spellings and exits.
 Install checks every required package manager or runner before it runs anything. If one is missing, it runs nothing.
 Once effects start, stop at the first failure and report completed and not-started work separately.
+A cancelled run reports the same way. The command that was running is `interrupted`, and the work after it didn't start.
 No result promises package-manager rollback.

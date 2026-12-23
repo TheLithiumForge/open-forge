@@ -26,7 +26,7 @@ Composition takes an optional process host from `CliCompositionInputs`. Integrat
 
 ## Catalogue
 
-Each entry is one typed C# record. Commands are fixed strings with a shell kind: `System` runs through `cmd.exe /d /s /c` on Windows and `/bin/sh -c` elsewhere, and `PowerShell` runs through `powershell -NoProfile -NonInteractive -EncodedCommand`. An entry can give Windows and other platforms different command lists.
+Each entry is one typed C# record. Commands are fixed strings with a shell kind: `System` runs through `cmd.exe /d /s /c` on Windows and `/bin/sh -c` elsewhere. `Bash` runs through `bash -o pipefail -c`, for a download piped into a shell. `/bin/sh` starts that `bash`, so it comes from PATH and never from the current folder. `PowerShell` runs through `powershell -NoProfile -NonInteractive -Command` with the text as one argument, because an encoded command makes PowerShell write its errors as CLIXML. An entry can give Windows and other platforms different command lists.
 
 ### CodeGraph
 
@@ -82,6 +82,7 @@ Evidence, checked on 17 November 2026 at tag v0.12.1:
 
 `IToolProcessHost.RunAsync` takes a command, the workspace root, a time limit and a cancellation token. It returns whether the process started, its exit code, whether it timed out and the last 8 KiB of combined output.
 Standard input is closed. The environment is inherited.
+On Windows the host sets `NoDefaultCurrentDirectoryInExePath` and starts PowerShell by its full path, so a file in the workspace root never runs in place of a program on PATH.
 Timeout or cancellation kills the whole process tree.
 Detection and requirement probes have 15 seconds. Install, setup and uninstall commands have 15 minutes.
 The report shows the last 20 lines of a failed command's output.
@@ -110,6 +111,7 @@ A changed target is `target-changed-during-apply`. A verified run deletes its re
 
 - Unit tests in the Framework project cover the integration edits and the settings `tools` edits.
 - Integration snapshot tests cover `tool list`, `tool install` and `tool remove` through the composed CLI with a fake process host.
+- Integration tests run small harmless commands through the real process host on each platform's shells.
 - EndToEnd covers Tool help only.
 
 ## Accepted decisions

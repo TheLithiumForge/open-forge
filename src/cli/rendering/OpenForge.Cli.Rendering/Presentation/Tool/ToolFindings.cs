@@ -9,12 +9,13 @@ namespace OpenForge.Cli.Core.Presentation.Tool;
 /// <summary>Words each Tool finding with its plain next step. Finding codes stay owned by the command definitions.</summary>
 internal static class ToolFindings
 {
-    internal static CliFinding Create(ToolCommandKind kind, string command, ToolFinding finding, Func<string, string?> names) => new()
+    internal static CliFinding Create(ToolCommandKind kind, string command, ToolFinding finding, Func<string, string?> names, string? recoveryPath = null) => new()
     {
         Code = ToolCommandDefinitions.FindingCode(kind, finding.Code),
         Severity = finding.Status is CliSemanticStatus.Attention or CliSemanticStatus.Incomplete ? CliSeverity.Warning : CliSeverity.Error,
         Title = ToolText.FindingTitle(),
-        Message = Message(command, finding, finding.ToolId is { } id ? names(id) ?? id : null),
+        Message = Message(command, finding, finding.ToolId is { } id ? names(id) ?? id : null)
+            + (recoveryPath is null ? string.Empty : $" {ToolText.RecoveryLocation(recoveryPath)}"),
         Subject = finding.Path is { } path ? new(CliSubjectKind.File, Path: path) : new(CliSubjectKind.Identifier, Id: finding.ToolId ?? command),
     };
 
