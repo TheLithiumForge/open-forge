@@ -6,25 +6,21 @@ open-forge:
 
 # route move: scenario collection
 
-See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
+**Read with:** the [rules for every case](../_scenarios.md#reading-the-cases) and the `route move` [Interface](../../../contracts/route/move/interface.md) and [Behavior](../../../contracts/route/move/behavior.md).
 
 **Goal:** Move material and keep its authored links working without losing text or overwriting another source.
-
-Existing baseline: [Interface](../../../contracts/route/move/interface.md), [Behavior](../../../contracts/route/move/behavior.md). Exact interface and output differences must be reconciled before implementation.
-
-See the [complete assessment](../../assessment.md).
 
 ## C16-01
 
 **Situation:** Leaf move
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Move the leaf and update its old/new parent navigation.
+**Disposition:** Added.
 
 ### Starting point
 
 An unowned valid notes leaf has no authored incoming or relocation-sensitive outgoing links; destination is absent.
 
-Fixture: `LINKS`. fixture recipe; not instantiated.
+Fixture: `LINKS`.
 
 ### Steps
 
@@ -44,13 +40,13 @@ Verify old path absence, new path content and no duplicate route identity.
 
 **Situation:** Leaf move with rewritten links
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Move the source and rewrite exactly the affected link destinations while preserving their visible text.
+**Disposition:** Added.
 
 ### Starting point
 
 notes.md has authored incoming links and outgoing relative links whose target resolution would change on relocation.
 
-Fixture: `LINKS`. fixture recipe; not instantiated.
+Fixture: `LINKS`.
 
 ### Steps
 
@@ -70,13 +66,13 @@ Resolve every before/after link independently; compare labels, fragments, unrela
 
 **Situation:** Category move
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Move the complete category and adjust every affected route and authored reference.
+**Disposition:** Added.
 
 ### Starting point
 
 An unowned category has nested routes, ordinary support files and an overwrite pair; destination is absent.
 
-Fixture: `LINKS`. fixture recipe; not instantiated.
+Fixture: `LINKS`.
 
 ### Steps
 
@@ -96,13 +92,13 @@ Enumerate the full moved path mapping and outside-reference edits; do not treat 
 
 **Situation:** Dry run
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show the move and reference/navigation changes without changing any path or byte.
+**Disposition:** Added.
 
 ### Starting point
 
 Use the linked leaf move on an untouched fixture copy.
 
-Fixture: `LINKS`. fixture recipe; not instantiated.
+Fixture: `LINKS`.
 
 ### Steps
 
@@ -122,13 +118,13 @@ Compare the whole workspace, including incoming references outside the moved sub
 
 **Situation:** Destination exists
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the occupied destination and stop without overwriting or deleting either source.
+**Disposition:** Added.
 
 ### Starting point
 
 patterns/moved-note.md already contains unrelated authored content.
 
-Fixture: `LINKS`. fixture recipe; not instantiated.
+Fixture: `LINKS`.
 
 ### Steps
 
@@ -148,13 +144,13 @@ Compare both files and all references; there is no silent merge or force behavio
 
 **Situation:** Destination inside source
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that a category cannot be moved inside itself.
+**Disposition:** Added.
 
 ### Starting point
 
 guidance/team is a real category; target is a descendant of itself.
 
-Fixture: `LINKS`. fixture recipe; not instantiated.
+Fixture: `LINKS`.
 
 ### Steps
 
@@ -180,7 +176,7 @@ Verify no recursive copy, newly created descendant or partial move.
 
 The source and destination resolve to the same identity.
 
-Fixture: `LINKS`. fixture recipe; not instantiated.
+Fixture: `LINKS`.
 
 ### Steps
 
@@ -192,21 +188,17 @@ open-forge route move guidance/notes guidance/notes
 
 **Reviewed target:** Explain that the source is already at the destination and perform no writes, normalization, reference edits or ownership changes.
 
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 ## C16-08
 
 **Situation:** Managed source
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the ownership restriction and use the relevant management action rather than bypassing it.
+**Disposition:** Added.
 
 ### Starting point
 
 Select an actual Framework- or Extension-owned route whose ownership is valid.
 
-Fixture: `LINKS`. fixture recipe; not instantiated.
+Fixture: `LINKS`.
 
 ### Steps
 
@@ -226,13 +218,13 @@ Verify the managed source and receipts remain intact.
 
 **Situation:** Source not found
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the missing source and do not create the destination.
+**Disposition:** Added.
 
 ### Starting point
 
 The operand names no existing source.
 
-Fixture: `LINKS`. fixture recipe; not instantiated.
+Fixture: `LINKS`.
 
 ### Steps
 
@@ -252,13 +244,13 @@ Verify no best-match or parent fallback.
 
 **Situation:** Ambiguous source prompt
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Honor the selected physical source and leave the other candidate alone.
+**Disposition:** Added.
 
 ### Starting point
 
 COLLISION is queried in a genuine terminal; choose the intended candidate and a clear absent destination.
 
-Fixture: `LINKS`. fixture recipe; not instantiated.
+Fixture: `LINKS`.
 
 ### Steps
 
@@ -274,19 +266,19 @@ Honor the selected physical source and leave the other candidate alone.
 
 Verify the selected mapping and all rewritten references; record choice identity in the run evidence.
 
-**Execution constraint:** Use a genuine capability-appropriate terminal and preserve actual prompt/signal evidence.
+**Execution constraint:** `TERMINAL`.
 
 ## C16-11
 
 **Situation:** Reference scan incomplete
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that safe reference updates cannot be established and leave the move unapplied.
+**Disposition:** Added.
 
 ### Starting point
 
 One required incoming-reference candidate is unreadable, even though the source and destination are otherwise valid.
 
-Fixture: `LINKS`. fixture recipe; not instantiated.
+Fixture: `LINKS`.
 
 ### Steps
 
@@ -302,19 +294,19 @@ Explain that safe reference updates cannot be established and leave the move una
 
 Verify the complete no-write set includes source, destination and already scanned references.
 
-**Execution constraint:** Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
+**Execution constraint:** `READ-DENIED`.
 
 ## C16-12
 
 **Situation:** Lock held
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that another operation is using the workspace and make no move.
+**Disposition:** Added.
 
 ### Starting point
 
-LOCK holds this workspace while the move would otherwise be valid.
+The [lock is held](_commands.md#lock-held) while the move would otherwise be valid.
 
-Fixture: `LINKS`. fixture recipe; not instantiated.
+Fixture: `LINKS`.
 
 ### Steps
 
@@ -324,19 +316,17 @@ open-forge route move guidance/notes guidance/moved-note
 
 ### Expected result
 
-Explain that another operation is using the workspace and make no move.
+Make no move.
 
 ### Verification
 
-Verify actual contention and unchanged old/new path existence.
-
-**Execution constraint:** Demonstrate live same-workspace lock ownership and release; a lock file alone is insufficient.
+Verify unchanged old/new path existence.
 
 ## C16-13
 
 **Situation:** Write failed partial
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Distinguish completed effects from unfinished work and explain actual recovery.
+**Disposition:** Added.
 
 ### Starting point
 
@@ -358,19 +348,19 @@ Distinguish completed effects from unfinished work and explain actual recovery.
 
 Compare path identity and every affected reference; do not infer atomic rollback from a failed status.
 
-**Execution constraint:** Establish a deterministic public process or real filesystem boundary and independently verify before/after effects; no timer-only or mocked-result proof.
+**Execution constraint:** `OBSERVED-BOUNDARY`.
 
 ## C16-14
 
 **Situation:** Cancelled
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report cancellation with no move or link rewrites.
+**Disposition:** Added.
 
 ### Starting point
 
 Cancel the ambiguous-source selection before any move starts.
 
-Fixture: `LINKS`. fixture recipe; not instantiated.
+Fixture: `LINKS`.
 
 ### Steps
 
@@ -390,15 +380,13 @@ Record the terminal choice boundary and compare all candidate files.
 
 **Situation:** Outcome 04
 
-**Disposition:** Deferred; not selected yet. Retained recovery matters, but this generic permutation has no demonstrated recovery-requiring plan or reliable post-success cleanup fault.
-
-**Required before reconsideration:** Prove this exact plan requires recovery and synchronize successful effects with denied cleanup of its positively identified bundle.
+**Disposition:** Deferred; not selected yet: no recovery fault.
 
 ## C16-15
 
 **Situation:** Ownership cannot establish an unmanaged subject
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Complete the ownership observation without planning or applying a move/removal.
+**Disposition:** Added.
 
 ### Starting point
 
@@ -417,7 +405,3 @@ Complete the ownership observation without planning or applying a move/removal. 
 ### Verification
 
 Compare all source, destination, reference, index and ownership bytes. No new registration or positive unmanaged claim may be invented.
-
-## Task 86 Runtime Expectations
-
-Check warnings about earlier recovery data against [Recovery History In Writing Commands](../../../shared-operation-contract.md#recovery-history-in-writing-commands).

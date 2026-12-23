@@ -8,15 +8,13 @@ open-forge:
 
 **Who:** A maintainer keeping shared guidance linked rather than copied.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Starting point
 
 LIB-UNATTACHED: real contained shared-guides, an existing destination route and unoccupied leaves.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                              | Scenario                                                      | State passed forward                                                                |
 | ---: | ----------------------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -64,7 +62,3 @@ Native AOT gates.
 ## Final result
 
 Attach, inspect, sync and detach operate on one coherent Library state across the entire flow.
-
-## Verification
-
-Follow the shared rules for [verifying a flow](_flows.md#verifying-a-flow).

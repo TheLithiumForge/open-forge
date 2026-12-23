@@ -8,21 +8,17 @@ open-forge:
 
 **Who:** A maintainer who knows the desired file but not every required option.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Review adjustment
 
 A deterministic route destination should be creatable without optional description and tags. Preserve missing values without inventing meaning; warn and allow later enrichment. Truly missing targets or ambiguous input still need one helpful correction.
-
-This desired behavior is pending flow validation before test implementation. A current CLI disagreement is recorded as evidence, not copied into the expectation.
 
 ## Starting point
 
 ROUTES with a valid guidance parent and absent new-note.md.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                                        | Scenario                                                    | State passed forward                                                                       |
 | ---: | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -48,7 +44,3 @@ Scenarios: [C14-09](../scenarios/commands/c14-route-create.md#c14-09).
 ## Final result
 
 The user reaches the intended result without a chain of avoidable trial-and-error failures.
-
-## Verification
-
-Follow the shared rules for [verifying a flow](_flows.md#verifying-a-flow).

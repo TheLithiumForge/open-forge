@@ -8,21 +8,17 @@ open-forge:
 
 **Who:** A maintainer who manually moved or edited linked destination files.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Review adjustment
 
 An already absent destination must not prevent detaching the remaining known unchanged links and releasing registration. Preserve a changed ordinary user file and report it distinctly; do not require restoring a link only to remove it.
-
-This desired behavior is pending flow validation before test implementation. A current CLI disagreement is recorded as evidence, not copied into the expectation.
 
 ## Starting point
 
 The verified attached state of F16 before detachment.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                                               | Scenario                                                      | State passed forward                                                                                                                                                     |
 | ---: | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -49,7 +45,3 @@ Scenarios: [C28-05](../scenarios/commands/c28-library-detach.md#c28-05).
 ## Final result
 
 The user retains their edits and the Library returns to a known usable state.
-
-## Verification
-
-Follow the shared rules for [verifying a flow](_flows.md#verifying-a-flow).

@@ -6,25 +6,21 @@ open-forge:
 
 # library sync: scenario collection
 
-See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
+**Read with:** the [rules for every case](../_scenarios.md#reading-the-cases) and the `library sync` [Interface](../../../contracts/library/sync/interface.md) and [Behavior](../../../contracts/library/sync/behavior.md).
 
 **Goal:** Make an existing Library match its complete current source without overwriting changed destination files.
-
-Existing baseline: [Interface](../../../contracts/library/sync/interface.md), [Behavior](../../../contracts/library/sync/behavior.md). Exact interface and output differences must be reconciled before implementation.
-
-See the [complete assessment](../../assessment.md).
 
 ## C27-01
 
 **Situation:** Up to date
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say team is up to date and nothing needs doing.
+**Disposition:** Added.
 
 ### Starting point
 
 Complete source inventory, registration and link targets already agree.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -44,13 +40,13 @@ Compare links, source bytes, registration and directory inventory for zero churn
 
 **Situation:** Links added
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Add its corresponding relative file link and describe the new link.
+**Disposition:** Added.
 
 ### Starting point
 
 Add one eligible source file; all existing registered links remain current.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -70,13 +66,13 @@ Verify exact source-relative mapping and preservation of existing links and sour
 
 **Situation:** Links removed
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Remove the retired destination link only and report that source-driven change.
+**Disposition:** Added.
 
 ### Starting point
 
 Remove one eligible source file while leaving its registered destination link intact.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -96,13 +92,13 @@ Verify no source deletion and no removal of unregistered neighboring files.
 
 **Situation:** Both
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Add and remove the respective links in one coherent sync, with accurate unchanged count.
+**Disposition:** Added.
 
 ### Starting point
 
 Add one source file and retire a different source file in the same complete inventory.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -122,13 +118,13 @@ Compute added, retired and unchanged membership sets independently before compar
 
 **Situation:** Dry run
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show the two proposed changes and no writes.
+**Disposition:** Added.
 
 ### Starting point
 
 Use the both fixture on a fresh copy.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -148,13 +144,13 @@ Compare raw link targets, directory entries, registration, settings and local re
 
 **Situation:** Unknown id
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that team is unknown rather than creating it from a matching folder.
+**Disposition:** Added.
 
 ### Starting point
 
 A readable valid ownership lock contains no team Library.
 
-Fixture: `LIB`. fixture recipe; ownership state must be independently verified.
+Fixture: `LIB`, with independently verified ownership state.
 
 ### Steps
 
@@ -190,21 +186,17 @@ open-forge library sync team --automatic
 
 **Reviewed target:** Preserve the replaced ordinary file and name its exact path. Continue independently verified additions, restorations or retirements that do not depend on replacing that file. Retain the unresolved mapping and report partial completion without claiming the whole Library is current.
 
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 ## C27-08
 
 **Situation:** Registered link gone
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Restore the missing link and explain that restoration, with the declared warning outcome.
+**Disposition:** Added.
 
 ### Starting point
 
 Remove one registered link while keeping its source file and complete inventory.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -224,13 +216,13 @@ Verify the restored raw relative target and distinguish this from an added sourc
 
 **Situation:** Source unreadable
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say sync could not establish the complete source inventory and leave all links unchanged.
+**Disposition:** Added.
 
 ### Starting point
 
 A required source directory cannot be fully read.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -246,19 +238,19 @@ Say sync could not establish the complete source inventory and leave all links u
 
 Verify no retirement inference or link deletion from a partial scan.
 
-**Execution constraint:** Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
+**Execution constraint:** `READ-DENIED`.
 
 ## C27-10
 
 **Situation:** Permission required
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that destination permission is required before synchronization.
+**Disposition:** Added.
 
 ### Starting point
 
 Revoke the saved grant for an owned destination outside .agents.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -278,13 +270,13 @@ Verify ownership does not bypass revocation and no settings are saved implicitly
 
 **Situation:** No ownership record
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report a completed ownership observation, select no claim, and keep unavailable counts unknown.
+**Disposition:** Added.
 
 ### Starting point
 
 Remove the generated ownership lock while leaving source and links present.
 
-Fixture: `LIB`. fixture recipe; ownership state must be independently verified.
+Fixture: `LIB`, with independently verified ownership state.
 
 ### Steps
 
@@ -294,25 +286,19 @@ open-forge library sync team --automatic
 
 ### Expected result
 
-Report a completed ownership observation, select no claim, and keep unavailable counts unknown. Distinguish a missing, unreadable or unusable record from a valid empty record; do not invent an unknown-ID error. Preserve every file.
-
-### Verification
-
-Independently establish the record state and unchanged workspace. Verify no source inventory or selected Library was fabricated; a separate valid-record unknown-ID case must remain invalid-input.
-
-Revision note: Reconciled to the explicit forgiving-ownership behavior in the supplied contract, not the obsolete capture status.
+See the result and verification for [Library ownership without claims](_commands.md#library-ownership-without-claims).
 
 ## C27-12
 
 **Situation:** Lock held
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain contention and make no link or registration changes.
+**Disposition:** Added.
 
 ### Starting point
 
-LOCK holds this workspace during a genuine sync plan.
+The [lock is held](_commands.md#lock-held) during a genuine sync plan.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -322,25 +308,23 @@ open-forge library sync team --automatic
 
 ### Expected result
 
-Explain contention and make no link or registration changes.
+Make no link or registration changes.
 
 ### Verification
 
-Verify actual lock ownership and all link entry kinds/targets.
-
-**Execution constraint:** Demonstrate live same-workspace lock ownership and release; a lock file alone is insufficient.
+Verify all link entry kinds/targets.
 
 ## C27-13
 
 **Situation:** Record invalid
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report a completed ownership observation, select no claim, and keep unavailable counts unknown.
+**Disposition:** Added.
 
 ### Starting point
 
 The ownership lock is malformed or uninterpretable.
 
-Fixture: `LIB`. fixture recipe; ownership state must be independently verified.
+Fixture: `LIB`, with independently verified ownership state.
 
 ### Steps
 
@@ -350,25 +334,23 @@ open-forge library sync team --automatic
 
 ### Expected result
 
-Report a completed ownership observation, select no claim, and keep unavailable counts unknown. Distinguish a missing, unreadable or unusable record from a valid empty record; do not invent an unknown-ID error. Preserve every file.
+Report the invalid ownership record and stop before any effect. Select no claim, keep unavailable counts unknown and do not invent an unknown-ID error. Preserve the malformed lock, every link and the source.
 
 ### Verification
 
-Independently establish the record state and unchanged workspace. Verify no source inventory or selected Library was fabricated; a separate valid-record unknown-ID case must remain invalid-input.
-
-Revision note: Reconciled to the explicit forgiving-ownership behavior in the supplied contract, not the obsolete capture status.
+Verify the unchanged workspace as for [Library ownership without claims](_commands.md#library-ownership-without-claims).
 
 ## C27-14
 
 **Situation:** Write failed partial
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Describe the completed portion, unfinished changes and actual recovery/publication state.
+**Disposition:** Added.
 
 ### Starting point
 
 Fail deterministically after one real addition or removal in a multi-change sync.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -384,19 +366,19 @@ Describe the completed portion, unfinished changes and actual recovery/publicati
 
 Compare each link and registration against receipts; do not claim global synchronization or automatic rollback.
 
-**Execution constraint:** Establish a deterministic public process or real filesystem boundary and independently verify before/after effects; no timer-only or mocked-result proof.
+**Execution constraint:** `OBSERVED-BOUNDARY`.
 
 ## C27-15
 
 **Situation:** Cancelled
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report cancellation without changing links or source content.
+**Disposition:** Added.
 
 ### Starting point
 
 Reject final confirmation in a real terminal before any link effect.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -412,15 +394,13 @@ Report cancellation without changing links or source content.
 
 Record the prompt boundary and verify exact preservation; later cancellation has a separate truthfulness requirement.
 
-**Execution constraint:** Use a genuine capability-appropriate terminal and preserve actual prompt/signal evidence.
+**Execution constraint:** `TERMINAL`.
 
 ## C27-S06
 
 **Situation:** Outcome 06
 
-**Disposition:** Deferred; not selected yet. Retained recovery matters, but this generic permutation has no demonstrated recovery-requiring plan or reliable post-success cleanup fault.
-
-**Required before reconsideration:** Prove this exact plan requires recovery and synchronize successful effects with denied cleanup of its positively identified bundle.
+**Disposition:** Deferred; not selected yet: no recovery fault.
 
 ## C27-16
 
@@ -441,11 +421,3 @@ open-forge library sync team --automatic
 ### Expected result
 
 **Reviewed target:** With complete source inventory and safely observed destination absence, release the retired mapping without a physical deletion. Continue other independently safe sync effects and distinguish claim release from deleted links. Unknown or unsafe destination state remains unresolved.
-
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
-## Task 86 Runtime Expectations
-
-Check locking and new recovery bundles against [Runtime State Of Writing Commands](../../../shared-operation-contract.md#runtime-state-of-writing-commands).

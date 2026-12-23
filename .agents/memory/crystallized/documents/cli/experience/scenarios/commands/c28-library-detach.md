@@ -6,25 +6,21 @@ open-forge:
 
 # library detach: scenario collection
 
-See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
+**Read with:** the [rules for every case](../_scenarios.md#reading-the-cases) and the `library detach` [Interface](../../../contracts/library/detach/interface.md) and [Behavior](../../../contracts/library/detach/behavior.md).
 
 **Goal:** Stop using a registered Library while keeping its source files and unrelated destination content.
-
-Existing baseline: [Interface](../../../contracts/library/detach/interface.md), [Behavior](../../../contracts/library/detach/behavior.md). Exact interface and output differences must be reconciled before implementation.
-
-See the [complete assessment](../../assessment.md).
 
 ## C28-01
 
 **Situation:** Detached
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Remove the registered links and team registration, explicitly keeping source content.
+**Disposition:** Added.
 
 ### Starting point
 
 team has current registered links and required destination permission.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -44,13 +40,13 @@ Verify raw link removal, untouched source bytes, unrelated sibling preservation 
 
 **Situation:** Detached no links
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Remove the registration and say it had no links.
+**Disposition:** Added.
 
 ### Starting point
 
 team is a valid registration with an empty registered link set.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -70,13 +66,13 @@ Verify zero physical link deletions and preservation of the empty or populated s
 
 **Situation:** Dry run
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show the proposed link removals without touching links, source or registration.
+**Disposition:** Added.
 
 ### Starting point
 
 Use a valid current registration and links.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -102,7 +98,7 @@ Compare exact entry kinds, raw targets, settings and recovery inventory.
 
 Ownership is valid and readable but team is absent.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -114,10 +110,6 @@ open-forge library detach team --automatic
 
 **Reviewed target:** Say that no team Library is registered and nothing needs detaching. Preserve matching unregistered files and links, and distinguish verified absence from unavailable ownership or malformed ID.
 
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 ## C28-05
 
 **Situation:** Registered link gone
@@ -128,7 +120,7 @@ Observe whether the reviewed target is achieved. Compare affected paths, relevan
 
 One registered destination link is already absent; the record remains readable.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -140,10 +132,6 @@ open-forge library detach team --automatic
 
 **Reviewed target:** Report the already absent registered destination, remove other verified unchanged registered links after normal permission/path checks, and release the selected registration. Preserve source content and count absent links separately from physical removals.
 
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 ## C28-06
 
 **Situation:** Changed occupant
@@ -154,7 +142,7 @@ Observe whether the reviewed target is achieved. Compare affected paths, relevan
 
 One registered destination has been replaced by an ordinary user file.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -166,21 +154,17 @@ open-forge library detach team --automatic
 
 **Reviewed target:** Preserve the ordinary replacement file byte-for-byte and report it as retained user content. Remove independently verified unchanged registered links and release the selected registration when the registered destinations are safely identified. Do not delete by remembered path, follow unsafe replacements or require backing up the user file as a repair ritual.
 
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 ## C28-07
 
 **Situation:** Destination protected
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the protected destination and make no removal.
+**Disposition:** Added.
 
 ### Starting point
 
 A recorded destination now violates a protected-control or unsafe-ancestry boundary.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -200,13 +184,13 @@ Inspect the path without following unsafe links and verify no force or consent b
 
 **Situation:** Permission required
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that detaching still requires destination permission.
+**Disposition:** Added.
 
 ### Starting point
 
 An external registered destination's permission was revoked.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -232,7 +216,7 @@ Verify source independence does not bypass permission and --automatic does not g
 
 The ownership lock is absent but source and exact-looking links remain.
 
-Fixture: `LIB`. fixture recipe; ownership state must be independently verified.
+Fixture: `LIB`, with independently verified ownership state.
 
 ### Steps
 
@@ -258,13 +242,13 @@ Revision note: Updated for the accepted Task 50 persistent-removal contract.
 
 **Situation:** Lock held
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain contention and preserve all registered links and source content.
+**Disposition:** Added.
 
 ### Starting point
 
-LOCK holds the selected workspace during an otherwise valid detach.
+The [lock is held](_commands.md#lock-held) during an otherwise valid detach.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -274,13 +258,7 @@ open-forge library detach team --automatic
 
 ### Expected result
 
-Explain contention and preserve all registered links and source content.
-
-### Verification
-
-Verify live ownership and no partial detach.
-
-**Execution constraint:** Demonstrate live same-workspace lock ownership and release; a lock file alone is insufficient.
+Preserve all registered links and source content.
 
 ## C28-11
 
@@ -292,7 +270,7 @@ Verify live ownership and no partial detach.
 
 The lock is malformed or uninterpretable, with no safely selected team claim.
 
-Fixture: `LIB`. fixture recipe; ownership state must be independently verified.
+Fixture: `LIB`, with independently verified ownership state.
 
 ### Steps
 
@@ -318,13 +296,13 @@ Revision note: Updated for the accepted Task 50 persistent-removal contract.
 
 **Situation:** Write failed partial
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: State which links were removed and which remain, and whether registration publication finished.
+**Disposition:** Added.
 
 ### Starting point
 
 Fail after removing one registered link in a multi-link detach.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -340,19 +318,19 @@ State which links were removed and which remain, and whether registration public
 
 Compare actual links, source preservation and recovery; do not claim fully detached if registration or links remain.
 
-**Execution constraint:** Establish a deterministic public process or real filesystem boundary and independently verify before/after effects; no timer-only or mocked-result proof.
+**Execution constraint:** `OBSERVED-BOUNDARY`.
 
 ## C28-13
 
 **Situation:** Cancelled
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say detach was cancelled and keep both links and source files.
+**Disposition:** Added.
 
 ### Starting point
 
 Reject final detach confirmation in a real terminal before effects.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -368,16 +346,10 @@ Say detach was cancelled and keep both links and source files.
 
 Record the real prompt interaction and compare all relevant bytes and link identities.
 
-**Execution constraint:** Use a genuine capability-appropriate terminal and preserve actual prompt/signal evidence.
+**Execution constraint:** `TERMINAL`.
 
 ## C28-S05
 
 **Situation:** Outcome 05
 
-**Disposition:** Deferred; not selected yet. Retained recovery matters, but this generic permutation has no demonstrated recovery-requiring plan or reliable post-success cleanup fault.
-
-**Required before reconsideration:** Prove this exact plan requires recovery and synchronize successful effects with denied cleanup of its positively identified bundle.
-
-## Task 86 Runtime Expectations
-
-Check locking and new recovery bundles against [Runtime State Of Writing Commands](../../../shared-operation-contract.md#runtime-state-of-writing-commands).
+**Disposition:** Deferred; not selected yet: no recovery fault.

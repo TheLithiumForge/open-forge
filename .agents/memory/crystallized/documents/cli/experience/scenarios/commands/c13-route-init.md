@@ -6,25 +6,21 @@ open-forge:
 
 # route init: scenario collection
 
-See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
+**Read with:** the [rules for every case](../_scenarios.md#reading-the-cases) and the `route init` [Interface](../../../contracts/route/init/interface.md) and [Behavior](../../../contracts/route/init/behavior.md).
 
 **Goal:** Create a usable routed scope without learning every entrypoint convention first.
-
-Existing baseline: [Interface](../../../contracts/route/init/interface.md), [Behavior](../../../contracts/route/init/behavior.md). Exact interface and output differences must be reconciled before implementation.
-
-See the [complete assessment](../../assessment.md).
 
 ## C13-01
 
 **Situation:** New chain
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Create the missing entrypoints and navigation in the requested chain, clearly marking any authoring still needed.
+**Disposition:** Added.
 
 ### Starting point
 
 guidance exists; team and new-topic do not.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -44,13 +40,13 @@ Inspect every new entrypoint, bounded parent-list edit and placeholder; do not c
 
 **Situation:** Already initialized
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say the route is already initialized and nothing needs changing.
+**Disposition:** Added.
 
 ### Starting point
 
 The complete requested chain already exists and its navigation is current.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -70,13 +66,13 @@ Compare exact bytes and verify no duplicate entries or needless metadata normali
 
 **Situation:** Dry run
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show the entrypoints and parent navigation that would be created or updated, with no writes.
+**Disposition:** Added.
 
 ### Starting point
 
 Use the new-chain starting state on a fresh copy.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -96,13 +92,13 @@ Compare the entire route tree and recovery inventory; future-tense scaffolding m
 
 **Situation:** Framework scaffold
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Create only the requested scoped Framework scaffold and explain what still needs authoring.
+**Disposition:** Added.
 
 ### Starting point
 
 W1 has the required current Framework; select a non-root Framework scope supported by --framework.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -122,13 +118,13 @@ Compare the bounded scaffold with its intended source; no installation of unrela
 
 **Situation:** Explicit metadata
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Apply supplied metadata to the final target, not as misleading copied descriptions of every ancestor.
+**Disposition:** Added.
 
 ### Starting point
 
 The final target is absent and intermediate scopes also need scaffolding.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -148,13 +144,13 @@ Inspect intermediate and final metadata separately and verify ordered parent ent
 
 **Situation:** Invalid target
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Reject the target without normalizing it into a different authorized location.
+**Disposition:** Added.
 
 ### Starting point
 
 Use a target containing a forbidden parent-traversal segment.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -174,13 +170,13 @@ Inspect all possible affected paths for zero effects and no scope escape.
 
 **Situation:** Invalid metadata
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the invalid metadata without creating a partial route chain.
+**Disposition:** Added.
 
 ### Starting point
 
 The target is valid but its explicitly supplied description is empty.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -200,13 +196,13 @@ Verify every missing entrypoint remains absent; a supplied invalid value is not 
 
 **Situation:** Framework not installed
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that Framework installation is required; do not silently install it.
+**Disposition:** Added.
 
 ### Starting point
 
 W0 has no installed Framework, but the request explicitly selects Framework scaffolding.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `W0`.
 
 ### Steps
 
@@ -226,13 +222,13 @@ Verify no .agents controls or partial scope were created and the proposed next a
 
 **Situation:** Lock held
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that the workspace is in use and preserve the chain.
+**Disposition:** Added.
 
 ### Starting point
 
-LOCK is held while the requested new chain would otherwise be valid.
+The [lock is held](_commands.md#lock-held) while the requested new chain would otherwise be valid.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -242,25 +238,23 @@ open-forge route init guidance/team/new-topic
 
 ### Expected result
 
-Explain that the workspace is in use and preserve the chain.
+Preserve the chain.
 
 ### Verification
 
-Prove live contention and no newly created directories or entrypoints.
-
-**Execution constraint:** Demonstrate live same-workspace lock ownership and release; a lock file alone is insufficient.
+Verify no newly created directories or entrypoints.
 
 ## C13-10
 
 **Situation:** Write failed partial
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report completed and unfinished parts accurately, with recovery where it exists.
+**Disposition:** Added.
 
 ### Starting point
 
 Cause a reproducible failure after one created entrypoint in a multi-effect chain.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -276,13 +270,13 @@ Report completed and unfinished parts accurately, with recovery where it exists.
 
 Compare every entrypoint and parent list; never label the full chain initialized when it is not.
 
-**Execution constraint:** Establish a deterministic public process or real filesystem boundary and independently verify before/after effects; no timer-only or mocked-result proof.
+**Execution constraint:** `OBSERVED-BOUNDARY`.
 
 ## C13-11
 
 **Situation:** Cancelled
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report cancellation without claiming the chain was created.
+**Disposition:** Added.
 
 ### Starting point
 
@@ -304,25 +298,23 @@ Report cancellation without claiming the chain was created.
 
 Verify signal timing and exact filesystem preservation; test mid-effect interruption separately.
 
-**Execution constraint:** Establish a deterministic public process or real filesystem boundary and independently verify before/after effects; no timer-only or mocked-result proof.
+**Execution constraint:** `OBSERVED-BOUNDARY`.
 
 ## C13-S04
 
 **Situation:** Outcome 04
 
-**Disposition:** Deferred; not selected yet. Retained recovery matters, but this generic permutation has no demonstrated recovery-requiring plan or reliable post-success cleanup fault.
-
-**Required before reconsideration:** Prove this exact plan requires recovery and synchronize successful effects with denied cleanup of its positively identified bundle.
+**Disposition:** Deferred; not selected yet: no recovery fault.
 
 ## C13-S05
 
 **Situation:** Outcome 05
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the unavailable required fact and its consequence.
+**Disposition:** Added.
 
 ### Starting point
 
-Use READ-DENIED on an actually required ordinary source, Template, route input or recovery fact for this operation. An ownership-only observation is not a required-input failure where this command’s explicit ownership contract says otherwise.
+See the state, expected result and verification of an [unavailable required input](_commands.md#unavailable-required-input).
 
 Fixture: `ROUTES`. controlled fixture required.
 
@@ -331,16 +323,6 @@ Fixture: `ROUTES`. controlled fixture required.
 ```text
 open-forge route init guidance/team/new-topic
 ```
-
-### Expected result
-
-Name the unavailable required fact and its consequence. Do not infer a complete empty inventory or apply a partial mutation plan.
-
-### Verification
-
-Prove the read failure and why this input is required. Verify known safe facts remain distinct from unknown values and that no target effect started.
-
-**Execution constraint:** Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
 
 ## C13-12
 
@@ -369,7 +351,3 @@ Route Init creates the missing entrypoints with root Open Forge metadata and pro
 **State:** Inspect each created entrypoint's root fields, required headings, and generated region. Compare final metadata with the explicit values and intermediate metadata with the ordinary draft scaffold. Check settings and all preserved parent bytes outside `Entries`.
 
 **Output:** Check created paths, generated effects, and any authoring information against the actual chain. Do not treat supplied final metadata as completing the intermediate drafts.
-
-## Task 86 Runtime Expectations
-
-Check warnings about earlier recovery data against [Recovery History In Writing Commands](../../../shared-operation-contract.md#recovery-history-in-writing-commands).

@@ -6,25 +6,21 @@ open-forge:
 
 # library inspect: scenario collection
 
-See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
+**Read with:** the [rules for every case](../_scenarios.md#reading-the-cases) and the `library inspect` [Interface](../../../contracts/library/inspect/interface.md) and [Behavior](../../../contracts/library/inspect/behavior.md).
 
 **Goal:** Compare one registered Library with its current source before deciding to synchronize it.
-
-Existing baseline: [Interface](../../../contracts/library/inspect/interface.md), [Behavior](../../../contracts/library/inspect/behavior.md). Exact interface and output differences must be reconciled before implementation.
-
-See the [complete assessment](../../assessment.md).
 
 ## C25-01
 
 **Situation:** Current
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say team is current and identify the source, destination and actual linked-file count.
+**Disposition:** Added.
 
 ### Starting point
 
 Registration, complete source inventory and destination links agree.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -44,13 +40,13 @@ Compare source-relative membership and exact relative link targets independently
 
 **Situation:** Added source files
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show the new source member that needs a link, without creating it.
+**Disposition:** Added.
 
 ### Starting point
 
 Add one eligible ordinary file under the registered source, without syncing.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -70,13 +66,13 @@ Verify destination absence and preserve the source file.
 
 **Situation:** Retired source files
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show the retired member and the corresponding sync difference.
+**Disposition:** Added.
 
 ### Starting point
 
 Remove one source member, leaving its registered destination link in place.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -96,13 +92,13 @@ Distinguish a dangling existing link from a missing destination; no removal duri
 
 **Situation:** Missing links
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that the registered link needs restoration.
+**Disposition:** Added.
 
 ### Starting point
 
 Remove one registered destination link while keeping a complete readable source.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -122,13 +118,13 @@ Verify source membership and actual absent destination independently.
 
 **Situation:** Changed links
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Identify the changed destination without implying sync may overwrite it automatically.
+**Disposition:** Added.
 
 ### Starting point
 
 Replace a registered link with an ordinary user file.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -148,13 +144,13 @@ Compare entry kind and user bytes; link drift and safe automatic repair are sepa
 
 **Situation:** Empty source
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say the Library is current and has no eligible files, not that its source could not be read.
+**Disposition:** Added.
 
 ### Starting point
 
 The registered source has a complete empty eligible inventory and no links are registered.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -174,13 +170,13 @@ Prove complete empty enumeration rather than missing/denied source.
 
 **Situation:** Source unreadable
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say inspection could not finish and do not infer additions or retirements from a partial inventory.
+**Disposition:** Added.
 
 ### Starting point
 
 A required source directory or eligible file is unreadable.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -196,19 +192,19 @@ Say inspection could not finish and do not infer additions or retirements from a
 
 Compare known partial facts and unknown membership; no zero-file current claim.
 
-**Execution constraint:** Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
+**Execution constraint:** `READ-DENIED`.
 
 ## C25-08
 
 **Situation:** Record invalid
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report a completed ownership observation, select no claim, and keep unavailable counts unknown.
+**Disposition:** Added.
 
 ### Starting point
 
 The generated ownership lock is malformed or uninterpretable.
 
-Fixture: `LIB`. fixture recipe; ownership state must be independently verified.
+Fixture: `LIB`, with independently verified ownership state.
 
 ### Steps
 
@@ -218,25 +214,19 @@ open-forge library inspect team
 
 ### Expected result
 
-Report a completed ownership observation, select no claim, and keep unavailable counts unknown. Distinguish a missing, unreadable or unusable record from a valid empty record; do not invent an unknown-ID error. Preserve every file.
-
-### Verification
-
-Independently establish the record state and unchanged workspace. Verify no source inventory or selected Library was fabricated; a separate valid-record unknown-ID case must remain invalid-input.
-
-Revision note: Reconciled to the explicit forgiving-ownership behavior in the supplied contract, not the obsolete capture status.
+See the result and verification for [Library ownership without claims](_commands.md#library-ownership-without-claims).
 
 ## C25-09
 
 **Situation:** Unknown id
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say the requested Library ID is unknown.
+**Disposition:** Added.
 
 ### Starting point
 
 Ownership is readable and valid but contains no team registration.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -256,13 +246,13 @@ Verify that this is genuinely known absence, unlike the unusable-record case.
 
 **Situation:** No ownership record
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report a completed ownership observation, select no claim, and keep unavailable counts unknown.
+**Disposition:** Added.
 
 ### Starting point
 
 The lock is absent while similarly named source and destination files may exist.
 
-Fixture: `LIB`. review current ownership observation; fixture not instantiated.
+Fixture: `LIB`. Review the current ownership observation.
 
 ### Steps
 
@@ -272,25 +262,19 @@ open-forge library inspect team
 
 ### Expected result
 
-Report a completed ownership observation, select no claim, and keep unavailable counts unknown. Distinguish a missing, unreadable or unusable record from a valid empty record; do not invent an unknown-ID error. Preserve every file.
-
-### Verification
-
-Independently establish the record state and unchanged workspace. Verify no source inventory or selected Library was fabricated; a separate valid-record unknown-ID case must remain invalid-input.
-
-Revision note: Reconciled to the explicit forgiving-ownership behavior in the supplied contract, not the obsolete capture status.
+See the result and verification for [Library ownership without claims](_commands.md#library-ownership-without-claims).
 
 ## C25-11
 
 **Situation:** Invalid id
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the invalid ID without normalizing it into another registration.
+**Disposition:** Added.
 
 ### Starting point
 
 Supply an ID outside the stable lowercase grammar.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -310,13 +294,13 @@ Verify no source selection and no mutation.
 
 **Situation:** Blocked mapping
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the blocked mapping without following an unsafe source or destination.
+**Disposition:** Added.
 
 ### Starting point
 
 A readable registration points through an unsafe or conflicting destination mapping.
 
-Fixture: `LIB`. fixture recipe; not instantiated.
+Fixture: `LIB`.
 
 ### Steps
 
@@ -336,14 +320,10 @@ Verify no arbitrary mapping correction or guessed link target.
 
 **Situation:** Outcome 08
 
-**Disposition:** Deferred; not selected yet. No concrete unexpected failure mechanism or reproducible fixture is supplied; a generic outcome row adds no executable user scenario yet.
-
-**Required before reconsideration:** Supply a plausible public/OS failure mechanism and independently verified fixture; do not inject arbitrary private result states.
+**Disposition:** Deferred; not selected yet: no failure mechanism.
 
 ## C25-S09
 
 **Situation:** Outcome 09
 
-**Disposition:** Deferred; not selected yet. Repeated cancellation outcome without a concrete signal boundary; retain X09 as the shared invariant until a distinct fixture earns coverage.
-
-**Required before reconsideration:** Use a real signal-capable process and deterministic observed boundary; a timeout or invalid argument is not cancellation. Use a genuine capability-appropriate terminal and preserve actual prompt/signal evidence.
+**Disposition:** Deferred; not selected yet: no signal boundary.

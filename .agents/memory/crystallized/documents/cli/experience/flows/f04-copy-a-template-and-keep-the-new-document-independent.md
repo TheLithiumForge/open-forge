@@ -8,15 +8,13 @@ open-forge:
 
 **Who:** A maintainer starting a reusable scenario or project note.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Starting point
 
 TEMPLATE with a routed templates/example source and a valid memory/working parent.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                                                                                     | Scenario                                                   | State passed forward                                                                       |
 | ---: | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -42,7 +40,3 @@ Scenarios: [C14-10](../scenarios/commands/c14-route-create.md#c14-10).
 ## Final result
 
 The copied document owns its own metadata and content; the Template remains reusable.
-
-## Verification
-
-Follow the shared rules for [verifying a flow](_flows.md#verifying-a-flow).

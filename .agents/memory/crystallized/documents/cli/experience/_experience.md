@@ -16,7 +16,7 @@ A selected scenario is an intended user outcome, not evidence that the CLI passe
 
 Continue useful work when its required inputs and intended effects are known. Task 79 D1 makes Index fill missing metadata while preserving bodies and supplied fields. D2 completes missing rooted chains, and D3 repairs uniquely proven manual renames or moves. Prefer clear no-ops for already absent requested items. Keep unrelated damage from blocking independent work. Preserve ambiguous or user-changed content rather than guessing destructive actions. Report partial results honestly and explain the shortest useful next action.
 
-Write expectations before observing a run. Check actual state independently of the output. Separate outcome, preservation, and communication verdicts; warning exit codes do not by themselves prove a failure.
+The rules for [scenarios](scenarios/_scenarios.md#reading-the-cases) and [flows](flows/_flows.md#running-a-flow) say how to write expectations and judge a run. Warning exit codes do not by themselves prove a failure.
 
 ## Sources
 

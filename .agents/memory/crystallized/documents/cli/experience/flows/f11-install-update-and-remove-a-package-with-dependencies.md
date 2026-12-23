@@ -8,15 +8,13 @@ open-forge:
 
 **Who:** A maintainer using a toolkit package rather than managing each file manually.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Starting point
 
 PACKAGES with toolkit depending on base and a pinned next-version catalogue available for a later manual source swap.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                                                                   | Scenario                                                        | State passed forward                                                                                    |
 | ---: | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -57,7 +55,3 @@ Scenarios: [X30](../scenarios/experience.md#x30).
 ## Final result
 
 The complete package lifecycle preserves dependency and ownership meaning, not just isolated command success.
-
-## Verification
-
-Follow the shared rules for [verifying a flow](_flows.md#verifying-a-flow).

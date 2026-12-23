@@ -6,25 +6,21 @@ open-forge:
 
 # install: scenario collection
 
-See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
+**Read with:** the [rules for every case](../_scenarios.md#reading-the-cases) and the `install` [Interface](../../../contracts/install/interface.md) and [Behavior](../../../contracts/install/behavior.md).
 
 **Goal:** Add Open Forge without losing existing project content or making me interpret internal state.
-
-Existing baseline: [Interface](../../../contracts/install/interface.md), [Behavior](../../../contracts/install/behavior.md). Exact interface and output differences must be reconciled before implementation.
-
-See the [complete assessment](../../assessment.md).
 
 ## C03-01
 
 **Situation:** Fresh directory
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Install the Framework, identify created host sections and summarize the managed content with truthful counts.
+**Disposition:** Added.
 
 ### Starting point
 
 W0 contains an unrelated README and no Open Forge installation.
 
-Fixture: `W0`. fixture recipe; not instantiated.
+Fixture: `W0`.
 
 ### Steps
 
@@ -44,13 +40,13 @@ Compare the full pre/post tree, including hidden files and root directories; use
 
 **Situation:** Fresh directory dry run
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show what would be installed and finish with No files were changed.
+**Disposition:** Added.
 
 ### Starting point
 
 Use an untouched copy of W0.
 
-Fixture: `W0`. fixture recipe; not instantiated.
+Fixture: `W0`.
 
 ### Steps
 
@@ -70,13 +66,13 @@ Compare bytes, directory entries, settings and external recovery inventory befor
 
 **Situation:** Already installed
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say Open Forge is already installed and current, with nothing to do.
+**Disposition:** Added.
 
 ### Starting point
 
 W1 exactly matches the running bundle and its verified ownership receipts.
 
-Fixture: `W0`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -96,13 +92,13 @@ Hash all files and inventory external recovery; a repeated install must not chur
 
 **Situation:** Existing agents md
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Keep the authored instructions and describe the actual host-file treatment.
+**Disposition:** Added.
 
 ### Starting point
 
 W0 has a hand-authored AGENTS.md with distinctive text and no conflicting managed region.
 
-Fixture: `W0`. fixture recipe; not instantiated.
+Fixture: `W0`.
 
 ### Steps
 
@@ -122,7 +118,7 @@ Compare authored bytes and any inserted bounded region separately; count files b
 
 **Situation:** Occupied without force
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the exact conflict before any installation effects and explain the available deliberate choice.
+**Disposition:** Added.
 
 ### Starting point
 
@@ -131,7 +127,7 @@ occupied by an eligible unowned file with different bytes; other targets are
 absent. Category entrypoints and native Skills instead follow the preservation
 behavior in the [Install Behavior Contract](../../../contracts/install/behavior.md).
 
-Fixture: `W0`. fixture recipe; not instantiated.
+Fixture: `W0`.
 
 ### Steps
 
@@ -151,13 +147,13 @@ Verify every target and unrelated file remains unchanged; automatic confirmation
 
 **Situation:** Occupied with force
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Replace only eligible conflicts and report which existing files were replaced.
+**Disposition:** Added.
 
 ### Starting point
 
 Reuse the eligible unowned-occupant fixture, after reviewing the replacement preview.
 
-Fixture: `W0`. fixture recipe; not instantiated.
+Fixture: `W0`.
 
 ### Steps
 
@@ -177,13 +173,13 @@ Inspect before/after bytes and recovery evidence; force must not bypass reserved
 
 **Situation:** Changed framework file
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Direct the user to update instead of pretending this is a fresh install conflict.
+**Disposition:** Added.
 
 ### Starting point
 
 W1 contains one semantically changed Framework-owned file.
 
-Fixture: `W0`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -203,13 +199,13 @@ Verify the edit remains intact and install does not widen force or ownership aut
 
 **Situation:** Confirmation unavailable
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that confirmation is required without waiting forever or printing an unanswered terminal prompt.
+**Disposition:** Added.
 
 ### Starting point
 
 Run from a redirected, noninteractive session with an actual installation plan and no automatic flag.
 
-Fixture: `W0`. fixture recipe; not instantiated.
+Fixture: `W0`.
 
 ### Steps
 
@@ -229,13 +225,13 @@ Capture stdin mode, stderr, exit and unchanged filesystem; compare against the v
 
 **Situation:** Recovery store unavailable
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the required recovery limitation and make no target changes.
+**Disposition:** Added.
 
 ### Starting point
 
 Use a plan that genuinely needs prior-byte recovery and make its required recovery store unreadable.
 
-Fixture: `W0`. fixture recipe; not instantiated.
+Fixture: `W0`.
 
 ### Steps
 
@@ -251,13 +247,13 @@ Explain the required recovery limitation and make no target changes. Do not subs
 
 Prove the recovery dependency is actually needed, access really fails, and no target was touched.
 
-**Execution constraint:** Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
+**Execution constraint:** `READ-DENIED`.
 
 ## C03-10
 
 **Situation:** Write failed partial
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: State that install stopped, distinguish completed and unstarted effects, and name available recovery truthfully.
+**Disposition:** Added.
 
 ### Starting point
 
@@ -279,19 +275,19 @@ State that install stopped, distinguish completed and unstarted effects, and nam
 
 Compare receipts with actual completed effects; never use a successful-install headline or claim nothing changed.
 
-**Execution constraint:** Establish a deterministic public process or real filesystem boundary and independently verify before/after effects; no timer-only or mocked-result proof.
+**Execution constraint:** `OBSERVED-BOUNDARY`.
 
 ## C03-11
 
 **Situation:** Cancelled
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say installation was cancelled and nothing was changed.
+**Disposition:** Added.
 
 ### Starting point
 
 Use a real terminal and reject final confirmation before any effect.
 
-Fixture: `W0`. fixture recipe; not instantiated.
+Fixture: `W0`.
 
 ### Steps
 
@@ -307,19 +303,19 @@ Say installation was cancelled and nothing was changed.
 
 Verify no target, settings or recovery effect; mid-write cancellation is separately required by X09.
 
-**Execution constraint:** Use a genuine capability-appropriate terminal and preserve actual prompt/signal evidence.
+**Execution constraint:** `TERMINAL`.
 
 ## C03-12
 
 **Situation:** Invalid input
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Reject the argument without attempting installation.
+**Disposition:** Added.
 
 ### Starting point
 
 W0 is valid; supply an unsupported flag.
 
-Fixture: `W0`. fixture recipe; not instantiated.
+Fixture: `W0`.
 
 ### Steps
 
@@ -339,21 +335,19 @@ Check parser-level diagnostics, invalid-input exit and preservation of W0.
 
 **Situation:** Outcome 05
 
-**Disposition:** Deferred; not selected yet. Retained recovery matters, but this generic permutation has no demonstrated recovery-requiring plan or reliable post-success cleanup fault.
-
-**Required before reconsideration:** Prove this exact plan requires recovery and synchronize successful effects with denied cleanup of its positively identified bundle.
+**Disposition:** Deferred; not selected yet: no recovery fault.
 
 ## C03-S10
 
 **Situation:** Outcome 10
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the exact unsafe boundary and stop before all target effects.
+**Disposition:** Added.
 
 ### Starting point
 
 An intended install target crosses a protected or unsafe path boundary; no unrelated metadata problem is present.
 
-Fixture: `W0`. fixture recipe; not instantiated.
+Fixture: `W0`.
 
 ### Steps
 

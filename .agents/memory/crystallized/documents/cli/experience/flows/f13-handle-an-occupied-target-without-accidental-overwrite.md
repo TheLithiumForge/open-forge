@@ -8,15 +8,13 @@ open-forge:
 
 **Who:** A maintainer adding a package to an existing project.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Starting point
 
 PACKAGES with one eligible unowned ordinary conflict and a distinctive user file backup prepared for comparison.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                                                                     | Scenario                                                        | State passed forward                                                                  |
 | ---: | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -43,7 +41,3 @@ Scenarios: [C21-18](../scenarios/commands/c21-extension-install.md#c21-18).
 ## Final result
 
 Replacement happens only under the intended explicit authority, and install/update remain distinct.
-
-## Verification
-
-Follow the shared rules for [verifying a flow](_flows.md#verifying-a-flow).

@@ -6,25 +6,21 @@ open-forge:
 
 # find: scenario collection
 
-See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
+**Read with:** the [rules for every case](../_scenarios.md#reading-the-cases) and the `find` [Interface](../../../contracts/find/interface.md) and [Behavior](../../../contracts/find/behavior.md).
 
 **Goal:** Find the material I asked for and distinguish no matches from material that could not be searched.
-
-Existing baseline: [Interface](../../../contracts/find/interface.md), [Behavior](../../../contracts/find/behavior.md). Exact interface and output differences must be reconciled before implementation.
-
-See the [complete assessment](../../assessment.md).
 
 ## C09-01
 
 **Situation:** Bare inventory
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: List the eligible inventory in stable order; do not silently apply a tag or route-only filter.
+**Disposition:** Added.
 
 ### Starting point
 
 SEARCH has a known eligible Markdown inventory including routed and eligible unrouted sources.
 
-Fixture: `SEARCH`. fixture recipe; not instantiated.
+Fixture: `SEARCH`.
 
 ### Steps
 
@@ -44,13 +40,13 @@ Compare distinct logical sources against the independently enumerated eligible u
 
 **Situation:** One tag
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Return the two genuine tag matches with useful selection information.
+**Disposition:** Added.
 
 ### Starting point
 
 Exactly two sources carry the Decision tag; a third merely contains that word in ordinary text.
 
-Fixture: `SEARCH`. fixture recipe; not instantiated.
+Fixture: `SEARCH`.
 
 ### Steps
 
@@ -70,13 +66,13 @@ Verify matching rules across authored metadata/body tag locations and exclude th
 
 **Situation:** Two tags all
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Use the default all requirement and return only the intersection.
+**Disposition:** Added.
 
 ### Starting point
 
 One source has both Decision and Architecture, one has only each, and one has neither.
 
-Fixture: `SEARCH`. fixture recipe; not instantiated.
+Fixture: `SEARCH`.
 
 ### Steps
 
@@ -96,13 +92,13 @@ Calculate the intersection independently; a union would look plausible but be wr
 
 **Situation:** Heading
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Match the actual structural heading, not the fenced imitation.
+**Disposition:** Added.
 
 ### Starting point
 
 One source has a parsed Acceptance heading and another has the same text inside a code fence.
 
-Fixture: `SEARCH`. fixture recipe; not instantiated.
+Fixture: `SEARCH`.
 
 ### Steps
 
@@ -122,13 +118,13 @@ Check selected source IDs and heading occurrence locations against fixture synta
 
 **Situation:** No matches
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say no sources matched this request.
+**Disposition:** Added.
 
 ### Starting point
 
 All eligible sources are readable and none has the requested NonexistentTag tag.
 
-Fixture: `SEARCH`. fixture recipe; not instantiated.
+Fixture: `SEARCH`.
 
 ### Steps
 
@@ -148,13 +144,13 @@ Verify complete eligible coverage and an empty independently computed match set.
 
 **Situation:** With content headings
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Preserve the matching source set and add requested headings without changing the query.
+**Disposition:** Added.
 
 ### Starting point
 
 The Decision-tag matches have known parsed headings.
 
-Fixture: `SEARCH`. fixture recipe; not instantiated.
+Fixture: `SEARCH`.
 
 ### Steps
 
@@ -174,13 +170,13 @@ Compare with one-tag on an identical fixture; content projection must not act as
 
 **Situation:** Include selector
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Limit the searched universe to the declared guidance subtree, including eligible unrouted Markdown there.
+**Disposition:** Added.
 
 ### Starting point
 
 SEARCH has matching Decisions inside guidance and outside it.
 
-Fixture: `SEARCH`. fixture recipe; not instantiated.
+Fixture: `SEARCH`.
 
 ### Steps
 
@@ -200,13 +196,13 @@ Independently compute selector expansion and prove external matches were exclude
 
 **Situation:** Ambiguous selector
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report the selector ambiguity without searching an arbitrary candidate.
+**Disposition:** Added.
 
 ### Starting point
 
 COLLISION makes an include reference ambiguous in a noninteractive session.
 
-Fixture: `SEARCH`. fixture recipe; not instantiated.
+Fixture: `SEARCH`.
 
 ### Steps
 
@@ -226,13 +222,13 @@ Compare the selected universe to empty/unresolved state; do not print a successf
 
 **Situation:** Unreadable source
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Return known safe matches but clearly say search was incomplete.
+**Disposition:** Added.
 
 ### Starting point
 
 One eligible source cannot be read and another has a confirmed matching Decision tag.
 
-Fixture: `SEARCH`. fixture recipe; not instantiated.
+Fixture: `SEARCH`.
 
 ### Steps
 
@@ -248,19 +244,19 @@ Return known safe matches but clearly say search was incomplete.
 
 Verify inaccessible source coverage remains unknown and the confirmed match is not suppressed.
 
-**Execution constraint:** Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
+**Execution constraint:** `READ-DENIED`.
 
 ## C09-10
 
 **Situation:** Section missing
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Distinguish missing requested regions from readable non-matches and retain valid matches.
+**Disposition:** Added.
 
 ### Starting point
 
 Some eligible sources lack the selected Details search section; at least one has a genuine matching tag inside it.
 
-Fixture: `SEARCH`. fixture recipe; not instantiated.
+Fixture: `SEARCH`.
 
 ### Steps
 
@@ -280,13 +276,13 @@ Compare per-source search regions and ensure absence is not treated as an empty 
 
 **Situation:** Invalid selector
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the invalid selector rather than silently searching everything or nothing.
+**Disposition:** Added.
 
 ### Starting point
 
 No logical source exists for the explicit include selector.
 
-Fixture: `SEARCH`. fixture recipe; not instantiated.
+Fixture: `SEARCH`.
 
 ### Steps
 
@@ -306,13 +302,13 @@ Verify no fallback universe or fabricated match result.
 
 **Situation:** Invalid require
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the invalid require value and the accepted alternatives.
+**Disposition:** Added.
 
 ### Starting point
 
 The query uses an unsupported combination mode.
 
-Fixture: `SEARCH`. fixture recipe; not instantiated.
+Fixture: `SEARCH`.
 
 ### Steps
 
@@ -332,17 +328,13 @@ Check invalid-input outcome; do not coerce it to all or any.
 
 **Situation:** Outcome 07
 
-**Disposition:** Deferred; not selected yet. No concrete unexpected failure mechanism or reproducible fixture is supplied; a generic outcome row adds no executable user scenario yet.
-
-**Required before reconsideration:** Supply a plausible public/OS failure mechanism and independently verified fixture; do not inject arbitrary private result states.
+**Disposition:** Deferred; not selected yet: no failure mechanism.
 
 ## C09-S08
 
 **Situation:** Outcome 08
 
-**Disposition:** Deferred; not selected yet. Repeated cancellation outcome without a concrete signal boundary; retain X09 as the shared invariant until a distinct fixture earns coverage.
-
-**Required before reconsideration:** Use a real signal-capable process and deterministic observed boundary; a timeout or invalid argument is not cancellation. Use a genuine capability-appropriate terminal and preserve actual prompt/signal evidence.
+**Disposition:** Deferred; not selected yet: no signal boundary.
 
 ## C09-13
 

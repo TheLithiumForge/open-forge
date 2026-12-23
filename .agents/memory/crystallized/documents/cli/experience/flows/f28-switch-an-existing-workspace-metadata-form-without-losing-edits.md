@@ -8,7 +8,7 @@ open-forge:
 
 **Who:** A maintainer changing an earlier scoped installation who needs Configure to preserve local edits and user files.
 
-**Execution:** This flow is implemented by the published journey class `F28SwitchFrontmatterFormJourneyTests` under `src/cli/tests/end-to-end/OpenForge.Cli.EndToEndTests/Journeys/`. This definition does not record a passing run.
+**Execution:** This flow is implemented by the published journey class `F28SwitchFrontmatterFormJourneyTests` under `src/cli/tests/end-to-end/OpenForge.Cli.EndToEndTests/Journeys/`.
 
 ## Starting point
 
@@ -17,8 +17,6 @@ An installed scoped workspace from an earlier release. Simulate it with `open-fo
 Install the bundled Collaboration Extension, create a scoped user note with Route Create, and append a distinctive paragraph to owned `.agents/patterns/_patterns.md`. Record the edited file and user note bytes before the flow. Canonical Framework and Extension sources remain available.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                                                                                             | Scenario                                                                                     | State passed forward                                                                                                                      |
 | ---: | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,4 +45,4 @@ Configure preserves the edited owned file and user note during the form change. 
 
 ## Verification
 
-Check settings, ownership, rendered payload, generated navigation, and actual file bytes independently of reports. Preserve the pre-conversion copies through step 5 to prove retention, then record the distinct replacement authorized by Update at step 8. Verify the user note across the whole flow and compare scoped return bytes and the repeated no-op. Record the run and carry its state as in [verifying a flow](_flows.md#verifying-a-flow), across all 10 steps; the hand-edited preference alternative is the only fork.
+Check settings, ownership, rendered payload, generated navigation, and actual file bytes independently of reports. Preserve the pre-conversion copies through step 5 to prove retention, then record the distinct replacement authorized by Update at step 8. Verify the user note across the whole flow and compare scoped return bytes and the repeated no-op. Record the run and carry its state as in [running a flow](_flows.md#running-a-flow), across all 10 steps; the hand-edited preference alternative is the only fork.

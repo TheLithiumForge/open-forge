@@ -8,15 +8,13 @@ open-forge:
 
 **Who:** A first-time maintainer who wants root metadata and ordinary commands to work together.
 
-**Execution:** This flow is implemented by the published journey class `F27RootFormJourneyTests` under `src/cli/tests/end-to-end/OpenForge.Cli.EndToEndTests/Journeys/`. This definition does not record a passing run.
+**Execution:** This flow is implemented by the published journey class `F27RootFormJourneyTests` under `src/cli/tests/end-to-end/OpenForge.Cli.EndToEndTests/Journeys/`.
 
 ## Starting point
 
 W0, with a hand-authored README and no installation or declared frontmatter preference. Canonical Framework and bundled Extension sources are independently available for byte comparison.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                                                                                      | Scenario                                                                                                     | State passed forward                                                                                         |
 | ---: | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
@@ -65,4 +63,4 @@ The workspace records root form, delivers current Framework and Extension conten
 
 ## Verification
 
-Observe files, settings, ownership, and recovery state independently of printed output. Compare the entire canonical delivery with an independent root rendering and projected navigation. Record the run and carry its state as in [verifying a flow](_flows.md#verifying-a-flow), across all 12 steps; the four explicit alternatives are the only forks.
+Observe files, settings, ownership, and recovery state independently of printed output. Compare the entire canonical delivery with an independent root rendering and projected navigation. Record the run and carry its state as in [running a flow](_flows.md#running-a-flow), across all 12 steps; the four explicit alternatives are the only forks.

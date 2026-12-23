@@ -8,15 +8,13 @@ open-forge:
 
 **Who:** A maintainer or agent running more than one command.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Starting point
 
 LOCK with a reproducible live first writer and a second independently prepared workspace.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                                | Scenario                                            | State passed forward                                                    |
 | ---: | ------------------------------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -44,9 +42,5 @@ Scenarios: [X09](../scenarios/experience.md#x09).
 Concurrency is controlled by actual ownership, and the user receives accurate retry guidance.
 
 ## Verification
-
-Follow the shared rules for [verifying a flow](_flows.md#verifying-a-flow).
-
-## Task 86 Runtime Expectations
 
 Check locking and new recovery bundles against [Runtime State Of Writing Commands](../../shared-operation-contract.md#runtime-state-of-writing-commands).

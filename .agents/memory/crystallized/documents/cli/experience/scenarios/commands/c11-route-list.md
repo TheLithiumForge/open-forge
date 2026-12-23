@@ -6,25 +6,21 @@ open-forge:
 
 # route list: scenario collection
 
-See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
+**Read with:** the [rules for every case](../_scenarios.md#reading-the-cases) and the `route list` [Interface](../../../contracts/route/list/interface.md) and [Behavior](../../../contracts/route/list/behavior.md).
 
 **Goal:** Explore available material with names I can use in the next command.
-
-Existing baseline: [Interface](../../../contracts/route/list/interface.md), [Behavior](../../../contracts/route/list/behavior.md). Exact interface and output differences must be reconciled before implementation.
-
-See the [complete assessment](../../assessment.md).
 
 ## C11-01
 
 **Situation:** Roots depth 1
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show the default depth-one tree with usable source IDs and only truthful hidden-child hints.
+**Disposition:** Added.
 
 ### Starting point
 
 ROUTES contains known roots and direct descendants.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -44,13 +40,13 @@ Compare displayed depth and IDs against authored topology; run a shown ID throug
 
 **Situation:** Subtree
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: List the selected subtree without blending sibling roots into it.
+**Disposition:** Added.
 
 ### Starting point
 
 guidance has two children and patterns contains unrelated material.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -70,13 +66,13 @@ Verify parent/child structure and the exact selected boundary.
 
 **Situation:** Depth all
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show the full selected tree without an arbitrary display cap.
+**Disposition:** Added.
 
 ### Starting point
 
 Use a finite nested route tree with several levels.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -96,13 +92,13 @@ Count all eligible descendants independently and inspect for silent ellipses.
 
 **Situation:** Depth 0
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Treat zero as a valid depth and show only the contract-defined subject level.
+**Disposition:** Added.
 
 ### Starting point
 
 Select guidance with known children.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -122,13 +118,13 @@ Verify it is not rejected as invalid or coerced to depth one.
 
 **Situation:** Empty subtree
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that the selected scope has no child routes, not that its reference is invalid.
+**Disposition:** Added.
 
 ### Starting point
 
 guidance/empty is a valid empty routed scope.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -148,13 +144,13 @@ Confirm the entrypoint exists and the independently inspected child set is empty
 
 **Situation:** Unknown source
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the unknown reference and avoid an empty-tree success.
+**Disposition:** Added.
 
 ### Starting point
 
 The requested source is absent.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -174,13 +170,13 @@ Verify no parent or nearest-match fallback.
 
 **Situation:** Invalid depth
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the invalid depth and accepted forms.
+**Disposition:** Added.
 
 ### Starting point
 
 A valid source is paired with a negative depth.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -200,13 +196,13 @@ Verify depth zero remains valid in its separate case; do not use one rule for bo
 
 **Situation:** Ambiguous source
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the ambiguity instead of combining or selecting trees arbitrarily.
+**Disposition:** Added.
 
 ### Starting point
 
 COLLISION makes the operand resolve to two sources without an interactive choice.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -242,21 +238,17 @@ open-forge route list guidance
 
 **Reviewed target:** List the readable route using its real identity and available authored metadata. Give a concise warning for absent optional metadata, preserve authored bytes, and do not require completion before discovery or reading.
 
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 ## C11-10
 
 **Situation:** Unreadable entrypoint
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show safe available routes and name the branch whose inspection could not finish.
+**Disposition:** Added.
 
 ### Starting point
 
 Deny a selected entrypoint read while another branch remains readable.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -272,19 +264,19 @@ Show safe available routes and name the branch whose inspection could not finish
 
 Compare displayed partial topology and coverage; no fake empty branch or invented descendant count.
 
-**Execution constraint:** Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
+**Execution constraint:** `READ-DENIED`.
 
 ## C11-11
 
 **Situation:** Loader malformed
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the loader problem and avoid inventing a usable root graph.
+**Disposition:** Added.
 
 ### Starting point
 
 The actual Loader is readable and parsed, but its root declarations are ambiguous. A separate scenario covers a Loader that cannot be parsed at all.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -304,23 +296,19 @@ Verify loader bytes remain unchanged and normal child warnings cannot hide this 
 
 **Situation:** Outcome 07
 
-**Disposition:** Deferred; not selected yet. No concrete unexpected failure mechanism or reproducible fixture is supplied; a generic outcome row adds no executable user scenario yet.
-
-**Required before reconsideration:** Supply a plausible public/OS failure mechanism and independently verified fixture; do not inject arbitrary private result states.
+**Disposition:** Deferred; not selected yet: no failure mechanism.
 
 ## C11-S08
 
 **Situation:** Outcome 08
 
-**Disposition:** Deferred; not selected yet. Repeated cancellation outcome without a concrete signal boundary; retain X09 as the shared invariant until a distinct fixture earns coverage.
-
-**Required before reconsideration:** Use a real signal-capable process and deterministic observed boundary; a timeout or invalid argument is not cancellation. Use a genuine capability-appropriate terminal and preserve actual prompt/signal evidence.
+**Disposition:** Deferred; not selected yet: no signal boundary.
 
 ## C11-12
 
 **Situation:** Loader cannot establish root declarations
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report incomplete root discovery; do not invent the usual standard roots or call the workspace empty.
+**Disposition:** Added.
 
 ### Starting point
 

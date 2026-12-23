@@ -8,21 +8,17 @@ open-forge:
 
 **Who:** A maintainer who expects a move command to preserve navigability.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Review adjustment
 
 Move within Guidance, from guidance/notes to guidance/team/moved-note, so this navigation check does not accidentally turn advice into a Pattern. Initialize the destination scope as fixture setup.
-
-This desired behavior is pending flow validation before test implementation. A current CLI disagreement is recorded as evidence, not copied into the expectation.
 
 ## Starting point
 
 LINKS with a relocation-sensitive outgoing link and authored incoming links from more than one scope.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                  | Scenario                                                 | State passed forward                                                             |
 | ---: | ----------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -54,7 +50,3 @@ Scenarios: [C16-11](../scenarios/commands/c16-route-move.md#c16-11).
 ## Final result
 
 The route has one new location and its authored relationships still work.
-
-## Verification
-
-Follow the shared rules for [verifying a flow](_flows.md#verifying-a-flow).

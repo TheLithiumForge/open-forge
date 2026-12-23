@@ -6,9 +6,30 @@ open-forge:
 
 # Command Scenarios
 
-## Task 79 coverage
+The [Scenarios page](../_scenarios.md#reading-the-cases) explains how to read these cases. Three situations are the same for several commands and stand here once. A case that links here adds only what is specific to its command.
 
-Task 79 changes X02 to X05 and X16 and adds X32 to X50 for completion, identity evidence, safety and batch continuation. Command cases C05-13 to C05-22, C02-13 to C02-20 and C06-14 to C06-24 support changed F03, F05 and F08 and new F29 to F31. These specify current command behavior. The Task record retains accepted form and folder-rename decisions and historical outputs.
+## Lock Held
+
+- **Starting point:** `LOCK` holds the selected workspace while the request would otherwise be valid.
+- **Expected result:** Explain that another operation is using this workspace, without guessing its identity or suggesting deletion of its lock file. Make no change.
+- **Verification:** Compare the complete no-write evidence for everything that the case says must be preserved. Nothing may be applied partially.
+
+## Unavailable Required Input
+
+C04-S07, C06-S08, C13-S05, C14-S05 and C15-S06 run their own command in this state:
+
+- **Starting point:** Use `READ-DENIED` on an actually required ordinary source, Template, route input or recovery fact for this operation. An ownership-only observation is not a required-input failure where the command's explicit ownership contract says otherwise.
+- **Expected result:** Name the unavailable required fact and its consequence. Do not infer a complete empty inventory or apply a partial mutation plan.
+- **Verification:** Prove the read failure and why this input is required. Verify known safe facts remain distinct from unknown values and that no target effect started.
+
+## Library Ownership Without Claims
+
+C24-05, C24-07, C24-08, C25-08, C25-10 and C27-11 share this result:
+
+- **Expected result:** Report a completed ownership observation, select no claim, and keep unavailable counts unknown. Distinguish a missing, unreadable or unusable record from a valid empty record. Do not invent an unknown-ID error. Preserve every file.
+- **Verification:** Independently establish the record state and unchanged workspace. Verify no source inventory or selected Library was fabricated. A separate valid-record unknown-ID case must remain invalid-input.
+
+These cases follow the explicit forgiving-ownership behavior in the supplied contract, not the obsolete capture status.
 
 ## Entries
 

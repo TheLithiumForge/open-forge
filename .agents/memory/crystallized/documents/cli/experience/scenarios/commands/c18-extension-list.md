@@ -6,25 +6,21 @@ open-forge:
 
 # extension list: scenario collection
 
-See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
+**Read with:** the [rules for every case](../_scenarios.md#reading-the-cases) and the `extension list` [Interface](../../../contracts/extension/list/interface.md) and [Behavior](../../../contracts/extension/list/behavior.md).
 
 **Goal:** See what is installed and what is available, without confusing missing evidence with an empty catalogue.
-
-Existing baseline: [Interface](../../../contracts/extension/list/interface.md), [Behavior](../../../contracts/extension/list/behavior.md). Exact interface and output differences must be reconciled before implementation.
-
-See the [complete assessment](../../assessment.md).
 
 ## C18-01
 
 **Situation:** None installed
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Distinguish Installed none from the available packages and describe available choices.
+**Disposition:** Added.
 
 ### Starting point
 
 Use W1 with a known empty Extension ownership section and the pinned readable catalogue.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -44,13 +40,13 @@ Compare installed and available sets independently; empty installed is not unkno
 
 **Situation:** One installed
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: List toolkit in installed and available contexts with the correct matching marker.
+**Disposition:** Added.
 
 ### Starting point
 
 toolkit is installed with verified receipts and the matching pinned source is readable.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -66,19 +62,17 @@ List toolkit in installed and available contexts with the correct matching marke
 
 Verify one row per package per block; this deliberate appearance in two blocks is not a duplicate defect.
 
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## C18-03
 
 **Situation:** Installed only
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show only the installed selection without pretending available packages were absent.
+**Disposition:** Added.
 
 ### Starting point
 
 Installed receipts are readable; the catalogue contains additional uninstalled packages.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -98,13 +92,13 @@ Compare requested sections and ensure availability enumeration does not leak int
 
 **Situation:** Available only
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show the available catalogue with useful descriptions.
+**Disposition:** Added.
 
 ### Starting point
 
 A readable catalogue contains installed and uninstalled packages.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -124,13 +118,13 @@ Compare package identities, descriptive versions and dependency bundle sizes to 
 
 **Situation:** Explicit source
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Identify the selected source and list its packages, not the bundled defaults.
+**Disposition:** Added.
 
 ### Starting point
 
 CAT is a readable external catalogue with package versions distinct from bundled ones.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -150,13 +144,13 @@ Verify actual source identity and displayed versions; custom-source continuation
 
 **Situation:** No ownership record
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that installed packages cannot be established while still listing known available packages.
+**Disposition:** Added.
 
 ### Starting point
 
 Remove only the ownership lock; leave the available catalogue readable.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -176,13 +170,13 @@ Verify no ownership reconstruction and no Installed none claim for unavailable o
 
 **Situation:** Source unreadable
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say available packages could not be listed from that source, preserving any independently known installed rows.
+**Disposition:** Added.
 
 ### Starting point
 
 Explicit CAT exists but cannot be read by the invoking account.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -196,21 +190,21 @@ Say available packages could not be listed from that source, preserving any inde
 
 ### Verification
 
-Confirm read denial and no fallback to bundled packages without explicit disclosure.
+Confirm no fallback to bundled packages without explicit disclosure.
 
-**Execution constraint:** Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
+**Execution constraint:** `READ-DENIED`.
 
 ## C18-08
 
 **Situation:** Installed source missing
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Keep the installed identity and say its recorded source is missing.
+**Disposition:** Added.
 
 ### Starting point
 
 A valid installed receipt names a source directory that has been removed.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -230,13 +224,13 @@ Verify installed content is not declared absent merely because its source disapp
 
 **Situation:** Installed source unavailable
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Distinguish an unavailable source from a missing one and retain known installed facts.
+**Disposition:** Added.
 
 ### Starting point
 
 The recorded source exists but access is denied; installed claims remain readable.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -252,19 +246,19 @@ Distinguish an unavailable source from a missing one and retain known installed 
 
 Verify the actual access state. The output Situations annotations explicitly classify this subtype as incomplete; do not collapse it into source-missing.
 
-**Execution constraint:** Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
+**Execution constraint:** `READ-DENIED`.
 
 ## C18-10
 
 **Situation:** Installed source invalid
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the invalid manifest cause without describing it as an unreadable file.
+**Disposition:** Added.
 
 ### Starting point
 
 The recorded source is readable but its manifest is malformed or lacks required fields.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -284,13 +278,13 @@ Verify readable malformed bytes and preserve installed claims. The output Situat
 
 **Situation:** Installed source blocked
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the unsafe source boundary, without following it or presenting it as ordinary absence.
+**Disposition:** Added.
 
 ### Starting point
 
 A recorded source now resolves through an unsafe or forbidden boundary.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -310,13 +304,13 @@ Inspect links without following them and verify no external scan.
 
 **Situation:** Installed files changed
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say the installed file changed and point to inspection of toolkit.
+**Disposition:** Added.
 
 ### Starting point
 
 One file owned by toolkit differs semantically from the currently intended source.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -332,19 +326,17 @@ Say the installed file changed and point to inspection of toolkit.
 
 Compare current intended source and disk bytes; do not rely on a stale recorded baseline hash.
 
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## C18-13
 
 **Situation:** Installed files missing
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the missing installed file without calling the whole package uninstalled.
+**Disposition:** Added.
 
 ### Starting point
 
 One valid owned toolkit path is absent, while its source is readable.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -360,19 +352,17 @@ Name the missing installed file without calling the whole package uninstalled.
 
 Compare exact claimed paths to directory entries and preserve distinct changed/missing counts.
 
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## C18-14
 
 **Situation:** Installed target blocked
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that the target cannot be checked safely and do not follow it.
+**Disposition:** Added.
 
 ### Starting point
 
 A claimed target has unsafe linked ancestry or another prohibited identity boundary.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -392,13 +382,13 @@ Verify no unsafe target read and no fabricated file comparison.
 
 **Situation:** Installed target unavailable
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say the installed target could not be read completely and preserve known package identity.
+**Disposition:** Added.
 
 ### Starting point
 
 A claimed target is ordinary and safely located but genuinely unreadable.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -414,7 +404,7 @@ Say the installed target could not be read completely and preserve known package
 
 Distinguish unavailable comparison from a changed-file result.
 
-**Execution constraint:** Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
+**Execution constraint:** `READ-DENIED`.
 
 ## C18-16
 
@@ -426,13 +416,13 @@ Distinguish unavailable comparison from a changed-file result.
 
 **Situation:** Source invalid
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the exact invalid source shape and required manifest information.
+**Disposition:** Added.
 
 ### Starting point
 
 Explicit CAT is readable but is neither a valid package nor a valid package folder.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -452,13 +442,13 @@ Verify no fallback catalogue and no attempt to repair or invent the manifest.
 
 **Situation:** Source blocked
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the source boundary and stop safely.
+**Disposition:** Added.
 
 ### Starting point
 
 Explicit source overlaps a forbidden workspace or unsafe path boundary.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -478,13 +468,13 @@ Verify no traversal into the forbidden path and no mutation.
 
 **Situation:** Invalid input
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the invalid command form.
+**Disposition:** Added.
 
 ### Starting point
 
 Pass an unsupported positional operand to this operand-free command.
 
-Fixture: `PACKAGES`. fixture recipe; not instantiated.
+Fixture: `PACKAGES`.
 
 ### Steps
 
@@ -500,20 +490,14 @@ Explain the invalid command form.
 
 Check parser classification and no automatic interpretation as inspect or install.
 
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## C18-S07
 
 **Situation:** Outcome 07
 
-**Disposition:** Deferred; not selected yet. No concrete unexpected failure mechanism or reproducible fixture is supplied; a generic outcome row adds no executable user scenario yet.
-
-**Required before reconsideration:** Supply a plausible public/OS failure mechanism and independently verified fixture; do not inject arbitrary private result states.
+**Disposition:** Deferred; not selected yet: no failure mechanism.
 
 ## C18-S08
 
 **Situation:** Outcome 08
 
-**Disposition:** Deferred; not selected yet. Repeated cancellation outcome without a concrete signal boundary; retain X09 as the shared invariant until a distinct fixture earns coverage.
-
-**Required before reconsideration:** Use a real signal-capable process and deterministic observed boundary; a timeout or invalid argument is not cancellation. Use a genuine capability-appropriate terminal and preserve actual prompt/signal evidence.
+**Disposition:** Deferred; not selected yet: no signal boundary.

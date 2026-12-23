@@ -6,13 +6,9 @@ open-forge:
 
 # status: scenario collection
 
-See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
+**Read with:** the [rules for every case](../_scenarios.md#reading-the-cases) and the `status` [Interface](../../../contracts/status/interface.md) and [Behavior](../../../contracts/status/behavior.md).
 
 **Goal:** Know whether this workspace is ready, without changing it.
-
-Existing baseline: [Interface](../../../contracts/status/interface.md), [Behavior](../../../contracts/status/behavior.md). Exact interface and output differences must be reconciled before implementation.
-
-See the [complete assessment](../../assessment.md).
 
 ## C01-01
 
@@ -36,21 +32,19 @@ open-forge status
 
 ### Verification
 
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 **Execution constraint:** Start from a verified uninstalled workspace.
 
 ## C01-02
 
 **Situation:** Healthy
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say the Framework is installed and current; show measured startup cost, not a diagnostic dump.
+**Disposition:** Added.
 
 ### Starting point
 
 W1 has verified current Framework content, complete checks and no unrelated warning fixture.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -70,13 +64,13 @@ Compare each stated measure with its declared source set; inspect all emitted li
 
 **Situation:** Healthy with extension
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report a healthy installation and the actual installed Extension context, without treating the Extension as drift.
+**Disposition:** Added.
 
 ### Starting point
 
 Install the pinned toolkit package and its declared dependencies into W1; verify their content before this check.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -92,19 +86,17 @@ Report a healthy installation and the actual installed Extension context, withou
 
 Count distinct installed packages separately from dependency memberships and from files.
 
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## C01-04
 
 **Situation:** Changed managed file
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Identify the file that differs from the current selected source.
+**Disposition:** Added.
 
 ### Starting point
 
 Change one owned Framework file's meaning, preserving valid Markdown and route metadata.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -124,13 +116,13 @@ Compare hashes and known ownership; verify that status did not undo the edit.
 
 **Situation:** Missing managed file
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the missing file and explain the consequence.
+**Disposition:** Added.
 
 ### Starting point
 
 Remove one owned leaf file, leaving the rest of the installation readable.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -150,13 +142,13 @@ Compare unique affected paths with headline N; verify absence remains absence af
 
 **Situation:** Stale entries
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Identify the stale navigation and the applicable indexing action.
+**Disposition:** Added.
 
 ### Starting point
 
 Add one fully valid unowned route file without changing its parent's Entries list.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -176,13 +168,13 @@ Compare authored child inventory with the parent list; inspect any competing cha
 
 **Situation:** Recovery bundle present
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the leftover recovery item and the applicable cleanup action.
+**Disposition:** Added.
 
 ### Starting point
 
 Use RECOVERY with one verified leftover bundle for this workspace and no other drift.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -202,13 +194,13 @@ Match the subject to the external recovery inventory; verify status does not rem
 
 **Situation:** Library link missing
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Identify the missing Library link and the specific Library sync action.
+**Disposition:** Added.
 
 ### Starting point
 
 Use LIB; unlink one registered destination without touching its source.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -234,7 +226,7 @@ Compare the destination directory entry, registration and untouched source bytes
 
 Keep W1 content but remove only the generated ownership lock in the disposable fixture.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -246,15 +238,11 @@ open-forge status
 
 **Reviewed target:** Report independently known installation and content facts, explain that ownership-based comparisons are unavailable, and preserve unknown values. Continue other checks and leave all files unchanged.
 
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 ## C01-10
 
 **Situation:** Unreadable entry file
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say which checks could not finish and which source could not be read.
+**Disposition:** Added.
 
 ### Starting point
 
@@ -274,21 +262,21 @@ Say which checks could not finish and which source could not be read. Do not equ
 
 ### Verification
 
-Independently confirm access denial under the running account; inspect each dependent measurement for unavailable status.
+Inspect each dependent measurement for unavailable status.
 
-**Execution constraint:** Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
+**Execution constraint:** `READ-DENIED`.
 
 ## C01-11
 
 **Situation:** Blocked workspace
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the selected missing workspace and stop.
+**Disposition:** Added.
 
 ### Starting point
 
 Supply an explicit nonexistent workspace path; keep a healthy parent workspace beside it.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -308,13 +296,13 @@ Check the parent's hashes and captured output for accidental parent discovery.
 
 **Situation:** Invalid input
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the invalid value before any workspace work.
+**Disposition:** Added.
 
 ### Starting point
 
 W1 is healthy; the only defect is an unsupported global detail value.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -334,13 +322,13 @@ Verify nonzero invalid-input exit and no writes; do not demand a domain headline
 
 **Situation:** Outcome 06
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report both the known attention item and incomplete checks.
+**Disposition:** Added.
 
 ### Starting point
 
 One owned file is independently known changed; a different required entry file is unreadable.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -356,23 +344,19 @@ Report both the known attention item and incomplete checks. Do not let either fa
 
 Compare unique affected paths and per-measurement availability, not finding-row totals.
 
-**Execution constraint:** Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
+**Execution constraint:** `READ-DENIED`.
 
 ## C01-S09
 
 **Situation:** Outcome 09
 
-**Disposition:** Deferred; not selected yet. No concrete unexpected failure mechanism or reproducible fixture is supplied; a generic outcome row adds no executable user scenario yet.
-
-**Required before reconsideration:** Supply a plausible public/OS failure mechanism and independently verified fixture; do not inject arbitrary private result states.
+**Disposition:** Deferred; not selected yet: no failure mechanism.
 
 ## C01-S10
 
 **Situation:** Outcome 10
 
-**Disposition:** Deferred; not selected yet. Repeated cancellation outcome without a concrete signal boundary; retain X09 as the shared invariant until a distinct fixture earns coverage.
-
-**Required before reconsideration:** Use a real signal-capable process and deterministic observed boundary; a timeout or invalid argument is not cancellation. Use a genuine capability-appropriate terminal and preserve actual prompt/signal evidence.
+**Disposition:** Deferred; not selected yet: no signal boundary.
 
 ## C01-13
 
