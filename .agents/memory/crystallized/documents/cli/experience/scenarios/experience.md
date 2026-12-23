@@ -238,6 +238,7 @@ Choose pre-effect or post-effect wording from verified stage and event. A saved 
 
 ### Verification
 
+- Require deterministic synchronization at the interruption point, or mark the run blocked by fixture.
 - Inspect actual effect receipts and settings separately from content.
 - Do not assume every command supports rollback or that every failed operation retains a usable bundle.
 

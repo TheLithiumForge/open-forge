@@ -6,13 +6,13 @@ open-forge:
 
 # User Flows
 
-These flows define useful user outcomes selected under the maintainer's request. The [review boundary](../_experience.md) distinguishes intended behavior, existing contracts and actual run evidence, and says which targets need validation before new tests.
+These flows define useful user outcomes selected under the maintainer's request. The [review boundary](../_experience.md) distinguishes intended behavior, existing contracts and actual run evidence, and says what must be validated before new tests.
 
 ## Running A Flow
 
 Run the steps on the actual resulting state. Carry that state between steps and fork only at an explicit alternative. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
-Observe the resulting files and links independently of printed output. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome, state and communication verdicts in a run record. Inclusion of a flow records a reviewed user outcome, not a passing implementation.
+Observe the resulting files and links independently of printed output. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome, state and communication verdicts in a run record. F25, F26 and the [Task 79 flows](#task-79-flows) say themselves what to record. Inclusion of a flow records a reviewed user outcome, not a passing implementation.
 
 The Review adjustments of F09, F10, F15, F17, F18, F21 and F22 are desired behavior, pending flow validation before test implementation. Record a current CLI disagreement as evidence instead of copying it into the expectation.
 
@@ -20,7 +20,7 @@ The Review adjustments of F09, F10, F15, F17, F18, F21 and F22 are desired behav
 
 F03, F05, F08 and F29 to F31 describe journeys that the current CLI implements. The [Task record](../../../../../archived/cli-development/tasks/task79-forgiving-maintenance.md) retains the design decisions, including metadata form and folder renames, and historical outputs and reproduction evidence. The [maintenance design](../../technical-designs/forgiving-maintenance.md) and command contracts define completion, rename proof, protected sources and the next action.
 
-[Running a flow](#running-a-flow) applies here too. In addition, record changed paths, body and existing-field bytes, then run the printed next action. A snapshot alone does not prove preservation or a clean Doctor.
+[Running a flow](#running-a-flow) applies here too, except for what to record. Record stdout, stderr, exit, changed paths, body and existing-field bytes, then run the printed next action. A snapshot alone does not prove preservation or a clean Doctor.
 
 Every one of these flows has the same final result. Files are discoverable and links resolve after all named choices or edits. Authored bodies and existing metadata survive. No guessed target is adopted.
 

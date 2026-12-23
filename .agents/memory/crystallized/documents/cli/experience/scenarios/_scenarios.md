@@ -15,7 +15,7 @@ These are reviewed user outcomes. Each stable ID identifies one reviewed source 
 
 Describe expected behavior before executing it, and keep real state checks separate from text snapshots. Multiple named snapshots can capture different steps or views of one test. Use direct assertions for meaning and effects, not arbitrary strings. Record the actual outcome, state and communication separately from the case.
 
-The [Experience scope](../_experience.md#scope-and-acceptance) says which targets are current behavior and which need validation before new tests. The linked command contracts define the exact existing interface, output and operation behavior. Where a case differs, reconcile the difference before implementation.
+The [Experience scope](../_experience.md#scope-and-acceptance) says which targets are current behavior and what must be validated before new tests. Current command contracts define the exact existing interface, output and operation behavior. Where a case differs, reconcile the difference before implementation.
 
 ### Dispositions
 
@@ -42,7 +42,7 @@ A Fixture line names a recipe from [Experience Fixtures](../fixtures.md), not an
 
 Verify every case that states a **Reviewed target** this way. Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
 
-In the cross-command collection, the person also sees an explanation of the independently observed result, useful warning or genuinely necessary stop. Avoid requiring the user to repair unrelated content. Exact copy remains to be reviewed against the current interface.
+In a cross-command case with a **Reviewed target**, the person also sees an explanation of the independently observed result, useful warning or genuinely necessary stop. Avoid requiring the user to repair unrelated content. Exact copy remains to be reviewed against the current interface.
 
 ## Task 79 coverage
 

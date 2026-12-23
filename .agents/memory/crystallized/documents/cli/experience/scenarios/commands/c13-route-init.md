@@ -103,7 +103,7 @@ Fixture: `ROUTES`.
 ### Steps
 
 ```text
-open-forge route init guidance/team --framework
+open-forge route init memory/release-notes/working --framework
 ```
 
 ### Expected result
@@ -207,7 +207,7 @@ Fixture: `W0`.
 ### Steps
 
 ```text
-open-forge route init guidance/team --framework
+open-forge route init memory/release-notes/working --framework
 ```
 
 ### Expected result

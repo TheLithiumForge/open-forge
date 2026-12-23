@@ -46,7 +46,7 @@ The table gives the disposition of every supplied case by the last part of its I
 | [C28 library detach](scenarios/commands/c28-library-detach.md)       | 01 to 03, 07 to 13                               | 04 to 06                             | S05      |           |
 | [X cross-command](scenarios/experience.md)                           | 01, 06, 08 to 11, 14, 16, 17, 20 to 24, 26 to 30 | 02 to 05, 07, 12, 13, 15, 18, 19, 25 |          |           |
 
-## Changed By Task 79
+## Targets Replaced Later
 
 [Task 79](scenarios/_scenarios.md#task-79-coverage) later replaced the targets of five cases. They were selected for these situations and reasons:
 
@@ -57,6 +57,8 @@ The table gives the disposition of every supplied case by the last part of its I
 | [X04](scenarios/experience.md#x04) | Preview metadata assistance without claiming it happened                        | Improved and added | Preview should describe useful navigation work, not automatic metadata scaffolding.                                |
 | [X05](scenarios/experience.md#x05) | Do not treat missing, partial, malformed and unreadable metadata as one problem | Improved and added | The distinction is valuable, but metadata assistance and whole-operation blocking contradict the forgiving target. |
 | [X16](scenarios/experience.md#x16) | Judge partial repair within the actual repair scope                             | Added              | Unrelated problems do not automatically invalidate a completed selected repair.                                    |
+
+C28-09, C28-11 and C27-13 were added for one reason: "Report a completed ownership observation, select no claim, and keep unavailable counts unknown." Task 50 replaced the targets of C28-09 and C28-11. C27-13 now follows the [Library Sync contract](../contracts/library/sync/interface.md), which blocks on an invalid lock. The cases state the current targets.
 
 ## Added Scenarios
 

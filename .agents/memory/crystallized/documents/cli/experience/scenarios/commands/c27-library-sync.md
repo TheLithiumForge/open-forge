@@ -338,7 +338,7 @@ Report the invalid ownership record and stop before any effect. Select no claim,
 
 ### Verification
 
-Verify the unchanged workspace as for [Library ownership without claims](_commands.md#library-ownership-without-claims).
+Use all verification checks of [Library ownership without claims](_commands.md#library-ownership-without-claims).
 
 ## C27-14
 

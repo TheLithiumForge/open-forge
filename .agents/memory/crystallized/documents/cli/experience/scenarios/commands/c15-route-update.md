@@ -288,6 +288,10 @@ open-forge route update guidance/notes --description "Current team operating not
 
 Do not modify metadata or navigation.
 
+### Verification
+
+Confirm byte-identical preservation.
+
 ## C15-12
 
 **Situation:** Write failed partial

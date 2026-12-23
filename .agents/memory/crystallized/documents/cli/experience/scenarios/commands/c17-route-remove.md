@@ -234,7 +234,7 @@ Compare all source and reference paths; unknown links must not be represented as
 
 ### Starting point
 
-The [lock is held](_commands.md#lock-held) during an otherwise valid removal.
+The [lock is held](_commands.md#lock-held) for the selected workspace.
 
 Fixture: `LINKS`.
 

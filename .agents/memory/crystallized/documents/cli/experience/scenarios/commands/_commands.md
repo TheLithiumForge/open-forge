@@ -10,9 +10,9 @@ The [Scenarios page](../_scenarios.md#reading-the-cases) explains how to read th
 
 ## Lock Held
 
-- **Starting point:** `LOCK` holds the selected workspace while the request would otherwise be valid.
-- **Expected result:** Explain that another operation is using this workspace, without guessing its identity or suggesting deletion of its lock file. Make no change.
-- **Verification:** Compare the complete no-write evidence for everything that the case says must be preserved. Nothing may be applied partially.
+- **Starting point:** [`LOCK`](../../fixtures.md#capability-dependent-cases) holds the selected workspace.
+- **Expected result:** Explain that another operation is using this workspace. As for [every lock failure](../../../shared-operation-contract.md#lock-failure-reporting), do not suggest deleting the lock. Make no change.
+- **Verification:** Compare the bytes of every path that the blocked request could write, before and after it, and check that it created no file or directory. The paths that a case names are only the ones to look at first.
 
 ## Unavailable Required Input
 
@@ -24,7 +24,7 @@ C04-S07, C06-S08, C13-S05, C14-S05 and C15-S06 run their own command in this sta
 
 ## Library Ownership Without Claims
 
-C24-05, C24-07, C24-08, C25-08, C25-10 and C27-11 share this result:
+C24-05, C24-07, C24-08, C25-08, C25-10 and C27-11 share this result. C27-13 uses only the verification:
 
 - **Expected result:** Report a completed ownership observation, select no claim, and keep unavailable counts unknown. Distinguish a missing, unreadable or unusable record from a valid empty record. Do not invent an unknown-ID error. Preserve every file.
 - **Verification:** Independently establish the record state and unchanged workspace. Verify no source inventory or selected Library was fabricated. A separate valid-record unknown-ID case must remain invalid-input.

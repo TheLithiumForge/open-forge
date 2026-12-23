@@ -336,7 +336,7 @@ Doctor compares the intended payload rendered to root and finds no managed-conte
 
 ## Task 79 Cases
 
-These cases run `open-forge doctor` on the state of the linked scenario and follow the [Task 79 rules](../_scenarios.md#task-79-coverage).
+These cases run `open-forge doctor` with the selected workspace on the state of the linked scenario. Record streams and exit, then run the printed continuation on the same state. The [Task 79 rules](../_scenarios.md#task-79-coverage) hold the full checks.
 
 | Case   | Situation                                                | Scenario                                                                                                  |
 | ------ | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |

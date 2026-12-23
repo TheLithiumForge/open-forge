@@ -408,7 +408,7 @@ open-forge repair --automatic
 
 ## Task 79 Cases
 
-These cases run `open-forge repair --automatic` on the state of the linked scenario and follow the [Task 79 rules](../_scenarios.md#task-79-coverage).
+These cases run `open-forge repair --automatic` with the selected workspace on the state of the linked scenario. Preview first, then apply. Record streams and exit, then run the printed continuation on the same state. The [Task 79 rules](../_scenarios.md#task-79-coverage) hold the full checks.
 
 | Case   | Situation                                                    | Scenario                                                                                            |
 | ------ | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |

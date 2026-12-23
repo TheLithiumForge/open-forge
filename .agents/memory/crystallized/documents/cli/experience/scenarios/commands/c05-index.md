@@ -224,6 +224,10 @@ Fixture: `ROUTES`.
 open-forge index
 ```
 
+### Expected result
+
+Do not guess the identity of the other operation.
+
 ## C05-10
 
 **Situation:** Write failed partial
@@ -316,7 +320,7 @@ Index projects the checklist's root Open Forge description and tags. For the sha
 
 ## Task 79 Cases
 
-These cases run `open-forge index` on the state of the linked scenario and follow the [Task 79 rules](../_scenarios.md#task-79-coverage).
+These cases run `open-forge index` with the selected workspace on the state of the linked scenario. Preview first, then apply. Record streams and exit, then run the printed continuation on the same state. The [Task 79 rules](../_scenarios.md#task-79-coverage) hold the full checks.
 
 | Case   | Situation                                               | Scenario                    |
 | ------ | ------------------------------------------------------- | --------------------------- |

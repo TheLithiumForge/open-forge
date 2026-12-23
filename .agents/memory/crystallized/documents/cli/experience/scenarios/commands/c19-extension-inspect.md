@@ -268,8 +268,12 @@ Verify no source mutation and no guessed identity.
 
 **Disposition:** Deferred; not selected yet: no failure mechanism.
 
+**Required before reconsideration:** Also bind the [fixture packages](../../fixtures.md#fixture-packages).
+
 ## C19-S09
 
 **Situation:** Outcome 09
 
 **Disposition:** Deferred; not selected yet: no signal boundary.
+
+**Required before reconsideration:** Also bind the [fixture packages](../../fixtures.md#fixture-packages).
