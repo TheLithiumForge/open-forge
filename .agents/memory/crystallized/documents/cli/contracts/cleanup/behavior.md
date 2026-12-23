@@ -6,40 +6,15 @@ open-forge:
 ---
 
 # Cleanup Behavior Contract
+`cleanup` deletes recognized final recovery bundles and drafts for the selected workspace.
+
+See the [shared rules](../_contracts.md#shared-rules).
 
 ## Workspace Layout
 
 Carry and revalidate the layout observation while retaining the recorded recovery locations and existing catalogue-validation rules. Never reinterpret a recovery path through the content layout.
 
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout).
-
-## Status And Boundary
-
-This is the accepted current Crystallized Behavior Contract for the root
-`open-forge cleanup` operation. The CLI is available as a public beta. [CLI Distribution](../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work. It defines deterministic request and
-workspace resolution, recognized bundle/draft catalogue formation, complete planning,
-preflight, dry-run, deletion, verification, the cleanup-specific monotonic
-recovery exception, result formation, and technology-neutral conformance.
-
-The [Interface Contract](interface.md) owns public syntax, default-all
-selection, catalogue scope, consent, observable effects, statuses, output,
-errors, examples, non-goals, and public verification. This file does not add
-operands, selectors, flags, artifact names, storage schema, JSON fields, numeric
-exits, or implementation technology.
-
-The [Shared Result Coordinates](../shared/result-coordinates/interface.md) define
-the accepted shared structured schema and process-status mapping. The [CLI
-Architecture](../../architecture.md) defines source and runtime boundaries,
-BCL-first filesystem structure, the workspace-lock boundary, and recovery
-identity relationships.
-[Task 20: Cleanup](../../../../../archived/cli-development/tasks/operations/cleanup.md)
-records the development implementation and execution evidence. The shared
-[Global CLI Flags Behavior Contract](../shared/global-flags/behavior.md) owns
-shared request, workspace, presentation, terminal, and repetition meaning.
-Doctor, Repair, Index, lifecycle, package, and Gate 6 sources retain their own
-boundaries; cleanup does not invoke them as public or hidden operations.
+Cleanup runs without calling Doctor, Repair, Index, lifecycle, package or Gate 6 operations, even internally.
 
 ## Operation Flow And Invariants
 
@@ -67,48 +42,7 @@ The operation satisfies these invariants:
 - An eligible item is either a verified final ordinary file or an ordinary
   exact-name draft in the selected normalized workspace bucket and passes final
   validation while Cleanup holds the same-workspace `WorkspaceLockLease`.
-- A final ZIP passes semantic source-generated current schema-v1 manifest
-  validation, including the required immutable typed attribution, admissible
-  typed entry state pairs, exact ordered entry names and counts, declared
-  lengths and hashes, and exact payload-byte checks. This includes an ordinary
-  typed `ordinary-create` entry whose prior state is `Missing` and has no prior
-  payload, and typed `relative-file-link-create` and
-  `relative-file-link-delete` entries whose identity is the exact
-  `relative-file-symbolic-link` kind and raw `/`-separated relative target;
-  absolute targets are invalid. A Library final's valid attribution tuple is
-  exactly `producer: library` with one of `operation: attach`,
-  `operation: sync`, or `operation: detach`, and
-  `subject.kind: workspace` with
-  `subject.identity` equal to the selected workspace key. A draft is exact-name,
-  path-only `Incomplete` support data and never forms preparation; observers do
-  not inspect or use its bytes for attribution.
-- The schema discriminator is exactly `1`. A schema-1 final
-  missing or carrying invalid attribution is malformed/unattributed and remains
-  preserved; when it is a readable ordinary final, it is a warning preservation
-  entry that may coexist with independently eligible removals, but it is never
-  deleted. An unreadable or non-ordinary malformed final, and every unsupported
-  or unavailable final, remains a blocking preserved candidate in its store. No final is
-  migrated, rewritten, repaired, adopted, or inferred. An unknown schema version
-  is unsupported. Cleanup recognizes only current schema-v1 and has no v2, dual
-  reader, compatibility, or migration path. Attribution is an integrity fact,
-  not deletion authority.
-- The exact schema-v1 attribution vocabulary, valid producer/operation/subject
-  combinations, and required non-null workspace identity are defined by the
-  [Mutation And Recovery Technical Design](../../technical-designs/mutation-and-recovery.md#schema-v1-attribution-vocabulary).
-  Cleanup accepts no unknown value or fallback attribution.
-- Cleanup validates Library recovery entries as evidence only. It never extracts
-  or follows a relative link, reads source bytes as payload, applies or restores
-  an entry, invokes Repair, or deletes a Library projection, Library record, or
-  source path.
-- A suffix, age, extension, location, proximity, temporary-looking name, path,
-  or matching bytes alone never establishes provenance or authority.
-- A readable ordinary malformed exact-name final is reported and preserved as a
-  warning and does not block independently eligible deletion. Unsupported,
-  unavailable, unreadable, non-ordinary, or unsafe exact-name candidates are
-  reported and preserved and block deletion in their store. Unknown, user-created, or
-  differently named items remain outside the filtered catalogue and its equality
-  checks. If Cleanup cannot acquire the workspace lease because of contention,
-  it performs no deletion.
+- Apply the [catalogue rules](interface.md#recognized-catalogue) to each store. Never infer attribution or extract a link. If another writer holds the workspace lock, delete nothing.
 - Workspace files, raw evidence and snapshots, source and managed content,
   workspace settings, ownership locks and receipts, generated navigation,
   build outputs,
@@ -152,8 +86,6 @@ Human, TTY, JSON, and other non-interactive requests reach the same normalized
 domain request. No request mode prompts or supplies a missing selector because
 cleanup has no selector.
 
-Read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals remain unknown when coverage is incomplete.
-
 Cleanup uses the existing `WorkspaceLockLease` for cooperating-process
 exclusion. It writes no marker, PID, journal, or lock metadata, never deletes
 the lock file, and makes no activity inference. Exact lock identity, storage,
@@ -181,27 +113,7 @@ For every exact-name candidate admitted to the catalogue, current facts include:
   semantic integrity for a final, or the exact `Incomplete` draft name and
   ordinary-kind fact for a draft. Draft facts remain path-only.
 
-The verified current-v1 facts retain each typed entry's admissible state pair.
-That includes a prior-missing ordinary `Create` without a prior payload and a
-relative-file-link `Create` or `Delete` identity consisting of its exact link
-kind and raw `/`-separated relative target. A verified Library final retains its
-`library`/`attach`, `library`/`sync`, or `library`/`detach` attribution and the
-trusted selected-workspace subject used for validation.
-
-Strict final-bundle recognition may stream each ZIP payload entry through fixed
-bounded buffers solely to validate the exact declared length and lowercase
-SHA-256. Prior-missing ordinary `Create` entries and relative-file-link
-`Create` and `Delete` entries have no source payload; link validation uses only
-the recorded kind and raw `/`-separated relative target. Cleanup never extracts,
-discloses, renders, logs, returns, retains, or materializes payload bytes, and
-validation memory remains independent of payload size.
-
-The filtered candidate catalogue includes:
-
-1. every exact deterministic final name, with semantic validation producing
-   `Verified`, `Malformed`, `Unsupported`, or `Unavailable`; and
-2. every exact deterministic draft name in the selected workspace bucket, with
-   ordinary direct-child files treated as `Incomplete` support data.
+Verify the ordered ZIP entry names and counts against the manifest, then check the exact payload bytes, lengths and hashes under the catalogue rules. Keep the validated entry state pairs and the Library operation and trusted workspace subject.
 
 The resolver does not use age, extension, suffix, location, proximity,
 temporary-looking names, directory membership, or matching bytes as a substitute
@@ -210,19 +122,7 @@ trees.
 
 Unknown or differently named material is preserved and excluded from the
 catalogue and its equality checks. If the selected workspace bucket cannot be
-enumerated, result formation uses `incomplete`. A readable ordinary malformed
-final remains in the catalogue, is excluded from the deletion plan, and is a
-warning preservation entry; independently eligible deletion may continue. An
-unsupported, unavailable, unreadable, non-ordinary, or unsafe exact-name
-candidate remains in the catalogue, is excluded from the deletion plan, and
-blocks every deletion in that store.
-
-Cleanup does not require interpretation of user content. The exact selected
-workspace bucket, deterministic direct-child name, semantic final validation
-when applicable, explicit command intent, and held same-workspace lease provide
-deletion authority. Attribution contributes only to final integrity and does not
-provide deletion authority. Only verified current-v1 final ordinary files and
-ordinary exact-name drafts are eligible.
+enumerated, result formation uses `incomplete`. For each candidate, apply the integrity and deletion rules independently of user content. Attribution contributes only to final integrity. Require the selected bucket and name, command intent, same-workspace lease and final revalidation before deletion.
 
 ## Selection And Plan Formation
 
@@ -353,13 +253,6 @@ Result formation follows the Interface meanings:
 - An unexpected partial deletion or verification event is `failed`.
 - Cancellation without a stronger unsafe residual condition is `cancelled`.
 
-For ordinary conditions, precedence from strongest to weakest is `blocked`,
-`incomplete`, `completed-with-warnings`, then `completed`. Invalid input stops
-first. `failed` and `cancelled` retain their event meaning. The shared
-process-status mapping is
-defined by the [Shared Result
-Coordinates](../shared/result-coordinates/interface.md).
-
 ## Presentation Relationship
 
 Minimal, standard, full, debug, and JSON renderers consume the same typed result.
@@ -368,66 +261,15 @@ verification. Presentation may change framing or density only; it cannot change
 the selected default-all catalogue, hide an exact effect, change status, or
 erase a remaining or residual item.
 
-Primary human `completed`, `completed-with-warnings`, and `incomplete` results use stdout.
-Primary human `invalid-input`, `blocked`, `failed`, and `cancelled` results use
-stderr. JSON emits one complete result on stdout for every semantic status, and
-bounded diagnostics use stderr. The exact structured schema is defined by the
-[Shared Result Coordinates](../shared/result-coordinates/interface.md).
-
 ## Behavioral Conformance
 
-A conforming implementation must demonstrate:
+Run the [public verification cases](interface.md#verification-requirements) in real isolated workspaces. Test filesystem identity, workspace association and both store locations. Also check these cases.
 
-- current-v1 typed recovery-entry validation, including a prior-missing ordinary
-  `Create` without a prior payload and relative-file-link `Create` or `Delete`
-  identity, plus Library `library`/`attach`, `library`/`sync`, and
-  `library`/`detach` attribution with a trusted `workspace` subject matching the
-  selected workspace key; no link following, source-byte payload reads, entry
-  application or restoration, Repair invocation, or Library projection, record,
-  or source deletion;
-- exact request normalization, no operands, no wizard or prompts, shared flag
-  behavior, terminal modes, and exact workspace selection without discovery;
-- exact selected-workspace final and draft names, every exact candidate's current
-  kind and integrity, and incomplete or completed residual state;
-- exact direct-child current file kind, one under-lease re-enumeration, and
-  filtered equality of exact-name candidates and relevant path, kind, and
-  integrity facts, plus preservation and comparison exclusion of all unknown,
-  user-created, differently named, differently keyed, and excluded content;
-- representative payload validation with exact declared
-  lengths and hashes, bounded buffers and memory independent of entry size, and
-  no extraction, disclosure, retention, or materialization;
-- default-all filtered exact-name catalogue formation, deterministic ordering,
-  current-v1 attribution validation, plan eligibility only for verified finals
-  and ordinary drafts, warning preservation of a readable ordinary malformed
-  final alongside independent eligible removal, blocking preservation of
-  unsupported, unavailable, unreadable, non-ordinary, and unsafe exact-name
-  candidates, no arbitrary recursive support-artifact cleanup, and no hidden
-  command;
-- exact dry-run/application candidate-plan parity and no persistent dry-run
-  effects;
-- unavailable local recovery storage, deterministic bundle identity, and no
-  recursive workspace scan.
-- no-lease empty no-op, one live same-workspace `WorkspaceLockLease` before every
-  deletion, one under-lease filtered-candidate and relevant-fact comparison, no
-  effect from unknown names, no deletion on lease contention, and no marker,
-  PID, journal, or lock-metadata write;
-- immediate final semantic validation, ordinary `File.Delete`, absence
-  verification, monotonic deletion, no reverse of
-  verified effects, failure and interruption reporting, residual visibility, and
-  fresh-catalogue rerun convergence;
-- complete no-op repetition without deleting a later replacement;
-- all seven statuses, the accepted reachable `completed-with-warnings` warning
-  condition, ordinary precedence, stream assignment, one-result JSON, exact
-  effect visibility, and bounded diagnostics; and
-- no Doctor, Repair, Index, Framework or Extension lifecycle, package, build,
-  arbitrary filesystem, or Gate 6 documentation/history/release cleanup.
-
-Executable proof uses real isolated workspaces and real filesystem
-identity, workspace association, and external-root boundaries. The CLI
-Architecture defines the accepted parser, filesystem, concurrency, package, and
-source boundaries. The [Mutation And Recovery Technical
-Design](../../technical-designs/mutation-and-recovery.md) defines artifact naming
-and schema; this Behavior Contract does not select another implementation.
+- Check the exact names, file kinds and integrity of all final and draft candidates. Verify both complete and incomplete residual state.
+- If local storage is unavailable, report the limit without scanning the workspace recursively.
+- After interruption or failure, keep verified deletions and report residual state. Rerun from a fresh catalogue.
+- Repeat a complete no-op without deleting a later replacement.
+- Test normal status precedence and bounded diagnostics. Rule out any Gate 6 documentation, history or release cleanup.
 
 ## Related Sources
 
@@ -442,4 +284,4 @@ and schema; this Behavior Contract does not select another implementation.
 
 ## Recovery Stores
 
-At full and debug detail, `data.stores` reports ordered store records with kind, path, coverage, candidates, cause and `safety`, `revalidation` and `verification`. Candidate rows carry their integrity and outcome. Existing aggregate fields remain. Each store has a frozen plan and deletion session. Local deletion can complete when legacy coverage or matching legacy lock authority is unavailable. The result reports completed effects and retained or unknown items even when its aggregate status is incomplete or blocked. Store kinds are `workspace` and `legacy`. Text reports planned or completed deletions, retained items and findings. The separate store records are JSON data.
+Each store has a frozen plan and deletion session. Local deletion can complete when legacy coverage or matching legacy lock authority is unavailable.

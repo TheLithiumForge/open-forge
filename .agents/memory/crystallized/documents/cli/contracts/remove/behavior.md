@@ -5,12 +5,13 @@ open-forge:
 ---
 
 # remove Behavior Contract
-
 The [Interface Contract](interface.md) defines target selection, exclusions and
 restoration. The [CLI Architecture](../../architecture.md) and shared
 [mutation and recovery design](../../technical-designs/mutation-and-recovery.md)
 define implementation boundaries. This contract extends the existing domain
 removal contracts with persistent intent and explicit managed-path removal.
+
+See the [shared rules](../_contracts.md#shared-rules).
 
 ## Workspace Layout
 
@@ -22,8 +23,6 @@ observes current registration and rejects newly route-eligible or protected
 targets rather than falling through after registration drift. Do not invoke a
 nested mutation under a held lease. Missing directory intent alone cannot prove
 a former category's complete route absence.
-
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout).
 
 ## Plan Before Effects
 

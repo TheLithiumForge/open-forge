@@ -6,13 +6,11 @@ open-forge:
 ---
 
 # Doctor Behavior Contract
+Doctor is a read-only command that checks one workspace in six domains.
+For example, if a linked file moves, Doctor checks the evidence for the move
+before it offers a correction. It never applies the correction.
 
-The local-reference domain includes [comment links](../shared/source-references/interface.md#comment-links). It reports missing targets and failed fragments with exact source locations. Moved-target suggestions keep their Git evidence and confidence separate from weak matches.
-
-An unrecognized authored settings version produces one informational
-`workspace.settings-version-unknown` finding. Continue using understood keys,
-including link exclusions, without changing settings, reducing coverage,
-offering a repair action or raising the result status solely for that fact.
+See the [shared rules](../_contracts.md#shared-rules).
 
 ## Workspace Layout
 
@@ -25,44 +23,29 @@ loading are distinct. Preserve their original causes, row conditions, aliases
 and declaration coordinates. Unknown listing is not false. Unlisted alone is
 informational and never proves that no other edge can load the source.
 
-Use the Interface's existing-code outside variants for missing directory,
-missing or competing anchors, unsafe boundary, physical alias and unavailable
-coverage. Retain every safe confirmed fact. Do not manufacture a source for an
-unavailable directory or call a valid compatibility anchor missing. Ground any
-Init continuation in the exact canonical operand and the existing complete
-maintenance prerequisites. Unsafe or unavailable facts grant no automatic
-maintenance authority. Keep outside condition typed and distinct from legacy
-file-inclusion facts. No relisting, registration, restoration, permission grant
-or diagnostic effect follows from these observations.
-
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout).
+Apply the [outside directory rules](interface.md#workspace-layout) to the
+typed directory condition. Keep it separate from file includes. Keep every
+safe confirmed fact. Never invent a source for an unavailable directory.
+Use the exact canonical operand for Init advice only when all maintenance checks pass.
+These facts alone never allow automatic maintenance, relisting, registration,
+restoration or a permission change. They have no diagnostic side effects.
 
 ## Status And Boundary
 
-This file is the accepted current Crystallized Behavior Contract for
-`open-forge doctor`. It defines deterministic request resolution, six-domain
-diagnosis, coverage, finding and candidate formation, result formation,
-read-only safety, and conformance without choosing implementation technology.
-The CLI is available as a public beta. [CLI Distribution](../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work.
+This is the current Crystallized Behavior Contract for `open-forge doctor`.
 
-The [Interface Contract](interface.md) owns the complete public grammar,
-catalogue, observable projections, semantic result names, errors, examples, and
-public verification. This Behavior Contract does not add flags, operands,
-aliases, JSON field names, numeric exits, Library command syntax, parsers,
-storage, or lifecycle mutation. The [Shared Result
+The [Interface Contract](interface.md) defines public input, results and
+verification. This contract adds no syntax, JSON names, exits, Library
+commands or lifecycle changes. It chooses no parser or storage. The [Shared Result
 Coordinates](../shared/result-coordinates/interface.md) define the exact shared
 JSON result schema and exit mapping, while the accepted [CLI
 Architecture](../../architecture.md) defines the implementation boundary. This behavior does not
 duplicate those mechanics or claim their Gate 5 proof.
 
-The operation consumes Framework and Markdown facts without replacing the
-authoritative Framework sources that define their meaning. A link to a related
-source preserves its authority boundary; it does not create a second diagnosis
-rule.
+The Framework and Markdown sources define the facts Doctor uses. Linking to a source
+adds no diagnosis rule.
 
-## Operation Flow And Invariants
+## Operation flow
 
 Doctor follows one complete read-only flow:
 
@@ -76,64 +59,37 @@ validated command input
   -> human or structured rendering
 ```
 
-The operation stops after forming the typed result. It never creates an empty
-mutation plan or enters a mutation lifecycle. It never invokes `repair`, `index`,
-a route operation, a cleanup operation, or a lifecycle operation.
+Doctor stops after forming the typed result. It never enters a mutation
+lifecycle, even to create an empty plan.
 
 For unchanged CLI payload, workspace bytes, and explicit input, Doctor resolves
 the same workspace, runs the same domain checks, preserves the same evidence,
 orders the same findings, and forms the same semantic result. It stores no
 session, report, graph, proposal authority, cache, or historical baseline.
 
-Doctor reads the shared `.agents/open-forge.lock.json` ownership snapshot for
-Framework, Extension and Library facts. Missing or unusable ownership is an
-informational observation, never a persisted-integrity gate. Framework targets
-are compared with the running payload. Library registrations retain their typed
-mapping, source inventory, projection and residual checks under the workspace
-and entry domain. Doctor never invokes a Library mutation, probes link
-capability, adopts content or deletes recovery.
-
-Old state files are ordinary workspace content and are not consulted. The CLI
-embeds Framework and first-party Extension assets with deterministic inventory
-and hash proof; that identifies distributed source, not workspace ownership.
-The lock contains no plan, runtime journal, recovery evidence or session.
+Read one ownership snapshot for all three sets of claims. Keep Library checks
+in the workspace and entry domain. Treat old state files as normal workspace
+content and ignore them for diagnosis. The lock contains no plan, runtime
+journal, operation history, recovery evidence or session.
 
 ## Request Resolution
 
-Request resolution applies the shared Global CLI Flags contract and the exact
-Doctor syntax:
+Use one resolver for the [Doctor syntax](interface.md#syntax).
 
-1. Resolve terminal `--help` or `--version` before workspace selection or domain
-   inspection.
-2. Reject every positional operand and every operation-specific flag because
-   Doctor has none.
-3. Reject unknown flags and malformed or conflicting shared values under the
-   shared contract.
-4. Resolve the exact current directory or exact `--workspace` value without
-   parent, Git-root, package-root, marker, route, or file discovery.
-5. Produce one complete diagnostic request. No request member supplies mutation
-   authority.
+1. Validate the request under the shared global flag rules. Reject unknown
+   flags, malformed or conflicting values and all Doctor operands and local
+   flags, even in terminal modes.
+2. Resolve valid terminal requests before any workspace or domain work.
+3. Otherwise apply [workspace selection](interface.md#workspace-selection)
+   without searching for a marker, route or file.
+4. Form one complete diagnostic request. No input grants permission to write.
 
-Shared Boolean repetition is collapsed according to the shared contract.
-Doctor-specific spellings such as `--automatic`, `--dry-run`, and `--relink`
-are rejected at request resolution. A well-formed global presentation flag does
-not change facts, selection, coverage, finding order, or semantic status.
+## Workspace checks
 
-`--help` and `--version` form terminal informational results without resolving a
-workspace or running a domain. They remain mutually exclusive. A domain operand
-or Doctor-specific flag combined with either terminal mode remains invalid.
-
-## Workspace And Diagnostic Boundary
-
-The workspace stage establishes the exact selected directory and its safe lexical
-and physical boundary before it admits workspace facts. It does not substitute a
-nearby directory, Git root, Loader, or package root.
-
-If the selected value is missing, unavailable, or not a directory, the aggregate
-result is `blocked`. The result still retains the fixed domain identities and
-reports dependent domains as blocked when their boundaries cannot be established.
-It never fabricates an empty workspace, installed Framework, or complete route
-universe.
+Check the selected directory's lexical and physical limits before using any
+workspace facts. If that fails, keep the blocked result and dependent reports
+where safe. Never assume an empty workspace, an installation or a complete
+set of routes.
 
 For a valid directory, the stage records whether the main root, the Loader, and
 other required entry evidence are present and readable. A safely absent
@@ -141,29 +97,13 @@ installation is a fact. The Framework lifecycle domain may report an absent
 installation informationally, while missing evidence needed for another domain
 remains incomplete or blocked.
 
-The admissible inspection universe is the declared workspace, its supported
-Open Forge sources, recognized lifecycle and recovery evidence, and contained
-local-reference targets. Ordinary links do not expand the workspace boundary.
-An outside target is never admitted merely because it is named by a source.
+Check only the declared workspace, supported Open Forge sources, recognized
+lifecycle and recovery evidence and [contained local references](interface.md#local-reference-boundary).
+Apply the same containment checks to explicit Repair relinks.
 
-For the local-reference domain, the resolver admits a supported Markdown source
-and a local target only when both are lexically and physically contained by the
-selected workspace and fall within the declared contained local-reference
-boundary. The normal source universe spans both primary content locations. Supported Markdown
-sources and contained targets outside the primary content locations remain eligible only within that
-same boundary. External URLs, absolute destinations, workspace escapes, physical
-aliases, unreadable targets, and unsupported target kinds do not expand it.
+## Domain order
 
-## Fixed Domain Scheduling
-
-The scheduler runs these domain stages in this fixed order:
-
-1. Workspace and entry.
-2. Recovery and residual state.
-3. Routes, metadata, overwrites, and generated navigation.
-4. Local references.
-5. Framework lifecycle.
-6. Extension lifecycle.
+Run the six stages in the [public domain order](interface.md#purpose-and-boundary).
 
 Every stage produces a domain report, even when a prerequisite is unavailable.
 The scheduler passes safe established facts forward, but it does not use a
@@ -177,117 +117,60 @@ canonical location using deterministic ordinal comparison. Discovery timing,
 filesystem enumeration order, modification time, severity, recommendation, and
 human message do not select the order or an effect.
 
-## Coverage And Aggregate Status
+## Coverage and status
 
-Each domain stage records its declared boundary before checking it. The stage
-forms `complete` coverage only after every check in that boundary ran or was
-resolved as a safe absence. A complete domain can contain warnings, errors,
-safe-exact proposals, guided candidates, or informational facts.
+Record each domain's limits before checking it. Apply the [coverage and
+resolution rules](interface.md#coverage-severity-and-resolution). Count a
+check as complete if it ran or established safe absence. If you can't confirm
+a required identity, containment, authority or other safety condition, mark
+the domain `blocked`. Never count an unavailable value as zero or treat an
+unknown item as known.
 
-The stage forms `incomplete` coverage when safe facts remain but an applicable
-part of the boundary cannot be inspected or trusted. It forms `blocked` coverage
-when a required identity, containment, authority, or other safety boundary cannot
-be established. It never converts an unavailable value into zero or an unknown
-artifact into a known one.
+Combine all six reports using the [status conditions](interface.md#statuses-and-headlines).
+If a required workspace or domain check is unsafe, `blocked` takes precedence
+over `incomplete`.
+Invalid input stops before domain work. Handle caller cancellation and
+interruption as `cancelled` under the shared interruption rules. With complete coverage,
+only actionable warnings or errors produce `completed-with-warnings`.
+Severity and resolution never change coverage. A complete domain can still
+have guided candidates or safe-exact proposals.
 
-Aggregate result formation preserves the public distinctions in the Interface:
+## Findings and proposals
 
-- Invalid request input forms `invalid-input` before domain work.
-- A required unsafe workspace or domain boundary forms `blocked`.
-- A trustworthy but partial required inspection forms `incomplete` when no
-  stronger blocked condition applies.
-- An unexpected execution failure forms `failed`.
-- Caller cancellation or interruption forms `cancelled` according to the
-  accepted interruption boundary.
-- When all six domains have complete coverage, actionable warning or error
-  findings form `completed-with-warnings`.
-- When all six domains have complete coverage and no actionable warning or error
-  remains, the result is `completed`.
+Build one [typed finding](interface.md#finding-contract) from current facts.
+Use its resolution lane to describe a possible next step. A proposal can't
+run or grant lasting permission. A guided candidate needs a choice in a wizard
+or exact input.
 
-The Workspace Library subcatalogue contributes to the existing
-`workspace and entry` coverage. Unavailable Library ownership produces an informational ownership observation
-with complete observation coverage, no claims, and no inferred mapping. For a readable ownership catalogue, Doctor
-attempts a complete eligible inventory for every named source root. Those
-registered roots are the complete declared Library coverage. Complete safely
-observed missing or changed registered projections form `completed-with-warnings`; an
-unavailable or incomplete registered-root inventory emits
-`library.inventory-incomplete` and forms `incomplete` coverage; malformed,
-aliased, colliding, or otherwise unsafe identity forms `blocked`. Doctor never
-treats a safe prefix as complete and never enumerates an unregistered source
-root. It does not authorize adoption or mutation.
+For `safe-exact`, current facts must establish one effect that keeps the
+same meaning. Store its expected state, intended state, affected area,
+verification condition and recovery requirement in the proposal. If any
+of these five facts is missing, don't offer it.
 
-Informational findings alone do not form `completed-with-warnings`. Severity remains separate
-from resolution, and neither severity nor resolution changes coverage.
+## Workspace and entry
 
-## Finding And Proposal Formation
-
-The finding stage forms one typed finding from current facts. Each finding keeps
-its domain-qualified stable kind, independent severity, typed subject, observed
-evidence, provenance, resolution lane, applicable candidates or exact proposal,
-and typed next actions.
-
-The stage does not use a message, display code, severity, list position, or
-recommendation as a dispatch key. A proposal is data attached to current facts,
-not an executable report or persistent authority. A candidate is evidence for a
-user choice, not a default.
-
-An exact proposal is admitted only when current facts prove one
-meaning-preserving effect and its expected state, intended state, affected
-boundary, verification condition, and recovery requirement are available. The
-typed proposal retains each of those five facts, including the affected
-boundary, without converting any of them into an executable effect. Doctor does
-not apply it. A guided candidate is retained only when it comes from the finite
-filename, title, literal-content, or route-neighborhood evidence named by the
-Interface. Doctor does not perform semantic, fuzzy, synonym, relevance, or
-network selection.
-
-The resolution lanes are formed as follows:
-
-- `safe-exact` records one proof-backed effect that a later Repair request may
-  admit to its automatic catalogue.
-- `guided-choice` records bounded candidates and leaves selection to a wizard or
-  explicit user input.
-- `targeted-operation` records a typed action whose accepted command owns the
-  known intent. Doctor reports it and never calls it.
-- `manual-decision` records an authored, ownership, lifecycle, or other human
-  decision boundary.
-- `blocked-repair` records unsafe, ambiguous, stale, unsupported, or
-  unrecoverable evidence.
-- `informational` records useful evidence without an action.
-
-## Domain 1: Workspace And Entry
-
-Read included targets from loader Entries and registrations from settings `roots`.
-The loader controls loading. Missing targets produce errors, unlisted registrations
-produce information and registered paths that Include would now reject produce
-warnings. Use the existing `workspace.root-missing`, `workspace.detached` and
-`workspace.path-invalid` codes respectively. Preserve these facts without restoring
-rows, rewriting registrations or changing target files. Empty or absent `roots`
-with no included rows leave existing diagnosis unchanged.
-
-Library mapping identity ignores only separator differences in supported
-relative link targets. A recorded matching Windows link with `/` in its raw
-target is unreadable. Report `library.projection-retargeted` with an unreadable
-Windows explanation, exact Detach and Attach commands preserving the recorded
-workspace, ID, roots and Git-ignore choice, and actual raw target evidence.
-Between those commands, instruct the user to clear the ID saved by Detach in
-`removedLibraries` from workspace settings.
-This diagnostic does not propose an automatic Repair effect.
+Read included targets from Loader Entries and registrations from settings
+`roots`. The Loader controls loading. Use the included file findings
+without changing rows, registrations or files. With no included rows,
+absent or empty `roots` leave diagnosis unchanged.
 
 The first stage establishes the selected workspace, main-root boundary, Loader,
 recognized entrypoints, source identity, parse coverage, root reachability, and
 detached facts. It derives source IDs from current paths for evidence only. It
 does not make an ID authoritative, routed, managed, or safe to mutate.
 
+Apply the [workspace catalogue](interface.md#workspace-and-entry) to these facts.
+Keep all paths for a source ID collision. Never break a tie by path order,
+file kind, depth, generated order or likely intent. Don't prefer an entrypoint
+by filename when compatibility forms compete. Distinguish safe absence of an
+installation from a required source you can't read or parse. Absence alone
+never justifies a route or entry repair.
+
 ### Workspace Library subcatalogue
 
-Within the workspace-and-entry stage, Doctor reads typed Library claims from
-`.agents/open-forge.lock.json`. Missing, unreadable, nonordinary, malformed, or
-uninterpretable ownership produces `library.ownership-observation`, with
-information severity, informational resolution, and complete Library observation
-coverage. It grants no ownership, creates no mapping, and starts no source
-inventory. Actual registered source and destination boundaries retain their
-independent incomplete or blocked results.
+If Library ownership is unavailable, report `library.ownership-observation`.
+Coverage of that check is complete. Start no inventory and infer no mappings.
+Registered sources and destinations still have independent coverage.
 
 For each readable ownership catalogue, establish canonical lexical and physical
 containment and an ordinary source root with safe real ancestry,
@@ -308,64 +191,27 @@ probe or create a link. Destination-derived automatic source IDs remain
 separate from the Library management ID. External destinations retain explicit
 paths and null automatic source IDs under the existing source-reference grammar.
 
-`library.recovery-safe-exact` is emitted only when a semantically verified
-current-v1 residual carries trusted Library attribution for the selected
-workspace and an exact typed ordinary-record, ordinary-file, or
-relative-file-link effect with safe no-follow identity and no third state.
-Doctor reports this safe-exact evidence for Repair selection; it never applies
-the effect, restores or deletes a target, follows a source target, or infers
-intent from a filename or path. Library/Extension collision remains a separate
-blocked/manual ownership fact.
+Library mapping identity ignores only separator differences in supported
+relative link targets. Apply the [Library findings](interface.md#workspace-libraries)
+to unreadable Windows links and verified residuals. Never infer identity
+or intent from a filename or path. Keep Library and Extension collisions separate as blocked or manual
+ownership findings.
 
-The stage realizes the complete workspace catalogue:
+Only complete inventories and mapping facts can establish safe projection
+drift. With complete coverage, missing or changed registered projections
+produce `completed-with-warnings`. Malformed, aliased, colliding or otherwise
+unsafe identities block diagnosis.
 
-- `workspace.unavailable` and `workspace.not-directory` preserve a blocked
-  selected-workspace boundary.
-- `workspace.agents-missing` records safe absence or the dependent incomplete or
-  blocked boundary. It does not create `.agents`.
-- `workspace.agents-inaccessible` preserves the blocked main-root boundary.
-- `workspace.loader-missing`, `workspace.loader-unreadable`, and
-  `workspace.loader-malformed` preserve the exact Loader failure and do not
-  adopt another Loader.
-- `workspace.entry-missing`, `workspace.entry-ambiguous`, and
-  `workspace.entry-compatibility-collision` preserve missing or colliding
-  recognized entrypoint evidence. No filename wins by compatibility preference.
-- `workspace.source-id-collision` retains every current candidate path. It does
-  not choose by path order, file kind, depth, generated order, or likely intent.
-- `workspace.path-invalid`, `workspace.path-containment`, and
-  `workspace.physical-alias` block or limit the affected identity rather than
-  admitting an unsafe path or alias.
-- `workspace.frontmatter-malformed` and `workspace.frontmatter-duplicate`
-  preserve authored metadata ambiguity and do not invent a value.
-- `workspace.parse-incomplete` retains safe readable facts and marks the
-  affected coverage incomplete. It does not make unsupported parsing look
-  complete.
-- `workspace.unsupported-source` records an excluded source kind without
-  reinterpreting it as a supported source.
-- `workspace.root-missing` and `workspace.root-unreachable` preserve the exact
-  root boundary and prevent a fabricated root or route closure.
-- `workspace.detached` reports an inspectable detached source or tree without
-  adopting it into the Framework.
-
-The workspace stage distinguishes a valid absent installation from an inaccessible
-or malformed required source. It does not make lifecycle absence a route or
-entry repair proposal.
-
-## Domain 2: Recovery And Residual State
-
-Read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals remain unknown when coverage is incomplete.
+## Recovery checks
 
 The stage enumerates exact deterministic final and draft names directly under
 the selected workspace bucket. It performs at most one semantic integrity check
 per exact named final ZIP: source-generated current schema-v1 manifest decoding,
 required immutable typed attribution validation, exact ordered entry names and
-counts, declared lengths and hashes, and exact payload bytes. A valid current-v1
-final is `Verified`; a schema-1 final missing or carrying invalid attribution is
-`Malformed`/unattributed, an unknown schema version is `Unsupported`, and an
-unreadable final is `Unavailable`. Finals without valid attribution remain
-preserved and are never migrated, rewritten, repaired, deleted, adopted, or
-inferred. An exact named draft is exact-name, path-only `Incomplete` and never
-preparation; Doctor does not inspect or use draft bytes for attribution. Payload
+counts, declared lengths and hashes, and exact payload bytes. Keep every final
+without valid attribution. Never migrate, rewrite, repair, delete, adopt or
+infer one. Treat exact draft names as path-only evidence. Don't check draft
+bytes or use them for attribution. A draft is never preparation. Payload
 validation uses fixed bounded buffers and never extracts, discloses, renders,
 logs, returns, retains, or materializes payload bytes.
 
@@ -374,27 +220,18 @@ combinations, and required non-null workspace identity are defined by the
 [Mutation And Recovery Technical Design](../../technical-designs/mutation-and-recovery.md#schema-v1-attribution-vocabulary).
 Doctor accepts no unknown value or fallback attribution.
 
-The stage reports the exact path, kind, integrity condition, and separate Cleanup
-guidance. It does not acquire `WorkspaceLockLease`, inspect live targets,
-classify target state, infer activity, or auto-bind another workspace bucket.
-The recovery catalogue contains only `recovery.bundle-recognized`,
-`recovery.draft-recognized`, `recovery.bundle-collision`, and
-`recovery.provenance-unavailable` under the Interface definitions.
+Keep recovery attribution as a typed producer fact beside the recovery models.
+Never use an untyped collection, a Doctor enum or a presentation dependency. Only the [Framework comparison](#framework-recovery)
+can use that attribution for Framework lifecycle diagnosis. The recovery
+stage itself never acquires `WorkspaceLockLease`, checks live targets,
+classifies target state, infers activity or binds another workspace bucket.
 
-Recovery attribution, when available, remains a neutral producer fact beside
-the recovery models. Lifecycle diagnosis consumes it only after verifying the
-current-v1 final's immutable typed attribution to a Framework producer,
-operation, and typed subject `{kind, identity}` for the selected workspace, plus
-the exact neutral recovery-state comparison defined below. A generic
-mixed-current-state observation alone is insufficient. It is not a Doctor enum,
-a presentation dependency, or a generic bag.
+Use only the four [recovery findings](interface.md#recovery-and-residual-state).
+Keep diagnosis, manual decisions and blocked repairs separate from typed
+Cleanup actions. General Repair never deletes or restores
+a recovery bundle.
 
-Recovery findings remain diagnosis, manual, blocked, or typed actions for the
-separate [cleanup operation](../cleanup/interface.md). The general Repair
-catalogue contains no recovery-bundle deletion or restoration, and Doctor never runs
-cleanup.
-
-## Domain 3: Routes, Metadata, Overwrites, And Generated Navigation
+## Routes and navigation
 
 The route stage derives current authored topology and metadata, resolves base and
 overwrite relationships as one logical source, and compares the expected
@@ -409,11 +246,6 @@ Absent policy retains legacy comparisons; an unreadable or invalid existing
 policy makes applicable generated comparisons unavailable, never empty or
 current. Policy acquisition preserves the fixed domain schedule.
 
-Ordinary routed metadata reads root and scoped forms under the [shared
-rule](../../shared-operation-contract.md#frontmatter-form). Output selection
-does not filter readable forms. Generated metadata uses the selected Open Forge
-values. Authored frontmatter projections preserve the complete original block.
-
 The stage validates optional `applyTo` metadata independently of required
 ordinary metadata completeness. It reads declarations at both the frontmatter
 root and scoped `open-forge` mapping when present, including a root declaration
@@ -425,45 +257,24 @@ Doctor validates pattern syntax and declaration consistency, not current
 filesystem matches. A valid pattern with no current matching file is not a
 finding.
 
-The stage realizes the route catalogue:
+Apply the [route catalogue](interface.md#routes-metadata-overwrites-and-generated-navigation).
+Keep all conflicting compatibility forms. Don't infer a parent, root, route membership, rule,
+description, title or tag. Never treat an overwrite as an independent source
+or generated child.
 
-- `route.entrypoint-missing` and `route.entrypoint-duplicate` preserve
-  route-shape gaps without authoring a route or child.
-- `route.escape`, `route.unreachable`, and `route.detached`
-  block or limit unsafe topology and never invent a parent, root, or route
-  membership.
-- `route.metadata-required-missing`, `route.title-invalid`, and
-  `route.axioms-invalid` retain authored metadata and rule failures without
-  inventing descriptions, titles, tags, or active rules.
-- `route.generated-region-stale` compares a valid region with its current
-  expected projection and forms a `targeted-operation` action for `index`.
-- `route.generated-region-missing`, `route.generated-region-malformed`,
-  `route.generated-region-misplaced`, and `route.generated-region-duplicate`
-  preserve the generated ownership boundary. Missing or duplicate Entries headings are
-  not general Repair proposals.
-- `route.generated-entry-missing`, `route.generated-entry-extra`,
-  `route.generated-entry-order`, `route.generated-entry-path`,
-  `route.generated-entry-description`, `route.generated-entry-tags`, and
-  `route.generated-entry-apply-to` compare each generated entry's presence,
-  membership, ordering, destination, description, tags, and declared
-  applicability separately. They form a typed `index` action only when the
-  route boundary and authored metadata are valid.
-- `route.overwrite-orphan` and `route.overwrite-independent-index` preserve the
-  base and overwrite identity boundary. The overwrite is not treated as an
-  independent source or generated child.
-- `route.compatibility-conflict` retains every conflicting route form and does
-  not choose a canonical winner.
+For each generated entry, compare presence, membership, order, destination,
+description, tags and `applyTo` separately. Only suggest Index for an entry
+when the route and authored metadata are valid.
 
-Generated-region comparison applies to the Loader and recognized entrypoints.
-Ordinary Markdown leaves supply child metadata and reference facts; they do not
-require generated regions. Unavailable or malformed eligible hosts still retain
-their diagnostic boundary.
+Compare generated regions only on the Loader and recognized entrypoints.
+Keep findings for malformed or unavailable hosts. Ordinary Markdown leaves
+provide child metadata and reference facts without requiring a generated region.
 
-Generated drift belongs to `index`. Route authoring, topology, metadata, and
-overwrite intent belong to accepted route operations or manual decisions. Doctor
-never invokes the targeted operation and Repair never absorbs these findings.
+Only Index handles generated drift. Route operations or manual decisions
+handle route authoring, topology, metadata and overwrite intent. Repair never
+takes on these findings, including missing or duplicate Entries headings.
 
-## Domain 4: Local References
+## Local references
 
 Apply the [shared link scope](../../shared-operation-contract.md#link-scope)
 before candidate, cycle, repeated-link and finding formation. Retain ignored
@@ -477,170 +288,72 @@ physical containment, parsing status, and provenance. It does not fetch external
 URLs, follow a target into another scan, or turn a link edge into route or
 authority meaning.
 
-The stage realizes the complete reference catalogue:
+For [comment links](../shared/source-references/interface.md#comment-links),
+report the exact location of missing targets and failed fragments. Keep Git
+evidence and confidence for moved targets separate from weak matches.
 
-- `reference.target-valid` records a complete local resolution as information.
-  This includes existing contained folders with no fragment, whether or not the
-  destination ends in a slash. A trailing slash makes a missing folder explicit.
-  Missing folders retain manual-decision findings without candidate or rename
-  evidence. An existing folder with a fragment is destination-malformed and
-  requires removal of the fragment. File containment and link rules remain.
-- `reference.target-missing` retains the raw occurrence and forms guided
-  evidence only when bounded candidates exist. It never creates a target.
-- `reference.line-out-of-range` and `reference.symbol-missing` report failed
-  non-Markdown fragment checks under the shared source-reference rules. Both use
-  the manual-decision lane and keep the authored destination for editing.
-- `reference.fragment-missing` distinguishes a missing Markdown heading from a missing
-  target. `reference.fragment-unverified` preserves incomplete target parsing or
-  coverage instead of guessing.
-- `reference.destination-malformed`, `reference.destination-absolute`, and
-  `reference.destination-query` preserve authored forms outside the automatic
-  local repair grammar. No component is discarded to make a repair fit.
-- `reference.destination-encoding` admits a `safe-exact` proposal only when the
-  same target and exact canonical authored bytes are proven.
-- `reference.target-outside-workspace`, `reference.target-physical-escape`,
-  and `reference.target-alias` block unsafe or ambiguous target identity.
-- `reference.target-unreadable` and `reference.target-unsupported` preserve the
-  affected incomplete or excluded boundary without pretending it was checked.
-- `reference.image` records an image or supported non-navigation local resource
-  occurrence as information when its bounded facts are available. It does not
-  infer a semantic image repair.
-- `reference.external-unchecked` records external HTTP or HTTPS facts without a
-  network attempt. No-fetch alone does not make complete local coverage
-  incomplete or produce `completed-with-warnings`.
-- `reference.cycle` and `reference.repeat` record bounded cycle or repetition
-  evidence as information. They do not create a traversal or repair choice.
-- `reference.same-target-path`, `reference.same-target-case`, and
-  `reference.same-target-encoding` form safe-exact proposals only when the
-  authored destination and canonical target are proven to be the same target.
-- `reference.same-target-fragment` forms a safe-exact proposal only when one
-  canonical fragment correction is proven.
-- `reference.candidate-filename`, `reference.candidate-title`,
-  `reference.candidate-literal-content`, and
-  `reference.candidate-route-neighborhood` add explicit evidence to a guided
-  candidate. They never rank a candidate into authority or silently collapse
-  several evidence bases into semantic certainty.
-- `reference.candidates-none`, `reference.candidates-one`, and
-  `reference.candidates-several` record the finite candidate cardinality. One
-  candidate remains a user choice, and several candidates remain all visible;
-  neither state creates an automatic selection.
+Apply the [local reference catalogue](interface.md#local-references).
+Check for a missing target before checking the fragment. A trailing slash
+marks an explicit folder destination. Don't collect candidates or rename
+evidence for a missing folder. Keep the authored destination for failed
+non-Markdown line and symbol checks. Don't drop a component to make it
+eligible for automatic repair.
 
-Candidate collection uses only the named filename, authored title, literal
-content, and route-neighborhood evidence. It does not use fuzzy, semantic,
-synonym, relevance, vector, or network matching. The same contained local
-reference boundary is the only boundary available to an explicit Repair relink.
+For `reference.same-target-encoding`, offer `safe-exact` only when the same
+target and exact canonical authored bytes are certain. A fragment correction
+also needs one exact fragment.
+Use the [maintenance rules](interface.md#forgiving-maintenance) for editable
+spans, protected files, images and generated Entries. Keep managed and native
+package sources and targets protected. Use only the four [candidate bases](interface.md#candidate-evidence)
+for guided matches. Never combine several weak reasons into a strong match.
 
-Each candidate basis is an exact producer-observed fact over the bounded
-contained source universe. Doctor retains every applicable basis for each
-candidate. It does not rank bases or candidates, select a winner, fall back to
-another basis, or infer a basis through semantic, fuzzy, synonym, network, or
-broad text search. The bases are defined conservatively:
+## Framework lifecycle
 
-- `filename` is an exact canonical leaf filename.
-- `title` is an exact authored link label or title matched to the parsed primary
-  title.
-- `literal-content` is an exact bounded link-label or title occurrence supplied
-  by retained parsed facts; it is not a broad body search.
-- `route-neighborhood` is an exact established route parent, child, or sibling
-  relation.
+Use the [Framework findings](interface.md#framework-lifecycle) for managed
+targets, bridge and root regions, ownership conflicts and payload defects.
+Check embedded payload availability independently of ownership. Never select
+a replacement for an unsafe bridge or root region.
 
-When current typed facts cannot establish a basis, the basis is absent and the
-stage does not infer it.
+### Mixed lifecycle state
 
-## Domain 5: Framework Lifecycle
+For `framework.partial-lifecycle` and `extension.partial-lifecycle`, use the
+same target comparison within one exact trusted declared managed subject or set.
+At least one expected member must be current and at least one other must be
+non-current. Report only the mixed state. It tells you nothing about operation
+history, transition intent or recovery attribution. Keep every applicable
+`managed-missing` and `managed-changed` finding for the same domain.
 
-Ownership is read from `.agents/open-forge.lock.json` through the shared forgiving
-reader. Framework, Extension, and Library claims remain separate. Neither the
-old lifecycle document nor the old Library record supplies ownership facts.
-An absent, unreadable, nonordinary, malformed, or uninterpretable lock supplies
-no usable claims and produces an informational ownership observation, without
-blocking the command or reconstructing ownership from files. Read-only commands
-never create or repair the lock. Actual source, target, route, and recovery
-boundaries still determine their own coverage and findings.
+### Framework recovery
 
-Target comparison uses actual disk content against current intended content:
-the running embedded Framework payload, or the currently read exact Extension
-source recorded by its owner. A recorded version or stored content hash does not
-gate comparison. Missing targets remain `missing`; unavailable reads or intended
-sources remain `unavailable`; unsafe physical or Markdown boundaries remain
-`blocked`. Comparable content is `current` when equal and `changed` otherwise.
-The existing immutable `open-forge-markdown-v1` policy normalizes line endings
-and eligible generated content only; authored whitespace and final-newline
-choices remain significant. Non-Markdown Extension payloads use exact bytes.
-Comparison evidence is computed during the invocation and stores no baseline.
+`framework.partial-recovery` requires one semantically verified current-v1
+final. Its immutable typed attribution must identify the Framework producer,
+its exact operation and a typed subject `{kind, identity}`. Its kind must be
+`workspace` and its identity must match the selected workspace key. Mixed lifecycle state alone isn't enough.
 
-Intended content is the selected payload rendered in the workspace's frontmatter
-form before the existing comparison policy is applied. An unedited owned target
-in the other form reports the existing changed-target findings with Update
-advice. Invalid settings retain the existing invalid or unavailable boundary.
+A neutral producer compares every ordered existing-target entry
+(`Replace`, `ReplaceGeneratedRegion` or `Delete`) with its recorded prior
+and intended states. For a file match, the workspace must contain a safely
+observable ordinary file with the exact recorded length and lowercase SHA-256
+for that state. If the intended state is absence, confirm absence safely.
+An unavailable file doesn't count as absent.
 
-Root managed hosts compare only their `open-forge` region. Scoped Framework
-entrypoints use the existing canonical payload alignment; ambiguous or missing
-alignment makes intended comparison unavailable. Generated Entries compare with
-the current authored route projection, without consulting stored fingerprints.
+Evaluate each verified Framework final independently in deterministic catalogue order.
+Never rank or combine entries from different bundles or pick a winner.
 
-The existing lifecycle vocabulary remains a presentation of observed coverage.
-`absent` still requires independent complete footprint and recovery inspection;
-no lock or matching file alone proves absence or ownership. Readable claims may
-remain reportable while their source is unavailable. An unavailable lock yields
-an observation, not an installation error or a trusted empty inventory.
+| Comparison | Result |
+| --- | --- |
+| Every entry safely observable, at least one matches prior, another matches intended and none is third or unknown | `framework.partial-recovery` |
+| All intended | No finding. Consistent with a completed operation. |
+| All prior | No partial finding. Consistent with an unapplied or fully restored operation. |
+| Unavailable, unsafe, non-ordinary, third, unknown or mismatched state | Incomplete or blocked coverage or another applicable exact finding. Never partial recovery. |
 
-The mixed managed-set observation uses these same currentness facts.
+The finding compares current state to recovery evidence. It doesn't establish
+that recovery took place. Never infer state or attribution from a GUID, path,
+filename, command text, ordered entry or untrusted bytes. The producer can
+expose only the finite comparison states or bounded evidence. No payload
+bytes enter Doctor output.
 
-The stage realizes every Framework kind:
-
-- `framework.ownership-observation` reports unavailable ownership without a gate.
-- `framework.managed-missing` and `framework.managed-changed` compare owned
-  targets with the current intended payload and never replace user content;
-  they may identify `open-forge update` as a typed next action.
-- `framework.lifecycle-evidence-unavailable` reports an unavailable embedded
-  payload, independently of whether ownership is available.
-- `framework.bridge-boundary` and `framework.root-region-boundary` preserve
-  unsafe bridge or root-region boundaries without selecting a replacement.
-- `framework.ownership-conflict` keeps managed, user, and Extension claims
-  separate and requires a manual decision.
-- `framework.partial-lifecycle` is formed only from a finite mixed-current-state
-  observation within one exact trusted declared managed subject or set. At least
-  one expected member must be current and at least one other expected member
-  must be non-current. The finding reports observed mixed state only. It never
-  reports operation history, transition intent, or recovery attribution. The
-  more specific `framework.managed-missing` and `framework.managed-changed`
-  findings remain alongside it whenever their facts apply.
-- `framework.partial-recovery` is formed only for one semantically verified
-  current-v1 final whose immutable typed attribution identifies the finite
-  Framework producer, its exact operation, and a `workspace` subject whose
-  identity matches the selected workspace key. A neutral producer compares the
-  current ordinary target state for every ordered existing-target entry
-  (`Replace`, `ReplaceGeneratedRegion`, or `Delete`) with its recorded exact
-  prior and intended states. A prior match means a safely observable ordinary
-  file contained by the workspace has the exact recorded prior length and
-  lowercase SHA-256. An intended match means the same exact ordinary-file
-  comparison against the recorded intended state, or safely proven absence when
-  the intended state is absence. Absence is not unavailable. The finding is
-  formed only when at least one entry matches prior, at least one other matches
-  intended, every compared entry is safely observable, and no compared entry is
-  third or unknown. Each verified Framework-attributed final is evaluated
-  independently in deterministic catalogue order; entries from separate bundles
-  are never ranked, selected as a winner, or combined. All-intended is a
-  no-finding state compatible with a completed historical operation; all-prior is
-  a no-partial-finding state compatible with an unapplied or fully restored
-  operation. Unavailable, unsafe, non-ordinary, third, unknown, or mismatched
-  state produces incomplete or blocked coverage or another exact finding, never
-  partial recovery. The finding describes mixed current state relative to recovery
-  evidence and never claims that recovery occurred. Doctor never guesses
-  attribution or state from a GUID, path, filename, command text, ordered entry,
-  or untrusted bytes. The producer may expose only finite comparison states or
-  bounded evidence; no payload bytes enter Doctor output. The ownership lock
-  itself stores no recovery evidence or operation history.
-- `framework.distributed-payload-defect` reports a defect in the distributed
-  payload as diagnosis or a future distribution action. It does not mutate the
-  installed workspace or payload.
-
-The accepted Framework lifecycle contracts own mutation. Doctor may report
-`open-forge install` or `open-forge update` as typed next actions, but it never
-invokes them, creates their authority, or mutates Framework state.
-
-## Domain 6: Extension Lifecycle
+## Extension lifecycle
 
 The Extension stage reads lock ownership, current manifests, dependencies,
 source content, bridge, and registration evidence without any mutation. Current
@@ -648,51 +361,29 @@ source reads retain their exact declared source and safety checks. Unavailable
 sources do not erase readable owner IDs or paths; they make intended comparison
 unavailable. A readable empty Extension claim set needs no warning.
 
-The six-domain result shape is retained. Three informational kinds are added:
-`framework.ownership-observation`, `extension.ownership-observation`, and
-`library.ownership-observation`. Missing or malformed legacy state emits no retired
-Framework or Extension lifecycle-document or lifecycle-section finding, and no
-retired Library record finding. The current catalogue's domain findings and
-coverage facts are the only public diagnosis for those conditions.
+Apply the [Extension findings](interface.md#extension-lifecycle) without
+choosing a package, record, version or dependency order. If a source or
+catalogue is unavailable, keep the installed facts you can read. Mark the
+source-dependent check incomplete. Never substitute another source. Use the same
+[mixed lifecycle check](#mixed-lifecycle-state) as for Framework files.
 
-- `extension.ownership-observation` reports unavailable ownership without a gate.
-- `extension.manifest-missing` and `extension.manifest-malformed` report actual
-  current source manifest defects without fabricating an installed claim.
-- `extension.duplicate-id`, `extension.unknown-id`, and
-  `extension.version-invalid` retain identity and version ambiguity without
-  choosing a record or version.
-- `extension.managed-missing` and `extension.managed-changed` report trusted
-  managed-file differences without replacement authority.
-- `extension.dependency-missing`, `extension.dependency-cycle`, and
-  `extension.dependency-incompatible` preserve dependency failures without
-  selecting a package, order, or version.
-- `extension.source-unavailable` and `extension.catalogue-unavailable` mark
-  source-dependent coverage incomplete rather than substituting a source; safe
-  installed facts remain visible.
-- `extension.partial-lifecycle` is formed only from a finite mixed-current-state
-  observation within one exact trusted declared managed subject or set. At least
-  one expected member must be current and at least one other expected member
-  must be non-current. The finding reports observed mixed state only. It never
-  reports operation history, transition intent, or recovery attribution. The
-  more specific `extension.managed-missing` and `extension.managed-changed`
-  findings remain whenever their facts apply. Recovery evidence remains outside
-  the ownership lock.
-- `extension.ownership-collision` keeps user, Framework, and Extension claims
-  separate and requires a manual decision.
-- `extension.bridge-registration` is a set-valued producer horizon. It forms one
-  typed observation for each exact lifecycle-owned routed Extension payload
-  target whose exact reviewed source facts form exactly one ordinary
-  generated-navigation parent `Entries` registration. Lifecycle supplies the
-  target identity and owners; exact reviewed source bytes and metadata establish
-  the routed role; neutral generated-navigation formation and projection supply
-  the exact parent host and expected entry; and generated-entry comparison
-  supplies the current, missing, unreadable, or inconsistent observation. The
-  singular target wording applies per observation. Content is inspected only
-  when readable. Source-unavailable coverage is `incomplete`, and ambiguous
-  mapping is `blocked`, without inference.
-  Task 16 emits `extension.bridge-registration` from the producer-owned facts
-  accepted by Task 17. No Extension finding is synthesized without its required
-  producer-owned facts; internal legacy identifiers are not an emission claim.
+### Bridge registration
+
+For `extension.bridge-registration`, form one typed result per lifecycle-owned
+routed Extension payload target whose reviewed source establishes exactly
+one ordinary generated parent `Entries` registration. Check the content only
+when you can read it.
+
+1. Take target identity and owners from lifecycle facts.
+2. Use the exact reviewed source bytes and metadata to determine the routed role.
+3. Use neutral generated navigation to find the parent host and expected entry.
+4. Compare the generated entry. Record whether it's current, missing,
+   unreadable or inconsistent.
+
+If the source is unavailable, mark source-dependent coverage `incomplete`.
+If the mapping is ambiguous, mark it `blocked`. Never infer a missing role.
+Task 16 reports this finding from the facts accepted by Task 17. Every
+Extension finding requires its producer's current facts.
 
 Neither legacy `open-forge.extensions.json`, package-source manifests, broad
 primary-content recursion, payload/path/byte resemblance, nor Framework bridges may
@@ -704,11 +395,11 @@ The accepted bridge-registration observation changes no Extension manifest or
 lifecycle field or schema. It adds no compatibility path, provider bridge,
 symbolic link, registry, dependency injection, fuzzy path, or content inference.
 
-The accepted Extension lifecycle contracts own exact mutation syntax and effects.
-Doctor may report their typed next actions, but does not invoke them or grant
-their authority. Repair does not mutate this domain.
+Only the respective Framework and Extension lifecycle contracts define
+their mutation syntax and effects. Doctor can report typed next actions,
+but never runs or authorizes them.
 
-## Result Formation And Presentation
+## Result and presentation
 
 After all six stages finish or record their boundaries, Doctor forms one typed
 result containing the workspace and selection method, explicit read-only mode,
@@ -717,12 +408,8 @@ coverage and limitations, counts, findings, candidates and proposals, typed next
 actions, and aggregate semantic status. Human and JSON
 renderers consume that result without rerunning diagnosis.
 
-The existing `workspace-entry` report carries the finite Workspace Library
-subcatalogue: typed record/source-root/complete registered-root inventory and
-registered-link facts, Library subjects, destination-derived source IDs kept
-separate from Library IDs, and any `library.recovery-safe-exact` evidence. The
-six-domain result shape and the existing three public Doctor EndToEnd journeys
-remain unchanged.
+Keep the typed Library record, registered roots, inventories, links, subjects
+and any safe-exact residual evidence in `workspace-entry`.
 
 The typed diagnosis is intrinsically read-only: `ReadOnly` is always `true` and
 `ChangesMade` is always `false`; callers cannot supply alternative values. The
@@ -734,33 +421,19 @@ availability coordinate for every lane. The coordinate uses the shared
 `not-applicable`, with a nonnegative value only for `available`; unavailable or
 not-applicable counts remain `null` rather than being converted to zero.
 
-The JSON projection uses the exact command-local graph in the Interface Contract.
-It preserves the six-domain array, domain and finding order, independent
-resolution and severity counts, typed subject, evidence and provenance members,
-candidate or proposal nullability, and typed action arrays. It does not duplicate
-the shared envelope coordinates inside `result`. Every command-local object and
-array is present; nullable members remain present and are `null` only for an
-inapplicable or unavailable typed fact.
+Render the [structured result](interface.md#structured-output) and
+[text report](interface.md#human-output) from these facts. Keep command data
+separate from the shared envelope. Keep every command-local object,
+array and nullable member in the typed result. Use `null` only for unavailable or
+inapplicable facts. Keep the order of domains and findings.
 
-Minimal rendering is a projection only. For Doctor text, the minimal
-projection opts into known error and warning rows and retains each selected
-finding's exact source/path/location, cause or message, and first action; info
-rows remain a Full-only text detail. Standard adds the same warning rows when
-they are not already visible; full adds info rows and evidence; debug adds
-bounded diagnostics as a separate dimension. An explicit `--detail-filter` is
-authoritative and selects only its requested severity rows. `--format json`
-emits the complete typed result in the schema-3 envelope and never prompts:
-its minimal/errors, standard/warnings, and full/infos-and-evidence ladder is
-unchanged.
+For JSON member presence, use the [detail levels](interface.md#json-data-by-level).
+Omit categories and lanes below their required levels. Keep an empty candidate
+array when there are no candidates. Use `null` for unavailable nullable values.
 
 No renderer creates a health score, percentage, recommendation authority, or
 new finding. Detail selection cannot change domain selection, coverage, finding
 order, or status.
-
-Primary human `completed`, `completed-with-warnings`, and `incomplete` results are kept
-together on stdout. Primary human `invalid-input`, `blocked`, `failed`, and
-`cancelled` results are kept together on stderr. JSON emits one complete result
-to stdout for every semantic status; separate bounded diagnostics use stderr.
 
 ## Read-Only Safety
 
@@ -770,95 +443,68 @@ temporary files, reports, sessions, or caches. It does not remove or restore
 recovery bundles or drafts, invoke a public command, or acquire mutation authority
 through an interactive or structured renderer.
 
-Bounded payload streaming serves only semantic length/hash validation. Doctor never
-extracts, discloses, retains, or materializes payload bytes and never turns the
-persistent workspace lock file into activity evidence.
+Use bounded payload streaming only to check lengths and hashes.
+Never infer activity from the persistent workspace lock file.
 
 Library checks are equally read-only and no-follow. They never invoke a Library
 or Extension operation, create or remove a projection, read source-target bytes,
 enumerate an unregistered source root, adopt an unregistered link, probe link
 capability, or delete or restore a Library residual.
 
-All facts and proposals are derived per invocation. A repeated unchanged
-invocation returns the same semantic result and does not create a synthetic
-no-op. An incomplete or blocked fact remains visible and cannot be replaced by a
-broader scan, a fallback target, a severity rule, or a recommendation.
+A repeated unchanged invocation never creates a synthetic no-op. Never hide
+an incomplete or blocked fact with a broader scan, fallback target, severity
+rule or recommendation.
 
 ## Behavioral Conformance
 
-The mandatory public evidence boundary is the [Doctor Public Verification](interface.md#public-verification)
-section. A conforming implementation must additionally prove:
+The [public verification cases](interface.md#public-verification) are mandatory.
+A conforming implementation must also pass the following checks.
 
-- One request resolver for exact workspace selection, shared global flags,
-  terminal modes, and rejection of all Doctor-specific mutation or selection
-  inputs.
-- Fresh six-domain diagnosis in the fixed order, with dependent domains retained
-  as explicit incomplete or blocked reports.
-- Deterministic domain, kind, subject, and location ordering independent of
-  filesystem enumeration and messages.
-- Independent coverage, severity, resolution, candidate, proposal, provenance,
-  and next-action facts.
-- Workspace identity, Loader, entrypoint, path, source-ID, metadata, parsing,
-  root, and detached boundaries from the complete catalogue.
-- Verified final bundles, incomplete drafts, final-name collisions, and
-  unavailable provenance without Cleanup effects, live-target inspection, or
-  activity inference.
-- Representative payload entries with exact declared lengths
-  and hashes, bounded buffers and memory independent of entry size, and no
-  extraction, disclosure, retention, or materialization.
-- Authored route topology, generated navigation, metadata, overwrite, and
-  compatibility evidence without route or index mutation.
-- Root and scoped `applyTo` parsing, equivalent and conflicting declarations,
-  malformed patterns on Skills and sources missing required metadata, and
-  diagnosis independent of current file matches. Stale generated applicability
-  has a separate finding from stale tags.
-- Local-reference target, fragment, path, encoding, containment, alias, image,
-  external, cycle, repeat, exact same-target, candidate-basis, and candidate
-  cardinality behavior without network or fuzzy selection.
-- Framework and Extension lifecycle evidence without general repair authority.
-- Workspace Library record, every readable registered source-root inventory,
-  registered-projection, collision, and typed safe-exact residual evidence
-  within the existing workspace-and-entry domain, with no unregistered-source
-  enumeration, Library invocation, capability probe, adoption, or mutation.
-- Minimal, standard, full, debug, and JSON projections from one typed
-  result, including Doctor's minimal text warning rows, authoritative
-  severity filters, the unchanged JSON detail ladder, and the accepted stdout
-  and stderr policy.
-- Completed, completed-with-warnings, incomplete, invalid-input, blocked, failed,
-  and cancelled formation, with informational facts not producing
-  completed-with-warnings by themselves.
-- Repeatability, no prompt behavior, no persistent state, no plan, and no public
-  command invocation.
-- Preservation of the existing three public Doctor EndToEnd journeys and six
-  result domains while adding the finite Library subcatalogue.
+- Use a single request resolver and run fresh checks in the fixed order.
+- Keep domain, kind, subject and location order independent of filesystem
+  enumeration and messages.
+- Keep route, metadata and overwrite checks separate from changes to routes
+  or generated navigation. Test both equivalent and conflicting root and
+  scoped `applyTo` declarations.
+- Test local references without network or fuzzy selection. Verify that
+  coverage, severity, resolution, candidate, proposal, provenance and next action
+  stay independent.
+- Check every readable registered Library root without scanning unregistered
+  sources, invoking Library commands, probing link capability or adopting links.
+- Check all four text levels and JSON against one typed result. Include the
+  minimal warning rows, severity filters, JSON detail levels and output streams.
 
-Direct tests should prove request, boundary, domain, finding, ordering, and
-semantic-result behavior. Focused integration tests should use real temporary
-workspaces with malformed, ambiguous, detached, recovery, link, lifecycle, and
-ownership evidence. The [Shared Result
-Coordinates](../shared/result-coordinates/interface.md) define the structured
-schema and numeric exits. The accepted [CLI
-Architecture](../../architecture.md) defines the parser, filesystem abstraction,
-hashing constraints, and AOT process boundary. Gate 5 must prove source-generated YamlDotNet and STJ
-serialization, fixed Markdig where used, real `System.IO`, Native AOT, OS
-locking, isolated tests, and package journeys.
+Direct tests should check requests, limits, domains, findings, order and
+status. Focused integration tests should use real temporary workspaces with
+malformed, ambiguous, detached, recovery, link, lifecycle and ownership evidence.
+The CLI Architecture defines the parser, filesystem abstraction, hashing
+constraints and AOT process. Follow the [Gate 5 requirements](../_contracts.md#implementation-evidence) including package journeys.
 
 ## Forgiving Maintenance
 
 Consume shared ordinary-file completion eligibility, root-chain eligibility and proven rename facts. Do not derive action from message text. A missing-field or gap finding is targeted Index only when that selected operation can complete it. Excluded or detached roots, managed sources, native packages, unsafe boundaries and unavailable required reads keep their actual limits and useful actions.
 
-For missing references, evaluate all strong identity evidence before cardinality. One unique candidate forms `reference.target-renamed` and an exact proposal. Two strong candidates or weak-only matches remain guided. No candidate remains manual. Optional unavailable Git evidence does not prevent other checks and creates no persistent state. Current or HEAD stale Entries may prove former metadata identity but never define current topology. See the [evidence model](../../technical-designs/forgiving-maintenance.md#rename-and-move-evidence).
+Before counting missing-target candidates, evaluate all strong identity
+evidence. One unique strong candidate yields `reference.target-renamed`
+and an exact proposal. Current or HEAD stale Entries can establish former metadata identity
+but never current topology. Use the [rename and move evidence](../../technical-designs/forgiving-maintenance.md#rename-and-move-evidence)
+and the Interface's maintenance rules to choose the finding.
 
 Shared comment-link history adds suggestions. It doesn't replace a retained unique
 rename proof or change that proof's safe-exact resolution.
 
-Deduplicate malformed metadata findings by physical source and retain the precise edit-and-index action. Select one Next in the Interface's order. Keep domain coverage distinct from findings, and verify the stated continuation through a clean Doctor. New and changed exact text, codes and additive evidence values are defined by the Interface and [wire inventory](../../technical-designs/forgiving-maintenance.md#safety-and-wire-inventory).
+Deduplicate malformed metadata by physical source. Keep the exact edit and
+Index action. Choose one [Next action](interface.md#next-rules) and verify
+the full sequence with a clean Doctor result. The Interface and
+[wire inventory](../../technical-designs/forgiving-maintenance.md#safety-and-wire-inventory)
+define the exact text, codes and added evidence values.
 
-Doctor uses the same current Entries records, candidate admission and identity interpretation as Repair. Do not attach one occurrence's weak reason to another link. Managed and native package sources or targets retain their protected boundary. A Git timeout suppresses missing-target findings without manual-edit advice, marks reference coverage incomplete and makes Next repeat the complete request, including its workspace. Other unavailable optional Git evidence does not block independent diagnosis.
+If Git times out, follow the Interface's retry rule without a manual edit
+suggestion. Other unavailable optional Git evidence doesn't stop independent
+checks or create persistent state.
 
 ## Related Current Sources
 
-- [Doctor Interface Contract](interface.md)
 - [Doctor Command Contract Set](_doctor.md)
 - [Repair Behavior Contract](../repair/behavior.md)
 - [Repair Interface Contract](../repair/interface.md)
@@ -879,16 +525,8 @@ The Interface defines the readable labels and detail-level boundary.
 
 ## Generated-navigation action identity
 
-Build targeted Index advice from the known owning catalogue path in generated
-region and entry observations. For an independent overwrite entry, the shape
-observation's path is the containing catalogue; its related overwrite path is
-not the repair target. A missing-entry finding uses the expected destination as
-its identifier while preserving actual/expected evidence. Formatting and manual
-quoting fallback follow the Interface. Neither advice construction nor Rendering
-reads the filesystem or broadens Index selection.
-
-## Recovery Stores
-
-At full and debug detail, `data.recoveryStores` reports ordered store records with `kind`, `path`, `coverage`, `candidates` and `cause`. Existing diagnosis fields remain. Producer-specific target comparison keeps its existing scope. Store kinds are `workspace` and `legacy`. Text reports candidate findings and warnings for unavailable stores. It does not print a separate inventory row for every readable store.
-
-Read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals remain unknown when coverage is incomplete.
+Use the known catalogue path from the generated region or entry. For an
+independent overwrite entry, use the containing catalogue from the shape
+check, never the related overwrite path. Follow the [Index advice](interface.md#targeted-generated-navigation-advice)
+for missing entry identity, formatting and quoting. Building and rendering
+this advice never reads the filesystem or widens Index selection.

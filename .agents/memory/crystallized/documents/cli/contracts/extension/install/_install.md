@@ -6,29 +6,10 @@ open-forge:
 ---
 
 # extension install Command
+Install sets up absent packages or verifies an exact managed installation. For managed differences, use `extension update`.
 
-## Status And Authority
-
-This entrypoint routes the accepted current Crystallized Interface and Behavior
-contracts for `open-forge extension install`. The CLI is available as a public
-beta. CLI Distribution records qualified platforms and published versions. CLI
-Development records current implementation and release work. Install
-establishes managed ownership for selected absent package IDs and verifies exact
-managed no-ops. Managed divergence directs to `extension update`.
-
-## Contract Roles
-
-- [`interface.md`](interface.md) defines exact source and ID selection, `--all`,
-  initial force, automatic and wizard behavior, effects, statuses, output,
-  errors, examples, and public conformance.
-- [`behavior.md`](behavior.md) defines source-universe and dependency resolution,
-  Framework-anchor and route-host prerequisites, planning, ownership,
-  fingerprints, generated navigation, recovery, and typed results.
-- No Technical Design file exists. The accepted CLI Architecture defines the
-  shared implementation boundary. Gate 5 must prove source-generated YamlDotNet
-  and STJ serialization, fixed Markdig where used, real `System.IO`, Native AOT,
-  OS locking, isolated tests, and package journeys. This contract does not claim
-  that implementation or proof.
+For package selection and initial force, see the [Interface](interface.md).
+For dependency order and verification, see [Behavior](behavior.md).
 
 ## Axioms
 

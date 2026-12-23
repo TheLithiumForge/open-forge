@@ -6,6 +6,12 @@ open-forge:
 ---
 
 # Index Interface Contract
+Index is a command that completes missing metadata and rebuilds navigation in routed Markdown.
+
+See the [shared rules](../_contracts.md#shared-rules).
+
+For example, a routed leaf selects its exposing parent. Index rebuilds that parent's
+`Entries` from all its direct children and completes any eligible missing chain.
 
 ## Workspace Layout
 
@@ -13,44 +19,36 @@ Index maintains the selected context folder and reachable native Skill catalogue
 
 Registered outside trees join discovery with exact `./path` source identities. Bare Index and explicit Loader selection maintain an outside tree only when its anchor is listed. Exact explicit selection can maintain an unlisted registered tree without relisting it, including completion of its required chain when the Loader is absent. The selected outside directory must be available and each effect must remain inside its physical boundary. File inclusion alone supplies no maintenance authority.
 
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
 ## Help
 
 The purpose sentence is: Complete missing metadata and navigation after edits to routed Markdown.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge index [<source-reference>...] [options]
 ```
 
-Follow the [shared help template](../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
-
 ## Status
 
-This is the current Crystallized Interface Contract for the non-shipping
-`index` command. The [Behavior Contract](behavior.md) defines the deterministic
-operation behind this public surface. The [Technical Design](technical-design.md)
-records the accepted realization under the contracts and the accepted
-Architecture. This file defines the complete public syntax, inputs, observable
-outputs, semantic results, errors, scenarios, and public verification for
-`index`.
-
-The public contract defines repetition of the Boolean write-policy flags, human
-stream allocation, and structured presentation. Value-bearing repetition
-remains governed by its defining contract.
+This is the current Crystallized public contract for `index`. The
+[Behavior Contract](behavior.md) defines how Index runs and verifies the plan.
+The [Technical Design](technical-design.md) records the implementation.
 
 The CLI is available as a public beta. Distribution records published versions,
 and CLI Development records current implementation and release work.
 
 ## Forgiving Maintenance
 
-Index completes missing description and tags in eligible user-owned routed Markdown, creates missing entrypoints below existing recognized roots, and rebuilds Entries in one checked plan. This is the Task 79 D1 and D2 contract, with realization in [Forgiving Maintenance](../../technical-designs/forgiving-maintenance.md). It supersedes the former warning-only rule and missing-intermediate exclusion for eligible sources.
+In one checked plan, Index fills in missing descriptions and tags in eligible
+user-owned routed Markdown, creates required entrypoints below recognized roots
+and rebuilds `Entries`. For eligible sources, Task 79 D1 and D2 replace the
+warning-only rule and the exclusion of missing intermediate entrypoints.
 
-The existing syntax and no-confirmation application remain. Preview uses `--dry-run`. No automatic, force or enrichment flag is added. Root selection includes prospective qualifying chains. Explicit leaf selection completes only its required chain and exposing parent. Unregistered detached selections gain no inferred root or completion authority.
-
-Eligible sources, exclusions, derivation, form and partial-field behavior follow the [completion rules](../../technical-designs/forgiving-maintenance.md#metadata-completion-in-index). Descriptions use the first supported visible heading, otherwise a sentence-case filename. Tags use the exact category table there, including Memory states. Native Skill packages, overwrites, whole-file managed sources, generated content and recorded excluded or private contents are not completed. Existing generated Entries in eligible managed entrypoints may still be maintained.
+The [completion rules](../../technical-designs/forgiving-maintenance.md#metadata-completion-in-index)
+define eligible sources, exclusions, heading and filename defaults, category
+tags, form and partial fields. A managed entrypoint can still receive an
+eligible `Entries` update even when Index can't complete its metadata.
 
 | Result                              | Exact human text                                                                                                                                            |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,44 +66,37 @@ Eligible sources, exclusions, derivation, form and partial-field behavior follow
 | Malformed preview                   | `<path> has invalid frontmatter. It was left unchanged. Other files would be indexed.`                                                                      |
 | Malformed next                      | `Fix the frontmatter in <path>, then run open-forge index.`                                                                                                 |
 
-List every created path and every Entries change. Print zero completion counts honestly. Ordinary navigation-only and verified no-op headlines retain their existing text. Missing fields that can be completed are no longer warning findings. A readable malformed ordinary source gets one `index.metadata-skipped`, remains untouched and excluded from generated rows, and makes the result incomplete at exit 3. Independent valid siblings and branches continue even in a malformed-only invocation. Unreadable, unsafe, native-package and ambiguous generated boundaries retain their existing strict behavior.
+List every created path and every `Entries` change. Report zero completion counts
+accurately. Navigation-only and verified no-op headlines keep their usual text.
 
-The completion headline counts proven canonical navigation renames separately from newly created entrypoints. Its per-file row says it was renamed and that the rules were kept. It has no separate created or deleted row. When all three parts are present, use `Created <K> entrypoints and renamed <R> navigation files and completed metadata in <N> files.` Preview uses `Would create`, `rename` and `complete`.
+Count proven navigation renames separately from new entrypoints. When all three
+parts are present, use `Created <K> entrypoints and renamed <R> navigation files and completed metadata in <N> files.`
+Preview uses `Would create`, `rename` and `complete`.
 
-Schema 3 stays additive. Keep existing Entries `changes` and counts. Add `metadata`, `entrypoints`, `metadataCompleted`, `entrypointsCreated`, `filesSkipped` and the appended `navigationFilesRenamed` count with the exact shapes and finite values in the [wire inventory](../../technical-designs/forgiving-maintenance.md#safety-and-wire-inventory). `entrypointsCreated` excludes canonical renames. The existing `entrypoints` array still lists canonical destinations, and file effects retain the actual Create and Delete pair. Existing file, section and directory effect kinds cover the writes. After successful application, print one next action derived from fresh observations, or `Next: open-forge doctor` for verification. Preview never claims application or health.
+Completing eligible fields produces no warning. Each readable malformed ordinary
+source gets one `index.metadata-skipped` error and makes the result `incomplete`
+at exit 3, even when no other file needs a change. See
+[planning](behavior.md#forgiving-maintenance) for skipped rows and independent work.
 
-## Purpose
+The [wire inventory](../../technical-designs/forgiving-maintenance.md#safety-and-wire-inventory)
+defines the additive schema-3 arrays and counts, including how renames affect
+`entrypointsCreated`, `navigationFilesRenamed` and the Create and Delete effects.
+Existing file, section and directory effect kinds still cover the writes.
+After successful application, print one next action from fresh observations or
+`Next: open-forge doctor` for verification. Preview never reports application or health.
 
-`index` regenerates bounded generated `Entries` from authoritative filesystem
-topology and authored routing metadata.
+## Private routes
 
-The command makes derived navigation match current routed sources without
-changing authored meaning.
-
-The lock's `framework.gitIgnoredRoutes` policy keeps shared entrypoints in
-navigation while excluding private route contents, including nested entrypoints
-and overwrite metadata. Explicit selection does not bypass it. An absent lock
-means no policy. An invalid or unreadable existing lock blocks Index without
-writes. Other local reading and discovery commands still see private content.
+Index keeps shared entrypoints in navigation and skips private contents even
+when you select them directly. See [Route Sharing](behavior.md#route-sharing)
+for the lock checks and the effect on local discovery.
 
 Given the same workspace bytes and explicit input, the command selects the same
 regions, produces the same generated lines and ordering, and returns the same
 semantic result. Repeating a successful application against unchanged input
 returns a verified no-op.
 
-## Related Contracts And Sources
-
-The shared [Global CLI Flags](../shared/global-flags/interface.md) contract
-defines the complete spelling and meaning of `--workspace`, `--format json`, `--detail`,
-`--detail debug`, `--help`, and `--version`. All six apply to `index` under that
-contract.
-
-The shared [CLI Source References](../shared/source-references/interface.md)
-contract defines the complete source-ID and exact-path grammar, quoting,
-collisions, disambiguation, and overwrite identity. Every source operand in
-this command follows that contract.
-
-The following sources define related accepted behavior:
+## Related contracts
 
 - [Routed Markdown Representation](../../../framework/markdown/routes.md)
   defines generated `Entries` syntax and ownership.
@@ -113,9 +104,6 @@ The following sources define related accepted behavior:
   defines direct routed children.
 - [Overwrite Contract](../../../framework/routing/overwrites.md)
   defines why overwrite companions are never indexed independently.
-- [Shared Result Coordinates](../shared/result-coordinates/interface.md)
-  defines the shared exact structured-result schema and numeric process-exit
-  mapping.
 - [Shared CLI Operation Contract](../../shared-operation-contract.md) defines
   cross-command operation conventions.
 
@@ -138,13 +126,9 @@ open-forge index [source-reference...]
   [global flags]
 ```
 
-`source-reference...` is an optional positional sequence. The one
-command-specific flag is an optional Boolean write-policy flag. Repeating it is
-accepted and idempotent. The shared global flags are
-optional when their shared contract permits them.
-
-The command has no `--all`, `--yes`, or `--force` flag, no directory operand, no
-saved-plan mode, and no aliases.
+Source references are optional positional operands. The only local flag is the
+optional Boolean `--dry-run`. Index takes no `--all`, `--yes`, `--force`,
+automatic or enrichment flags. It has no saved-plan mode or aliases.
 
 ## Workspace
 
@@ -164,49 +148,31 @@ selection alone does not establish a valid Loader or routed topology.
 Zero source operands are valid. Omitting all source operands selects the
 complete Loader-rooted topology described in [Rooted selection](#rooted-selection).
 
-One or more source operands use the complete shared `source-reference` contract.
-The command accepts source IDs and exact `./<workspace-path>` paths through that
-contract, including its quoting, exact-match, collision, path, and overwrite
-rules.
-
-Each source operand is a selection input, not a directory operand. A directory
-path is invalid; use the entrypoint ID or exact entrypoint file path when
-selecting an entrypoint.
-
-Each source operand is resolved independently through the shared
-source-reference contract. Several operands, duplicate operands, and
-overlapping selections compose through the target-closure rules in [Several
-selections](#several-selections).
+Each operand resolves independently as a source ID or exact
+`./<workspace-path>`. See [CLI Source References](../shared/source-references/interface.md)
+for quoting, exact matches, collisions, disambiguation and overwrite identity.
+A directory path is invalid. To select an entrypoint, use its ID or exact file
+path. See [Several selections](#several-selections) for overlaps.
 
 ### `--dry-run`
 
-`--dry-run` is an optional Boolean write-policy flag with no value. Its omission
-selects application. Its presence selects a preview that uses the complete
-application plan and reports that no files changed.
+Omit `--dry-run` to confirm application without another prompt.
+`--dry-run` takes no value. It previews the complete application plan and
+reports that no files changed. Repeating it has the same effect as using it
+once. It grants no extra permission or bypass. Value-bearing flags keep their
+own repetition rules.
 
-Repeating `--dry-run` is accepted and idempotent. A second or later occurrence
-has no additional effect. Repetition does not multiply application authority or
-create another bypass. This matches repeated Boolean global flags.
-Value-bearing repetition rules are unchanged under their defining contract.
-
-`--dry-run` does not grant authority to repair headings, replace authored
-content, modify overwrites, escape the workspace, overwrite supplied metadata, or perform
-another repair operation.
+A safe preview with changes returns `completed` unless a finding changes the
+status. Excluded ordinary missing metadata keeps its `completed-with-warnings`
+finding and exit 2. A skipped readable malformed source still gives
+`incomplete` with the exact source and cause. Preview keeps the other error
+and cancellation mappings. It creates no recovery artifact and never reports
+unwritten bytes as verified on disk.
 
 ### Global flags
 
-The six global flags keep their shared spelling, value grammar, default,
-meaning, omission, repetition, composition, terminal behavior, and errors from
-[Global CLI Flags](../shared/global-flags/interface.md). This command declares
-only that all six apply; it does not define another global-flag table.
-
-`index` adds no command-specific terminal-mode rule. Help, version, conflicts,
-domain-input handling, and no-op behavior remain defined only by the shared
-Global CLI Flags contract.
-
-`index` adds no command-specific global-flag composition rule. Applicable global
-context and presentation flags compose only as defined by the shared Global CLI
-Flags contract.
+All six [global flags](../shared/global-flags/interface.md) apply without
+exceptions, including their composition, repetition, terminal modes and errors.
 
 ## Selection
 
@@ -233,22 +199,15 @@ does not make explicit sources invalid: an explicit selection whose detached
 closure is complete may proceed. The command never adopts another Loader or
 silently includes an unreachable detached tree.
 
-For primary content, current generated lines do not add, hide, or order routed sources during rooted
-selection. Selection follows the current topology rather than stale generated
-navigation.
+Rooted selection includes eligible chains that Index will create.
+Stale generated lines can't add, hide or order primary sources. For outside
+trees, a conditioned Loader row counts as a listing. Its metadata and
+conditions stay intact. Index can restore a missing anchor from its registration
+without adding a Loader row or selecting ancestors above that registration.
 
-Outside automatic selection additionally requires the authored Loader listing. Structural registration alone never selects that tree for maintenance. A conditioned row remains a listing, and its authored metadata and conditions remain intact. Exact outside selections use their registered boundary independently from Loader reachability. A selected missing anchor can be restored from that registration without creating a Loader row. Direct child relationships still come from topology, and ancestors above the registration are never added.
-
-For Index selection only, a bounded bridge also considers native Skills already
-structurally reachable under the standard `.agents/skills` route, including
-routed scopes. Existing typed formation supplies the Skills. The bridge checks
-only each Skill package folder's immediate child directories for the five
-recognized entrypoint forms and adds each found catalogue's normal entrypoint
-closure. It does not crawl authored Markdown links, search recursively through
-gaps, add a workspace-wide scan, change Loader or runtime route facts, or
-activate a Skill. With no catalogue entrypoints, the rooted selection is
-unchanged. Multiple catalogues join it once each under the existing ordering,
-physical identity, alias, ambiguity, and `WORKSPACE` containment rules.
+For each reachable native Skill, Index also selects catalogues in the package's
+immediate child directories. See [Skill catalogues](behavior.md#skill-catalogues)
+for the search limits. This selection doesn't activate a Skill or add a runtime route.
 
 ### Entrypoint selection
 
@@ -271,13 +230,10 @@ not depend on the selected entrypoint.
 The entrypoint descendant closure is complete. The caller does not need to list
 every descendant.
 
-The same bounded bridge applies when an explicit Loader or entrypoint selection
-reaches an eligible native Skill. An explicitly selected native `SKILL.md`
-remains parent-only and selects only its existing exposing parent region. It
-does not expand to that Skill's catalogue. An explicitly selected catalogue
-entrypoint remains maintainable under [Detached entrypoint
-selection](#detached-entrypoint-selection); the bridge does not make it a
-runtime route.
+The same catalogue selection applies when you select a Loader or entrypoint
+that reaches a native Skill. Selecting `SKILL.md` directly selects only its
+existing exposing parent. Selecting a detached catalogue directly follows
+[Detached entrypoint selection](#detached-entrypoint-selection).
 
 ### Routed-leaf selection
 
@@ -287,9 +243,8 @@ Representative form:
 open-forge index skills/experience-design
 ```
 
-A routed leaf selects its direct exposing parent and any eligible missing
-chain. Regenerating that parent projects all of its current direct children,
-not only the selected leaf.
+A routed leaf selects only its direct exposing parent and its required
+eligible chain. Regenerating that parent includes all its current direct children.
 
 A source with no mechanically established exposing entrypoint has no valid
 generated target. The command completes an eligible missing exposing chain or blocks with a useful next action when that chain cannot be established.
@@ -303,7 +258,8 @@ A detached selection includes its local subtree and any direct parent present in
 that same topology. It does not invent a missing Loader or parent and does not
 classify the source as an installed Framework.
 
-A missing intermediate entrypoint below an established root is completed under Forgiving Maintenance. A genuinely detached selection remains detached and receives no inferred root.
+Index completes eligible gaps below an established root. An unregistered
+detached selection gets no inferred root, chain or metadata completion.
 
 ### Overwrite selection
 
@@ -334,17 +290,12 @@ overlap, and discovery timing do not change that order.
 
 ### Physical identity conformance
 
-Physical aliases proven on the current host collapse to one target only when
-their route identity and recognized document-form identity are compatible. A
-proven incompatible physical alias blocks selection. If compatible traversal
-paths expose the same proven physical entrypoint, the command produces one
-logical selection, one target region, one plan item, and at most one effect for
-that identity.
-
-This contract does not claim broader portable equivalence for case folding,
-Unicode normalization, or device-name rules that the current host has not
-proved. Those cross-host equivalence rules are deferred. The formation and
-selection rules here do not change current-visible Route or Context facts.
+On the current host, compatible paths to one physical entrypoint give one
+logical selection, one target region, one plan item and at most one effect.
+A proven incompatible alias blocks selection. The
+[alias rules](../../technical-designs/generated-navigation.md#loader-and-topology-rules)
+require matching route and document forms. Cross-host case, Unicode and
+device-name equivalence is undecided. Route and Context facts stay unchanged.
 
 ## Authoritative Projection
 
@@ -365,19 +316,14 @@ Ordinary indexed Markdown and entrypoints contribute their authored
 source such as `SKILL.md` contributes the metadata and classification defined by
 its source contract.
 
-Ordinary routed metadata reads root and scoped forms under the [shared
-rule](../../shared-operation-contract.md#frontmatter-form). Output selection
-does not filter readable forms. Generated metadata uses the selected Open Forge
-values. Authored frontmatter projections preserve the complete original block.
+Index checks both locations for [file conditions](../../../framework/markdown/syntax.md#file-conditions).
+Equivalent `applyTo` declarations count once. Invalid or conflicting declarations
+are malformed metadata. Index never chooses between them or combines them.
 
-Read `applyTo` at the frontmatter root and under `open-forge` whenever either
-declaration is present. Equivalent normalized declarations represent one set.
-Declarations whose normalized sets differ are invalid metadata under the
-existing Index boundary. Index does not prefer one declaration or combine them.
-
-The command preserves supplied description and tag bytes. Only missing fields in eligible files are derived under Forgiving Maintenance. Generated lines and overwrite companions never supply new metadata.
-
-Eligible missing metadata is completed before projection. Readable malformed ordinary metadata follows Forgiving Maintenance's one-finding skip rule. Excluded ordinary sources retain observed-value fallback and its warning. Native Skill, Loader and overwrite forms retain their source-specific validation.
+Index keeps supplied description and tag bytes. Only absent eligible fields are
+derived before projection. Excluded ordinary sources with missing metadata keep
+the fallback to observed values and its warning. Native Skill, Loader and
+overwrite forms use their own validation and never use this fallback.
 
 ### Generated lines
 
@@ -387,20 +333,16 @@ Every non-empty generated body uses this exact canonical line shape:
 - [Description](relative/path.md) - #Type #Scope
 ```
 
-A generated line has the accepted description, containing-file-relative
-destination, separator, and useful bare tags shown above. When the source has a
-valid declared `applyTo` set, append `- applies to` followed by one normalized
-atomic pattern per Markdown code span, separated by `, `. Braces and character
-classes remain unexpanded in each span. The suffix follows the tags. For
-example:
+If the source declares `applyTo`, append its patterns after the tags using
+the [route entry syntax](../../../framework/markdown/routes.md#route-entries).
+A conditioned entry can look like this.
 
 ```md
 - [C# rules](csharp/_csharp.md) - #Directive #KeepInMind - applies to `**/*.cs`, `tests/*.cs`
 ```
 
-The suffix contains only the source's declared patterns. It does not expand
-conditions inherited from ancestor routes. A source without `applyTo` keeps the
-existing line shape.
+The suffix shows only the source's declarations. A source without `applyTo`
+keeps the first line shape.
 
 A destination resolves relative to the Loader or entrypoint containing the
 generated region. It identifies a direct routed source, remains contained in the
@@ -414,22 +356,18 @@ body:
 - none - No entries - #Empty
 ```
 
-The empty body is the generated result for an entrypoint with no direct routed
-children. It is not a link to an overwrite or support resource.
+This line doesn't link to an overwrite or support resource.
 
 Exact Markdown parsing and compatible-input behavior, destination encoding,
 line endings, and serialization are realized by the accepted [Technical
 Design](technical-design.md#markdown-yaml-and-byte-boundaries). The accepted
 observable shapes and stable-byte requirement remain in force.
 
-## Generated Boundary And Bounded Effects
+## Generated regions
 
-One top-level canonical ATX `## Entries` heading owns the body from the end of
-its heading span to the next top-level heading of level 1 or 2, or EOF. Fenced,
-indented-code, quoted, nested-list, Setext, differently cased and differently
-leveled lookalikes do not establish this semantic section. Trailing horizontal
-heading whitespace and an initial BOM are accepted. Duplicate `## Entries`
-headings are diagnosed; no arbitrary first section is selected.
+Index requires one top-level `## Entries` heading. The Framework's
+[generated region rules](../../../framework/markdown/routes.md#generated-regions)
+define where the body ends, which headings count and how to read old guards.
 
 Each generated-region effect replaces only that body, including retired guard
 comments found there. Separate maintenance effects insert absent metadata,
@@ -443,63 +381,24 @@ and a blank separator before a following section. It retains the selected LF or
 CRLF line ending. Prettier and repeated Index runs produce stable bytes for
 canonical Markdown. Whole-file formatting remains outside Index authority.
 
-Before replacing an existing generated target, application preparation uses only
-`.open-forge-state/recovery/v1/<workspace key>/`. The path is fixed. Unavailable storage is a
-pre-effect `incomplete` result. When the operation has one or more existing
-targets to replace, it gets exactly one immutable ZIP bundle in the workspace runtime folder. An operation containing only Create effects or no-ops
-creates no bundle. Its source-generated
-schema-v1 `manifest.json` and streamed ordinal payload entries record
-command/operation/workspace identity, ordered relative targets, change kinds,
-exact prior bytes/lengths/hashes, and intended final absence or length/hash.
-`Create` and byte/semantic no-op effects add no bundle entry. A CreateNew draft is
-closed and reopened for semantic manifest, exact ordered entry, length, hash,
-and payload-byte validation, moved within the same directory to its deterministic
-final name, and reopened and verified. Only the valid final ZIP forms the opaque
-`RecoveryBundlePreparation`; the draft remains `Incomplete`. All preparation
-completes before the first target effect, and `FileChangeApplier` requires the
-matching preparation for every existing-target effect (`Replace`,
-`ReplaceGeneratedRegion`, or `Delete`). Successful preparation begins the apply
-phase: target drift discovered after it is
-`index.target-changed-during-apply`, the affected region remains `not-started`,
-and the final bundle is retained. After final
-verification, only the positively recognized bundle created by this command is
-deleted. `Deleted`/`Removed` produces recovery `removed` and, absent another
-finding, `completed`. `Failed`/`Retained` is possible only after positive presence
-and produces `completed-with-warnings`, `index.recovery-artifact-retained`, the exact residual
-path, and cleanup guidance. `Failed`/`Unknown` produces `failed`,
-`index.recovery-failed`, and recovery `unknown`; it carries the exact expected
-path only when M1 returns it. `Blocked` and `Cancelled` retain their neutral M1
-truth for later operation mapping. A handled failure or cancellation after
-preparation but before post-verification deletion reports the exact final path;
-that positively verified final remains because deletion has not begun. A
-deletion result with disposition `Unknown` makes no retention claim.
-A closed final ZIP may remain after abrupt process termination, without an
-executable crash or power-loss guarantee. The command never restores a target
-automatically or derives current target state from recovery provenance. Cleanup
-owns exact named final and draft deletion under its separate lease-bound
-contract.
+### Recovery
+
+A plan that replaces or deletes existing files needs one verified bundle before
+the first effect. Unavailable storage gives `incomplete` before any writes.
+Create-only and no-op plans need no bundle. See
+[application and recovery](behavior.md#application-and-recovery) for target
+drift, verification, cleanup and the exact paths reported on failure.
 
 ## Final-Leaf Safety Boundary
 
-Every generated region that `index` would replace has a caller-visible
-no-follow observation of its immediate final filesystem component. A filesystem
-link, reparse point, or special final leaf, including a relative file link that
-is an exact Workspace Library projection, is separately owned and unsafe for
-ordinary `index` mutation. The command returns its existing `blocked` target-safety
-result, identifies the affected destination, and performs no effect.
-
-This physical-leaf boundary does not depend on Library registration state. A missing,
-malformed, stale, or otherwise unreadable Library record neither makes the
-final leaf ordinary nor grants `index` mutation authority.
-
-`index` never follows a final filesystem leaf to write generated bytes. It does
-not resolve a final leaf and then write its physical target. The guard concerns
-the final component addressed by each generated-region replacement; ordinary
-directory-ancestry rules remain defined by the filesystem contract.
+Index checks each generated target's last component without following it.
+A link, reparse point or special file gives `blocked` with the affected
+destination and no effect. This includes a relative file link that projects
+a Workspace Library, even if its record is missing, malformed, stale or
+unreadable. The [shared file checks](../../shared-operation-contract.md#typed-operation-flow)
+cover directory ancestry and the timing of each check.
 
 ## Human Output
-
-This text report follows the [shared presentation rules](../../shared-operation-contract.md#shared-presentation-rules) for detail levels, severity filter, streams and headline.
 
 ### Statuses and headlines
 
@@ -564,13 +463,14 @@ a dry run the diff of each changed section:
 - - [Reusable default shapes for code, files, APIs, documents, and other work](patterns/_patterns.md) - #LoadNow #Core #Pattern
 ```
 
-Diff lines are authored content, written byte-exact through the authored span.
-Blank list lines are not shown as `- ` lines.
+For each changed section, show the old lines with `- ` before the new lines
+with `+ `. Keep the exact authored bytes, including LF or CRLF and any
+unterminated final line. Omit blank and whitespace-only lines. An empty body
+contributes no lines. Never truncate the diff, add context or include authored
+bytes outside the section. Text ends an unterminated diff line with a newline.
 
 `full` adds the selection (`loader roots` or the explicit sources), every
 unchanged file as a row, and recovery facts in words.
-
-### Representative transcripts by status
 
 ### Transcript — completed
 
@@ -602,9 +502,13 @@ unchanged file as a row, and recovery facts in words.
 
 ## Structured Output
 
-`--format json` writes one schema-3 envelope to stdout for every report status. It contains the command, status, workspace when applicable, detail, filter, command data, findings, effects, counts, limitations, recovery facts and next action as applicable. It is the same typed result as the text report; no ordinary text is mixed into the JSON document. If parsing fails before binding, the raw parser diagnostic remains text on stderr and no report envelope exists.
-
 ### JSON data by level
+
+Selection origin is `automatic-loader` or `explicit-sources`. Scope is
+`not-established`, `rooted`, `detached` or `mixed`.
+
+At every level, `metadata` and `entrypoints` follow the fields below in that
+order. See [Forgiving Maintenance](#forgiving-maintenance) for their contents.
 
 | Level    | `data`                                                                                                          |
 | -------- | --------------------------------------------------------------------------------------------------------------- |
@@ -614,7 +518,12 @@ unchanged file as a row, and recovery facts in words.
 
 ## Semantic Results
 
-The status and exit mapping above are unchanged by detail or format. Root effects and recovery receipts retain their complete result facts at every detail level; command-owned data follows the catalogue's level rows.
+With the `index.` prefix, `discovery-incomplete`, `metadata-incomplete`,
+`metadata-skipped` for ordinary Markdown, `projection-incomplete` and
+`recovery-unavailable` give `incomplete`. Unsafe, ambiguous, changed before
+application or unavailable workspace and lock findings give `blocked`.
+Use the [finding definitions](../../../../../../../src/cli/operations/OpenForge.Cli.Operations/Commands/Index/IndexDefinitions.cs)
+for the full mapping.
 
 ### Effects wording
 
@@ -630,13 +539,13 @@ unknown counts as neither and is listed.
 
 ### Next rules
 
-Invalid source -> the corrected command; blocked or incomplete ->
-`open-forge doctor`; lock -> rerun; retained recovery -> `open-forge cleanup`;
-completed apply -> fresh remaining action or `open-forge doctor`.
+For an invalid source, use the correction in the findings catalogue. For a
+lock failure, retry Index. If a retained bundle gives `completed-with-warnings`, use `open-forge cleanup`.
+If skipped ordinary metadata makes the result `incomplete`, fix the frontmatter first.
+For other blocked or incomplete results, use `open-forge doctor` unless a more specific action applies. Forgiving Maintenance
+gives the malformed-source action and the next step after application.
 
 ## Errors And Boundaries
-
-The catalogue below follows the shared [rules for findings catalogues](../../shared-operation-contract.md#findings-catalogues).
 
 ### Findings catalogue
 
@@ -652,14 +561,14 @@ The catalogue below follows the shared [rules for findings catalogues](../../sha
 | index.target-unexposed            | error    | local                       | [selection](../../../../../../../src/cli/rendering/OpenForge.Cli.Rendering/Presentation/Index/Shared/Wording/IndexWording.cs); [independent forms](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractMessageTemplates.json) (`index.target-unexposed`).     | `open-forge doctor`                                                              |
 | index.target-unsafe               | error    | target-unsafe               |                                                                                                                                                                                                                                                                                                                                  |                                                                                  |
 | index.metadata-unsafe             | error    | metadata-unsafe             | the leaf row under the blocked headline                                                                                                                                                                                                                                                                                          | edit the file                                                                    |
+| index.metadata-optional           | warning  | metadata-optional           |                                                                                                                                                                                                                                                                                                                                  |                                                                                  |
 | index.generated-region-unsafe     | error    | generated-region-unsafe     |                                                                                                                                                                                                                                                                                                                                  |                                                                                  |
 | index.workspace-lock-unavailable  | error    | workspace-lock-unavailable  |                                                                                                                                                                                                                                                                                                                                  |                                                                                  |
 | index.target-changed              | error    | target-changed              |                                                                                                                                                                                                                                                                                                                                  |                                                                                  |
 | index.recovery-conflict           | error    | recovery-conflict           |                                                                                                                                                                                                                                                                                                                                  |                                                                                  |
 | index.discovery-incomplete        | warning  | local                       | [selection](../../../../../../../src/cli/rendering/OpenForge.Cli.Rendering/Presentation/Index/Shared/Wording/IndexWording.cs); [independent forms](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractMessageTemplates.json) (`index.discovery-incomplete`). | `open-forge doctor`                                                              |
-| index.metadata-optional           | warning  | metadata-optional           |                                                                                                                                                                                                                                                                                                                                  |                                                                                  |
-| index.metadata-skipped            | warning  | metadata-skipped            | the skipped source row with its exact reason and cause                                                                                                                                                                                                                                                                           | `open-forge doctor`                                                              |
 | index.metadata-incomplete         | warning  | metadata-incomplete         |                                                                                                                                                                                                                                                                                                                                  |                                                                                  |
+| index.metadata-skipped            | error for ordinary sources, warning for native Skills | metadata-skipped | the skipped source row with its exact reason and cause | Fix ordinary frontmatter as in Forgiving Maintenance. For a skipped native Skill, use `open-forge doctor` |
 | index.projection-incomplete       | warning  | projection-unavailable      |                                                                                                                                                                                                                                                                                                                                  |                                                                                  |
 | index.recovery-unavailable        | warning  | recovery-unavailable        |                                                                                                                                                                                                                                                                                                                                  |                                                                                  |
 | index.recovery-artifact-retained  | warning  | recovery-artifact-retained  |                                                                                                                                                                                                                                                                                                                                  |                                                                                  |
@@ -679,8 +588,6 @@ The catalogue below follows the shared [rules for findings catalogues](../../sha
 (invalid-input), `blocked-malformed-only`, `incomplete-independent-malformed`,
 `incomplete-unreadable-child`, `lock-held`, `write-failed-partial`, `cancelled`.
 
-Each status has one representative native text transcript above. JSON uses the same status and command facts under the schema-3 envelope.
-
 ### Open maintainer questions
 
 The native all-current minimal report includes a `Workspace: <workspace>` echo, although the catalogue's no-op acceptance says one line. This contract records the native two-line transcript and leaves the precedence question unresolved. **Maintainer decision remains open.**
@@ -691,10 +598,11 @@ The native all-current minimal report includes a `Workspace: <workspace>` echo, 
 
 - Validate every Framework, route, link, overwrite, or lifecycle contract.
 - Repair or create semantic headings.
-- Rewrite authored metadata, prose, links, headings, or whitespace.
+- Replace supplied metadata, prose, links, headings or whitespace.
 - Format complete files.
-- Add, move, remove, or rename routed sources.
-- Infer semantic descriptions, tags, loading, scope, or authority.
+- Add, move, remove or rename routed sources outside the navigation changes in Forgiving Maintenance.
+- Infer descriptions, tags, loading, scope or permissions beyond the defined metadata defaults.
+- Escape the workspace or perform unrelated repairs.
 - Filter the indexed inventory by a task working-file set or rewrite source
   frontmatter while projecting `applyTo`.
 - Index overwrite companions or non-routed support resources.
@@ -735,29 +643,6 @@ mandatory evidence concerns. Eventual implementation evidence must cover:
 - Exact human examples, structured bounded-change evidence, accepted idempotent
   Boolean repetition, no-op output, and the no-files-changed dry-run promise.
 
-## Accepted Public Output And Result Rules
-
-Primary human rendering for `completed`, `completed-with-warnings`, and `incomplete` results
-goes to stdout. Each primary human typed result stays together on stdout,
-including safe incomplete facts and their findings.
-
-Primary human error rendering for `invalid-input`, `blocked`, `failed`, and
-`cancelled` results goes to stderr. Each primary human typed error result stays
-together on stderr.
-
-A dry run with a safely established complete plan returns `completed`, exposes
-every exact bounded diff, and states that no files changed. A safely established
-plan with eligible optional Missing metadata retains its visible
-`completed-with-warnings`/Attention2 finding in preview, without creating or
-retaining a recovery artifact. Other dry-run conditions retain their exact
-invalid-input, blocked, incomplete, failed, or cancelled code/status mapping.
-
-The shared [Global CLI Flags](../shared/global-flags/interface.md) contract
-remains authoritative for `--format json`: it renders one schema-3 structured result
-document to stdout for every semantic status. Separate bounded diagnostics
-remain on stderr, and the accepted human stream rules above do not mix ordinary
-human text into JSON stdout.
-
 ## Executable Wording References
 
 The Forgiving Maintenance section defines current maintenance wording. The linked typed factories identify the implemented wording. For everything unchanged, the [wording ownership rule](../../command-contract-set.md#executable-wording-references) applies.
@@ -768,10 +653,6 @@ CLI help syntax: [`index.help.syntax`](../../../../../../../src/cli/output-text/
 
 ## Approved Journey Wording References
 
-The following stable IDs link the approved journey behavior above to its typed
-human-wording factories. Independently reviewed snapshots and state assertions
-remain the output evidence.
-
 - [IndexPhrases.cs](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Index/IndexPhrases.cs)
   <!-- @OpenForgeTextRef index.phrase.updated-the-entries-section-in-of-other-sources-were-skipped -->
   <!-- @OpenForgeTextRef index.phrase.would-update-the-entries-section-in-of-other-sources-were-skipped -->
@@ -780,7 +661,3 @@ remain the output evidence.
 - [IndexText.cs](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Index/IndexText.cs)
   <!-- @OpenForgeTextRef index.title.optional-metadata-is-missing -->
   <!-- @OpenForgeTextRef index.title.metadata-was-skipped -->
-
-## Workspace Runtime Boundary
-
-Locking and new recovery bundles follow [Runtime State Of Writing Commands](../../shared-operation-contract.md#runtime-state-of-writing-commands).

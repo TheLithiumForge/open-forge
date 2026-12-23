@@ -6,56 +6,25 @@ open-forge:
 ---
 
 # route move Interface Contract
+`route move` moves one unmanaged routed file or category and updates its references.
+
+Use the [Route rules](../_route.md#shared-rules) for [source selection](../_route.md#move-and-remove) and [final file checks](../_route.md#final-file-checks).
 
 ## Workspace Layout
 
 Route Move moves eligible sources within the selected layout. Exact outside source and destination paths must belong to the same available registration. Its directory and every recognized root entrypoint are protected. An unlisted registration retains bounded maintenance without relisting. Short IDs keep their primary mapping, and native restrictions remain unchanged. Outside `SKILL.md` is ordinary Markdown. The command does not relocate the main root.
 
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
-## Status And Authority
-
-This is the accepted current Crystallized authority for the caller-visible
-Interface Contract for `route move`. The command is implemented in the merged
-CLI. Its implementation and complete executable proof are squash-integrated by
-the commit containing this record. It is
-one explicit mutation operation, not a generic batch or apply surface.
-
-The sibling [Behavior Contract](behavior.md) defines the deterministic,
-technology-neutral resolution, planning, effects, safety, recovery, and
-conformance behind this public surface. The shared [Global CLI Flags](../../shared/global-flags/interface.md)
-and [CLI Source References](../../shared/source-references/interface.md)
-contracts retain their shared meanings.
-
-The [Routed Markdown Representation](../../../../framework/markdown/routes.md),
-[Routing Model](../../../../framework/routing/model.md),
-[Routing Paths And Identity](../../../../framework/routing/paths.md),
-[Overwrite Customization](../../../../framework/routing/overwrites.md),
-and [Markdown Compatibility Boundary](../../../../framework/markdown/compatibility.md)
-sources remain authoritative for the Framework meaning consumed by this
-operation. The [Index Interface Contract](../../index-candidate/interface.md)
-remains authoritative for generated-navigation projection and bounded generated
-regions.
-
-The [Shared Result Coordinates](../../shared/result-coordinates/interface.md)
-define the accepted shared structured schema and process-status mapping. The [CLI
-Architecture](../../../architecture.md) defines parser and serializer roles,
-filesystem and physical-identity, workspace-lock and recovery boundaries, test
-evidence, runtime, Native AOT, and source-layout choices. This command
-contract adds no competing implementation choice and preserves the observable
-boundaries below.
+Move is one operation. The Framework defines routing, physical identity, overwrites and Markdown compatibility. Index defines generated navigation.
 
 ## Help
 
 The purpose sentence is: Move one unmanaged routed file or category and update its references.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge route move <source-reference> <destination-target> [options]
 ```
-
-Follow the [shared help template](../../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
 
 ## Purpose And Operation Boundary
 
@@ -70,19 +39,7 @@ supported local Markdown reference whose existing destination would no longer
 resolve to the same intended target after the move, and projects affected
 generated navigation in the same operation.
 
-A leaf is one ordinary routed Markdown base source and its valid adjacent
-overwrite companion, when present. A category is one recognized entrypoint and
-the complete physically contained folder tree below it. A category contains all
-physically contained regular files and directories, including descendant
-entrypoints, routed or unrouted Markdown, native or binary resources, ordinary
-support files, and overwrite companions. Generated `Entries` interiors are
-derived projections rather than authored authority.
-
-The command performs one operation for one subject and one destination. A
-category plan may enumerate many contained logical sources and resources, but it
-has one atomic plan, one recovery boundary, and one final verification boundary.
-It is never a series of independently committed leaf moves and never exposes a
-generic batch or saved-plan surface.
+A leaf includes its overwrite companion. A category includes the entire physical tree under its entrypoint.
 
 The command is stateless and deterministic for unchanged workspace bytes and
 explicit input. A successful move changes the old source identity into a new
@@ -99,12 +56,7 @@ open-forge route move <source-reference> <destination-target>
   [global flags]
 ```
 
-The command path selects the move operation. It requires exactly one source
-reference and exactly one destination target. The shared [Global CLI Flags](../../shared/global-flags/interface.md)
-contract defines `--workspace <path>`, `--format <text|json>`,
-`--detail <minimal|standard|full|debug>`, repeatable
-`--detail-filter <error|warning|info|all>`, `--help`, and `--version`; all six
-apply under that contract.
+The command path selects the move operation. It requires exactly one source reference and exactly one destination target.
 
 Omitting the source or destination still selects `route move` and produces its
 typed `invalid-input` result without workspace mutation. Supplying a third positional
@@ -114,10 +66,6 @@ execution. That shell-owned
 failure returns exit `4`, writes no stdout, writes a parser diagnostic to stderr,
 and produces no Route Move result, status, finding, or `Next:` envelope. The
 diagnostic wording is not part of this command contract.
-
-`--dry-run` is the only preview spelling. The command does not inspect or report
-repository state. It does not select a subject, add authority,
-or change the operation.
 
 The command has no `--force`, `--automatic`, `--yes`, `--apply`, `--all`,
 `--batch`, `--recursive`, root move mode, alias, saved plan, receipt, or generic
@@ -131,12 +79,6 @@ therefore use the same explicit two-operand request and never prompt.
 | ---------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | `<source-reference>`   | Select one existing eligible logical leaf or recognized category entrypoint | One shared automatic source ID or exact `./<workspace-path>` path, narrowed by this command's subject rules     | Required. exactly one source subject      |
 | `<destination-target>` | Select one exact new leaf target or category entrypoint target              | One exact filesystem target or accepted logical leaf ID for a leaf, or an exact category entrypoint path | Required; exactly one destination subject |
-
-The source operand follows the shared source-reference classification: `.agents/`
-and `./` prefixes request exact paths, and every other value is an
-automatic source ID. The CLI does not guess between the two forms. An ID that
-does not resolve to exactly one eligible subject is not repaired by ranking,
-basename matching, or route proximity.
 
 The destination target is not a source reference. A leaf destination may be an
 exact workspace-relative filesystem path within the selected layout, preserving the
@@ -153,38 +95,12 @@ and physical-identity realization follow the accepted [CLI
 Architecture](../../../architecture.md); the exact subject and destination
 meaning remain this contract's public boundary.
 
-`--dry-run` is a Boolean write-policy flag. Repeating it is accepted and
-idempotent. Repetition does not multiply preview, consent, recovery, or mutation
-authority. Shared global-flag
-repetition, ordering, terminal behavior, and composition remain defined only by
-the shared contract.
-
 Ordinary `--help` and `--version` invocations retain their successful shared
 terminal short-circuits. Unmatched positional input, unknown symbols, and other
 shell-invalid input remain terminal failures under the shared parser policy;
 terminal flags do not turn that input into a Route Move result.
 
-## Source Subject Selection
-
-The source reference must resolve to one of these two subject forms:
-
-1. One ordinary routed Markdown base source, optionally with its valid adjacent
-   overwrite companion. This is the leaf form.
-2. One recognized entrypoint that identifies one category folder. The source
-   reference must resolve to that entrypoint itself, not merely to an arbitrary
-   directory. This is the category form.
-
-The Loader and the main root are never move subjects. A
-Loader-exposed category may be eligible; when it is moved, the affected Loader
-projection is part of the same plan. A recognized compatibility entrypoint can
-be selected only when the route structure is otherwise unambiguous, and its
-actual filename is preserved unless the exact destination contract requires a
-different accepted entrypoint path.
-
-An automatic-ID collision is blocked in non-interactive and JSON use and does
-not select a candidate. An exact path can identify the intended physical source,
-but it cannot make an ambiguous route, overwrite pair, or category inventory
-safe.
+Keep the actual compatibility entrypoint filename unless the exact destination requires another allowed entrypoint path.
 
 ## Eligible Leaf
 
@@ -192,12 +108,8 @@ An eligible leaf is one ordinary routed Markdown logical source below an existin
 valid entrypoint. Its base file and valid adjacent overwrite companion are one
 logical subject and move together, preserving base-first layering and adjacency.
 
-The selected leaf is not eligible when it is any of the following:
+### Other ineligible leaves
 
-- an entrypoint, the Loader, or the main root.
-- a routed native source such as `SKILL.md`, a non-Markdown resource, or an
-  unsupported source kind;
-- an orphan or ambiguous overwrite companion;
 - a source with any trusted Framework or Extension lifecycle ownership claim;
 - a source whose identity, route, containment, collision, or recovery boundary
   cannot be established completely; or
@@ -209,35 +121,7 @@ route meaning, or reinterpret a generated entry as an authored source.
 
 ## Eligible Category
 
-An eligible category is selected through one recognized entrypoint source
-reference. Its subject is the complete physically contained folder tree rooted at
-that entrypoint, including:
-
-- the root entrypoint and its overwrite companion, when present;
-- every descendant entrypoint and routed or unrouted Markdown source;
-- every native, binary, ordinary, or support resource regardless of whether it
-  is independently routable;
-- every overwrite companion belonging to a contained base; and
-- every other physically contained regular file and directory.
-
-Derived generated regions are projected from the intended post-move topology.
-They are not treated as authored source authority or as independent category
-items.
-
-The category is eligible only when every contained item has complete safe
-containment, physical identity, ownership, lifecycle, collision, and recovery
-classification. An item that is neither a regular file nor a directory, or that
-is missing, malformed, conflicting, stale, unreadable, externally resolving,
-ambiguous, incomplete, or unsafe, prevents the category operation as a whole. An
-unfamiliar file extension does not exclude an otherwise safe regular file from
-the category. The command does not skip an item, move a safe subset, or
-reinterpret a folder as a batch of leaf commands.
-
-An entrypoint nested inside the selected category is part of the category, not a
-second operation. A category's internal relative layout is preserved. The
-operation does not flatten descendants, reorder them, merge independent logical
-sources, or create an alternate route root. The Loader itself and any item whose
-physical identity cannot remain contained are outside this boundary.
+Keep the relative layout of every item in the [category inventory](../_route.md#category-inventory). Don't merge independent logical sources or create a second route root.
 
 ## Positive Unmanaged Proof
 
@@ -303,46 +187,9 @@ The operation never silently replaces a destination. It does not normalize a
 compatibility filename, merge an overwrite into a base, or use current generated
 lines as proof that the destination is free.
 
-## Final-Leaf Safety Boundary
-
-Every file leaf that `route move` would change or remove, including the selected
-source, destination, authored-reference, and generated-navigation leaves, has a
-caller-visible no-follow observation of its immediate final filesystem component.
-A filesystem link, reparse point, or special final leaf, including a relative
-file link that is an exact Workspace Library projection, is separately owned and
-unsafe for ordinary Route Move mutation. The command keeps its existing
-`blocked` target-safety result, identifies the affected path, and performs no
-effect.
-
-This physical-leaf boundary does not depend on Library registration state. A missing,
-malformed, stale, or otherwise unreadable Library record neither makes the
-final leaf ordinary nor grants Route Move mutation authority. Route Move never
-resolves a final filesystem leaf and then deletes or moves its physical source
-target. The guard concerns each final component addressed by the move plan;
-ordinary directory-ancestry rules remain defined by the filesystem contract.
-
 ## Complete Reference Pass
 
-In a Git work tree, reference coverage excludes paths Git ignores through its
-standard exclude rules. Ignored files are left unchanged, and ignored directory
-trees are pruned before link checks or content reads. Tracked files remain
-covered even when an ignore pattern matches them. Both primary content locations
-stay covered, including Git-ignored private routes recorded by the workspace.
-Outside a Git work tree, or when Git is missing, refuses the workspace, fails,
-times out or supplies an unusable inventory, discard its exclusions and keep
-the complete filesystem scan. Cancellation still cancels the operation.
-This rule applies to reference coverage, not the selected category inventory.
-
-Move performs one complete physically contained pass over the supported Markdown
-catalogue in the selected workspace, both inside and outside the primary content locations. The
-catalogue includes every supported Markdown source and physical layer that can
-contain an authored local reference, including base files and overwrite
-companions. The command does not silently narrow this pass to routed files or to
-the selected category.
-
-Generated `Entries` interiors are derived navigation. The pass does not treat
-their links as authored reference authority or rewrite them as ordinary prose;
-affected generated regions are projected separately.
+Use the [workspace scan](../_route.md#reference-coverage) to find links that need a rewrite.
 
 For every exact supported, resolvable local authored reference, the operation
 rewrites the destination only when the existing destination would no longer
@@ -382,12 +229,6 @@ projection when the moved subject is a Loader-exposed category. Any other
 generated region is included only when its direct-child projection changes under
 the moved topology.
 
-The projection uses current authored topology and metadata, not current generated
-lines, to derive entries. It preserves the Entries heading and every byte
-outside the heading-owned generated body. It never starts a hidden `index`
-subprocess. A generated boundary or required sibling projection that cannot be
-established safely prevents the complete plan.
-
 Generated effects and authored reference rewrites are part of the same move plan.
 The result reports them together, and final verification checks the complete
 post-move projection rather than treating navigation as a later cleanup step.
@@ -418,26 +259,11 @@ validated source and destination
 
 The plan includes every selected source/resource path, destination path,
 reference-source replacement, affected generated region, expected state,
-verification condition, and recovery requirement. Compatible changes to one
-physical file coalesce into one complete-file effect. A category plan remains one
-operation even when it contains many file effects; it is not independently
-committed per descendant.
-
-One invalid, blocked, incomplete, conflicting, or unsafe required fact prevents
-all effects. There is no partial, best-effort, silently narrowed, or
-independently committed leaf application.
+verification condition, and recovery requirement.
 
 ## Dry Run And Apply
 
-`--dry-run` uses the same request, current facts, trusted ownership inventory,
-complete category inventory, reference catalogue, intended rewrites, generated
-projection, plan, expected-state checks, and preflight as application. It shows
-every moved, created, removed, rewritten, detached, and generated effect needed
-to review the complete operation, then writes nothing. Planned changes alone do
-not create `completed-with-warnings`.
-
-When the final-leaf safety boundary fails, dry-run and application retain the
-same existing `blocked` target-safety result and produce no effect.
+Use `--dry-run` to see the [complete preview](../_route.md#structural-previews) without writing.
 
 Omitting `--dry-run` selects application. The command path and the exact source
 and destination subjects are sufficient consent in human, JSON, and other
@@ -449,56 +275,11 @@ exact destination, supported reference rewrites, and generated projections in
 the complete plan. It does not grant ownership, lifecycle, collision,
 containment, heading-repair, or recovery bypass authority.
 
-For an actual application, the complete plan checks every existing path it may
-change or remove through ordinary workspace facts. Git selects reference coverage
-only. The command does not inspect or report repository changes.
-
-When the operation has one or more existing-target effects (`Replace`,
-`ReplaceGeneratedRegion`, or `Delete`),
-orchestration uses only
-`.open-forge-state/recovery/v1/<workspace key>/`. The path is fixed. Unavailable storage is a
-pre-effect `incomplete` result. The complete move operation prepares exactly
-one immutable ZIP bundle in the workspace runtime folder. Its
-source-generated versioned `manifest.json` and streamed ordinal payload
-entries record command/operation/workspace identity, ordered relative targets,
-change kinds, exact prior bytes/lengths/hashes, and intended final absence or
-length/hash. `Create` effects and semantic/byte no-ops have no entry. A CreateNew
-draft is closed and reopened for semantic manifest, exact ordered entry,
-length, hash, and payload-byte validation, moved within the same directory to
-its deterministic final name, and reopened and verified. Only the valid final
-ZIP forms the opaque `RecoveryBundlePreparation`; the draft remains
-`Incomplete`. `FileChangeApplier` requires the matching preparation for every
-existing-target effect and performs one final effect per target.
-All preparation completes before the first target effect; unknown, malformed,
-mismatched, or colliding bundles block.
-
-After all effects and final verification succeed, delete only the positively
-recognized bundle created by this operation. `Deleted`/`Removed` permits normal
-completion. `Failed`/positively observed `Retained` keeps target effects
-successful and produces `completed-with-warnings`, the exact
-residual path, and cleanup guidance. `Failed`/`Unknown` produces `failed` and reports an exact expected path only when the deletion
-result provides one. Before post-verification deletion begins, a handled
-application, verification, or cancellation outcome stops new effects and reports
-the actual residual draft or final path; a valid final remains when preparation
-completed. A closed final ZIP may remain after abrupt process termination, without an
-executable crash or power-loss guarantee. Recovery provenance does not classify
-current target state. Cleanup owns exact named final and draft deletion under its
-separate lease-bound contract.
+Application checks every existing path the plan could change or remove against current workspace facts. See [application and recovery](behavior.md#application-authority-and-recovery-bundle) for preparation and repeat attempts.
 
 ## Human Output
 
-Every semantic result is rendered by the shared native report. --format text
-is the default. The applicable global flags are --workspace <path>, --format
-<text|json>, --detail <minimal|standard|full|debug>, repeatable
---detail-filter <error|warning|info|all>, --help, and --version. The default
-detail is minimal; standard adds workspace and command context, full adds all
-bounded facts, and debug adds bounded diagnostics on stderr. Detail does not
-change semantics, effects, counts, or status. Filters select finding severities;
-all is the default filter.
-
 Route move does not ask for confirmation and has no --automatic flag. The complete reference pass is planned before any effect.
-
-The catalogue text by detail level is:
 
 `minimal`, leaf with rewritten links:
 
@@ -530,54 +311,18 @@ old path:`. A failed or blocked move lists only completed rewrites under
 `Updated`, then `Could not confirm the update of <N> links:` and
 `Did not update <N> links that still point to the old path:` for the rest.
 
-When paths are excluded, `--detail debug` adds `gitIgnoredPaths=<count>`
-to bounded stderr diagnostics in both text and JSON modes. The count records
-skipped files and pruned directory roots, each once. Descendants of a pruned
-directory are not enumerated or counted. Full and debug primary output retain
-the existing scan schema.
-
 `full` adds hashes per effect and the reference scan summary (`28 files
 scanned`).
 
-Results with completed, completed-with-warnings, or incomplete status use
-stdout. Invalid-input, blocked, failed, and cancelled results use stderr.
-A parser failure is text on stderr without a result envelope.
-
 ## Structured Output
 
---format json emits one schema-3 envelope on stdout for each semantic result.
-The envelope has exactly these fields:
-
-```text
-{
-  schemaVersion: 3,
-  command,
-  status,
-  detail,
-  filter,
-  workspace,
-  summary,
-  findings,
-  effects,
-  counts,
-  limitations,
-  data,
-  recovery,
-  next
-}
-```
-
-The command is exactly route move; data follows the catalogue:
+`command` is `route move`.
 
 | Level    | `data`                                                                                                                                                 |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | minimal  | `{ mode, subject: "file" \| "route", source { id, path }, destination { id, path }, moved: [ { from, to } ], rewrittenLinks: [ { path, location } ] }` |
 | standard | + per link `from`, `to` destinations, `overwrite { from, to }`                                                                                         |
 | full     | + per effect `before`, `after`, `scan { filesScanned, occurrences }`                                                                                   |
-
-Human and JSON output are projections of one typed result. data is null only at
-the parser boundary before command binding. There is no alternate JSON
-projection.
 
 For a logical leaf request, `destination.id` retains the accepted logical ID
 and `destination.path` reports its canonical physical Markdown path. Human
@@ -666,14 +411,9 @@ The finding catalogue is:
 | route-move.operation-failed              | error    | operation-failed            |                                                                                                                                                                                                                                                                                                                                                               |                                     |
 | route-move.interrupted                   | error    | interrupted                 |                                                                                                                                                                                                                                                                                                                                                               |                                     |
 
-Findings retain code, severity, family, message, subject, cause, and next
-action when available. For `recovery-conflict`, the exact positively observed
-recovery candidate appears in the file subject's `path` and message. The
-requested route remains the command subject. The finding action and report next
-action are `open-forge cleanup --dry-run` so users can review cleanup eligibility
-and proposed removals. The exact reason is
-`Review the recovery file and preview what cleanup would remove before deleting anything.`
-Recovery-bundle admission is unchanged. Counts are:
+For `recovery-conflict`, see [Route recovery and retries](../_route.md#recovery-and-retries).
+
+Counts are:
 
 `filesMoved`, `sectionsUpdated`, `linksRewritten`, `filesScanned`.
 
@@ -767,13 +507,6 @@ Workspace: <workspace>
 Next: open-forge route move "guidance/old guide" ".agents/guidance/new guide.md"
 ```
 
-Retry commands repeat the original operands and flags, with shell quoting for
-values that need it. Cancelling an ambiguous source choice keeps the original
-reference so retry asks again. Only missing confirmation may add `--automatic`.
-The text and JSON `next.command` values carry the same complete command.
-An explicitly selected workspace also stays on follow-up commands that act on
-that workspace. Parent route paths are quoted when needed.
-
 ## Related Current Sources
 
 - [route move Command Contract Set](_move.md)
@@ -802,12 +535,6 @@ that workspace. Parent route paths are quoted when needed.
 
 ## Executable Wording References
 
-These references follow the [wording ownership rule](../../../command-contract-set.md#executable-wording-references).
-
 CLI help syntax: [`route.move.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Move/RouteMoveText.cs).
 
 <!-- @OpenForgeTextRef route.move.help.syntax -->
-
-## Recovery History
-
-Earlier recovery bundles and drafts follow [Recovery History In Writing Commands](../../../shared-operation-contract.md#recovery-history-in-writing-commands).

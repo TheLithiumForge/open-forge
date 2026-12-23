@@ -6,28 +6,17 @@ open-forge:
 ---
 
 # references Behavior Contract
+`references` shows direct authored links into and out of one source.
+
+See the [shared rules](../_contracts.md#shared-rules).
 
 ## Workspace Layout
 
 Use the layout carried by the read session for source resolution and incoming selection. Keep link destinations literal and retain catalogue identities in results.
 
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout).
+Resolve one [source](../shared/source-references/interface.md), apply the [incoming filters](../shared/source-universe-filters/behavior.md) and record direct occurrences and coverage for each requested section in one typed result. The [Interface](interface.md) defines the public result.
 
-## Status And Authority
-
-This is the accepted current Crystallized Behavior Contract for
-`open-forge references`. It defines how a conforming implementation resolves one
-logical source, records direct incoming and outgoing occurrence facts, establishes
-per-section coverage, and forms one typed result without selecting a runtime,
-parser, network client, index, or storage technology. The [Interface Contract](interface.md)
-owns public meaning. The shared [Source References](../shared/source-references/interface.md),
-[Global CLI Flags](../shared/global-flags/interface.md), and [Source Universe
-Filters](../shared/source-universe-filters/behavior.md) contracts own their shared boundaries.
-
-The operation is read-only, stateless, and non-shipping. Implementation and executable evidence are tracked in
-[CLI Development](../../../../../working/cli-development/_cli-development.md). It has no mutation phase,
-repair authority, network side effect, persistent reverse index, receipt, cache,
-or hidden context or doctor invocation.
+References is stateless and read-only. It creates no receipt, cache or persistent reverse index. It never repairs links, makes network requests or runs Context or Doctor.
 
 ## Conformance Model
 
@@ -469,7 +458,3 @@ catalogue filters still expand only listed descendants.
 - [Global CLI Flags Interface Contract](../shared/global-flags/interface.md)
 - [Source Universe Filters Behavior Contract](../shared/source-universe-filters/behavior.md)
 - [CLI Architecture](../../architecture.md)
-
-## Reserved Runtime Storage
-
-The fixed `.open-forge-state/` subtree is reserved runtime storage. Exclude it before source reads and traversal, even without Git ignore rules. Direct paths and links into it do not admit its files as sources or writable package destinations.

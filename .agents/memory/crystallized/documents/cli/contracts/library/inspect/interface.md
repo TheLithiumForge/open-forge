@@ -6,154 +6,39 @@ open-forge:
 ---
 
 # library inspect Interface Contract
+`open-forge library inspect` compares one registered Library's eligible source files with its registered paths and destination links.
 
-Unavailable ownership is reported as `library-inspect.ownership-observation`
-with `completed` status. This finding grants no ownership or mutation permission.
-
-## Workspace Layout
-
-Library registrations, source roots, destination roots and suffixes stay literal. The selected consumer layout determines content identity, existing navigation and implicit path admission.
-
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
-## Status And Authority
-
-This is the accepted current Crystallized Interface Contract for read-only
-`open-forge library inspect`. It owns the public syntax, Library-ID subject,
-ownership claim shape, complete source inventory, registered/observed comparison,
-semantic statuses, output, errors, examples, and caller-visible conformance.
-The command is implemented in the merged CLI.
-
-The sibling [Behavior Contract](behavior.md) defines technology-neutral
-resolution and result formation. The [Library group entrypoint](../_library.md)
-defines group routing and exact help order. The [Library list Interface](../list/interface.md)
-defines the shared record shape and bounded list observation. The shared [Global
-CLI Flags](../../shared/global-flags/interface.md) define the six unchanged
-global flags. The shared [Result Coordinates](../../shared/result-coordinates/interface.md)
-define the schema-3 envelope, status exits, and output streams. The shared [CLI
-Source References](../../shared/source-references/interface.md) define automatic
-source-ID derivation; a Library ID remains outside that source-reference grammar.
-
-The [Workspace Libraries Technical Design](../../../technical-designs/workspace-libraries.md)
-defines shared realization detail without changing this public contract.
+See the [Library rules](../_library.md#shared-rules).
 
 ## Help
 
 The purpose sentence is: Compare one Library's source files with its destination links.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge library inspect <library-id> [options]
 ```
 
-Follow the [shared help template](../../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
+## Purpose
 
-## Purpose And Boundary
-
-`library inspect` explains one exact consumer-local Library record. It performs
-a complete inventory of eligible ordinary files below that record's real
-selected source root, derives their consumer-relative destinations, and
-compares the complete observed projection with every registered path and its
-expected relative file link.
-
-Inspect distinguishes a healthy exact projection from safely observed additions,
-retirements, missing links, and changed links. A complete safe comparison with
-any such drift yields `completed-with-warnings`. An unavailable or incomplete record, source
-root, inventory, or projection fact yields `incomplete`. Unsafe identity or
-record or link ambiguity yields `blocked`. A missing or unknown inspect ID is
-`invalid-input`.
-
-The operation is read-only, deterministic, and stateless. It does not acquire a
-lock, create recovery state, write any file, follow a destination link to read
-source bytes, or invoke another command.
+For example, an eligible path absent from the registration is an addition.
+For a bounded check of registered paths, see [List](../list/interface.md).
 
 ## Syntax And Subject
-
-The complete public command form is:
 
 ```text
 open-forge library inspect <library-id> [global flags]
 ```
 
-Exactly one Library ID is required in domain mode. It matches:
+Supply exactly one [Library ID](../_library.md#library-ids). It must match
+a [registration](../_library.md#library-claims) in the selected workspace.
+A path, automatic source ID or source root can't replace the ID. Inspect
+accepts only [global flags](../../shared/global-flags/interface.md). It has
+no `--all`, source selector, inventory filter, link selector or mutation flag.
 
-```text
-[a-z0-9]+(-[a-z0-9]+)*
-```
-
-The complete ID length is 1–128 characters. Matching is exact, case-sensitive,
-and limited to the `id` members of the selected workspace record. A malformed,
-missing, or unknown ID is `invalid-input`; duplicate or unsafe identity is `blocked`.
-
-The operand is a Library management identity, not an automatic source ID and
-not a source-reference operand. `.agents/...` path values, source IDs, and a
-source-root path are not alternate forms for this subject. There is no `--all`,
-source selector, inventory filter, link selector, or mutation flag.
-
-The shared flags are:
-
-```text
---workspace <path>
---format <text|json>
---detail <minimal|standard|full|debug>
---detail-filter <error|warning|info|all>
---help
---version
-```
-
-Their grammar, defaults, repetition, composition, terminal behavior, and no-op
-rules remain in [Global CLI Flags](../../shared/global-flags/interface.md).
-
-## Workspace And Ownership Record
-
-Library selection reads the `libraries` claims in `.agents/open-forge.lock.json`.
-The shared ownership codec accepts understood keys without requiring an exact
-schema version or member set. It never reads the old Library or lifecycle file
-for selection. Each usable Library claim supplies `id`, `sourceRoot`,
-`destinationRoot`, and source-relative `paths`. IDs and paths are presented in
-ordinal order; typed portable identities and unambiguous mapped destinations
-remain required before using a claim. The destination root may be `.`; a source
-root may not. Link identity derives from the two roots and each source suffix.
-Permissions remain separate from ownership.
-
-An absent, unreadable, nonordinary, malformed, or uninterpretable ownership lock
-provides no usable registrations and yields a `completed` ownership observation.
-It is never reported as a valid empty record: the record state remains `missing`,
-`unavailable`, or `invalid-input`, with unavailable counts and no selected paths.
-List returns no registrations; Inspect, Sync, and Detach select nothing and do
-not invent an unknown-ID error. Their `ownership-observation` finding explains
-why. A valid readable lock with no matching requested ID still yields `invalid-input`.
-Attach may verify new effects from its explicit source and destination inputs
-and publish ownership best-effort after verification. Read-only operations never
-reconstruct or write a lock. Matching files and old records create no claims.
-
-## Source-Root Preconditions
-
-The shared [Source Root](../_library.md#source-root) rules define which root is accepted,
-the status for an absent, unreadable or unsafe root, and how the destination may
-overlap it.
-
-## Complete Eligible Inventory
-
-Recursively enumerate the selected real source root, recording each eligible
-ordinary file by its canonical portable path relative to that root. A source
-containing no `.agents` or `content` child is valid. Empty eligible inventory is
-complete when the entire selected tree was safely observed.
-
-Exclude Git metadata at any path segment, known manager controls, symlinks,
-junctions, reparse points and special entries. Recognize Open Forge Loader,
-entrypoint and overwrite controls at their original `.agents` source coordinates
-before remapping. A remap cannot make those controls eligible. External
-`_name.md`, `*.overwrite.md` and README remain ordinary opaque Library content. Inspect excluded entries without
-following them and never descend into excluded metadata or linked directories.
-Existing source classification and protected-control rules remain applicable.
-
-An inaccessible directory, enumeration failure, unavailable eligible ordinary
-file or unsafe required boundary prevents complete inventory. Retain known safe
-facts as partial evidence, never as permission to delete retired links. Source
-bytes are never copied, rewritten or deleted. Only eligible leaf membership and
-physical path facts feed projection planning.
+Inspect checks the recorded [source root](../_library.md#source-root) and
+needs a complete [inventory](../_library.md#source-inventory) for comparison.
 
 ## Registered And Observed Projection
 
@@ -173,23 +58,10 @@ For each destination, Inspect records whether:
 | `unavailable` | A required source or destination fact cannot be established completely.                                                               |
 | `blocked`     | Source, destination, link, containment, or mapping identity is unsafe or ambiguous.                                                   |
 
-The exact comparison is set equality over canonical source and destination paths
-plus exact expected-link text and observed relative-link identity. A complete
-comparison has no `added`, `retired`, `missing`, or `changed` relation. It does
-not rely on an order supplied by directory enumeration.
+An exact match has no additions, retirements, missing links or changed links.
+For target separators and Windows links, see the [comparison rules](behavior.md#registered-and-observed-facts).
 
 ## Human Output
-
-Every semantic result is rendered by the shared native report. --format text
-is the default. The applicable global flags are --workspace <path>, --format
-<text|json>, --detail <minimal|standard|full|debug>, repeatable
---detail-filter <error|warning|info|all>, --help, and --version. The default
-detail is minimal; standard adds workspace and per-record state, full adds
-expected and observed targets, and debug adds bounded diagnostics on stderr.
-Detail does not change semantics, counts, ordering, or status. Filters select
-finding severities; all is the default filter.
-
-The catalogue text by detail level is:
 
 `minimal`, attention:
 
@@ -206,35 +78,9 @@ Next: open-forge library sync team-knowledge --dry-run
 
 `full` adds expected and observed link targets and the inventory count.
 
-Completed and completed-with-warnings results use stdout; incomplete results
-also use stdout. Invalid-input, blocked, failed, and cancelled results use
-stderr. A parser failure is text on stderr without a result envelope.
-
 ## Structured Output
 
---format json emits one schema-3 envelope on stdout for each semantic result.
-The envelope has exactly these fields:
-
-```text
-{
-  schemaVersion: 3,
-  command,
-  status,
-  detail,
-  filter,
-  workspace,
-  summary,
-  findings,
-  effects,
-  counts,
-  limitations,
-  data,
-  recovery,
-  next
-}
-```
-
-The command is exactly library inspect; data follows the catalogue:
+`command` is `library inspect`.
 
 | Level    | `data`                                                                                                                                                              |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -242,12 +88,7 @@ The command is exactly library inspect; data follows the catalogue:
 | standard | all files                                                                                                                                                           |
 | full     | + per file `expectedTarget`, `observedTarget`, `inventory { eligible, excluded }`                                                                                   |
 
-`expectedTarget` uses the portable mapping target with `/`. `observedTarget`
-retains the raw on-disk target as evidence, including its platform separators.
-
-Human and JSON output are projections of one typed result. data is null only at
-the parser boundary before command binding. There is no alternate JSON
-projection.
+For portable and raw values, see [reported targets](../_library.md#reported-targets).
 
 ## Semantic Results
 
@@ -255,10 +96,10 @@ projection.
 | ----------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ---: | ------ |
 | completed               | inventory equals the links                       | `<id> is current: <N> files from <source> are linked under <destination>.`                       |    0 | stdout |
 | completed               | empty source and no links                        | `<id> is current. The source folder <source> has no eligible files and no links are registered.` |    0 | stdout |
-| completed               | no ownership record                              | `No ownership record exists, so <id> cannot be inspected.`                                       |    0 | stdout |
+| completed | missing or unavailable ownership lock | `No ownership record exists, so <id> cannot be inspected.` | 0 | stdout |
 | completed-with-warnings | additions, retirements, missing or changed links | `<id> needs a sync: <K> files differ between <source> and <destination>.`                        |    2 | stdout |
-| incomplete              | source or record could not be scanned completely | `<id> could not be inspected completely: <limitation>.`                                          |    3 | stdout |
-| invalid-input           | bad or unknown ID                                | `Cannot inspect <ref>: <problem>.`                                                               |    4 | stderr |
+| incomplete | source or comparison incomplete, invalid record or unusable registrations | `<id> could not be inspected completely: <limitation>.` | 3 | stdout |
+| invalid-input | bad or unknown ID or a source root that is a file | `Cannot inspect <ref>: <problem>.` | 4 | stderr |
 | blocked                 | unsafe mapping, containment or link              | `Cannot inspect <id>: <reason>.`                                                                 |    5 | stderr |
 | failed                  | unexpected error                                 | `Library inspect stopped because of an unexpected error: <reason>.`                              |    1 | stderr |
 | cancelled               | Ctrl+C                                           | `Library inspect was cancelled.`                                                                 |  130 | stderr |
@@ -302,8 +143,7 @@ The finding catalogue is:
 | library-inspect.operation-failed        | error    | operation-failed      |                                                                                                                                                                                                                                                                                                                                                                        |                                          |
 | library-inspect.interrupted             | error    | interrupted           |                                                                                                                                                                                                                                                                                                                                                                        |                                          |
 
-Findings retain code, severity, family, message, subject, cause, and next
-action when available. Counts are:
+### Counts
 
 `sourceFiles`, `linksCurrent`, `filesAdded`, `filesRetired`, `linksMissing`, `linksChanged`.
 
@@ -383,8 +223,6 @@ Library inspect was cancelled.
 - [CLI Architecture](../../../architecture.md)
 
 ## Executable Wording References
-
-These references follow the [wording ownership rule](../../../command-contract-set.md#executable-wording-references).
 
 CLI help syntax: [`library.inspect.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/Inspect/LibraryInspectText.cs).
 

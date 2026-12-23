@@ -5,28 +5,12 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Contract, Route, List, CurrentTruth]
 ---
 
-# route list Command
+# route list
+List reads the sources a route exposes without changing the workspace.
 
-## Status And Authority
+See the [Interface](interface.md) for the depth flag and output rows and the [Behavior](behavior.md) for source resolution.
 
-This is the accepted current Crystallized entrypoint for the read-only
-`route list` command. The [Interface Contract](interface.md) defines the caller-visible
-grammar and result. The [Behavior Contract](behavior.md) defines deterministic,
-technology-neutral resolution and conformance. This entrypoint does not create a
-second command contract and no command-local Technical Design file is needed for
-this operation. Implementation and executable evidence are tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md).
-
-The command is implemented in the merged native CLI. It is stateless and
-read-only: a request may inspect the selected workspace, but it never changes authored files,
-generated `Entries`, or other persistent state.
-
-## Routing And Help
-
-This entrypoint routes the two local contracts used by `route list`. Help for the
-operation exposes the accepted source operand, structural depth flag, shared
-global flags, and examples. Generated `Entries` provide navigation only and are
-not part of route-list enumeration authority.
+Help shows the source operand, structural depth flag, global flags and examples. Generated `Entries` here serve only as navigation. List never changes authored files, generated `Entries` or other persistent state.
 
 ## Axioms
 

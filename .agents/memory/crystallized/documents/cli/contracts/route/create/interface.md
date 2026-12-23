@@ -6,6 +6,9 @@ open-forge:
 ---
 
 # route create Interface Contract
+`route create` creates one routed Markdown file below an existing root route.
+
+See the [Route rules](../_route.md#shared-rules).
 
 ## Workspace Layout
 
@@ -13,22 +16,7 @@ Short target IDs map to the selected layout. Exact `./<workspace-path>` operands
 
 An exact destination may select an available registered outside boundary with an existing recognized anchor, including an unlisted route. One existing canonical or recognized compatibility entrypoint can supply that anchor. Preserve its filename and create no canonical sibling. Missing and ambiguous anchors remain blocked. A Loader row naming the missing canonical catalogue does not prevent Create when one recognized outside anchor exists. Preserve that row unchanged. Keep the chain inside that boundary and leave Loader membership unchanged. A missing outside anchor points to its exact canonical entrypoint in the Init continuation. Registration grants no package ownership or implicit package destination. Outside folder names add no primary category semantics.
 
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
 ## Status And Authority
-
-This is the accepted current Crystallized authority for the caller-visible
-Interface Contract for `route create`. The command is implemented in the merged CLI. Its local
-implementation and complete executable proof are squash-integrated at
-`19412d2`; the merged native CLI is the current delivery.
-
-The [Shared Result Coordinates](../../shared/result-coordinates/interface.md)
-define the accepted shared result schema and process-status mapping. The [CLI
-Architecture](../../../architecture.md) defines System.CommandLine binding, fixed
-Markdig and source-generated serialization relationships, the BCL-first
-filesystem boundary, workspace-lock and recovery boundaries, evidence, runtime,
-Native AOT, and source layout. This Interface Contract adds no competing implementation
-choice.
 
 The current [Template contract](../../../../framework/primitives/templates.md)
 defines one-time instantiation and ownership transfer. The [canonical Markdown
@@ -38,18 +26,10 @@ defines how the parent entrypoint exposes the created file.
 
 ### Architecture-constrained realization
 
-The following realization details are constrained by the CLI Architecture and
-Gate 5 proof. This Interface Contract does not add command-local technology
-choices:
+Gate 5 requires the implementation to follow the [CLI Architecture](../../../architecture.md). This contract defines command-specific repetition, statuses and streams. No command option overrides another.
 
-- Human result streams and command-specific repetition are assigned in this
-  contract. The shared [Global CLI Flags](../../shared/global-flags/interface.md)
-  contract remains authoritative for shared flags, including their repetition
-  and composition; this command does not add precedence or last-wins behavior.
-- The shared structured field names, schema versioning, compatibility rules, and
-  numeric process-status mapping are defined by the [Shared Result
-  Coordinates](../../shared/result-coordinates/interface.md). The
-  semantic result names and meanings below remain part of this contract.
+#### Implementation checks
+
 - YAML and Markdown realization uses the Architecture's accepted source-
   generated YAML path and fixed Markdown pipeline while preserving the byte,
   compatibility, and canonical-syntax requirements below.
@@ -58,28 +38,17 @@ choices:
   Architecture's BCL-first and real-filesystem boundary. Exact atomic-file
   mechanics follow the [Mutation And Recovery Technical
   Design](../../../technical-designs/mutation-and-recovery.md).
-- The recovery policy and preservation goals are current; exact recovery-bundle
-  names, collision handling, and related realization follow the [Mutation And
-  Recovery Technical Design](../../../technical-designs/mutation-and-recovery.md)
-  within the Architecture's recovery boundary.
-- Expected-state revalidation and preservation of unexpected concurrent edits
-  are current safety meaning. Mutation locking follows the Architecture's
-  accepted workspace-lock and cross-platform concurrency boundary.
-- The Architecture defines .NET modules, parser and serializer ownership,
-  shared graph or mutation boundaries, and source layout. No Route Technical
-  Design exists for this command.
+- Follow the same design for bundle names and collisions. Recheck expected state and keep unexpected concurrent edits. Follow the Architecture for the workspace lock and cross-platform concurrency.
 
 ## Help
 
 The purpose sentence is: Create one routed Markdown file below an existing root route.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge route create <file-target> [options]
 ```
-
-Follow the [shared help template](../../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
 
 ## Shared Scaffolding
 
@@ -114,10 +83,6 @@ open-forge route create <file-target>
   [global flags]
 ```
 
-The shared [Global CLI Flags](../../shared/global-flags/interface.md) contract defines
-`--workspace <path>`, `--format <text|json>`, `--detail <minimal|standard|full|debug>`, repeatable `--detail-filter <error|warning|info|all>`, `--help`, and `--version`. All
-six apply to `route create` under that contract.
-
 `--description`, `--responsibility`, `--tag`, and `--apply-to` define
 destination metadata.
 `--template` selects optional starting body content. `--dry-run` is the write-
@@ -151,22 +116,8 @@ The command-specific flags have these public states and meanings:
   content from one existing routed Markdown Template.
 - `--dry-run` selects the write-policy preview described in [Dry Run And
   Apply](#dry-run-and-apply).
-- The six global flags are accepted with the meanings in the shared [Global CLI
-  Flags](../../shared/global-flags/interface.md) contract.
 
-`--tag` accepts `--tag Memory`, `--tag=Memory`, and `--tag:Memory` with identical
-meaning. It is an optional multi-value flag. When supplied, repetition retains
-argument order. The exact empty, duplicate, and syntax rules are defined in
-[Destination Metadata](#destination-metadata).
-`--apply-to` is also repeatable. The command parses each occurrence once into
-atomic patterns before planning, and planning never splits them again. Patterns
-are validated, normalized, sorted, and deduplicated by ordinal comparison. `--description`,
-`--responsibility`, and `--template` are singleton flags. Any
-repeated occurrence of one of them is invalid, even when the repeated value is
-identical; no last occurrence wins. Repeated `--dry-run` occurrences are
-accepted and idempotent. The shared global
-flags keep their own repetition and composition rules, with no command-specific
-precedence or last-wins behavior.
+Reject a second `--description`, `--responsibility` or `--template` even with the same value.
 
 ## File Target
 
@@ -229,8 +180,7 @@ does not adopt, delete, or reinterpret it.
 
 ## Destination Metadata
 
-New metadata uses the workspace's chosen form. Supplied fields and their value
-grammar remain unchanged. New `applyTo` values use quoted-string lists.
+Use the workspace's form without changing the supplied fields or their grammar.
 
 Scoped-form example:
 
@@ -250,12 +200,7 @@ responsibility or `applyTo` from a filename, parent, Template, Template body, or
 another routed source. Metadata may be empty when no destination field is
 supplied, including an empty mapping in scoped form.
 
-When supplied, `--description` must be non-empty and contain more than
-whitespace. Supplied tags retain argument order. Each tag follows canonical tag
-syntax and omits the `#` prefix. Empty or duplicate exact tags are invalid.
-
-`--responsibility` is optional. A non-empty value adds the field. An exact empty
-value, `--responsibility ""`, omits it. A whitespace-only value is invalid.
+Use the [metadata flags](../_route.md#metadata-flags) for descriptions, tag values and optional responsibility. A non-empty `--responsibility` adds the field.
 There is no separate removal flag because the destination does not exist yet.
 
 `applyTo` is written in the workspace's form as a quoted-string list with one
@@ -264,11 +209,7 @@ syntax](../../../../framework/markdown/syntax.md#file-conditions) defines
 expressions, atomic patterns, and their validation. Duplicate normalized
 patterns appear once in the authored list.
 
-A pattern with an empty path segment, such as `docs/` or `src//file.cs`, is
-invalid input. The cause reads `--apply-to <glob> must contain a non-empty
-pattern with no empty path segments. Use docs/** to match files under docs/.`
-Other invalid patterns keep their own causes, and the finding code is
-unchanged.
+See [applicability errors](../_route.md#applicability-errors) for the cause when a path segment is empty.
 
 The command validates syntax and supplied values. It does not inspect Template
 placeholders or infer authoring quality. Semantic accuracy remains authored
@@ -359,10 +300,7 @@ child's actual identity and explicitly supplied metadata; it never fabricates
 description, tags, or responsibility and never copies leaf metadata to an
 ancestor.
 
-The automatic effect uses the complete [Index Interface Contract](../../index-candidate/interface.md)
-projection, ordering, generated-boundary, verification, and recovery behavior.
-It is part of the same parent plan, dry run, application, and result. The
-command never starts a hidden `index` subprocess.
+Apply the [Route navigation rules](../_route.md#generated-navigation) to these changes.
 
 Missing or ambiguous Entries headings in an existing region, invalid sibling
 metadata, unsafe destinations, an unknown root, or another projection blocker
@@ -385,9 +323,7 @@ validated target, optional metadata, and optional Template
   -> one typed result
 ```
 
-The plan is ordered as `Directory*` outer-to-inner, `Entrypoint*`
-outer-to-inner, the new `RoutedFile`, and then existing `GeneratedRegion*`
-replacements in deterministic path order. One blocker prevents every effect.
+The report follows the [plan order](behavior.md#effects). One blocker prevents every effect.
 The command has no partial-application or best-effort mode.
 
 The command preserves every existing user-owned source outside planned bounded
@@ -397,9 +333,7 @@ metadata to ancestors.
 
 ## Dry Run And Apply
 
-`--dry-run` uses the same request, current facts, intended bytes, generated
-projection, planner, expected-state facts, preflight, and status formation as
-application. It shows every planned new directory and canonical entrypoint, the
+With `--dry-run`, Create shows every planned new directory and canonical entrypoint, the
 complete new file, generated-navigation effects, and every exact existing-file
 diff, then writes nothing. A warning for omitted optional metadata creates no
 effect; a no-op is reported only when no directory or file change is planned.
@@ -409,57 +343,11 @@ metadata, and optional Template confirm creation of the planned directories,
 entrypoints, destination, and replacement of only planned machine-owned
 generated interiors. The command does not prompt and does not accept `--yes`.
 
-A verified no-op has no affected mutation path and creates no bundle. An actual
-creation checks the planned new path for collision and, when the plan contains
-an existing-target effect (`Replace`, `ReplaceGeneratedRegion`, or `Delete`),
-uses only
-`.open-forge-state/recovery/v1/<workspace key>/`. The path is fixed. Unavailable storage is a pre-effect
-`incomplete` result. It prepares exactly one immutable ZIP bundle in the workspace runtime folder. An operation containing only
-Create effects or no-ops creates no bundle. Its source-generated
-versioned `manifest.json` and streamed ordinal payload entries record
-command/operation/workspace identity, ordered relative targets, change
-kinds, exact prior bytes/lengths/hashes, and intended final absence or
-length/hash. `Create` effects (including the new destination) and no-ops have
-no entry. A CreateNew draft is closed/reopened for semantic manifest, exact
-ordered entry, length, hash, and payload-byte validation, moved within the same
-directory to its deterministic final name, and reopened and verified. Only the
-valid final ZIP forms the opaque `RecoveryBundlePreparation`; the draft remains
-`Incomplete`. `FileChangeApplier` requires the matching preparation for every
-existing-target effect and performs one final effect per
-target. All preparation completes before the first target effect.
-
-Immediately before application, the command rechecks every target, source,
-Template, route, and collision fact. It applies complete planned bytes, verifies
-each effect, then verifies destination identity, metadata, copied body, parent
-route exposure, and generated navigation. Before post-verification deletion
-begins, a handled application, verification, or cancellation outcome stops new
-effects and reports the actual residual draft or final path; a valid final
-remains when preparation completed. A closed final ZIP
-may remain after abrupt process termination, without an executable crash or
-power-loss guarantee. Recovery provenance does not classify current target
-state, and no target is restored automatically. After whole-command
-verification, delete only the positively recognized bundle created by this
-operation. `Deleted`/`Removed` permits normal completion.
-`Failed`/positively observed `Retained` keeps target effects successful and
-produces `completed-with-warnings`, the exact residual path, and
-cleanup guidance. `Failed`/`Unknown` produces `failed` and reports an exact expected path only when the deletion result
-provides one. Cleanup owns exact named final and draft deletion under its
-separate lease-bound contract.
+Only replacements of existing generated regions need recovery payloads. See [Safety and recovery](behavior.md#safety-and-recovery) for collision checks and verification.
 
 ## Human Output
 
-Every semantic result is rendered by the shared native report. --format text
-is the default. The applicable global flags are --workspace <path>, --format
-<text|json>, --detail <minimal|standard|full|debug>, repeatable
---detail-filter <error|warning|info|all>, --help, and --version. The default
-detail is minimal; standard adds workspace and command-specific context, full
-adds all bounded facts, and debug adds bounded diagnostics on stderr. Detail
-does not change semantics, counts, or status. Filters select finding severities;
-all is the default filter.
-
 Route create is one non-interactive mutation: it does not ask for confirmation and has no --automatic flag.
-
-The catalogue text by detail level is:
 
 `minimal`, created:
 
@@ -487,48 +375,15 @@ and the Template path.
 `full` adds the new file's content verbatim under a `--- <path> (new file)
 ---` header and the before and after hashes of the parent's Entries section.
 
-Results with completed, completed-with-warnings, or incomplete status use
-stdout. Invalid-input, blocked, failed, and cancelled results use stderr.
-A parser failure is text on stderr without a result envelope.
-
 ## Structured Output
 
---format json emits one schema-3 envelope on stdout for each semantic result.
-The envelope has exactly these fields:
-
-```text
-{
-  schemaVersion: 3,
-  command,
-  status,
-  detail,
-  filter,
-  workspace,
-  summary,
-  findings,
-  effects,
-  counts,
-  limitations,
-  data,
-  recovery,
-  next
-}
-```
-
-The command is exactly route create; data follows the catalogue:
+`command` is `route create`.
 
 | Level    | `data`                                                                                                                                                                 |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | minimal  | `{ mode, target { id, path }, listedIn, template { id, path } \| null }`                                                                                               |
 | standard | + `metadata { description, responsibility, tags }`. Omitted description and responsibility are `null`, tags remain an array, and `applyTo` appears only when supplied. |
 | full     | + `content`, per section `before`, `after`, `verification`                                                                                                             |
-
-The shared schema-3 envelope is unchanged. The command-local `metadata` object
-omits `applyTo` when the flag was not supplied.
-
-Human and JSON output are projections of one typed result. data is null only at
-the parser boundary before command binding. There is no alternate JSON
-projection.
 
 ## Semantic Results
 
@@ -583,14 +438,9 @@ The finding catalogue is:
 | route-create.operation-failed            | error    | operation-failed            |                                                                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                        |
 | route-create.interrupted                 | error    | interrupted                 |                                                                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                        |
 
-Findings retain code, severity, family, message, subject, cause, and next
-action when available. For `recovery-conflict`, the exact positively observed
-recovery candidate appears in the file subject's `path` and message. The
-requested route remains the command subject. The finding action and report next
-action are `open-forge cleanup --dry-run` so users can review cleanup eligibility
-and proposed removals. The exact reason is
-`Review the recovery file and preview what cleanup would remove before deleting anything.`
-Recovery-bundle admission is unchanged. Counts are:
+For `recovery-conflict`, see [Route recovery and retries](../_route.md#recovery-and-retries).
+
+Counts are:
 
 `filesCreated`, `sectionsUpdated`.
 
@@ -655,13 +505,6 @@ Workspace: <workspace>
          open-forge route create
 ```
 
-Retry commands repeat the original operands and flags, with shell quoting for
-values that need it. Cancelling an ambiguous source choice keeps the original
-reference so retry asks again. Only missing confirmation may add `--automatic`.
-The text and JSON `next.command` values carry the same complete command.
-An explicitly selected workspace also stays on follow-up commands that act on
-that workspace. Parent route paths are quoted when needed.
-
 For an existing target that differs, the next action opens Route Update help. It
 does not invent metadata values for the user.
 
@@ -689,17 +532,11 @@ does not invent metadata values for the user.
 
 ## Executable Wording References
 
-These references follow the [wording ownership rule](../../../command-contract-set.md#executable-wording-references).
-
 CLI help syntax: [`route.create.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Create/RouteCreateText.cs).
 
 <!-- @OpenForgeTextRef route.create.help.syntax -->
 
 ## Approved Journey Wording References
-
-The following stable IDs link the approved journey behavior above to its typed
-human-wording factories. Independently reviewed snapshots and state assertions
-remain the output evidence.
 
 - [RouteCreateWording.cs](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Create/RouteCreateWording.cs)
   <!-- @OpenForgeTextRef route.create.title.optional-metadata-is-missing -->
@@ -709,7 +546,3 @@ remain the output evidence.
   <!-- @OpenForgeTextRef route.create.message.optional-metadata-is-missing -->
   <!-- @OpenForgeTextRef route.create.next.add-optional-description-or-tag -->
   <!-- @OpenForgeTextRef route.create.next.optional-metadata-inline -->
-
-## Recovery History
-
-Earlier recovery bundles and drafts follow [Recovery History In Writing Commands](../../../shared-operation-contract.md#recovery-history-in-writing-commands).

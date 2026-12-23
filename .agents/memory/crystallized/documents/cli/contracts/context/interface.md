@@ -6,32 +6,27 @@ open-forge:
 ---
 
 # Context Interface Contract
+The Context Interface Contract defines what you can pass to `context` and
+what the command returns.
 
-Requested link expansion also checks [comment links](../shared/source-references/interface.md#comment-links). Existing target-read and expansion rules apply.
+See the [shared rules](../_contracts.md#shared-rules).
+
+Run `open-forge context` to read required startup sources in order. Add source
+references to read the context for those routes in the same workspace.
 
 ## Workspace Layout
 
 Context starts at the selected loader and reads native Skills at their fixed location. Exact `./<workspace-path>` operands select custom-root files and registered outside sources. Short IDs retain their category-relative meaning. Outside registration supplies discovery, not startup loading. Authored rows retain their conditions, order and first-reaching parent when their targets also enter the registered inventory.
 
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
 ## Status And Authority
 
-This is the current Crystallized Interface Contract for the accepted `context`
-command. This file is authoritative for the command's public grammar, selected
-content, observable result, errors, non-goals, examples, and verification. The
-CLI is available as a public beta. [CLI Distribution](../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work. The sibling Behavior Contract defines the technology-neutral operation,
-and the Technical Design is subordinate to the [CLI Architecture](../../architecture.md)
-for the accepted context realization.
+This is the current Crystallized [Interface Contract](../../command-contract-set.md#interface-contract)
+for the accepted [Context command](_context.md).
 
-The [Shared Result Coordinates](../shared/result-coordinates/interface.md) define
-the exact shared structured result schema and process-status mapping. The [CLI
-Architecture](../../architecture.md) defines source and runtime boundaries and
-filesystem structure. The [Technical
-Design](technical-design.md) records the accepted context-specific realization;
-neither source can redefine this Interface Contract.
+Use [Shared Result Coordinates](../shared/result-coordinates/interface.md) for
+the JSON schema and process exits. The [CLI Architecture](../../architecture.md)
+sets the source, runtime and filesystem rules for the
+[Technical Design](technical-design.md). Neither changes this contract.
 
 The [Framework loading contract](../../../framework/routing/loading.md)
 defines loading behavior. The [routing model](../../../framework/routing/model.md),
@@ -40,39 +35,17 @@ defines loading behavior. The [routing model](../../../framework/routing/model.m
 [overwrite rules](../../../framework/routing/overwrites.md)
 define the Framework meaning consumed by this command.
 
-The shared [CLI Source References](../shared/source-references/interface.md) contract defines
-automatic IDs, exact workspace paths, quoting, collisions, and disambiguation.
-The shared [Global CLI Flags](../shared/global-flags/interface.md) contract defines the global
-flags used here. Those sources remain authoritative for their complete shared
-meaning; this file records only how `context` uses them.
-
 ## Help
 
 The purpose sentence is: Read startup instructions and the required context for selected sources.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge context [<source-reference>...] [options]
 ```
 
-Follow the [shared help template](../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
-
-## Purpose
-
-Explicit link expansion omits edges covered by the [shared link scope](../../shared-operation-contract.md#link-scope). Ignoring outward links does not prevent directly selecting or reading their source.
-
-`context` returns ordered Open Forge context from an exact workspace and zero or
-more explicit routes. It makes required and selected content easier to retrieve
-and read. It does not infer relevant routes, modify files, or create session
-state.
-
-Given the same workspace bytes, routes, and flags, the command returns the same
-selected sources, order, content, findings, and status.
-
 ## Syntax
-
-The complete public command form is:
 
 ```text
 open-forge context [source-reference...]
@@ -92,24 +65,15 @@ open-forge context route-a .agents/directives/security.md
 Do not encode several sources as a comma-separated flag. A separate operand
 keeps each source independently parsable, completable, and reportable.
 
-Every source operand follows the shared [CLI Source References](../shared/source-references/interface.md)
-contract. That contract owns the automatic-ID and exact-path forms, quoting,
-collisions, and disambiguation rather than this command creating a second source
-grammar.
-
-`context` has no child operation, alias, additional global flag, or alternate
-spelling. The six shared global flags, `--workspace`, `--format json`, `--detail`,
-`--detail debug`, `--help`, and `--version`, apply under the shared contract.
+Use [Source References](../shared/source-references/interface.md) for ID and
+path syntax, quoting, collisions and disambiguation. `context` has no child
+operation, alias, alternate spelling or extra global flag.
 
 ### Operands
 
 | Operand               | State                                    | Accepted value                                           | Omission                             | Repetition and order                                                                                                                                                                                              |
 | --------------------- | ---------------------------------------- | -------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `source-reference...` | Optional. Required by `--additions-only` | One shared source ID or exact workspace path per operand | Resolve the startup-required closure | Each source is a separate shell value. Route closures follow operand order. Repeated or overlapping physical sources are emitted once at their first canonical position while every inclusion reason is retained. |
-
-The shared source-reference contract defines the complete accepted grammar and
-identity behavior for each operand. Context-specific closure and repetition
-behavior is defined below.
 
 ### Operation-Specific Flags
 
@@ -120,49 +84,33 @@ behavior is defined below.
 | `--content=<part>[,<part>...]`         | Projection    | One comma-separated content value using the grammar below | `frontmatter,body`                                                          | Parts are composable and idempotent. Repeat a part without additional effect. The flag itself may not be repeated. Flag order does not change canonical output order. |
 | `--follow-links=<positive-depth\|all>` | Selection     | A positive integer depth or `all`                         | Do not follow ordinary outgoing links                                       | Zero is invalid. Repetition is invalid, including repeated values that are equal and values that conflict.                                                            |
 
-The shared global flags retain their shared defaults, repetition rules, terminal
-behavior, output behavior, and errors. In particular, `--detail` changes only
-human presentation, `--format json` selects one structured result, and `--detail debug`
-adds bounded diagnostic detail under that shared contract.
-
-## Workspace
-
-`context` is workspace-aware. The shared [Global CLI Flags](../shared/global-flags/interface.md)
-contract defines exact current-working-directory and `--workspace <path>`
-selection, path resolution, reporting, and the prohibition on workspace
-discovery. The selected workspace and selection method are part of every
-workspace-aware result.
+Use [Global CLI Flags](../shared/global-flags/interface.md) for the six shared
+flags, including workspace selection and reporting. Each workspace-aware
+result identifies the exact workspace and how it was chosen.
 
 ## Path-Scoped Applicability
 
-`--for` supplies the complete set of files involved in the current task. It is
-repeatable and stateless: the command does not infer paths from Git, prior
-invocations, or a dependency graph. Paths are workspace-relative and normalized
-lexically against the selected workspace. They may name files that do not exist
-yet. A path that escapes the selected workspace is rejected. Repeated values
-are combined as one set.
+Give one `--for` per working file, including files you plan to create. Use
+paths relative to the workspace. The command rejects paths that escape it.
+Only the paths you name count as working files. See [working-path evaluation](behavior.md#working-path-applicability)
+for how Context filters automatic reads.
 
-A source without an effective `applyTo` condition keeps its existing loading
-behavior. When `--for` is supplied, its applicability state is `unconditioned`
-and every supplied path is compatible; `matchingPaths` remains empty because
-there is no declared condition to match. For a conditioned source, one source's
-patterns are alternatives, while conditions inherited from route ancestors must
-all match the same working path. Its state is `matched` when at least one path
-satisfies the complete chain and `unmatched` when none does. If no working paths
-are supplied, its state is `pending`. If invalid metadata prevents evaluation,
-its state is `invalid` and the existing metadata finding makes the result
-incomplete. Matching is evaluated from visible entries top-down. A condition
-does not select a hidden ancestor. An explicit or reference-selected nonmatching
-source can still be retrieved with the ancestors needed to inspect it; that
-inspection does not automatically load its children. A condition only filters. A
-conditioned entry is included only when a loading tag, an explicit source, or a
-followed link includes it and a working path satisfies its chain.
+| State | When it applies |
+| --- | --- |
+| `unconditioned` | You gave working paths and the source has no effective condition. All paths are compatible. |
+| `matched` | At least one path matches the whole chain of conditions. |
+| `unmatched` | You gave paths and none matches the whole chain. |
+| `pending` | The source has a valid condition and you gave no working paths. |
+| `invalid` | Malformed metadata prevents evaluation. The metadata finding makes the result incomplete. |
 
-If no working paths are supplied, the command defers encountered conditioned
-entries that a loading tag would include, instead of treating them as matches or
-mismatches. `pendingConditions`
-contains each deferred `{ source, patterns }` pair, and the result is `incomplete`
-with exit 3 and a visible limitation. For example, parent `src/**` and child
+You can still read a nonmatching source directly or by reference with the ancestors needed
+to check it. This doesn't automatically load its children. Sources without
+conditions keep their normal loading behavior.
+
+Without working paths, each pending condition makes the result `incomplete`
+with exit 3 and a reported limitation.
+
+For example, parent `src/**` and child
 `**/*.cs` conditions apply together to `src/Order.cs`; neither `src/readme.md`
 nor `tests/Order.cs` satisfies both on the same path. Supplying `--for` does not
 change source references, projection, or the shared schema-3 envelope.
@@ -175,18 +123,8 @@ change source references, projection, or the shared schema-3 envelope.
 open-forge context
 ```
 
-With no source operand, the command returns the sources required at task start or
-resume. This set is called the startup-required closure below. Resolve it in the
-Framework loading order:
-
-1. Read the canonical workspace entry and Loader.
-2. Follow visible #LoadNow and #KeepInMind entries through loaded parents in
-   generated order. For a loaded entrypoint, apply its child loading rules.
-3. Place each valid overwrite companion immediately after its base.
-
-Both tags use the same parent and scope boundaries. Neither activates an
-otherwise unselected ancestor or scope. Inactive continuity metadata does not
-make this closure incomplete solely because it exists elsewhere in the workspace.
+With no source operand, you get the sources required at task start or resume
+in Framework order. Together they form the [startup-required closure](behavior.md#startup-required-closure).
 
 ### Explicit Sources
 
@@ -194,24 +132,10 @@ make this closure incomplete solely because it exists elsewhere in the workspace
 open-forge context memory/crystallized/documents
 ```
 
-Each explicit reference resolves to a source. When that source has valid route
-meaning, it adds its selected closure to the startup-required closure:
-
-1. Missing parent entrypoints needed to establish its route and inherited
-   `Axioms`.
-2. The selected source itself.
-3. Its overwrite companion when present.
-4. Visible #LoadNow and #KeepInMind descendants exposed by each entrypoint in
-   the selected ancestor chain.
-5. Applicable scope-local loading required by the current Framework contract.
-
-An explicit source does not activate unrelated sibling or descendant scopes.
-Ordinary outgoing links are not followed unless `--follow-links` is supplied.
-
-An exact path may identify a supported file that is not routed. In that case,
-the command includes the file and its overwrite layer if valid, but does not
-invent a parent route chain or inherited `Axioms`. The source block states that
-the file was selected by exact path and has no established route.
+Each routed source adds its [route closure](behavior.md#explicit-route-closure)
+to startup, including the required ancestors and applicable descendants.
+For a supported file outside a route, the source block reports the exact-path
+selection and the absence of a route. The result includes any valid overwrite.
 
 ### Several Sources
 
@@ -221,17 +145,15 @@ open-forge context \
   directives/security
 ```
 
-Each routed source keeps its own parent chain, scope, authority, and inclusion
-reasons. The command deduplicates the same physical source while retaining every
-reason that included it. It does not create a combined scope or use route order
-to resolve a conflict.
+The routes keep separate scopes and authority. A source they share appears
+once with every reason it was included.
 
 ### Source Errors
 
-An unknown reference is invalid. An ambiguous or unsafe reference is blocked. A
-known source with unrelated structural findings may still return safe context
-with an `completed-with-warnings` or `incomplete` result, provided the command states the
-missing boundary clearly.
+An unknown reference gives `invalid-input`. An unsafe or ambiguous reference
+gives `blocked`. For a known source with unrelated structural findings, you can
+still get safe context with `completed-with-warnings` or `incomplete` if the
+command can say what it couldn't check.
 
 ## Additions Beyond Startup
 
@@ -239,31 +161,13 @@ missing boundary clearly.
 open-forge context route-a --additions-only
 ```
 
-`--additions-only` removes sources already present in the startup-required
-closure and returns only sources added by explicit routes and optional link
-expansion.
+With at least one source operand, `--additions-only` returns just the sources
+that the requested routes and optional links add to startup. It keeps the
+source blocks and findings needed to explain them. The [ordered difference](behavior.md#additions-beyond-startup)
+uses the same working files and link depth for both sets in this invocation.
 
-The calculation is stateless. The command resolves the startup and selected
-closures during the same invocation and calculates their ordered set
-difference. It does not compare with a previous invocation, read a receipt, or
-assume that the caller retained earlier content.
-
-Without at least one explicit source, `--additions-only` is invalid because the
-result would have no selected addition.
-
-Resolve the startup-required closure and the startup-plus-explicit closure with
-the same supplied `--for` path set. When `--for` is present, both closures use
-that filter. When link expansion is enabled, use the same link depth for both
-closures. Subtract the startup closure from the combined closure to form the
-ordered difference. A source reachable from startup does not become a route
-addition only because a selected route also links to it. If the resolved
-difference contains zero added sources, the command returns an explicit
-`completed` empty result. This is distinct from the invalid request that omits
-every explicit source while using `--additions-only`.
-
-Source blocks and findings needed to explain an added source remain in the
-result. The projection must not hide a missing startup dependency or make an
-incomplete addition look complete.
+If the complete calculation finds no additions, you get an empty `completed`
+result. Omitting all source operands instead gives `invalid-input`.
 
 ## Content Projection
 
@@ -273,12 +177,8 @@ incomplete addition look complete.
 --content=<part>[,<part>...]
 ```
 
-The flag selects which result content parts to display for every selected
-source. Its parts are composable and idempotent. Repeating a part has no
-additional effect. Their order in the flag does not change canonical output
-order.
-
-The resolved projection has one canonical order independent of flag order:
+Choose the parts to display for every source in one comma-separated value.
+The output follows this order regardless of the order in `--content`.
 
 1. Emit the operation-level `paths` projection first when `paths` is selected.
 2. Emit each selected logical source and its physical layers in resolved order.
@@ -286,15 +186,9 @@ The resolved projection has one canonical order independent of flag order:
    `metadata`, authored `frontmatter`, `headings`, authored `body`, and then
    requested sections.
 
-Requested sections follow document order within each physical layer, not the
-order in which their parts appeared in `--content`. The default standard
-metadata framing remains around each emitted layer even when `metadata` was not
-selected explicitly, except that a paths-only projection replaces those repeated
-per-source framing blocks. This framing is CLI-generated and does not alter the
-exact authored bytes returned by `frontmatter`, `body`, or a section.
-
-Repeating the `--content` flag is invalid. Compose all requested parts in one
-comma-separated value.
+Requested sections follow document order within each physical layer.
+The CLI adds source information even when you omit `metadata`, except for
+`paths` alone. This framing never changes the authored bytes.
 
 Supported parts:
 
@@ -321,8 +215,7 @@ is not a content part. CLI-generated source metadata uses `metadata`.
 
 ### Source Metadata
 
-In the default standard view, each emitted layer has a labelled source metadata
-block, even when `metadata` is not selected explicitly:
+The result keeps these facts for each physical layer.
 
 ```text
 Path
@@ -334,16 +227,15 @@ Order
 Layer
 ```
 
-`Layer` is `base` or `overwrite`. The block keeps output from multiple sources
-understandable. It is CLI-generated result metadata, not authored YAML
-frontmatter or file content. `--content=metadata` emits only these generated
-metadata blocks; the standard result summary and related findings remain.
+`Layer` is `base` or `overwrite`. The CLI generates this information separately
+from authored YAML. With `--content=metadata`, you get generated metadata
+without authored content. The report still includes applicable findings and
+the summary at the requested detail.
 
-Minimal view renders one token-friendly row per physical layer with sequence,
-ID, path, and layer. It omits optional route, scope, and inclusion explanation;
-required completeness findings and next actions remain visible. Standard view
-retains every inclusion reason and provenance field shown above. JSON retains the
-complete typed metadata regardless of human view.
+Minimal text identifies each layer by its path and available ID. Standard text
+adds the reasons for inclusion. Full text adds the order, layer and any route
+and scope. Required findings and next actions stay available. For JSON, see
+[fields by detail level](#json-data-by-level).
 
 ### Ordered Paths
 
@@ -351,11 +243,8 @@ complete typed metadata regardless of human view.
 open-forge context --content=paths
 ```
 
-`paths` emits the exact ordered physical layers selected by the context resolver
-without authored frontmatter, headings, bodies, or sections. It does not rerun
-or simplify source selection. Startup closure, explicit sources,
-`--additions-only`, link expansion, deduplication, base-then-overwrite order,
-findings, and completeness remain unchanged.
+`paths` lists the resolved physical layers in order, without authored content
+or headings. It keeps the selection, findings and coverage unchanged.
 
 Minimal human view emits one canonical workspace-relative path per line in
 context order:
@@ -366,8 +255,8 @@ context order:
 .agents/memory/working/_working.md
 ```
 
-Standard human view adds sequence, ID, layer, inclusion category, and every
-inclusion reason:
+Standard text adds the workspace and available summary above the same paths.
+The following example illustrates the facts behind the ordered rows.
 
 ```text
 1  .agents/loader.md
@@ -381,15 +270,9 @@ inclusion reason:
    Included because: #LoadNow from .agents/loader.md
 ```
 
-Structured output retains the same ordered rows and complete provenance
-regardless of human view. A complete empty path set is represented explicitly;
-an unmet closure never appears complete.
-
-When `paths` is the only content part, the path projection replaces repeated
-per-source metadata blocks. When it is combined with another content part, the
-ordered path projection appears once before the normal per-source blocks and
-selected content. Combining `paths` and `metadata` emits the ordered path list
-and the complete generated source blocks.
+An empty set is reported as empty only after complete resolution. With `paths` alone,
+the rows replace the usual source blocks. If you also request `metadata`, you
+get both the ordered paths and generated source information.
 
 For example:
 
@@ -485,18 +368,18 @@ enough indentation or heading markers to preserve level:
 ## Instructions
 ```
 
-Standard human view adds the physical layer, 1-based line, heading level, source
-form, and canonical-authoring status:
+Full text adds the physical layer and 1-based line number. The parsed heading
+also records the source form and whether it follows Open Forge syntax.
+The following example illustrates those facts.
 
 ```text
 base  line 7  level 1  ATX  canonical  Writing
 base  line 9  level 2  ATX  canonical  Instructions
 ```
 
-Structured output retains the complete heading facts regardless of the selected
-human view. Duplicate visible headings remain separate occurrences. A layer with
-no headings returns a complete empty outline rather than a missing-section
-finding.
+JSON includes heading text and level. Full detail adds the line number.
+Duplicate headings stay separate. A layer without headings gives a complete
+empty outline without a missing-section finding.
 
 ### Exact Sections
 
@@ -527,8 +410,7 @@ culture-independent case-insensitive comparison. Matching ignores case but does
 not apply Unicode normalization, slugs, fragments, substrings, fuzzy matching,
 or semantic equivalence. The result preserves authored spelling and identifies
 the heading level, source form when available, and whether it satisfies
-canonical Open Forge ATX syntax. The accepted implementation realization is
-recorded in the [Technical Design](technical-design.md).
+canonical Open Forge ATX syntax.
 
 Broader structural parsing does not make every accepted heading form a canonical
 Framework semantic section. Component contracts still decide whether a heading
@@ -558,9 +440,6 @@ open-forge context \
 
 The result preserves source order and document order. Repeating the same section
 part does not duplicate output.
-
-When several requested sections match one physical layer, their emitted sections
-follow that layer's document order rather than the order in `--content`.
 
 When neither layer contains a requested section, the source remains present with
 a named missing-section finding. If every relevant layer was inspected
@@ -607,9 +486,8 @@ name is preserved. A trailing escape is invalid. An escape before any character
 other than a comma or backslash is invalid. An unquoted shell value that becomes
 several arguments is invalid.
 
-`metadata` is redundant when another per-source authored or derived part is
-present because the identity block is always emitted, but accepting the
-combination keeps the projection grammar composable and harmless:
+You can combine `metadata` with other parts. For example, this requests
+generated metadata and the complete body.
 
 ```text
 --content=metadata,body
@@ -626,8 +504,10 @@ rather than authored content from each source.
 --follow-links=<positive-depth|all>
 ```
 
-The flag adds explicit local Markdown link targets to the selected source set. It
-changes source selection, not content projection.
+The flag adds local Markdown targets to the source set. It also checks
+[comment links](../shared/source-references/interface.md#comment-links).
+The [shared link scope](../../shared-operation-contract.md#link-scope)
+excludes some outgoing links. You can still select and read their source.
 
 Examples:
 
@@ -651,45 +531,23 @@ already means that no ordinary links are followed.
 
 ### Link Rules
 
-Link expansion:
+Expansion follows only explicit local Markdown destinations inside the
+workspace. It doesn't change which content parts you get. The
+[traversal rules](behavior.md#link-traversal) define target checks and cycles.
 
-- Follows explicit local Markdown destinations only.
-- Resolves each destination relative to the containing source.
-- Keeps every destination physically inside the selected workspace.
-- May target primary content or another contained local source.
-- Reports external HTTP and HTTPS URLs as unchecked observations, never fetches
-  them, and never selects their targets as context. No-fetch alone does not
-  weaken completeness.
-- Detects cycles.
-- Emits each source once.
-- Retains every inclusion reason and incoming link.
-- Uses the same content projection for route-selected and link-selected sources.
-- Does not rank, search for, or infer related content.
+External HTTP and HTTPS links appear as unchecked observations. Context never
+fetches or selects their targets. Skipping a fetch, encountering a cycle or
+finding a duplicate link doesn't by itself change completeness or status.
 
-Cycles and duplicate links do not change the semantic status by themselves.
+For contained non-Markdown files, use the [shared file and fragment checks](../../shared-operation-contract.md#authored-local-destinations).
+A valid link stays in `links` with resolution `complete` and `followed: false`.
+Its body stays out of the result and coverage stays complete. Invalid line
+ranges and missing symbols give separate findings.
 
-Contained non-Markdown files use the shared file and fragment checks. A valid
-file link stays in `links` with resolution `complete` and `followed: false`.
-Its body stays outside selected Markdown content. This does not reduce
-completeness. Invalid line ranges and missing symbols keep their separate
-findings.
-
-Links in code fences or unsupported syntax that conceals links are not graph
-edges.
-
-Exact Markdown parsing and fragment handling follow the accepted Framework
-Markdown and path contracts.
-
-A link that directly names an overwrite companion resolves to the complete
-logical source. The graph records the incoming link to the overwrite layer, then
-emits the base followed by its overwrite. It never emits or selects the overwrite
-alone.
-
-A contained local link may point outside the primary content locations. Preserve
-the shared exact-reference identity for known logical sources and Context's
-existing null-ID projection for included startup and ordinary linked reads. A
-target without an established logical source has no automatic Open Forge ID. Its
-source block reports:
+A link to an overwrite records the target layer and returns the complete pair.
+For links outside the primary content locations, use the [shared ID rules](../shared/source-references/interface.md#accepted-forms).
+A target without an established logical source has no automatic ID. Its source
+block reports the path and the absence of an ID.
 
 ```text
 ID: none
@@ -703,13 +561,9 @@ managed Open Forge source.
 ### Link Findings
 
 A missing target, broken fragment, case mismatch, containment escape, invalid
-encoding, or ambiguous local target remains visible. The command never silently
-drops a broken edge. The status classification and precedence for these and
-other findings are defined under [Semantic Results](#semantic-results).
-
-Safe sources may still be returned beside unrelated broken links. The result
-preserves every independently safe source and observation allowed by the finding
-boundary. It never hides a broken edge.
+encoding or ambiguous local target always gives a finding. You still get each
+independently safe source and observation where possible. See
+[results and failures](behavior.md#results-and-failures) for status and precedence.
 
 ## Overwrites
 
@@ -737,21 +591,9 @@ ambiguous rather than an independent source.
 
 ## Ordering And Deduplication
 
-The startup-required closure follows Framework loading order. Explicit route
-closures follow operand order while preserving each route's internal parent,
-target, #LoadNow, #KeepInMind, and overwrite order. Link-standard sources are appended in
-stable breadth-first order by link depth, source order, and document link order.
-
-When several relationships select the same source:
-
-- Emit it at its first canonical position.
-- Record every inclusion reason.
-- Do not repeat its authored content.
-- Do not use later selection as higher authority.
-
-Canonical path identity and physical containment prevent aliases from producing
-duplicate or unsafe nodes. The CLI Architecture defines the accepted
-cross-platform identity and containment realization.
+You get startup sources first, then requested routes in operand order, then
+linked sources in breadth-first order. The [ordering rules](behavior.md#ordering-and-deduplication)
+keep the first position and every reason for each source.
 
 ## Included Workspace Files
 
@@ -762,10 +604,6 @@ An exact `.agents/` path to an unrouted file, such as `context .agents/README.md
 returns it and its adjacent overwrite. It is never added to startup reads by itself.
 
 ## Human Output
-
-This text report follows the [shared presentation rules](../../shared-operation-contract.md#shared-presentation-rules) for detail levels, severity filter, streams and headline.
-
-### Statuses and headlines
 
 ### Text by level
 
@@ -793,8 +631,6 @@ exists. Unknown source IDs name the value and point to
 `open-forge route list --depth all`. Invalid results remain on stderr with
 exit 4. A headline's finding sentence is not repeated beneath it.
 
-### Representative transcripts by status
-
 ### Transcript — completed
 
 [Preserved interface example](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractTranscripts.md#context-completed). [Matching reviewed capture](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Commands/Context/__snapshots__/ContextBeforeOutputSnapshotTests/Selection/paths.minimal.txt).
@@ -808,7 +644,7 @@ exit 4. A headline's finding sentence is not repeated beneath it.
 [Preserved interface example](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractTranscripts.md#context-incomplete). [Matching reviewed capture](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Commands/Context/__snapshots__/ContextBeforeOutputSnapshotTests/Selection/unreadable-source.minimal.txt).
 
 [Pending conditions for an explicitly selected source](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Commands/Context/__snapshots__/ContextApplyToIntegrationTests/UnknownWorkingPathsReportPendingConditionWithContentProjection/pending-selected-source.minimal.txt)
-shows `open-forge context "rules" --for <path>` as the next action.
+shows `open-forge context rules '--content=metadata,paths' --detail minimal --for <path>` as the next action.
 
 ### Transcript — invalid-input
 
@@ -828,13 +664,11 @@ shows `open-forge context "rules" --for <path>` as the next action.
 
 ## Structured Output
 
-`--format json` writes one schema-3 envelope to stdout for every report status. It contains the command, status, workspace when applicable, detail, filter, command data, findings, effects, counts, limitations, recovery facts and next action as applicable. It is the same typed result as the text report; no ordinary text is mixed into the JSON document. If parsing fails before binding, the raw parser diagnostic remains text on stderr and no report envelope exists.
-
 ### JSON data by level
 
 | Level    | `data`                                                                                                                                                                                                        |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| minimal  | `{ sources: [ { path, id, layer: "base" \| "overwrite", parts: [ { part, text \| headings: [ ... ] \| paths: [ ... ] } ] } ], workingPaths?: [ ... ], pendingConditions: [ { source, patterns: [ ... ] } ] }` |
+| minimal  | `{ sources: [ { path, id, layer: "base" \| "overwrite", parts: [ { part, text \| headings: [ ... ] \| paths: [ ... ] } ] } ], workingPaths?: [ ... ], pendingConditions?: [ { source, patterns: [ ... ] } ] }` |
 | standard | + per source `includedBecause: [ ... ]`, `route`, `scope`, and, when applicable, `applicability: { state, conditions: [ { source, patterns: [ ... ] } ], matchingPaths: [ ... ] }`                            |
 | full     | + `order`, headings with `line`, `links: [ { from, location, destination, resolvedPath, resolution, followed } ]`, and the same optional per-source `applicability`                                           |
 
@@ -842,18 +676,17 @@ Text values are exact; JSON escaping is the serializer's.
 
 ## Semantic Results
 
-The status and exit mapping above are unchanged by detail or format. Root
+Root
 effects and recovery receipts retain their complete result facts at every detail
-level; command-owned data follows the catalogue's level rows. When supplied,
-normalized `workingPaths` is echoed at every detail level. At standard and full
-detail, `applicability` reports `unconditioned`, `matched`, `unmatched`,
-`pending`, or `invalid` with its condition sources and `matchingPaths`. A pending
-record retains its conditions and has `matchingPaths: []`. For an unconditioned
-source, `matchingPaths` is empty; the state conveys compatibility. Omit
-applicability only for an unconditioned source when `--for` is omitted.
-`pendingConditions: [ { source, patterns } ]` appears at every detail level,
-including when content projection selects only paths. Encountered pending
-conditions make the result `incomplete` with exit 3 and a visible limitation.
+level; command-owned data follows the catalogue's level rows.
+
+When you supply working paths, every level echoes the resolved `workingPaths`.
+For each [applicability state](#path-scoped-applicability), `matchingPaths`
+lists only paths that satisfy the declared chain. It is empty for pending
+and unconditioned sources. Pending sources keep their conditions. At levels
+that show `applicability`, omit it only for an unconditioned source when you
+omit `--for`. If any conditions are pending, every level includes their
+`{ source, patterns }` pairs in `pendingConditions`, even for paths alone.
 
 ### Counts and limitations
 
@@ -890,8 +723,6 @@ count and limitation in JSON. An unsafe or unreadable existing loader retains
 its diagnostic action.
 
 ## Errors And Boundaries
-
-The catalogue below follows the shared [rules for findings catalogues](../../shared-operation-contract.md#findings-catalogues).
 
 ### Findings catalogue
 
@@ -939,20 +770,17 @@ The catalogue below follows the shared [rules for findings catalogues](../../sha
 `follow-links`, `broken-followed-link`, `unknown-source` (invalid-input),
 `ambiguous-source` (blocked), `unreadable-source` (incomplete), `invalid-content`.
 
-Each status has one representative native text transcript above. JSON uses the same status and command facts under the schema-3 envelope.
-
 ## Non-Goals
 
-`context` does not:
+Context is stateless and read-only. It never creates or consumes a session,
+receipt, cache key or `--since` state. It doesn't change the workspace, including generated
+regions. It doesn't repair files, links, indexes or overwrites. It never silently summarizes,
+paraphrases or truncates requested content.
 
-- Infer which route matches a natural-language goal.
-- Perform tag, literal, fuzzy, semantic, vector, or ranked search.
-- Create or consume a session, receipt, cache key, or `--since` state.
-- Treat link proximity as relevance or authority.
-- Fetch external links.
-- Summarize, paraphrase, or truncate requested authored content silently.
-- Repair malformed files, links, indexes, or overwrites.
-- Modify the workspace.
+Name the routes you need. Context doesn't infer relevance or authority from
+links or a goal written in prose. It doesn't search for related content or
+perform tag, literal, fuzzy,
+semantic, vector or ranked search.
 
 Tag discovery belongs to the accepted search capability. Structural checking and
 repair belong to their own operations.
@@ -997,40 +825,21 @@ Gate 5 executable proof must cover:
 - Human and structured output from the same typed result.
 - Primary human status streams, one structured JSON result on stdout for every
   status, and bounded diagnostics on stderr without human text in JSON stdout.
-- Completed, completed-with-warnings, incomplete, invalid-input, blocked,
-  failed, and cancelled outcomes.
 - Repeat invocations producing the same semantic result for unchanged input.
 
-Direct tests should prove graph construction, closure selection, projection,
-ordering, and statuses. Focused integration tests should use real temporary
-workspaces. Built-process, package, and Native AOT proof should cover parsing,
-output, exit behavior, and packaged execution. The [Behavior Contract](behavior.md)
-defines the technology-neutral conformance relationship, and the [Technical
-Design](technical-design.md) records the accepted evidence shape without
-claiming that the suite or artifacts exist.
+Use the [conformance checks](behavior.md#conformance-evidence) for direct and
+integration tests and the [verification design](technical-design.md#verification-design)
+for process, package and Native AOT evidence.
 
 ## Related Current Sources
 
-- [CLI Command Contract Set — Interface Contract](../../command-contract-set.md#interface-contract)
-- [Context Behavior Contract](behavior.md)
-- [Context Technical Design](technical-design.md)
-- [CLI Architecture](../../architecture.md)
-- [Global CLI Flags Interface Contract](../shared/global-flags/interface.md)
-- [CLI Source References Interface Contract](../shared/source-references/interface.md)
 - [Historical CLI Decision Agenda](../../../../../archived/cli-release/decision-agenda-2026-08-21.md)
 - [Historical CLI Release Plan](../../../../../archived/cli-release/release-plan-2026-08-21.md)
 - [Shared CLI Operation Contract](../../shared-operation-contract.md)
-- [Loading And Refreshing Context](../../../framework/routing/loading.md)
-- [Routing Model](../../../framework/routing/model.md)
-- [Route Scope And Inheritance](../../../framework/routing/scope.md)
-- [Routing Paths And Identity](../../../framework/routing/paths.md)
-- [Overwrite Customization](../../../framework/routing/overwrites.md)
 
 ## Executable Wording References
 
 Invalid link-depth values say `Invalid --follow-links value: -1. Use a positive number or all.` Substitute the escaped supplied value and retain `Next: open-forge context --help`.
-
-These references follow the [wording ownership rule](../../command-contract-set.md#executable-wording-references).
 
 CLI help syntax: [`context.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Context/ContextText.cs).
 

@@ -5,37 +5,11 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Contract, Status, CurrentTruth]
 ---
 
-# Status Command Contract Set
+# Status
+Status reports the workspace state and how much context its sources add.
 
-## Status And Authority
-
-This routed contract set is the current Crystallized authority for the accepted
-`status` meaning. The CLI is available as a public beta. [CLI Distribution](../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work. Its sibling Interface and
-Behavior contracts are the detailed authorities for the public surface and
-technology-neutral operation.
-
-The accepted [CLI Architecture](../../architecture.md) defines the shared
-implementation boundary. The [Shared Result
-Coordinates](../shared/result-coordinates/interface.md) define the exact JSON
-result schema and exit mapping. Gate 5 must prove source-generated
-YamlDotNet and STJ serialization, fixed Markdig where used, real `System.IO`,
-Native AOT, OS locking, isolated tests, and package journeys. Status is
-read-only, so it does not acquire the workspace mutation lock.
-
-## Contract Roles
-
-The sibling files answer separate questions:
-
-- [`interface.md`](interface.md) defines the complete public surface and
-  observable result.
-- [`behavior.md`](behavior.md) defines deterministic technology-neutral request
-  resolution, inspection accounting, result formation, read-only safety, and
-  conformance behind that public surface.
-
-Status has no `technical-design.md`. Its concrete implementation follows the
-accepted CLI Architecture and is not repeated here.
+The [Interface](interface.md) shows the summary and the [Behavior](behavior.md) explains how Status counts sources.
+Status only reads the workspace, so it doesn't take the mutation lock.
 
 ## Axioms
 

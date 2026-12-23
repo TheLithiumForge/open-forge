@@ -6,25 +6,12 @@ open-forge:
 ---
 
 # extension inspect Behavior Contract
+The `extension inspect` Behavior contract defines how the CLI compares receipts, current files and one package source.
 
-## Workspace Layout
+See the [Extension rules](../_extension.md#shared-rules).
 
-Use the observed layout for installed closure, path comparisons and lifecycle fingerprints. Keep package `Path` separate from installed `TargetPath`.
-
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout).
-
-## Status And Boundary
-
-This is the current Crystallized Behavior Contract for read-only
-`open-forge extension inspect`. It defines how one already parsed request moves
-through exact workspace and source boundaries, lifecycle and package facts,
-dependency and path coverage, fingerprints, comparison, findings, status, and
-`next` formation. The [Interface Contract](interface.md) owns the wire graph,
-finite values, finding meanings, golden vectors, and public examples. The [Shared
-Result Coordinates](../../shared/result-coordinates/interface.md) own the shared
-envelope, source-location primitive, and process exits. The [CLI
-Architecture](../../../architecture.md) owns parser and concrete serialization
-boundaries. This document claims neither implementation nor Gate-5 evidence.
+If a file is missing, Inspect keeps its recorded path without inventing a hash.
+For package IDs and comparisons, see the [Interface](interface.md).
 
 Inspect is a read operation. It never installs, updates, removes, creates,
 repairs, adopts, indexes, locks, downloads, executes package content, writes an
@@ -37,12 +24,8 @@ source.
 
 The following invariants apply at every stage:
 
-- The supplied stable ID remains the only subject. No path, folder spelling,
-  version, proximity, cache, registry, network, glob, resemblance, or fallback
-  supplies a different identity.
-- An explicit source remains the only source for that invocation. A missing,
-  malformed, inaccessible, overlapping, or ambiguous explicit source is
-  represented by its typed boundary; the embedded catalogue is never a fallback.
+- Use the supplied stable ID and the [selected source](../_extension.md#package-sources)
+  throughout the request.
 - Every fact is kept separate from the confidence or coverage of that fact.
   Safe facts established before a later boundary remain visible. Facts that
   were not reached are `not-started`; facts that were reached but unavailable
@@ -122,11 +105,6 @@ defined by the Interface. If a required package, lifecycle, dependency, path,
 or semantic comparison fact is also unavailable, its `incomplete` finding
 raises the aggregate result and selects the incomplete `next` action.
 
-The embedded Framework and first-party Extension assets are a deterministic
-distribution fact. Reading that embedded inventory establishes only the source
-asset identity; it does not establish a workspace installation, lifecycle
-ownership, or runtime implementation.
-
 ## Ownership Observation
 
 Read only `.agents/open-forge.lock.json` through the forgiving ownership reader.
@@ -198,61 +176,23 @@ an unsafe path identity is `path-invalid` or `workspace-unsafe` as applicable.
 
 ## `open-forge-markdown-v1` Fingerprint Application
 
-The [Interface fingerprint policy](interface.md#fingerprint-policy-open-forge-markdown-v1)
-is the sole byte-level authority. This section defines the behavior-stage
-application of that immutable policy; it does not create a second algorithm or
-an implementation choice. The policy string is the version. Any change to
-admission, UTF-8/BOM/NUL handling, parser validation, line endings, generated
-regions, omitted bytes, hash, encoding, or fallback requires a new policy value.
+Apply the [Interface fingerprint policy](interface.md#fingerprint-policy-open-forge-markdown-v1)
+to freshly read current bytes and the intended payload after rendering.
+Only supported Markdown paths under `.agents/` can receive semantic
+treatment. For external destinations, use exact SHA-256 directly, even for
+Markdown or marker-like bytes. Don't emit fallback findings or generated
+region observations for them.
 
-Intended content is the selected payload rendered in the workspace's frontmatter
-form before the existing comparison policy is applied. Rendering prepares
-intended input. It is not frontmatter normalization within the fingerprint
-policy. Invalid settings retain the existing invalid or unavailable boundary.
+Use the fixed CommonMark configuration from Architecture and the shared
+Markdown section reader. Parser-native spans aren't fingerprint inputs.
+For one valid section, report the omitted interval in UTF-8 bytes after
+line-ending conversion. Its `startByteOffset` and `endByteOffset` give
+`excludedInteriorByteLength` by subtraction. For an absent section, both
+offsets are null and the length is `0`. For invalid, ambiguous, unavailable
+and not-started sections, all three values are null.
 
-Apply the policy in this order:
-
-1. Start with the exact original bytes and do not pre-normalize them. Only a
-   supported Markdown package path under `.agents/` can receive semantic
-   treatment. External destinations use exact SHA-256 identities directly,
-   including Markdown and marker-like bytes, without fallback findings or
-   generated-region observations.
-2. Decode with strict UTF-8. Retain a leading `EF BB BF` as U+FEFF at its
-   original position; BOM presence and absence remain distinct. Any NUL is a
-   binary boundary. Unsupported kind, binary/NUL input, invalid UTF-8,
-   unparseable Markdown, or an invalid generated boundary uses exact-byte
-   fallback: hash the original bytes exactly, with no line-ending, BOM,
-   generated-interior, or final-newline change.
-3. Validate the decoded, NUL-free Markdown with the one fixed CommonMark parser
-   configuration supplied by Architecture. Parser extensions, permissive
-   decoding, rendering, YAML reserialization, and parser-native spans are not
-   fingerprint inputs. Replace CRLF and lone CR with LF after validation; this
-   is the only ordinary normalization. Preserve Unicode scalars and
-   normalization, whitespace, frontmatter, headings, tags, links and
-   destinations, code, and final-newline choice.
-4. Recognize a generated region from one top-level canonical `## Entries` ATX
-   heading through the shared Markdown semantic-section reader. Accept initial
-   BOM and trailing horizontal heading whitespace. Code, nested and noncanonical
-   lookalikes are not semantic headings. Duplicate sections yield invalid exact
-   fallback; absent sections omit nothing.
-5. For one valid section, omit its complete heading-owned body up to the next
-   top-level same-or-higher heading or EOF after line-ending normalization. The
-   normalized UTF-8 positions are `startByteOffset` and `endByteOffset`, with
-   `excludedInteriorByteLength` their nonnegative difference. Preserve the heading
-   and all outside bytes. Old guards inside the body have no boundary meaning.
-   An absent record has null offsets and excluded length 0; invalid, ambiguous,
-   unavailable and not-started records have null offsets and excluded length.
-   Encode UTF-8 without adding a preamble, retaining admitted U+FEFF content, and
-   hash with SHA-256 rendered as 64 lowercase hexadecimal characters.
-6. An admitted document is `semantic` under v1; fallback is `exact-bytes`
-   under the selected policy when reported by Inspect. Unavailable has no
-   identity. Fingerprints are equivalent only when policy, kind, and hash all
-   match. Exact-byte equality proves bytes for that operation only, never
-   semantic equivalence, ownership, or mutation safety.
-7. Current and intended fingerprints, including fallback hashes, are computed
-   during this invocation. Inspect never persists them or obtains mutation
-   authority from equality. Internal kind and policy facts preserve the existing
-   semantic/fallback boundary; the public fingerprint contains only `sha256`.
+Classify admitted Markdown as `semantic` and fallback as `exact-bytes`.
+Unavailable content has no identity.
 
 ## Comparison Formation
 
@@ -353,16 +293,7 @@ corresponding count `null`. Null scalar facts mean only the nullability stated
 by the Interface: not established, not applicable, or unavailable. Do not
 replace a null with an empty string, zero, false, or a fabricated identity.
 
-The shared envelope contains `schemaVersion: 3`, the exact command identity,
-aggregate status, shared workspace, `detail`, `filter`, this data object,
-findings, effects, counts, limitations, recovery facts, and one `next` object or
-`null`, in [Shared Result
-Coordinates](../../shared/result-coordinates/interface.md) order. Envelope `status`, `workspace`, `command`, and
-`next` are not duplicated in the command-local data. JSON emits one schema-3
-envelope on stdout for every status. Human completed, completed-with-warnings,
-and incomplete primary output uses stdout; invalid-input, blocked, failed, and
-cancelled primary output uses stderr. Diagnostics are bounded and remain on
-stderr.
+Keep `status`, `workspace`, `command` and `next` only in the [shared envelope](../../shared/result-coordinates/interface.md).
 
 Human minimal, standard, full, and debug output are projections only. They preserve the
 subject, source, ownership trust/coverage, package/dependency/path state,
@@ -401,27 +332,11 @@ paths needed for the requested result. It does not write payloads, generated
 temporary artifacts, or diagnostics. It does not call another public command,
 follow package code, access network/registry/cache, or inspect a legacy receipt.
 
-Conformance must prove, using the same typed result for human and JSON:
-
-- exact operand, global-flag, terminal-mode, workspace, and source resolution;
-- lexical and physical source/workspace disjointness, alias handling, and no
-  explicit-source fallback;
-- forgiving lock reads, informational unavailable ownership, receipt membership,
-  safe path/dependency interpretation, and ignored leftover files;
-- package metadata and payload inventory, one-source offline dependency closure,
-  duplicate/cycle/conflict rejection, target-path safety, current physical
-  identities, and deterministic ordering;
-- every `open-forge-markdown-v1` admission, parser, BOM/NUL/UTF-8, line-ending,
-  generated-region, fallback, equivalence, persistence, and golden-vector rule;
-- exact current/intended relation formation, finding table and
-  tie-break order, duplicate/unknown-value rejection, total status precedence,
-  safe retained facts, actionable update gate, and exhaustive `next` mapping;
-- all seven statuses, stream and process-exit coordinates, one JSON document per
-  status, bounded diagnostics, detail-level parity, no prompts, repeat
-  determinism, and recursive unchanged-state/no-write snapshots; and
-- source-generated serialization, real filesystem, Native AOT, process, and
-  package-journey evidence at Gate 5, without treating this prose or its
-  examples as proof.
+Run all [Interface checks](interface.md#non-goals-and-public-conformance)
+against the same typed result for human and JSON output. Also verify
+deterministic ordering, target safety, exact current and intended relations,
+parity across detail levels and recursive snapshots of unchanged state.
+Gate 5 needs real filesystem, process and package-journey evidence.
 
 The shared Architecture and Interface contracts remain the authority for their
 respective boundaries. No implementation may widen this behavior by silently

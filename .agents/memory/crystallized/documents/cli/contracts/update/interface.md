@@ -6,6 +6,11 @@ open-forge:
 ---
 
 # Update Interface Contract
+The Update Interface Contract defines how you run `open-forge update` to bring a managed Framework installation in line with the files bundled in the running CLI.
+
+See the [shared rules](../_contracts.md#shared-rules).
+
+For example, Update replaces an edited managed file. It keeps files from earlier releases unless you request `--prune`. See [Update Behavior](behavior.md) for how Update checks and applies one complete plan.
 
 ## Workspace Layout
 
@@ -13,168 +18,55 @@ Update reconciles mapped installed destinations and does not recreate a default 
 
 Outside registration adds no package destination or ownership. Root Update preserves registrations, exact unlisted state and authored row policy without relisting or restoring outside content. This lifecycle operation remains distinct from `route update`, which changes selected source metadata.
 
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
-## Ownership Receipt Boundary
-
-The generated `.agents/open-forge.lock.json` distinguishes whole-file paths
-from regions. Root `AGENTS.md` and `CLAUDE.md` hosts carry `open-forge` region
-receipts for their existing managed blocks; the host files are not whole-file
-ownership. Generated Entries use `entries` region receipts. Publication follows
-verified operation effects, retains unaffected verified ownership, and does not
-convert a region-only edit into ownership of its authored host. A missing or
-unwritable lock does not authorize wider ownership or block the operation.
-
 ## Status And Authority
 
-This is the accepted current Crystallized Interface Contract for the root
-`update` command. The CLI is available as a public beta. [CLI Distribution](../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work. It owns the public purpose, exact syntax, input and flag
-meaning, ownership and current content facts, normal/force/prune/automatic behavior,
-observable effects, output, statuses, errors, examples, non-goals, and public
-conformance.
+This is the current Crystallized Interface Contract for root `update`.
 
-The sibling [Behavior Contract](behavior.md) defines the technology-neutral
-operation behind this surface. The [Install Interface](../install/interface.md)
-owns management establishment and exact install no-op behavior. The shared
-[Global CLI Flags](../shared/global-flags/interface.md), current [Index
-Interface](../index-candidate/interface.md), and Framework sources own their
-shared meanings.
+Use [Install](../install/interface.md) to set up management or verify an exact match. Initial `install --force` can't update a managed installation. Update requires a trusted managed state. It can't establish a missing or unknown installation or adopt an untracked one.
 
-The generated ownership lock is `.agents/open-forge.lock.json`, schema v1.
-It has a common envelope and separate `framework`, `extensions`, and `libraries`
-sections.
-An update operation changes only `framework`; a selected semantic change
-preserves unrelated Extension and Library sections semantically while
-serializing one deterministic canonical whole document, and a semantic no-op
-writes nothing. The document stores no plan, runtime history, journal, recovery
-evidence, or session. Files outside this exact path are ordinary workspace
-content, not ownership-lock input.
-
-The [Shared Result Coordinates](../shared/result-coordinates/interface.md) define
-the exact structured JSON result schema and numeric exit mapping. This Interface uses those shared definitions without
-duplicating implementation mechanics. Gate 5 must prove source-generated
-YamlDotNet and STJ serialization, fixed Markdig where used, real `System.IO`,
-Native AOT, OS locking, isolated tests, and package journeys. This contract does not
-claim that implementation or proof.
+The [Update contract set](_update.md) lists the implementation checks required at Gate 5.
 
 ## Help
 
 The purpose sentence is: Update files Open Forge manages to the version bundled in this CLI.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge update [options]
 ```
 
-Follow the [shared help template](../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
-
-## Purpose And Boundary
-
-`update` reconciles a trusted existing managed Framework state in one exact
-workspace with the current Framework payload embedded in the running CLI. It
-uses one transparent current/intended comparison and one complete plan.
-
-Ordinary Update replaces/restores owned current targets, creates safe absent
-current payload targets, and preserves present retired content unless `--prune`
-was selected. `--force` grants no additional authority. Shared destination,
-ownership, physical and managed-region checks apply in every mode. Removed
-categories stay excluded, and unrelated user content remains unchanged.
-
-When a complete ownership observation and an existing Framework registration
-establish a managed workspace, ordinary Update may also adopt compatible
-documents already under the selected standard local routes. This completes
-only required metadata or route structures in those local documents. It does
-not establish an absent or unknown Framework installation, or treat local
-documents as embedded Framework payload.
-
 ## Syntax
-
-The complete public command form is:
 
 ```text
 open-forge update [--force] [--prune] [--automatic] [--dry-run] [global flags]
 ```
 
-`update` is a direct root command with no operands and no source argument. The
-embedded current Framework is the only source. There is no `framework` group,
-root `init`, generic `apply`, saved plan, `--yes`, or Framework remove/uninstall
-leaf.
+`update` is a direct root command with no operands. It accepts no source, package, package version, range, saved plan or `--yes`. There is no `framework` group, root `init`, generic `apply` or Framework remove or uninstall command.
 
-The shared global flags are:
+See [global flags](../shared/global-flags/interface.md) for accepted values, defaults, repetition, terminal behavior and errors. `--help` and `--version` stop before workspace selection or Update work.
 
-```text
---workspace <path>
---format <text|json>
---detail <minimal|standard|full|debug>
---detail debug
---help
---version
-```
+## Workspace And Source
 
-Their complete grammar, defaults, repetition, terminal behavior, and errors are
-owned by the [Global CLI Flags Interface](../shared/global-flags/interface.md).
-`--help` and `--version` stop before workspace selection and update work.
+Update uses the exact current directory or the directory you give with `--workspace`. It never searches for a nearby Framework.
 
-## Exact Workspace And Embedded Source
+The running CLI's embedded Framework is the only source. Update doesn't consult a network, registry, cache, catalogue, version solver or fallback source, or negotiate compatibility. If a required source fact is safely unavailable, the result is `incomplete`. A malformed or unsafe source identity gives `blocked`.
 
-Without `--workspace`, update uses the process current working directory. With
-`--workspace <path>`, it uses that exact path, resolving relative values from
-the process current working directory. It normalizes the selected path only for
-reporting. It never searches upward, chooses a Git root, follows a nested
-`.agents`, or discovers a nearby Framework.
-
-The source is the current Framework payload embedded in the running CLI. There
-is no source operand, network lookup, catalogue, semver solver, compatibility
-negotiation, or fallback source. A required embedded source fact that is safely
-unavailable is `incomplete`; malformed or unsafe source identity is `blocked`.
-
-The CLI distribution embeds Framework and first-party Extension assets with
-deterministic inventory and hash proof. That proof identifies distributed source
-assets; it is not evidence of a selected workspace's current installation or of
-a proven runtime implementation.
-
-Update consumes the same neutral BCL embedded-resource inventory as Install and
-Framework-aware Route Init. Runtime never reads the development checkout.
+The distribution's deterministic inventory and hashes identify the bundled Framework and first-party Extension assets. They don't verify the workspace installation or the runtime implementation.
 
 ## Ownership And Current State
 
-Update reads `.agents/open-forge.lock.json` as forgiving ownership receipts.
-Missing, stale, unreadable or unsupported metadata never gates on integrity.
-Unknown ownership contributes no claims; matching current bytes do not establish
-ownership. Uninterpretable destinations report `update.ownership-observation`
-(complete, no inferred effects). Physical safety, reserved paths, portable
-aliases, other owners and actual managed boundaries still control effects.
-No legacy state file is read or migrated.
+Update uses only `.agents/open-forge.lock.json` for ownership. Files elsewhere are normal workspace content. The schema-v1 lock has a common envelope and separate `framework`, `extensions` and `libraries` sections. Update changes only `framework`. If ownership changes, Update writes one deterministic document and keeps the meaning of the other sections. An unchanged lock needs no write.
 
-Only verified file/region effects establish new receipts. The existing single
-`lifecycle` output describes lock publication: publish when planned, preserve
-when unchanged, none/not-requested when skipped. Unaffected receipts and other
-sections remain. No stored baseline, policy or workspace binding survives.
+If Update can't interpret recorded destinations, it reports `update.ownership-observation` as information with status `completed` and infers no effects. The [ownership checks](behavior.md#trusted-lifecycle-resolution) still apply in every mode.
 
-### Local Route Adoption During Update
+Only verified Framework file or authorized region effects can add receipts. The single `lifecycle` result reports publication when planned, preservation when unchanged and `none` with `not-requested` when skipped. See [stored ownership](../../technical-designs/lifecycle-provenance.md#stored-ownership) for what the lock records. Update stores no plan, journal or session.
 
-Adoption is eligible only with complete, trustworthy Framework ownership and
-an existing Framework registration. It is limited to compatible documents in
-selected standard local routes. Candidate paths use
-`FrameworkPayloadSelection.IncludesPath` with the complete file, directory, and
-category exclusions. The full source catalogue and projection inputs remain
-available to strict validation: excluded, malformed, foreign, ambiguous, and
-unsafe facts are not hidden or guessed around, and any blocking fact prevents
-all effects.
+### Local Route Adoption
 
-Before generated navigation is projected, Update forms intended bytes for
-missing required native Skill fields and required resource catalogue
-documents. It preserves valid and unknown frontmatter, optional fields, body
-bytes, encoding, newline style, and companions. Metadata and generated Entries
-changes for one path are coalesced into one exact physical effect. Local
-adoption targets remain distinct from owned Framework comparisons and do not
-gain a Framework source-asset path, count as bundled payload, or receive
-whole-file Framework ownership. A generated Entries region may receive its own
-region receipt; updating navigation in an existing Framework host preserves
-that host's existing ownership.
+If the workspace meets the [adoption requirements](behavior.md#local-route-adoption), Update can complete missing required native Skill fields and required resource catalogue documents. It keeps valid and unknown frontmatter, optional fields, body bytes, encoding, newline style and companions.
+
+Local documents stay separate from Framework comparisons. They have no Framework source-asset path, don't count as bundled payload and get no whole-file Framework receipt. A verified generated `Entries` region can get its own receipt. Updating navigation in an existing Framework host keeps that host's ownership.
 
 ## Current And Intended Comparison
 
@@ -190,25 +82,7 @@ that host's existing ownership.
 | Region-only receipt                                             | Rewrite named region; preserve outside bytes                                     | Never delete the host                         |
 | Eligible local route needs required metadata or route structure | Plan its exact local document bytes without claiming Framework payload ownership | Same                                          |
 
-Current states use `same`, `changed`, `missing` and `format-only` from fresh
-current/intended comparison. Exact bytes support recovery and expected-state
-checks. Source alignment comes from current payloads and may be null for retired
-targets. `removedCategories` prevents reinstating named primary category
-payload roots. `removedFiles` excludes exact canonical workspace-relative file
-destinations from whole-file and generated-region effects, including root managed
-hosts. It has no glob or recursive-directory semantics. `removedDirectories`
-covers each listed directory and all descendants, including future files. Excluded ownership facts
-are not rewritten, and removing an entry explicitly permits a later restoration.
-
-When a readable Framework registration establishes an installed workspace,
-restoration includes the ordinary missing directories needed by selected current
-payloads. Directory creation appears in the same preview and result as file
-effects. It does not bypass exclusions, no-follow checks or expected-state
-revalidation. An empty main-root directory without Framework registration does
-not authorize this behavior.
-
-Mutation still holds the actual local OS lock described in the
-[mutation design](../../technical-designs/mutation-and-recovery.md).
+For how Update compares current and planned content, see [comparison states](behavior.md#comparison-states). Update applies [file, directory and category exclusions](behavior.md#normal-plan) before planning writes. Excluded content and receipts stay unchanged. For an installed Framework with a readable registration, preview and results show each required directory creation alongside the file effects.
 
 ## Flags
 
@@ -220,93 +94,33 @@ Mutation still holds the actual local OS lock described in the
 | `--dry-run`         | Preview write policy               | Boolean                        | Apply after the same preflight           | Repeats idempotently. It writes nothing and cannot prove application or recovery.              |
 | Shared global flags | Workspace and presentation         | Defined by the shared contract | Shared defaults                          | Shared rules apply.                                                                            |
 
-### `--force`
+### Prune
 
-Accepted without additional authority. Ordinary Update already replaces or
-restores owned current content; force bypasses no safety check.
+Only `--prune` permits deletion of an exact, trusted retired Framework path with a whole-file receipt. An edited retired file is still eligible. Its presence alone gives no ownership. Framework, Extension, user and external-manager ownership stay separate.
 
-### `--prune`
-
-Additionally deletes eligible present retired whole files after verified
-recovery preparation. Shared `allowInstallPaths` applies to every owner with
-the primary content locations implicit. Reserved and physical checks remain. Absent paths and
-region-only hosts are never deleted. Edited retired content remains eligible.
+Shared `allowInstallPaths` applies to every manager. The primary content locations are implicit. Reserved paths, unsafe physical identity, a shared or competing claim, a route dependency, an unknown path or an unsafe host block deletion. Deletion requires verified recovery preparation.
 
 ## Generated Navigation
 
-Update forms the hypothetical post-update authored workspace, including only
-permitted payload, bounded-region, local adoption, force, and prune effects. It
-preserves user-added routes and intentionally absent defaults. For eligible
-local adoption, the shared topology and document planners form route facts and
-intended source bytes before generated navigation is projected. Update projects
-affected generated `Entries` bodies from that intended authored topology and
-metadata using the current Index contracts.
+Update derives affected `Entries` bodies from the [planned workspace](behavior.md#planned-workspace) under the [Index rules](../index-candidate/interface.md). Generated navigation is separate from authored Framework content and doesn't make the file package-owned. Update keeps existing headings and outside bytes. Neither `--force` nor `--prune` can repair unsafe headings.
 
-Generated interiors are derived navigation, not Framework authored payload
-identity and not a package-owned file. Update changes only valid bounded
-generated heading bodies and preserves headings and outside bytes. Missing or
-duplicate Entries boundaries block the whole
-plan. `--force` and `--prune` do not repair them, and update does not invoke a
-hidden `index` command.
-
-## Ownership And Deletion Boundary
-
-Framework, Extension, user, and external-manager ownership remain distinct. A
-matching semantic fingerprint never proves ownership. Prune supplies deletion
-authority only for the exact trusted retired Framework path and does not infer
-ownership from its presence. A shared or competing owner, route dependency,
-unknown path, or unsafe host blocks deletion.
+## Removal Limits
 
 The root Remove command can remove selected Framework content; it does not
 uninstall the entire Framework. The main root and fixed `.agents` controls remain protected.
 Manual guidance must never recommend deleting either content location wholesale. A future
 Framework uninstall requires a separate product and safety review.
 
-## Recovery Boundary
+## Recovery
 
-When the operation has one or more existing-target effects (`Replace`,
-`ReplaceGeneratedRegion`, or `Delete`),
-update uses only
-`.open-forge-state/recovery/v1/<workspace key>/`. The path is fixed. Unavailable storage is
-pre-effect `incomplete`. The complete command operation gets exactly one
-immutable ZIP bundle in the workspace runtime folder under a deterministic
-normalized physical-workspace-path key and operation ID. A source-generated
-schema-v1 `manifest.json` records command/operation/workspace identity,
-ordered relative targets, change kinds, prior lengths/hashes/payload names, and
-intended final absence or length/hash. Streamed ordinal payload entries contain
-the exact prior bytes for every existing-target effect; fingerprints are
-provenance, not an evolving journal. `Create` and semantic/byte no-op effects
-create no bundle.
+Before replacing or deleting existing content, Update protects the previous bytes under the [recovery rules](behavior.md#preflight-application-verification-and-recovery). After verification, it keeps the bundle and reports its exact path. Successful retention by itself gives `completed` with exit `0`. When a
+bundle is available, text and JSON use the same [Next action](#next-rules) regardless of Git tracking. Update never runs Git. Actual failure or unsafe residuals take priority. A kept retired file also takes priority over the bundle review.
 
-The draft is created with `CreateNew` under its exact name in the same local
-directory, closed and reopened for semantic manifest, exact ordered entry,
-length, hash, and payload-byte validation, moved within that directory to its
-deterministic final name, and reopened and verified again. Only the valid final
-ZIP forms the opaque `RecoveryBundlePreparation`; the draft remains
-`Incomplete`. Every planned existing-target effect must match the preparation;
-`FileChangeApplier` performs one final effect per target. All bundle
-preparation completes before the first target effect.
+`data.previousContent` is the retained bundle path, matching `recovery.path`. Before retention and for unknown recovery it is null. This uses the existing nullable string field.
 
-After final verification, reopen and verify the created bundle identity and
-retain it. Successful verified retention of a finalized recovery bundle is an
-ordinary `completed` result with exit `0` and the exact bundle path. When a
-retained bundle is available, text and JSON Next use
-`Review previous content in the recovery bundle at <path>.` regardless of Git
-tracking. Human text names that bundle as the source of previous content.
-`data.previousContent` is its actual path, matching `recovery.path`. Before
-retention and for unknown recovery it is null. This uses the existing nullable
-string field and does not add a schema member.
-No Git executable runs. Actual failure
-or unsafe-residual diagnostics retain priority. Partial failure and interruption
-retain observed recovery and do not restore targets automatically. Explicit
-Cleanup owns deletion under its separate contract.
-A workspace move is outside
-the automatic guarantee; Doctor/Cleanup may report orphaned original-root
-bundles but never auto-binds or restores them.
+Update never restores targets automatically. Run [Cleanup](../cleanup/_cleanup.md) to delete eligible bundles. If you move a workspace, Doctor or Cleanup can report bundles from the original root, but neither automatically associates them with the new root or restores them.
 
 ## Human Output
-
-This text report follows the [shared presentation rules](../../shared-operation-contract.md#shared-presentation-rules) for detail levels, severity filter, streams and headline.
 
 ### Statuses and headlines
 
@@ -355,12 +169,7 @@ Would change 3 source files.
 No files were changed.
 ```
 
-When migrations exist, every text detail level also summarizes their source
-count and names each path with its planned action. A migration whose matching
-non-directory file effect verified is labelled `Migrated`; every preview,
-unstarted, or otherwise unverified migration is labelled `Planned migration`.
-The result mode alone never determines that a migration was applied. Successful
-informational adoption adds no warning or incomplete status.
+At every text detail level, migration rows give the source count and each path's planned action. The [migration outcome](behavior.md#result-formation) determines the label. Use `Migrated` for `applied` and `Planned migration` for `planned`.
 
 `standard` adds `Workspace:`, every other Framework file as `  <path>  unchanged`
 grouped after the changed rows as one count line (`18 files unchanged`), the
@@ -372,14 +181,16 @@ and verification facts in words.
 
 ### Prompts
 
+If Update needs to write, it asks once in an interactive text run unless you chose `--automatic`. It accepts `y` and `yes` after trimming whitespace and ignoring case. Refusal, end of input or cancellation gives `cancelled` without a lease, recovery bundle or workspace write.
+
+Update skips the prompt and reads no input for a verified no-op, an effect-free `completed-with-warnings` result or a dry run. The same applies to automatic mode, JSON and redirected or otherwise non-interactive runs. If Update needs to write and can't prompt, you need `--automatic` or the result is `invalid-input`.
+
 Plan review at `minimal` then `Apply these changes? [y/N]`. The question
 names the destructive part when there is one:
 `Apply these changes, including deleting <K> files? [y/N]` under `--prune`,
 `Apply these changes, including replacing <N> existing files? [y/N]` for
 whole-file replacements, or both, such as
 `Apply these changes, including replacing 2 existing files and deleting 3 files? [y/N]`.
-
-### Representative transcripts by status
 
 ### Transcript — completed
 
@@ -411,8 +222,6 @@ whole-file replacements, or both, such as
 
 ## Structured Output
 
-`--format json` writes one schema-3 envelope to stdout for every report status. It contains the command, status, workspace, detail, filter, command data, findings, effects, counts, limitations, recovery facts and next action as applicable. It is the same typed result as the text report; no ordinary text is mixed into the JSON document. If parsing fails before binding, the raw parser diagnostic remains text on stderr and no report envelope exists.
-
 ### JSON data by level
 
 | Level    | `data`                                                                                                                                    |
@@ -433,8 +242,6 @@ Fields and derivation describe metadata keys only; migration rows carry no
 authored metadata values and are not ownership receipts or history.
 
 ## Semantic Results
-
-The status and exit mapping above are unchanged by detail or format. Root effects and recovery receipts retain their complete result facts at every detail level; command-owned data follows the catalogue's level rows.
 
 ### Effects wording
 
@@ -482,7 +289,7 @@ values retain their existing meanings.
 ### Next rules
 
 Retired kept -> `open-forge update --prune --dry-run`; confirmation ->
-`--automatic`; successful retained recovery ->
+`--automatic`; successful retained recovery with no other next action ->
 `Review previous content in the recovery bundle at <path>.`; actual failure or unsafe residual -> `open-forge doctor` /
 `open-forge cleanup`; no record -> `open-forge doctor`; otherwise none.
 
@@ -491,8 +298,6 @@ after a partial or failed operation; successful verified retention uses the
 `completed` result above.
 
 ## Errors And Boundaries
-
-The catalogue below follows the shared [rules for findings catalogues](../../shared-operation-contract.md#findings-catalogues).
 
 ### Findings catalogue
 
@@ -536,36 +341,17 @@ The catalogue below follows the shared [rules for findings catalogues](../../sha
 `retired-kept`, `retired-pruned`, `dry-run-changes`, `no-ownership-record`,
 `confirmation-unavailable`, `write-failed-partial`, `cancelled`, `invalid-input`.
 
-Each status has one representative native text transcript above. JSON uses the same status and command facts under the schema-3 envelope.
-
 ### Open maintainer questions
 
 The native up-to-date report includes a `Workspace: <workspace>` echo when `--workspace` is explicit, although the catalogue's minimal one-line example omits it. This contract records the native echo and leaves the precedence question unresolved. **Maintainer decision remains open.**
 
-## Non-Goals And Architecture Boundary
+## Other Limits
 
-Update does not:
+Update doesn't replace arbitrary user, Extension, shared, unknown, retired-only or route-unsafe content. It doesn't repair lifecycle headings, rewrite overwrite companions, change an external source or `.temp/`, or add runtime behavior. See [formatter advice](behavior.md#formatter-advice) for the limits on formatting.
 
-- establish an absent or unknown Framework state, adopt an untracked
-  installation, or turn `install --force` into a managed update;
-- accept a source operand, package version, range, network source, registry,
-  cache, generic apply, saved plan, `--yes`, or Framework remove/uninstall;
-- replace arbitrary user, Extension, shared, unknown, retired-only, or
-  route-unsafe content; adoption remains limited to compatible documents in
-  selected standard local routes of an already established managed workspace;
-- repair lifecycle or Entries headings, rewrite overwrite companions, or run a
-  formatter;
-- mutate the `extensions` section, an external source, or `.temp/`; or
-- create runtime meaning, a session, operation history, journal, or formatter
-  state.
+## Implementation Checks
 
-If a supported formatter configuration is detected, update may give conservative
-advice only. It does not execute a formatter or persist formatter state.
-
-The [Ownership And Source Alignment Technical
-Design](../../technical-designs/lifecycle-provenance.md) owns ownership serialization and current source alignment, and the [Mutation And Recovery Technical
-Design](../../technical-designs/mutation-and-recovery.md) owns exact lock,
-recovery-bundle, and temporary-artifact mechanics. The [CLI
+The [ownership design](../../technical-designs/lifecycle-provenance.md) defines serialization and current source alignment. The [mutation design](../../technical-designs/mutation-and-recovery.md) defines locking, recovery bundles and temporary artifacts. The [CLI
 Architecture](../../architecture.md) owns parser roles, filesystem identity and
 containment invariants, concurrency boundaries, diagnostics, and Native AOT
 structure. Gate 5 must prove those boundaries, the shared result schema and exit
@@ -587,12 +373,6 @@ appropriate. Managed and Native AOT checks exercise real filesystem behavior.
 
 ## Executable Wording References
 
-These references follow the [wording ownership rule](../../command-contract-set.md#executable-wording-references).
-
 CLI help syntax: [`update.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Update/UpdateText.cs).
 
 <!-- @OpenForgeTextRef update.help.syntax -->
-
-## Workspace Runtime Boundary
-
-Locking and new recovery bundles follow [Runtime State Of Writing Commands](../../shared-operation-contract.md#runtime-state-of-writing-commands).

@@ -5,29 +5,12 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Contract, Route, Update, Metadata, Template, Mutation, TechnicalDesign, CurrentTruth]
 ---
 
-# route update Command Contract Set
+# route update
+Update patches routed metadata or adds Template content to an eligible empty body.
 
-## Status And Authority
+See the [Interface](interface.md) for the metadata flags and the [Behavior](behavior.md) for patching and verification.
 
-This is the accepted current Crystallized entrypoint for `route update`. The
-command is implemented in the merged native CLI; implementation and executable
-evidence are tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md). Its sibling Interface and Behavior Contracts define command meaning.
-Its Technical Design defines the bounded parser exception and byte-preserving
-metadata edits without adding public or technology-neutral meaning. This
-entrypoint does not duplicate their detail.
-
-## Contract Roles
-
-- [`interface.md`](interface.md) is the caller-visible Interface Contract.
-- [`behavior.md`](behavior.md) is the technology-neutral Behavior Contract
-  behind that interface. It does not add public command meaning.
-- [`technical-design.md`](technical-design.md) defines the bounded
-  `CLI-EDGE-016` attached-empty recognizer and the source-span edits that preserve
-  authored `applyTo` placement and unrelated bytes.
-
-The generated `Entries` below provide navigation and help routing only. They do
-not define command detail.
+The [technical design](technical-design.md) defines the `CLI-EDGE-016` check for an attached empty value and the edits that keep authored `applyTo` placement and unrelated bytes.
 
 ## Axioms
 

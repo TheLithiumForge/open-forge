@@ -6,32 +6,22 @@ open-forge:
 ---
 
 # extension create Interface Contract
+The `extension create` Interface contract defines how the CLI creates a local package scaffold.
 
-## Status And Authority
+See the [Extension rules](../_extension.md#shared-rules).
 
-This is the accepted current Crystallized Interface Contract for
-`open-forge extension create`. It owns the exact public syntax, stable-ID and
-catalogue destination inputs, wizard/direct behavior, scaffold effects, global
-flag applicability, statuses, output, errors, examples, non-goals, and public
-conformance. The CLI is available as a public beta. [CLI Distribution](../../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work.
-
-The sibling [Behavior Contract](behavior.md) defines the technology-neutral
-scaffold plan and safe application. The [Extension group entrypoint](../_extension.md)
-defines group routing only. No Technical Design exists.
+If the exact scaffold already exists, Create verifies it and writes nothing.
+For destination checks and verification, see [Behavior](behavior.md).
 
 ## Help
 
 The purpose sentence is: Create a local Extension package scaffold in an existing catalogue folder.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge extension create [<stable-id>] [options]
 ```
-
-Follow the [shared help template](../../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
 
 ## Purpose And Boundary
 
@@ -64,12 +54,8 @@ open-forge extension create [<stable-id>]
   [global flags]
 ```
 
-The command-local human wizard can obtain whichever required facts are missing:
-the stable ID and destination catalogue parent. A prompt-capable request may
-supply neither, either, or both explicitly; the wizard asks only for missing
-facts. JSON, `--automatic`, and non-prompt-capable use must provide both. `--path`
-is a singleton value and repeated values are invalid. A stable ID is one exact
-package identity and repeated positional IDs are invalid.
+After the wizard or direct input, require one stable ID and one `--path`.
+Repeating either is invalid.
 
 `--name`, `--description`, and `--package-version` are singleton nonblank
 manifest overrides. `--package-version` remains distinct from the global
@@ -79,22 +65,8 @@ compatibility policy. `--dependency` is repeatable. Each value must be a valid
 stable ID, must not equal the new package ID, and must not repeat. Accepted
 dependencies serialize in ordinal stable-ID order, independent of option order.
 
-The shared flags are:
-
-```text
---workspace <path>
---format <text|json>
---detail <minimal|standard|full|debug>
---detail debug
---help
---version
-```
-
-`--workspace` is accepted as a global flag but is a no-op for create. The
-catalogue destination, not the workspace, is the operation subject, and create
-does not acquire the workspace mutation lock. Other global grammar, repetition,
-terminal, and presentation rules remain in [Global CLI
-Flags](../../shared/global-flags/interface.md).
+Use [Global CLI Flags](../../shared/global-flags/interface.md) for shared
+options. For Create, `--workspace` is a no-op.
 
 Create has no `--source`, `--all`, `--force`, `--prune`, `--yes`, package
 selection, dependency installation, or workspace operand.
@@ -171,8 +143,6 @@ accepted manifest shape but performs no source lookup or dependency closure.
 
 ## Human Output
 
-This text report follows the [shared presentation rules](../../../shared-operation-contract.md#shared-presentation-rules) for detail levels, severity filter, streams and headline.
-
 ### Statuses and headlines
 
 | Status              | When                                                                           | Headline                                                                | Exit | Stream |
@@ -215,8 +185,6 @@ Text input for the ID (`Extension ID (for example my-tools):`) and the
 parent folder (`Existing parent folder for the new Extension:`, followed by `Open Forge creates a folder named <id> inside it.`) when missing, then plan
 review and `Create these files? [y/N]` unless `--automatic`.
 
-### Representative transcripts by status
-
 ### Transcript — completed
 
 [Preserved interface example](../../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractTranscripts.md#extension-create-completed). [Matching reviewed capture](../../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Commands/Extension/Create/__snapshots__/ExtensionCreateBeforeOutputSnapshotTests/prompted-id-and-path/prompted-id-and-path.minimal.txt).
@@ -243,8 +211,6 @@ review and `Create these files? [y/N]` unless `--automatic`.
 
 ## Structured Output
 
-`--format json` writes one schema-3 envelope to stdout for every report status. It contains the command, status, workspace when applicable, detail, filter, command data, findings, effects, counts, limitations, recovery facts and next action as applicable. It is the same typed result as the text report; no ordinary text is mixed into the JSON document. If parsing fails before binding, the raw parser diagnostic remains text on stderr and no report envelope exists.
-
 ### JSON data by level
 
 | Level    | `data`                                                         |
@@ -255,8 +221,6 @@ review and `Create these files? [y/N]` unless `--automatic`.
 
 ## Semantic Results
 
-The status and exit mapping above are unchanged by detail or format. Root effects and recovery receipts retain their complete result facts at every detail level; command-owned data follows the catalogue's level rows.
-
 ### Effects wording
 
 `<path>  created` / `Would create <path>`; partial: `created`, `not started`.
@@ -266,8 +230,6 @@ The status and exit mapping above are unchanged by detail or format. Root effect
 `filesCreated`, `directoriesCreated`.
 
 ## Errors And Boundaries
-
-The catalogue below follows the shared [rules for findings catalogues](../../../shared-operation-contract.md#findings-catalogues).
 
 ### Findings catalogue
 
@@ -290,8 +252,6 @@ The catalogue below follows the shared [rules for findings catalogues](../../../
 `destination-has-other-content` (blocked), `missing-id-non-interactive`,
 `prompted-id-and-path`, `invalid-id`, `catalogue-unreadable` (incomplete),
 `write-failed-partial`, `cancelled`.
-
-Each status has one representative native text transcript above. JSON uses the same status and command facts under the schema-3 envelope.
 
 ### Open maintainer questions
 
@@ -322,15 +282,9 @@ repeatable dependency ordering, duplicate/self/invalid dependency rejection,
 exact manifest property order, no dependency availability resolution, no
 optional-metadata wizard questions, exact command-local JSON result/property order without
 shared-envelope duplication, all seven statuses
-and streams, JSON parity, and no workspace lifecycle effect. The [Shared Result
-Coordinates](../../shared/result-coordinates/interface.md) define the exact JSON
-result schema and exit mapping. Gate 5 must prove source-generated serialization,
-fixed Markdig where used, real `System.IO`, Native AOT, isolated tests, and
-package journeys.
+and streams, JSON parity and no workspace lifecycle effect.
 
 ## Executable Wording References
-
-These references follow the [wording ownership rule](../../../command-contract-set.md#executable-wording-references).
 
 CLI help syntax: [`extension.create.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Extension/Create/ExtensionCreateText.cs).
 

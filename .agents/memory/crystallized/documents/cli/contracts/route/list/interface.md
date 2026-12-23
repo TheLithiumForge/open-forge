@@ -6,54 +6,25 @@ open-forge:
 ---
 
 # route list Interface Contract
+`route list` lists navigable sources and their descendants.
+
+See the [Route rules](../_route.md#shared-rules). The [Behavior](behavior.md) explains how List resolves sources and builds rows.
 
 ## Workspace Layout
 
 Root rows come from the selected loader. Native Skills retain `skills/...` identities, and included files retain exact `./path` identities.
 
-Registered outside inventory supports explicit selection without adding Loader
-rows or activating an unlisted tree. Each already represented row inside an
-ordinal outside registration carries optional `maintenanceRoot` at every JSON
-detail. Its value is the canonical workspace-relative registered directory,
-without `./` or a trailing slash. Omit the field when inapplicable, including for
-primary content and file-only inclusion. An existing missing-row representation
-may retain this declaration fact. Do not create registration-only placeholders.
-The coordinate reports registration independently of availability, loading,
-ownership and permission. Human standard, full and debug views may show
-`Maintenance root: <directory>`. Minimal text and no-operand selection retain
-their existing behavior.
-
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
-## Status And Authority
-
-This is the accepted current Crystallized Interface Contract for `open-forge
-route list`. It owns the public purpose, grammar, route selection, structural depth,
-observable rows, human and structured presentation, semantic results, errors,
-examples, non-goals, and caller-visible verification. The command is implemented
-in the merged native CLI; implementation and executable evidence are tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md).
-
-The sibling [Behavior Contract](behavior.md) defines deterministic,
-technology-neutral resolution and conformance. The [Route group entrypoint](../_route.md)
-defines routing-only help. The shared [CLI Source References](../../shared/source-references/interface.md)
-contract owns source IDs, exact workspace paths, quoting, collisions, and
-disambiguation. The shared [Global CLI Flags](../../shared/global-flags/interface.md)
-contract owns the six global flags and their common presentation and error rules.
-Those sources remain authoritative for their complete shared meaning; this file
-records only how `route list` uses them.
+See [outside sources](../_route.md#outside-sources) for `maintenanceRoot` and how registration affects loading. Calling List without an operand keeps its existing selection.
 
 ## Help
 
 The purpose sentence is: List navigable sources and their descendants.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge route list [<source-reference>] [options]
 ```
-
-Follow the [shared help template](../../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
 
 Help accepts both `--depth 1` and `--depth=1`. The default, numerical range, and `all` meaning remain unchanged.
 
@@ -71,8 +42,6 @@ coverage, findings, and semantic result. It does not rebuild or trust generated
 workspace.
 
 ## Syntax
-
-The complete public command form is:
 
 ```text
 open-forge route list [source-reference]
@@ -265,17 +234,7 @@ their own indented lines when requested, with tags below. Every row, hierarchy
 level, description, path, tag, order and count remains available. JSON is
 unchanged. See [shared text width](../../shared/global-flags/interface.md#text-width-and-input-diagnostics).
 
-Every semantic result is rendered by the shared native report. --format text
-is the default text format. The applicable global flags are --workspace <path>,
---format <text|json>, --detail <minimal|standard|full|debug>, repeatable
---detail-filter <error|warning|info|all>, --help, and --version.
-The default detail is minimal; standard adds workspace and tags, full adds row
-provenance and structural facts, and debug adds bounded diagnostics on stderr.
-Detail changes presentation only; it does not change rows, counts, ordering,
-coverage, or status. Filters select finding severities; all is the default
-filter.
-
-The catalogue text by detail level is:
+`standard` adds workspace and tags. `full` adds row provenance and structural facts.
 
 `minimal`:
 
@@ -318,30 +277,7 @@ defined.
 
 ## Structured Output
 
---format json emits one schema-3 envelope on stdout for every semantic result,
-including invalid-input, blocked, failed, and cancelled results formed after
-parsing. It has exactly these top-level fields:
-
-```text
-{
-  schemaVersion: 3,
-  command,
-  status,
-  detail,
-  filter,
-  workspace,
-  summary,
-  findings,
-  effects,
-  counts,
-  limitations,
-  data,
-  recovery,
-  next
-}
-```
-
-The command is exactly route list. data follows the catalogue:
+`command` is `route list`.
 
 | Level    | `data`                                                                                               |
 | -------- | ---------------------------------------------------------------------------------------------------- |
@@ -404,8 +340,7 @@ The finding catalogue is:
 | route-list.operation-failed         | error    | operation-failed      |                                                                                                                                                                                                                                                                                                                                                          |                                                    |
 | route-list.interrupted              | error    | interrupted           |                                                                                                                                                                                                                                                                                                                                                          |                                                    |
 
-Findings retain code, severity, family, message, subject, cause, and next action
-when available. Counts are:
+### Counts
 
 `routes`, `roots`, `depth`.
 
@@ -485,8 +420,6 @@ Route list was cancelled.
 - [CLI Architecture](../../../architecture.md)
 
 ## Executable Wording References
-
-These references follow the [wording ownership rule](../../../command-contract-set.md#executable-wording-references).
 
 CLI help syntax: [`route.list.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/List/RouteListText.cs).
 

@@ -6,27 +6,15 @@ open-forge:
 ---
 
 # Shared Source-Universe Filters Behavior Contract
+The CLI expands [source selectors](interface.md) and combines them into one set of logical sources.
+
+Follow the [runtime storage exclusions](../../../shared-operation-contract.md#runtime-storage) even for direct paths and links.
 
 ## Layout Selection
 
 Resolve selectors against the supplied catalogue and its retained layout. Preserve every default selection scope, included identity, alias and condition when reconstructing a filtered catalogue. Do not infer loading membership from primary content locations or registered inventory.
 
-## Status And Scope
-
-This file is the accepted current Crystallized authority for the
-technology-neutral resolution and conformance behavior behind the [Shared
-Source-Universe Filters Interface Contract](interface.md). The `find` and
-`references` commands apply the contract in the public beta CLI. Current implementation and release work is tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md). The [Shared Result
-Coordinates](../result-coordinates/interface.md) define the shared result
-boundary. The [CLI Architecture](../../../architecture.md) defines filesystem,
-runtime, and evidence boundaries; this behavior defines only selector resolution
-and set meaning.
-
-The behavior below does not choose a parser library, filesystem library,
-runtime, source module, or implementation stage. A conforming implementation
-may combine or reorder internal work when it preserves the same observable
-resolution, expansion, set, safety, reporting, and deterministic facts.
+Keep resolution, expansion, set membership, safety, reporting and deterministic results unchanged if you combine or reorder internal steps.
 
 ## Applicability Boundary
 
@@ -177,7 +165,3 @@ with predicates or projections. Those dimensions are not redefined here.
 - [CLI Source References Interface Contract](../source-references/interface.md)
 - [CLI Source References Behavior Contract](../source-references/behavior.md)
 - [CLI Architecture](../../../architecture.md)
-
-## Reserved Runtime Storage
-
-The fixed `.open-forge-state/` subtree is reserved runtime storage. Exclude it before source reads and traversal, even without Git ignore rules. Direct paths and links into it do not admit its files as sources or writable package destinations.

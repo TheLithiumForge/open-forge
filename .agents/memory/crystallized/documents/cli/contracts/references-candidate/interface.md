@@ -6,45 +6,29 @@ open-forge:
 ---
 
 # references Interface Contract
+`references` shows direct authored links into and out of one source.
+
+See the [shared rules](../_contracts.md#shared-rules).
 
 ## Workspace Layout
 
 Incoming scans cover eligible Markdown in both primary content locations, registered outside inventory and active included sources. Outside sources retain exact `./path` identities, including unlisted registered files. Report actual workspace paths separately from source IDs. Registration does not turn generated Entries into authored references or make opaque files Markdown.
 
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
-## Status And Authority
+## Link scope
 
 References lists every authored link, including those covered by `ignoreLinksFrom` or `ignoreLinksTo`. The [shared link scope](../../shared-operation-contract.md#link-scope) affects diagnosis and maintenance, not this explicit query.
 
-This is the accepted current Crystallized Interface Contract for
-`open-forge references`. It owns the public purpose, exact grammar, direction
-selection, incoming scan universe, occurrence facts, overwrite evidence, human
-and structured presentation, semantic results, errors, examples, non-goals, and
-caller-visible verification. The command ships with the public beta CLI. Current implementation and release work is tracked in
-[CLI Development](../../../../../working/cli-development/_cli-development.md).
-
-The sibling [Behavior Contract](behavior.md) defines deterministic,
-technology-neutral resolution, scan coverage, safety, and conformance. The
-[Source References](../shared/source-references/interface.md) contract owns the
-source operand grammar, IDs, exact paths, quoting, collisions, and overwrite
-identity. The shared [Global CLI Flags](../shared/global-flags/interface.md)
-contract owns workspace selection, presentation, diagnostics, and terminal
-flags. The reusable [Source Universe Filters](../shared/source-universe-filters/interface.md)
-contract owns the complete include/exclude expansion, union, and exclusion
-precedence used by incoming scans.
+Use [source references](../shared/source-references/interface.md) for the operand and the [filter rules](../shared/source-universe-filters/interface.md) for incoming scans. See the [Behavior](behavior.md) for coverage and safety.
 
 ## Help
 
 The purpose sentence is: Show direct authored links into and out of one source.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge references <source-reference> [options]
 ```
-
-Follow the [shared help template](../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
 
 ## Purpose And Boundary
 
@@ -57,7 +41,7 @@ The result keeps outgoing and incoming evidence in separate sections. It reports
 where an occurrence was authored, what destination was written, how a local
 destination resolved, and what coverage was actually established.
 
-The command is read-only, stateless, and non-shipping. It does not load target
+The command is read-only and stateless. It does not load target
 bodies into context, expand a context selection, modify files, fetch a URL, build
 a persistent reverse index, diagnose a workspace, or repair a reference.
 
@@ -84,8 +68,6 @@ canonical Open Forge route-entry syntax; this command does not make them
 canonical authoring or route membership.
 
 ## Syntax
-
-The complete public command form is:
 
 ```text
 open-forge references <source-reference>
@@ -296,8 +278,6 @@ recognized comment links under the shared comment rules.
 
 ## Human Output
 
-This text report follows the [shared presentation rules](../../shared-operation-contract.md#shared-presentation-rules) for detail levels, severity filter, streams and headline.
-
 ### Statuses and headlines
 
 | Status                  | When                                                                           | Headline                                                                                               | Exit | Stream |
@@ -343,8 +323,6 @@ out`), and the filters used for the incoming scan.
 `full` adds the sources that were scanned for incoming links and the layer
 of each occurrence.
 
-### Representative transcripts by status
-
 ### Transcript — completed
 
 [Preserved interface example](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractTranscripts.md#references-candidate-completed).
@@ -375,8 +353,6 @@ of each occurrence.
 
 ## Structured Output
 
-`--format json` writes one schema-3 envelope to stdout for every report status. It contains the command, status, workspace when applicable, detail, filter, command data, findings, effects, counts, limitations, recovery facts and next action as applicable. It is the same typed result as the text report; no ordinary text is mixed into the JSON document. If parsing fails before binding, the raw parser diagnostic remains text on stderr and no report envelope exists.
-
 Incoming rows from an included file outside the primary content locations also carry `id` with its
 exact `./path` reference. Their `path` remains workspace-relative. Text uses that
 exact reference so it can be passed to another read command.
@@ -391,8 +367,6 @@ exact reference so it can be passed to another read command.
 
 ## Semantic Results
 
-The status and exit mapping above are unchanged by detail or format. Root effects and recovery receipts retain their complete result facts at every detail level; command-owned data follows the catalogue's level rows.
-
 ### Counts and limitations
 
 `incoming`, `outgoing`, `sourcesScanned`.
@@ -406,8 +380,6 @@ Other broken links suggest `open-forge doctor`. An invalid source suggests
 the route list. Otherwise, give no next step.
 
 ## Errors And Boundaries
-
-The catalogue below follows the shared [rules for findings catalogues](../../shared-operation-contract.md#findings-catalogues).
 
 ### Findings catalogue
 
@@ -453,8 +425,6 @@ finding rows only at `full`, so the same fact is not printed twice.
 `broken-outgoing`, `external-outgoing`, `unknown-source` (invalid-input),
 `invalid-direction`, `include-with-out-only` (invalid-input), `ambiguous-source`
 (blocked), `unreadable-source` (incomplete).
-
-Each status has one representative native text transcript above. JSON uses the same status and command facts under the schema-3 envelope.
 
 ### Open maintainer questions
 
@@ -543,8 +513,6 @@ Conformance evidence must cover:
 ## Executable Wording References
 
 Invalid direction values say `Invalid --direction value: other. Use in, out, or both.` Substitute the escaped supplied value and retain `Next: open-forge references --help`.
-
-These references follow the [wording ownership rule](../../command-contract-set.md#executable-wording-references).
 
 CLI help syntax: [`references.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/References/ReferencesText.cs).
 

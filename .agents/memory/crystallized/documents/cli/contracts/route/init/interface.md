@@ -6,29 +6,15 @@ open-forge:
 ---
 
 # route init Interface Contract
+`route init` creates missing navigation files along one exact route chain.
+
+See the [Route rules](../_route.md#shared-rules).
 
 ## Workspace Layout
 
 Generic initialization accepts literal custom-root paths and exact entrypoint paths in an available registered outside route. It can restore that route's missing canonical anchor or initialize descendants, including when the route is unlisted. The chain stops at the registration and does not add a Loader row. Directory operands remain invalid. Framework restoration stays within the selected primary layout, with Skills fixed at `.agents/skills`. It does not move an installation.
 
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
-## Ownership Receipt Boundary
-
-The generated `.agents/open-forge.lock.json` distinguishes whole-file paths
-from regions. Root `AGENTS.md` and `CLAUDE.md` hosts carry `open-forge` region
-receipts for their existing managed blocks; the host files are not whole-file
-ownership. Generated Entries use `entries` region receipts. Publication follows
-verified operation effects, retains unaffected verified ownership, and does not
-convert a region-only edit into ownership of its authored host. A missing or
-unwritable lock does not authorize wider ownership or block the operation.
-
 ## Status And Authority
-
-This is the accepted current Crystallized authority for the caller-visible
-Interface Contract for `route init`. The command is implemented in the merged CLI. Its local
-implementation and complete executable proof are squash-integrated at
-`cc5085ce`; the merged native CLI is the current delivery.
 
 The current [Routed Markdown Representation](../../../../framework/markdown/routes.md)
 defines canonical entrypoint syntax. The [Routing Model](../../../../framework/routing/model.md)
@@ -37,42 +23,19 @@ defines why every visible folder in a route chain needs one entrypoint. The
 defines which existing compatibility filenames this command recognizes and
 preserves.
 
-The shared [Global CLI Flags](../../shared/global-flags/interface.md) contract defines the
-complete spelling, values, defaults, repetition, terminal behavior, and errors
-for `--workspace <path>`, `--format <text|json>`, `--detail <minimal|standard|full|debug>`, repeatable `--detail-filter <error|warning|info|all>`, `--help`, and `--version`.
-All six apply to `route init` under that contract. The shared [CLI Source
-References](../../shared/source-references/interface.md) contract defines source-ID segments,
-exact `./<workspace-path>` path detection, quoting, containment, and result identity.
-The [Index Interface Contract](../../index-candidate/interface.md) defines the generated
-navigation projection, ordering, generated boundary, verification, and recovery
-behavior consumed by this command.
-
-The [Shared Result Coordinates](../../shared/result-coordinates/interface.md)
-define the shared structured envelope, compatibility policy, and process-status
-mapping. The [CLI Architecture](../../../architecture.md) defines source and
-runtime boundaries, BCL-first filesystem structure, the workspace-lock boundary,
-and recovery identity relationships. This Interface Contract owns the Route Init
-data inside that envelope, without changing those shared details. The
-command-specific repetition, seven-status, stream, placeholder-metadata, and
-native-report rules below are accepted current behavior.
-
 ## Help
 
 The purpose sentence is: Create the missing navigation files in one exact route chain.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge route init <route-target> [options]
 ```
 
-Follow the [shared help template](../../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
-
 ## Shared Scaffolding for Maintenance
 
-Route Init shares neutral canonical scaffold composition, missing-chain facts and intended-membership projection with Index and Repair under [Forgiving Maintenance](../../../technical-designs/forgiving-maintenance.md#entrypoint-chain-completion-in-index). Shared mechanism does not share command policy. Index supplies prefilled category metadata and `Notes in <folder-id>`. Explicit Route Init keeps draft descriptions, `NeedsAuthoring`, final-only metadata flags, its existing advisory text and `--framework` restoration authority.
-
-The exact inherited marker and leading workspace metadata form remain. Index never clears exclusions or creates an omitted root through this helper. Route Init's human output, finding codes, effect kinds, JSON values and flags do not change. Do not call Route Init from Index or import its private planning namespace.
+For draft defaults, metadata on the final entrypoint and `--framework` restoration, see [scaffolding shared with maintenance](behavior.md#shared-scaffolding-for-maintenance).
 
 ## Purpose
 
@@ -96,9 +59,6 @@ The technology-neutral mechanics behind this public promise are defined in the
 meaning.
 
 ## Syntax
-
-Tag values accept `--tag Memory`, `--tag=Memory`, and `--tag:Memory` with
-identical meaning. Repeated values retain their existing order and validation.
 
 ```text
 open-forge route init <route-target>
@@ -177,9 +137,6 @@ filename.
 
 ## Flags
 
-The six global flags apply under the shared [Global CLI Flags](../../shared/global-flags/interface.md)
-contract. This command does not copy their complete definitions.
-
 | Flag                      | Role              | Value                                                          | Omission                                                                                         | Repetition, ordering, and composition                                                                                           |
 | ------------------------- | ----------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | `--framework`             | Scaffold mode     | No value                                                       | Generic exact-chain initialization is selected                                                   | Repetition is accepted and idempotent. It selects embedded canonical Framework topology and assets.                             |
@@ -226,8 +183,7 @@ Loader exists, the first entrypoint remains detached. A present but ambiguous or
 unsafe Loader relationship blocks rather than being ignored.
 
 Existing entrypoints are read-only authored inputs except for bounded generated
-`Entries` effects required by the intended topology. Supplying final metadata
-flags when the final target entrypoint already exists is invalid. Use `route
+`Entries` effects required by the intended topology. Use `route
 update` to change an existing source.
 
 ## Framework Mode
@@ -374,9 +330,7 @@ Every missing ancestor receives its path-derived draft description and the
 `NeedsAuthoring` tag. These values state the source's current draft condition;
 they do not claim what the route will eventually contain.
 
-Metadata flags affect only a missing final target. Supplying one when the final
-target already exists is invalid. `route init` never patches an existing final
-entrypoint:
+### Missing final target
 
 - A non-empty `--description` replaces the final draft description in both
   frontmatter and the minimal-detail body definition.
@@ -394,10 +348,7 @@ tag after any supplied tags unless the caller already included it. When both a
 description and one or more tags are supplied, the command uses the exact
 supplied tag list and does not add `NeedsAuthoring`.
 
-An empty or whitespace-only description is invalid. A whitespace-only
-responsibility is invalid. Each tag must follow canonical tag syntax and omit the
-`#` prefix. Empty tags, duplicate exact tags, and a supplied empty tag set are
-invalid.
+Follow the [metadata flag rules](../_route.md#metadata-flags) for descriptions, responsibility and tags.
 
 The command validates syntax and presence. It does not judge or rewrite the
 semantic accuracy of supplied prose and tags. A later `doctor` operation may
@@ -411,11 +362,7 @@ and the resulting patterns are sorted and deduplicated by ordinal comparison.
 The field is optional and does not change the existing `NeedsAuthoring` rules
 for description and tags.
 
-A pattern with an empty path segment, such as `docs/` or `src//file.cs`, is
-invalid input. The cause reads `--apply-to <glob> must contain a non-empty
-pattern with no empty path segments. Use docs/** to match files under docs/.`
-Other invalid patterns keep their own causes, and the finding code is
-unchanged.
+See [applicability errors](../_route.md#applicability-errors) for the cause when a path segment is empty.
 
 ### Placeholder metadata condition
 
@@ -445,10 +392,7 @@ concrete destination. Automatic generated-navigation effects then add:
   applicable.
 - Any existing direct routed children already present in a newly routable folder.
 
-The automatic effects use the complete [Index Interface Contract](../../index-candidate/interface.md)
-projection, ordering, generated-boundary, verification, and recovery behavior.
-They are part of the same parent plan, dry run, application, and result. The
-command never starts a hidden `index` subprocess.
+Apply the [Route navigation rules](../_route.md#generated-navigation) to these changes.
 
 If existing children lack metadata needed for the intended generated region, the
 complete initialization cannot finish before writes. When the child identities
@@ -488,20 +432,11 @@ interruption. Cancellation or lock contention before acquisition creates
 nothing. Framework mode requires an actual safe installed root and therefore cannot start
 from an absent main-root directory.
 
-While holding the workspace lease, the command applies every explicitly
-planned missing directory parent-first through the shared capability. Each is a
-directory in the intended ancestry for the relevant content location: immediately revalidate the missing target and its
-exact contained physical parent, call ordinary `Directory.CreateDirectory`, then
-verify the resulting contained ordinary directory. It does not remove, rename,
-claim, or format existing user content. A directory has no recovery entry and is
-never rolled back, compensated for, or removed.
+Create only planned missing directories, parent first. Directories have no recovery entry and stay on disk after a failure. See the [directory checks](behavior.md#complete-plan).
 
 ## Dry Run And Apply
 
-`--dry-run` and application use the same normalized request, route facts,
-intended entrypoint state and scaffold bytes, generated projection, ordered plan,
-expected-state facts, preflight, and semantic status conditions. Dry-run shows
-every new directory, new entrypoint, generated-navigation effect, and exact
+With `--dry-run`, Init shows every new directory, new entrypoint, generated-navigation effect, and exact
 bounded existing-file diff required by that complete plan, then writes nothing.
 It still reports the complete effects and diffs even when the result is
 `completed-with-warnings`; planned changes alone do not produce `completed-with-warnings`.
@@ -510,71 +445,14 @@ Omitting `--dry-run` selects application. The explicit command and target confir
 creation of the missing route chain and replacement of only planned machine-owned
 generated interiors. The command does not prompt and does not accept `--yes`.
 
-A verified no-op has no affected mutation path and needs no recovery bundle. An
-actual mutation checks planned existing paths and collisions at planned new
-paths. The command does not inspect or report repository state.
+Application checks planned existing paths and collisions at new paths. Creating directories and new entrypoints needs no recovery entry. See [Safety and recovery](behavior.md#safety-and-recovery) for the checks before and after writing.
 
-When the plan contains an existing-target effect (`Replace`,
-`ReplaceGeneratedRegion`, or `Delete`), orchestration selects only
-`.open-forge-state/recovery/v1/<workspace key>/`. The path is fixed. Unavailable storage is a pre-effect
-`incomplete` result. It prepares exactly one immutable ZIP bundle in the workspace runtime folder. An operation containing only
-Create effects or no-ops creates no bundle. Its source-generated
-versioned `manifest.json` and streamed ordinal payload entries record
-command/operation/workspace identity, ordered relative targets, change kinds,
-exact prior bytes/lengths/hashes, and intended final absence or length/hash.
-Directory-create effects, file Create effects for new entrypoints, and no-ops
-have no recovery entry. A
-CreateNew draft is closed and reopened for semantic manifest, exact ordered
-entry, length, hash, and payload-byte validation, moved within the same
-directory to its deterministic final name, and reopened and verified. Only the
-valid final ZIP forms the opaque `RecoveryBundlePreparation`; the draft remains
-`Incomplete`. `FileChangeApplier` requires that preparation for every
-existing-target effect and performs one final effect per target.
-All preparation completes before the first target effect; unknown, malformed,
-mismatched, or colliding bundles block.
-
-Immediately before application, the command rechecks the complete source,
-destination, and collision facts. It applies complete planned bytes, verifies
-each effect, rebuilds the route projection, and verifies the final chain and
-generated navigation. A handled failure stops new effects and never restores,
-rolls back, or compensates for an earlier effect. An unexpected concurrent
-change is preserved and reported as residual state.
-
-After final verification, delete only the positively recognized bundle created
-by this operation. `Deleted`/`Removed` permits normal completion.
-`Failed`/positively observed `Retained` keeps target effects successful and
-produces `completed-with-warnings`, the exact residual path, and
-cleanup guidance. `Failed`/`Unknown` produces `failed` and reports an exact expected path only when the deletion result
-provides one. When `Failed`/positively observed `Retained` recovery warning
-coexists with a new-entrypoint `NeedsAuthoring` condition, cleanup guidance owns
-the single next action; the
-`NeedsAuthoring` facts remain visible evidence. Before post-verification deletion
-begins, a handled application, verification, or cancellation outcome reports the
-actual residual draft or final path; a valid final remains when preparation
-completed. A closed final ZIP may remain after abrupt process termination,
-without an executable crash or power-loss guarantee.
-Recovery provenance does not classify current target state. Cleanup owns exact
-named final and draft deletion under its separate lease-bound contract. The
-persistent reusable workspace lock below
-`.open-forge-state/workspace.lock` is held with one read/write
-`FileShare.None` handle; it never receives metadata writes, deletion, or
-truncation.
+If recovery deletion returns `Failed` with a confirmed `Retained` artifact and a new entrypoint has `NeedsAuthoring`, keep the `NeedsAuthoring` facts in the report. Give only the cleanup action.
 
 ## Human Output
 
-Every semantic result is rendered by the shared native report. --format text
-is the default. The applicable global flags are --workspace <path>, --format
-<text|json>, --detail <minimal|standard|full|debug>, repeatable
---detail-filter <error|warning|info|all>, --help, and --version. The default
-detail is minimal; standard adds workspace and command-specific context, full
-adds all bounded facts, and debug adds bounded diagnostics on stderr. Detail
-does not change semantics, counts, or status. Filters select finding severities;
-all is the default filter.
-
 Route Init is non-interactive; it has no final confirmation and no `--automatic`
 flag.
-
-The catalogue text by detail level is:
 
 `minimal`, one new entrypoint:
 
@@ -609,44 +487,15 @@ written, and the lock row when Framework ownership was recorded.
 under a `--- <path> (new file) ---` header, the before and after hashes of
 rewritten Entries sections, and recovery facts in words.
 
-Results with completed, completed-with-warnings, or incomplete status use
-stdout. Invalid-input, blocked, failed, and cancelled results use stderr.
-A parser failure is text on stderr without a result envelope.
-
 ## Structured Output
 
---format json emits one schema-3 envelope on stdout for each semantic result.
-The envelope has exactly these fields:
-
-```text
-{
-  schemaVersion: 3,
-  command,
-  status,
-  detail,
-  filter,
-  workspace,
-  summary,
-  findings,
-  effects,
-  counts,
-  limitations,
-  data,
-  recovery,
-  next
-}
-```
-
-The command is exactly route init; data follows the catalogue:
+`command` is `route init`.
 
 | Level    | `data`                                                                                                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | minimal  | `{ mode, target { id, path }, scaffold, entrypoints: [ { path, outcome, needsAuthoring } ], listedIn: [ path ] }`              |
 | standard | + `metadata { description, responsibility, tags, sources }`. Include `applyTo` only when supplied. `lockPath` is also present. |
 | full     | + per entrypoint `content` (string), per section `before`, `after`, `frameworkFingerprint`, `verification`                     |
-
-The shared schema-3 envelope is unchanged. The command-local `metadata` object
-omits `applyTo` when the flag was not supplied.
 
 Canonical restoration adds command-local effect kinds `payload` and `settings`
 alongside `directory`, `entrypoint`, and `generated-region`. A `payload` effect
@@ -658,10 +507,6 @@ The `entrypoints` collection contains only actual route entrypoints, never a
 native Skill or a settings file. Restoration uses `Restored <id>.` or
 `Would restore <id>.`, followed by its exact planned/applied effects, rather
 than describing all file effects as entrypoint creation.
-
-Human and JSON output are projections of one typed result. data is null only at
-the parser boundary before command binding. There is no alternate JSON
-projection.
 
 ## Semantic Results
 
@@ -731,14 +576,9 @@ The finding catalogue is:
 | route-init.operation-failed              | error    | operation-failed             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |                                |
 | route-init.interrupted                   | error    | interrupted                  |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |                                |
 
-Findings retain code, severity, family, message, subject, cause, and next
-action when available. For `recovery-conflict`, the exact positively observed
-recovery candidate appears in the file subject's `path` and message. The
-requested route remains the command subject. The finding action and report next
-action are `open-forge cleanup --dry-run` so users can review cleanup eligibility
-and proposed removals. The exact reason is
-`Review the recovery file and preview what cleanup would remove before deleting anything.`
-Recovery-bundle admission is unchanged. Counts are:
+For `recovery-conflict`, see [Route recovery and retries](../_route.md#recovery-and-retries).
+
+Counts are:
 
 `entrypointsCreated`, `entrypointsPresent`, `sectionsUpdated`. Canonical
 restoration additionally reports `payloadFilesCreated` and `settingsUpdated`,
@@ -852,8 +692,6 @@ the same formed command.
 
 ## Executable Wording References
 
-These references follow the [wording ownership rule](../../../command-contract-set.md#executable-wording-references).
-
 CLI help syntax: [`route.init.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Init/RouteInitText.cs).
 
 <!-- @OpenForgeTextRef route.init.help.syntax -->
@@ -861,7 +699,3 @@ CLI help syntax: [`route.init.help.syntax`](../../../../../../../../src/cli/outp
 <!-- @OpenForgeTextRef route.init.message.the-framework-scaffold-needs-an-installed-framework -->
 <!-- @OpenForgeTextRef route.init.message.the-installed-framework-does-not-match-the-version-this-cli-ships-so-the-framework-scaffold-cannot-be-used -->
 <!-- @OpenForgeTextRef route.init.message.the-installed-framework-is-older-than-the-one-this-cli-ships -->
-
-## Recovery History
-
-Earlier recovery bundles and drafts follow [Recovery History In Writing Commands](../../../shared-operation-contract.md#recovery-history-in-writing-commands).

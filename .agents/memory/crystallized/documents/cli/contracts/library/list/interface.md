@@ -6,120 +6,36 @@ open-forge:
 ---
 
 # library list Interface Contract
+`open-forge library list` reports registered Libraries, their source folders and the state of each registered destination link.
 
-Unavailable ownership is reported as `library-list.ownership-observation`
-with `completed` status. This finding grants no ownership or mutation permission.
-
-## Workspace Layout
-
-Library registrations, source roots, destination roots and suffixes stay literal. The selected consumer layout determines content identity, existing navigation and implicit path admission.
-
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
-## Status And Authority
-
-This is the accepted current Crystallized Interface Contract for read-only
-`open-forge library list`. It owns the public syntax, lock ownership input,
-bounded observation result, semantic statuses, output, errors, examples, and
-caller-visible conformance for this command. The command is implemented in the merged CLI.
-
-The sibling [Behavior Contract](behavior.md) defines technology-neutral
-resolution and result formation. The [Library group entrypoint](../_library.md)
-defines group routing and the exact command order. The shared [Global CLI Flags](../../shared/global-flags/interface.md)
-define the six unchanged global flags. The shared [Result Coordinates](../../shared/result-coordinates/interface.md)
-define the schema-3 envelope, status exits, and output streams. The shared [CLI
-Source References](../../shared/source-references/interface.md) define automatic
-source IDs and canonical workspace paths. this command does not create another
-source-ID grammar.
-
-The [Workspace Libraries Technical Design](../../../technical-designs/workspace-libraries.md)
-defines shared realization detail without changing this public contract.
+See the [Library rules](../_library.md#shared-rules).
 
 ## Help
 
 The purpose sentence is: List registered Libraries and their link status.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge library list [options]
 ```
 
-Follow the [shared help template](../../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
+## Purpose
 
-## Purpose And Boundary
-
-`library list` answers which consumer-local Library records are readable and
-which registered destination links are currently observable. It reads one
-bounded `.agents/open-forge.lock.json` record, checks each recorded source
-root, and observes each registered destination entry without reading its link
-target's file bytes.
-
-The command does not perform a complete source inventory. It cannot report
-source additions or retirements that are absent from the record. A safely
-observed missing or changed registered link is projection drift and yields
-`completed-with-warnings`; it is not a request to repair that link. An unavailable or
-incomplete fact yields `incomplete`, and an unsafe identity or ambiguous record
-or link yields `blocked`.
-
-The operation is read-only, deterministic, and stateless. It does not acquire a
-lock, create a recovery artifact, write any file, follow a link to inspect its
-target, or invoke another command.
+List checks registered links without reading their targets. It can report drift,
+but it can't discover source additions or retirements. For a full comparison,
+use [Inspect](../inspect/interface.md).
 
 ## Syntax
-
-The complete public command form is:
 
 ```text
 open-forge library list [global flags]
 ```
 
-There are no domain operands and no operation-specific flags. The command does
-not accept a Library ID, a source ID, a source-reference path, a source-root
-operand, or a write-policy flag. The six shared global flags are:
-
-```text
---workspace <path>
---format <text|json>
---detail <minimal|standard|full|debug>
---detail-filter <error|warning|info|all>
---help
---version
-```
-
-Their spelling, values, defaults, repetition, terminal behavior, and no-op
-rules remain in [Global CLI Flags](../../shared/global-flags/interface.md).
-`--help` and `--version` stop before domain work. A well-formed shared flag with
-no applicable behavior remains a shared no-op.
-
-## Workspace And Record
-
-Library selection reads the `libraries` claims in `.agents/open-forge.lock.json`.
-The shared ownership codec accepts understood keys without requiring an exact
-schema version or member set. It never reads the old Library or lifecycle file
-for selection. Each usable Library claim supplies `id`, `sourceRoot`,
-`destinationRoot`, and source-relative `paths`. IDs and paths are presented in
-ordinal order; typed portable identities and unambiguous mapped destinations
-remain required before using a claim. The destination root may be `.`; a source
-root may not. Link identity derives from the two roots and each source suffix.
-Permissions remain separate from ownership.
-
-An absent, unreadable, nonordinary, malformed, or uninterpretable ownership lock
-provides no usable registrations and yields a `completed` ownership observation.
-It is never reported as a valid empty record: the record state remains `missing`,
-`unavailable`, or `invalid-input`, with unavailable counts and no selected paths.
-List returns no registrations; Inspect, Sync, and Detach select nothing and do
-not invent an unknown-ID error. Their `ownership-observation` finding explains
-why. A valid readable lock with no matching requested ID still yields `invalid-input`.
-Attach may verify new effects from its explicit source and destination inputs
-and publish ownership best-effort after verification. Read-only operations never
-reconstruct or write a lock. Matching files and old records create no claims.
-
-## Source-Root State
-
-The shared [Source Root](../_library.md#source-root) rules define which root is accepted,
-the status for an absent, unreadable or unsafe root, and how the destination may
-overlap it.
+List accepts only [global flags](../../shared/global-flags/interface.md).
+It takes no Library ID, source ID, path or write policy. It reads the
+[Library claims](../_library.md#library-claims) and checks each recorded
+[source root](../_library.md#source-root) without scanning its files.
 
 ## Registered-Link Observation
 
@@ -131,7 +47,7 @@ The observation is one of:
 
 | State         | Meaning                                                                                                               |
 | ------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `current`     | The destination is a relative file link and its stored target text exactly equals the derived expected relative link. |
+| `current`     | The destination is a relative file link and its stored target matches the expected relative link under the [separator rules](../_library.md#windows-links). |
 | `missing`     | No destination entry is present.                                                                                      |
 | `changed`     | A destination entry is safely observable but is not the expected relative file link.                                  |
 | `unavailable` | The destination fact cannot be read completely.                                                                       |
@@ -143,17 +59,6 @@ source ID when the destination is an eligible primary-content file. It is retain
 separately from `library.id`; the Library ID is never substituted for it.
 
 ## Human Output
-
-Every semantic result is rendered by the shared native report. --format text
-is the default. The applicable global flags are --workspace <path>, --format
-<text|json>, --detail <minimal|standard|full|debug>, repeatable
---detail-filter <error|warning|info|all>, --help, and --version. The default
-detail is minimal; standard adds workspace and per-record state, full adds
-expected and observed targets, and debug adds bounded diagnostics on stderr.
-Detail does not change semantics, counts, ordering, or status. Filters select
-finding severities; all is the default filter.
-
-The catalogue text by detail level is:
 
 `minimal`, current:
 
@@ -175,35 +80,9 @@ Next: open-forge library sync team-knowledge
 `full` adds expected and observed link targets per link and the record
 coverage sentence.
 
-Completed and completed-with-warnings results use stdout; incomplete results
-also use stdout. Invalid-input, blocked, failed, and cancelled results use
-stderr. A parser failure is text on stderr without a result envelope.
-
 ## Structured Output
 
---format json emits one schema-3 envelope on stdout for each semantic result.
-The envelope has exactly these fields:
-
-```text
-{
-  schemaVersion: 3,
-  command,
-  status,
-  detail,
-  filter,
-  workspace,
-  summary,
-  findings,
-  effects,
-  counts,
-  limitations,
-  data,
-  recovery,
-  next
-}
-```
-
-The command is exactly library list; data follows the catalogue:
+`command` is `library list`.
 
 | Level    | `data`                                                                                                         |
 | -------- | -------------------------------------------------------------------------------------------------------------- |
@@ -211,12 +90,7 @@ The command is exactly library list; data follows the catalogue:
 | standard | + per Library `links: [ { path, state } ]`                                                                     |
 | full     | + per link `expectedTarget`, `observedTarget`, `sourceId`; `recordCoverage`                                    |
 
-`expectedTarget` uses the portable mapping target with `/`. `observedTarget`
-retains the raw on-disk target as evidence, including its platform separators.
-
-Human and JSON output are projections of one typed result. data is null only at
-the parser boundary before command binding. There is no alternate JSON
-projection.
+For portable and raw values, see [reported targets](../_library.md#reported-targets).
 
 ## Semantic Results
 
@@ -226,8 +100,8 @@ projection.
 | completed               | all links current                                                          | rows                                                                                    |    0 | stdout |
 | completed               | no ownership record                                                        | `No ownership record exists, so Libraries cannot be listed from it.` (Info; exit 0)     |    0 | stdout |
 | completed-with-warnings | a registered link is missing or changed, or a source folder cannot be read | `<N> Libraries registered. <K> links need attention.` then rows                         |    2 | stdout |
-| incomplete              | record or a link fact unreadable                                           | rows plus warning rows                                                                  |    3 | stdout |
-| invalid-input           | bad flag, invalid record shape                                             | `Cannot list Libraries: <problem>.`                                                     |    4 | stderr |
+| incomplete | invalid or unreadable record, unavailable layout or unreadable link fact | rows plus warning rows | 3 | stdout |
+| invalid-input | bad flag or a source root that is a file | `Cannot list Libraries: <problem>.` | 4 | stderr |
 | blocked                 | unsafe identity, containment or link                                       | `Cannot list Libraries: <reason>.`                                                      |    5 | stderr |
 | failed                  | unexpected error                                                           | `Library list stopped because of an unexpected error: <reason>.`                        |    1 | stderr |
 | cancelled               | Ctrl+C                                                                     | `Library list was cancelled.`                                                           |  130 | stderr |
@@ -252,8 +126,7 @@ The finding catalogue is:
 | library-list.operation-failed        | error    | operation-failed      |                                                                                                                                                                                                                                                                                                                                                               |                                   |
 | library-list.interrupted             | error    | interrupted           |                                                                                                                                                                                                                                                                                                                                                               |                                   |
 
-Findings retain code, severity, family, message, subject, cause, and next
-action when available. Counts are:
+### Counts
 
 `libraries`, `linksCurrent`, `linksMissing`, `linksChanged`, `linksUnavailable`.
 
@@ -261,7 +134,7 @@ action when available. Counts are:
 
 `none-registered`, `one-current`, `link-missing`, `link-changed`,
 `no-ownership-record` (info), `source-folder-missing` (warnings),
-`record-invalid` (invalid), `record-unreadable` (incomplete), `link-blocked`
+`record-invalid` (incomplete), `record-unreadable` (incomplete), `link-blocked`
 (blocked), `invalid-input`.
 
 ## Representative Transcripts
@@ -300,6 +173,9 @@ Next: open-forge doctor
 ```
 
 ### invalid-input
+
+The catalogue example uses an invalid record. The current command reports
+that case as `incomplete`.
 
 ```text
 Cannot list Libraries: 'm' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
@@ -348,8 +224,6 @@ Library list was cancelled.
 - [CLI Architecture](../../../architecture.md)
 
 ## Executable Wording References
-
-These references follow the [wording ownership rule](../../../command-contract-set.md#executable-wording-references).
 
 CLI help syntax: [`library.list.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/List/LibraryListText.cs).
 

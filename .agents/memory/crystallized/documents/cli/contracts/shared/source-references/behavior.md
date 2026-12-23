@@ -6,28 +6,13 @@ open-forge:
 ---
 
 # CLI Source References Behavior Contract
+The CLI classifies each [source reference](interface.md) before it resolves the source against the catalogue.
+
+Follow the [runtime storage exclusions](../../../shared-operation-contract.md#runtime-storage) even for direct paths and links.
 
 ## Layout Evidence
 
 Resolve identity from the catalogue’s selected layout, not from settings reads inside source resolution. Preserve layout, aliases, included `./path` identities and conditions during reconstruction. Literal paths never undergo package mapping. Membership does not grant mutation authority. See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout).
-
-## Status And Boundary
-
-This file is the accepted current Crystallized authority for technology-neutral
-classification, resolution, invariants, safety, result formation, and
-conformance behind the [Interface Contract](interface.md). The contract does not
-ship yet; implementation and executable evidence are tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md). The
-Interface Contract remains the complete public authority for source-reference
-grammar, defaults and interpretation, observable identities and results, errors,
-examples, and non-goals. This file links to those definitions rather than
-maintaining a second detailed public contract.
-
-The [Shared Result Coordinates](../result-coordinates/interface.md) define the
-shared result envelope and process-status mapping. The [CLI
-Architecture](../../../architecture.md) defines the BCL-first filesystem and
-physical-identity, runtime, and evidence boundaries. This behavior remains
-technology-neutral within those accepted choices.
 
 ## Reference Invariants
 
@@ -141,13 +126,7 @@ realization within the CLI Architecture's filesystem boundary. It does not
 silently add compatibility behavior for them. The public boundary is in [Path
 Resolution](interface.md#path-resolution).
 
-A filesystem symlink projection at an eligible primary-content destination is
-identified under the destination's canonical logical path and retains the
-normal automatic source ID derived from that destination. The resolver does not
-replace that ID with the source root or Library ID from a separate management
-record. Files outside the primary content locations have no short automatic ID. Active included
-files use the exact-reference display defined by the shared Interface Contract.
-Unregistered, unincluded authored-link targets retain a null ID.
+For an eligible primary-content file link, derive the logical identity from the [destination path](interface.md#path-resolution). Never substitute a Library ID or its source root.
 
 ## ID Resolution
 
@@ -195,44 +174,15 @@ standalone source. These invariants implement [Overwrite Companions](interface.m
 
 ## Operand Resolution
 
-Existing primary content uses the shared ID-or-exact-path resolution unless a
-command contract narrows the requirement. Creation may use either form only
-when the selected command defines one unambiguous target shape; otherwise an ID
-that could select several target shapes blocks and requests an exact path.
-External Extension catalogues, formatter executables, workspace roots, and other
-filesystem values remain purpose-specific operands rather than source references.
-A Workspace Library ID is likewise a separate management identity and is never a
-source-reference operand.
-
-The shared resolver supplies identity and disambiguation only. It does not grant
-the mutation or ownership authority of the selected command. See [Command Use](interface.md#command-use).
+Apply the [operand rules](interface.md#command-use) before resolving a source. For creation, check that the command defines one unambiguous target shape. If an ID could select several shapes, block and request an exact path. Resolving an identity grants no right to write or take ownership.
 
 ## Result Construction
 
-Result formation emits both the automatic ID and canonical workspace-relative
-path for a resolved source. Structured output exposes them as separate fields.
-An ID collision remains visible as ambiguous while each source retains its exact
-path. A filesystem symlink projection at an eligible primary-content destination
-keeps that canonical destination path and its normal destination-derived
-automatic ID. Files outside the primary content locations have no automatic short ID. Explicit
-Context selections, Find, References and Route List put the exact `./path`
-reference in their existing `id` field. Context projects a null ID for retained included startup or ordinary linked reads and for an unregistered, unincluded linked target. A registered source without included policy retains its catalogue identity through a linked read. Explicit included selection projects its selected exact reference. The canonical workspace-relative path remains required. A Workspace Library ID remains a separate management identity
-and is never a source-reference operand.
-
-These facts form one typed result consumed by the command's presentation layer;
-they do not create a second identity or rerun resolution. The public shapes are
-in [Result Display](interface.md#result-display).
+Build one typed result with the [source ID and path](interface.md#result-display) in separate fields. Keep every candidate path when an ID is ambiguous. Use the [outside and included source rules](interface.md#accepted-forms) to distinguish exact references, catalogue identities and null IDs for linked reads. Always keep the workspace-relative path. Rendering never resolves a second identity or runs resolution again.
 
 ## Error Conformance
 
-Error formation preserves the public distinction among invalid, blocked,
-unsupported, ambiguous, escaped, and structurally ambiguous references. Each
-error includes the original reference, its interpreted form, the cause, and a
-useful next action. The resolver does not replace an unavailable identity with a
-guess or turn an unresolved collision into a default.
-
-The exact conditions remain those in [Errors](interface.md#errors). This Behavior
-Contract adds no error kind or alternate recovery syntax.
+Use the [error conditions and fields](interface.md#errors) for invalid input, unsupported sources, containment escapes and ambiguous IDs or routes. Keep invalid and blocked results distinct. Never guess an unavailable identity, choose a default for an unresolved collision or add another recovery syntax.
 
 ## Verification Requirements
 
@@ -265,7 +215,3 @@ Gate 5 executable proof must cover:
 - [Framework path rules](../../../../framework/routing/paths.md)
 - [Framework overwrite rules](../../../../framework/routing/overwrites.md)
 - [Shared CLI Operation Contract](../../../shared-operation-contract.md)
-
-## Reserved Runtime Storage
-
-The fixed `.open-forge-state/` subtree is reserved runtime storage. Exclude it before source reads and traversal, even without Git ignore rules. Direct paths and links into it do not admit its files as sources or writable package destinations.

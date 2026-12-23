@@ -5,16 +5,12 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Contract, References, CurrentTruth]
 ---
 
-# references Command
+# References
+References reports direct links into or out of one source.
 
-## Status And Authority
+Use the [Interface](interface.md) to choose a direction and the [Behavior](behavior.md) to check scan coverage and safety.
 
-This is the accepted current Crystallized entrypoint for the read-only
-`references` command. The [Interface Contract](interface.md) defines its public
-grammar and observable result. The [Behavior Contract](behavior.md) defines
-deterministic, technology-neutral reference resolution, scan coverage, safety,
-and conformance. This entrypoint does not create another command contract and
-no command-local Technical Design file exists for this operation.
+## Candidate path
 
 The public command identity is `references`, and the candidate contract set is
 located under `contracts/references-candidate/`. The replacement `index` command
@@ -25,9 +21,7 @@ physical entrypoint is canonicalized by identity and processed once. Candidate
 staging remains until a separate accepted route migration moves the contracts;
 the proved conformance behavior does not authorize that migration.
 
-The command ships with the public beta CLI. It is stateless and read-only: it
-reports direct reference facts without modifying the workspace, loading target
-bodies into context, fetching external URLs, or maintaining a persistent index.
+References ships with the public beta CLI. It never loads target bodies into context or fetches external URLs.
 
 ## Routing And Help
 

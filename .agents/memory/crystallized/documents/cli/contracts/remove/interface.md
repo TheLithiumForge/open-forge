@@ -5,24 +5,23 @@ open-forge:
 ---
 
 # remove Interface Contract
+`remove` removes one exact path, route, Extension or Library and saves supported exclusions.
+
+See the [shared rules](../_contracts.md#shared-rules).
 
 ## Workspace Layout
 
 Root Remove selects actual content paths in the chosen layout. In default path mode, eligible outside Markdown leaves and category directories delegate to Route Remove. A recognized entrypoint file in path mode retains its category-selection refusal. Registered directories, containing ancestors and canonical or recognized root entrypoints are protected even when absent or selected through overwrites. Settings and ownership stay in `.agents`, separate from removable content.
 
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
 ## Help
 
 The purpose sentence is: Remove one exact path, route, Extension, or Library and remember supported exclusions.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge remove <target> [options]
 ```
-
-Follow the [shared help template](../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
 
 ## Purpose
 

@@ -6,34 +6,15 @@ open-forge:
 ---
 
 # Shared Source-Universe Filters Interface Contract
+The `--include` and `--exclude` flags select sources for a command that declares them.
+
+Follow the [runtime storage exclusions](../../../shared-operation-contract.md#runtime-storage) even for direct paths and links.
 
 ## Layout Selection
 
 A consumer's default universe may span primary content, registered outside inventory and active included files, as its contract declares. Selectors retain the [shared source-reference grammar](../source-references/interface.md), including literal `./<workspace-path>` inputs. A recognized entrypoint in a registered outside route selects its bounded inventory scope. An ordinary included catalogue keeps its retained-edge expansion without scanning siblings or granting folder maintenance.
 
-## Status And Authority
-
-This file is the accepted current Crystallized authority for the caller-visible
-meaning of the shared source-universe filters. Their final route is under
-`cli/contracts/shared/`. The `find` and `references` commands apply the contract
-in the public beta CLI. Current implementation and release work is tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md). The [Shared Result
-Coordinates](../result-coordinates/interface.md) define the shared result
-boundary. The [CLI Architecture](../../../architecture.md) defines filesystem,
-runtime, and evidence boundaries; this contract defines only selector meaning.
-
-This is not a global-flag contract. `--include` and `--exclude` are reusable
-operation-specific flags. Only a consuming command that explicitly declares
-their applicability accepts them. An unrelated command rejects either flag as
-unknown; it does not accept the flag and silently do nothing.
-
-This contract uses the shared source-reference vocabulary rather than adding a
-second source-reference language. For source-universe selection, it is the
-shared authority for how source identity, collisions, disambiguation, physical
-safety, selector errors, expansion, set composition, and supplied/resolved
-selector reporting behave. See the related [CLI Source References Interface
-Contract](../source-references/interface.md) for the reusable source-reference
-forms.
+Other commands reject either flag as unknown. For selection, use the [shared reference forms](../source-references/interface.md) with the identity, collision, safety, expansion, error and reporting rules below.
 
 ## Applicability And Exact Spellings
 
@@ -197,7 +178,3 @@ options do not change the shared source-selector grammar or set algebra.
 - [CLI Architecture](../../../architecture.md)
 - [CLI Source References Interface Contract](../source-references/interface.md)
 - [CLI Source References Behavior Contract](../source-references/behavior.md)
-
-## Reserved Runtime Storage
-
-The fixed `.open-forge-state/` subtree is reserved runtime storage. Exclude it before source reads and traversal, even without Git ignore rules. Direct paths and links into it do not admit its files as sources or writable package destinations.

@@ -5,18 +5,12 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Contract, Route, Exclude, Mutation, CurrentTruth]
 ---
 
-# route exclude Command Contract Set
+# route exclude
+Exclude removes a file or outside folder from the Loader list.
 
-## Status And Authority
+See the [Interface](interface.md) for the operand and result and the [Behavior](behavior.md) for row matching and verification.
 
-The maintainer's route include record defines this command's accepted scope.
-The sibling Interface and Behavior Contracts define its public meaning.
-The implementation and evidence remain reviewable in the current change.
-
-## Contract Roles
-
-- [Interface](interface.md) defines caller-visible input, output and boundaries.
-- [Behavior](behavior.md) defines resolution, planning, application and verification.
+The current change includes the implementation and its test evidence.
 
 ## Axioms
 

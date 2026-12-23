@@ -6,27 +6,10 @@ open-forge:
 ---
 
 # extension inspect Command
+Inspect compares one Extension's available content with its recorded ownership and current files.
 
-## Status And Authority
-
-This entrypoint routes the accepted current Crystallized Interface and Behavior
-contracts for read-only `open-forge extension inspect`. The command does not
-ship yet and never mutates a workspace, package source, ownership lock, or
-generated navigation.
-
-## Contract Roles
-
-- [`interface.md`](interface.md) defines the exact stable-ID grammar, source
-  selection, comparison projections, statuses, output, errors, examples, and
-  public conformance.
-- [`behavior.md`](behavior.md) defines deterministic installed/source fact
-  resolution, dependency closure, trust and source-unavailable handling, result
-  formation, and read-only conformance.
-- No Technical Design file exists. The accepted CLI Architecture defines the
-  shared implementation boundary. Gate 5 must prove source-generated YamlDotNet
-  and STJ serialization, fixed Markdig where used, real `System.IO`, Native AOT,
-  OS locking, isolated tests, and package journeys. This contract does not claim
-  that implementation or proof.
+For package IDs and comparisons, see the [Interface](interface.md).
+For dependency checks and fingerprints, see [Behavior](behavior.md).
 
 ## Axioms
 

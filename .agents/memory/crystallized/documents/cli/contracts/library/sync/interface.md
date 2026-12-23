@@ -6,172 +6,53 @@ open-forge:
 ---
 
 # library sync Interface Contract
+`open-forge library sync` compares one registered Library with its current source files and updates its links.
 
-A missing ownership lock is known empty. Invalid or unavailable required ownership blocks the request before any effects.
-
-## Workspace Layout
-
-Library registrations, source roots, destination roots and suffixes stay literal. The selected consumer layout determines content identity, existing navigation and implicit path admission.
-
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
-## Status And Authority
-
-This is the current Crystallized Interface Contract for
-`open-forge library sync`. It owns the public purpose, exact syntax, operand
-grammar, record and source-availability boundary, reconciliation effects,
-statuses, output, errors, examples, non-goals, and public verification.
-
-The sibling [Behavior Contract](behavior.md) defines deterministic
-technology-neutral resolution, complete source inventory, set reconciliation,
-planning, preflight, application, verification, and recovery. The shared
-[Global CLI Flags](../../shared/global-flags/interface.md),
-[Shared Result Coordinates](../../shared/result-coordinates/interface.md), and
-[Shared CLI Operation Contract](../../../shared-operation-contract.md) retain
-their shared meanings.
-
-The [Workspace Libraries Technical Design](../../../technical-designs/workspace-libraries.md)
-and [Mutation And Recovery Technical Design](../../../technical-designs/mutation-and-recovery.md)
-define accepted shared realization boundaries. The [Index Behavior Contract](../../index-candidate/behavior.md)
-defines existing generated-navigation projection. This Interface Contract adds
-no callable or implementation choice. The active Task records implementation and executable evidence.
-
-The sole generated state publication is `.agents/open-forge.lock.json`.
-The existing public record-effect and publication fields describe that lock
-write. Its Libraries section contains validated registration identities and
-source-relative paths; other ownership sections are preserved. No retired
-record is read, written, converted, or deleted. A planned lock publication is
-required for successful completion. If publication fails after earlier effects,
-the result reports the partial state and retains recovery evidence.
-Recovery protects the exact prior lock bytes before any effects; the planned
-lock publication remains last after verified link and generated-region effects.
+See the [Library rules](../_library.md#shared-rules).
 
 ## Help
 
 The purpose sentence is: Bring a registered Library's links into agreement with its source files.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge library sync <library-id> [options]
 ```
 
-Follow the [shared help template](../../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
+## Purpose
 
-## Purpose And Operation Boundary
-
-`library sync` reconciles one registered consumer-local library with the
-complete current eligible ordinary-file inventory below its recorded source
-root. It creates missing links for current registered
-or newly discovered eligible paths, removes retired projections only when the
-registered relative-link identity is proven, updates permitted existing
-generated `Entries` regions, and publishes the sorted consumer record last.
-
-Sync is one complete mutation for one library. It must establish the complete
-source inventory before planning any retirement. A source that is unavailable
-or incompletely enumerable prevents every addition, retirement, generated
-change, and record effect and returns `incomplete` with no effects; it says the
-source is unavailable rather than treating the observation as an empty source.
-A changed ordinary destination is eligible for retention only when it is the
-current destination of a registered mapping. If independent safe mapping
-effects exist, Sync applies exactly those effects and returns `incomplete`,
-naming the retained destination. If no independent safe effect exists, the
-changed mapping remains the prior `blocked` refusal. Other unsafe or unavailable
-mapping facts do not acquire a continuation bypass.
-
-Sync changes projection links, permitted navigation, selected ignore rules and
-the consumer record. It never copies,
-moves, deletes, or writes through source bytes. Changes to the bytes of an
-ordinary source file are visible through its existing link and do not create a
-copy or a source mutation.
+Sync creates missing links and removes only verified retired links. Changes
+to source bytes appear through existing links without a copy or replacement.
 
 ## Syntax
 
 ```text
-open-forge library sync <library-id> [--dry-run] [--automatic] [global flags]
+open-forge library sync <library-id> [--allow-path <path>...] [--dry-run] [--automatic] [global flags]
 ```
 
-The command path selects the sync operation. The shared [Global CLI Flags](../../shared/global-flags/interface.md)
-contract defines `--workspace <path>`, `--format <text|json>`,
-`--detail <minimal|standard|full|debug>`, repeatable
-`--detail-filter <error|warning|info|all>`, `--help`, and `--version`; all six retain their shared spelling, composition, repetition,
-terminal behavior, and output meaning.
-
-`--dry-run` is the only preview spelling. `--help` and `--version` are terminal
-forms and stop before workspace, record, source, or projection work.
-
-Sync has no source-root operand, aliases, extra positional operands, `--force`,
-`--yes`, `--apply`, `--prune`, collection selector, remapping
-flag, glob, copy mode, saved plan, partial-detach selector, or generic mutation
-dispatcher. The recorded `sourceRoot` is the only source selection for the
-requested library.
+Only the recorded `sourceRoot` selects the source for the [Library ID](../_library.md#library-ids). Sync rejects `--prune`.
 
 ## Operand And Repetition
 
 | Operand or flag     | Role                                      | Accepted value                                  | Omission and repetition                                                                                                        |
 | ------------------- | ----------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `<library-id>`      | Select one registered management identity | One value matching the library-ID grammar below | Required and singleton. An unknown ID in readable ownership is invalid; unavailable required ownership blocks effects.         |
+| `<library-id>`      | Select one registered management identity | One value matching the [Library ID grammar](../_library.md#library-ids) | Required and singleton. An unknown ID in readable ownership is invalid; unavailable required ownership blocks effects.         |
+| `--allow-path <path>` | Save a shared grant | Workspace-relative file or directory | Repeat for each grant. See [Consumer Permission](#consumer-permission). |
 | `--dry-run`         | Write policy                              | Boolean flag with no value                      | Application is selected when omitted. Repetition is accepted and idempotent.                                                   |
-| `--automatic`       | Confirmation policy                       | Boolean flag with no value                      | Final confirmation is required when omitted; this flag bypasses that confirmation only. Repetition is accepted and idempotent. |
+| `--automatic`       | Confirmation policy                       | Boolean flag with no value                      | Suppress prompts and bypass final confirmation. Without this flag, final confirmation is required. Repetition is accepted and idempotent. |
 | Shared global flags | Workspace and presentation                | Defined by the shared global contract           | Shared defaults and repetition rules apply.                                                                                    |
 
 No flag adds retirement authority, bypasses expected-link proof, chooses a
 source root, or changes record ownership. Sync never treats a recommendation
 or a matching unregistered link as permission to adopt it.
 
-## Library-ID Grammar And Record Selection
+## Source selection
 
-`<library-id>` must contain 1–128 characters and match exactly:
-
-```text
-[a-z0-9]+(-[a-z0-9]+)*
-```
-
-The grammar uses lowercase ASCII letters and digits in non-empty segments
-separated by one hyphen. Uppercase, empty segments, leading or trailing
-hyphens, repeated hyphens, whitespace, slashes, backslashes, and other
-characters are invalid. The ID is a management identity in the consumer
-library-record namespace. It is not derived from the source root and is not an
-automatic source ID or source-reference operand.
-
-Selection reads `libraries` claims in `.agents/open-forge.lock.json`. A usable
-claim supplies `id`, `sourceRoot`, `destinationRoot`, and source-relative `paths`.
-The shared codec reads understood fields without requiring exact member sets,
-member order, or a matching schema version. Typed portable roots, eligible source
-suffixes, and unambiguous destinations remain required before using a claim.
-
-A missing lock supplies no registrations. Invalid or unavailable required
-ownership blocks synchronization before effects. Sync never falls back to the
-old record or infers ownership from matching links. An unknown ID in a readable
-lock remains `invalid-input`.
-Exact relative-link targets derive from both recorded roots and each suffix.
-The lock stores no target bytes or comparison hashes.
-
-## Source Availability And Complete Inventory
-
-The shared [Source Root](../_library.md#source-root) rules define which root is accepted,
-the status for an absent, unreadable or unsafe root, and how the destination may
-overlap it.
-
-Recursively enumerate the selected real source root, recording each eligible
-ordinary file by its canonical portable path relative to that root. A source
-containing no `.agents` or `content` child is valid. Empty eligible inventory is
-complete when the entire selected tree was safely observed.
-
-Exclude Git metadata at any path segment, known manager controls, symlinks,
-junctions, reparse points and special entries. Recognize Open Forge Loader,
-entrypoint and overwrite controls at their original `.agents` source coordinates
-before remapping. A remap cannot make those controls eligible. External
-`_name.md`, `*.overwrite.md` and README remain ordinary opaque Library content. Inspect excluded entries without
-following them and never descend into excluded metadata or linked directories.
-Existing source classification and protected-control rules remain applicable.
-
-An inaccessible directory, enumeration failure, unavailable eligible ordinary
-file or unsafe required boundary prevents complete inventory. Retain known safe
-facts as partial evidence, never as permission to delete retired links. Source
-bytes are never copied, rewritten or deleted. The result is `incomplete` (exit 3) with no effects and says the source is unavailable; it never presents the
-incomplete observation as an empty source. Only eligible leaf membership and
-physical path facts feed projection planning.
+Sync uses the [Library claim](../_library.md#library-claims) for the exact
+ID. If the recorded source is unavailable or the [inventory](../_library.md#source-inventory)
+is incomplete, Sync reports the unavailable source and returns `incomplete`
+(exit 3) without changes.
 
 ## Reconciliation Effects
 
@@ -191,41 +72,15 @@ strings. Both sets use the recorded destination root; Sync cannot change it.
 | `R \ P`      | Destination is positively missing, even with safe no-follow parents                                                                | Block the whole Sync because the registered link cannot be proven for retirement.                                                                                                                                    |
 | `R \ P`      | Destination is an ordinary file, directory, different link, special entry, unsafe path, unknown state, or separately owned path    | Block the whole Sync.                                                                                                                                                                                                |
 
-The source inventory must be complete before the `R \ P` set is formed. A
-source file becoming excluded is absent from `P` and follows the same exact
-retirement proof. A missing current link in `P ∩ R` is safe drift that Sync may
-repair after complete preflight, with an Attention2 warning; a missing retired
-link in `R \ P` is unverifiable and blocks. A changed ordinary occupant is
-retained only for a current registered mapping and only alongside independent
-safe effects; otherwise it remains blocked. Every other changed, unsafe, or
-unavailable mapping remains a blocker or incomplete no-effect result according
-to its fact. Sync never uses a warning to bypass an unsafe mutation
-precondition.
+If a source file becomes ineligible, apply the retirement rule. Any other
+unsafe or unavailable mapping stops all effects with `blocked` or `incomplete`
+as applicable. Sync leaves local siblings untouched.
 
-Sync does not sweep unregistered consumer files or adopt a matching symlink.
-Local sibling files remain untouched. Source file byte changes do not create a
-retirement or replacement effect because links project live source content.
+## Record changes
 
-## Generated Navigation And Record
-
-When a source addition or retirement changes an already established consumer
-route, Sync may update only the existing consumer-owned generated `Entries`
-region that the [Index Behavior Contract](../../index-candidate/behavior.md)
-allows. The ordinary route chain and entrypoint must already exist. Authored
-bytes outside the bounded generated region remain unchanged.
-
-Sync never projects a source entrypoint, creates a route parent, materializes a
-missing route chain, rewrites the Loader, or invents Framework semantics. If a
-required existing generated region is missing, ambiguous, or unsafe, the
-complete request blocks or is incomplete according to the established fact.
-
-The intended record preserves the selected library's source root and replaces
-its `paths` with the sorted current eligible set `P`, while retaining other
-library records in sorted ID order, preserving optional `gitIgnore` intent.
-It has no expected target,
-source bytes, absolute path, Git index or status fact, dependency, collection, per-file remapping, glob,
-or exclusion metadata. The record is published after all link and generated
-effects verify.
+Additions and retirements can change [generated navigation](../_library.md#generated-navigation).
+Keep both roots and replace the selected registration's paths with the sorted
+current set, subject to [removal settings](../_library.md#removal-settings).
 
 ## Owned Ignore Rules
 
@@ -250,93 +105,20 @@ without effects. No source bytes, Git process or index state are changed.
 
 ## Consumer Permission
 
-The repeatable `--allow-path <path>` explicitly authors shared `allowInstallPaths`
-in `.agents/open-forge.json` after safe planning and before permission evaluation.
-It persists in non-interactive execution; `--dry-run` never writes it. A refused
-explicit write is reported and prevents content application. Eligible interactive
-approval offers always, once or cancel. Once adds no persistent permission grant.
-Invalid or unavailable required settings block the request, including destinations
-inside the primary content locations.
-
-This command selects [Workspace Permissions](../../shared/workspace-permissions/interface.md)
-for the union of complete current mapped inventory and registered destinations, including unchanged links and retirements. Eligible primary-content leaves remain implicit.
-Requirements are destination paths shared by every Extension and Library; they carry no Library ID or source binding. Permission remains
-necessary even for existing owned links; recorded identity makes removal
-source-independent, without exempting it from revocation.
-
-Live uncovered leaves propose their immediate parent folder; root and retirement-only leaves use exact grants.
-Directory proposals explicitly include future descendants and never cover the
-workspace root. Changing a Library source does not change destination permission. Protected paths,
-source trees, ancestry, ownership and collision checks still apply per leaf.
-
-Human prompt-capable application can approve the displayed scopes once or always; explicit `--allow-path` can persist shared grants without a prompt. JSON,
-redirected execution and dry-run never prompt; missing or declined approval is
-`blocked` and cancellation is `cancelled`, without effects. Invalid or unavailable settings block planning before approval because removal exclusions cannot be determined safely. Missing settings supply no saved exclusions or external grants; implicit paths require no grant.
-
-`result.permissions` appears after `plan` and before `application`. It uses the
-shared destination-string, scope and receipt coordinates exactly. Required
-and missing arrays are concrete destinations; proposed/approved scopes expose
-the requested scope using only `{kind,path}`. No rebinding field exists. Only a verified
-outcome says permission was saved; later content failure retains that outcome.
-
-Permission findings use the `library-sync.` prefix and suffixes
-`permission-required`, `permission-declined`, `permission-invalid`,
-`permission-unavailable`, `permission-changed` and `permission-write-failed`.
-Changed lease-bound permission facts block; failed permission publication is
-`failed` with its actual receipt; cancellation uses the existing `cancelled`
-finding. No content effect proceeds after an unverified permission write.
-
-## Dry Run And Application
-
-`--dry-run` forms the same typed request, record and source facts, complete
-inventory, current-versus-registered reconciliation, collision checks,
-generated projection, intended record, ordered plan, expected-state facts, and
-effect-free preflight as application. It reports every create, retirement,
-generated-region change, record change, preserved drift, and blocker, then
-writes nothing. It creates no directory, link, record, generated navigation,
-recovery artifact, or lock, and performs no lease or recovery capability probe.
-
-Omitting `--dry-run` selects application. Application completes source
-inventory, all collision checks, and preflight before acquiring one
-same-workspace lease for the effectful plan. Under that lease it revalidates
-the record, source-root boundary, complete inventory, set relationship,
-destination and parent states, generated regions, and expected record. Every
-link, generated-region, and record effect receives an immediate no-follow
-final-component check immediately before its effect.
-
-Sync creates only missing exact relative file symlinks and removes only exact
-registered raw-target links. It never resolves a link to delete its target and
-never copies or writes source bytes. For an effectful application, typed
-recovery is prepared and verified before the first effect; an effect-free plan
-has no recovery bundle. Effects are monotonic and are not rolled back or
-compensated after verification. A retained changed ordinary destination is not
-an effect target and its bytes are never replaced or adopted. Independent safe
-link and generated effects verify before the record is published last. A
-noninteractive or redirected invocation that reaches final confirmation without
-`--automatic` returns `invalid-input` (Invalid4) with
-`library-sync.confirmation-required` and performs no effect; it never silently
-applies the plan.
+Sync checks the union of current and registered destinations, including
+unchanged links, retirements and retained ordinary files.
+See [Destination permission](../_library.md#destination-permission) for
+grants, prompts, receipts and findings.
 
 ## Human Output
 
-Every semantic result is rendered by the shared native report. --format text
-is the default. The applicable global flags are --workspace <path>, --format
-<text|json>, --detail <minimal|standard|full|debug>, repeatable
---detail-filter <error|warning|info|all>, --help, and --version. The default
-detail is minimal; standard adds workspace and command context, full adds all
-bounded facts, and debug adds bounded diagnostics on stderr. Detail does not
-change semantics, effects, counts, or status. Filters select finding severities;
-all is the default filter.
-
-Library sync shows a plan review before final confirmation. --automatic bypasses the final confirmation only; without it the confirmation is Apply these changes? [y/N]. Permission prompts for new links remain separate.
+Library sync shows a plan review before final confirmation. `--automatic` suppresses prompts and bypasses final confirmation. Without it the prompt is `Apply these changes? [y/N]`. Permission prompts for new links remain separate.
 
 When the final confirmation is required but the invocation is noninteractive or
 redirected, Sync returns `invalid-input` (Invalid4), reports
 `library-sync.confirmation-required`, and writes nothing. `--automatic` does not
 bypass destination permission, ownership, collision, source-inventory, or
 safety checks.
-
-The catalogue text by detail level is:
 
 `minimal`:
 
@@ -368,35 +150,9 @@ per changed link, and the lock row.
 
 `full` adds the inventory, expected states, verification and recovery facts.
 
-Results with completed, completed-with-warnings, or incomplete status use
-stdout. Invalid-input, blocked, failed, and cancelled results use stderr.
-A parser failure is text on stderr without a result envelope.
-
 ## Structured Output
 
---format json emits one schema-3 envelope on stdout for each semantic result.
-The envelope has exactly these fields:
-
-```text
-{
-  schemaVersion: 3,
-  command,
-  status,
-  detail,
-  filter,
-  workspace,
-  summary,
-  findings,
-  effects,
-  counts,
-  limitations,
-  data,
-  recovery,
-  next
-}
-```
-
-The command is exactly library sync; data follows the catalogue:
+`command` is `library sync`.
 
 | Level    | `data`                                                                                |
 | -------- | ------------------------------------------------------------------------------------- |
@@ -404,26 +160,14 @@ The command is exactly library sync; data follows the catalogue:
 | standard | + `unchanged: [ path ]`, per effect `target`                                          |
 | full     | + `inventory`, `expectedStates`, `verification`, `recovery` details                   |
 
-Created and removed link `target` fields use the portable mapping target with
-`/`. Full-detail `expectedStates[].target` retains the raw on-disk link identity
-as evidence, including its platform separators.
-
-Human and JSON output are projections of one typed result. data is null only at
-the parser boundary before command binding. There is no alternate JSON
-projection.
+For portable and raw values, see [reported targets](../_library.md#reported-targets).
 
 A required ordinary `.gitignore` change appears in `data.effects` and in the
 shared envelope's file effects. Full detail includes its expected state and
 verification facts. An ignore-only change remains an effect even when every
 registered link is unchanged. Planned effects do not prove application.
 
-The shared `counts` object adds `gitIgnoreFilesUpdated` only for a concrete
-ordinary ignore plan. Preview counts the planned update; application counts
-verified updates, including zero when the file update has not verified.
-
-An unknown ignore effect prevents a cancellation from claiming that nothing
-changed, even when no effect verified. Retained and unknown file outcomes remain
-explicit in the shared effects and partial-progress wording.
+For counts and partial progress, see [Ignore results](../_library.md#ignore-results).
 
 `library-sync.git-ignore-blocked` reports unsafe, ambiguous or excluded required
 ignore state as `blocked`. `library-sync.git-ignore-unavailable` reports
@@ -455,10 +199,7 @@ completed-with-warnings (Attention2), including a dry-run warning with no
 writes. A missing retired link remains blocked because its deletion cannot be
 proven. The implementation qualification remains deferred.
 
-The catalogue assigns lock-held to blocked with exit 5. The merged operation
-returns failed with exit 1, operation-failed, and an IOException. This
-implementation discrepancy remains deferred; it does not change the accepted
-contract above.
+For the difference between the catalogue and the merged command, see [Lock contention](../_library.md#lock-contention).
 
 ## Errors And Boundaries
 
@@ -506,8 +247,7 @@ The finding catalogue is:
 | library-sync.operation-failed                | error    | operation-failed           |                                                                                                                                                                                                                                                                                                                                                                   |                                                                                                   |
 | library-sync.interrupted                     | error    | interrupted                |                                                                                                                                                                                                                                                                                                                                                                   |                                                                                                   |
 
-Findings retain code, severity, family, message, subject, cause, and next
-action when available. Counts are:
+### Counts
 
 `linksAdded`, `linksRemoved`, `linksUnchanged`, `sectionsUpdated`.
 
@@ -519,11 +259,6 @@ effect; incomplete when a current registered mapping is retained alongside
 safe effects), `registered-link-gone` (completed-with-warnings),
 `source-unreadable` (incomplete with no effects), `permission-required`,
 `no-ownership-record` (info), `lock-held`, `write-failed-partial`, `cancelled`.
-
-Prompt rules from the catalogue:
-
-Permission for new links outside the primary content locations. plan review. `Apply these
-changes? [y/N]` unless `--automatic` (added by 04).
 
 ## Representative Transcripts
 
@@ -581,21 +316,11 @@ Library sync was cancelled. Nothing was changed.
 
 ## Executable Wording References
 
-These references follow the [wording ownership rule](../../../command-contract-set.md#executable-wording-references).
-
 CLI help syntax: [`library.sync.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/Sync/LibrarySyncText.cs).
 
 <!-- @OpenForgeTextRef library.sync.help.syntax -->
 
 ## Approved Journey Wording References
 
-The following stable IDs link the approved journey behavior above to its typed
-human-wording factories. Independently reviewed snapshots and state assertions
-remain the output evidence.
-
 - [LibrarySyncPhrases.cs](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/Sync/LibrarySyncPhrases.cs)
   <!-- @OpenForgeTextRef library.sync.phrase.could-not-be-fully-synchronized -->
-
-## Workspace Runtime Boundary
-
-Locking and new recovery bundles follow [Runtime State Of Writing Commands](../../../shared-operation-contract.md#runtime-state-of-writing-commands).

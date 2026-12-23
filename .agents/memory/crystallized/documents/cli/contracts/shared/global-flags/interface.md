@@ -6,22 +6,9 @@ open-forge:
 ---
 
 # Global CLI Flags Interface Contract
+Global flags let you select a workspace, choose how results appear or request help or a version.
 
-## Status And Authority
-
-This file is the accepted current Crystallized authority for the caller-visible
-shared global-flag contract. These flags ship with the public beta CLI. Current implementation and release work is tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md). Command contracts link here for public
-spelling, values, composition, presentation, errors, and examples instead of
-redefining them.
-
-The sibling [Behavior Contract](behavior.md) defines technology-neutral
-resolution, invariants, safety, result formation, and conformance. The [Shared
-Result Coordinates](../result-coordinates/interface.md) define the shared result
-envelope and process-status mapping. The [CLI
-Architecture](../../../architecture.md) defines parser binding, runtime,
-filesystem, and evidence boundaries. This file defines the public contract and does not select
-command-local implementation technology.
+For example, `--format json` selects structured output. See the [Behavior](behavior.md) for flag resolution.
 
 ## Meaning Of Global
 
@@ -135,8 +122,7 @@ specified severity set:
 open-forge doctor --detail-filter warning --detail-filter error
 ```
 
-The flag is repeatable. Without it, each detail level uses the shared listing
-ladder. The values are `error`, `warning`, `info`, and `all`; `all` lists
+The flag is repeatable. Without it, use the [listing rules](../../../shared-operation-contract.md#shared-presentation-rules) for the requested detail. The values are `error`, `warning`, `info`, and `all`; `all` lists
 every severity. The filter changes which findings are listed, not their detail
 depth. Counts and limitations are never affected. `all` wins when it is
 combined with other values.
@@ -216,7 +202,7 @@ Rules:
 
 ### Help layout
 
-Every leaf starts with one plain purpose sentence and one public Usage line. The order is Examples, Behavior, Arguments when needed, local Options when present, a compact global-options block, additional Details when needed, Automation, and Related commands. Show two or three common examples, with preview before application. Behavior states defaults, preview, confirmation, and recovery in plain words. Details keeps only additional constraints and safety boundaries, without repeating Behavior or the option description. A typical leaf fits about 50 lines at 80 columns, and Install about 80, while every unique fact remains available.
+Every leaf starts with one plain purpose sentence and one public Usage line. The order is Examples, Behavior, Arguments when needed, local Options when present, a compact global-options block, additional Details when needed, Automation, and Related commands. Show two or three common examples, with preview before application. Keep each runnable example on one logical line. Behavior states defaults, preview, confirmation, and recovery in plain words. Details keeps only additional constraints and safety boundaries, without repeating Behavior or the option description. A typical leaf fits about 50 lines at 80 columns, and Install about 80, while every unique fact remains available.
 
 Generate Arguments and Options once from registered symbols and defaults. Leaves show their own options in full and summarize global option names once, with `See open-forge --help.` Root retains the full global option list. Options, subcommands, intent groups, and Related commands use two columns. Align wrapped descriptions under the description column. When a name exceeds its column, keep it whole and put the description on the next line, indented four spaces deeper than the name. A description never starts at the same indentation as its name.
 

@@ -6,60 +6,31 @@ open-forge:
 ---
 
 # route remove Interface Contract
+`route remove` removes one routed file or category and records the removal.
+
+Use the [Route rules](../_route.md#shared-rules) for [source selection](../_route.md#move-and-remove) and [final file checks](../_route.md#final-file-checks).
 
 ## Workspace Layout
 
 Route Remove accepts eligible content in the selected layout and exact eligible descendants of an available outside registration. Unlisted registrations and recognized compatibility anchors retain bounded maintenance without relisting. Outside identities keep their exact `./path` form, and outside `SKILL.md` is ordinary Markdown. Protect every registered directory, containing ancestor and canonical or recognized root entrypoint, including absent targets and entrypoints selected through overwrites. Category exclusions retain actual directory coordinates.
 
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
-## Status And Authority
+## Link scope
 
 Remove honors the [shared link scope](../../../shared-operation-contract.md#link-scope). Ignored authored links remain written as they were. Link-scope entries naming the removed path or a descendant are dropped in the same settings effect that records removal intent.
 
 Outside content effects stay within the selected ordinal registration. Readable foreign references establish impact without granting write authority. A required surviving foreign content or Loader row edit prevents the complete removal. Admitted outside Entries drop only proven removed targets and preserve surviving labels, tags, conditions, duplicates, order and bytes. Loader, registration and independent file includes remain unchanged. Settings, ownership and recovery retain their separate bookkeeping boundaries.
 
-This is the accepted current Crystallized authority for the caller-visible
-Interface Contract for `route remove`. The command is implemented in the merged CLI;
-implementation and executable evidence are tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md). It is one explicit
-mutation operation, not a generic batch or apply surface.
-
-The sibling [Behavior Contract](behavior.md) defines the deterministic,
-technology-neutral resolution, planning, effects, safety, recovery, and
-conformance behind this public surface. The shared [Global CLI Flags](../../shared/global-flags/interface.md)
-and [CLI Source References](../../shared/source-references/interface.md)
-contracts retain their shared meanings.
-
-The [Routed Markdown Representation](../../../../framework/markdown/routes.md),
-[Routing Model](../../../../framework/routing/model.md),
-[Routing Paths And Identity](../../../../framework/routing/paths.md),
-[Overwrite Customization](../../../../framework/routing/overwrites.md),
-and [Markdown Compatibility Boundary](../../../../framework/markdown/compatibility.md)
-sources remain authoritative for the Framework meaning consumed by this
-operation. The [Index Interface Contract](../../index-candidate/interface.md)
-remains authoritative for generated-navigation projection and bounded generated
-regions.
-
-The [Shared Result Coordinates](../../shared/result-coordinates/interface.md)
-define the accepted shared structured schema and process-status mapping. The [CLI
-Architecture](../../../architecture.md) defines parser and serializer roles,
-filesystem and physical-identity, workspace-lock and recovery boundaries, test
-evidence, runtime, Native AOT, and source-layout choices. This command
-contract adds no competing implementation choice and preserves the observable
-boundaries below.
+Remove is one operation. The Framework defines routing, physical identity, overwrites and Markdown compatibility. Index defines generated navigation.
 
 ## Help
 
 The purpose sentence is: Remove one routed file or category and remember the removal.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge route remove <source-reference> [options]
 ```
-
-Follow the [shared help template](../../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
 
 Help states that safety checks can allow Framework- and Extension-managed removal. A writing plan asks for confirmation unless `--automatic` is supplied. Details distinguishes ordinary leaf eligibility from a complete category, explains exclusions and ownership release, and keeps the reference, recovery, and incomplete-scan boundaries. Move retains its unmanaged-only restriction.
 
@@ -73,31 +44,9 @@ detaches every supported incoming authored Markdown link from outside the
 removed subject by replacing that link with its visible label as plain authored
 text.
 
-A leaf is one ordinary routed Markdown base source and its valid adjacent
-overwrite companion, when present. A category is one recognized entrypoint and
-the complete physically contained folder tree below it. A category contains all
-physically contained regular files and directories, including descendant
-entrypoints, routed or unrouted Markdown, native or binary resources, ordinary
-support files, and overwrite companions. Generated `Entries` interiors are
-derived projections rather than authored authority.
+A leaf includes its overwrite companion. A category includes the entire physical tree under its entrypoint.
 
-The command performs one operation for one subject. A category plan may
-enumerate many contained logical sources and resources, but it has one atomic
-plan, one recovery boundary, and one final verification boundary. It is never a
-series of independently committed leaf removals and never exposes a generic
-batch or saved-plan surface.
-
-The command is deterministic for unchanged workspace bytes and
-explicit input. A repeated remove is a verified no-op only when exact intended
-absence is independently established with complete trusted ownership, topology,
-reference, and generated-projection evidence, with no orphan companion, residual
-incoming reference, or stale generated region. Otherwise a missing, invalid,
-incomplete, or blocked result is returned as applicable; absence alone does not
-prove that an earlier remove succeeded. A proven absent target completes with no
-effects, workspace writes, lock or recovery preparation, or finding, and uses
-the source-specific headline `Nothing to do for <source>.`. Persistent exclusions
-record what managers must leave removed; they do not prove current absence or
-successful completion. A missing exclusion is a settings effect, not a no-op.
+A repeat with unchanged inputs and workspace bytes gives the same result. For a no-op, Remove needs [verified absence](#known-absent-target). Persistent exclusions tell managers what to leave removed. They don't show that the target is absent or an earlier removal succeeded. A missing exclusion needs a settings change.
 
 Leaf removal records exact file paths, including an existing overwrite. Category
 removal records its directory, covering future descendants; a root category also
@@ -114,13 +63,7 @@ open-forge route remove <source-reference>
   [global flags]
 ```
 
-The command path selects the remove operation. It requires exactly one source
-reference. The shared [Global CLI Flags](../../shared/global-flags/interface.md)
-contract defines `--workspace <path>`, `--format <text|json>`, `--detail <minimal|standard|full|debug>`, repeatable `--detail-filter <error|warning|info|all>`, `--help`, and `--version`; all six apply under that contract.
-
-`--dry-run` is the only preview spelling. The command does not inspect or report
-repository state. It does not select a subject, add authority,
-or change the operation.
+The command path selects the remove operation. It requires exactly one source reference.
 
 The command has no `--force`, `--yes`, `--apply`, `--all`,
 `--batch`, `--recursive`, root remove mode, alias, saved plan, receipt, or
@@ -135,38 +78,6 @@ is still required unless `--automatic` is supplied.
 | -------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | `<source-reference>` | Select one existing eligible logical leaf or recognized category entrypoint | One shared automatic source ID or exact `./<workspace-path>` path, narrowed by this command's subject rules | Required. exactly one source subject |
 
-The source operand follows the shared source-reference classification: `.agents/`
-and `./` prefixes request exact paths, and every other value is an
-automatic source ID. The CLI does not guess between the two forms. An ID that
-does not resolve to exactly one eligible subject is not repaired by ranking,
-basename matching, or route proximity.
-
-`--dry-run` is a Boolean write-policy flag. Repeating it is accepted and
-idempotent. Repetition does not multiply preview, consent, recovery, or mutation
-authority. Shared global-flag
-repetition, ordering, terminal behavior, and composition remain defined only by
-the shared contract.
-
-## Source Subject Selection
-
-The source reference must resolve to one of these two subject forms:
-
-1. One ordinary routed Markdown base source, optionally with its valid adjacent
-   overwrite companion. This is the leaf form.
-2. One recognized entrypoint that identifies one category folder. The source
-   reference must resolve to that entrypoint itself, not merely to an arbitrary
-   directory. This is the category form.
-
-The Loader and the main root are never remove subjects. A
-Loader-exposed category may be eligible; when it is removed, the affected Loader
-projection is part of the same plan. A recognized compatibility entrypoint can
-be selected only when the route structure is otherwise unambiguous.
-
-An automatic-ID collision is blocked in non-interactive and JSON use and does
-not select a candidate. An exact path can identify the intended physical source,
-but it cannot make an ambiguous route, overwrite pair, or category inventory
-safe.
-
 ## Eligible Leaf
 
 An eligible leaf is one ordinary routed Markdown logical source below an existing
@@ -174,12 +85,8 @@ valid entrypoint. Its base file and valid adjacent overwrite companion are one
 logical subject and are removed together, preserving the pair's identity until
 the complete effect is applied.
 
-The selected leaf is not eligible when it is any of the following:
+### Other ineligible leaves
 
-- an entrypoint, the Loader, or the main root.
-- a routed native source such as `SKILL.md`, a non-Markdown resource, or an
-  unsupported source kind;
-- an orphan or ambiguous overwrite companion;
 - a source whose identity, route, containment, collision, reference, or recovery
   boundary cannot be established completely; or
 - a source whose removal would leave a supported incoming reference that cannot
@@ -191,56 +98,10 @@ a generated entry as an authored source.
 
 ## Eligible Category
 
-An eligible category is selected through one recognized entrypoint source
-reference. Its subject is the complete physically contained folder tree rooted at
-that entrypoint, including:
-
-- the root entrypoint and its overwrite companion, when present;
-- every descendant entrypoint and routed or unrouted Markdown source;
-- every native, binary, ordinary, or support resource regardless of whether it
-  is independently routable;
-- every overwrite companion belonging to a contained base; and
-- every other physically contained regular file and directory.
-
-Derived generated regions are projected from the intended post-remove topology.
-They are not treated as authored source authority or as independent category
-items.
-
-The category is eligible only when every contained item has complete safe
-containment, physical identity, ownership, lifecycle, collision, reference, and
-recovery classification. An item that is neither a regular file nor a directory,
-or that is missing, malformed, conflicting, stale, unreadable, externally
-resolving, ambiguous, incomplete, or unsafe, prevents the category operation as
-a whole. An unfamiliar file extension does not exclude an otherwise safe regular
-file from the category. The command does not skip an item, remove a safe subset,
-or reinterpret a folder as a batch of leaf commands.
-
-An entrypoint nested inside the selected category is part of the category, not a
-second operation. A category's internal relative layout is removed as one
-complete subject. The command does not flatten, reorder, or independently
-commit descendants. The Loader itself and any item whose physical identity
-cannot remain contained are outside this boundary.
+Remove the entire [category inventory](../_route.md#category-inventory) as one subject. Check reference and recovery requirements for every item.
 
 A nested `.git` directory or worktree-pointer file blocks removal of the whole
 category. Ordinary files such as `.gitignore` do not trigger this guard.
-
-## Final-Leaf Safety Boundary
-
-Every file leaf that `route remove` would change or remove, including the
-selected subject, incoming-reference, and generated-navigation leaves, has a
-caller-visible no-follow observation of its immediate final filesystem component.
-A filesystem link, reparse point, or special final leaf, including a relative
-file link that is an exact Workspace Library projection, is separately owned and
-unsafe for ordinary Route Remove mutation. The command keeps its existing
-`blocked` target-safety result, identifies the affected path, and performs no
-effect.
-
-This physical-leaf boundary does not depend on Library registration state. A missing,
-malformed, stale, or otherwise unreadable Library record neither makes the
-final leaf ordinary nor grants Route Remove mutation authority. Route Remove
-never resolves a final filesystem leaf and then deletes its physical source
-target. The guard concerns each final component addressed by the remove plan;
-ordinary directory-ancestry rules remain defined by the filesystem contract.
 
 ## Ownership And Persistent Removal
 
@@ -269,26 +130,7 @@ operation; select an individual owned link with root `remove --kind path`.
 
 ## Complete Reference Pass And Detachment
 
-In a Git work tree, reference coverage excludes paths Git ignores through its
-standard exclude rules. Ignored files are left unchanged, and ignored directory
-trees are pruned before link checks or content reads. Tracked files remain
-covered even when an ignore pattern matches them. Both primary content locations
-stay covered, including Git-ignored private routes recorded by the workspace.
-Outside a Git work tree, or when Git is missing, refuses the workspace, fails,
-times out or supplies an unusable inventory, discard its exclusions and keep
-the complete filesystem scan. Cancellation still cancels the operation.
-This rule applies to reference coverage, not the selected category inventory.
-
-Remove performs one complete physically contained pass over the supported
-Markdown catalogue in the selected workspace, both inside and outside the primary content locations.
-The catalogue includes every supported Markdown source and physical layer that
-can contain an authored local reference, including base files and overwrite
-companions. The command does not silently narrow this pass to routed files or to
-the selected category.
-
-Generated `Entries` interiors are derived navigation. The pass does not treat
-their links as authored reference authority or detach them as ordinary prose;
-affected generated regions are projected separately.
+Find incoming links with the [workspace scan](../_route.md#reference-coverage).
 
 For every exact supported incoming local Markdown link from outside the selected
 subject to the removed leaf, category member, or resource, the operation
@@ -318,12 +160,6 @@ projection when the removed subject is a Loader-exposed category. Any other
 generated region is included only when its direct-child projection changes under
 the removed topology.
 
-The projection uses current authored topology and metadata, not current generated
-lines, to derive entries. It preserves the Entries heading and every byte
-outside the heading-owned generated body. It never starts a hidden `index`
-subprocess. A generated boundary or required sibling projection that cannot be
-established safely prevents the complete plan.
-
 Generated effects, incoming-link detachments, and subject removal are part of the
 same plan. The result reports them together, and final verification checks the
 complete post-remove projection rather than treating navigation as a later
@@ -348,24 +184,11 @@ validated source
 
 The plan includes every selected source/resource path, incoming-reference
 detachment, affected generated region, expected state, verification condition,
-and recovery requirement. Compatible changes to one physical file coalesce into
-one complete-file effect. A category plan remains one operation even when it
-contains many file effects; it is not independently committed per descendant.
-
-One invalid, blocked, incomplete, conflicting, or unsafe required fact prevents
-all effects. There is no partial, best-effort, silently narrowed, or
-independently committed leaf application.
+and recovery requirement.
 
 ## Dry Run And Apply
 
-`--dry-run` uses the same request, current facts, trusted ownership inventory,
-complete category inventory, reference catalogue, intended detachments, generated
-projection, plan, expected-state checks, and preflight as application. It shows
-every removed, detached, and generated effect needed to review the complete
-operation, then writes nothing. Planned changes alone do not create `completed-with-warnings`.
-
-When the final-leaf safety boundary fails, dry-run and application retain the
-same existing `blocked` target-safety result and produce no effect.
+Use `--dry-run` to see the [complete preview](../_route.md#structural-previews) without writing.
 
 Omitting `--dry-run` selects application. The command path and the exact source
 subject select the operation, but a prompt-capable terminal receives a plan
@@ -379,55 +202,11 @@ incoming-link detachments, and generated projections in the complete plan. It
 does not grant ownership, lifecycle, collision, containment, heading-repair, or
 recovery bypass authority.
 
-For an actual application, the complete plan checks every existing path it may
-change or remove through ordinary workspace facts. Git selects reference coverage
-only. The command does not inspect or report repository changes.
-
-Before the first target effect, orchestration uses only
-`.open-forge-state/recovery/v1/<workspace key>/`. The path is fixed. Unavailable storage is a
-pre-effect `incomplete` result. When the operation has one or more existing-target
-effects (`Replace`, `ReplaceGeneratedRegion`, or `Delete`), it prepares exactly
-one immutable ZIP bundle in the workspace runtime folder. An operation containing only Create effects or
-no-ops creates no bundle. Its source-generated
-versioned `manifest.json` and streamed ordinal payload entries record
-command/operation/workspace identity, ordered relative targets, change kinds,
-exact prior bytes/lengths/hashes, and intended final absence or length/hash.
-`Create` and semantic/byte no-op effects have no entry. A CreateNew draft is
-closed and reopened for semantic manifest, exact ordered entry, length, hash,
-and payload-byte validation, moved within the same directory to its deterministic
-final name, and reopened and verified. Only the valid final ZIP forms the opaque
-`RecoveryBundlePreparation`; the draft remains `Incomplete`.
-`FileChangeApplier` requires the matching preparation for every existing-target effect
-and performs one final effect per target. All preparation completes before the
-first target effect. A missing, malformed, mismatched or colliding current-operation preparation blocks.
-
-After final verification, delete only the positively recognized bundle created
-by this operation. `Deleted`/`Removed` permits normal completion.
-`Failed`/positively observed `Retained` keeps target effects successful and
-produces `completed-with-warnings`, the exact residual path, and
-cleanup guidance. `Failed`/`Unknown` produces `failed` and reports an exact expected path only when the deletion result
-provides one. Before post-verification deletion begins, a handled application,
-verification, or cancellation outcome reports the actual residual draft or
-final path; a valid final remains when preparation completed. A closed final ZIP may remain after
-abrupt process termination, without an executable crash or power-loss guarantee.
-Recovery provenance does not classify current target state, and no target is
-restored automatically. Cleanup owns exact named final and draft deletion under
-its separate lease-bound contract.
+Application checks every existing path the plan could change or remove against current workspace facts. See [application and recovery](behavior.md#application-authority-and-recovery-bundle) for preparation and confirmation.
 
 ## Human Output
 
-Every semantic result is rendered by the shared native report. --format text
-is the default. The applicable global flags are --workspace <path>, --format
-<text|json>, --detail <minimal|standard|full|debug>, repeatable
---detail-filter <error|warning|info|all>, --help, and --version. The default
-detail is minimal; standard adds workspace and command context, full adds all
-bounded facts, and debug adds bounded diagnostics on stderr. Detail does not
-change semantics, effects, counts, or status. Filters select finding severities;
-all is the default filter.
-
-Route remove shows a plan review before final confirmation. --automatic bypasses the final confirmation only; without it the exact prompt is `Apply these changes, including deleting <N> files? [y/N]`.
-
-The catalogue text by detail level is:
+`--automatic` bypasses only final confirmation. See [Dry Run And Apply](#dry-run-and-apply) for the review and prompt.
 
 `minimal`:
 
@@ -460,53 +239,17 @@ verification.
 `standard` adds `Workspace:` and per detached link the text that remained
 (`[Tiers](tiers.md) -> Tiers`).
 
-When paths are excluded, `--detail debug` adds `gitIgnoredPaths=<count>`
-to bounded stderr diagnostics in both text and JSON modes. The count records
-skipped files and pruned directory roots, each once. Descendants of a pruned
-directory are not enumerated or counted. Full and debug primary output retain
-the existing scan schema.
-
 `full` adds hashes and the scan summary.
-
-Results with completed, completed-with-warnings, or incomplete status use
-stdout. Invalid-input, blocked, failed, and cancelled results use stderr.
-A parser failure is text on stderr without a result envelope.
 
 ## Structured Output
 
---format json emits one schema-3 envelope on stdout for each semantic result.
-The envelope has exactly these fields:
-
-```text
-{
-  schemaVersion: 3,
-  command,
-  status,
-  detail,
-  filter,
-  workspace,
-  summary,
-  findings,
-  effects,
-  counts,
-  limitations,
-  data,
-  recovery,
-  next
-}
-```
-
-The command is exactly route remove; data follows the catalogue:
+`command` is `route remove`.
 
 | Level    | `data`                                                                                                                |
 | -------- | --------------------------------------------------------------------------------------------------------------------- |
 | minimal  | `{ mode, subject: "file" \| "route", source { id, path }, removed: [ path ], detachedLinks: [ { path, location } ] }` |
 | standard | + per link `before`, `after` text                                                                                     |
 | full     | + per effect `before`, `after`, `scan { filesScanned, occurrences }`                                                  |
-
-Human and JSON output are projections of one typed result. data is null only at
-the parser boundary before command binding. There is no alternate JSON
-projection.
 
 The schema is unchanged for a proven absence. Its `removed`,
 `detachedLinks`, `effects`, `findings`, and `recovery` values are empty or
@@ -580,8 +323,7 @@ The finding catalogue is:
 | route-remove.operation-failed              | error    | operation-failed            |                                                                                                                                                                                                                                                                                                                                                                     |                                                                                        |
 | route-remove.interrupted                   | error    | interrupted                 |                                                                                                                                                                                                                                                                                                                                                                     |                                                                                        |
 
-Findings retain code, severity, family, message, subject, cause, and next
-action when available. Counts are:
+### Counts
 
 `filesRemoved`, `sectionsUpdated`, `linksDetached`, `filesScanned`.
 
@@ -595,9 +337,7 @@ action when available. Counts are:
 
 Prompt rules from the catalogue:
 
-Select when the source ID matches several files; plan review listing every
-deletion, then `Apply these changes, including deleting <N> files? [y/N]` in a terminal
-without `--automatic` (04 adds `--automatic` to this command).
+If the source ID matches several files, prompt for a choice. The plan review lists every deletion before confirmation. The catalogue adds `--automatic` in 04.
 
 ## Representative Transcripts
 
@@ -665,12 +405,7 @@ Workspace: <workspace>
 Next: open-forge route remove guidance/note
 ```
 
-Retry commands repeat the original operands and flags, with shell quoting for
-values that need it. Cancelling an ambiguous source choice keeps the original
-reference so retry asks again. Only missing confirmation may add `--automatic`.
-The text and JSON `next.command` values carry the same complete command.
-An explicitly selected workspace also stays on follow-up commands that act on
-that workspace. Parent route paths are quoted when needed.
+If you cancel a source choice, [Route retries](../_route.md#recovery-and-retries) ask again.
 
 At minimal detail, a planned persistent exclusion reads
 `Would record this removal in .agents/open-forge.json so updates keep this file removed.`
@@ -703,21 +438,11 @@ level names the manager and affected paths.
 
 ## Executable Wording References
 
-These references follow the [wording ownership rule](../../../command-contract-set.md#executable-wording-references).
-
 CLI help syntax: [`route.remove.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Remove/RouteRemoveText.cs).
 
 <!-- @OpenForgeTextRef route.remove.help.syntax -->
 
 ## Approved Journey Wording References
 
-The following stable IDs link the approved journey behavior above to its typed
-human-wording factories. Independently reviewed snapshots and state assertions
-remain the output evidence.
-
 - [RouteRemoveText.cs](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Remove/RouteRemoveText.cs)
   <!-- @OpenForgeTextRef route.remove.message.nothing-to-do-for-source -->
-
-## Recovery History
-
-Earlier recovery bundles and drafts follow [Recovery History In Writing Commands](../../../shared-operation-contract.md#recovery-history-in-writing-commands).

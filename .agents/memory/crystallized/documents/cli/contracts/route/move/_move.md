@@ -5,36 +5,12 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Contract, Route, Move, Mutation, Reference, CurrentTruth]
 ---
 
-# route move Command Contract Set
+# route move
+Move relocates one unmanaged routed leaf or category and updates its references.
 
-## Status And Authority
+See the [Interface](interface.md) for source and destination forms and the [Behavior](behavior.md) for planning and verification.
 
-This is the accepted current Crystallized entrypoint for `route move`.
-The command is implemented in the merged native CLI; implementation and
-executable evidence are tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md). Its sibling [Interface Contract](interface.md) defines what a
-caller may enter and observe. Its sibling [Behavior Contract](behavior.md)
-defines the deterministic, technology-neutral operation behind that interface.
-This entrypoint does not duplicate either contract and no Route Technical Design
-is needed for this operation.
-
-The command accepts one eligible ordinary unmanaged logical leaf or one eligible
-ordinary unmanaged category. A category is selected through one recognized
-entrypoint source reference and is processed as one complete operation, not as a
-batch of leaf moves.
-
-## Contract Roles
-
-- [`interface.md`](interface.md) is the caller-visible Interface Contract.
-- [`behavior.md`](behavior.md) is the technology-neutral Behavior Contract
-  behind that interface.
-- The shared [Global CLI Flags](../../shared/global-flags/interface.md), [CLI
-  Source References](../../shared/source-references/interface.md), and [Index
-  contracts](../../index-candidate/interface.md) retain authority for the
-  shared meanings consumed by this operation.
-
-Generated `Entries` provide navigation and help routing only. They are not a
-second source of command meaning or selected-category authority.
+The same squash commit includes the implementation and complete managed and Native AOT checks.
 
 ## Axioms
 

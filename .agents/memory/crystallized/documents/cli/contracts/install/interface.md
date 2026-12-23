@@ -6,64 +6,37 @@ open-forge:
 ---
 
 # Install Interface Contract
+Install is the root command that sets up the bundled Framework in one exact workspace.
+When the exact state verifies and no effects or migrations are planned, Install writes nothing.
+To change built-in routes, restore eligible missing defaults or change the frontmatter form, use `--configure`.
 
-## Outside Registration Boundary
-
-Package mapping remains primary, and outside registration confers no Framework ownership. Ordinary Install, configure and frontmatter conversion preserve outside registrations, exact unlisted state and authored row policy. The [Behavior Contract](behavior.md#layout-planning) defines retained layout transport and row ordering. Existing primary and file-only behavior remains unchanged.
+See the [shared rules](../_contracts.md#shared-rules).
 
 ## Ownership Receipt Boundary
 
-The generated `.agents/open-forge.lock.json` distinguishes whole-file paths
-from regions. Root `AGENTS.md` and `CLAUDE.md` hosts carry `open-forge` region
-receipts for their existing managed blocks; the host files are not whole-file
-ownership. Generated Entries use `entries` region receipts. Publication follows
-verified operation effects, retains unaffected verified ownership, and does not
-convert a region-only edit into ownership of its authored host. A missing or
-unwritable lock grants no wider ownership. Ordinary Install keeps best-effort
-publication. Configuration must verify registration before applying Gitignore.
+The generated `.agents/open-forge.lock.json` is the only ownership file.
+The authored `.agents/open-forge.json` holds settings.
+The lock lists whole files separately from `open-forge` regions in root
+`AGENTS.md` and `CLAUDE.md` and `entries` regions for generated `Entries`.
+A region receipt never gives the Framework ownership of its host file.
+See [Counts and limitations](#counts-and-limitations) for how the report counts these effects.
 
-The named installed content files, the generated ownership control file
-`.agents/open-forge.lock.json`, and the managed host regions are separate
-populations. The lock is a generated state-file effect, not an installed
-content file; `AGENTS.md` and `CLAUDE.md` remain host regions rather than
-installed content files. In the default layout, the reported directory population contains only
-directories strictly below `.agents`. The `.agents` container itself is
-excluded from that count even though creating it is a real first filesystem
-effect when needed.
+The existing state-file outcome refers to the lock. It adds no field.
+If normal Install can't write the lock safely, target effects can still succeed
+and the publication outcome is `not-requested`. Missing or unwritable locks
+give no extra rights. See [Ownership checks](behavior.md#ownership-checks) for adoption and
+[Configuration planning](behavior.md#configuration-planning) for the check before Gitignore.
 
 ## Status And Authority
 
 This is the accepted current Crystallized Interface Contract for the root
-`install` command. The CLI is available as a public beta. [CLI Distribution](../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work. It owns the public purpose, syntax, flags, exact
-Framework footprint, management-establishment states, observable effects,
-results, errors, examples, non-goals, and caller-visible conformance boundary.
+`install` command.
 
-The sibling [Behavior Contract](behavior.md) defines technology-neutral request
-resolution, lifecycle classification, planning, verification, recovery, and
-conformance. The shared [Global CLI Flags Interface](../shared/global-flags/interface.md)
-defines the six global flags once. Framework routing and maintenance sources
-remain authoritative for the meaning of the files that this operation consumes.
-
-The generated `.agents/open-forge.lock.json` is the only ownership state file.
-The authored `.agents/open-forge.json` supplies settings. Install updates
-Framework ownership after verified effects, preserves
-other ownership sections, and records whole-file ownership separately from
-region ownership. Its optional route-sharing pairs grant no deletion authority.
-It stores no fingerprint baseline, workspace binding, plan,
-history, or recovery evidence. Leftover records from earlier formats are ordinary
-workspace files and are not read, migrated, or deleted. For ordinary Install, a
-skipped lock write does not block target effects and its publication outcome is
-`not-requested`. Explicit configuration verifies registration before Gitignore.
-The existing state-file outcome points at the lock, with no additional field.
+The [Behavior Contract](behavior.md) defines planning, verification and recovery.
+Framework routing and maintenance rules define what the files mean.
 
 The [Shared Result Coordinates](../shared/result-coordinates/interface.md) define
-the exact structured JSON result schema and numeric exit mapping. This Interface uses those shared definitions without
-duplicating implementation mechanics. Gate 5 must prove source-generated
-YamlDotNet and STJ serialization, fixed Markdig where used, real `System.IO`,
-Native AOT, OS locking, isolated tests, and package journeys. The accepted
-lifecycle direction does not claim that implementation or proof.
+the JSON schema and numeric exit codes.
 
 ## Context Folder
 
@@ -71,7 +44,7 @@ lifecycle direction does not claim that implementation or proof.
 
 A custom destination can be absent or an existing ordinary directory. A file in its place is refused. Existing contents stay in place, and an occupant at a Framework destination follows the same initial-occupant rules as the default root. On a fresh Install without `--force`, an unmanaged file already at `<mainRoot>/README.md` is kept: the guide is left out, its path is recorded in `removedFiles` with the other setup settings, and the text report says so. Default-root adoption remains supported. An omitted or unchanged root preserves ordinary Install behavior. A different root in an established installation is refused before effects, including with `--configure`. Relocating an established installation is not available yet.
 
-The loader and human guide follow the selected root. Skills, settings and ownership retain their fixed `.agents` locations, and workspace-root host sections point to the selected loader. New settings declare v4 without inserting an absent default `mainRoot`. Older CLIs do not support custom roots. See the [shared layout contract](../../shared-operation-contract.md#workspace-layout).
+The loader and human guide follow the selected root. Skills, settings and ownership retain their fixed `.agents` locations, and workspace-root host sections point to the selected loader. For the settings version, defaults and older CLI support, see the [shared layout contract](../../shared-operation-contract.md#workspace-layout).
 
 After the context-folder question, a fresh prompt-capable interactive Install asks "Do you also want Open Forge to maintain a folder of your own docs?". Pressing Enter skips it. An answer must be an existing canonical workspace-relative folder that satisfies the outside-route path rules for the selected main root. Any other answer stops setup with invalid input before any plan or effect. The setup recap in the plan names the folder, and the one Install confirmation covers it. Preview, JSON, automatic, redirected, installed and `--configure` runs never ask, and no flag supplies the answer. Scripts run `route include <folder>` after Install.
 
@@ -83,45 +56,25 @@ For custom roots, `data.layout` reports `mainRoot` and `loaderPath`. Default res
 
 The purpose sentence is: Install the bundled Framework, or change your built-in setup.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge install [options]
 ```
 
-Follow the [shared help template](../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
-
 Behavior states the context-folder question and the fresh wizard's recommended Minimal choice, the unattended and preview Full Core default, and the root metadata default unless settings declare a preference. Details includes Existing files, the exact first-installation force boundary, all ten Custom route IDs, omission and Git sharing rules, metadata conversion, and the absence of a successful-install undo bundle.
 
 ## Purpose And Boundary
 
-When Install includes Memory archive and `ignoreLinksFrom` is absent, it adds the selected layout’s `memory/archived` path. An existing key, even an empty list, remains the authored choice. See [Link Scope](../../shared-operation-contract.md#link-scope).
+The [Link Scope](../../shared-operation-contract.md#link-scope) rule sets the archive default for `ignoreLinksFrom`.
 
-`install` establishes management of the embedded Framework in one exact
-workspace. It establishes a safely absent Framework state or completes the
-bounded initial workspace adoption described below before verifying the
-resulting state. It verifies an exact trusted managed state as a no-op. It does
-not reconcile divergence in authored managed payload. Existing authored
-managed divergence directs the caller to the root `update` operation.
-Explicit configuration additionally selects built-in routes, restores eligible
-missing defaults, and changes the frontmatter form through the bounded rules below.
-
-The command has one stable root operation. Its request, current facts, intended
-state, generated-navigation projection, complete plan, preflight, status model,
-verification, and recovery remain the same for safe absence, bounded initial
-adoption, initial force, exact managed no-op, and dry-run. Ordinary install
-does not require a new flag or `--force` for the bounded adoption below.
-`--force` widens only the existing eligible initial-occupant boundary. It
-does not authorize adoption and does not turn `install` into managed update
-or generic replacement.
-
-`install` may establish lifecycle facts only after the complete selected plan
-has applied and verified. A dry run, incomplete result, blocked result, failed
-result, or cancelled result does not publish lifecycle state.
+Install sets up an absent Framework or completes [initial adoption](#initial-workspace-adoption).
+If managed content has changed, use `open-forge update`.
+All modes use the same [operation flow](behavior.md#operation-flow-and-invariants).
+Only a complete, verified application can publish lifecycle state.
+Previews and incomplete, blocked, failed or cancelled operations don't publish it.
 
 ## Syntax
-
-The complete public command form is:
 
 ```text
 open-forge install [--configure] [--preset <minimal|essentials|full-core|custom>]
@@ -129,54 +82,31 @@ open-forge install [--configure] [--preset <minimal|essentials|full-core|custom>
   [--route <id>=<add|remove|git-ignore>...] [--force] [--automatic] [--dry-run] [global flags]
 ```
 
-`install` is a direct root command. It has no operands, child operations,
-`framework` group, root `init`, replacement or reinstall alias, `--prune`,
-`--yes`, or generic plan or apply mode.
+Use `install` directly. It has no `framework` group, root `init`, child operations,
+update, reinstall, replace, restore or recover aliases, `--prune`, `--yes`,
+or generic plan or apply mode.
 
-The shared [Global CLI Flags Interface](../shared/global-flags/interface.md)
-defines:
-
-```text
---workspace <path>
---format <text|json>
---detail <minimal|standard|full|debug>
---detail debug
---help
---version
-```
-
-Those flags retain their shared grammar, defaults, repetition, composition,
-terminal behavior, and errors. `--help` and `--version` stop before workspace
-selection and install work. Command-specific input remains invalid with a
-terminal mode.
+The six [global flags](../shared/global-flags/interface.md#accepted-flags)
+keep their shared grammar, defaults, repetition, composition and errors.
+`--help` and `--version` stop before workspace selection and Install work.
+You can't combine command-specific input with a terminal mode.
 
 ## Exact Workspace And Source
 
-The operation selects one exact workspace:
-
-- Without `--workspace`, it uses the process current working directory.
-- With `--workspace <path>`, it uses exactly that path, resolving a relative
-  value from the process current working directory.
-- It normalizes the selected path for reporting but never substitutes another
-  root discovered from Git, markers, a nested `.agents`, or nearby files.
-- A missing, unavailable, non-directory, physically aliased, or unsafe selected
-  workspace is blocked rather than discovered around.
+Use the current directory or the exact `--workspace` path. Resolve relative
+paths from the current directory. Install reports the normalized path and never
+substitutes a Git root, marker location, nested `.agents` or nearby directory.
+An unavailable, missing, unsafe, aliased or non-directory workspace is `blocked`.
 
 The source is only the current Framework payload embedded in the running CLI.
 Install does not download, fetch, search for, or restore a payload from a
 network, package source, or another workspace.
 
-The CLI distribution embeds Framework and first-party Extension assets with
-deterministic inventory and hash proof. That proof identifies distributed source
-assets; it is not evidence of a selected workspace's current installation or of
-a proven runtime implementation.
-
-The root command consumes the neutral Framework distribution reader placed by
-the [CLI Architecture](../../architecture.md). The [Embedded Payload Technical
-Design](../../technical-designs/embedded-payload.md) defines how the Core project
-embeds the canonical `src/open-forge/` tree through ordinary .NET
-`EmbeddedResource` items and how runtime uses exact-prefix BCL manifest-resource
-access. Install never reads the development checkout.
+The [embedded payload](../../technical-designs/embedded-payload.md#resource-realization)
+uses the neutral distribution reader. The deterministic inventory and hashes
+identify the distributed Framework and first-party Extension assets.
+They say nothing about the current installation or runtime implementation.
+Install never reads the development checkout.
 
 ## Recognized Framework Footprint
 
@@ -200,11 +130,9 @@ Every fresh Install also plans the frontmatter setting. Configure's bounded
 conversion additionally selects owned eligible Framework and Extension delivered
 targets, including scoped copies, without expanding ordinary Install's footprint.
 
-Generated `Entries` are derived navigation. Their expected bodies come from the
-intended authored topology and metadata in the selected workspace, not from
-generated interiors embedded in the payload. The current [Index Interface](../index-candidate/interface.md)
-and [Index Behavior](../index-candidate/behavior.md) own the generated-region
-projection and heading-boundary rules that install consumes in its one plan.
+The [Index Interface](../index-candidate/interface.md) defines generated navigation.
+Install derives `Entries` from the planned authored files and metadata.
+See [Generated navigation](behavior.md#generated-navigation) for heading and edit limits.
 
 Install never expands this footprint from filename resemblance, tags, route
 names, byte equality, globs, arbitrary provider files, ownership-lock claims,
@@ -218,88 +146,38 @@ Framework-aware Route Init remain outside Install's selected effects and must be
 preserved exactly. Their presence alone is not divergence and does not prevent an
 otherwise exact root no-op.
 
-The embedded payload footprint remains closed. During safe initial
-establishment, Install may form a separate set of user-adoption targets for
-missing compatible required metadata and route entrypoints in the selected
-standard route subtree. These targets do not become embedded payload targets
-or Framework-owned whole files. The following section defines this separate
-population.
+Outside registrations grant no Framework ownership and don't change package mapping.
+Install, Configure and form conversion keep outside registrations, authored row policy
+and exact unlisted state. Primary and file-only behavior stays the same.
+See [Layout planning](behavior.md#layout-planning) for the row order.
 
 ## Initial Workspace Adoption
 
-Ordinary root Install automatically adds missing compatible required metadata
-and route entrypoints in the selected standard route subtree when they are
-needed for routability. This is part of initial establishment and requires no
-new flag or `--force`. An exact managed state with no effects remains
-`TrustedExact`. When its authored managed base verifies and scoped workspace
-adoption or the generated navigation required by that adoption has effects,
-Install completes those effects without `--force` and sets schema-3
-`data.classification` to `managed-adoption`; this does not reconcile authored
-managed payload divergence. Existing embedded payload collisions keep the
-current occupancy and explicit force rules.
+To make a selected standard route usable, normal Install fills in missing
+compatible required metadata and adds missing entrypoints or `## Entries`
+sections. You don't need an extra flag or `--force`.
+These user files stay separate from the embedded payload and don't become
+Framework-owned whole files.
 
-Managed-base admission verifies each selected non-user payload target's
-authored source fingerprint and required managed-block contents through the
-existing readers. Planned user-owned targets are excluded only from this base
-admission and remain subject to exact intended-byte verification after apply.
-A generated `Entries` fingerprint may differ only for a safely projected
-adoption change whose authored fingerprint still matches. Preserve bounded
-generated-span checks before writes. The occupancy exception covers only
-verified managed targets and planned user-owned targets; it does not broaden
-initial-establishment `--force`.
+Install reuses a unique recognized entrypoint. On first installation, if an
+unowned entrypoint occupies the exact shipped category path, Install saves
+its authored content in the adjacent `.overwrite.md` and installs the base.
+An unowned native `SKILL.md` stays in place even at a bundled destination.
+Other payload collisions follow the [initial occupant rules](#--force).
 
-Install reuses a unique recognized entrypoint. It creates a missing canonical
-`_{folder-name}.md` entrypoint only when the selected standard route needs it,
-or adds a missing `## Entries` section when that section is required for the
-selected route. It honors `removedFiles` and removed defaults and does not restore an
-intentionally absent route or destination. Ordinary catalogue observation may
-read other safe sources under its existing selection rules, but Install does not
-adopt or normalize unrelated content. It never follows an outside junction
-target. Binary files, overwrite companions, and content outside selected routes
-remain unchanged.
+Existing valid fields stay byte-for-byte unchanged. Install leaves allowed
+omissions alone and keeps unknown YAML, body bytes, encoding and newlines. For how Install chooses
+descriptions, names and tags, handles companions and checks conflicts, see
+[Initial workspace adoption](behavior.md#initial-workspace-adoption).
 
-Metadata completion adds only missing compatible required fields. Existing
-valid fields stay byte-for-byte unchanged. Optional or absent metadata that is
-already allowed remains absent. Completion preserves original bodies, unknown
-YAML fields, encoding, newline style, and user content. It does not normalize
-the file or reorder existing metadata.
+On a verified managed base, scoped adoption or the navigation it needs gives
+schema-3 `data.classification` the value `managed-adoption`. Without effects
+the exact result is `trusted-exact`. A change to the authored managed payload
+still requires Update. See [Managed adoption](behavior.md#managed-adoption)
+for the checks that distinguish these cases.
 
-A native `SKILL.md` keeps its native format and semantics. Install completes a
-missing required native `name` or `description` when its value is derivable.
-It does not add an `open-forge:` wrapper or an `Entries` section to a Skill.
-Existing complete
-native fields, including optional `license`, remain untouched. A missing
-native `name` comes from the containing Skill directory name. A missing
-description uses an existing usable description, then an existing usable
-title, then the first top-level H1 heading, then the workspace-relative path.
-Routed resource catalogues below `references` follow the accepted Task 47
-selection boundary.
-
-For other required route descriptions, Install uses an existing usable
-description, then an existing usable title, then the first top-level H1 heading,
-then the workspace-relative path. A required tag may be added only when the
-new completion actually needs ordinary classification. In that case
-`Workspace` is a search tag. Install does not invent loading, behavior,
-authority, or state tags, and it does not add optional fields just because a
-candidate lacks them.
-
-Install observes Framework, Extension, and Library ownership before forming
-adoption candidates. An absent ownership file is known empty. An invalid or
-unreadable existing lock blocks every Install effect because route-sharing policy
-is unavailable. Recognized data in an unknown schema keeps the forgiving reader
-behavior; schema version alone does not block. Ordinary best-effort ownership
-publication remains a separate write boundary. Unavailable claims cannot license
-adoption when a competing claim cannot be ruled out. A known competing claim, payload collision, ambiguous entrypoint,
-malformed metadata, conflicting input, or unsafe physical boundary blocks the
-affected plan with a precise finding before any write. Ownership never grants
-ownership or expands the candidate set.
-
-Install forms prospective source bytes and route facts after these planned
-completions, then derives affected navigation through the existing Index
-projection. This exception does not relax the shared Index parser, selector,
-or projector. Extension adoption is not part of this change. Any later
-Extension behavior requires a separate bounded decision over its affected
-projection closure.
+Install doesn't adopt Extension content. Any later Extension adoption needs
+a separate decision about all affected navigation.
 
 ## Operands
 
@@ -315,10 +193,10 @@ named flags below, not arbitrary destination paths.
 | `--automatic`       | Guided-input policy           | Boolean                             | Human input may use the minimal inspection and confirmation flow | Repeats idempotently. It suppresses interaction and selects only deterministic safe defaults.                                               |
 | `--dry-run`         | Preview write policy          | Boolean                             | Permits application after the same preflight                     | Repeats idempotently. It writes nothing and uses the same request, facts, plan, and status as apply.                                        |
 | `--configure`       | Explicit setup change         | Boolean                             | Ordinary Install verification                                    | Repeats idempotently. Selects additive route configuration and bounded frontmatter conversion without general Update or deletion authority. |
-| `--preset`          | Built-in setup selection      | `essentials`, `full-core`, `custom` | Interactive first setup or deterministic unattended defaults     | Repeated identical values are idempotent. Conflicting values are invalid. Existing setup requires `--configure`.                            |
+| `--preset`          | Built-in setup selection      | `minimal`, `essentials`, `full-core`, `custom` | Interactive first setup or deterministic unattended defaults     | Repeated identical values are idempotent. Conflicting values are invalid. Existing setup requires `--configure`.                            |
 | `--main-root <folder>` | First-install context folder | Canonical workspace-relative folder | `.agents`, or the established selection | A custom destination can be absent or an existing directory. An established root cannot change. |
 | `--frontmatter`     | Metadata output form          | `root`, `scoped`                    | Workspace preference, with root as the fresh unattended default  | Repeated identical values are idempotent. Conflicting values are invalid. An installed workspace requires `--configure`.                    |
-| `--route`           | Custom row override           | `<id>=<add\|remove\|git-ignore>`    | Retain the Custom base row                                       | Repeat for different rows. Requires Custom. Conflicting actions for one row are invalid.                                                    |
+| `--route`           | Route override           | `<id>=<add\|remove\|git-ignore>`    | Keep the preset row                                       | Repeat for different rows. Requires Custom or Minimal. Conflicting actions for one row are invalid.                                                    |
 | Shared global flags | Workspace and presentation    | Defined by the shared contract      | Shared defaults                                                  | Shared repetition and terminal rules apply.                                                                                                 |
 
 ### Setup Selection
@@ -332,13 +210,13 @@ general Update or route deletion authority. An explicit `--preset` or
 `install --configure --frontmatter <form>` is valid without a preset and keeps
 route choices unchanged.
 
-The presets are Essentials, Full Core and Custom. Essentials includes
-Directives, Patterns, Skills, Emerging and Crystallized Memory. It installs
+Minimal adds Directives and Crystallized Memory. It omits the other built-in
+routes. Essentials adds Patterns, Skills and Emerging Memory to Minimal. It installs
 the complete ordinary Working route and Git-ignores its contents while keeping
 its entrypoint eligible for Git. Guidance,
 Maps, Templates and Archived Memory are omitted. Full Core selects every
-built-in category and Memory state, with no preset Git-ignore entries. Neither
-preset installs optional Extensions.
+built-in category and Memory state, with no preset Git-ignore entries.
+The presets don't install optional Extensions.
 
 Custom exposes Directives, Guidance, Maps, Patterns, Skills, Templates, and
 the four built-in Memory states. Each row is Add (`+`), Add + Git-ignore (`~`),
@@ -352,20 +230,20 @@ pattern and entrypoint exception to its section of `.gitignore`. Index omits
 private contents from generated Entries. Context, Find and References still
 read local content. Files already tracked by Git stay tracked.
 
-`--preset` accepts `essentials`, `full-core`, or `custom`. Custom starts from
-the current concrete selections in an existing workspace and Essentials in
-a fresh workspace. Repeatable `--route` overrides those rows and requires
-`--preset custom`. Accepted IDs are `directives`, `guidance`, `maps`,
+Custom starts from the current choices in an installed workspace and Essentials
+in a fresh workspace. To override rows in Custom or Minimal, repeat `--route`.
+Accepted IDs are `directives`, `guidance`, `maps`,
 `patterns`, `skills`, `templates`, `memory/working`, `memory/emerging`,
 `memory/crystallized`, and `memory/archived`. Accepted actions are `add`,
 `remove`, and `git-ignore`. Unknown IDs/actions and conflicting duplicate
 values are invalid input. Identical repeated values are idempotent.
 
-A first prompt-capable interactive apply offers the three presets, with
-Essentials first. Explicit `--configure` offers selection even on an installed
-workspace. The question identifies the setup stage. Essentials keeps its label
-and order and shows `Recommended.` in its row summary. Its focused detail reads
-`Rules, reusable patterns, skills and project memory. New notes for active work stay out of Git.`
+A first interactive apply that can prompt offers four presets under
+`Choose your Open Forge setup`. Minimal comes first and its summary reads
+`Recommended. Rules, accepted knowledge, your documents`.
+On an installed workspace, `--configure` offers the choices with Custom preselected.
+Essentials' focused detail reads
+`Everything in Minimal, plus reusable patterns, skills, notes for active work and findings not accepted yet. New notes for active work stay out of Git.`
 Full Core's focused detail reads `Everything in Essentials, plus advice, pointers to sources, starter files and archived records. All contents, including notes for active work, are shared through Git.`
 Custom then shows one marked list of the ten rows with their current
 marks, under the question `Choose what Open Forge sets up` and the legend
@@ -411,8 +289,9 @@ leave-out row in a fresh workspace names the omitted folder and the
 `open-forge install --configure` command for adding it later. Installed
 workspaces keep the existing retention detail.
 
-After the preset choice, first interactive Install asks
-`How should Open Forge write file metadata?` with root preselected. The choices are:
+After the preset choice, if no flag or existing setting supplies the form,
+first interactive Install asks `How should Open Forge write file metadata?`
+with root preselected. The choices are:
 
 | Choice                     | Explanation                                |
 | -------------------------- | ------------------------------------------ |
@@ -444,27 +323,20 @@ explicit configuration. It cannot recover unshared private records.
 
 ### Configure Conversion
 
-As a narrow exception to Configure's additive-only rule, Configure compares
-each owned eligible delivered target with the payload rendered in the selected
-form and in the other form. A match with the selected form needs no effect. A
-match with the other form becomes one whole-file replacement in the selected
-form with projected `Entries`.
+If an eligible delivered file matches the other frontmatter form, Configure
+replaces the whole file in the chosen form with updated `Entries`.
+Files already in that form need no change. Configure keeps and reports files
+that match neither form, including edits and Extension files with unavailable
+sources. These files don't block the form change.
 
-Targets matching neither form, including edited files and Extension files whose
-source is unavailable, are kept unchanged and reported. Excluded, user-authored,
-Library, and overwrite files are never touched. Retention under this rule does
-not block the form change. The settings write and conversions form one reviewed
-plan with ordinary recovery and the existing safety and permission checks.
+Excluded, user-authored, Library and overwrite files are never converted.
+The same configuration plan covers the settings write and conversions.
 
 ### `--force`
 
-Normal `install` may create only safely absent current targets or verify an
-exact managed state. An exact current destination occupied before management is
-established is an eligible initial occupant only when complete facts establish
-that it has no trusted lifecycle owner or competing manager, no route or source
-collision, no ambiguous marker or containment boundary, and no unsafe recovery
-condition. A manually authored or untracked occupant with a competing ownership
-claim is not eligible.
+Before management starts, Install protects an occupied destination by default.
+Only an [eligible initial occupant](behavior.md#eligible-initial-occupant) can
+be replaced. A competing claim protects even a manually authored or untracked file.
 
 `install --force` may replace only that exact recognized current occupant and
 then establish management from the newly written current source after complete
@@ -497,10 +369,8 @@ never supplies initial force authority, replaces divergence, restores missing
 managed content without explicit configuration, deletes retired content, changes adoption eligibility or
 widens its candidate set, takes ownership, or bypasses a safety boundary.
 
-For a safely absent workspace, automatic mode may establish the ordinary
-installation. For an exact managed state, it may verify the no-op. For an
-eligible initial occupant, it does not select `--force`; explicit force remains
-required. Repetition is idempotent.
+Automatic mode can set up an absent Framework or verify an exact no-op.
+To replace an eligible initial occupant, you still need `--force`.
 
 ### `--dry-run`
 
@@ -527,57 +397,20 @@ write is `invalid-input` unless `--automatic` is explicit; its single next actio
 rerun the same command with `--automatic`. Automatic adds no force or safety
 authority.
 
-For application with one or more existing-target effects (`Replace` or
-`ReplaceGeneratedRegion`),
-orchestration uses only
-`.open-forge-state/recovery/v1/<workspace key>/`. The path is fixed. An operation containing only `Create` effects or
-semantic or byte no-ops does not resolve recovery storage and creates no bundle.
-Otherwise it prepares exactly one immutable ZIP recovery bundle in the workspace runtime folder for the complete operation. Its deterministic workspace directory key and final name use the normalized physical workspace path and
-operation ID. The
-source-generated schema-v1 `manifest.json` and streamed ordinal payload
-entries identify the operation and normalized physical workspace, and record exact prior bytes,
-lengths, hashes, ordered relative targets, change kinds, and intended final
-absence or length/hash. A draft is CreateNew-written under its exact name,
-closed and reopened for semantic manifest, exact ordered entry, length, hash,
-and payload-byte verification, moved within the same directory to its
-deterministic final name, and verified again. Only the valid final ZIP forms the
-opaque `RecoveryBundlePreparation`; the draft remains `Incomplete`. Every
-planned existing-target effect must match the preparation; Create and no-op effects have
-none. All preparation is complete before the first effect. Unavailable storage
-is `incomplete` before effects; a collision or failed final verification is
-`blocked` before effects.
+### Recovery
 
-Directory creation is a separate effect from file Create/Replace. If the fully
-default-layout preflighted plan starts without `.agents`, that exact path is the first ordinary
-visible planned and reported directory-create effect. Install first acquires the
-local workspace lease, then immediately revalidates the missing target and
-exact contained physical parent, calls ordinary `Directory.CreateDirectory`, and
-verifies the resulting contained ordinary directory. Every later missing
-directory is applied parent-first through the same shared capability. A verified
-created directory remains and is reported as residual state if a later effect
-fails or is interrupted. Directories have no recovery entry and are never rolled
-back, compensated for, or removed by Install.
+Install prepares one recovery bundle before replacing existing files or
+generated regions. A plan with only creates or no-ops needs none.
+If recovery storage is unavailable, Install returns `incomplete` before writes.
+A collision or failed final bundle verification returns `blocked` before writes.
 
-Workspace mutation uses the persistent reusable lock under
-`.open-forge-state/workspace.lock`. Its local filename is fixed and has no path hash. The operation holds one read/write `FileShare.None`
-handle and never writes metadata, truncates, or deletes the lock file. File
-existence is not lock ownership. An active handle blocks mutation; lock behavior
-is concurrency safety, not lifecycle authority or recovery history. The
-application-owned lock and recovery subtrees are separate.
+Directory creation is a separate planned and reported effect.
+In the default layout, if `.agents` is missing, Install creates it first.
+If a later effect fails or stops, verified directories stay in place and
+appear in the report as residual state.
 
-After final verification, whole-command success deletes only the positively
-recognized bundle it created. `Deleted`/`Removed` permits normal completion.
-`Failed`/positively observed `Retained` keeps target effects successful and
-produces `completed-with-warnings`, the exact residual path, and
-cleanup guidance. `Failed`/`Unknown` produces `failed` and reports an exact expected path only when the deletion result
-provides one. Before post-verification deletion begins, handled application,
-verification, or cancellation outcomes stop new effects and report the actual
-residual draft or final path; a valid final remains when preparation completed.
-A closed final ZIP may remain after abrupt process termination, without an
-executable crash or power-loss guarantee. No target is automatically restored,
-no current target state is derived from recovery provenance, and no journal,
-progress receipt, history, or replayable plan is saved. Cleanup owns exact named
-final and draft deletion under its separate lease-bound contract.
+For lock timing, residual paths and results after bundle deletion, see
+[Application and recovery](behavior.md#application-and-recovery).
 
 ## Management States
 
@@ -601,66 +434,31 @@ status condition by themselves.
 
 ## Ownership And Currentness
 
-Ownership comes only from the generated lock. A missing lock supplies empty
-legacy sharing facts and no ownership claims. An invalid or unreadable existing
-lock blocks Install before effects because route-sharing policy is unavailable;
-`--force` cannot bypass this read prerequisite.
-Existing destination occupants and actual source, marker, containment, lease,
-and recovery conflicts retain their ordinary protection. Matching bytes do not
-establish ownership or authorize force over an Extension-owned destination.
-For initial adoption, missing or unusable ownership facts never act as proof
-that a candidate has no competing manager.
+Install checks ownership separately from file contents.
+A missing lock means no claims or sharing policy. An invalid or unreadable lock
+prevents Install from safely determining which files are private.
+`--force` can't bypass that check. Existing occupants and conflicts involving
+sources, markers, containment, the lease or recovery keep their normal protection.
 
-For selected owned targets, currentness compares current disk content with the
-running payload in the same invocation. Source metadata recorded by an older
-release does not gate that comparison. Root Install preserves unselected scoped
-receipts and files without checking their content against a stored baseline.
-An absent unselected scoped file does not block root Install or get recreated.
+Install compares the selected managed files with the running payload on each run.
+Older release metadata doesn't affect the result. Matching content alone gives
+no ownership. For formatting-only differences, exact bytes and generated
+`Entries`, see [File comparison](behavior.md#file-comparison).
 
-The operation uses the existing `open-forge-markdown-v1` comparison policy for
-supported Markdown. It preserves authored significant text and whitespace and
-normalizes line endings. Generated Entries are compared with the intended
-projection separately from authored content. Unsupported kinds retain their
-existing exact-byte fallback. No comparison fingerprint or policy is persisted.
-Exact bytes are captured afresh for planning, revalidation, verification and
-recovery. Equal semantic content and generated projection produce the existing
-verified no-op for selected managed state.
-
-A planned lock write is one ordinary verified state-file effect after target
-verification. Its prior bytes receive the same recovery protection as other
-planned replacements. Identical receipts write nothing, and an unavailable lock
-publication plans no effect and reports `not-requested`.
-
-## Generated Navigation And Ownership
-
-Install forms one hypothetical post-install workspace from current authored
-content, permitted payload and bounded-block effects, and eligible prospective
-metadata and route completions. It then projects every affected generated
-region from that topology and metadata, preserving user-added routes and
-intentionally absent defaults. It changes only the valid generated body beneath
-the unique top-level `## Entries` heading and preserves the heading and outside
-bytes. Retired generated guards inside that body are removed when it is
-rewritten. The final prospective document must have one unique safe Entries
-boundary. Authorized adoption may append a missing section first; duplicate or
-ambiguous boundaries still block. This does not relax the shared Index parser,
-selector, or projector.
-
-Extension ownership, Framework ownership, user ownership, and external-manager
-claims remain distinct. Matching semantic fingerprints do not adopt an unowned
-file. Framework ownership publication preserves unrelated Extension and Library
-entries in the shared lock. An unavailable publication is skipped under the
-ownership contract. Install never changes Extension package sources or payload
-paths claimed by another manager.
+Install keeps unselected scoped files and receipts without checking them
+against a stored baseline. A missing unselected scoped file doesn't block
+Install or get recreated. Framework, Extension, user and external manager
+claims stay separate. Install keeps unrelated Extension and Library entries
+in the lock. It never changes Extension package sources or payload paths
+claimed by another manager.
 
 ## Human Output
-
-This text report follows the [shared presentation rules](../../shared-operation-contract.md#shared-presentation-rules) for detail levels, severity filter, streams and headline.
 
 ### Statuses and headlines
 
 The separate Workspace line carries the full path in both the confirmation review and the result. Wrap the review headline, setup recap, summary and closing prose at spaces, accounting for indentation. Keep command and path tokens complete, and preserve counts, recap facts and confirmation.
 
-An invalid frontmatter value says `Invalid --frontmatter value: other. Use root or scoped.` An invalid preset says `Invalid --preset value: other. Use essentials, full-core, or custom.` Substitute the escaped supplied value. Print the explanation once, followed by the existing `Next: open-forge install --help` action. JSON findings retain the same fields with the supplied value in the message.
+An invalid frontmatter value says `Invalid --frontmatter value: other. Use root or scoped.` An invalid preset says `Invalid --preset value: other. Use minimal, essentials, full-core, or custom.` Substitute the escaped supplied value. Print the explanation once, followed by the existing `Next: open-forge install --help` action. JSON findings retain the same fields with the supplied value in the message.
 
 | Status                  | When                                                 | Headline                                                                       | Exit | Stream |
 | ----------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------ | ---: | ------ |
@@ -671,7 +469,7 @@ An invalid frontmatter value says `Invalid --frontmatter value: other. Use root 
 | completed (dry run)     | install plan                                         | `Would install the Open Forge Framework.` (+ `, replacing <N> existing files`) |    0 | stdout |
 | completed (dry run)     | `--configure` plan on an installed workspace         | `Would change the Open Forge setup.`                                           |    0 | stdout |
 | completed-with-warnings | recovery bundle retained after success               | headline as completed + family `recovery-artifact-retained` row                |    2 | stdout |
-| incomplete              | bundled Framework, lock or recovery store unreadable | `Install could not start: <limitation>. Nothing was changed.`                  |    3 | stdout |
+| incomplete              | bundled Framework, setup ownership or recovery store unavailable | `Install could not start: <limitation>. Nothing was changed.`                  |    3 | stdout |
 | invalid-input           | bad input; confirmation unavailable                  | family `invalid-input` / `confirmation-required`                               |    4 | stderr |
 | blocked                 | occupied paths without force                         | `Cannot install: <N> files already exist where the Framework would write.`     |    5 | stderr |
 | blocked                 | changed Framework files (managed divergence)         | `Cannot install: <N> Framework files have changed since they were installed.`  |    5 | stderr |
@@ -843,8 +641,6 @@ Configuration retains its bounded authority without requiring `--force`;
 initial payload replacement still requires it. See
 [04](../../../../../archived/cli-development/tasks/task30-g4/04-interaction-system.md).
 
-### Representative transcripts by status
-
 ### Transcript — completed
 
 [Preserved interface example](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractTranscripts.md#install-completed).
@@ -874,8 +670,6 @@ initial payload replacement still requires it. See
 [Preserved interface example](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractTranscripts.md#install-cancelled). [Matching reviewed capture](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Commands/Extension/Install/__snapshots__/ExtensionInstallBeforeOutputSnapshotTests/PackageInstallation_cancelled/cancelled.minimal.txt).
 
 ## Structured Output
-
-`--format json` writes one schema-3 envelope to stdout for every report status. It contains the command, status, workspace when applicable, detail, filter, command data, findings, effects, counts, limitations, recovery facts and next action as applicable. It is the same typed result as the text report; no ordinary text is mixed into the JSON document. If parsing fails before binding, the raw parser diagnostic remains text on stderr and no report envelope exists.
 
 ### JSON data by level
 
@@ -924,8 +718,6 @@ Migration rows are informational. They do not form warning or error findings
 and do not change status.
 
 ## Semantic Results
-
-The status and exit mapping above are unchanged by detail or format. Root effects and recovery receipts retain their complete result facts at every detail level; command-owned data follows the catalogue's level rows.
 
 ### Effects wording
 
@@ -980,8 +772,6 @@ task guidance above, while verified no-op and Configure results remain quiet.
 
 ## Errors And Boundaries
 
-The catalogue below follows the shared [rules for findings catalogues](../../shared-operation-contract.md#findings-catalogues).
-
 ### Findings catalogue
 
 | Code                                 | Severity | Family                       | Message                                                                                                                                                                                                                                                                                                                              | Next                                   |
@@ -1020,109 +810,50 @@ The catalogue below follows the shared [rules for findings catalogues](../../sha
 `recovery-store-unavailable`, `write-failed-partial`, `cancelled`,
 `invalid-input`. Each at all levels, text and JSON.
 
-Each status has one representative native text transcript above. JSON uses the same status and command facts under the schema-3 envelope.
-
 ## Non-Goals And Architecture Boundary
 
-Install does not:
+Install doesn't reinstall, uninstall, delete retired content, restore defaults without
+setup selection or reconcile managed changes beyond Configure's conversion.
+It doesn't discover arbitrary files or providers, repair markers or replace
+overwrite companions. Outside the planned adoption and managed regions, it
+leaves user content alone. Configure reads conversion sources only for
+eligible delivered targets covered by ownership.
+It leaves the `extensions` section, package source and repository `.temp/` alone.
+It creates no saved plan, session or journal.
 
-- perform managed update, reinstallation, replacement of a trusted divergent
-  state beyond Configure's bounded form conversion, restoration without explicit setup selection, or retired-content deletion.
-- create a Framework group, root `init`, update/reinstall/replace/restore/recover
-  alias, uninstall/remove leaf, generic apply, saved plan, session, or journal;
-- discover providers or arbitrary workspace files. Adoption route discovery is
-  limited to the selected standard route subtree. Configure source observations
-  are limited to owned eligible delivered targets under its conversion rule.
-- adopt matching bytes, repair markers, replace overwrite companions, or change
-  user content outside valid managed regions;
-- execute a formatter or persist formatter state;
-- mutate the `extensions` section, the package source, or the repository
-  `.temp/` directory.
+If Install detects a supported formatter configuration, it can offer advice.
+It doesn't guess at formatting, choose or run a formatter, change files or
+permissions based on that advice or save formatter state.
 
-If a supported formatter configuration is detected, the accepted conservative
-direction allows informational advice only. Detection does not select a
-formatter, execute it, change files, grant authority, make a formatting guess,
-or persist formatter state.
-
-The [Ownership And Source Alignment Technical
-Design](../../technical-designs/lifecycle-provenance.md) defines ownership serialization and current source alignment, and the [Mutation And Recovery Technical
-Design](../../technical-designs/mutation-and-recovery.md) defines exact recovery
-and temporary-artifact mechanics. The [Embedded Payload Technical
-Design](../../technical-designs/embedded-payload.md) defines exact inventory and
-hash realization. The [CLI Architecture](../../architecture.md) defines
-filesystem identity, diagnostic, and cross-cutting implementation boundaries.
-Gate 5 must prove those boundaries and the embedded deterministic inventory/hash
-evidence. This Interface remains
-technology-neutral and does not claim that proof.
+The [CLI Architecture](../../architecture.md) defines filesystem identity,
+diagnostics and shared implementation rules. See the technical designs for
+[ownership and source alignment](../../technical-designs/lifecycle-provenance.md)
+and [recovery and temporary files](../../technical-designs/mutation-and-recovery.md).
 
 ## Public Conformance
 
-Future evidence must cover:
+Future evidence must cover the [behavioral checks](behavior.md#behavioral-conformance),
+including the pinned Skill Creator cases and the exact fixture hashes and commands
+in the Task70 acceptance record. Gate 5 must also verify the architecture rules
+and deterministic embedded inventory and hashes. The checks include all three
+post-verification deletion outcomes and the exact prior bytes and source facts
+in one verified immutable recovery ZIP. This contract doesn't report
+implementation, test or shipping results.
 
-- exact root syntax, no operands, shared flags, terminal modes, and idempotent
-  Boolean repetition;
-- exact CWD and `--workspace` selection without discovery;
-- ordinary embedded-resource inventory/byte parity and published Native AOT
-  access after the binary is moved away from the checkout;
-- safe absence's four facts, exact managed no-op, eligible initial occupant,
-  managed divergence directing to update, and `--automatic` not supplying force;
-- forgiving ownership reads without inferred ownership, ignored leftover
-  records, and skipped unavailable publication;
-- nullable operation-time `sourceAssetPath` on selected effects, separate
-  whole-file and region receipts, and unselected scoped preservation;
-- semantic equality for format-only differences, exact-byte operation facts,
-  parser-proven fingerprint boundaries, and fail-closed equivalence;
-- intended-topology generated projection, bounded headings, outside-byte
-  preservation, and one complete lifecycle plan;
-- safe initial metadata and route completion in an existing workspace,
-  preserving native Skill semantics, valid metadata, unknown YAML, bodies,
-  encoding, newlines, user routes, and ownership; preserve exact unowned
-  category-entrypoint collisions in overwrite companions and unowned native
-  Skills in place, while other payload collisions retain the force boundary;
-  verified managed-base adoption
-  must classify as `managed-adoption`, preserve owned navigation-host role, and
-  leave genuine authored managed divergence blocked;
-- the pinned Skill Creator brownfield and already-managed-root process
-  acceptance, with exact commands and fixture hashes in the Behavior Contract
-  and Task70 acceptance record;
-- exact migration rows in schema 3, omitted public no-op migrations, planned dry-run
-  outcomes, verified-only applied outcomes, and informational text that never
-  changes status;
-- one verified immutable local schema-v1 ZIP bundle for the complete
-  operation, exact prior-byte and provenance facts, expected-state
-  revalidation, per-effect and whole-operation verification, all three
-  post-verification deletion state/disposition facts, residual reporting, and fresh rerun
-  behavior;
-- dry-run parity with no payload, lifecycle, recovery bundle, or temporary
-  effects;
-- the exact confirmation matrix: one post-preflight/pre-lease prompt only for a
-  prompt-capable human application that would write; no prompt for dry-run,
-  no-op, automatic, JSON, or non-prompt-capable requests; no-write
-  `cancelled` refusal, end-of-input, and cancellation; and direct
-  `--automatic` rerun guidance for a non-prompt-capable human write request;
-- parent-first directory effects kept separate from file effects, with a held
-  workspace lease, immediate missing-target and physical-parent revalidation,
-  ordinary BCL creation, post-verification, and retained residual reporting
-  without rollback, compensation, removal, or recovery provenance;
-- missing `.agents` as the first ordinary visible planned/reported lease-bound
-  directory-create effect, with verification and retained residual behavior;
-- seven statuses, including `Failed`/positively observed `Retained` recovery
-  `completed-with-warnings` and `Failed`/`Unknown` recovery `failed`, ordinary precedence,
-  human streams, one-result
-  JSON, bounded diagnostics, and one next action;
-- no formatter execution or persisted formatter state, and no runtime
-  implementation or shipping claim;
-- Gate 5 evidence for source-generated serialization, fixed Markdig where used,
-  real `System.IO`, Native AOT, OS locking, isolated tests, and package journeys.
+### Public checks
+
+- Check all [management states](#management-states), including `--automatic` without force.
+- Check that initial adoption keeps native Skill behavior, metadata, unknown YAML,
+  bodies, encoding, newlines, routes and ownership. Check category entrypoint
+  preservation in overwrite companions, unowned native Skills in place and the
+  force requirement for other payload collisions.
+- Check that [migration rows](#json-data-by-level) and informational text agree
+  with the verified changes and don't change status.
+- Check the seven statuses, their precedence, human streams, one JSON result,
+  bounded diagnostics and next action.
 
 ## Executable Wording References
-
-These references follow the [wording ownership rule](../../command-contract-set.md#executable-wording-references).
 
 CLI help syntax: [`install.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Install/InstallText.cs).
 
 <!-- @OpenForgeTextRef install.help.syntax -->
-
-## Workspace Runtime Boundary
-
-Locking and new recovery bundles follow [Runtime State Of Writing Commands](../../shared-operation-contract.md#runtime-state-of-writing-commands).

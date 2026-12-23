@@ -6,127 +6,28 @@ open-forge:
 ---
 
 # extension install Interface Contract
+The `extension install` Interface contract defines how the CLI installs packages and their required dependencies.
 
-## Workspace Layout
+See the [Extension rules](../_extension.md#shared-rules).
 
-Package paths remain package coordinates. Installed paths follow the selected layout, with native Skills and controls fixed in `.agents`. Permission and ownership checks use those installed destinations.
-
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
-## Status And Authority
-
-This is the accepted current Crystallized Interface Contract for
-`open-forge extension install`. It owns the public syntax, exact source and
-selection rules, Framework-anchor prerequisite, dependency closure, initial
-force boundary, automatic and wizard behavior, ownership and generated effects,
-output, statuses, errors, examples, non-goals, and public conformance. The CLI is
-available as a public beta. [CLI Distribution](../../../distribution.md) records
-qualified platforms and published versions. [CLI Development](../../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work.
-
-The sibling [Behavior Contract](behavior.md) defines deterministic,
-technology-neutral resolution and mutation behavior. The [Extension group
-entrypoint](../_extension.md) defines routing only. Shared Global Flags define
-workspace and presentation. The current Framework and routing sources define
-the runtime meaning of installed files.
-
-The generated lock is the only state-file input and output. Its ownership and
-publication semantics are defined below. Exact prior bytes for planned
-replacements remain in the verified local recovery bundle defined by the
-[Mutation And Recovery Technical Design](../../../technical-designs/mutation-and-recovery.md).
-
-The [Shared Result Coordinates](../../shared/result-coordinates/interface.md)
-define the structured JSON result schema and numeric exit mapping. The [CLI
-Architecture](../../../architecture.md) defines concrete source-generated package
-serialization relationships. This Interface uses those shared definitions
-without duplicating implementation mechanics. Gate 5 must prove
-source-generated YamlDotNet and STJ serialization, fixed Markdig where used,
-real `System.IO`, Native AOT, OS locking, isolated tests, and package journeys.
+If a managed package differs from its source, Install directs you to Update.
+For dependency order and verification, see [Behavior](behavior.md).
 
 ## Help
 
 The purpose sentence is: Install selected Extensions and their required dependencies.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge extension install [<stable-id>...] [options]
 ```
 
-Follow the [shared help template](../../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
-
 ## Ownership Source
 
-The generated `.agents/open-forge.lock.json` is the only ownership input and
-state-file output. It records package IDs, descriptive versions and sources,
-dependencies, whole-file paths, and regions. Read it forgivingly: missing or
-unreadable ownership supplies no claims, without falling back to earlier files.
-Duplicate recorded IDs or uninterpretable Library mappings produce an informational
-observation and no inferred file effects. An absent lock supplies known empty
-sharing policy. Recognized unknown-schema data retains forgiving reads. An
-invalid or unreadable existing lock blocks shared-navigation planning before
-effects, including dry-run. This read prerequisite does not require best-effort
-ownership publication to succeed. Leftover records are not read, migrated,
-rewritten or deleted.
-
-Compare current selected target content with intended source content in this
-invocation. Recorded release metadata supplies no integrity baseline. A change
-to selected dependency or path membership still requires Extension Update.
-Preserve unselected receipts, existing regions and other ownership sections.
-Revalidate the observed lock even when publication is unchanged.
-
-Publication follows verified target and topology effects. The existing public
-state-file outcome refers to the lock; no second outcome is added. An identical
-receipt is preserved. A skipped write uses action `none`, outcome
-`not-requested`, and does not block target effects. Its unavailable record
-verification is `not-requested`, without claiming a verified publication.
-A planned or preserved readable receipt is checked again after target effects.
-Computed hashes remain operation-time facts; no baseline or policy is stored.
-
-## Consumer Destination Permissions
-
-The repeatable `--allow-path <path>` explicitly authors shared `allowInstallPaths`
-in `.agents/open-forge.json` after safe planning and before permission evaluation.
-It persists in non-interactive execution; `--dry-run` never writes it. A refused
-explicit write is reported and prevents content application. Eligible interactive
-approval offers always, once or cancel. Once changes no settings. Invalid or unavailable settings block planning before permission approval,
-because removal exclusions cannot be determined safely. A missing settings file
-means no saved exclusions or external grants. Implicit primary-content destinations
-still require no permission grant.
-
-Consume the [Workspace Permissions Interface](../../shared/workspace-permissions/interface.md) and
-[Behavior](../../shared/workspace-permissions/behavior.md). Require shared destination admission for every external target in the complete
-selected dependency closure.
-Eligible primary-content targets need no grant. Their prior safety and ownership
-checks remain. Revocation blocks the complete selected lifecycle operation,
-including ownership release, until exact explicit reapproval. Unrelated
-installed packages do not enter this request's required set.
-
-An eligible human apply request asks once for the complete missing set after
-safe preflight. JSON, automatic, redirected and dry-run execution never ask the
-permission question. An explicit non-dry-run `--allow-path` still authors a grant. Existing selection and force/prune
-questions keep their separate rules. Force and prune never supply permission.
-Malformed or unsafe settings are never overwritten by approval.
-
-Interactive always approval creates a declared settings-file create/replace effect. Revalidate the
-observed settings and approved plan under the existing workspace lease. Cover
-prior settings bytes or proven absence in the one verified operation bundle,
-then persist and verify approval before content and lifecycle effects. Later
-failure retains the grant and its actual outcome. Restoration is manual; no
-new automatic Repair behavior follows.
-
-The result adds `permissions` immediately before `lifecycle`, using the exact
-shared member order and meanings. Human output presents those same facts before
-lifecycle publication. Add these ordered findings immediately before the
-existing general target-safety findings: `install` uses the prefix
-`extension-install.`, followed by `permission-required`,
-`permission-declined`, `permissions-invalid`, `permissions-unavailable`,
-`permissions-changed`, and `permission-write-failed`, in that order.
-Their statuses are respectively `blocked`, `blocked`, `blocked`, `incomplete`,
-`blocked`, and `failed`. A failed or unknown permission effect remains failed;
-caller cancellation before an effect keeps the existing cancelled outcome.
-Missing grants direct to rerun interactively or edit the displayed exact
-consumer entries. Invalid storage directs to inspect and correct that file.
+If a selected package's recorded dependencies or paths change, use
+`extension update`. If Install skips a lock write, target effects can still
+proceed. Record verification is `not-requested`.
 
 ## Purpose And Boundary
 
@@ -149,40 +50,16 @@ It never removes or rewrites the package source.
 open-forge extension install [<stable-id>...] [--source <package-or-catalogue-path>] [--all] [--force] [--automatic] [--dry-run] [global flags]
 ```
 
-IDs are positional primary subjects. The selected source and complete dependency
-closure are one source universe. `--all` is an explicit alternative to IDs, not
-a default and not a last-wins selector. Combining explicit IDs with `--all` is
-invalid.
-
-The shared global flags are:
-
-```text
---workspace <path>
---format <text|json>
---detail <minimal|standard|full|debug>
---detail debug
---help
---version
-```
-
-Their grammar, defaults, repetition, terminal behavior, and no-op applicability
-are owned by [Global CLI Flags](../../shared/global-flags/interface.md). Install
-adds no aliases, `--yes`, version selector, package manager mode, or replacement
-leaf.
+Use [Global CLI Flags](../../shared/global-flags/interface.md) and the
+repeatable [permission option](../_extension.md#consumer-permissions).
+Install adds no aliases, `--yes`, version selector, package manager mode or
+replacement leaf.
 
 ## Workspace And Framework Anchor
 
-The target is the exact current workspace or exact `--workspace` value. Install
-does not search for a parent, Git root, nested `.agents`, or nearby Framework.
-An external source and target workspace must be lexically and physically
-disjoint; the external source is read-only.
-
-Managed Extension install requires a trustworthy installed Framework anchor and
-route-host facts before it can form a mutation plan. Route-host facts include
-affected authored hosts, generated-navigation boundaries, ownership
-relationships, and cross-section preservation facts. A selected or affected
-unsafe, unreadable, ambiguous, or otherwise required boundary is `incomplete`
-or `blocked`, and no managed mutation occurs. An unrelated readable malformed
+Install needs the [Framework anchor and route hosts](../_extension.md#target-safety).
+If a required check gives `incomplete` or `blocked`, nothing is installed.
+An unrelated readable malformed
 ordinary-metadata host outside the selected package's affected ancestor closure
 may instead be reported as an unavailable projection host and omitted from
 generated effects; all otherwise available topology projections remain in the
@@ -196,42 +73,12 @@ not change the shared directory-creation capability: after the anchor is
 established, this command may use it only for explicitly planned missing
 descendant directories beneath the workspace for admitted targets.
 
-Before a workspace effect, the implementation must hold the persistent reusable
-ordinary workspace lock under `.open-forge-state/workspace.lock` defined
-by the [Mutation And Recovery Technical
-Design](../../../technical-designs/mutation-and-recovery.md). It holds one read/write `FileShare.None`
-handle and never writes metadata, deletes, or truncates the lock file. Another process holding
-the handle blocks mutation; the lock is concurrency safety, not lifecycle
-authority, recovery evidence, or history.
-
 ## Source Universe
 
-`--source` is one exact package or catalogue path. Structural manifest and
-package facts distinguish one package directory from one catalogue directory.
-The CLI never uses ambient search, network, registry, cache, glob, fuzzy
-matching, path resemblance, or an embedded fallback when explicit source input
-was supplied.
-
-When omitted, available packages come from the embedded catalogue. Dependencies
-resolve only within that one selected universe, transitively, offline, and in
-dependency-first order. An exact package source can provide its containing
-directory as a dependency universe only when that directory is structurally a
-valid catalogue; otherwise the request is invalid or blocked.
-
-The CLI distribution embeds Framework and first-party Extension assets with
-deterministic inventory and hash proof. That proof identifies distributed source
-assets; it is not evidence of a selected workspace's current installation or of
-a proven runtime implementation.
-
-A selected source may provide one ID by deterministic manifest-ID inference only
-when it contains exactly one completely validated package with one valid stable
-ID. The manifest ID is the only inferred identity. A multi-package source
-requires explicit IDs or `--all`; `--automatic` never means `--all`.
-
-Unknown IDs, duplicate active IDs, duplicate dependency declarations, malformed
-manifests, missing dependencies, cycles, unsafe package paths, incomplete
-closure, conflicting package identities, and source overlap reject the complete
-request before writes.
+Use one [package source](../_extension.md#package-sources) for the selected
+roots and all their dependencies. The [dependency rules](../_extension.md#dependency-selection)
+define when the manifest supplies the ID. For multiple packages, select
+exact IDs or `--all`.
 
 ## Selection And Flags
 
@@ -273,14 +120,16 @@ the caller to choose that deterministic default.
 A prompt-capable human request may ask only for one unresolved multi-package
 selection or one eligible initial-force choice. The selection prompt makes
 the complete finite package inventory navigable through the shared checkbox
-selection view, with numbered line-input fallback when keys are unavailable.
+selection view. If keys are unavailable, enter choice numbers separated by
+whitespace or enter `all` in any letter case.
 The selected rows resolve to exact stable package IDs as the selected roots. The prompt
 repeats locally after an invalid answer and displays the complete dependency
 closure after selection. Dependencies are required by the selected roots and
 cannot be deselected. The initial-force prompt grants authority only for the
 exact eligible initial occupants displayed for that request.
 
-End-of-input during either prompt is a no-write `invalid-input` result. Caller
+Empty line input or end-of-input during package selection cancels without writes.
+End-of-input during the initial-force prompt gives `invalid-input` without writes. Caller
 cancellation during either prompt is a no-write `cancelled` result. A caller
 may decline eligible initial force; that leaves the occupants unchanged and
 returns `blocked`. After selection, any required permission approval, and any
@@ -300,32 +149,20 @@ replacement, adoption, ownership, or a safety bypass.
 
 ## Lifecycle Identity, Ownership, And Generated Navigation
 
-The generated lock contains Framework, Extension, and Library ownership.
-After dependency-first target and generated effects and intended-topology
-verification, Install publishes the selected Extension receipt as the last
-workspace file effect. It preserves unrelated receipts, verifies publication,
-and rereads targets and topology before success. If publication is unchanged,
-verify that the observed receipt remains unchanged. If publication is skipped,
-report that record verification was not requested and continue safely.
+Install publishes the selected [ownership receipt](../_extension.md#ownership-receipts)
+last. See [verification order](behavior.md#preflight-dry-run-application-and-recovery)
+for the checks before and after publication.
 
 Managed ownership is stable package ID plus its declared dependency and path
 membership. Source and version are descriptive receipt metadata. No stored hash,
 workspace binding or policy establishes currentness. Matching paths or bytes do
 not transfer ownership of manually copied or externally managed files.
 
-Dependencies are ordered before dependents. Shared-owner sets are explicit. Two
-owners may share a supported path only with equal syntax-aware semantic identity
-and compatible path, route, and metadata facts. Formatting-only source-byte
-differences do not conflict. Different intended content is a conflict, and
-semantic equality never adopts an unowned existing file.
+For shared files, compare [content and path compatibility](../_extension.md#content-comparison)
+across all owners.
 
-The plan projects affected generated `Entries` from intended authored topology
-and metadata using current Index rules. Generated interiors are derived
-navigation, not package-owned authored bytes. A missing, duplicate, reversed,
-nested, or ambiguous required boundary blocks; force does not repair it. The
-narrow unrelated-readable-malformed ordinary-metadata case may omit only its
-unavailable projection host, preserving every other available topology
-projection and effect rather than rewriting topology to the selected package.
+A missing, duplicate, reversed, nested or ambiguous required `Entries`
+section blocks Install. Force can't repair it.
 
 Every package payload target must be a canonical portable workspace-relative
 file. Validate complete closure, exact consumer grants for external files, and
@@ -335,82 +172,14 @@ directory-effect sets. Only declared missing ordinary parents beneath the
 workspace can be directory-create effects; an external grant covers the exact
 file and does not grant ownership of its parents or siblings.
 
-Extension payloads also cannot target `.agents/open-forge.json`,
-`.agents/open-forge.lock.json`, `.agents/open-forge.lock`, any descendant of
-those reserved paths, repository metadata, recovery bundles or drafts, workspace
-overwrite companions, Framework blocks, or another manager's paths.
-
-A destination claim mapped from Library ownership in
-`.agents/open-forge.lock.json`, or a real relative projection link at that
-destination, is separately owned by Library management. Install never adopts,
-overwrites, updates, or removes that destination, including when `--force` is
-supplied. The no-follow final-leaf guard blocks ordinary Extension `Create`,
-`Replace`, `Delete`, or `ReplaceGeneratedRegion` when the leaf is a link or
-reparse point, independently of whether the Library record is present,
-readable, valid, or claims the path. Install does not reinterpret the Library
-record or invoke a Library operation.
-
-## Semantic Fingerprints
-
-Supported parseable kinds use the `open-forge-markdown-v1` conservative
-parser/AST-derived syntax-aware semantic
-fingerprints. Preserve Unicode, semantic text, headings, tags, links and
-destinations, marker meaning, inline content, code blocks, and significant
-whitespace. Normalize only line endings and parser-proven formatting trivia.
-Unsupported, binary, or unparseable kinds use exact-byte identity and fail
-closed.
-
-Persist no comparison fingerprints. Capture exact
-current bytes freshly for plan, diff, expected-state revalidation, verification,
-deletion or write, and recovery. Do not persist comparison policy or workspace binding.
-Formatting-only equal semantic identity is not managed divergence. The CLI does
-not execute a formatter or persist formatter state; it may give conservative
-advice only.
-
 ## Recovery Boundary
 
-Before any existing-target effect (`Replace`, `ReplaceGeneratedRegion`, or
-`Delete`), install uses only
-`.open-forge-state/recovery/v1/<workspace key>/`. The path is fixed. Unavailable storage is a pre-effect
-`incomplete` result. The operation prepares exactly one immutable ZIP bundle in the workspace runtime folder under a deterministic normalized
-physical workspace path key and operation ID when it contains one or more
-existing-target effects (`Replace`, `ReplaceGeneratedRegion`, or `Delete`). An operation containing only ordinary content Create effects or no-ops
-creates no bundle. Permission-file Create requires its prior-absence bundle
-entry even when there is no existing-target effect. Its source-generated
-schema-v1 `manifest.json` and streamed ordinal payload entries record
-command/operation/workspace identity, ordered relative targets, change kinds,
-exact prior bytes/lengths/hashes, and intended final absence or length/hash.
-Ordinary content `Create` and semantic/byte no-op effects have no entry.
-Permission-file `Create` has a reversible prior-absence entry. A CreateNew draft is
-closed and reopened for semantic manifest, exact ordered entry, length, hash,
-and payload-byte validation, moved within the same directory to its deterministic
-final name, and reopened and verified. Only the valid final ZIP forms the opaque
-`RecoveryBundlePreparation`; the draft remains `Incomplete`.
-`FileChangeApplier` requires that preparation for every existing-target effect and
-performs one final effect per target;
-all preparation completes before the first target effect.
-
-After final verification, delete only the positively recognized bundle created
-by this operation. `Deleted`/`Removed` permits normal completion.
-`Failed`/positively observed `Retained` keeps target effects successful and
-produces `completed-with-warnings`, the exact residual path, and
-cleanup guidance. `Failed`/`Unknown` produces `failed` and reports an exact expected path only when the deletion result
-provides one. When `Failed`/positively observed `Retained` recovery warning
-coexists with a finite lifecycle observation, cleanup guidance owns the single
-next action; the lifecycle facts remain visible evidence. Before
-post-verification deletion begins, a handled
-application, verification, publication, or cancellation outcome reports the
-actual residual draft or final path; a valid final remains when preparation
-completed. A closed final ZIP may remain after
-abrupt process termination, without an executable crash or power-loss guarantee.
-No target is restored automatically, no current target state is derived from
-recovery provenance, and no journal, progress receipt, history, or replayable
-plan is saved. Cleanup owns exact named final and draft deletion under its
-separate lease-bound contract.
+After final verification, Install deletes only its own bundle under the
+[lifecycle recovery rules](../_extension.md#lifecycle-recovery).
+If a failed deletion leaves a confirmed bundle and there's also a finite
+lifecycle observation, show both facts. Cleanup guidance gets the one next action.
 
 ## Human Output
-
-This text report follows the [shared presentation rules](../../../shared-operation-contract.md#shared-presentation-rules) for detail levels, severity filter, streams and headline.
 
 ### Statuses and headlines
 
@@ -492,8 +261,6 @@ or `Apply these changes, including replacing <N> existing files? [y/N]` when the
 plan replaces whole files. Initial-force consent and final apply confirmation are
 distinct, and `--force` skips only the former.
 
-### Representative transcripts by status
-
 ### Transcript — completed
 
 [Preserved interface example](../../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractTranscripts.md#extension-install-completed). [Matching reviewed capture](../../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Commands/Extension/Install/__snapshots__/ExtensionInstallBeforeOutputSnapshotTests/PackageInstallation_single-package/single-package.minimal.txt).
@@ -524,8 +291,6 @@ distinct, and `--force` skips only the former.
 
 ## Structured Output
 
-`--format json` writes one schema-3 envelope to stdout for every report status. It contains the command, status, workspace when applicable, detail, filter, command data, findings, effects, counts, limitations, recovery facts and next action as applicable. It is the same typed result as the text report; no ordinary text is mixed into the JSON document. If parsing fails before binding, the raw parser diagnostic remains text on stderr and no report envelope exists.
-
 ### JSON data by level
 
 | Level    | `data`                                                                                                                                                                                        |
@@ -535,8 +300,6 @@ distinct, and `--force` skips only the former.
 | full     | + `entriesUnchanged: [ path ]`, `frameworkFingerprint`, `verification`, `recovery` details                                                                                                    |
 
 ## Semantic Results
-
-The status and exit mapping above are unchanged by detail or format. Root effects and recovery receipts retain their complete result facts at every detail level; command-owned data follows the catalogue's level rows.
 
 ### Effects wording
 
@@ -558,8 +321,6 @@ create`, `Would update`, `Would save`. Partial: `created`, `not started`,
 `grantsSaved`.
 
 ## Errors And Boundaries
-
-The catalogue below follows the shared [rules for findings catalogues](../../../shared-operation-contract.md#findings-catalogues).
 
 ### Findings catalogue
 
@@ -623,8 +384,6 @@ update), `no-content-directory` (warnings),
 `unrelated-readable-malformed-metadata` (warning with selected effects),
 `dry-run`, `source-unreadable`, `lock-held`, `write-failed-partial`, `cancelled`.
 
-Each status has one representative native text transcript above. JSON uses the same status and command facts under the schema-3 envelope.
-
 ### Open maintainer questions
 
 The catalogue says `--all cannot be combined with package IDs.`; the native command says `Explicit Extension IDs and --all cannot be combined.` The same wording conflict is present in Extension Update and is kept unresolved. The no-content case is current native behavior: `Nothing was installed from <extension-source>: the package has no content directory.` followed by the required content-path row. **Maintainer decision remains open.**
@@ -667,25 +426,15 @@ verification, last-effect Extension lifecycle publication, final target and
 lifecycle rereads, local recovery-bundle storage and verification, typed
 post-verification deletion state/disposition facts, dry-run parity, the exact
 ordered result and finite findings, seven statuses/streams, JSON, no mutation of
-sources, and no runtime or shipping claim. The [Shared Result
-Coordinates](../../shared/result-coordinates/interface.md) define the exact JSON
-result schema and exit mapping. Gate 5 must prove source-generated
-serialization, fixed Markdig where used, real `System.IO`, Native AOT, OS
-locking, isolated tests, and package journeys.
+sources and no runtime or shipping claim.
 
 ## Executable Wording References
-
-These references follow the [wording ownership rule](../../../command-contract-set.md#executable-wording-references).
 
 CLI help syntax: [`extension.install.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Extension/Install/ExtensionInstallText.cs).
 
 <!-- @OpenForgeTextRef extension.install.help.syntax -->
 
 ## Approved Journey Wording References
-
-The following stable IDs link the approved journey behavior above to its typed
-human-wording factories. Independently reviewed snapshots and state assertions
-remain the output evidence.
 
 - [ExtensionInstallPhrases.cs](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Extension/Install/ExtensionInstallPhrases.cs)
   <!-- @OpenForgeTextRef extension.install.phrase.ownership-conflict -->
@@ -707,7 +456,3 @@ To add its files, restore Templates and update the package:
 Substitute the actual categories and package ID from plan facts. Print a Route Init preview for each category, followed by that package's Update preview. File-only or directory-only exclusions retain their destination explanation without guessing a category.
 
 After restoring the category, Install still blocks and directs to Update. When the selected package has the same recorded source, version and dependencies, its record has no paths or regions, and all its current package destinations are absent, say `core-templates is already installed without its files. Update it to add them.` with `Next: open-forge extension update core-templates`. This describes the empty file record without claiming historical exclusion evidence. Other file or dependency mismatches retain their existing explanation and update action. Exclusions, ownership, JSON facts, statuses and exits stay unchanged. A declined reviewed Install plan reports cancellation with no completed Entries-update row unless an effect was verified.
-
-## Recovery History
-
-Earlier recovery bundles and drafts follow [Recovery History In Writing Commands](../../../shared-operation-contract.md#recovery-history-in-writing-commands).

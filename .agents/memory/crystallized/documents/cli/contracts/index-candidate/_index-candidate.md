@@ -5,30 +5,18 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Index, Contract, CurrentTruth]
 ---
 
-# Index Command Contract Set
+# Index
+Index rebuilds generated `Entries` from routed files and their metadata.
 
-## Status
+See the [Interface](interface.md) for inputs and effects and the [Behavior](behavior.md) for the checks before writing.
+The [technical design](technical-design.md) follows both contracts and the [CLI Architecture](../../architecture.md).
 
-This is the current Crystallized contract set for the current `index`
-command, currently staged under `contracts/index-candidate/`. Its Interface and
-Behavior files define the public and technology-neutral contracts. Its Technical
-Design records the accepted command-local realization under the contracts and the
-accepted Architecture. The contract directory retains its candidate name. Candidate staging remains
-until a separate accepted route migration moves the contracts to their final
-compatibility-name paths.
+## Candidate paths
 
-The public command identity is `index`, and the candidate contract set is located
-under `contracts/index-candidate/`. The candidate `_index-candidate.md`
-entrypoint remains staged even though the replacement `index` command has proved
-the required physical-identity behavior for the final compatibility-name path
-`contracts/index/_index.md`. That final compatibility entrypoint is
-canonicalized by physical identity and processed exactly once, even when
-traversal reaches that physical file more than once. This is a conformance
-requirement, not authorization for the separate route migration.
-
-The sibling contracts separate the public interface, technology-neutral
-behavior, and accepted technical design. The technical design cannot change the
-Interface or Behavior contracts.
+The public command is `index`. Its contracts stay in `contracts/index-candidate/`.
+Index has passed the physical identity check for `contracts/index/_index.md`.
+Even if traversal reaches that entrypoint several times, Index must process the same physical file exactly once.
+Changing this route still requires a separate migration decision.
 
 ## Axioms
 

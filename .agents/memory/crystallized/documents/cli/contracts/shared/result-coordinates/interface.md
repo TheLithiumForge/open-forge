@@ -79,7 +79,9 @@ Text shows a finding action's command or sentence once. At standard and deeper
 detail, it adds the action's reason only when that reason differs from the
 displayed command or sentence. JSON retains both fields unchanged.
 
-The serializer emits one minified JSON document. Detail-gated nested members
+If parsing fails before binding, the raw parser diagnostic goes to stderr as text. There is no result envelope. Each domain result has a non-null command object in `data`.
+
+The serializer emits one minified JSON document without mixing ordinary text into stdout. Detail-gated nested members
 are omitted when the selected level does not include them; they are not replaced
 with `null` or an empty collection. Finding severity is one of `error`,
 `warning`, or `info`. Counts are plain numeric scalars or `null`, never objects

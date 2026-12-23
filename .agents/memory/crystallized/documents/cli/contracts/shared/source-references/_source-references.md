@@ -5,26 +5,12 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Contract, Source, Reference, CurrentTruth]
 ---
 
-# CLI Source References Contract Set
+# CLI Source References
+A source reference identifies a source by automatic ID or exact path.
 
-## Status And Authority
-
-This routed set is the accepted current Crystallized authority for shared CLI
-source references. The CLI is available as a public beta. [CLI Distribution](../../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work.
-This entrypoint provides navigation only. Consumers link directly to the
-Interface for public definitions and to the Behavior file for technology-neutral
-resolution and conformance.
-
-## Contract Roles
-
-- [`interface.md`](interface.md) is the current Crystallized authority for the
-  complete caller-visible public contract and observable results.
-- [`behavior.md`](behavior.md) is the current Crystallized authority for
-  technology-neutral resolution, invariants, safety, result formation, and
-  conformance for the Interface Contract.
-- No Technical Design file is created for this shared contract set.
+If an ID matches several sources, use the [Interface](interface.md) to choose
+an exact path. The [Behavior](behavior.md) explains how the CLI checks the
+identity and reports collisions.
 
 ## Axioms
 

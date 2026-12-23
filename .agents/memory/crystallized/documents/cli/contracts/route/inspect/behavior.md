@@ -6,6 +6,9 @@ open-forge:
 ---
 
 # route inspect Behavior Contract
+Route Inspect uses the route graph and supplied working paths to determine when a source loads.
+
+See the [Route rules](../_route.md#shared-rules). The [Interface](interface.md) defines inputs and results.
 
 ## Workspace Layout
 
@@ -16,34 +19,9 @@ profile construction. Explicit selection may inspect unlisted registered
 inventory without activating it. Preserve authored conditions, tags and
 first-reaching effective policy through the existing loading owner. Scope
 outside failures to requested facts and keep unknown measurements unknown.
-Project `maintenanceRoot` from an ordinal declaration match on the represented
-coordinate, independently of loading, ownership or permission. Omit an
-inapplicable coordinate and preserve existing primary and file-only behavior.
+See [outside sources](../_route.md#outside-sources) for `maintenanceRoot` and how registration affects loading.
 For a detached outside root, describe its absent parent as detached at every
 text detail rather than implying Loader ancestry. This adds no loading fact.
-
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout).
-
-## Status And Authority
-
-This is the accepted current Crystallized authority for the technology-neutral
-Behavior Contract for `route inspect`. The command is implemented in the
-merged native CLI; implementation and executable evidence are tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md).
-
-The [Interface Contract](interface.md) defines the complete public grammar,
-observable profile, output, semantic result names, errors, and non-goals that
-this behavior satisfies. This file defines deterministic resolution, graph use,
-classification, measurement, topology, result formation, read-only safety,
-presentation, and conformance without adding a public operand, flag, output
-shape, status, or implementation technology.
-
-The [Shared Result Coordinates](../../shared/result-coordinates/interface.md)
-define the accepted shared structured schema and process-status mapping. The [CLI
-Architecture](../../../architecture.md) defines parser and concrete serialization,
-filesystem and physical-identity structure, diagnostics, source and runtime
-boundaries, and test boundaries. This Behavior Contract makes no
-implementation choice to change those boundaries and remains technology-neutral.
 
 ## Operation Invariants
 
@@ -107,15 +85,7 @@ An unresolved source-ID collision retains every candidate path. Non-interactive
 and JSON requests do not prompt and direct the caller to rerun with one listed
 exact path. Resolution never chooses by kind, order, depth, or likely intent.
 
-A human collision request may use the host-supplied native interactive session
-only when its prompt-capable fact is true. Present the ordinally ordered exact
-candidate paths on stderr and ask once. Accept either a one-based displayed
-candidate number or one exact displayed path. A valid answer selects that exact
-physical source and records interactive selection. There is no default, retry,
-or inferred choice. An invalid answer or end of input retains the existing
-blocked collision and exact-path guidance; caller cancellation forms
-`cancelled`. Each retains the known collision facts. JSON and redirected
-requests never call the session, and no prompt text is written to stdout.
+Only call the host's native session for a prompt-capable human request. Follow the [collision prompt](interface.md#interactive-collision-selection) and keep the known candidates even on cancellation, invalid input or EOF. Never call the session for JSON or redirected requests.
 
 ### Working-path applicability
 
@@ -124,20 +94,7 @@ workspace, including planned paths that do not exist. Reject a path that escapes
 the workspace. The command does not infer paths from Git, prior invocations, or
 dependencies.
 
-Use the same route graph to collect the inspected source's declared condition
-and each inherited ancestor condition. Report those condition sources and their
-patterns, then evaluate each supplied path against the chain: patterns within a
-condition are OR alternatives, and conditioned ancestors are ANDed against the
-same path. For a conditioned source with supplied paths, the state is `matched`
-when at least one path satisfies the full chain and `unmatched` when none does.
-`matchingPaths` contains only paths that satisfy every condition. With an
-effective condition and no supplied paths, the state is `pending` and
-`matchingPaths` is empty. Invalid condition metadata has state `invalid` and
-does not claim a match. A missing local condition inherits every applicable
-ancestor condition. With `--for`, a source without an effective condition has
-state `unconditioned`, remains compatible with the supplied paths, and has an
-empty `matchingPaths` list because no condition matched. Without `--for`,
-omit applicability for an unconditioned source.
+Collect the source condition and every applicable ancestor condition from the same route graph. A missing local condition leaves inherited conditions in force. Within one condition, any pattern can match. Test all conditions against the same path. Use the [applicability states](interface.md#structured-output) to report the chain and matching paths.
 
 This is inspection only. It does not activate the inspected route, load
 nonmatching automatic or `#KeepInMind` children, or change authored content. A
@@ -209,11 +166,7 @@ A timeout or cancellation never restarts the deadline. Unexpected
 implementation failures remain `scan-failed`. The host preserves process
 cleanup and does not apply trust overrides.
 
-The ignore-aware workspace walk reads regular `.gitignore` files when entering
-eligible directories, before examining children. The host carries an
-immutable inherited rule set with each queued directory and never enters an
-excluded directory to discover more rules. Reading `.gitignore` contents is
-allowed for this purpose. Operations owns pure line translation and
+The host carries immutable inherited rules with each queued directory. It can read `.gitignore` contents for the walk. Operations owns pure line translation and
 evaluation beside the scanner. Each typed rule stores its base directory
 separately. Operations evaluates an entry's path relative to that base and
 its directory flag through the Framework matcher. It prunes a directory only
@@ -305,11 +258,7 @@ Safe unavailable facts select `incomplete`, containment violations select
 `blocked`, cancellation selects `cancelled`, and unexpected internal failure
 selects `failed`. A complete scan, including zero, does not itself raise status.
 
-Use `route-inspect.unavailable-fact` with its existing finding wording. The
-matching-files block carries the precise limitation. When scanning is the only
-unavailable fact, select `open-forge route inspect --help` and the reason
-`Use --for <path> to inspect supplied working paths without scanning.` Keep
-higher-priority source-resolution actions.
+If scanning is unavailable, preserve any higher-priority source action before applying the [matching-file failure rules](interface.md#matching-file-failures).
 
 Invalid source cardinality, invalid working paths, and workspace binding
 failures retain a requested matching-files block with `source-unavailable` and
@@ -403,13 +352,7 @@ of the inspection operand. Inspecting the source cannot add it to the set being
 measured. The public result and its prospective meaning are [Task Start Or
 Resume](interface.md#task-start-or-resume).
 
-When the source's effective `applyTo` conditions are pending because no working
-paths were supplied, or invalid metadata prevents evaluation, `read.atStart` is
-null through the existing unavailable fact, with a reason. If supplied paths do
-not match the complete chain, `read.atStart` is false. When paths match or no
-condition applies, determine membership from the actual filtered startup
-context. A condition match or an unconditioned state alone does not imply
-task-start membership. Pending applicability also leaves an automatic or later
+Use [task-start reporting](interface.md#task-start-or-resume) for pending or invalid conditions. For an unmatched source, set `read.atStart` to false. For a match or an unconditioned source, check actual membership in the filtered startup context. Pending applicability also leaves an automatic or later
 reread fact unavailable when its value depends on whether the source applies;
 an unmatched source has no effective automatic or later `#KeepInMind` reread
 claim, though the authored tag remains metadata.
@@ -604,9 +547,7 @@ operands, the Loader, and unknown, missing, or unsupported sources are
 `invalid-input`. Unexpected failure is `failed`, and cancellation before completion
 is `cancelled`.
 
-For ordinary conditions, the selector applies `blocked`, `incomplete`,
-`completed-with-warnings`, then `completed` precedence. Invalid input stops before operation
-work, while failure and interruption retain their event meanings. Size,
+Size,
 customization, compatibility filenames, detached routes, known unrouted
 sources, added context, route depth, and context size do not create `completed-with-warnings`
 or a recommendation.
@@ -673,11 +614,7 @@ facts regardless of human view, including collision candidate paths,
 observations, and availability conditions. `--format json` does not prompt or rerun
 work.
 
-Primary human `completed`, `completed-with-warnings`, and `incomplete` results go to stdout.
-Primary human `invalid-input`, `blocked`, `failed`, and `cancelled` results go to
-stderr. `--format json` writes one complete structured result to stdout for every
-semantic status. Separate bounded diagnostics go to stderr, and human text is
-never mixed into JSON stdout. The renderer emits a next operation only when the
+The renderer emits a next operation only when the
 Interface rules require one. It never emits route mutation proposals, health or
 content-placement advice, or diagnostic recommendations.
 
@@ -787,8 +724,7 @@ Implementation evidence must cover:
 - Structured and human rendering from one typed result.
 - Observations and availability conditions without a diagnosis-like result
   collection or recommendations.
-- Primary human stdout/stderr assignment, one complete JSON result on stdout for
-  every status, bounded diagnostics on stderr, and no human text in JSON stdout.
+- Shared stream and diagnostic rules for every status.
 - Completed, completed-with-warnings, incomplete, invalid-input, blocked, failed,
   and cancelled
   outcomes.
@@ -805,14 +741,7 @@ compatibility, overwrite, Git-independent, and malformed route structures. It
 should cover parsing, concise human output, structured output, exit behavior, and
 packaged execution, including the accepted AOT boundary.
 
-The Route Inspect Interface defines its exact command-local structured result.
-The [Shared Result Coordinates](../../shared/result-coordinates/interface.md)
-define the shared envelope, compatibility coordinates, and process-status
-mapping. The [CLI Architecture](../../../architecture.md) defines parser and
-filesystem structure, diagnostics and redaction boundaries, and source
-boundaries. The source-stated exact heading-name comparison
-belongs to the Context contract, not this route-profile operation. No
-command-local Technical Design is needed for `route inspect`.
+Apply the architecture rules for diagnostics and redaction. Context handles exact heading-name comparison. Inspect builds a route profile.
 
 ## Related Current Sources
 

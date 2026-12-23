@@ -5,30 +5,11 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Contract, Context, CurrentTruth]
 ---
 
-# Context Command Contract Set
+# Context
+Context gathers the workspace sources you need for a task.
 
-## Status And Authority
-
-This routed contract set is the current Crystallized authority for the accepted
-`context` meaning. The CLI is available as a public beta. [CLI Distribution](../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work. The sibling Interface and Behavior contracts define
-the public and technology-neutral meaning. The Technical Design is subordinate
-to the [CLI Architecture](../../architecture.md) and records the accepted
-context-specific realization without redefining either contract.
-
-## Contract Roles
-
-The sibling files answer separate questions:
-
-- [`interface.md`](interface.md) defines the complete caller-visible command
-  surface and every observable result.
-- [`behavior.md`](behavior.md) defines deterministic technology-neutral closure,
-  graph, projection, ordering, completeness, result, read-only safety, and
-  conformance mechanics without selecting implementation technology.
-- [`technical-design.md`](technical-design.md) records the accepted
-  context-specific realization subordinate to the CLI Architecture. It cannot
-  redefine the Interface or Behavior contracts.
+The [Interface](interface.md) describes what you can request. The [Behavior](behavior.md) explains how Context follows the graph, orders the reads and checks completeness without writing.
+The [technical design](technical-design.md) implements both contracts under the [CLI Architecture](../../architecture.md).
 
 ## Axioms
 

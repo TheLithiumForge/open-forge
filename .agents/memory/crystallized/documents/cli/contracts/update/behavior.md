@@ -6,48 +6,26 @@ open-forge:
 ---
 
 # Update Behavior Contract
+The Update Behavior Contract defines how `open-forge update` compares a managed Framework installation with the bundled files and applies one complete plan.
+
+See the [shared rules](../_contracts.md#shared-rules).
+
+For example, Update can replace an edited managed file while keeping a retired file. If a conflict blocks the plan, neither file changes.
+
+For inputs and results, see the [Update Interface](interface.md). The [Update contract set](_update.md) lists the implementation requirements for this technology-neutral contract.
 
 ## Workspace Layout
 
 Map current package paths before comparison and exclusions. Recorded and retired ownership paths already name installed destinations and stay literal. Revalidate the layout under the lease.
 
-Preserve `outsideRoutes`, independent file registrations and authored Loader policy through prospective reconstruction. Retain outside row bytes, metadata, conditions, aliases, mutual order and first-reaching included facts, including stale targets and exact unlisted state. Regenerated primary rows retain their own ordering without preserving absolute mixed-row slots. Registration never maps an outside tree into the Framework payload or creates ownership.
+When forming the planned workspace, keep `outsideRoutes`, independent file registrations and authored Loader policy. Preserve [outside rows](../../technical-designs/generated-navigation.md#layout-and-included-rows) and which included facts each row reaches first. Regenerate primary rows in their own order.
 
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout).
-
-## Ownership Receipt Formation
-
-Form whole-file and region receipts according to what the operation manages.
-The `open-forge` blocks in root `AGENTS.md` and `CLAUDE.md` produce region
-receipts even when creating a previously missing host requires a physical file
-creation. Generated Entries produce `entries` region receipts. Preserve existing
-verified ownership when a planned no-op leaves its bytes unchanged. Publish the
-ownership lock after the operation's target effects verify; a region-only edit
-never establishes whole-file ownership of its authored host. Skip an unavailable
-lock write without blocking the operation.
-
-## Status And Boundary
+## Route Sharing
 
 Update preserves recorded route-sharing facts. Its generated navigation follows
 the [shared sharing boundary](../../shared-operation-contract.md#route-sharing),
 so updating payload content does not restore private child rows. Private managed
 files retain their ordinary Update comparison and effect rules.
-
-This is the accepted current Crystallized Behavior Contract for the current
-`open-forge update` command. It defines deterministic request resolution,
-Framework ownership receipts, current/intended comparison, semantic
-fingerprints, generated projection, normal/force/prune planning, preflight,
-dry-run, application, verification, recovery, result formation, and
-technology-neutral conformance.
-
-The [Interface Contract](interface.md) defines public syntax, flags, statuses,
-output, errors, examples, and non-goals. `install` owns establishment and
-initial force. The [Shared Result
-Coordinates](../shared/result-coordinates/interface.md) define the shared JSON
-result schema and exit mapping. The [Ownership And Source Alignment Technical
-Design](../../technical-designs/lifecycle-provenance.md) defines ownership serialization and current source alignment, while the [CLI Architecture](../../architecture.md)
-defines cross-cutting implementation structure. This behavior does not duplicate
-those mechanics or claim their Gate 5 proof.
 
 ## Complete Typed Flow
 
@@ -66,122 +44,48 @@ validated command input
   -> one typed result
 ```
 
-Update never chooses a safe subset when another selected effect is blocked,
-incomplete, ambiguous, or unsafe. A verified no-op has no synthetic write.
-Dry-run and application share request resolution, current facts, comparison,
-intended state, plan, preflight, and pre-effect status.
+If any chosen effect is blocked, incomplete, ambiguous or unsafe, Update can't apply a subset. A verified no-op writes nothing.
 
-## Request And Workspace Resolution
+## Request And Workspace
 
-The resolver:
+Resolve the [Update syntax](interface.md#syntax) and [flags](interface.md#flags) before reading the workspace. Reject reinstall forms. Collapse repeated Boolean flags independently. Neither force nor prune implies the other. Automatic mode adds no flags and bypasses no safety checks.
 
-1. Accepts direct root `update` with no operand and rejects source, package,
-   Framework-group, root-init, remove, reinstall, and generic apply forms.
-2. Resolves shared help/version before workspace or lifecycle work.
-3. Collapses repeated Boolean `--force`, `--prune`, `--automatic`, and
-   `--dry-run` flags idempotently.
-4. Selects exactly CWD or exactly `--workspace`, with no upward, Git-root,
-   nested-root, marker, or nearby-source discovery.
-5. Keeps authority dimensions independent. Force never enables prune; prune never
-   enables force; automatic never enables either.
-
-After a complete plan and preflight, a prompt-capable human apply with at least
-one effect and without `--automatic` asks exactly once before lease acquisition.
-Trimmed `y` and `yes` answers are accepted case-insensitively. Refusal, end of
-input, or cancellation returns `cancelled` without a lease, recovery bundle,
-or workspace write. Verified no-op, effect-free `completed-with-warnings`, dry-run, automatic,
-JSON, and redirected or otherwise non-prompt-capable execution never prompt or
-consume input. A non-prompt-capable human apply that would write is `invalid-input`
-without explicit automatic mode. Automatic never supplies force or prune.
-
-Workspace validation establishes lexical and physical containment and exact
-identity. Missing, unavailable, non-directory, escaping, or aliased identity is
-`blocked`. The source resolver admits only the embedded current Framework and
-returns `incomplete` for safe unavailable payload facts or `blocked` for unsafe
-source identity. The CLI distribution embeds Framework and first-party Extension
-assets with deterministic inventory and hash proof; this is distributed source
-identity, not workspace or runtime implementation evidence.
-
-Resolve that inventory through the neutral Framework distribution capability
-over ordinary .NET embedded resources. Runtime never reads the repository source
-tree.
+Check the exact workspace's lexical and physical containment and identity.
+A missing, unavailable, non-directory, escaping or aliased workspace is `blocked`.
+Resolve the [embedded inventory](../../technical-designs/embedded-payload.md#boundary) with the same reader as Install and Framework-aware Route Init. The [source rules](interface.md#workspace-and-source) distinguish unavailable content from unsafe identity.
 
 ## Trusted Lifecycle Resolution
 
-Read the forgiving `.agents/open-forge.lock.json` ownership record. Missing,
-stale, unreadable or unknown schema metadata never establishes an integrity
-gate. Unknown ownership contributes no claims, and matching existing bytes do
-not establish new receipts. Uninterpretable recorded destinations produce
-`update.ownership-observation` (info, no inferred effects).
+Read the [ownership lock](interface.md#ownership-and-current-state) as a best-effort record. Missing, stale, unreadable or unsupported metadata doesn't impose an integrity check. Unknown ownership gives no claims. A match in bytes or meaning never establishes ownership. Ignore legacy files without reading, converting, rewriting or deleting them.
 
-Only actual Framework file or region effects establish new receipts. The single
-lock publication preserves unaffected Framework receipts and Extension/Library
-sections. A skipped publication reports none/not-requested; verification never
-claims skipped ownership was published. No legacy file is read, converted,
-rewritten or deleted.
+Require an ordinary, contained main-root directory. Check reserved paths, portable aliases, allowed destinations, other owners, target identity and the limits of managed and generated regions. A whole-file receipt permits whole-file effects. A region receipt permits changes only to its named block. Skip a matching unowned file without creating a receipt. Different or uninterpretable unowned content blocks the plan. A competing owner blocks it even when content matches.
 
-The main-root container must be an ordinary contained directory. Reserved paths,
-portable aliases, destination admission, other owners, target identity and
-managed/generated boundaries remain safety checks. Current payload alignment
-identifies intended source at operation time; no source path, baseline hash,
-workspace binding or fingerprint policy is stored in ownership.
+### Local Route Adoption
 
-### Local Route Adoption During Update
+Only a complete, trustworthy ownership reading and an existing Framework registration allow Update to consider compatible documents under the chosen standard local routes. Apply all exact-file, directory and category exclusions to candidates. Keep the full source catalogue and all inputs for strict validation. Excluded, malformed, foreign, ambiguous or unsafe facts still produce the usual diagnostics. Never infer effects from them.
 
-Update may form local-route adoption candidates only when the ownership
-observation is complete and trustworthy and the Framework registration is
-present. It considers compatible documents under selected standard local
-routes. Candidate paths are filtered through
-`FrameworkPayloadSelection.IncludesPath`, including all exact-file,
-directory-descendant, and category exclusions. The complete source catalogue
-and strict projection inputs remain intact so excluded, malformed, foreign,
-ambiguous, or unsafe facts continue to produce the existing block diagnostics;
-they never become guessed effects. An absent, unknown, incomplete, or
-unregistered Framework state cannot be established through adoption.
+The [adoption design](../../technical-designs/lifecycle-provenance.md#update-user-adoption-targets) defines how the planners filter paths and keep these targets separate from Framework receipts.
 
 ## Semantic Comparison
 
-Compare fresh current content with intended embedded or generated content.
-Intended payload is rendered in the workspace's frontmatter form before the
-existing comparison policy is applied. Update never asks for the form or writes
-the settings key. Invalid settings retain the existing invalid or unavailable
-boundary.
-No stored baseline participates. `same` means semantic agreement, `changed`
-means disagreement, `missing` means actual absence, and `format-only` means
-semantic agreement with different exact bytes. Source alignment is nullable
-for retired whole-file receipts and derived regions.
+Render the bundled payload in the workspace's frontmatter form. Compare fresh current content with the intended bundled or generated content. Never use a stored baseline. Update never asks for the form or writes the settings key. Invalid settings retain the existing invalid or unavailable boundary.
 
-Supported Markdown uses conservative parser-derived semantic identity, excluding
-generated Entries interiors from authored identity. Unsupported content uses
-exact bytes. Fresh exact bytes support expected-state checks, recovery and
-verification; no comparison hash is persisted in ownership.
+Use the [current source alignment](../../technical-designs/lifecycle-provenance.md#current-source-alignment-and-comparison) for this operation. It can be null for retired whole files and derived regions. For supported Markdown, compare parser-derived meaning conservatively, excluding generated `Entries` bodies from authored content. Compare unsupported content by exact bytes. Keep fresh exact bytes for expected-state checks, recovery and verification.
 
-## Intended State And Projection
+### Comparison States
 
-The planner forms one hypothetical post-update workspace from current authored
-content plus only the effects admitted by normal, force, prune, and bounded
-local-route adoption authority. It preserves user-added routes, overwrite
-companions, intentionally absent defaults, Extension paths, unknown files, and
-all outside bytes.
+- `same` - the current and planned content agree in meaning.
+- `changed` - they differ in meaning.
+- `missing` - the target is absent.
+- `format-only` - the meaning matches but the exact bytes differ.
 
-For an eligible managed workspace, shared topology and document planners form
-adoption route facts and intended document bytes before generated projection.
-They complete only missing required native Skill fields and required resource
-catalogue documents, retaining valid or unknown frontmatter, optional fields,
-body bytes, encoding, newlines, and companion files. Metadata and generated
-Entries changes for one path become one exact physical effect. Adoption targets
-remain separate from owned Framework comparisons; local authored files have
-no Framework source-asset path, are not counted as bundled payload, and receive
-no whole-file Framework receipt. A verified generated Entries region may
-receive its own region receipt. This bounded stage does not change Index, the
-global parser, or the global projector.
+## Planned Workspace
 
-The current Index projection derives every affected generated `Entries` body from
-that intended authored topology and metadata. Generated lines never supply
-topology or metadata, and package or embedded generated interiors are not copied.
-Only valid bounded generated interiors may change. A missing, duplicate,
-reversed, nested, misplaced, or ambiguous boundary blocks before the first
-effect. Update never starts a hidden index subprocess.
+Build a proposed workspace from current authored content and only the effects allowed by the request and local adoption rules. Keep user-added routes, overwrite companions, intentionally absent defaults, Extension paths, unknown files and bytes outside the changes.
+
+Before generating navigation, form local route facts and planned document bytes for [eligible adoption](#local-route-adoption). Complete only the [required local content](interface.md#local-route-adoption). For an eligible local entrypoint with no `Entries` section, the planner can add one only at a safe top-level position. Combine metadata and generated changes to one path into one physical effect.
+
+Use the current Index rules to derive affected `Entries` bodies from planned routes and metadata. Never use generated lines as route or metadata input or copy generated bodies from a package. At this stage, a missing, duplicate, reversed, nested, misplaced or ambiguous section blocks all effects. Change only the body of a valid section. Update never starts a hidden Index subprocess or changes the shared parser, Index rules or projector.
 
 Root/provider planning admits only absent-host creation when supported, bounded
 append to a valid host with no boundary candidate, or replacement inside
@@ -195,20 +99,13 @@ confirmation, and expected-state rules. Dry-run reports that conversion without
 writing. No migration flag or additional force requirement is needed. Missing,
 reversed, duplicate, mixed, or otherwise ambiguous boundaries
 block the complete plan. A heading without its named footer never captures the
-user suffix or the end of the file. Outside bytes remain unchanged. Index is
-unchanged and remains navigation-only. Force is not managed-host boundary-repair
-authority.
+user suffix or the end of the file. Keep all outside bytes unchanged. Index still handles navigation only. Force can't repair a managed host.
 
 ## Normal Plan
 
-Ordinary Update replaces edited owned Framework content, restores missing owned
-current targets, creates safe absent current targets, adopts compatible local
-route documents under the admission above, and projects affected navigation.
-Semantic equality preserves current formatting. For an owned root host in the
-exact legacy form, ordinary Update treats conversion to the
-canonical heading and footer form as the normal replacement. `--automatic`
-selects that replacement under the same safety rules, and preview reports it
-without applying it. `removedCategories`
+Use the [comparison table](interface.md#current-and-intended-comparison) to plan each target. Count edited and missing owned content as replacements and restorations. Neither condition blocks Update or adds a separate finding.
+
+`removedCategories`
 excludes payloads beneath each named root category from reinstatement.
 `removedFiles` excludes exact canonical workspace-relative file destinations
 from whole-file and generated-region planning, including root managed hosts. The
@@ -221,94 +118,30 @@ Force, prune, and automatic mode
 do not bypass it. Existing content and receipts outside selected effects remain.
 Removing an entry explicitly allows a later Update to restore that destination.
 
-For an already installed Framework with a readable registration, that restoration
-includes ordinary missing parent directories required by the selected current
-payload. Plan each directory creation, show it in preview and results, and
-revalidate its absence and contained ancestors under the same lease before
-creating it. A directory is not created when an exclusion covers it. Links,
-aliases, conflicting files and other unsafe ancestors block the plan. An empty
-main-root directory without Framework registration does not authorize this
-restoration behavior. Schema or release metadata alone does not invalidate an
-otherwise readable registration.
+For an installed Framework with a readable registration, plan each missing ordinary parent directory needed by a chosen current payload. Under the same lease, check again that each directory is absent and its ancestors are contained before creating it. Don't follow links. Never create excluded directories. If a selected effect still needs an excluded parent, block the plan with `TargetUnsafe`. Links, aliases, conflicting files and other unsafe ancestors block the plan. An empty main root without Framework registration doesn't permit restoration. Schema or release metadata alone doesn't invalidate an otherwise readable registration.
 
-Whole-file receipts authorize whole-file effects. Region receipts authorize
-only the named block, preserving outside host bytes. Existing unowned content
-is never adopted merely because it matches; a conflicting unowned destination
-blocks the complete plan.
+### Retired Files
 
-### Force
+Apply the [prune checks](interface.md#prune) before scheduling a deletion and releasing the retired whole-file receipt. Without `--prune`, keeping retired content still allows independent safe updates. An absent retired path needs no parent creation or deletion.
 
-`--force` remains accepted but grants no additional authority or safety bypass.
+## Preview And Confirmation
 
-### Prune
+Apply the [dry-run rules](../../shared-operation-contract.md#--dry-run) to the complete plan. Show replacements, restorations, requested prune deletions, preserved content, comparisons, generated navigation, planned lifecycle publication, recovery requirements and diagnostics. Preview creates no temporary or formatter output and can't confirm application-time checks, verification, publication or recovery.
 
-`--prune` additionally removes retired whole-file receipts whose paths still
-exist, are admitted by shared `allowInstallPaths` (the primary content locations are implicit), and
-pass reserved-path, physical identity, other-owner and recovery checks. Edited
-retired content remains eligible. An absent retired path has no deletion effect;
-its obsolete receipt may be released. A region receipt never authorizes deleting
-its host. Without prune, present retired content is preserved with
-`completed-with-warnings` while independent safe updates may proceed.
-
-Changed owned content and missing owned content are represented by the normal
-replacement and restoration effects and their counts. The root Update findings
-catalogue has no separate finding for either condition; neither one blocks the
-ordinary reconciliation.
-
-## Automatic And Dry-Run
-
-Automatic mode selects only safe normal effects for the fixed Framework subject.
-It updates owned current content and preserves retired content unless prune
-was explicitly selected. It never selects extra flags or bypasses safety.
-
-Dry-run consumes the same complete plan and preflight as application. It reports
-safe replacements/restorations, explicit prune deletions, preserved facts,
-semantic comparisons, generated projections, lifecycle changes that would be
-published after verification, recovery-bundle requirements, and diagnostics.
-It writes no payload, generated region, lifecycle section, recovery bundle, temporary
-artifact, or formatter output. It cannot claim application-time revalidation,
-verification, publication, or bundle-handling success. It forms the same pre-effect
-planning status as application but never produces an apply-time `failed` or
-`cancelled` result because it performs no effects. A planning or read failure
-and caller cancellation before effects retain their own event meaning.
+For an application with effects, follow the [confirmation rules](interface.md#prompts) after preflight and before taking the lease or preparing recovery. Confirmation continues the existing plan without changing its scope.
 
 ## Preflight, Application, Verification, And Recovery
 
 Preflight validates all selected target identities, source bytes, semantic
 comparisons, route and generated boundaries, ownership, containment, cross-
 section preservation, expected state, recovery-bundle readiness, and
-verification conditions. One failed condition blocks the complete plan. Before
-the first target effect, one immutable local schema-v1 ZIP
-bundle covers every existing-target effect (`Replace`, `ReplaceGeneratedRegion`,
-or `Delete`) in the complete operation.
-Its source-generated `manifest.json` and streamed ordinal payload
-entries contain command/operation/workspace identity, ordered relative targets,
-change kinds, exact prior bytes/lengths/hashes, payload names, and intended final
-absence or length/hash. `Create` and semantic/byte no-op effects have no entry
-and create no bundle. Preparation uses CreateNew under the exact draft name in
-`.open-forge-state/recovery/v1/<workspace key>/`, closes and reopens
-for semantic manifest, exact ordered entry, length, hash, and payload-byte
-validation, moves within the same directory to the deterministic final name, and
-reopens and verifies it. Only the valid final ZIP forms the opaque
-`RecoveryBundlePreparation`; the draft remains `Incomplete`. Unavailable storage
-is `incomplete` before effects; malformed, mismatched, or colliding final facts
-are `blocked` before effects.
+verification conditions. One failed condition blocks the complete plan.
 
-For a prompt-capable human apply that would write, confirmation occurs after
-this complete preflight and before the workspace lease or recovery preparation.
-Confirmation continues the already formed plan; it never replans or widens
-authority.
+After any required confirmation, acquire the [workspace lock](../../technical-designs/mutation-and-recovery.md#persistent-workspace-lock) before workspace effects. An active handle blocks the plan. The lock coordinates writes and provides no lifecycle, history or recovery evidence.
 
-Before the first workspace effect, the implementation obtains the actual OS lock
-for the persistent reusable path under
-`.open-forge-state/workspace.lock` defined by the [Mutation And Recovery
-Technical Design](../../technical-designs/mutation-and-recovery.md). It holds one read/write `FileShare.None` handle and never writes
-metadata, deletes, or truncates the
-lock file. An active handle blocks the plan; the lock is not lifecycle authority,
-history, or recovery evidence.
+Under the lease, revalidate the complete plan immediately before effects. Before the first target effect, prepare and verify one immutable [recovery bundle](../../technical-designs/mutation-and-recovery.md#recovery-bundle) for all `Replace`, `ReplaceGeneratedRegion` and `Delete` effects. `Create` and semantic or byte no-ops have no entry and require no bundle. Unavailable storage gives `incomplete`. Malformed, mismatched or colliding final bundle facts give `blocked`. Both stop Update before effects.
 
-Application revalidates the complete plan immediately before effects and each
-volatile target immediately before its effect. The `FileChangeApplier` requires
+Recheck each volatile target immediately before its effect. The `FileChangeApplier` requires
 the matching verified bundle preparation for every existing-target effect and
 performs one final effect for each target. It applies complete planned bytes or
 bounded deletion effects, verifies each effect and the complete resulting
@@ -316,56 +149,25 @@ Framework projection, then publishes effect-backed Framework ownership atomicall
 unrelated sections in one canonical UTF-8 lock. Unchanged canonical receipts
 need no publication.
 
-Adoption uses this same complete preflight, lease, exact-byte revalidation,
-recovery, application, and verification pipeline. A user-authored adoption
-effect remains separate from Framework-owned payload comparisons and receipts.
+Adoption follows the same preflight, lease, exact-byte checks, recovery, application and verification steps.
 
-After target and ownership verification, reopen and verify the recovery bundle
-identity and retain it. Successful retention is complete with the exact bundle
-path. Regardless of Git tracking,
-point at the recovery bundle. No Git executable runs. Interruption or partial
-failure retains recovery and reports observed residual state. The foundation
-never restores automatically; explicit Cleanup owns deletion separately.
-A later request forms fresh facts and never replays a saved plan, receipt,
-journal, history, or progress record.
+If lock publication was skipped, final verification can keep an informational ownership finding. Verify that the resulting plan needs no effects, the raw ownership reading and expectation still match and every applied content effect checks out. If a lock write was planned, verify the exact planned bytes.
 
-## Formatter Boundary
+If Update prepared a bundle, reopen it after target and ownership verification. Verify its identity and keep it for [review](interface.md#recovery). On interruption or partial failure, keep recovery data and report the actual state left behind. Each new request starts from fresh facts without replaying a saved plan, receipt, journal, history or progress record.
 
-The accepted conservative formatter direction allows Update to detect supported
-formatter configuration and advise the user to exclude the primary content locations or intentionally
-format and review before commit. It does not execute a formatter, choose one,
-change files for formatting, or persist formatter state. Format-only semantic
-equality is an observation, not a lifecycle mutation.
+## Formatter Advice
+
+If Update detects a supported formatter configuration, it can advise you to exclude the primary content locations or format and review before committing. Update never chooses or runs a formatter, changes files for formatting or stores formatter state.
 
 ## Result Formation
 
-One typed result records exact workspace and source, mode, trust and coverage,
-current/intended comparisons, safe and authority-selected effects, path-sorted
-adoption migrations, preserved retired content, generated projection,
-lifecycle publication,
-recovery-bundle facts, verification, residuals, status, and at most one next
-action.
-Human and JSON renderers consume it once.
+Form one typed result. Each renderer reads it once. For every status, keep the exact workspace, mode, force, prune and automatic flags, nullable source, comparisons, nullable generated navigation, effects, migrations, lifecycle, recovery, verification and findings. Keep source and generated navigation as complete values when present. Use empty collections for absent rows. Include trust, coverage, preserved retired content, residual state, status and at most one next action. The [JSON data by level](interface.md#json-data-by-level) defines which fields appear in the report.
 
-Each migration retains its path, actions, metadata fields, derivation sources,
-and `planned` or `applied` outcome. Only the matching verified non-directory
-physical effect permits `applied`; preview, cancellation, unstarted work, and
-unverified effects remain `planned`. Migration facts do not add findings,
-warnings, ownership, or history and do not change status.
+Keep ordered logical authored and generated changes within each physical effect. One path has one application outcome and, when covered, one recovery entry.
 
-The typed result forms exactly the ordered command-local JSON graph frozen by
-the Interface: mode, force, prune, automatic, atomic nullable source,
-comparisons, atomic nullable generated navigation, effects, lifecycle, recovery,
-verification, and findings. All top-level properties are present for every
-status, and arrays are empty rather than null. Each physical effect contains its
-ordered logical authored and generated changes, so one physical path has one
-application outcome and one recovery entry without hiding the logical
-comparison meaning. Ownership receipts remain limited to verified Framework
-payloads and authorized generated regions. Findings expose exactly `code`,
-nullable `target`, and non-empty `cause`; their status comes from the finite
-Interface code map rather than a duplicated wire member. Finding order follows
-that declaration sequence, then null target before ordinal non-null target,
-then ordinal cause.
+Sort migrations by ordinal path. Only a verified matching non-directory effect gives `applied`. Preview, cancellation, unstarted work and unverified effects give `planned`. Migration rows add no findings or warnings and don't change status.
+
+For each finding, keep its `code`, nullable `target` and non-empty `cause`. Derive its status from the code without adding a separate wire field. Sort by code in declaration order, then by target with null first, then by cause. Compare targets and causes ordinally. See the [findings catalogue](interface.md#findings-catalogue) for the public codes.
 
 Result formation uses `invalid-input` before operation work; then ordinary
 precedence `blocked` > `incomplete` > `completed-with-warnings` > `completed`.
@@ -380,40 +182,18 @@ stderr.
 
 ## Behavioral Conformance
 
-Evidence covers syntax and confirmation, current/intended comparison, ordinary
-replacement/restoration, explicit prune, removed categories, unowned content,
-shared destinations, region-only ownership, portable and reserved paths, stale
-and absent receipts, and unchanged bytes outside selected effects. Recovery
-checks prove preparation before deletion, exact prior bytes, retention, final
-ownership verification and fresh reruns. Snapshots cover the existing single
-publication outcome and both views; native checks verify the same behavior.
-Dry-run writes nothing. No formatter or Git executable runs.
+Check [public conformance](interface.md#public-conformance), unowned content, portable paths and unchanged bytes outside the chosen effects. Check final ownership, fresh reruns and that Update runs neither Git nor a formatter. Compare snapshots of the single publication result in both views with native behavior.
 
-Final verification may retain an informational ownership observation when lock
-publication was skipped. It still verifies an effect-free intended projection,
-the same raw ownership read state and expectation, and every applied content
-effect. When a lock write was planned, its exact intended bytes must verify.
+### Managed Hosts
 
-Managed-host evidence covers canonical heading and footer output for both hosts,
-exact legacy comment input, normal and automatic Update conversion, dry-run
-preview, source/dogfood parity, unchanged prefix and suffix bytes, and
-root-level parsed spans. Incomplete, reversed, duplicate, mixed, and otherwise
-ambiguous boundaries block without writes, and a heading without its footer
-never captures the user suffix or end-of-file.
+Check both hosts against the [planned workspace](#planned-workspace) rules. Cover heading and footer output, exact legacy comments, normal and automatic conversion, dry runs, agreement between source and dogfood copies, parsed root-level spans and unchanged prefix and suffix bytes. Check that incomplete, reversed, duplicate, mixed or ambiguous markers block all writes and that a missing footer never extends a block to the end of the file.
 
-Local-route evidence proves complete-ownership and Framework-presence admission,
-full exclusion filtering with strict source and projection inputs, preservation
-of optional and unknown document content, one exact physical effect for
-combined metadata and Entries changes, and separation from Framework payload
-provenance/counts and whole-file ownership. Dry-run, cancellation, apply,
-partial failure, repeat Update, malformed or foreign facts, and excluded files
-retain the same lease, recovery, application, verification, and zero-effect
-block guarantees.
+### Adoption Checks
+
+Check the registration, ownership and exclusion rules with strict source and navigation inputs. Verify that optional and unknown content survives, each path has one combined effect and local files stay separate from Framework payload sources, counts and whole-file ownership.
+
+Test preview, cancellation, application, partial failure and repeat Update. Include malformed, foreign and excluded files. Check the same lease, recovery, application and verification rules in each case. A blocker must prevent all effects.
 
 Directory creation follows the installed-Framework and exclusion boundaries in
 [Normal Plan](#normal-plan). A missing retired path requires neither parent
 creation nor deletion.
-
-## Workspace Runtime Boundary
-
-Locking and new recovery bundles follow [Runtime State Of Writing Commands](../../shared-operation-contract.md#runtime-state-of-writing-commands).

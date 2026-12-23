@@ -6,6 +6,9 @@ open-forge:
 ---
 
 # Help Interface Contract
+`help` explains built-in topics without selecting or installing a workspace.
+
+See the [shared rules](../_contracts.md#shared-rules).
 
 ## Status And Authority
 

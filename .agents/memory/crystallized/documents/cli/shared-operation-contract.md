@@ -7,9 +7,13 @@ open-forge:
 
 # Shared CLI Operation Contract
 
+The shared operation contract defines how Open Forge commands check inputs, apply changes and report results.
+
+For example, a dry run uses the same plan and preflight as an application. It stops before taking the workspace lease or writing files.
+
 ## Workspace Layout
 
-Every workspace operation uses the context folder selected by the optional settings v4 `mainRoot`, defaulting to `.agents`, together with native Skills at `.agents/skills`. Settings and ownership stay at `.agents/open-forge.json` and `.agents/open-forge.lock.json`. Host files and `.open-forge-state/` stay at the workspace root. New settings declare v4 without inserting an absent default `mainRoot`. Unrelated rewrites preserve existing declarations. Older CLIs do not support custom roots.
+Every workspace operation uses the context folder selected by the optional `mainRoot` introduced in settings v4, defaulting to `.agents`, together with native Skills at `.agents/skills`. Settings and ownership stay at `.agents/open-forge.json` and `.agents/open-forge.lock.json`. Host files and `.open-forge-state/` stay at the workspace root. New settings declare v5 without inserting an absent default `mainRoot`. Unrelated rewrites preserve existing declarations. Older CLIs do not support custom roots.
 
 Literal workspace operands and recorded installed paths remain literal. Package coordinates map to installed destinations before exclusions, permissions, collisions and ownership checks. Loading membership and mutation permission remain separate from content placement.
 
@@ -48,6 +52,57 @@ is optional reusable shape and context. It is not authority for current Open
 Forge command semantics. This Contract and the command-local contracts control
 the accepted Open Forge behavior.
 
+## Ownership Receipts
+
+Framework Install, Update and Route Init record the parts they manage in
+`.agents/open-forge.lock.json`. Whole files have path receipts. Root `AGENTS.md`
+and `CLAUDE.md` have `open-forge` region receipts, even when the operation
+creates the host file. Generated Entries have `entries` region receipts.
+A region edit gives no ownership of the rest of its host.
+
+Publish the lock after the target effects verify. Keep unaffected verified
+ownership, including receipts for unchanged bytes on a no-op. A missing or
+unwritable lock grants no wider ownership. Ordinary Install, Update and Route
+Init skip an unavailable lock write without blocking the operation.
+[Install configuration](contracts/install/behavior.md) must verify its
+route-sharing registration before applying Gitignore.
+
+## Ownership And Target Checks
+
+Status and Doctor read ownership from `.agents/open-forge.lock.json` through the shared forgiving
+reader. Framework, Extension, and Library claims remain separate. Neither the
+old lifecycle document nor the old Library record provides ownership facts.
+An absent, unreadable, nonordinary, malformed, or uninterpretable lock supplies
+no usable claims and produces an informational ownership observation, without
+blocking the command or reconstructing ownership from files. Read-only commands
+never create or repair the lock. Actual source, target, route, and recovery
+boundaries still determine their own coverage and findings.
+
+Compare disk content with the running embedded Framework payload or the current Extension
+source recorded by its owner. A recorded version or stored content hash does not
+control comparison. Missing targets are `missing`. Unavailable reads or intended
+sources are `unavailable`. Unsafe physical or Markdown boundaries are
+`blocked`. Comparable content is `current` when equal and `changed` otherwise.
+The existing immutable `open-forge-markdown-v1` policy normalizes line endings
+and eligible generated content only. Authored whitespace and final newlines matter. Non-Markdown Extension payloads use exact bytes.
+Comparison evidence is computed during the invocation and stores no baseline.
+
+Intended content is the selected payload rendered in the workspace's frontmatter
+form before the existing comparison policy is applied. An unedited owned target
+in the other form reports the existing changed-target findings with Update
+advice. Invalid settings retain the existing invalid or unavailable boundary.
+
+Root managed hosts compare only their `open-forge` region. Scoped Framework
+entrypoints use the existing canonical payload alignment. Ambiguous or missing
+alignment makes intended comparison unavailable. Generated Entries compare with
+the current authored route projection, without consulting stored fingerprints.
+
+Lifecycle states describe the coverage each command could check.
+`absent` still requires independent complete footprint and recovery inspection.
+No lock or matching file alone proves absence or ownership. Readable claims can
+still be reported while their source is unavailable. An unavailable lock yields
+an observation, not an installation error or a trusted empty inventory.
+
 ## Frontmatter Form
 
 The authored settings file `.agents/open-forge.json` accepts `frontmatter` with
@@ -55,6 +110,8 @@ the string value `root` or `scoped`. An absent key means scoped. Unsupported
 values are invalid settings. This setting controls
 output, not reading. Every workspace reads both forms under the [Markdown
 Syntax contract](../framework/markdown/syntax.md#frontmatter).
+Generated metadata uses the selected Open Forge values. Authored frontmatter
+projections preserve the complete original block.
 
 New route metadata, new maintenance headers and Install adoption use the selected form. Index and affected-closure Repair complete a partial header in its existing form, keeping supplied fields and body bytes. Framework and
 Extension delivery renders mapped content `.md` files, except `SKILL.md`,
@@ -70,6 +127,10 @@ workspace's form before applying the existing comparison policy. Source
 inventory hashes continue to identify repository bytes. Rendering neither
 establishes ownership nor changes the fingerprint policy. Invalid settings
 retain each command's existing invalid or unavailable boundary.
+
+## Runtime storage
+
+Reserve `.open-forge-state/` for runtime files. Exclude the subtree before reading or traversing sources, even without Git ignore rules. Neither a direct path nor a link into it makes a file eligible as a source or writable package destination.
 
 ## Link Scope
 
@@ -488,7 +549,7 @@ the default. A command's catalogue defines the facts that `standard`, `full` and
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Headline        | The first line is one complete sentence stating the outcome. There is no `Status:` line, ever.                                                                                                                                                                                                                          |
 | Levels          | The [Global CLI Flags Interface Contract](contracts/shared/global-flags/interface.md) defines `minimal` (the default), `standard`, `full`, and `debug`, and the detail each level adds.                                                                                                                                 |
-| Listing ladder  | `minimal` lists errors and, except for `doctor`, warnings. `standard` lists warnings for `doctor` too. `full` and `debug` list info. Everything not listed is counted.                                                                                                                                                  |
+| Listing ladder  | By default, `minimal` lists errors and warnings. [Doctor](contracts/doctor/interface.md#human-output) includes warnings in minimal text but adds them to JSON at `standard`. `full` and `debug` list info. Count unlisted findings too.                                                                                                                                                  |
 | Filter          | The [Global CLI Flags Interface Contract](contracts/shared/global-flags/interface.md) defines repeatable `--detail-filter <severity>`; it replaces the listing ladder with exactly the given severities at any level. `all` lists everything. The per-finding depth still follows the level. Counts are never affected. |
 | Depth per level | `minimal`: subject, one-line cause, one action. `standard`: adds the reason for the action and per-finding actions. `full`: adds evidence, candidates with why they were included, provenance, hashes, codes. `debug`: adds run diagnostics on stderr.                                                                  |
 | Payload         | Requested rows, content and mutation receipts are never shortened by a level. Every replaced, restored, deleted, kept or rewritten path is listed at `minimal`. Created paths are listed at `minimal` except in Framework `install`, which summarizes them by count and directory and names the lock file.              |
@@ -593,9 +654,9 @@ the command file.
 
 ### Findings catalogues
 
-The findings catalogue in a command's Interface is that command's finite error
-and warning vocabulary. Findings keep their code, severity, family, subject and
-cause; detail filtering affects display only. A blocked, failed or cancelled
+The findings catalogue in a command's Interface gives its finite error and
+warning vocabulary. Findings keep their code, severity, family, message, subject,
+cause and next action when available. Detail filtering affects display only. A blocked, failed or cancelled
 result prevents further effects according to the catalogue.
 
 ### Repetition, Results, And Streams
@@ -673,8 +734,8 @@ validated command input
   -> current facts
   -> read result or complete mutation plan
   -> complete preflight when mutating
-  -> lease acquisition and under-lease revalidation
   -> preview or application consent
+  -> lease acquisition and under-lease revalidation when required
   -> immediate per-effect checks and monotonic apply
   -> verification and recovery-disposition reporting
   -> optional bounded post-processing
@@ -757,12 +818,15 @@ as Library operations do. Exact store, ZIP, manifest, draft/final,
 bounded-validation, and callable mechanics live in the [Mutation And Recovery
 Technical Design](technical-designs/mutation-and-recovery.md).
 
-Before post-verification deletion begins, handled application, verification, or
-cancellation outcomes stop new effects and report the actual residual draft or
-final path; a valid final bundle remains when preparation completed.
+Before post-verification deletion, a handled failure during application,
+verification or publication, or a cancellation, stops new effects. Report the
+actual residual draft or final path. If preparation finished, the valid final
+bundle stays in place.
 
-After whole-command verification succeeds, the command deletes only its
-positively recognized bundle. `Deleted` with disposition `Removed` permits
+After whole-command verification, follow the command's bundle policy.
+Framework Update, Extension Update and Extension Remove verify and keep their
+bundles for review. When the command calls for deletion, delete only the
+positively recognized bundle created by this operation. `Deleted` with disposition `Removed` permits
 normal completion. `Failed` with positively observed disposition `Retained`
 keeps target effects successful and produces `completed-with-warnings` with the
 exact recovery path and cleanup guidance. `Failed` with disposition `Unknown`
@@ -887,7 +951,7 @@ explicit:
 ```text
 open-forge extension install development-toolkit --automatic --dry-run
 open-forge extension update development-toolkit --force --prune --dry-run
-open-forge extension remove development-toolkit --prune --automatic --dry-run
+open-forge extension remove development-toolkit --automatic --dry-run
 ```
 
 The Extension contracts own the exact source universe, package identity,
@@ -950,8 +1014,8 @@ content on its own. Read-only `extension list` and `extension inspect` reject
   applies only declared relative file-link and real-parent-directory effects,
   verifies them, and publishes the Library record last. Source bytes never
   become effects.
-- Successful commands delete their command-owned bundle only after whole-command
-  verification. `Deleted`/`Removed` permits normal completion;
+- When the command calls for deletion, it deletes its own bundle only after
+  whole-command verification. `Deleted`/`Removed` permits normal completion;
   `Failed`/positively observed `Retained` preserves successful target effects
   with `completed-with-warnings`, the exact recovery path, and cleanup guidance;
   and
@@ -990,7 +1054,7 @@ content on its own. Read-only `extension list` and `extension inspect` reject
 
 ### Runtime State Of Writing Commands
 
-Writing commands acquire `.open-forge-state/workspace.lock` for the selected physical workspace. They prepare new recovery bundles at `.open-forge-state/recovery/v1/<workspace key>/`. The live handle owns the lock. A leftover or nonempty sentinel does not block a writer. Dry runs, refusals, observers and verified no-ops create no runtime state. The legacy per-user lock bridge ends at 1.0. `OPENFORGE_DATA_HOME` controls only that bridge and old bundles. See the [mutation and recovery design](technical-designs/mutation-and-recovery.md#persistent-workspace-lock) for the bridge gap and typed failures.
+When a command needs a workspace lease, it acquires `.open-forge-state/workspace.lock` for the selected physical workspace. Writers prepare required bundles at `.open-forge-state/recovery/v1/<workspace key>/`. The live handle holds the lock. A leftover or nonempty sentinel does not block a writer. Dry runs, refusals, observers and verified no-ops create no runtime state. The legacy per-user lock bridge ends at 1.0. `OPENFORGE_DATA_HOME` controls only that bridge and old bundles. See the [mutation and recovery design](technical-designs/mutation-and-recovery.md#persistent-workspace-lock) for the bridge gap and typed failures.
 
 ### Recovery History In Writing Commands
 
@@ -1002,4 +1066,6 @@ Only Busy establishes contention. Lock wording keeps the exact failed path at ev
 
 ### Reading Both Recovery Stores
 
-Read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals remain unknown when coverage is incomplete.
+For Status, Doctor and Cleanup, read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals stay unknown when coverage is incomplete.
+
+At `full` and `debug` detail, JSON lists the stores in read order. Each record includes `kind` (`workspace` or `legacy`), `path`, `coverage`, `candidates` and `cause`. Each command keeps its aggregate fields.
