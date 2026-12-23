@@ -50,8 +50,8 @@ The message names the destination and the problem, and the next step is to choos
 
 The copy starts from the project's files:
 
-- In a Git work tree, Git's own file list: tracked files plus untracked files that Git does not ignore.
-- Without Git, the same walk that [comment discovery](../shared/source-references/interface.md#comment-links) uses: every file except `.git` and nested Git repositories, applying the workspace's `.gitignore` rules.
+- In a Git work tree, Git's own file list: tracked files plus untracked files that Git does not ignore. When a `.git` entry is at or above the project folder but Git cannot list the files, export stops as `export.workspace-unavailable` and writes nothing.
+- Outside a Git work tree, the same walk that [comment discovery](../shared/source-references/interface.md#comment-links) uses: every file except `.git` and nested Git repositories, applying the workspace's `.gitignore` rules.
 - Never `.open-forge-state/`, a symbolic link, a junction or anything inside them. A link is reported as `export.linked-file-skipped`.
 
 The plan then shapes the copy. In the copy, its actions mean:

@@ -46,7 +46,7 @@ Uninstall compares each owned target with the running CLI's payload, using the s
 - **State** is `.agents/open-forge.lock.json`, `.agents/open-forge.json` and the runtime folder `.open-forge-state/`. The runtime folder is the plan's last entry and goes when it holds only its lock and ignore files. When it holds recovery data, is or holds a link, or cannot be read, it stays and the result reports `uninstall.runtime-retained` with the real reason. Retained recovery data adds the `cleanup` next action.
 - **Folders** left empty by these deletions are removed, deepest first. A folder that still holds any file stays.
 
-Only ownership records make a file Open Forge's, with one exception: while they exist, an unowned entrypoint with the [route scaffold](#route-scaffolds) shape counts as installed. Without them uninstall removes nothing, even a file whose bytes match the payload or the scaffold shape. Missing targets need no effect. A target that cannot be read or compared is `uninstall.target-unavailable` and blocks the run, because uninstall cannot tell whether the user edited it.
+Only ownership records make a file Open Forge's, with one exception: while they exist, an unowned entrypoint with the [route scaffold](#route-scaffolds) shape counts as installed. Without them uninstall removes nothing, even a file whose bytes match the payload or the scaffold shape. Missing targets need no effect. Neither does a root host whose managed section is already gone, because the user removed it or an earlier run stopped after rewriting the host. A target that cannot be read or compared is `uninstall.target-unavailable` and blocks the run, because uninstall cannot tell whether the user edited it.
 
 ## What Stays
 
@@ -70,7 +70,7 @@ Its frontmatter may hold only Open Forge keys. Any other line, key or section me
 
 ## Strip And Flatten
 
-`--strip` and `--flatten` apply the [shared parts and flatten](../shared/plain-docs/interface.md#parts) to the documents that stay. Deleted files are not stripped. Strip and flatten run after the removals are planned, so a flatten folder can empty once its scaffold goes.
+`--strip` and `--flatten` apply the [shared parts and flatten](../shared/plain-docs/interface.md#parts) to the documents that stay. Deleted files are not stripped. Without ownership records uninstall strips and moves nothing either. `export` strips a copy of a project Open Forge never installed. Strip and flatten run after the removals are planned, so a flatten folder can empty once its scaffold goes.
 
 ## Preview And Consent
 

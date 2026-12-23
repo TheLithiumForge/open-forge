@@ -12,6 +12,7 @@ using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 using OpenForge.Cli.Core.Commands.Stripping.Shared.Application;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
+using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.IntegrationTests.Commands.Extension.Install;
@@ -71,6 +72,24 @@ public sealed class UninstallBoundaryIntegrationTests
         Assert.False(workspace.Exists(WorkspaceLayout.DefaultMainRoot));
     }
 
+    // The user may remove the section by hand, or an earlier uninstall may rewrite the host and then stop part way.
+    [Fact(DisplayName = "Uninstall plans no effect for a root host whose managed section is already gone and removes the rest"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    public async Task HostWithoutManagedSectionNeedsNoEffect()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("uninstall-host-section-gone");
+        await workspace.InstallAsync();
+        workspace.Write(WorkspaceLayoutNames.AgentHostFileName, Heading);
+        var request = workspace.Request(StripCommandKind.Uninstall, []);
+
+        var preview = await workspace.UninstallAsync(request with { DryRun = true });
+        var result = await workspace.UninstallAsync(request);
+
+        Assert.Equal((CliSemanticStatus.Complete, CliSemanticStatus.Complete), (preview.Status, result.Status));
+        Assert.DoesNotContain(result.Plan, entry => entry.Path == WorkspaceLayoutNames.AgentHostFileName);
+        Assert.Equal(Heading, workspace.Read(WorkspaceLayoutNames.AgentHostFileName));
+        Assert.False(workspace.Exists(WorkspaceLayout.DefaultMainRoot));
+    }
+
     [Fact(DisplayName = "Uninstall deletes a file two Extensions share once"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
     public async Task SharedPackageFileGoesOnce()
     {
@@ -106,6 +125,25 @@ public sealed class UninstallBoundaryIntegrationTests
         var moved = Assert.Single(result.Plan, entry => entry.Action == StripPlanAction.Move);
         Assert.Equal((note, WorkspaceLayout.DefaultMainRoot + "/note.md"), (moved.Path, moved.To));
         Assert.True(workspace.Exists(moved.To!));
+    }
+
+    // The plan deletes the installed loader, so the user's own loader.md would land on a file the same plan removes.
+    [Fact(DisplayName = "Uninstall reports a flatten collision with a file the same plan deletes and writes nothing"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    public async Task FlattenOntoRemovedFileCollides()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("uninstall-flatten-onto-removed");
+        await workspace.InstallAsync();
+        var loader = WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.LoaderFileName;
+        var own = WorkspaceLayout.DefaultMainRoot + "/memory/" + WorkspaceLayoutNames.LoaderFileName;
+        workspace.Write(own, "# Our loader notes\n");
+        var before = workspace.SnapshotHashes();
+
+        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [], WorkspaceLayout.DefaultMainRoot));
+
+        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
+        Assert.Equal((StripFindingCode.FlattenCollision, loader), (Assert.Single(result.Findings).Code, Assert.Single(result.Collisions).Path));
+        Assert.Equal([own], result.Collisions[0].Sources);
+        Assert.Equal(before, workspace.SnapshotHashes());
     }
 
     // Nothing stays managed after uninstall, so a kept edited file is a user document like any other.
@@ -174,19 +212,30 @@ public sealed class UninstallBoundaryIntegrationTests
         Assert.False(workspace.Exists(StripRuntimeFolder.Path));
     }
 
-    [Fact(DisplayName = "Uninstall without ownership records changes nothing, even a file with the scaffold's shape"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    // Strip and flatten change nothing either. A folder that is no longer a registered route, as after a complete
+    // uninstall with --flatten docs, is no reason to refuse.
+    [Fact(DisplayName = "Uninstall without ownership records changes nothing, even with strip and flatten or over a file with the scaffold's shape"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
     public async Task AbsentOwnershipChangesNothing()
     {
         using var workspace = StripIntegrationWorkspace.Create("uninstall-absent-ownership");
         workspace.Write(WorkspaceLayout.DefaultMainRoot + "/notes/_notes.md",
             $"# Notes\n\nNotes.\n\n{RouteScaffoldComposer.AxiomsHeading}\n\n{RouteScaffoldComposer.InheritedAxiomsMarker}\n");
+        workspace.Write(GuideFolder + "/team/a.md", "---\ntitle: A\n---\n# A\n\nSee [the guide](../_notes.md).\n");
+        workspace.Write(WorkspaceLayout.NativeSkillsPath + "/foo/" + SourceFormClassifier.NativeSkillFileName, "---\nname: foo\ndescription: Foo\ntags: [Tools]\n---\n# Foo\n");
+        workspace.Write(Docs + "/rules/rules.md", "# Rules\n");
         var before = workspace.SnapshotHashes();
 
-        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, []));
+        StripResult[] results =
+        [
+            await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [])),
+            await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall,
+                [StripPart.Frontmatter, StripPart.Entrypoints, StripPart.Links], WorkspaceLayout.DefaultMainRoot)),
+            await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Metadata, StripPart.Entrypoints], Docs)),
+        ];
 
-        Assert.Equal(CliSemanticStatus.Complete, result.Status);
-        Assert.True(result.NoOp);
+        Assert.All(results, result => Assert.Equal((CliSemanticStatus.Complete, true), (result.Status, result.NoOp)));
         Assert.Equal(before, workspace.SnapshotHashes());
+        Assert.False(workspace.Exists(StripRuntimeFolder.Path));
     }
 
     [Fact(DisplayName = "Uninstall stops before any write while a Library is attached and points at library detach"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]

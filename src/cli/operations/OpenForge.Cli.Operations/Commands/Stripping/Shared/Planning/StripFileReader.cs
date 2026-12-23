@@ -15,6 +15,7 @@ internal sealed class StripFileReader(PhysicalPathResolver resolver)
     internal string LexicalPath(CliWorkspace workspace, string path)
         => SourceLogicalPath.ToLexicalPath(workspace.LexicalRoot, path);
 
+    // Null when the file cannot be read safely: it resolves outside the workspace, is a folder or cannot be opened.
     internal async ValueTask<FileStateSnapshot?> ReadAsync(CliWorkspace workspace, string path, CancellationToken token)
     {
         var lexical = LexicalPath(workspace, path);
@@ -35,8 +36,16 @@ internal sealed class StripFileReader(PhysicalPathResolver resolver)
             return null;
         }
 
-        var bytes = await File.ReadAllBytesAsync(physical, token).ConfigureAwait(false);
-        return FileStateSnapshot.File(lexical, physical, bytes);
+        try
+        {
+            var bytes = await File.ReadAllBytesAsync(physical, token).ConfigureAwait(false);
+            return FileStateSnapshot.File(lexical, physical, bytes);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Another program can hold the file open, or the account may not read it.
+            return null;
+        }
     }
 
     internal FileExpectation? ReadDirectory(CliWorkspace workspace, string path)

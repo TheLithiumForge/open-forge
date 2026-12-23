@@ -14,17 +14,14 @@ internal sealed record StripFlattenPlan(ImmutableDictionary<string, string> Move
 /// </summary>
 internal static class StripFlattenPlanner
 {
-    internal static StripFlattenPlan Plan(
-        WorkspaceLayout layout,
-        string folder,
-        IEnumerable<string> documents,
-        IReadOnlySet<string> removed)
+    // The documents are the ones that stay after the selection and the entrypoints part.
+    internal static StripFlattenPlan Plan(WorkspaceLayout layout, string folder, IEnumerable<string> documents)
     {
         var prefix = folder + "/";
         var moves = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var document in documents)
         {
-            if (!document.StartsWith(prefix, StringComparison.Ordinal) || removed.Contains(document))
+            if (!document.StartsWith(prefix, StringComparison.Ordinal))
             {
                 continue;
             }
@@ -38,16 +35,17 @@ internal static class StripFlattenPlanner
             moves.Add(document, prefix + relative[(relative.LastIndexOf('/') + 1)..]);
         }
 
-        var staying = ReadDirectFiles(layout, folder)
-            .Where(path => !removed.Contains(path) && !moves.ContainsKey(path))
+        // A file the plan removes still occupies its name, because one plan cannot both create and delete a path.
+        var occupied = ReadDirectFiles(layout, folder)
+            .Where(path => !moves.ContainsKey(path))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var collisions = moves
             .GroupBy(move => move.Value, StringComparer.OrdinalIgnoreCase)
-            .Where(group => group.Count() > 1 || staying.Contains(group.Key))
+            .Where(group => group.Count() > 1 || occupied.Contains(group.Key))
             .Select(group => new StripCollision(
-                staying.FirstOrDefault(path => string.Equals(path, group.Key, StringComparison.OrdinalIgnoreCase)) ?? group.Select(move => move.Value).Min(StringComparer.Ordinal)!,
+                occupied.FirstOrDefault(path => string.Equals(path, group.Key, StringComparison.OrdinalIgnoreCase)) ?? group.Select(move => move.Value).Min(StringComparer.Ordinal)!,
                 [.. group.Select(move => move.Key).Order(StringComparer.Ordinal)],
-                staying.Contains(group.Key)))
+                occupied.Contains(group.Key)))
             .OrderBy(collision => collision.Path, StringComparer.Ordinal)
             .ToImmutableArray();
         return new StripFlattenPlan(moves.ToImmutableDictionary(StringComparer.Ordinal), collisions);

@@ -69,7 +69,7 @@ Removes every link between documents. Turns each Markdown link to a document int
 - its path resolves inside the workspace to a file whose name ends in `.md`, whether or not that file exists;
 - its path resolves to an existing folder, which [folder links](../../../shared-operation-contract.md#authored-local-destinations) read as that folder's entrypoint.
 
-The link's text is the exact source between its brackets, so emphasis and code inside it stay. A document link whose text cannot be read is `<command>.document-unsupported`. Inline, full, collapsed and shortcut reference links all count, and so do links in generated `Entries` lists. When every use of a reference definition is stripped, its definition line goes too, together with a title on the following line. Unused definitions stay.
+The link's text is the exact source between its brackets, so emphasis and code inside it stay. A document link whose text cannot be read is `<command>.document-unsupported`. Inline, full, collapsed and shortcut reference links all count, and so do links in generated `Entries` lists. When every use of a reference definition is stripped, the whole lines of its definition go too. A title on a following line goes with it only when the Markdown parser reads that line as the title, so a quoted line that is ordinary text stays. Unused definitions stay.
 
 These stay unchanged:
 
@@ -95,7 +95,7 @@ Without `links`, comment links stay. When `--flatten` moves a document, they are
 - Kept links in every document are rewritten when their source or target moved, so they still resolve. The new destination is the plain relative path from the document's new folder, with the original fragment. A comment link keeps its form. A root-relative target stays root-relative, and a `./` or `../` target gets a new relative path.
 - Links in files outside the document set, such as a root `README.md`, are not rewritten.
 
-Two documents that would land on the same name, or a document that would land on a file that stays, is a collision. Names match without regard to case, so the result works on every platform. The plan reports each collision as its own `<command>.flatten-collision` finding that names the destination and its sources, then stops before any write. It never overwrites a file.
+Two documents that would land on the same name, or a document that would land on a file already in the folder, is a collision. That includes a file the plan would remove, such as the installed loader, because one plan never creates and deletes the same path. Names match without regard to case, so the result works on every platform. The plan reports each collision as its own `<command>.flatten-collision` finding that names the destination and its sources, then stops before any write. It never overwrites a file.
 
 ## Results
 
@@ -123,13 +123,13 @@ These codes carry the command's prefix, `uninstall.` or `export.`:
 | Code                    | Meaning                                                                               |
 | ----------------------- | ------------------------------------------------------------------------------------- |
 | `invalid-input`         | A part, flatten folder, named edited file or other input is invalid.                  |
-| `workspace-unavailable` | The workspace layout or settings cannot be read safely.                               |
+| `workspace-unavailable` | The workspace layout, its settings or a document cannot be read safely.               |
 | `ownership-unavailable` | The ownership lock cannot be read, so the plan cannot tell what Open Forge installed. |
 | `library-attached`      | A Library is attached. Detach it first.                                               |
 | `target-unavailable`    | An owned target cannot be read or compared with its payload.                          |
 | `edited-kept`           | Information. An edited managed file or section stays.                                 |
 | `document-unsupported`  | A document's frontmatter, link or comment cannot be edited without losing meaning.    |
-| `flatten-collision`     | Two documents, or a document and a kept file, would share a flattened name.           |
+| `flatten-collision`     | Two documents, or a document and an existing file, would share a flattened name.      |
 | `linked-file-skipped`   | Information. A symbolic link or junction was left unchanged.                          |
 | `interrupted`           | The run was cancelled.                                                                |
 
