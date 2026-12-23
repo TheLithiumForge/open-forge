@@ -22,8 +22,9 @@ open-forge library detach <library-id> [options]
 
 ## Purpose
 
-Detach handles the whole Library. Since the first release, it needs no source
-root, source file or link target on disk. It can remove an exact dangling
+Detach is one whole-library request with no selector-based partial form. It is
+source-independent in the first release and does not require the recorded source
+root, source file or link target to exist. It can remove an exact dangling
 link, and [Library recovery](../_library.md#library-recovery) can recreate it.
 
 Removal also records the Library ID in `removedLibraries` in
@@ -58,7 +59,8 @@ reference, route, or destination outside the selected workspace.
 Detach checks the [recorded paths](../_library.md#library-claims) and derives
 the [destination and target](../_library.md#destination-mapping) without
 opening the source. A missing parent blocks the request. Detach creates no
-parents or links and leaves directories and local siblings untouched.
+parents or links and leaves directories and local siblings untouched. It does not
+sweep an unregistered link or any unlisted consumer path.
 Current destination permission is required even for a dangling link.
 Recovery bytes can't supply it.
 
@@ -69,10 +71,10 @@ facts:
 
 | Destination fact                                                                                                                                      | Detach treatment                                                                                                                   |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Registered relative file symlink matching the derived target under the [separator rules](../_library.md#windows-links)                                                                                    | Plan one deletion using the exact observed raw target. Never follow it, even if dangling.                                            |
+| Registered relative file symlink matching the derived target under the [separator rules](../_library.md#windows-links)                                | Plan one deletion using the exact observed raw target. Never follow it, even if dangling.                                          |
 | Positively missing leaf with safe no-follow parents                                                                                                   | `Attention2`; preserve the path and bytes, remove other exact links, and release the selected registration after remaining checks. |
 | Changed ordinary file with safe no-follow parents                                                                                                     | `Attention2`; preserve the ordinary bytes, remove other exact links, and release the selected registration after remaining checks. |
-| Directory, different link, junction, special entry, different mapping, unsafe parent, alias, unknown state, or separately owned/conflicting occupant | Block the request and preserve every occupant and the record.                                                                      |
+| Directory, different link, junction, special entry, changed raw target, unsafe parent, alias, unknown state, or separately owned/conflicting occupant | Block the request and preserve every occupant and the record.                                                                      |
 
 ## Record changes
 

@@ -67,7 +67,8 @@ a missing, duplicate, malformed or conflicting ID from a folder. Return
 an invalid or blocked result as applicable.
 
 Apply the [target checks](../_extension.md#target-safety). Only the
-unrelated metadata case below can excuse an unavailable generated region.
+unrelated metadata case below can excuse an unavailable generated region. It does
+not relax any selected or dependency boundary.
 
 ## Proven Unrelated Readable Metadata
 
@@ -91,7 +92,7 @@ retain every other projection, and continue all global catalogue safety,
 alias/collision, selected-scope, dependency, read, encoding, ownership, and
 admission checks. Keep [the selected result](interface.md#dependencies-ownership-and-generated-navigation)
 separate from global diagnostics. This exception changes only the generated
-region. Run the normal selected-plan verification, ownership, no-op, recovery,
+region. It is not an arbitrary scope filter or early success. Run the normal selected-plan verification, ownership, no-op, recovery,
 invalid-input and JSON schema checks.
 
 If any proof fact is missing or false, the existing strict result remains in
@@ -157,6 +158,7 @@ Preflight checks the exact source, workspace, Framework anchor, lifecycle
 section, package IDs, dependency closure, paths, owners, routes, generated
 markers, containment and expected bytes. Once the current operation has
 prepared its bundle, exactly one catalogue candidate must match its identity.
+Other verified final bundles do not invalidate it.
 Immediately before effects, revalidate
 all volatile facts. Any under-lease topology recomputation repeats the same
 unrelated-readable-metadata proof from fresh typed facts and cannot broaden the
@@ -178,9 +180,12 @@ renderers consume it once. Use the Interface seven statuses, ordinary precedence
 streams, and one-result JSON rule.
 
 Test the [Interface cases](interface.md#non-goals-and-public-conformance)
-with retained dependents, trusted and untrusted records, expected-state
+with route-host gates, reserved paths, retained dependents, trusted, untrusted
+and absent records, expected-state
 checks, interruption, verification, no formatter, human and JSON parity
 and strict refusal of unrepresentable
 projection failures.
 
-A write-free repeat leaves the retained review bundle untouched.
+A recognized recovery residual does not block an effect-free repeat, and
+unavailable history coverage only warns. The current operation's preparation must
+still match exactly. A write-free repeat leaves the retained review bundle untouched.

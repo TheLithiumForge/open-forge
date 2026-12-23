@@ -110,8 +110,11 @@ deletion; there is no changed-content Keep/Delete question.
 
 ## Ownership, Dependencies, And Removal Effects
 
-Before effects, apply the [target checks](../_extension.md#target-safety)
-and validate the selected dependencies and owner sets.
+Derive owners from the lock's per-extension path lists. Apply the
+[target checks](../_extension.md#target-safety) and validate the selected IDs,
+dependencies, complete owner sets, shared allow list, reserved paths, physical
+containment, no-follow final leaf, route-host safety, expected bytes, and
+recovery readiness before any effects.
 
 A retained dependent blocks removal of its dependency. An orphan remains
 installed. A route host with retained routed descendants cannot be deleted.

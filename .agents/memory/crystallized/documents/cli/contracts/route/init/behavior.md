@@ -420,7 +420,9 @@ draft paths, and at most one required `Next:` line from this result. Structured
 rendering retains the same identity and at most one required `Next:` action.
 Debug or structured presentation may expose bounded planning and preflight
 evidence, but default human output does not expose successful internal stage
-names. ## Conformance Evidence
+names.
+
+## Conformance Evidence
 
 Implementation evidence must cover the following behavior and safety obligations
 in addition to the caller-visible [Interface Contract](interface.md):

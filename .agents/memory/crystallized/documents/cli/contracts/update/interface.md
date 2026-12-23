@@ -60,7 +60,7 @@ Update uses only `.agents/open-forge.lock.json` for ownership. Files elsewhere a
 
 If Update can't interpret recorded destinations, it reports `update.ownership-observation` as information with status `completed` and infers no effects. The [ownership checks](behavior.md#trusted-lifecycle-resolution) still apply in every mode.
 
-Only verified Framework file or authorized region effects can add receipts. The single `lifecycle` result reports publication when planned, preservation when unchanged and `none` with `not-requested` when skipped. See [stored ownership](../../technical-designs/lifecycle-provenance.md#stored-ownership) for what the lock records. Update stores no plan, journal or session.
+Only verified Framework file or authorized region effects can add receipts. The single `lifecycle` result reports publication when planned, preservation when unchanged and `none` with `not-requested` when skipped. See [stored ownership](../../technical-designs/lifecycle-provenance.md#stored-ownership) for what the lock records. Update stores no plan, runtime history, journal, recovery evidence or session there.
 
 ### Local Route Adoption
 

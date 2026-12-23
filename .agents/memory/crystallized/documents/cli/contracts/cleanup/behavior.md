@@ -8,13 +8,13 @@ open-forge:
 # Cleanup Behavior Contract
 `cleanup` deletes recognized final recovery bundles and drafts for the selected workspace.
 
+Cleanup runs without calling Doctor, Repair, Index, lifecycle, package or Gate 6 operations, even internally.
+
 See the [shared rules](../_contracts.md#shared-rules).
 
 ## Workspace Layout
 
 Carry and revalidate the layout observation while retaining the recorded recovery locations and existing catalogue-validation rules. Never reinterpret a recovery path through the content layout.
-
-Cleanup runs without calling Doctor, Repair, Index, lifecycle, package or Gate 6 operations, even internally.
 
 ## Operation Flow And Invariants
 

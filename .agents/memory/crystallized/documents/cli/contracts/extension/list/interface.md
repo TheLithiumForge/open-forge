@@ -48,8 +48,9 @@ for shared options, including accepted no-ops.
 
 Use the [package source rules](../_extension.md#package-sources).
 Installed rows come from workspace receipts even if the selected source
-can't be read. A missing document or section alone can't establish that
-there are no installed packages.
+can't be read. A missing document or section is not, by itself, proof of an
+empty installed set; complete inspection is required before reporting safe
+absence.
 
 ## Section Filters
 
@@ -60,7 +61,7 @@ there are no installed packages.
 | `--source`    | Select one exact available-package source | Omitted selects the embedded catalogue. It is a singleton and repetition is invalid.                                                                                                                                                                                   |
 
 With both flags or neither, show Installed followed by Available.
-Repeating a Boolean flag has no additional effect.
+Repeating a Boolean flag has no additional effect. There is no last-wins rule.
 
 ## Ownership Observation
 

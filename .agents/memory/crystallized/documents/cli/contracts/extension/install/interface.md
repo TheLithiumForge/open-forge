@@ -27,7 +27,8 @@ open-forge extension install [<stable-id>...] [options]
 
 If a selected package's recorded dependencies or paths change, use
 `extension update`. If Install skips a lock write, target effects can still
-proceed. Record verification is `not-requested`.
+proceed. Record verification is `not-requested`. After target effects, Install
+checks a planned or preserved readable receipt again.
 
 ## Purpose And Boundary
 
@@ -139,7 +140,8 @@ initial-force authority; it does not supply the final apply confirmation. Dry-ru
 and a verified no-op bypass write confirmation.
 
 JSON, `--automatic`, and other non-interactive requests never prompt. An effectful
-apply in JSON or another non-interactive mode requires `--automatic`; missing
+apply in JSON or another non-interactive mode requires `--automatic`; without it
+nothing is applied or written. A missing
 package selection in a multi-package source is `invalid-input`, and an eligible
 occupant without explicit `--force` is `blocked`. `--automatic` never asks these
 missing-input or force questions. It uses only explicit IDs, explicit `--all`, or

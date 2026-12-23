@@ -28,7 +28,8 @@ validated library ID, workspace, record, and flags
 
 Apply [removal settings](../_library.md#removal-settings) before changing any
 mapping. For example, root `remove` releases one owned link and records its
-destination. Sync leaves that path absent while updating the others.
+destination. Sync leaves that path absent while updating the others. Excluded
+paths are not restored, changed, pruned or newly claimed.
 
 ## Resolve the request
 
@@ -107,7 +108,8 @@ the restored-link warning and names any retained path with `incomplete`.
 Under the lease, compare both `P` and `R` and recheck every raw target.
 Revalidate a retained ordinary file without changing it or including it in
 [Library recovery](../_library.md#library-recovery). Fresh unsafe or unavailable
-conditions at an effect target stop all further changes.
+conditions at an effect target stop all further changes. Keeping one changed
+file never lets Sync continue past another unsafe mapping.
 
 Follow the shared [publication order](../_library.md#lock-publication). A no-op
 requires an exact inventory, record, registered links and navigation with

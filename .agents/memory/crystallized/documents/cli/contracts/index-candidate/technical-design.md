@@ -163,7 +163,8 @@ source path.
 ## Replacement and recovery
 
 Use the shared [bundle writer](../../technical-designs/mutation-and-recovery.md#recovery-bundle)
-for ZIP storage, the manifest and draft and final verification.
+for ZIP storage, the manifest and draft and final verification. The workspace store
+has no temporary, repository, `HOME` or custom platform fallback.
 `FileChangeApplier` requires the matching `RecoveryBundlePreparation` for
 [covered effects](../../technical-designs/mutation-and-recovery.md#atomic-file-application).
 The result adapter maps M1 evidence under the

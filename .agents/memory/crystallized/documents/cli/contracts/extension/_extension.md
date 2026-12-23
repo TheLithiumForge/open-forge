@@ -131,7 +131,8 @@ again. Selection, force and prune questions are separate. None grants
 permission.
 
 After safe planning, apply any explicit grant before checking permissions.
-If the edit fails, report it and stop before content changes. After safe
+If the edit fails, report it and stop before content changes. The edit remains
+if later content work fails. After safe
 preflight, ask an eligible human once for all missing grants. JSON, automatic,
 redirected and dry-run requests never ask. An explicit grant persists even in
 non-interactive runs. Dry runs write nothing. Follow [Workspace Permissions Behavior](../shared/workspace-permissions/behavior.md)
@@ -245,15 +246,26 @@ and the [lock and bundle design](../../technical-designs/mutation-and-recovery.m
 Hold the workspace lease before effects. If any required check fails,
 apply none of the plan. Dry-run uses the same request, facts, intended state,
 plan, preflight and
-pre-effect status. It can't report an apply-time failure or cancellation.
-Planning and read failures and earlier cancellation keep their own results.
+pre-effect status. It writes nothing, including no lock, recovery bundle or
+temporary file, and can't claim application verification. It can't report an
+apply-time failure or cancellation. Planning and read failures and earlier
+cancellation keep their own results.
 
 Before the first effect, finish all required preparation in the workspace
-store. There is no fallback location. Each existing
-target change needs exactly one matching verified entry. A permission-file
-creation needs one for prior absence. Apply one final effect per target.
+store. There is no fallback location. Unavailable storage gives `incomplete`
+before any effect. Each `Replace`, `ReplaceGeneratedRegion` and `Delete` of an
+existing target needs exactly one matching verified entry. A permission-file
+creation needs one for prior absence, even without another covered change.
+Ordinary content creation and no-ops have no entry, and an operation with only
+those creates no bundle. Apply one final effect per target.
 On a handled application, verification or publication failure or cancellation,
-stop new effects and report the actual residual path.
+stop new effects and report the actual residual draft or final path. Never
+restore, reverse or compensate for an earlier effect.
+
+Bundles and drafts from earlier runs follow [Recovery History In Writing Commands](../../shared-operation-contract.md#recovery-history-in-writing-commands).
+Verified bundles from earlier runs can stay next to the current operation's
+bundle and don't invalidate it. They never supply current target state or
+ownership.
 
 After verification, Install follows the shared deletion rules. Update and
 Remove instead verify and keep their prepared bundle for review. Report its

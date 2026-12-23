@@ -92,7 +92,7 @@ and migration facts are not serialized into the ownership lock.
 Update adoption is eligible only when a complete, trustworthy ownership
 observation and an existing Framework registration establish the managed base.
 Its targets are compatible documents under selected standard local routes.
-For installed targets, use `FrameworkPayloadSelection.IncludesInstalledPath` with its
+Candidate admission applies `FrameworkPayloadSelection.IncludesInstalledPath` with its
 complete file, directory, and category exclusions while retaining the full
 source catalogue and strict projection inputs for validation. Adoption cannot
 establish an absent, unknown, or incomplete Framework state.

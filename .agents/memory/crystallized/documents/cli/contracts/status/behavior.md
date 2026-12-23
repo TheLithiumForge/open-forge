@@ -138,7 +138,8 @@ If inputs are incomplete or physical identity can't be confirmed, mark the
 affected measurement unavailable. Check startup and continuity independently
 so a gap in total inventory doesn't erase either measurement.
 
-If a registered directory is missing, unsafe or unavailable, report
+An unlisted registration alone doesn't reduce coverage. If a registered directory
+is missing, unsafe or unavailable, report
 `status.context-inventory-incomplete` with its declared path and cause.
 Distinguish a missing anchor from a compatibility entrypoint or an
 ambiguous anchor. Don't invent a
@@ -227,7 +228,7 @@ recovery observation, counts by state, findings and overall status. Build all co
 ones, before forming the result. The [structured output](interface.md#structured-output)
 defines the public fields and their order.
 
-Read one Status view from each of the workspace and entry, recovery and
+Once per invocation, read one Status view from each of the workspace and entry, recovery and
 residuals, routes and generated navigation, Framework lifecycle, Extension
 lifecycle and Library contributors. The catalogue also includes local
 references for Doctor. Status never calls it. Doctor uses separate views without
@@ -286,7 +287,8 @@ ranking or run any checks again.
 
 ### Structured Rendering
 
-Use the same typed result for text and JSON. Neither renderer reruns
+Use the same typed result for text and JSON. JSON retains every continuity-source
+contribution in the [Interface order](interface.md#largest-continuity-sources). Neither renderer reruns
 workspace resolution, loading, enumeration, measurement, comparison, ranking
 or status selection. Detail controls which report fields appear. It doesn't
 change measurements, order, status or exit code. At `debug`, any extra

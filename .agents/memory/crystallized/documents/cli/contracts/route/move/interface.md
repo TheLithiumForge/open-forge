@@ -108,8 +108,12 @@ An eligible leaf is one ordinary routed Markdown logical source below an existin
 valid entrypoint. Its base file and valid adjacent overwrite companion are one
 logical subject and move together, preserving base-first layering and adjacency.
 
-### Other ineligible leaves
+The selected leaf is not eligible when it is any of the following:
 
+- an entrypoint, the Loader, or the main root.
+- a routed native source such as `SKILL.md`, a non-Markdown resource, or an
+  unsupported source kind;
+- an orphan or ambiguous overwrite companion;
 - a source with any trusted Framework or Extension lifecycle ownership claim;
 - a source whose identity, route, containment, collision, or recovery boundary
   cannot be established completely; or
@@ -121,7 +125,7 @@ route meaning, or reinterpret a generated entry as an authored source.
 
 ## Eligible Category
 
-Keep the relative layout of every item in the [category inventory](../_route.md#category-inventory). Don't merge independent logical sources or create a second route root.
+An eligible category is selected through one recognized entrypoint. It is eligible only when every item in the [category inventory](../_route.md#category-inventory) passes its checks and is unmanaged. Keep the relative layout of every item. Don't merge independent logical sources or create a second route root.
 
 ## Positive Unmanaged Proof
 

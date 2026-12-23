@@ -64,7 +64,9 @@ identity, parent containment, existing-state collision, expected state, and
 verification. An unsafe, ambiguous or unavailable fact gives `blocked` or
 `incomplete` for the whole plan.
 
-Before an effectful apply, follow the wizard's confirmation rules.
+Before an effectful apply, follow the [wizard's confirmation rules](interface.md#wizard-direct-and-automatic-behavior).
+JSON and other non-interactive effectful applies require `--automatic`; without
+it they do not apply and write nothing.
 
 Dry-run and application share the same request, facts, plan, and preflight.
 Dry-run writes no directory, scaffold file, recovery bundle, temporary artifact,
@@ -77,7 +79,8 @@ meaning.
 Application revalidates the exact parent and destination physical identities,
 containment, expected state, and complete destination condition immediately
 before effects. It creates the complete scaffold through the separate create-only
-exact-destination path, then verifies the complete scaffold and destination.
+exact-destination path, performs no Replace or Delete, then verifies the complete
+scaffold and destination.
 
 On failure, stop new effects and preserve any concurrent or partial state; do not
 restore, reverse, or compensate for an earlier create effect. A create or

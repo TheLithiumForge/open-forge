@@ -283,7 +283,7 @@ Completed-update rows describe verified effects only. A blocked result with no
 effects applied never reports planned Entries changes as completed updates.
 
 Test the [Interface cases](interface.md#non-goals-and-public-conformance).
-Include unavailable ownership, exact prompt outcomes, managed divergence,
+Include unavailable ownership, dependency ordering, exact prompt outcomes, managed divergence,
 Framework and Extension rereads, skipped projections, revalidation, partial
 state without restoration, effect-free repeats, exact findings,
 JSON/human parity and no package-source mutation.

@@ -51,7 +51,9 @@ Read only Extension receipts from the [ownership lock](../_extension.md#ownershi
 with the forgiving reader. Framework and Library claims never create
 installed packages. Classify [ownership coverage](interface.md#ownership-observation)
 before forming rows. For incomplete coverage, keep the informational finding's
-`status: complete`.
+`status: complete`. An empty Extension section means no recorded packages, not
+proof that manually copied content is absent. No matching file, source ID or
+payload inventory recreates ownership.
 
 If the package source is unavailable, keep installed IDs, descriptive
 versions and path counts. Report source availability independently.

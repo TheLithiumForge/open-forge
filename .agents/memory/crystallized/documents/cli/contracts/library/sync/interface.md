@@ -74,7 +74,9 @@ strings. Both sets use the recorded destination root; Sync cannot change it.
 
 If a source file becomes ineligible, apply the retirement rule. Any other
 unsafe or unavailable mapping stops all effects with `blocked` or `incomplete`
-as applicable. Sync leaves local siblings untouched.
+as applicable. Sync never uses a warning to bypass an unsafe mutation
+precondition. It does not sweep unregistered consumer files, and it leaves local
+siblings untouched.
 
 ## Record changes
 

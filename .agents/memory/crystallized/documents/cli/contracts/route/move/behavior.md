@@ -34,7 +34,7 @@ The operation satisfies these invariants:
 - Incoming links to the category folder or an inventoried nested folder follow that folder's move. Keep folder destinations with or without a trailing slash as authored.
 - Positive trusted unmanaged proof covers every selected logical source or
   resource. Absence of one receipt never substitutes for a complete inventory.
-- Keep every supported reference current.
+- No supported reference that the move could affect is silently left stale.
 - No persistent effect begins until the subject, destination, ownership proof,
   reference coverage, generated projection, complete plan, and preflight are
   complete.

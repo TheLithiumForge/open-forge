@@ -185,6 +185,9 @@ The operation always uses these six diagnostic domains, in this order:
 | 5     | `Framework lifecycle`                                    | Diagnose the installed or absent Framework payload, Framework ownership claims, managed files and regions, trust, ownership boundaries, and recovery evidence.                                                                   |
 | 6     | `Extension lifecycle`                                    | Diagnose the `extensions` claims of the ownership lock, manifests, managed files, dependencies, source availability, catalogues, ownership, and registration evidence.                                                           |
 
+The two lifecycle domains and the Library checks follow the shared
+[ownership and target checks](../../shared-operation-contract.md#ownership-and-target-checks).
+
 All six domain groups remain in the result. A dependent domain reports
 `incomplete` or `blocked` coverage when an earlier boundary prevents trustworthy
 work; it does not disappear.
@@ -195,7 +198,7 @@ work; it does not disappear.
 open-forge doctor [global flags]
 ```
 
-Doctor takes only the [six global flags](../shared/global-flags/interface.md#accepted-flags).
+Doctor accepts only the [six global flags](../shared/global-flags/interface.md#accepted-flags).
 Their shared syntax, defaults, repetition, composition, terminal modes and
 errors apply.
 Doctor accepts no operands, aliases, domain filters, caps, include or
@@ -889,8 +892,7 @@ prose, labels, route topology, metadata, overwrites or lifecycle state.
 It doesn't fetch or validate external URLs. If local checks are complete,
 unchecked external URLs alone don't reduce coverage.
 
-This
-Interface Contract is not execution proof.
+This Interface Contract is not execution proof.
 
 ## Public Verification
 
@@ -932,7 +934,9 @@ Conformance evidence must cover:
   no extraction, disclosure, retention, or materialization.
 - Every route, metadata, overwrite, generated-region, generated-entry, and
   compatibility kind.
-- The [`applyTo` checks](#workspace), including a valid pattern that matches no
+- The [`applyTo` checks](#workspace), including invalid or conflicting declarations
+  on recognized native Skills and on sources missing required ordinary metadata.
+  Diagnosis doesn't depend on current file matches. Include a valid pattern that matches no
   current file. Stale generated `applyTo` suffixes use
   `route.generated-entry-apply-to`, separate from tag drift.
 - Every local-reference kind, including valid and missing targets, fragments,

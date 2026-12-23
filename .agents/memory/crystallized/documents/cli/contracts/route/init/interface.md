@@ -332,6 +332,9 @@ they do not claim what the route will eventually contain.
 
 ### Missing final target
 
+Metadata flags affect only a missing final target. `route init` never patches an existing final
+entrypoint:
+
 - A non-empty `--description` replaces the final draft description in both
   frontmatter and the minimal-detail body definition.
 - A non-empty `--responsibility` adds that optional frontmatter field.

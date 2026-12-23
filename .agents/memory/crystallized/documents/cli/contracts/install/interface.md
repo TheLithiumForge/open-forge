@@ -323,14 +323,15 @@ explicit configuration. It cannot recover unshared private records.
 
 ### Configure Conversion
 
-If an eligible delivered file matches the other frontmatter form, Configure
+If an owned eligible delivered file matches the other frontmatter form, Configure
 replaces the whole file in the chosen form with updated `Entries`.
 Files already in that form need no change. Configure keeps and reports files
 that match neither form, including edits and Extension files with unavailable
 sources. These files don't block the form change.
 
 Excluded, user-authored, Library and overwrite files are never converted.
-The same configuration plan covers the settings write and conversions.
+The same configuration plan covers the settings write and conversions, with
+normal recovery and the existing safety and permission checks.
 
 ### `--force`
 

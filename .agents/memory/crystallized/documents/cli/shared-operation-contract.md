@@ -823,9 +823,10 @@ verification or publication, or a cancellation, stops new effects. Report the
 actual residual draft or final path. If preparation finished, the valid final
 bundle stays in place.
 
-After whole-command verification, follow the command's bundle policy.
-Framework Update, Extension Update and Extension Remove verify and keep their
-bundles for review. When the command calls for deletion, delete only the
+After whole-command verification succeeds, follow the command's bundle policy.
+Framework Update, Extension Update, Extension Remove and the path mode of root
+Remove verify and keep their bundles for review. Every other command that prepares
+a bundle deletes it. Delete only the
 positively recognized bundle created by this operation. `Deleted` with disposition `Removed` permits
 normal completion. `Failed` with positively observed disposition `Retained`
 keeps target effects successful and produces `completed-with-warnings` with the
@@ -1066,6 +1067,6 @@ Only Busy establishes contention. Lock wording keeps the exact failed path at ev
 
 ### Reading Both Recovery Stores
 
-For Status, Doctor and Cleanup, read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals stay unknown when coverage is incomplete.
+Read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals remain unknown when coverage is incomplete.
 
-At `full` and `debug` detail, JSON lists the stores in read order. Each record includes `kind` (`workspace` or `legacy`), `path`, `coverage`, `candidates` and `cause`. Each command keeps its aggregate fields.
+At `full` and `debug` detail, the JSON of Status, Doctor and Cleanup lists the stores in read order. Each record includes `kind` (`workspace` or `legacy`), `path`, `coverage`, `candidates` and `cause`. Each command keeps its aggregate fields.

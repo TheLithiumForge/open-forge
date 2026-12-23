@@ -46,7 +46,9 @@ text.
 
 A leaf includes its overwrite companion. A category includes the entire physical tree under its entrypoint.
 
-A repeat with unchanged inputs and workspace bytes gives the same result. For a no-op, Remove needs [verified absence](#known-absent-target). Persistent exclusions tell managers what to leave removed. They don't show that the target is absent or an earlier removal succeeded. A missing exclusion needs a settings change.
+A repeat with unchanged inputs and workspace bytes gives the same result. A repeated remove is a verified no-op only when exact intended absence is independently established with complete trusted ownership, topology, reference and generated-projection evidence, with no orphan companion, residual incoming reference or stale generated region. Otherwise the applicable missing, invalid, incomplete or blocked result is returned. Absence alone does not prove that an earlier remove succeeded. See [known absent target](#known-absent-target) for the result.
+
+Persistent exclusions tell managers what to leave removed. They don't show that the target is absent or an earlier removal succeeded. A missing exclusion is a settings effect, not a no-op.
 
 Leaf removal records exact file paths, including an existing overwrite. Category
 removal records its directory, covering future descendants; a root category also
@@ -85,8 +87,12 @@ valid entrypoint. Its base file and valid adjacent overwrite companion are one
 logical subject and are removed together, preserving the pair's identity until
 the complete effect is applied.
 
-### Other ineligible leaves
+The selected leaf is not eligible when it is any of the following:
 
+- an entrypoint, the Loader, or the main root.
+- a routed native source such as `SKILL.md`, a non-Markdown resource, or an
+  unsupported source kind;
+- an orphan or ambiguous overwrite companion;
 - a source whose identity, route, containment, collision, reference, or recovery
   boundary cannot be established completely; or
 - a source whose removal would leave a supported incoming reference that cannot
@@ -98,7 +104,7 @@ a generated entry as an authored source.
 
 ## Eligible Category
 
-Remove the entire [category inventory](../_route.md#category-inventory) as one subject. Check reference and recovery requirements for every item.
+An eligible category is selected through one recognized entrypoint. Remove the entire [category inventory](../_route.md#category-inventory) as one subject. It is eligible only when every item passes the inventory checks and its reference and recovery classification is complete.
 
 A nested `.git` directory or worktree-pointer file blocks removal of the whole
 category. Ordinary files such as `.gitignore` do not trigger this guard.

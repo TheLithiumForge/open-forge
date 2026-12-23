@@ -126,7 +126,7 @@ checkout with or without an ownership file when the existing loader and host
 boundaries are safely recognized. Competing manager claims, ambiguous topology,
 unsafe paths or invalid document boundaries still block the complete plan.
 
-For [Configure conversion](interface.md#configure-conversion), compare each
+For [Configure conversion](interface.md#configure-conversion), compare each owned
 eligible delivered target with the payload rendered in both forms. Use only
 the replacement allowed by that comparison. Plan the settings write and all
 conversions together for review, recovery, safety and permission checks.
@@ -399,6 +399,7 @@ follow [the force rules](interface.md#--force).
 Revalidate the ownership snapshot and rebuild the plan under the lease.
 Keep all application checks, including final exact-byte verification for
 every intended target, even user-owned ones.
+
 ### Managed divergence
 
 A selected authored managed target is divergent when its content differs from

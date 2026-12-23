@@ -86,7 +86,8 @@ a particular workspace or the runtime implementation.
 - Use the [Library rules](library/_library.md#shared-rules) for source roots, registrations and relative links.
   The [Workspace Libraries design](../technical-designs/workspace-libraries.md) defines the record, inventory, projection and recovery.
 - Use the [Route rules](route/_route.md#shared-rules) for source selection, navigation and structural changes.
-  Move takes unmanaged content. Remove can also release managed claims and save exclusions.
+  Move takes an eligible ordinary unmanaged leaf or category. Remove can also take managed
+  content, release its claims and save exclusions under its own safety rules.
 
 The [MVP Architecture](../mvp-architecture.md)
 records the frozen `open-forge-old` implementation as historical reference. The

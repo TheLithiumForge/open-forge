@@ -58,7 +58,9 @@ For each destination, Inspect records whether:
 | `unavailable` | A required source or destination fact cannot be established completely.                                                               |
 | `blocked`     | Source, destination, link, containment, or mapping identity is unsafe or ambiguous.                                                   |
 
-An exact match has no additions, retirements, missing links or changed links.
+The exact comparison is set equality over canonical source and destination paths
+plus the expected link and the observed relative-link identity. An exact match has
+no additions, retirements, missing links or changed links.
 For target separators and Windows links, see the [comparison rules](behavior.md#registered-and-observed-facts).
 
 ## Human Output

@@ -226,7 +226,8 @@ You can supply it with `--allow-path .gitignore`. Ignore intent grants nothing.
 
 Finish structural preflight, including ownership, mappings and applicable
 source checks, before asking for permission. After safe planning, include any explicit
-`--allow-path` grants when checking permission. Save approved changes before
+`--allow-path` grants when checking permission. If that explicit edit is refused,
+report it and stop before content changes. Save approved changes before
 content effects under the lease. Apply the shared [approval and
 receipt rules](../shared/workspace-permissions/behavior.md). JSON, redirected,
 automatic and dry-run requests never prompt. Only repeatable `--allow-path`

@@ -334,9 +334,11 @@ follow package code, access network/registry/cache, or inspect a legacy receipt.
 
 Run all [Interface checks](interface.md#non-goals-and-public-conformance)
 against the same typed result for human and JSON output. Also verify
-deterministic ordering, target safety, exact current and intended relations,
-parity across detail levels and recursive snapshots of unchanged state.
-Gate 5 needs real filesystem, process and package-journey evidence.
+deterministic ordering, conflict rejection in the dependency closure, target-path
+safety, safe path and dependency interpretation of receipts, exact current and
+intended relations, parity across detail levels and recursive snapshots of
+unchanged state. Gate 5 needs real filesystem, process and package-journey
+evidence, without treating this prose or its examples as proof.
 
 The shared Architecture and Interface contracts remain the authority for their
 respective boundaries. No implementation may widen this behavior by silently

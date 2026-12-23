@@ -67,7 +67,8 @@ the same workspace, runs the same domain checks, preserves the same evidence,
 orders the same findings, and forms the same semantic result. It stores no
 session, report, graph, proposal authority, cache, or historical baseline.
 
-Read one ownership snapshot for all three sets of claims. Keep Library checks
+Read one ownership snapshot for all three sets of claims and apply the shared
+[ownership and target checks](../../shared-operation-contract.md#ownership-and-target-checks). Keep Library checks
 in the workspace and entry domain. Treat old state files as normal workspace
 content and ignore them for diagnosis. The lock contains no plan, runtime
 journal, operation history, recovery evidence or session.
@@ -87,8 +88,8 @@ Use one resolver for the [Doctor syntax](interface.md#syntax).
 ## Workspace checks
 
 Check the selected directory's lexical and physical limits before using any
-workspace facts. If that fails, keep the blocked result and dependent reports
-where safe. Never assume an empty workspace, an installation or a complete
+workspace facts. If that fails, keep the blocked result and the fixed domain
+identities, and report dependent domains as blocked. Never assume an empty workspace, an installation or a complete
 set of routes.
 
 For a valid directory, the stage records whether the main root, the Loader, and
@@ -465,7 +466,8 @@ A conforming implementation must also pass the following checks.
   enumeration and messages.
 - Keep route, metadata and overwrite checks separate from changes to routes
   or generated navigation. Test both equivalent and conflicting root and
-  scoped `applyTo` declarations.
+  scoped `applyTo` declarations, and malformed patterns on Skills and sources
+  missing required metadata.
 - Test local references without network or fuzzy selection. Verify that
   coverage, severity, resolution, candidate, proposal, provenance and next action
   stay independent.

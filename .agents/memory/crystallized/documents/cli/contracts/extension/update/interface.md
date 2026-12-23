@@ -33,6 +33,7 @@ An uninterpretable recorded identity, path or dependency also reports
 explains that no ownership or file effects were inferred. The next action is
 `open-forge extension inspect <affected-id>`. The catalogue's independent
 message forms include this warning as well as the unrecorded-ID warning.
+
 ## Purpose And Boundary
 
 `extension update` reconciles trusted existing managed Extension IDs with the
@@ -148,14 +149,17 @@ authority for a requested effect is `blocked`.
 
 Use the recorded [ownership receipts](../_extension.md#ownership-receipts)
 and the [target checks](../_extension.md#target-safety) in every mode,
-including `--force --prune`. A change can't strand a retained dependent.
-Orphaned dependencies stay recorded and installed.
+including `--force --prune`. Retained dependents block changes that would strand
+them. Orphaned dependencies stay recorded and installed.
 
 For affected `Entries`, apply the [generated navigation rules](../_extension.md#generated-navigation).
 If the [unrelated metadata checks](behavior.md#proven-unrelated-readable-metadata)
 pass, Update skips just that region without a global warning. A valid
 selected change, preview or no-op still gives `completed` / Complete0.
-Doctor and Status handle global diagnostics.
+Doctor and Status handle global diagnostics. A malformed, unreadable,
+unrepresentable or otherwise unavailable affected boundary, a native Skill
+metadata failure, or an unsafe or ambiguous boundary retains the existing strict
+result and is never repaired by force or prune.
 
 ## Human Output
 

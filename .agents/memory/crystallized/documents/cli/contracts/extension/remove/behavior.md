@@ -146,7 +146,7 @@ absent from both JSON views and human output.
 ## Behavioral Conformance
 
 Test the [Interface cases](interface.md#non-goals-and-public-conformance).
-Reject stale claims outside allowed destinations and deletion without
+Include retained-dependent blocking and no legacy fallback. Reject stale claims outside allowed destinations and deletion without
 verified preparation. Check that the final bundle contains all prior bytes
 before deletion and that edited bytes can still be recovered after success.
 Run the supported managed and Native AOT verification gates.

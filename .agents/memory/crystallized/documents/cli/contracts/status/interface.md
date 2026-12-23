@@ -140,6 +140,8 @@ construct a mutation plan.
 
 ### Ownership And Current Target Facts
 
+Status follows the shared [ownership and target checks](../../shared-operation-contract.md#ownership-and-target-checks).
+
 Each workspace has its own Library records and registered links. Their checks are separate from Framework and Extension checks.
 See [Workspace Libraries](#workspace-libraries) for what Status reads.
 
@@ -270,10 +272,10 @@ startup metrics and must not be added to the startup total.
 
 ### Largest Continuity Sources
 
-At `full` and `debug`, text and JSON show the three largest logical continuity
-sources by UTF-8 size.
-If fewer exist, both show all of them. The list is absent at `minimal` and
-`standard`. A base and its valid overwrite companion count as one source.
+At `full` and `debug`, text shows the three largest logical continuity sources
+by UTF-8 size. If fewer exist, it shows all of them. JSON carries every logical
+continuity-source contribution in the same order. The list is absent at `minimal`
+and `standard`. A base and its valid overwrite companion count as one source.
 Its size is the sum of both ordered layers. It appears once under its
 [automatic source ID](../shared/source-references/interface.md).
 
@@ -625,9 +627,11 @@ whose status is `completed` and use the first applicable group:
 6. Other findings.
 
 Within a group, sort by owner or, if absent, by subject in ordinal order.
-Use the first finding's action. The [findings catalogue](#findings-catalogue) specifies preview advice for recovery. For drafts and malformed or unsupported finals, the current renderer instead gives `open-forge cleanup`, which can delete recovery files. For failure it gives `open-forge status --detail debug`. For cancellation it gives `open-forge status`. If it has none, use `open-forge status --help`
-for invalid input or `open-forge doctor` otherwise. If there's no applicable
-finding, omit the line.
+Use the first finding's action from the [findings catalogue](#findings-catalogue).
+If it has none, use `open-forge status --help` for invalid input,
+`open-forge status --detail debug` for a failure, `open-forge status` for a
+cancellation or `open-forge doctor` otherwise. If there's no applicable finding,
+omit the line.
 
 ## Errors And Boundaries
 
@@ -709,6 +713,8 @@ text and JSON.
 
 The native renderer and the catalogue still disagree on four frozen wording points: the lifecycle-unavailable message, the generated-navigation-blocked message, the cancelled/interrupted message, and the recovery-catalogue-unavailable message. This contract records the current report shape without choosing which spelling is authoritative. **Maintainer decision remains open.**
 
+The catalogue gives `open-forge cleanup --dry-run` for recovery drafts and malformed or unsupported finals. The current renderer gives `open-forge cleanup`, which can delete recovery files. The renderer also limits the JSON list of [continuity sources](#largest-continuity-sources) to three. **Maintainer decision remains open.**
+
 ## Non-Goals
 
 Status doesn't assign a score, grade or context budget. It doesn't list every
@@ -743,7 +749,8 @@ Implementation evidence must cover:
   unavailable-operand, positive-current/zero-total, and non-applicable cases.
 - Continuity as a non-additive startup subset.
 - Largest continuity-source combination, ordering, ties, and fewer-than-three
-  cases, including the [text and JSON limits](#largest-continuity-sources).
+  cases, including every ordered contribution in JSON and omission in minimal
+  human output.
 - Root-category additions, removals, reordering, and neutral result behavior.
 - Absent, trusted, untrusted, incomplete, and blocked lifecycle sections,
   including state retention, absent `0 recorded`, trusted-empty `0`, and
