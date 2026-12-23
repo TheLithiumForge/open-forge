@@ -5,9 +5,10 @@ namespace OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Completion;
 
 internal static class FrameworkMetadataDescriptionDeriver
 {
-    internal static string Derive(string canonicalPath, MarkdownDocumentFacts document)
+    internal static string Derive(string canonicalPath, MarkdownDocumentFacts document, bool skipEntries = false)
     {
-        var heading = document.Headings.FirstOrDefault(heading => heading.IsTopLevel && !string.IsNullOrWhiteSpace(heading.VisibleText));
+        var heading = document.Headings.FirstOrDefault(heading => heading.IsTopLevel && !string.IsNullOrWhiteSpace(heading.VisibleText)
+            && (!skipEntries || heading.Level != 2 || heading.VisibleText != "Entries"));
         if (heading is { IsVisibleTextSupported: true })
         {
             return CollapseWhitespace(heading.VisibleText);

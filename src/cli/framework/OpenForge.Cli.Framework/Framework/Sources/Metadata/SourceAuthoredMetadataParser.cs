@@ -1,4 +1,6 @@
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
+using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Completion;
+using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
 using OpenForge.Cli.Core.Framework.Documents.Yaml;
 using OpenForge.Cli.Core.Framework.Documents.Yaml.Models;
@@ -28,6 +30,7 @@ internal sealed class SourceAuthoredMetadataParser
         {
             SourceDocumentForm.Loader => SourceAuthoredMetadataFacts.WithoutValues(SourceAuthoredMetadataState.NotApplicable),
             SourceDocumentForm.Skill => ParseSkill(document),
+            SourceDocumentForm.ReadmeEntrypoint => ReadmeMetadata(document),
             SourceDocumentForm.Markdown
                 or SourceDocumentForm.CanonicalEntrypoint
                 or SourceDocumentForm.IndexEntrypoint
@@ -39,6 +42,20 @@ internal sealed class SourceAuthoredMetadataParser
                 form,
                 "An overwrite companion is not a logical base form."),
             _ => throw new ArgumentOutOfRangeException(nameof(form), form, "The source document form is not supported."),
+        };
+    }
+
+    private SourceAuthoredMetadataFacts ReadmeMetadata(MarkdownDocumentFacts document)
+    {
+        var facts = ProjectOpenForge(_openForgeParser.Parse(document, FrameworkMetadataReadScope.RoutedSource));
+        if (facts.State != SourceAuthoredMetadataState.Missing) return facts;
+
+        var description = facts.ObservedDescription
+            ?? FrameworkMetadataDescriptionDeriver.Derive(WorkspaceLayoutNames.HumanGuideFileName, document, skipEntries: true);
+        return SourceAuthoredMetadataFacts.Complete(description, facts.ObservedTags) with
+        {
+            ApplyTo = facts.ApplyTo,
+            FrameworkMetadata = facts.FrameworkMetadata,
         };
     }
 

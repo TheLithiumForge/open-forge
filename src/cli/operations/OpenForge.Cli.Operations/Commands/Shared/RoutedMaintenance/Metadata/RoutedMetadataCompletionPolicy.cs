@@ -77,7 +77,9 @@ internal sealed class RoutedMetadataCompletionPolicy
         {
             completion = _skills.Complete(input);
         }
-        else if (eligibility == RoutedMetadataEligibility.Eligible)
+        else if (eligibility == RoutedMetadataEligibility.Eligible
+            && !(SourceFormClassifier.IsReadme(SourceLogicalPath.ReadFileName(input.File.CanonicalPath))
+                && input.File.RouteEntrypointPaths.Contains(input.File.CanonicalPath, StringComparer.Ordinal)))
         {
             completion = _completer.Complete(new()
             {

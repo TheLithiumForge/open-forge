@@ -93,7 +93,7 @@ internal sealed class RouteSource
         if (metadata.State == RouteSourceMetadataState.Complete
             && (form == SourceDocumentForm.Loader
                 || form == SourceDocumentForm.Skill && metadata.Tags.Count != 0
-                || form != SourceDocumentForm.Skill && metadata.Tags.Count == 0))
+                || form is not (SourceDocumentForm.Skill or SourceDocumentForm.ReadmeEntrypoint) && metadata.Tags.Count == 0))
         {
             throw new ArgumentException("The complete metadata values do not match the source form.", nameof(metadata));
         }

@@ -111,6 +111,7 @@ internal sealed class RouteSourceProjector
         var compatibility = form is SourceDocumentForm.IndexEntrypoint
             or SourceDocumentForm.UnderscoreIndexEntrypoint
             or SourceDocumentForm.ReferencesEntrypoint
+            or SourceDocumentForm.ReadmeEntrypoint
             or SourceDocumentForm.UnderscoreReferencesEntrypoint;
         var file = baseRead.Read
             ?? throw new InvalidOperationException("A Route document requires an associated file read.");
@@ -140,6 +141,7 @@ internal sealed class RouteSourceProjector
                 or SourceDocumentForm.IndexEntrypoint
                 or SourceDocumentForm.UnderscoreIndexEntrypoint
                 or SourceDocumentForm.ReferencesEntrypoint
+                or SourceDocumentForm.ReadmeEntrypoint
                 or SourceDocumentForm.UnderscoreReferencesEntrypoint => RouteSourceKind.Entrypoint,
             _ => throw new ArgumentOutOfRangeException(nameof(form), form, "The Route source form is not a logical base form."),
         };

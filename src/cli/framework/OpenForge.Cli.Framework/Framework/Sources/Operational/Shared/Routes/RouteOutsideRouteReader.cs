@@ -6,6 +6,7 @@ using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Operational.Models.Routes;
 using OpenForge.Cli.Core.Framework.Sources.Operational.Shared.Routes.Models;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
+using OpenForge.Cli.Core.Framework.Workspace.Shared.Paths;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Filesystem.TypedReads.Models;
@@ -26,9 +27,9 @@ internal static class RouteOutsideRouteReader
         var layout = observation.Layout ?? throw new InvalidOperationException("Inventory requires its retained layout.");
         if (observation.OutsideRoutes.Length == layout.OutsideRoutes.Length
             && observation.OutsideRoutes.All(route => route.State == WorkspaceOutsideRouteReadState.Available)) return layout;
-        return layout.WithOutsideRoutes(observation.OutsideRoutes
+        return layout.WithObservedOutsideRoutes(observation.OutsideRoutes
             .Where(route => route.State == WorkspaceOutsideRouteReadState.Available)
-            .Select(route => route.Descriptor.DirectoryPath));
+            .Select(route => route.Descriptor));
     }
 
     internal static string? MaintenanceRoot(WorkspaceLayout layout, string path)
@@ -189,7 +190,8 @@ internal static class RouteOutsideRouteReader
         if (inspection?.Sources.FirstOrDefault(source => source.Source.Base.Form == SourceDocumentForm.Loader)
             ?.GeneratedEntries.State != SourceGeneratedEntriesState.Complete) return null;
         var direct = rows.Where(row => row.ParentPath == layout.LoaderPath).ToArray();
-        if (direct.Any(row => row.Path == route.Descriptor.CataloguePath)) return true;
+        var canonical = WorkspaceRoutePath.CanonicalEntrypointPath(route.Descriptor.DirectoryPath);
+        if (direct.Any(row => row.Path == canonical)) return true;
         var compatibility = direct.Where(row => SourceLogicalPath.ReadParent(row.Path) == route.Descriptor.DirectoryPath
             && SourceIdentity.IsRecognizedEntrypointPath(layout, row.Path)).ToArray();
         if (compatibility.Length == 0) return false;

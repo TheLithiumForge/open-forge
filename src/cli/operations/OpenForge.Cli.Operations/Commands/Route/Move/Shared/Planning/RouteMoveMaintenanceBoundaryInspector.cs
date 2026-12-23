@@ -77,8 +77,7 @@ internal static class RouteMoveMaintenanceBoundaryInspector
             return "The outside registration's physical mapping changed.";
         try
         {
-            var anchors = Directory.EnumerateFileSystemEntries(physicalRoot)
-                .Where(entry => SourceIdentity.IsRecognizedEntrypointPath(layout, root + "/" + Path.GetFileName(entry))).ToArray();
+            var anchors = SourceFormClassifier.EntrypointsOnDisk(layout, root, Directory.EnumerateFileSystemEntries(physicalRoot)).ToArray();
             if (anchors.Length != 1 || NoFollowLeafObserver.Observe(resolver, workspace,
                     Path.Combine(logicalRoot, Path.GetFileName(anchors[0])), CancellationToken.None).State != NoFollowLeafState.OrdinaryFile)
                 return "The outside registration no longer has one ordinary recognized anchor.";

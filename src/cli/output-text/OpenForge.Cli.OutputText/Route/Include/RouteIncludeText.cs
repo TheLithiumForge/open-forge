@@ -11,7 +11,7 @@ internal static class RouteIncludeText
     internal static string HelpBehavior() => """
         List an existing text file where it lives. The loader row controls when it loads.
         Include a folder outside the main root to register a maintained route.
-        Include keeps an existing catalogue or creates _<folder>.md. Other pages such as index.md stay in place.
+        Include reuses _<folder>.md, then index.md or references.md, then README.md in any letter case. Otherwise it creates _<folder>.md.
         An omitted field keeps its current value. An identical request changes nothing.
         Preview with --dry-run. Otherwise apply after checks, without a prompt.
         Existing target files keep their bytes.

@@ -72,6 +72,8 @@ The Framework metadata completion API inserts absent fields using parsed source 
 
 ## Metadata Completion in Index
 
+For a README catalogue, skip metadata insertion. Read the existing description, tags and conditions. If the description is absent, use the first heading outside the Entries heading. With no usable heading, use `Readme`. This keeps the label stable when Index appends `## Entries`. Doctor and Repair use the same metadata.
+
 ### Eligible files
 
 Complete readable ordinary routed Markdown and user-owned recognized entrypoints below existing Loader-recognized root routes. Include files reached through the prospective completed chain. Apply existing explicit-source selection boundaries. A leaf selection includes the missing chain to that leaf and the exposing parent, without selecting unrelated roots. Unregistered detached maintenance retains its existing behavior and receives no automatic chain or metadata completion.

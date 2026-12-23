@@ -100,8 +100,8 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         Assert.Equal(original, File.ReadAllBytes(workspace.Combine(personal)));
     }
 
-    [Theory(DisplayName = "Index and Doctor accept a folder with its own catalogue or index page")]
-    [InlineData("docs", "_docs.md"), InlineData("wiki", "index.md")]
+    [Theory(DisplayName = "Index and Doctor keep the existing folder catalogue")]
+    [InlineData("docs", "_docs.md"), InlineData("wiki", "index.md"), InlineData("notes", "README.md")]
     [Trait("Feature", "route-include"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
     public async Task IncludeExistingFolder(string folder, string filename)
     {
@@ -117,24 +117,16 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         Assert.Equal(original, File.ReadAllText(workspace.Combine(page)));
         var index = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
         Assert.True(index.ExitCode == 0, index.Output + index.Error);
-        var text = File.ReadAllText(workspace.Combine(catalogue));
-        if (page == catalogue)
-        {
-            Assert.StartsWith(original + "\r\n\r\n## Entries\r\n", text);
-            Assert.Contains("Added ## Entries", index.Output);
-        }
-        else
-        {
-            Assert.Equal(original, File.ReadAllText(workspace.Combine(page)));
-            Assert.Contains("[My page](index.md)", text);
-        }
+        var text = File.ReadAllText(workspace.Combine(page));
+        Assert.StartsWith(original, text);
+        Assert.Equal(MarkdownGeneratedRegionState.Complete, new MarkdownDocumentParser().Parse(text).GeneratedRegion.State);
+        if (page != catalogue) Assert.False(File.Exists(workspace.Combine(catalogue)));
         var stable = workspace.SnapshotHashes();
         var again = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
         Assert.Equal(0, again.ExitCode);
         var doctor = await CliHostCapture.RunAsync(["doctor"], workspace.PhysicalPath);
         Assert.True(doctor.ExitCode == 0, doctor.Output + doctor.Error);
         Assert.Equal(stable, workspace.SnapshotHashes());
-        if (page != catalogue) File.Delete(workspace.Combine(catalogue));
     }
 
     [Fact(DisplayName = "A managed catalogue without metadata keeps its last valid Loader declaration")]

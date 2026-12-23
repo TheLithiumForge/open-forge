@@ -64,9 +64,12 @@ internal sealed class RouteInclusionPlanBuilder
         var intendedLayout = layout;
         if (folder)
         {
-            var directories = layout.OutsideRoutes.Select(route => route.DirectoryPath);
-            intendedLayout = layout.WithOutsideRoutes(include && !registered
-                ? directories.Append(target.Path) : directories.Where(directory => include || directory != target.Path));
+            var routes = layout.OutsideRoutes.AsEnumerable();
+            if (include && !registered)
+                routes = routes.Append(target.DirectoryRead?.Descriptor ?? throw new IOException("Folder inclusion requires a checked directory."));
+            else if (!include)
+                routes = routes.Where(route => route.DirectoryPath != target.Path);
+            intendedLayout = layout.WithObservedOutsideRoutes(routes);
         }
         var external = !layout.IsImplicitContentDestination(path);
         var loader = await RouteInclusionTargetResolver.ReadAsync(request.Workspace, layout.LoaderPath, token).ConfigureAwait(false);
@@ -100,7 +103,7 @@ internal sealed class RouteInclusionPlanBuilder
             var rowRequest = request;
             if (existing is null && request.Description is null)
             {
-                var description = ReadDescription(path, targetSnapshot);
+                var description = ReadDescription(path, targetSnapshot, folder);
                 if (description is null && folder)
                     description = RouteInclusionFolderPlanner.Document(target, layoutRead).Metadata.Description;
                 rowRequest = request with { Description = description };
@@ -239,7 +242,7 @@ internal sealed class RouteInclusionPlanBuilder
         return RouteInclusionEffectKind.Catalogue;
     }
 
-    private static string? ReadDescription(string path, FileStateSnapshot? snapshot)
+    private static string? ReadDescription(string path, FileStateSnapshot? snapshot, bool folder)
     {
         if (snapshot?.Kind != FileExpectationKind.File || !path.EndsWith(SourceFormClassifier.MarkdownExtension, StringComparison.OrdinalIgnoreCase))
             return null;
@@ -247,7 +250,9 @@ internal sealed class RouteInclusionPlanBuilder
         try { text = StrictUtf8.GetString(snapshot.Bytes.AsSpan()); }
         catch (DecoderFallbackException) { return null; }
         var document = new MarkdownDocumentParser().Parse(text);
-        var facts = new SourceAuthoredMetadataParser().Parse(document, SourceDocumentForm.Markdown);
+        var form = folder && SourceFormClassifier.IsReadme(SourceLogicalPath.ReadFileName(path))
+            ? SourceDocumentForm.ReadmeEntrypoint : SourceDocumentForm.Markdown;
+        var facts = new SourceAuthoredMetadataParser().Parse(document, form);
         if (facts.State == SourceAuthoredMetadataState.Malformed || facts.ObservedDescription is not { } description
             || description.Any(char.IsControl) || description.IndexOfAny(['[', ']']) >= 0)
             return null;

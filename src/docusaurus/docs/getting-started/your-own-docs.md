@@ -67,7 +67,7 @@ open-forge route include docs --dry-run
 open-forge route include docs
 ```
 
-This registers a safe existing directory in settings v5 `outsideRoutes` and lists its catalogue, `docs/_docs.md`. The command creates the catalogue only when it's missing, and keeps an existing one byte for byte. The separate `roots` list stays files only.
+This registers a safe existing directory in settings v5 `outsideRoutes`. Include lists the folder's [catalogue](../concepts/routing.md#entrypoints) and keeps its bytes. If the folder has only `docs/README.md`, the loader points there. Run `open-forge index --dry-run` to preview its `## Entries`. If you start without a catalogue, Include creates `docs/_docs.md`. The separate `roots` list stays files only.
 
 Registration lets the CLI find and maintain the folder's files. It grants no package ownership or permission. The Loader row still decides whether and when the branch loads. If you delete that row, the folder stays registered but unlisted, and maintaining it never adds the row back. `open-forge route exclude docs` removes the registration and its matching rows without deleting content.
 
@@ -75,7 +75,7 @@ Registration lets the CLI find and maintain the folder's files. It grants no pac
 
 ### Work inside the folder
 
-After registration, the CLI works inside the folder the same way it works in the main root. Use exact source paths with the filename:
+After registration, the CLI works inside the folder the same way it works in the main root. Use the actual filename in each source path. If the folder uses `README.md`, replace `./docs/_docs.md` below with `./docs/README.md`.
 
 ```sh
 open-forge route create ./docs/testing.md --description "Team testing rules" --tag Testing --dry-run

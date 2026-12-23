@@ -89,7 +89,9 @@ internal static class WorkspaceAdoptionTopologyPlanner
             .ToArray();
         var activeExistingEntryPoints = activeExisting
             .Where(fact => SourceFormClassifier.IsEntrypoint(fact.Form)
-                && !IsNativeSkillRoot(fact, skillDirectories))
+                && !IsNativeSkillRoot(fact, skillDirectories)
+                && !(fact.Form == SourceDocumentForm.ReadmeEntrypoint
+                    && skillDirectories.Any(skill => fact.DirectoryKey.StartsWith(skill.Key + "/", StringComparison.Ordinal))))
             .ToArray();
         var activePayloadEntryPoints = activePayload
             .Where(fact => SourceFormClassifier.IsEntrypoint(fact.Form)
@@ -318,7 +320,7 @@ internal static class WorkspaceAdoptionTopologyPlanner
         {
             var path = source.Identity.CanonicalBasePath;
             if (!PortableWorkspacePath.TryNormalize(path, out var normalizedPath)
-                || !SourceFormClassifier.TryClassify(roots, path, out var form))
+                || !SourceFormClassifier.TryClassify(roots, path, out _))
             {
                 continue;
             }
@@ -329,7 +331,7 @@ internal static class WorkspaceAdoptionTopologyPlanner
                 PortableWorkspacePath.CreatePortableKey(normalizedPath),
                 directory,
                 ReadPortableKey(directory),
-                form);
+                source.Base.Form);
             factsByPath.TryAdd(fact.PathKey, fact);
         }
 

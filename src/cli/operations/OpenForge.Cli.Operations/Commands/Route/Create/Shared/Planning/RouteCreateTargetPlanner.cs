@@ -40,8 +40,8 @@ internal sealed class RouteCreateTargetPlanner
             && boundary.Kind == WorkspaceMaintenanceBoundaryKind.Outside;
         if ((!layout.IsImplicitContentDestination(path) && !outsideDestination)
             || !SourceFormClassifier.TryClassify(layout, path, out var form)
-            || form != SourceDocumentForm.Markdown
-            || SourceIdentity.DeriveId(layout, path) is not { } targetId)
+            || form is not (SourceDocumentForm.Markdown or SourceDocumentForm.ReadmeEntrypoint)
+            || SourceIdentity.DeriveId(layout, path, SourceDocumentForm.Markdown) is not { } targetId)
         {
             return Invalid(
                 request.FileTarget,

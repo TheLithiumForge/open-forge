@@ -27,6 +27,6 @@ Folder deregistration retains the common layout and anchor observations, but doe
 Remove all matching declarations and turn a primary-category catalogue off through
 loader membership. Plan external deregistration through the settings
 root-deregistration planner. Preserve every unrelated authored row.
-For folders, use the outside-route deregistration adapter and remove matching catalogue rows. Preserve an independent file registration, every unrelated registration and authored row order. File exclusion never removes an independent folder registration. Retain before and intended layouts through planning and verification.
+For folders, use the outside-route deregistration adapter and remove matching rows for the catalogue the directory uses, including a README. Preserve an independent file registration, every unrelated registration and authored row order. File exclusion never removes an independent folder registration. Retain before and intended layouts through planning and verification.
 
 Keep target bytes and all writes outside the two control files out of the plan.

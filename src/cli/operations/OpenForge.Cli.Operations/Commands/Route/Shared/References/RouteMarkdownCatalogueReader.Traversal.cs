@@ -116,9 +116,7 @@ internal sealed partial class RouteMarkdownCatalogueReader
                     continue;
                 }
 
-                if (state.Request.Filters.SupportedExtensions.Contains(
-                    Path.GetExtension(name),
-                    StringComparer.Ordinal))
+                if (IsSupported(state, name))
                 {
                     await InspectMarkdownAsync(
                         state,
@@ -132,6 +130,13 @@ internal sealed partial class RouteMarkdownCatalogueReader
         return cancellationToken.IsCancellationRequested;
     }
 
+    private static bool IsSupported(ReadState state, string path)
+    {
+        var extension = SourceFormClassifier.IsReadme(Path.GetFileName(path))
+            ? SourceFormClassifier.MarkdownExtension : Path.GetExtension(path);
+        return state.Request.Filters.SupportedExtensions.Contains(extension, StringComparer.Ordinal);
+    }
+
     private static async ValueTask InspectMarkdownAsync(
         ReadState state,
         string canonicalPath,
@@ -141,9 +146,7 @@ internal sealed partial class RouteMarkdownCatalogueReader
         if (WorkspaceRuntimePaths.Contains(state.Request.Workspace,
                 ToLexicalPath(state.Request.Workspace.PhysicalRoot, canonicalPath))
             || WorkspaceRuntimePaths.Contains(state.Request.Workspace, physicalPath)
-            || !state.Request.Filters.SupportedExtensions.Contains(
-                Path.GetExtension(canonicalPath),
-                StringComparer.Ordinal))
+            || !IsSupported(state, canonicalPath))
         {
             return;
         }

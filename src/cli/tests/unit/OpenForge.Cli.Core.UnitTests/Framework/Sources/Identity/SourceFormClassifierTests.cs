@@ -7,6 +7,21 @@ namespace OpenForge.Cli.Core.UnitTests.Framework.Sources.Identity;
 
 public sealed class SourceFormClassifierTests
 {
+    [Fact(DisplayName = "A README is the last choice and never resolves a clash between older names")]
+    [Trait("Boundary", "Processing"), Trait("Feature", "source-catalogue"), Trait("Evidence", "Unit")]
+    public void ExistingCatalogueUsesFolderPrecedence()
+    {
+        const string folder = "team";
+        const string readme = "ReadMe.MD";
+        var named = SourceFormClassifier.CanonicalEntrypointFileName(folder);
+        Assert.Equal(readme, SourceFormClassifier.ExistingCatalogue(folder, [readme]));
+        Assert.Equal(named, SourceFormClassifier.ExistingCatalogue(folder, [readme, SourceFormClassifier.IndexFileName, named]));
+        Assert.Equal(SourceFormClassifier.ReferencesFileName,
+            SourceFormClassifier.ExistingCatalogue(folder, [readme, SourceFormClassifier.ReferencesFileName]));
+        Assert.Null(SourceFormClassifier.ExistingCatalogue(folder, [readme, SourceFormClassifier.IndexFileName, SourceFormClassifier.ReferencesFileName]));
+        Assert.False(SourceFormClassifier.TryClassify(DefaultWorkspaceLayout, "wiki/" + readme, out _));
+    }
+
     [Fact(DisplayName = "Plain Markdown classification does not allocate parent-path facts"),
         Trait("Boundary", "Processing"), Trait("Feature", "source-catalogue"), Trait("Evidence", "Unit")]
     public void PlainMarkdownDoesNotDeriveParents()
@@ -42,6 +57,8 @@ public sealed class SourceFormClassifierTests
         InlineData(".agents/root/references.md", nameof(SourceDocumentForm.ReferencesEntrypoint)),
         InlineData(".agents/root/_references.md", nameof(SourceDocumentForm.UnderscoreReferencesEntrypoint)),
         InlineData(".agents/skills/example/SKILL.md", nameof(SourceDocumentForm.Skill)),
+        InlineData(".agents/root/ReAdMe.MD", nameof(SourceDocumentForm.ReadmeEntrypoint)),
+        InlineData(SourceLogicalPath.HumanGuidePath, nameof(SourceDocumentForm.Markdown)),
         InlineData(".agents/root/leaf.md", nameof(SourceDocumentForm.Markdown)),
         InlineData(".agents/root/leaf.overwrite.md", nameof(SourceDocumentForm.OverwriteCompanion))]
     [Trait("Feature", "source-catalogue"), Trait("Evidence", "Unit")]

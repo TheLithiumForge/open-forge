@@ -10,6 +10,7 @@ using OpenForge.Cli.Core.Commands.Route.Shared.Ownership;
 using OpenForge.Cli.Core.Framework.Mutation.Validation;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
+using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.Core.Framework.Workspace.Shared.Runtime;
@@ -56,6 +57,16 @@ internal sealed class RouteRemoveCategoryInventoryReader(
         if (subject.Kind == RouteRemoveSubjectKind.Leaf)
         {
             return ReadLeaf(subject, ownership, settings);
+        }
+
+        var directory = SourceLogicalPath.ReadParent(subject.SelectedSource.Base.CanonicalPath);
+        var readme = subject.Catalogue.Sources.FirstOrDefault(source =>
+            source.Base.Form == SourceDocumentForm.ReadmeEntrypoint
+            && source.Base.CanonicalPath.StartsWith(directory + "/", StringComparison.Ordinal));
+        if (readme is not null)
+        {
+            return Stop(subject, ownership, RouteRemoveFindingCode.ProtectedTarget, CliSemanticStatus.Blocked,
+                $"Removing this folder would delete '{readme.Base.CanonicalPath}'. Move the README out of the folder first.");
         }
 
         if (subject.Layers.Any(layer =>

@@ -162,7 +162,7 @@ spelling as permission to migrate the route.
 
 Canonical entrypoint authoring uses `_{folder-name}.md`. The new CLI recognizes
 these existing compatibility entrypoint filenames in their containing-folder
-context: `index.md`, `_index.md`, `references.md`, and `_references.md`. When
+context. See [entrypoint filenames](../../../../framework/markdown/compatibility.md#accepted-new-cli-entrypoint-filenames). For a README catalogue, edit existing metadata in place. If it has no Open Forge metadata, direct the reader to its heading or to add frontmatter before requesting a metadata edit. When
 exactly one recognized entrypoint exists, its automatic ID is the containing
 folder ID, its actual filename is preserved, and generated navigation uses its
 actual relative path. More than one recognized entrypoint makes the route

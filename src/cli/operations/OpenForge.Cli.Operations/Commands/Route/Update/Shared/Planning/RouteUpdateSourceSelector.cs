@@ -372,6 +372,7 @@ internal sealed partial class RouteUpdateSourceSelector(
             SourceDocumentForm.IndexEntrypoint
                 or SourceDocumentForm.UnderscoreIndexEntrypoint
                 or SourceDocumentForm.ReferencesEntrypoint
+                or SourceDocumentForm.ReadmeEntrypoint
                 or SourceDocumentForm.UnderscoreReferencesEntrypoint =>
                 RouteUpdateTargetForm.CompatibilityEntrypoint,
             SourceDocumentForm.Loader
@@ -387,6 +388,7 @@ internal sealed partial class RouteUpdateSourceSelector(
             or SourceDocumentForm.IndexEntrypoint
             or SourceDocumentForm.UnderscoreIndexEntrypoint
             or SourceDocumentForm.ReferencesEntrypoint
+            or SourceDocumentForm.ReadmeEntrypoint
             or SourceDocumentForm.UnderscoreReferencesEntrypoint;
     }
 

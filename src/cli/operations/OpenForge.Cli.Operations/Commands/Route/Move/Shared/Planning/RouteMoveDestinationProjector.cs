@@ -79,6 +79,7 @@ internal static class RouteMoveDestinationProjector
             SourceDocumentForm.CanonicalEntrypoint =>
                 SourceFormClassifier.CanonicalEntrypointFileName(destinationId[(destinationId.LastIndexOf('/') + 1)..]),
             SourceDocumentForm.IndexEntrypoint => SourceFormClassifier.IndexFileName,
+            SourceDocumentForm.ReadmeEntrypoint => SourceLogicalPath.ReadFileName(subject.SelectedSource.Base.CanonicalPath),
             SourceDocumentForm.UnderscoreIndexEntrypoint => SourceFormClassifier.UnderscoreIndexFileName,
             SourceDocumentForm.ReferencesEntrypoint => SourceFormClassifier.ReferencesFileName,
             SourceDocumentForm.UnderscoreReferencesEntrypoint => SourceFormClassifier.UnderscoreReferencesFileName,

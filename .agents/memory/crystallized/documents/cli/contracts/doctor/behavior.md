@@ -266,7 +266,8 @@ or generated child.
 
 For each generated entry, compare presence, membership, order, destination,
 description, tags and `applyTo` separately. Only suggest Index for an entry
-when the route and authored metadata are valid.
+when the route and authored metadata are valid. A README catalogue can use its
+heading and have no tags. Missing frontmatter alone needs no repair.
 
 Compare generated regions only on the Loader and recognized entrypoints.
 Keep findings for malformed or unavailable hosts. Ordinary Markdown leaves

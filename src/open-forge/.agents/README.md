@@ -114,7 +114,11 @@ Keep each entry's path, description, tags and conditions current. With the CLI, 
 
 ### Catalogues
 
-A catalogue lists a folder's context under its own `## Entries`. A folder has one, named `_{folder-name}.md`. The older names `index.md`, `_index.md`, `references.md` and `_references.md` also work.
+A catalogue lists a folder's context under its own `## Entries`. Open Forge looks for `_{folder-name}.md` first, then `index.md`, `_index.md`, `references.md` or `_references.md`. If none exists, it uses `README.md` in any letter case. If another catalogue exists, the README stays a normal page.
+
+For a README catalogue, `index` keeps your frontmatter and uses the first heading if there's no description. It adds or updates only `## Entries`. The guide at the top of the context folder and READMEs inside native Skills stay out of this search.
+
+New catalogues use `_{folder-name}.md`.
 
 ```markdown
 ---

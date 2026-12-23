@@ -7,7 +7,7 @@ namespace OpenForge.Cli.Core.Framework.Sources.Identity;
 internal static class SourceIdentity
 {
 
-    internal static string? DeriveId(WorkspaceLayout layout, string? canonicalPath)
+    internal static string? DeriveId(WorkspaceLayout layout, string? canonicalPath, SourceDocumentForm? observedForm = null)
     {
         if (SourceLogicalPath.IsOutsideSource(layout, canonicalPath))
         {
@@ -16,10 +16,10 @@ internal static class SourceIdentity
                 : canonicalPath;
             return SourceWorkspaceRelativePath.LiteralReferencePrefix + basePath;
         }
-        return DeriveId(new SourceContentRoots(layout), canonicalPath);
+        return DeriveId(new SourceContentRoots(layout), canonicalPath, observedForm);
     }
 
-    internal static string? DeriveId(SourceContentRoots roots, string? canonicalPath)
+    internal static string? DeriveId(SourceContentRoots roots, string? canonicalPath, SourceDocumentForm? observedForm = null)
     {
         if (!SourceLogicalPath.IsPrimarySource(roots, canonicalPath))
         {
@@ -32,6 +32,7 @@ internal static class SourceIdentity
         var directorySegments = segments[..^1];
 
         SourceFormClassifier.TryClassify(roots, canonicalPath, out var form);
+        form = observedForm ?? form;
         if (form == SourceDocumentForm.OverwriteCompanion)
         {
             fileName = SourceOverwritePath.ReadBasePath(fileName);
@@ -55,7 +56,7 @@ internal static class SourceIdentity
             return null;
         }
 
-        if (fileName.EndsWith(SourceFormClassifier.MarkdownExtension, StringComparison.Ordinal))
+        if (fileName.EndsWith(SourceFormClassifier.MarkdownExtension, StringComparison.OrdinalIgnoreCase))
         {
             fileName = fileName[..^SourceFormClassifier.MarkdownExtension.Length];
         }
