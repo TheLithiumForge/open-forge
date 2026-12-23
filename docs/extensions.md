@@ -39,7 +39,7 @@ Package files follow your installation choices, so files for a category you left
 
 The same goes for other categories. For example, Essentials also leaves out Guidance, and Minimal also leaves out Patterns, Skills and three Memory states. The steps below work for each of them, with its route ID, such as `guidance` or `memory/working`, in place of `templates`.
 
-When every file is excluded, the result names the skipped files and category and records the package as installed without copying package files. It suggests a `route init templates --framework --dry-run` preview. This differs from a package whose files were already installed.
+When every file is excluded, the result names the skipped files and category and records the package as installed without copying package files. It suggests a `route init <category> --framework --dry-run` preview for each left-out category the package uses, such as `route init skills --framework --dry-run`. It doesn't name left-out Memory states, so restore those by route ID, such as `memory/working`. This differs from a package whose files were already installed.
 
 Plans and receipts also name packages with only some files excluded, including Planning and Workflow Support when their starters are skipped. The guidance previews restoring the category, then updating each affected package. Its commands keep the selected workspace and any local source.
 

@@ -189,16 +189,18 @@ open-forge install --preset essentials
 
 Naming the preset previews that exact selection without setup questions. The second command asks about frontmatter unless a flag or declared preference supplies it, then shows the plan and asks before it writes. Use `full-core` instead when you want every built-in route. Add `--frontmatter root` or `--frontmatter scoped` to select the form explicitly. An explicit preset or form in an already installed workspace also needs `--configure`.
 
-If your project already has `.agents/`, Install adopts it without `--force` or a
-migration flag when that's safe, and the plan shows the migration paths:
+If your project already has `.agents/`, Install can safely adopt what you have in the
+standard routes you chose, without `--force` or a migration flag. The plan shows the
+migration paths:
 
 - On a first installation, a file of yours can already sit where a chosen route needs its
   entrypoint, such as `.agents/guidance/_guidance.md`. Install moves its content to
   `_guidance.overwrite.md`, an [overwrite companion](../concepts/customizing.md#overwrite-companions),
   and installs the Framework file in its place. Existing overwrite content is kept after it.
-- Your compatible native Skills keep their bodies and support files, and Install fills in
-  missing metadata and navigation. If you add a downloaded Skill later, run
-  `open-forge install` again while the managed Framework still matches your CLI.
+- If you chose Skills, Install fills in missing metadata and navigation for your compatible
+  native Skills outside excluded paths. Their bodies and support files stay as they are. If
+  you add a downloaded Skill later, run `open-forge install` again while the managed
+  Framework still matches your CLI.
 
 [Adopt an existing workspace](/guides/cli#adopt-an-existing-workspace) has the details.
 
