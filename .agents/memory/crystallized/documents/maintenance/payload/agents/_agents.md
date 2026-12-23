@@ -11,9 +11,9 @@ This route contains maintainer contracts for reviewed Core and Extension install
 ## Axioms
 
 - The canonical routed Markdown and generated-region contracts apply unless a component links a more specific representation
-- Each category catalogue keeps its question as a level-2 heading immediately under its title, followed by a short paragraph on what its folder holds. Each contract names the question.
-- Each Source section links the canonical installed source and its counterpart in this repository. The counterpart dogfoods the same authored content. Its generated Entries may differ, and the contract names any other intended difference.
-- Use the [payload integrity checks](../_payload.md#verification) for the shipped bytes and frontmatter rendering of every source, and compare its authored content with the repository counterpart outside Entries. Each contract lists only the checks specific to its source.
+- Each category catalogue keeps its question as a level-2 heading immediately under its title, followed by a short paragraph on what its folder holds. The category's contract names the question.
+- Each Source section links the canonical installed source and, where one exists, its counterpart in this repository. The counterpart dogfoods the same authored content. Its generated Entries may differ, and the contract names any other intended difference.
+- Use the [payload integrity checks](../_payload.md#verification) for the shipped bytes of every source, and for frontmatter rendering where the source has Open Forge frontmatter. Where a repository counterpart exists, compare the shared authored content outside Entries. Each contract lists only the checks specific to its source.
 - A Core catalogue under `src/open-forge/` describes its own folder and never names another route. Extension packages may name their own related routes.
 - A newly authored category entrypoint with no local Axioms uses one `inherited` sentinel. Omission or an empty local section remains accepted compatibility input with the same inherited meaning. It never combines `inherited` with substantive local Axioms, and it never uses `none` for Axioms.
 - A direct sibling Directive file keeps its instructions under a substantive `Instructions` heading. Maintenance leaves retain `Source`, `Contract`, and `Verification` instead of Axioms.

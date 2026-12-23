@@ -9,11 +9,13 @@ Turn an outcome into work that can be understood, carried out, and resumed. Keep
 
 - **[Package ID](../glossary.md#package-id):** `planning`
 - **Depends on:** [Workflow Support](workflows.md)
-- **[Startup visibility](index.md#startup-visibility):** This package adds six entry lines: the Planning Directives, four Memory categories and the Work Records Pattern. Checkpoints appears in Working, Ideas and Analysis in Emerging, Decisions in Crystallized, and Work Records in Patterns. Workflow Support also adds the `use-workflow` entry in Skills. Recipes and Templates stay on demand.
+- **[Startup visibility](index.md#startup-visibility):** This package adds up to six entry lines: the Planning Directives, four Memory categories and the Work Records Pattern. Checkpoints appears in Working, Ideas and Analysis in Emerging, Decisions in Crystallized, and Work Records in Patterns. Workflow Support also adds the `use-workflow` entry in Skills. Recipes and Templates stay on demand.
 
 ## Install
 
-If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters. The same steps add them when Planning is already installed.
+Set up the [base Framework](../getting-started/installation.md) first.
+
+If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters. If Planning is already installed without them, restore the category, then preview and apply `open-forge extension update planning`.
 
 Preview the package in your workspace, review the plan, then apply it:
 

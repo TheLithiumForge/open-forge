@@ -37,7 +37,7 @@ Set up the base Framework first.
 
 Package files follow your installation choices, so files for a category you left out are skipped. Minimal and Essentials leave out Templates, so they skip starter files from Extensions. Core Templates and Flows and Scenarios contain only starters. Planning installs its other enabled content, but skips its starters while Templates is left out.
 
-The same goes for other categories. For example, Essentials also leaves out Guidance, and Minimal leaves out Patterns and Skills too. The steps below work for each of them, with its category name in place of `templates`.
+The same goes for other categories. For example, Essentials also leaves out Guidance, and Minimal also leaves out Patterns, Skills and three Memory states. The steps below work for each of them, with its route ID, such as `guidance` or `memory/working`, in place of `templates`.
 
 When every file is excluded, the result names the skipped files and category and records the package as installed without copying package files. It suggests a `route init templates --framework --dry-run` preview. This differs from a package whose files were already installed.
 

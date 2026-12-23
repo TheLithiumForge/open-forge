@@ -13,6 +13,8 @@ Keep understandable, current project knowledge without duplicating it. Keep docu
 
 ## Install
 
+Set up the [base Framework](../getting-started/installation.md) first.
+
 If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters.
 
 Preview the package in your workspace, review the plan, then apply it:
@@ -54,7 +56,7 @@ The Vision and Architecture workflows add one discipline that matters for both: 
 
 A Document is one coherent, current explanation of a subject, written so readers don't have to piece its meaning together from past decisions. When a Document names another source as [authoritative](../glossary.md#authoritative-source), it follows that source instead of duplicating it.
 
-Documents are kept top-down, with an overview on top and the detail below, and a change is meant to reach every level it affects. [The document flow](document-flow.md) shows it with an example.
+Documents are kept top-down, with an overview on top and the detail below. When accepted knowledge changes a narrower Document, the rules ask for the summaries above it that no longer match to be updated too. [The document flow](document-flow.md) shows it with an example.
 
 ### The Vision recipe: `vision.md`
 

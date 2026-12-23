@@ -13,6 +13,8 @@ Coordinate related tasks, assign responsibilities, manage dependencies, and veri
 
 ## Install
 
+Set up the [base Framework](../getting-started/installation.md) first.
+
 Preview the package in your workspace, review the plan, then apply it:
 
 ```sh

@@ -13,6 +13,8 @@ Explore an uncertain direction with concrete alternatives, useful questions, and
 
 ## Install
 
+Set up the [base Framework](../getting-started/installation.md) first.
+
 Minimal and Essentials leave out Guidance and Templates, so they skip this package's advice and its starter. [Restore both categories first](/guides/extensions#if-your-setup-leaves-out-templates) if you want them.
 
 Preview the package in your workspace, review the plan, then apply it:

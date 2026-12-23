@@ -67,7 +67,7 @@ When you know which files the task will touch, pass every path with `--for`. You
 open-forge context directives/csharp directives/frontend --for src/orders/new-order.cs --for web/orders.ts
 ```
 
-Use your workspace's actual route names. `--for` checks file conditions. It does not select a scope by itself. Context checks the conditions on entries those routes expose. Adding the TypeScript path lets its own rules apply without extending C# rules to that file. Context uses the paths you supply and does not infer related files. If the paths aren't known yet, Context reports which conditions are still pending. [File conditions](../concepts/loading-and-tags.md#file-conditions) explains how they combine.
+Use your workspace's actual route names. `--for` checks file conditions. It does not select a scope by itself. Context checks the conditions on entries those routes expose. Adding the TypeScript path lets its own rules apply without extending C# rules to that file. Context uses the paths you supply and does not infer related files. If the paths aren't known yet, entries without conditions load as usual. Context reports the conditions that are still pending on entries it would otherwise load. Other conditioned entries stay on demand. [File conditions](../concepts/loading-and-tags.md#file-conditions) explains how they combine.
 
 To see the route tree, or inspect how one file behaves:
 

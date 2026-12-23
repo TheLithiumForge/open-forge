@@ -93,9 +93,9 @@ Route create, init, update, move and remove, Index and Repair all work within th
 
 ### Status, Doctor and updates
 
-`status` reports whether each registered directory exists and whether the loader lists it. `doctor` diagnoses the folder's structure and suggests only maintenance it can check.
+`status` reports each registered directory's availability and whether the loader lists it directly. `doctor` diagnoses the folder's structure and suggests only maintenance it can check.
 
-Install, configure, frontmatter conversion and Update keep your registrations and the rows you wrote for them, and they don't relist or restore a folder you took off the loader. Directory registrations need settings v5 support, so an older CLI doesn't maintain outside routes.
+Install, configure, frontmatter conversion and Update keep your registrations and the rows you wrote for them, and they don't relist or restore an outside catalogue. Directory registrations need settings v5 support, so an older CLI doesn't maintain outside routes.
 
 [Outside routes](/guides/cli#outside-routes) in the CLI reference covers exact paths, unlisted folders and the safety limits.
 

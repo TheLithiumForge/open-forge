@@ -228,8 +228,9 @@ assumes `directives/frontend/components` is an existing rule you wrote.
    request without `--dry-run`. Check Context again with the complete file set.
    Preserve unrelated tags and conditions when choosing the patch.
 
-Without known paths, Context returns `incomplete`, exit `3`, and shows the conditions
-that are still pending. Add related caller or test paths when they are part of the
+If you leave out `--for` and a file that would otherwise load automatically has a
+condition, Context returns `incomplete`, exit `3`, and shows the pending conditions.
+Add related caller or test paths when they are part of the
 work. [Context](/guides/cli#context) gives the complete rules.
 
 ## Record something new

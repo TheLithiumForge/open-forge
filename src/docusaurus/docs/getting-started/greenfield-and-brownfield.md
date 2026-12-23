@@ -104,7 +104,7 @@ No. Installation adds a clearly marked Open Forge section and keeps everything y
 Startup reads `AGENTS.md`, the loader, installed entrypoints tagged to load, and any files their rules require. Run `open-forge status` to estimate the tag-selected context in your workspace. Reading an entrypoint gives the agent its rules and one line per item. Specialized rules live in [scopes](../concepts/scopes.md) that load when selected, and Memory records open when relevant. First-party Extensions add at most their entry lines at startup. Adding knowledge doesn't mean every task reads more of it.
 
 **What if the agent writes something wrong into Memory?**
-Everything is plain Markdown that you can inspect and correct. Tracked changes appear in `git diff`. Git-ignored Working records don't, so open those files directly. The rules keep unconfirmed findings in Emerging Memory and reserve Crystallized for what you accept. Tags alone never make something authoritative.
+Everything is plain Markdown that you can inspect and correct. Tracked changes appear in `git diff`. New Git-ignored Working records don't, so open those files directly. The rules keep unconfirmed findings in Emerging Memory and reserve Crystallized for what you accept. Tags alone never make something authoritative.
 
 **We already keep ADRs. Do we switch to Decisions?**
 You don't have to. Keep your ADRs where they are and link them from the loader, or add a Map that points to them. Decisions from the Planning Extension are a convention, not a requirement.

@@ -140,7 +140,7 @@ by one, and these related jobs:
 ### CI and releases
 
 `build.yml` checks, builds, tests and packs all six hosts. `release.yml` publishes
-the packages of a passed Build. `docs.yml` builds the documentation site. The
+the packages of a passed Build, and runs one itself if none qualifies. `docs.yml` builds the documentation site. The
 [Delivery System](../.agents/memory/crystallized/documents/cli/delivery-system.md) document
 explains each job and the rules behind it. The delivery guide covers operating them:
 

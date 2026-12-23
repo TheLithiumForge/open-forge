@@ -48,7 +48,7 @@ A Library links a shared folder into place instead of copying its files. The sou
 
 Each projected file is a relative file symlink, so it always shows the shared folder's current content. The source files stay read-only input. When source files come and go, preview `open-forge library sync team-rules --dry-run`, then apply it. `--git-ignore true` keeps the links out of Git, so each checkout recreates its own. `--git-ignore false` commits them.
 
-[Share rules across repositories](../cli/flows.md#share-rules-across-repositories) walks through attach, sync and detach for files that land in the context folder. [Workspace libraries](/guides/cli#workspace-libraries) in the CLI reference covers every option.
+[Share rules across repositories](../cli/flows.md#share-rules-across-repositories) walks through attach, sync and detach for files that land in the context folder, which need an existing route there. [Workspace libraries](/guides/cli#workspace-libraries) in the CLI reference covers every option.
 
 ## Extension
 

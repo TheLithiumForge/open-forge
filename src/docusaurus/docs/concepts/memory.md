@@ -36,7 +36,7 @@ This [record](../glossary.md#record) belongs in Crystallized because it states a
 
 The states describe how to treat material. They're not quality scores or required stages, and a record doesn't have to pass through every state.
 
-The table describes each state when present. [Installation](../getting-started/installation.md#choose-the-installed-routes) lets you select them, and explains how Essentials keeps new Working records out of ordinary Git commits. Private records load normally. Keep a copy of local notes you need on another machine.
+The table describes each state when present. [Installation](../getting-started/installation.md#choose-the-installed-routes) lets you select them, and explains how Essentials keeps new Working records out of ordinary Git commits. Working loads normally either way. Keep a copy of local notes you need on another machine.
 
 ### Working
 

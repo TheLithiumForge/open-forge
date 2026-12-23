@@ -50,7 +50,7 @@ open-forge remove .agents/templates --dry-run
 open-forge remove planning --kind extension --dry-run
 ```
 
-The CLI records each removal as an [exclusion](../glossary.md#exclusion) in `.agents/open-forge.json`. Deleting a file by hand does not record one. The [Remove reference](/guides/cli#remove) lists the settings and how to restore what you removed.
+Review the preview you chose, then run the command again without `--dry-run` and confirm. The CLI then records the removal as an [exclusion](../glossary.md#exclusion) in `.agents/open-forge.json`. Deleting a file by hand does not record one. The [Remove reference](/guides/cli#remove) lists the settings and how to restore what you removed.
 
 ## Choosing which links to check
 
@@ -65,11 +65,11 @@ The CLI records each removal as an [exclusion](../glossary.md#exclusion) in `.ag
 
 Neither file gives content any authority. They exist for file maintenance only.
 
-The `frontmatter` setting decides the form of new route metadata and installed Templates. To switch it, follow [Change your setup choices](../getting-started/grow-your-framework.md#change-your-setup-choices), which converts the files you haven't edited in the same step.
+The `frontmatter` setting decides the form of new route metadata and installed Templates. To switch it, follow [Change your setup choices](../getting-started/grow-your-framework.md#change-your-setup-choices), which also converts eligible, unedited managed Markdown. Files you edited and Extension files whose source is unavailable stay as they are and are reported.
 
 Older CLIs ignore settings keys they don't know, so a workspace that uses a custom context folder or outside routes needs a CLI that supports them.
 
-Install and Update can add missing metadata and navigation to native Skills you wrote. [Adopt an existing workspace](/guides/cli#adopt-an-existing-workspace) explains how those files stay yours.
+Install and Update can add missing metadata and navigation to compatible native Skills you wrote. [Adopt an existing workspace](/guides/cli#adopt-an-existing-workspace) explains how those files stay yours.
 
 ## Moving and renaming
 

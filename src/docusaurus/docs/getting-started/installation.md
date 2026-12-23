@@ -75,7 +75,7 @@ Essentials omits Guidance, Maps, Templates, and Archived Memory. You can add the
 
 Essentials keeps new Working records out of ordinary Git commits and leaves `_working.md` eligible for sharing. Already tracked files stay tracked. Generated `Entries` omit private contents. You can find and read local records with the CLI or your normal file tools. Commit the entrypoint and `.agents/open-forge*.json` files to share the route and its settings. The same sharing policy applies to any Custom route marked `~`. Git-ignore controls ordinary sharing, not local access.
 
-Custom shows one list, starting from your current choices in an existing workspace, or Essentials in a fresh one. Press `+`, `~` or `-` to set the focused row, then press Enter. Cancelling leaves files and settings unchanged. Two of the marks do more than add a category:
+Custom shows one list, starting from your current choices in an existing workspace, or Essentials in a fresh one. Press `+`, `~` or `-` to set the focused row, then press Enter. Cancelling before the plan is applied leaves files and settings unchanged. Two of the marks do more than add a category:
 
 - **`-` leave out** omits supplied defaults and releases their Framework management. Existing files, notes, and overwrite companions stay in place and remain routable.
 - **`~` add, keep contents out of Git** installs the route, records its sharing policy, then ignores its contents with an exception for its entrypoint. Other Git-ignore rules stay yours.
@@ -190,16 +190,25 @@ open-forge install --preset essentials
 Naming the preset previews that exact selection without setup questions. The second command asks about frontmatter unless a flag or declared preference supplies it, then shows the plan and asks before it writes. Use `full-core` instead when you want every built-in route. Add `--frontmatter root` or `--frontmatter scoped` to select the form explicitly. An explicit preset or form in an already installed workspace also needs `--configure`.
 
 If your project already has `.agents/`, Install adopts it without `--force` or a
-migration flag. Content you wrote in a category entrypoint moves to an
-[overwrite companion](../concepts/customizing.md#overwrite-companions) next to the
-Framework file. Your native Skills keep their bodies and support files, and Install
-fills in missing metadata and navigation. The plan shows the migration paths.
+migration flag, and the plan shows the migration paths:
+
+- On a first installation, a file of yours can already sit where a chosen route needs its
+  entrypoint, such as `.agents/guidance/_guidance.md`. Install moves its content to
+  `_guidance.overwrite.md`, an [overwrite companion](../concepts/customizing.md#overwrite-companions),
+  and installs the Framework file in its place. Existing overwrite content is kept after it.
+- Your compatible native Skills keep their bodies and support files, and Install fills in
+  missing metadata and navigation. If you add a downloaded Skill later, run
+  `open-forge install` again while the managed Framework still matches your CLI.
+
 [Adopt an existing workspace](/guides/cli#adopt-an-existing-workspace) has the details.
 
-After upgrading the CLI in an already managed project, run
-`open-forge update --dry-run` and then plain `open-forge update`. Update does
-not establish management, so use the install commands above for a first install
-into an unmanaged project, even when `.agents/` already exists.
+After upgrading the CLI in an already managed project, update the Framework files too.
+Update replaces managed files you edited, and Git can't recover edits you never saved.
+Commit or back up the edits you want to keep, then run `open-forge update --dry-run`,
+review it and run plain `open-forge update`. It also adopts compatible native Skills.
+
+Update does not establish management, so use the install commands above for a first
+install into an unmanaged project, even when `.agents/` already exists.
 
 ### Manually, from a clone
 
@@ -215,7 +224,7 @@ If your harness reads `CLAUDE.md`, append `open-forge/src/open-forge/CLAUDE.md` 
 
 If an existing host still uses the legacy `<!-- open-forge:start -->` and
 `<!-- open-forge:end -->` pair, you do not need to migrate it by hand.
-[Update](/guides/cli#update) converts it and keeps the content outside the managed section.
+[Update](/guides/cli#update) converts it under its normal rules and keeps the content outside the recognized managed section.
 
 ## 3. Review and commit
 
@@ -235,7 +244,7 @@ The installed files are short, and they become the instructions your agents are 
 
 ## Add Extensions (optional)
 
-Extensions are optional packages of more files, such as Planning for Decisions and Checkpoints, or Development for review and debugging workflows. Their files carry no loading tags, so at startup an installed Extension adds only its one-line entries to the entrypoints that already load. Once the Framework is in place, preview a package before you install it:
+Extensions are optional packages of more files, such as Planning for Decisions and Checkpoints, or Development for review and debugging workflows. At startup, an installed Extension adds at most its one-line entries to the entrypoints that already load, as [Startup visibility](../extensions/index.md#startup-visibility) explains. Once the Framework is in place, preview a package before you install it:
 
 ```sh
 open-forge extension list --available

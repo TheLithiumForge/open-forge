@@ -31,7 +31,7 @@ A Decision records an accepted choice wherever it is used. An Observation can co
 
 Each package supplies complete files. A package that ships Templates owns one Template subtree: `core/`, `collaboration/`, `documents/`, `planning/`, `scenarios/`, `observations-and-handoffs/`, or `workflows/`. Project Documents, Planning, Development, and Task Coordination each supply a workflow scope under the `use-workflow` Skill. Workflow Support supplies that Skill and its shared catalogue. The Toolkit contains dependencies only.
 
-Users may customize or remove content. Keep the methods, categories, and starter files that fit the workspace. Review dependencies, references, and user-created descendants before removing a category. Template copies belong to their destinations and are maintained independently. Removing a package or a starter does not authorize deleting the work created from it.
+Users may customize or remove content. Keep the methods, categories, and starter files that fit the workspace. Review dependencies, references, and user-created descendants before removing a method, category, or starter file. Template copies belong to their destinations and are maintained independently. Removing a package or a starter does not authorize deleting the work created from it.
 
 ## Review And Use
 

@@ -62,7 +62,7 @@ To revisit your preset, your Custom choices or the metadata form, run:
 open-forge install --configure
 ```
 
-The wizard offers the presets, with Custom starting from the current choices, and asks about the frontmatter form with the current form preselected. It shows the plan before confirmation. It keeps the files you wrote and the parts you left out on purpose. After a checkout, it can also restore missing packaged defaults, such as ignored Working scaffolding, but private notes need your own copy or backup.
+The wizard offers the presets, with Custom starting from the current choices, and asks about the frontmatter form with the current form preselected. It shows the plan before confirmation. It keeps the files you wrote and narrower omissions. It can also restore eligible missing packaged defaults, such as ignored Working scaffolding after a checkout. Missing private notes need your own copy or backup.
 
 To change only the form while keeping route choices, run:
 
@@ -71,7 +71,7 @@ open-forge install --configure --frontmatter scoped --dry-run
 open-forge install --configure --frontmatter scoped --automatic
 ```
 
-Configure converts the Framework and Extension files you haven't edited, together with the setting. Unlike Update, it keeps and reports edited ones, and it never converts files you wrote. [Setup choices](/guides/cli#setup-choices) lists every case.
+Configure converts eligible, unedited managed Markdown from the Framework and Extensions, together with the setting. Unlike Update, it keeps and reports files you edited. It also keeps and reports Extension files whose source is unavailable. It never converts files you wrote. [Setup choices](/guides/cli#setup-choices) lists every case.
 
 To switch an existing setup to Essentials, preview that exact choice, then apply it:
 
@@ -90,7 +90,7 @@ You can add an omitted Core category later. Name its canonical root with `open-f
 
 Selecting a Core root restores its packaged contents. For example, `skills` includes the bundled CLI Skill. Selecting a Memory state such as `memory/archived` restores only that state and necessary missing ancestors, leaving the other states as they are.
 
-Your own files, overwrite companions and other omissions stay as they are. If a broader ancestor was excluded, add it explicitly first. See the [CLI reference](/guides/cli#route-init) for the complete rules.
+Your own files, overwrite companions and other omissions stay as they are. If a broader ancestor was excluded, add it explicitly first. This applies to the built-in categories and Memory states themselves, not to a scoped copy of one. See the [CLI reference](/guides/cli#route-init) for the complete rules.
 
 ## Keep it cheap with scopes
 

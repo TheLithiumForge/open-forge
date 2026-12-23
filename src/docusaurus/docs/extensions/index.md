@@ -26,7 +26,7 @@ An Extension is a way to ship files. Routed files take on the meaning of the [ro
 | [Task Coordination](orchestration.md)                     | `orchestration`             | Coordinate related tasks, dependencies, and the combined result                                      | Development, Observations and Handoffs, Planning |
 | [Development Toolkit](development-toolkit.md)             | `development-toolkit`       | Install Project Documents, Planning, Flows and Scenarios, and Development together                   | Those four                                       |
 
-Package files follow your installation choices. Minimal and Essentials leave out Templates, so they skip the starters from Extensions. Minimal also leaves out Patterns and Skills, so it skips workflow recipes too. [Restore the Templates category](/guides/extensions#if-your-setup-leaves-out-templates) before choosing a package for its starters.
+Package files follow your installation choices. Minimal and Essentials leave out Templates, so they skip the starters from Extensions. Minimal also leaves out Patterns, Skills and three Memory states, so it skips workflow recipes and some record categories too. [Restore the Templates category](/guides/extensions#if-your-setup-leaves-out-templates) before choosing a package for its starters.
 
 **Not sure where to start?** If you work on an existing codebase, start with [Planning](planning.md) for its Decisions: they keep the reasons behind changes, which the code alone rarely records. Core Templates is a good first pick if you want to write your own workspace content. Development Toolkit covers the common document, planning, scenario, and development set. Task Coordination stays outside the Toolkit. Choose it when you coordinate several related tasks and need to verify their combined result.
 
@@ -68,11 +68,11 @@ Package content follows the Framework’s selected main root, with native Skills
 
 At startup, an agent sees at most a one-line entry for a package file in an entrypoint that's already loaded, such as a Memory state. Entries in Guidance, Patterns or Skills show up when a task opens that entrypoint. The file itself opens on demand, when a task selects it or a loaded rule requires it. Planning's Directive is the only first-party file with a loading tag. It loads once a task selects the Planning Directives.
 
-Each package page counts the entries of that package alone. Required packages add their own.
+Each package page counts the entries of that package alone, when your setup includes their parent routes and an agent has read them. Required packages add their own.
 
 ## Install, update, remove
 
-Preview everything first:
+Set up the [base Framework](../getting-started/installation.md) first. Then preview the package:
 
 ```sh
 open-forge extension list --available

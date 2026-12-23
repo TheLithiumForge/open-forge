@@ -96,8 +96,9 @@ use its `.open-forge-state/` folder, so a sandbox needs only workspace write
 access. See [worktrees, sandboxes and the runtime folder](/guides/cli#worktrees-sandboxes-and-the-runtime-folder)
 for lock failures, recovery stores and the bridge to older CLIs.
 
-When an operation asks to change paths outside the primary content locations, Enter
-approves only this run. [Permission prompts](/guides/cli#permission-prompts) explains
+When an operation asks to change paths outside the primary content locations, key mode
+starts on `Allow once`, so Enter approves only this run. Without key input, an empty
+line cancels. [Permission prompts](/guides/cli#permission-prompts) explains
 the other choices and how to save a grant.
 
 Next: [Everyday flows](flows.md).

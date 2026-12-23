@@ -40,6 +40,8 @@ open-forge route init directives --framework --dry-run
 open-forge route init directives --framework
 ```
 
+If a folder above it was excluded, restore that one first, as [Add an omitted category](grow-your-framework.md#add-an-omitted-category) explains.
+
 Create `.agents/directives/testing.md` using Root keys:
 
 ```md title=".agents/directives/testing.md"
@@ -114,7 +116,7 @@ open-forge route init patterns --framework --dry-run
 open-forge route init patterns --framework
 ```
 
-[Add an omitted category](grow-your-framework.md#add-an-omitted-category) explains what the command restores.
+The same rule for excluded folders applies here.
 
 Create this file, using the scoped metadata above if your workspace needs it:
 

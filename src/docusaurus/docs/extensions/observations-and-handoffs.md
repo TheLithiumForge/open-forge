@@ -14,6 +14,8 @@ Save an observation worth revisiting, or give the next person, agent, or session
 
 ## Install
 
+Set up the [base Framework](../getting-started/installation.md) first.
+
 If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters.
 
 Preview the package in your workspace, review the plan, then apply it:

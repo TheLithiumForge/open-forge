@@ -192,7 +192,8 @@ that cannot read keys shows a numbered list with option descriptions and asks
 for numbers instead. Package lists explain their marks and accept an empty
 line to continue or `cancel` to stop without changes.
 
-Install can also ask [setup questions](#setup-choices) before it builds the plan.
+On a first interactive apply or with `--configure`, Install can also ask
+[setup questions](#setup-choices) before it builds the plan.
 
 These commands confirm this way and accept `--automatic`, which skips
 interaction and adds no force, prune, or other authority:
@@ -961,7 +962,7 @@ not a directory, entrypoint, overwrite companion, Loader, or general external
 path. An unknown root is invalid input. The command never overwrites an
 existing target. Use `route update` for an existing source.
 
-Planning supplies `templates/planning/decision`. Continue when `open-forge find --tag Template` lists the Template you need. If your setup leaves out Templates, [restore the category](extensions.md#if-your-setup-leaves-out-templates) first.
+Planning supplies `templates/planning/decision`. Continue when `open-forge find --tag Template` lists the Template you need. If your setup leaves out Templates, [restore the category](extensions.md#if-your-setup-leaves-out-templates) first, then install the package, or update it if it's already installed.
 
 #### Next step
 
@@ -1463,7 +1464,9 @@ showing the selected plan and asking for confirmation. An explicit preset
 skips the preset question. `--dry-run` changes nothing and never
 asks setup questions. Naming the preset makes a preview use the intended
 selection. Minimal is marked as recommended. Each built-in preset includes the
-one before it, as [Setup choices](#setup-choices) lists.
+one before it. Essentials adds Patterns, Skills, Emerging and Working Memory, keeps new
+Working records out of normal Git commits and leaves the Working entrypoint shareable.
+Full Core has every built-in route and adds no Git-ignore rules.
 
 After resolving the preset, first interactive Install asks `How should Open Forge write file metadata?` and shows a short example of each form when settings do not already declare a preference. Root is preselected. An explicit `--frontmatter` skips that question.
 

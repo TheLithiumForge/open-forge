@@ -170,7 +170,8 @@ Before any upload, the publisher asks npm for each exact version. Existing
 versions warn and skip without retagging, so you can rerun the same command
 after an interruption. Skipping checks that a version exists, not that its bytes
 match a local rebuild. Authentication, network and unexpected lookup errors stop
-the run. An existing wrapper with different dependencies rejects it too.
+the run before any upload, and so does an existing wrapper with different
+dependencies.
 Changing a published wrapper's targets requires a new version, and changing the
 source or version requires rebuilding the affected packages.
 
@@ -186,7 +187,8 @@ npx forge publish:release --from artifacts/release --tag preview --dry-run
 
 Collection requires tested packages with matching source, version and target
 selection. It replaces the output directory and records the selection in
-`release.json`. Omitted target artifacts are not required. Changing the
+`release.json`. Without `--targets`, packaging and collection select all six.
+Omitted target artifacts are not required. Changing the
 selection requires repacking, but not rebuilding native executables. Publication consumes
 that exact selection, checks every package before the first upload, and publishes
 the wrapper last. It needs no .NET SDK, native test output or matching host.
@@ -269,8 +271,10 @@ npx forge version 0.1.0-beta.1
 These are alternatives, not a sequence. The root `package.json` owns the product
 version. npm updates it with `package-lock.json`, and the lifecycle hook copies the
 value to one property in `Directory.Build.props` for direct .NET and IDE builds. The
-informational version derives from that property. Staging generates
-all seven npm manifests from it, so no per-platform manifest needs editing. The
+informational version derives from that property. Staging generates all seven npm
+manifests and their exact dependency versions from the selected version, with its
+optional SHA, and the platform definitions, so no per-platform manifest needs
+editing. The
 command creates no commit, Git tag or release. Review and commit those files, then
 rebuild, retest and repack, because packaging reads the built version.
 `version:sync` is that hook. Run it yourself only after editing the root version
@@ -289,16 +293,21 @@ becomes `0.1.0-beta.1.sha-<commit>` in the artifacts.
 | Standalone wrapper                               | `artifacts/delivery/wrapper/packages/`      |
 | Collected release                                | The output passed to `release:collect`.     |
 
-Run `npx forge clean` to remove `artifacts/bin`, `artifacts/obj`,
-`artifacts/publish` and owned host/wrapper delivery outputs and managed reports. Dependencies,
-offline caches, logs, collected releases and npm links remain. An output path with
-a symlinked ancestor is rejected before deletion. `Directory.Build.props`
-centralizes outputs, but it does not own cleanup of the packages and reports that
-the TypeScript commands create. Restore again before using `--no-restore`.
+Run `npx forge clean` to remove `artifacts/bin`, `artifacts/obj` and
+`artifacts/publish`. In `artifacts/delivery/` it removes each host's `<RID>` folder,
+`wrapper` and `managed-reports`, and the older `<RID>-<number>` and
+`managed-reports-*` folders. A suite's `execution.log` stands in the host's
+`reports/` folder, so it goes too. Source, dependencies, offline caches,
+`artifacts/delivery/logs/`, collected releases, npm links and unrelated artifact
+folders remain. An output path with a symlinked ancestor is rejected before deletion.
+`Directory.Build.props` centralizes outputs, but it does not own cleanup of the
+packages and reports that the TypeScript commands create. Restore again before using
+`--no-restore`.
 
 Run commands sequentially within one worktree. Ordinary builds keep incremental
-compiler outputs. Native builds, tests and packs replace their own output
-directories, so old runs are not archived. Failure diagnostics remain until the
+compiler outputs. Native builds replace the publish and delivery directories of their
+selected target. Tests and packs replace the current reports and packages. Old runs
+are not archived automatically. Failure diagnostics remain until the
 next run or a clean. `package-path.txt` in the host's delivery folder is written
 only after packaging succeeds.
 

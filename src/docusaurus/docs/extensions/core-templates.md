@@ -13,6 +13,8 @@ Start your own workspace instructions, advice, reusable shapes, capabilities, ma
 
 ## Install
 
+Set up the [base Framework](../getting-started/installation.md) first.
+
 This package contains only starters. If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates). Otherwise the CLI records the package as installed without copying its files.
 
 Preview the package in your workspace, review the plan, then apply it:
