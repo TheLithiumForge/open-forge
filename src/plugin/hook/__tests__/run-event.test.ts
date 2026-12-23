@@ -12,6 +12,7 @@ const agentId = "agent-1";
 const readTool = (agent: string | undefined): HookInput => ({
   sessionId,
   agentId: agent,
+  subagentType: undefined,
   cwd: workspaceDirectory,
   source: undefined,
   tool: { name: "view", input: { path: WorkingFile.readme }, response: "" },

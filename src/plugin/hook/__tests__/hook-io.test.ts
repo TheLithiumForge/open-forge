@@ -58,6 +58,12 @@ test("an event inside a subagent carries its agent ID in either spelling", () =>
   assert.equal(parseHookInput(JSON.stringify({ sessionId }), "").agentId, undefined);
 });
 
+test("a subagent event carries its type, and a main session started as an agent does not", () => {
+  const subagentType = "Explore";
+  assert.equal(parseHookInput(JSON.stringify({ session_id: sessionId, agent_id: agentId, agent_type: subagentType }), "").subagentType, subagentType);
+  assert.equal(parseHookInput(JSON.stringify({ session_id: sessionId, agent_type: subagentType }), "").subagentType, undefined);
+});
+
 test("unreadable input falls back to the process directory and no tool", () => {
   const input = parseHookInput("not json", workspaceDirectory);
   assert.equal(input.cwd, workspaceDirectory);

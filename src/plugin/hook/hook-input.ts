@@ -5,6 +5,8 @@ export type HookInput = {
   readonly sessionId: string;
   /** Set for events inside a Claude Code or Copilot subagent, whose ledger is kept apart from the parent's. */
   readonly agentId: string | undefined;
+  /** The kind of subagent, such as Explore. Undefined outside a subagent. */
+  readonly subagentType: string | undefined;
   readonly cwd: string;
   /** Why the session started: startup, new, resume, fork, clear, or compact. */
   readonly source: string | undefined;
@@ -46,9 +48,12 @@ function toolCall(input: JsonRecord): ToolCall | undefined {
 export function parseHookInput(stdin: string, fallbackCwd: string): HookInput {
   const parsed = parseJson(stdin);
   const input = isRecord(parsed) ? parsed : {};
+  const agentId = stringField(input, "agent_id", "agentId");
   return {
     sessionId: stringField(input, "session_id", "sessionId") ?? unknownSession,
-    agentId: stringField(input, "agent_id", "agentId"),
+    agentId,
+    // Claude Code also sends agent_type for a main session started with --agent, which is not a subagent.
+    subagentType: agentId === undefined ? undefined : stringField(input, "agent_type", "agentType"),
     cwd: stringField(input, "cwd") ?? fallbackCwd,
     source: stringField(input, "source"),
     tool: toolCall(input),

@@ -62,6 +62,10 @@ test("Claude Code loads what CLAUDE.md imports with standalone @ lines, Codex an
   const bridge = [`@${SourcePath.agents}`, `@./${SourcePath.loader}`, `Mentions @someone inline.`].join("\n");
   assert.deepEqual(claudeImports(bridge), [SourcePath.agents, SourcePath.loader]);
   assert.equal(nativelyLoadedPaths(Harness.claude, undefined).size, 0);
+  assert.ok(nativelyLoadedPaths(Harness.claude, bridge, "general-purpose").size > 0);
+  for (const subagentType of ["Explore", "Plan"]) {
+    assert.equal(nativelyLoadedPaths(Harness.claude, bridge, subagentType).size, 0);
+  }
   assert.deepEqual([...nativelyLoadedPaths(Harness.codex, bridge)], [agentsFile]);
 });
 
