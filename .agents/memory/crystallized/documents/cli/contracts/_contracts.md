@@ -28,7 +28,7 @@ An Interface gives the inputs and results. Its Behavior gives the steps that pro
   Each leaf gives its purpose and Usage. The [help layout](shared/global-flags/interface.md#help-layout) sets the order and format of the other sections.
 - For workspace commands, use the [selected layout](../shared-operation-contract.md#workspace-layout).
   Follow the [frontmatter rules](../shared-operation-contract.md#frontmatter-form) when reading or generating metadata.
-  Exclude [runtime storage](../shared-operation-contract.md#runtime-storage) before reading sources or traversing folders.
+  Exclude [runtime storage](../shared-operation-contract.md#runtime-storage) before reading sources or searching folders for them.
   Path and transcript examples using `.agents` show the default layout unless marked otherwise.
 
 ### Shared Native Report

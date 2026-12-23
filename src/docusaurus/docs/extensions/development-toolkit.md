@@ -15,7 +15,7 @@ Install the common set for software work in one step. This package has no files 
 
 Set up the [base Framework](../getting-started/installation.md) first.
 
-If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters.
+If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters. Minimal also leaves out `patterns`, `skills`, `memory/emerging` and `memory/working`. Restore the ones you want the same way to get the rest of the files.
 
 Preview the package in your workspace, review the plan, then apply it:
 

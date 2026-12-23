@@ -428,11 +428,14 @@ Command output does not change those rules.
 `applyTo` only filters a source that another loading or selection rule would
 include. It never selects or loads an entry by itself. Context includes a
 conditioned entry only when a loading tag, an explicit source selection, or a
-followed link would include it. With no `--for` paths, only entries that would
-otherwise load automatically are deferred and reported as pending. Untagged
-conditioned entries stay on demand and are not reported as pending. The command
-returns `incomplete`, exit 3, and shows those pending conditions until you
-provide working paths. The CLI does not infer paths from Git or discover code
+followed link would include it. With no `--for` paths, Context defers entries that
+would otherwise load automatically. It reports their conditions, and those of
+sources reached through a followed link, as pending. Either case returns
+`incomplete`, exit 3, until you provide working paths. If you request a
+conditioned source directly, Context includes it. Standard and more detailed JSON
+show its `applicability.state` as `pending`, but the request alone doesn't make the
+result incomplete. Other conditioned entries stay on demand and aren't reported
+as pending. The CLI does not infer paths from Git or discover code
 dependencies. Repeat `--for` for the full working set, including planned files
 and related callers or tests. Reading a Markdown source only to obtain context
 does not add that source to the working set. A source passes the filter when at

@@ -324,8 +324,8 @@ embedded or supplied assets, the exact ownership lock, and filesystem state.
 A small built Native AOT process suite should prove parsing, output, exit
 behavior and packaged payload comparison. The Architecture defines .NET
 limits. Exact diagnostic fields and redaction are local implementation
-details that Gate 5 must test along with the requirements in the
-[Status contract set](_status.md).
+details that Gate 5 must test along with the shared
+[implementation evidence](../_contracts.md#implementation-evidence).
 
 Status observes current source metadata and generated navigation without invoking the maintenance planner or creating Git evidence state. Missing metadata and missing chains remain observations for Doctor to explain. Completion changes the observed inventory and context sizes only after files are written.
 

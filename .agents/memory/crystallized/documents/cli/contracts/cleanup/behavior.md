@@ -254,6 +254,10 @@ Result formation follows the Interface meanings:
 - An unexpected partial deletion or verification event is `failed`.
 - Cancellation without a stronger unsafe residual condition is `cancelled`.
 
+For ordinary conditions, precedence from strongest to weakest is `blocked`,
+`incomplete`, `completed-with-warnings`, then `completed`. Invalid input stops
+first. `failed` and `cancelled` retain their event meaning.
+
 ## Presentation Relationship
 
 Minimal, standard, full, debug, and JSON renderers consume the same typed result.

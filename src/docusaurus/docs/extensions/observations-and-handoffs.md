@@ -16,7 +16,7 @@ Save an observation worth revisiting, or give the next person, agent, or session
 
 Set up the [base Framework](../getting-started/installation.md) first.
 
-If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters.
+If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters. Minimal also leaves out `memory/emerging` and `memory/working`, so restore both the same way to get the Observations and Handoffs categories.
 
 Preview the package in your workspace, review the plan, then apply it:
 

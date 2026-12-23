@@ -205,7 +205,7 @@ fails, or a later failure follows retained or unknown ignore progress.
 
 ### Current merged behavior and open questions
 
-For the difference between the catalogue and the merged command, see [Lock contention](../_library.md#lock-contention).
+For a lock held by another process, see [Lock contention](../_library.md#lock-contention).
 
 The links-unsupported situation has no deterministic fixture and remains
 unevidenced. Test-owner decision remains open: build a fixture or drop the

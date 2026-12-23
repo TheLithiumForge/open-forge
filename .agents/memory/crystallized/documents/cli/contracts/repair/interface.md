@@ -445,8 +445,8 @@ For forward changes, [preflight](behavior.md#preflight) checks recovery before
 writing. Unavailable storage gives `incomplete` before effects.
 After verification, Repair deletes only its new forward bundle.
 The original Library ZIP stays byte-identical, including unselected entries.
-Only explicit [Cleanup](../cleanup/interface.md) can delete that ZIP or other
-eligible recovery bundles and drafts. [Shared recovery rules](../../shared-operation-contract.md#recovery-and-cleanup-boundaries)
+Only explicit [Cleanup](../cleanup/interface.md) can delete that ZIP. Cleanup also
+deletes other eligible bundles and drafts from earlier runs. [Shared recovery rules](../../shared-operation-contract.md#recovery-and-cleanup-boundaries)
 define residual paths and deletion results.
 
 ## Human Output

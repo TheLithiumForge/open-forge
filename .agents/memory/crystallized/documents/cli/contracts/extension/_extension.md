@@ -75,7 +75,8 @@ catalogue unless you pass one `--source <path>`.
 An explicit source is the only source, even if it's missing, malformed or
 unreadable. Use its structure to identify one package or catalogue. Before
 reading it, check that the source and workspace are separate both by path and
-on disk. Overlap, aliases and containment in either direction block the request.
+on disk. Overlap, aliases and containment in either direction stop the request.
+List, Inspect and Update return `blocked`. Install returns `invalid-input`.
 The source is read-only. Never search the network, a registry, a cache or nearby
 folders, expand globs, guess by name or fall back to the embedded catalogue.
 
@@ -180,8 +181,9 @@ stop shared-navigation planning before effects, even for a dry run. This check
 applies even when writing the lock is best effort. Remove has stricter
 [ownership requirements](remove/interface.md#required-workspace-facts-and-source-independence).
 
-Publish ownership after verifying the effects. If intended ownership is
-unchanged, skip the write. Otherwise rewrite the whole lock as deterministic
+Publish ownership after verifying the effects. If the lock already holds the
+intended bytes, write nothing and report action `preserve` and outcome
+`already-current`. Otherwise rewrite the whole lock as deterministic
 UTF-8. Keep unselected Extension receipts, Framework and Library sections. Install
 and Update also keep existing region receipts. Report the one lock write
 through the existing lifecycle outcome. For a planned write, report the

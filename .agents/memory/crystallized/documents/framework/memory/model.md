@@ -19,7 +19,7 @@ Memory can grow through records and routed scopes without a fixed structural cei
 
 Memory rules govern the lifecycle of recorded material: capture, classification, movement, consolidation, archival, and restoration. Individual records answer distinct questions within their scopes. Accepted records can define current knowledge or decisions; recording a subject alone does not establish acceptance or replace another source's authority for it.
 
-The [accepted-state contract](../truth.md#current-views-decisions-and-history) defines what a Decision and a current document each record, and how affected Evergreen documents stay aligned when accepted meaning changes.
+The [accepted-state contract](../truth.md#current-views-decisions-and-history) defines what a Decision and a current document each record. Its [rules for applying accepted change](../truth.md#applying-accepted-change) say how affected Evergreen documents stay aligned when accepted meaning changes.
 
 Memory may record another category's content without acquiring that category's role. Integrate accepted outcomes into the sources that define their respective knowledge, required behavior, advice, reusable shape, or other distinct meaning. Keep useful evidence and reasoning in Memory. Each source defines its own part.
 
