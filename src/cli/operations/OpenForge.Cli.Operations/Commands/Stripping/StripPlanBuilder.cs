@@ -45,7 +45,8 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         }
 
         string? folder = null;
-        if (request.Flatten is { } flatten && (folder = ReadFlattenFolder(layout, flatten)) is null)
+        string? linkedFolder = null;
+        if (request.Flatten is { } flatten && (folder = ReadFlattenFolder(layout, flatten, out linkedFolder)) is null && linkedFolder is null)
         {
             return Stop(request, CliSemanticStatus.Invalid, StripFindingCode.InvalidInput, StripResultFactory.Cannot(request.Command,
                 $"'{flatten}' is not an existing folder below the main root, the native Skills folder or a registered outside route."));
@@ -85,11 +86,6 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
 
         var deleted = removalSet.Removals.Where(removal => removal.After is null)
             .Select(removal => removal.Path).ToHashSet(StringComparer.Ordinal);
-        // The entrypoints part deletes every entrypoint that is still planned to stay, managed ones included.
-        var entrypoints = request.Includes(StripPart.Entrypoints)
-            ? documents.Where(document => !deleted.Contains(document.Path) && StripDocumentShapes.IsEntrypoint(layout, document.Path)).ToArray()
-            : [];
-        deleted.UnionWith(entrypoints.Select(document => document.Path));
         // Nothing stays managed after the selection, so the edited managed files it keeps are documents like any other.
         var remaining = documents.Where(document => !deleted.Contains(document.Path)).ToArray();
 
@@ -110,15 +106,11 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         {
             lines.Add(removal.After is { } after
                 ? PlannedLine.Rewrite(removal.Path, removal.Reason, [StripRewritePart.ManagedSection], removal.Before, after)
-                : PlannedLine.Delete(removal.Path, removal.Reason, removal.Before));
+                : PlannedLine.Delete(removal));
         }
 
-        foreach (var entrypoint in entrypoints)
-        {
-            lines.Add(PlannedLine.Delete(entrypoint.Path, StripPlanReason.Strip, entrypoint.Snapshot, [StripRewritePart.Entrypoints]));
-        }
-
-        var editor = new StripDocumentEditor();
+        var documentFindings = new List<StripFinding>();
+        var editor = new StripDocumentEditor(documentFindings);
         string Moved(string path) => flattenPlan.Moves.TryGetValue(path, out var to) ? to : path;
         foreach (var document in remaining)
         {
@@ -182,9 +174,13 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         AddEffects(lines, effects, EffectStage.Replace);
         AddEffects(lines, effects, EffectStage.Delete);
         AddEffects(lines, effects, EffectStage.StateDelete);
-        var findings = inventory.Linked
-            .Select(path => StripResultFactory.Info(StripFindingCode.LinkedFileSkipped, $"'{path}' is a link and was left unchanged.", path))
+        var links = new SortedSet<string>(inventory.Linked, StringComparer.Ordinal);
+        links.UnionWith(removalSet.Linked);
+        if (linkedFolder is not null) links.Add(linkedFolder);
+        var findings = links
+            .Select(path => StripResultFactory.SkippedLink(request.Command, path))
             .Concat(removalSet.Findings.Where(finding => finding.Code != StripFindingCode.EditedKept || finding.Path is null || !deleted.Contains(finding.Path)))
+            .Concat(documentFindings)
             .Concat(runtimeFindings)
             .ToImmutableArray();
         return new StripPlanBuild(null, new StripPlan
@@ -214,8 +210,9 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         }
     }
 
-    private static string? ReadFlattenFolder(WorkspaceLayout layout, string value)
+    private static string? ReadFlattenFolder(WorkspaceLayout layout, string value, out string? link)
     {
+        link = null;
         var path = value.Replace('\\', '/');
         if (path.StartsWith(CurrentDirectoryPrefix, StringComparison.Ordinal))
         {
@@ -229,8 +226,9 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             return null;
         }
 
-        var directory = new DirectoryInfo(Path.Combine(layout.Workspace.LexicalRoot, path.Replace('/', Path.DirectorySeparatorChar)));
-        return directory.Exists && !directory.Attributes.HasFlag(FileAttributes.ReparsePoint) ? path : null;
+        var folder = StripWorkspacePath.Read(layout.Workspace.LexicalRoot, path, directory: true);
+        link = folder.Link;
+        return folder.Exists ? path : null;
     }
 
     private static CliSemanticStatus StatusOf(StripFindingCode code)
@@ -253,9 +251,16 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
     {
         internal bool IsOwnershipLock => Entry.Path.EndsWith("/" + WorkspaceLayoutNames.OwnershipFileName, StringComparison.Ordinal);
 
-        internal static PlannedLine Delete(string path, StripPlanReason reason, FileStateSnapshot before, ImmutableArray<StripRewritePart> parts = default)
-            => new(new StripPlanEntry { Action = StripPlanAction.Delete, Path = path, Reason = reason, Parts = parts.IsDefault ? [] : parts, Before = before.ContentHash },
-                [new(reason == StripPlanReason.State ? EffectStage.StateDelete : EffectStage.Delete, PlannedFileChange.Delete(before.Expectation), before)]);
+        internal static PlannedLine Delete(StripRemoval removal)
+            => new(new StripPlanEntry
+            {
+                Action = StripPlanAction.Delete,
+                Path = removal.Path,
+                Reason = removal.Reason,
+                Parts = removal.Reason == StripPlanReason.Strip ? [StripRewritePart.Entrypoints] : [],
+                Before = removal.Before.ContentHash,
+            }, [new(removal.Reason == StripPlanReason.State ? EffectStage.StateDelete : EffectStage.Delete,
+                PlannedFileChange.Delete(removal.Before.Expectation), removal.Before)]);
 
         internal static PlannedLine Rewrite(string path, StripPlanReason reason, ImmutableArray<StripRewritePart> parts, FileStateSnapshot before, ImmutableArray<byte> after)
             => new(new StripPlanEntry

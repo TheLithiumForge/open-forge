@@ -8,6 +8,8 @@ using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
 using OpenForge.Cli.Core.Framework.Documents.Metadata;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Models;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Framework.Sources.Loading;
+using OpenForge.Cli.Core.Framework.Sources.Models.Loading;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 
 namespace OpenForge.Cli.Core.Commands.Stripping;
@@ -22,10 +24,16 @@ internal enum StripManagedSectionState
 
 internal sealed record StripManagedSectionRemoval(StripManagedSectionState State, ImmutableArray<byte> Bytes);
 
+internal enum StripEntrypointShape
+{
+    Uncertain,
+    Scaffold,
+    EditedEntries,
+    Navigation,
+}
+
 /// <summary>
-/// Recognizes entrypoints, which the entrypoints part deletes, and the document shapes uninstall
-/// removes: route scaffolds and the managed sections of root hosts. The plain-docs and uninstall
-/// Interface contracts define these shapes.
+/// Checks candidate entrypoints against the generated formats and finds managed sections in root hosts.
 /// </summary>
 internal static class StripDocumentShapes
 {
@@ -36,57 +44,59 @@ internal static class StripDocumentShapes
     internal static bool IsEntrypoint(WorkspaceLayout layout, string path)
         => SourceFormClassifier.TryClassify(layout, path, out var form) && SourceFormClassifier.IsEntrypoint(form);
 
-    internal static bool IsRouteScaffold(WorkspaceLayout layout, StripDocument document)
+    internal static StripEntrypointShape ReadEntrypoint(StripDocument document)
     {
-        if (!IsEntrypoint(layout, document.Path))
-        {
-            return false;
-        }
-
         var facts = new MarkdownDocumentParser().Parse(document.Source);
         var metadata = new FrameworkDocumentMetadataParser().Parse(facts, FrameworkMetadataReadScope.RoutedSource);
         if (metadata is not { State: FrameworkDocumentMetadataState.Complete, Metadata: { } values }
             || facts.Frontmatter.BodyStart is not { } bodyStart)
         {
-            return false;
+            return StripEntrypointShape.Uncertain;
         }
 
         var frontmatter = StripMetadataEdits.Read(document.Path, facts);
         if (frontmatter.Edits is not [{ End: var end }] || end != bodyStart)
         {
-            return false;
+            return StripEntrypointShape.Uncertain;
         }
 
-        // The generated Entries section is set aside whole. Text the user wrote inside it means the file is theirs.
         var source = document.Source;
-        var region = facts.GeneratedRegion;
-        if (region.State != MarkdownGeneratedRegionState.Absent)
+        if (facts.GeneratedRegion is not { State: MarkdownGeneratedRegionState.Complete, RegionSpan: { } section, ContentSpan: { } content, EntriesBlock: { } block })
         {
-            if (region is not { State: MarkdownGeneratedRegionState.Complete, RegionSpan: { } section, ContentSpan: { } content, EntriesBlock: { } block }
-                || !StripSourceLines.IsBlank(source, content.Start, block.Span.Start)
-                || !StripSourceLines.IsBlank(source, block.Span.End, content.End))
-            {
-                return false;
-            }
-
-            source = string.Concat(source.AsSpan(0, section.Start), source.AsSpan(section.End));
+            return StripEntrypointShape.Uncertain;
         }
 
+        // The Markdown list span includes adjacent handwritten bullets. Check each row before setting the list aside.
+        var generated = StripSourceLines.IsBlank(source, content.Start, block.Span.Start)
+            && StripSourceLines.IsBlank(source, block.Span.End, content.End)
+            && SourceGeneratedEntriesParser.Parse(facts).State == SourceGeneratedEntriesState.Complete;
+        source = string.Concat(source.AsSpan(0, section.Start), source.AsSpan(section.End));
         var lines = source[bodyStart..]
             .Split('\n')
             .Select(line => line.TrimEnd())
             .Where(line => line.Length > 0)
             .ToArray();
-        if (lines.Length is not (3 or 4)
-            || !lines[0].StartsWith(LevelOneHeadingPrefix, StringComparison.Ordinal)
-            || lines[0].Length == LevelOneHeadingPrefix.Length
-            || lines[^2] != RouteScaffoldComposer.AxiomsHeading
-            || lines[^1] != RouteScaffoldComposer.InheritedAxiomsMarker)
+        if (lines.Length == 0 || !lines[0].StartsWith(LevelOneHeadingPrefix, StringComparison.Ordinal))
         {
-            return false;
+            return StripEntrypointShape.Uncertain;
         }
 
-        return lines.Length == 3 || lines[1] == values.Description + DefinitionTerminator;
+        // An older name such as index.md can also be a handwritten list with document metadata.
+        if (lines.Length == 1 && block.Exists && generated
+            && !SourceFormClassifier.IsCompatibilityFileName(SourceLogicalPath.ReadFileName(document.Path)))
+        {
+            return StripEntrypointShape.Navigation;
+        }
+
+        if (lines.Length is not (3 or 4)
+            || lines[^2] != RouteScaffoldComposer.AxiomsHeading
+            || lines[^1] != RouteScaffoldComposer.InheritedAxiomsMarker
+            || lines.Length == 4 && lines[1] != values.Description + DefinitionTerminator)
+        {
+            return StripEntrypointShape.Uncertain;
+        }
+
+        return generated ? StripEntrypointShape.Scaffold : StripEntrypointShape.EditedEntries;
     }
 
     internal static StripManagedSectionRemoval RemoveManagedSection(string source)

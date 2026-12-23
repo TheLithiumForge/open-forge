@@ -25,6 +25,8 @@ internal sealed record StripRemovalSet
 
     public ImmutableArray<StripFinding> Findings { get; init; } = [];
 
+    public ImmutableArray<string> Linked { get; init; } = [];
+
     // Uninstall sets this while ownership records exist, so the plan ends by removing the runtime folder.
     public bool RemovesRuntimeFolder { get; init; }
 

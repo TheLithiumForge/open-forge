@@ -1,5 +1,7 @@
+using System.Text.Json.Nodes;
 using OpenForge.Cli.Core.Commands.Extension;
 using OpenForge.Cli.Core.Commands.Extension.Install;
+using OpenForge.Cli.Core.Commands.Index;
 using OpenForge.Cli.Core.Commands.Library;
 using OpenForge.Cli.Core.Commands.Library.Attach;
 using OpenForge.Cli.Core.Commands.Remove;
@@ -12,6 +14,7 @@ using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 using OpenForge.Cli.Core.Commands.Stripping.Shared.Application;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
+using OpenForge.Cli.Core.Framework.Settings;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Shell.Definitions;
@@ -188,6 +191,61 @@ public sealed class UninstallBoundaryIntegrationTests
         Assert.Contains(result.Plan, entry => entry.Path == catalogue && entry.Reason == StripPlanReason.Scaffold);
         Assert.False(workspace.Exists(catalogue));
         Assert.Equal(authored, workspace.Read(Docs + "/team/_team.md"));
+    }
+
+    [Fact(DisplayName = "Uninstall keeps a route scaffold with an extra bullet in Entries and removes an untouched scaffold"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    public async Task HandwrittenEntryStays()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("uninstall-handwritten-entry");
+        await workspace.InstallAsync();
+        workspace.Write(Docs + "/team/notes.md", "# Notes\n");
+        await workspace.IncludeAsync(Docs);
+        const string Catalogue = Docs + "/_docs.md";
+        Assert.Equal(CliSemanticStatus.Complete, (await workspace.RunAsync([IndexDefinitions.CommandIdentity, "./" + Catalogue])).Status);
+        Assert.True(workspace.Exists(Docs + "/team/_team.md"));
+        var edited = workspace.Read(Catalogue).TrimEnd() + "\n- Check with the team before publishing.\n";
+        workspace.Write(Catalogue, edited);
+
+        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, []));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal(edited, workspace.Read(Catalogue));
+        Assert.Contains(result.Findings, finding => finding.Code == StripFindingCode.EntrypointKept && finding.Path == Catalogue);
+        Assert.False(workspace.Exists(Docs + "/team/_team.md"));
+        Assert.False(workspace.Exists(WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.OwnershipFileName));
+    }
+
+    [Fact(DisplayName = "Uninstall skips a route below a linked parent and processes the other documents"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration"), Trait("Boundary", "OS")]
+    public async Task LinkedRouteParentStays()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("uninstall-linked-route-parent");
+        await workspace.InstallAsync();
+        const string Parent = "linked";
+        const string Target = "original";
+        const string Catalogue = Target + "/guide/_guide.md";
+        const string Note = Target + "/guide/note.md";
+        var scaffold = $"---\ndescription: Guide\ntags: [Team]\n---\n# Guide\n\n{RouteScaffoldComposer.AxiomsHeading}\n\n{RouteScaffoldComposer.InheritedAxiomsMarker}\n\n## Entries\n\n{MarkdownEntriesSectionReader.EmptyEntry}\n";
+        workspace.Write(Catalogue, scaffold);
+        workspace.Write(Note, GuideContents);
+        workspace.Write(Guide, GuideContents);
+        workspace.CreateDirectoryLink(Parent, workspace.Combine(Target));
+        var settings = Assert.IsType<JsonObject>(JsonNode.Parse(workspace.Read(WorkspaceSettingsDefinitions.RelativePath)));
+        settings[WorkspaceSettingsDefinitions.OutsideRoutesProperty] = new JsonArray(Parent + "/guide");
+        workspace.Write(WorkspaceSettingsDefinitions.RelativePath, settings.ToJsonString());
+
+        var export = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Frontmatter], flatten: Parent + "/guide"));
+        Assert.Equal(CliSemanticStatus.Complete, export.Status);
+        Assert.Equal(Parent, Assert.Single(export.Findings, finding => finding.Code == StripFindingCode.LinkedFileSkipped).Path);
+        Assert.DoesNotContain(workspace.ExportFiles(), path => path.StartsWith(Parent + "/", StringComparison.Ordinal));
+        Assert.Equal("# Guide\n", workspace.ReadExport(Guide));
+
+        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Frontmatter]));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal(Parent, Assert.Single(result.Findings, finding => finding.Code == StripFindingCode.LinkedFileSkipped).Path);
+        Assert.Equal(scaffold, workspace.Read(Catalogue));
+        Assert.Equal(GuideContents, workspace.Read(Note));
+        Assert.Equal("# Guide\n", workspace.Read(Guide));
     }
 
     [Fact(DisplayName = "A second uninstall writes nothing, even over an entrypoint with the route scaffold's shape"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]

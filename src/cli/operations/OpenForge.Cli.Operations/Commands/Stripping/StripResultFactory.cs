@@ -79,6 +79,11 @@ internal static class StripResultFactory
     internal static StripFinding Info(StripFindingCode code, string message, string? path = null)
         => new() { Code = code, Severity = StripFindingSeverity.Info, Message = message, Path = path };
 
+    internal static StripFinding SkippedLink(StripCommandKind command, string path)
+        => Info(StripFindingCode.LinkedFileSkipped, command == StripCommandKind.Export
+            ? $"'{path}' is a link and was left out of the copy."
+            : $"'{path}' is a link and was left unchanged.", path);
+
     internal static string RetryCommand(StripRequest request, bool automatic, bool dryRun)
     {
         var arguments = new List<string> { StrippingDefinitions.CommandIdentity(request.Command) };

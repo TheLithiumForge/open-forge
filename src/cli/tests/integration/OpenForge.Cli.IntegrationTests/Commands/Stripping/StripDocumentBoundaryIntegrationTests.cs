@@ -26,7 +26,6 @@ public sealed class StripDocumentBoundaryIntegrationTests
         { "---\nopen-forge: [unclosed\n---\n# Note\n", StrippingDefinitions.PartName(StripPart.Metadata) },
         { "---\nopen-forge:\n  description: A\nopen-forge:\n  description: B\n---\n# Note\n", StrippingDefinitions.PartName(StripPart.Metadata) },
         { "---\n{description: Note, title: Keep}\n---\n# Note\n", StrippingDefinitions.PartName(StripPart.Metadata) },
-        { "---\ntitle: Note\n# Note\n", StrippingDefinitions.PartName(StripPart.Frontmatter) },
         { "# Note\n\n<!-- @open-forge ./other.md explains this\n", StrippingDefinitions.PartName(StripPart.Links) },
     };
 
@@ -41,9 +40,7 @@ public sealed class StripDocumentBoundaryIntegrationTests
         { [255], true },
     };
 
-    // In the copy, entrypoints leaves out every entrypoint: an edited managed one uninstall would keep, a user's own with
-    // text and a route scaffold. The project itself keeps every byte.
-    [Fact(DisplayName = "Strip entrypoints leaves every entrypoint out of an export, managed and edited ones included, and keeps the project"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    [Fact(DisplayName = "Strip entrypoints leaves managed entrypoints and scaffolds out of the copy and keeps an authored file"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
     public async Task EntrypointsInTheCopy()
     {
         using var workspace = StripIntegrationWorkspace.Create("strip-entrypoints-export");
@@ -61,8 +58,34 @@ public sealed class StripDocumentBoundaryIntegrationTests
         Assert.Contains(kept.Kept, file => file.Path == managed);
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
         Assert.DoesNotContain(result.Kept, file => file.Path == managed);
-        Assert.Equal([Docs + "/rules/rules.md"], workspace.ExportFiles());
+        Assert.Equal([Docs + "/rules/_rules.md", Docs + "/rules/rules.md"], workspace.ExportFiles());
+        Assert.Equal(workspace.ReadBytes(Docs + "/rules/_rules.md"), workspace.ReadExportBytes(Docs + "/rules/_rules.md"));
         Assert.Equal(before, workspace.SnapshotHashes());
+    }
+
+    [Theory(DisplayName = "Strip entrypoints keeps a handwritten index alone or beside a generated entrypoint"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    [InlineData(true, "# My index\r\n\r\nRead this first.\r\n")]
+    [InlineData(false, "# My index\r\n\r\nRead this first.\r\n")]
+    [InlineData(false, "---\ndescription: My index\ntags: [Docs]\n---\n# My index\n\n## Entries\n\n- [Other](other.md)\n")]
+    public async Task HandwrittenIndexStays(bool besideEntrypoint, string text)
+    {
+        using var workspace = StripIntegrationWorkspace.Create("strip-handwritten-index");
+        await workspace.InstallAsync();
+        const string Folder = Docs + "/guide";
+        const string Index = Folder + "/" + SourceFormClassifier.IndexFileName;
+        const string Guide = Folder + "/_guide.md";
+        workspace.Write(Folder + "/other.md", "# Other\n");
+        await workspace.IncludeAsync(besideEntrypoint ? Folder : Docs);
+        Assert.Equal(besideEntrypoint, workspace.Exists(Guide));
+        workspace.Write(Index, text);
+
+        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Entrypoints]));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal(Encoding.UTF8.GetBytes(text), workspace.ReadBytes(Index));
+        Assert.Contains(result.Findings, finding => finding.Code == StripFindingCode.EntrypointKept && finding.Path == Index);
+        Assert.False(workspace.Exists(Guide));
+        Assert.False(workspace.Exists(WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.OwnershipFileName));
     }
 
     [Fact(DisplayName = "Strip frontmatter removes the whole block with foreign keys, wins over metadata and keeps the Skill keys of a SKILL.md"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
@@ -72,7 +95,6 @@ public sealed class StripDocumentBoundaryIntegrationTests
         var skill = WorkspaceLayout.NativeSkillsPath + "/notes/" + SourceFormClassifier.NativeSkillFileName;
         const string SkillDocument = "---\nname: notes\ndescription: Notes\n---\n# Notes\n";
         workspace.Write(Note, "\uFEFF---\r\ntitle: \"Public\"\r\nopen-forge:\r\n  description: Note\r\n---\r\n# Note\r\n");
-        workspace.Write(Notes + "/broken.md", "---\nname: [\n---\n# Broken\n");
         workspace.Write(skill, "---\nname: notes\ndescription: Notes\ntags: [Docs]\n---\n# Notes\n");
 
         var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Metadata, StripPart.Frontmatter]));
@@ -80,8 +102,28 @@ public sealed class StripDocumentBoundaryIntegrationTests
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
         Assert.All(result.Plan, entry => Assert.Equal(StripRewritePart.Frontmatter, Assert.Single(entry.Parts)));
         Assert.Equal(Encoding.UTF8.GetBytes("\uFEFF# Note\r\n"), workspace.ReadExportBytes(Note));
-        Assert.Equal("# Broken\n", workspace.ReadExport(Notes + "/broken.md"));
         Assert.Equal(SkillDocument, workspace.ReadExport(skill));
+    }
+
+    [Theory(DisplayName = "Strip frontmatter keeps opening text that isn't a YAML mapping and strips the next document"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    [InlineData("---\r\nA note between two rules.\r\n---\r\n# Body\r\n")]
+    [InlineData("---\n- First\n- Second\n---\n# Body\n")]
+    [InlineData("---\nname: [\n---\n# Broken\n")]
+    [InlineData("---\ntitle: Note\n# Note\n")]
+    public async Task FrontmatterKeepsOpeningText(string source)
+    {
+        using var workspace = StripIntegrationWorkspace.Create("strip-opening-text");
+        const string Other = Notes + "/other.md";
+        workspace.Write(Note, source);
+        workspace.Write(Other, "---\ntitle: Other\n---\n# Other\n");
+
+        var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Frontmatter]));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        var finding = Assert.Single(result.Findings);
+        Assert.Equal((StripFindingCode.FrontmatterKept, StripFindingSeverity.Info, Note), (finding.Code, finding.Severity, finding.Path));
+        Assert.Equal(Encoding.UTF8.GetBytes(source), workspace.ReadExportBytes(Note));
+        Assert.Equal("# Other\n", workspace.ReadExport(Other));
     }
 
     // Links between documents go everywhere, generated Entries lists included, and so does the whole comment around a

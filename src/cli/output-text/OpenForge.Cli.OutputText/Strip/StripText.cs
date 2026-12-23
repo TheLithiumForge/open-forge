@@ -3,7 +3,7 @@ namespace OpenForge.Cli.OutputText.Strip;
 // Wording the plain-docs plan shares between uninstall and export.
 internal static class StripText
 {
-    internal static string HelpParts() => "metadata removes Open Forge frontmatter keys and keeps other keys and the body. frontmatter removes the whole frontmatter block and wins over metadata. A SKILL.md keeps its Skill keys under both. entrypoints deletes the entrypoint files, with their Entries lists and any text you wrote in them. links turns links to documents into their text and removes the whole comment around an @open-forge or @rune comment link. External links, images, links to other files and code stay. Source code is never read.";
+    internal static string HelpParts() => "metadata removes Open Forge frontmatter keys and keeps other keys and the body. frontmatter removes the whole block only if it contains a YAML mapping. It wins over metadata. A SKILL.md keeps its Skill keys under both. entrypoints removes managed and generated entrypoints. A name like index.md alone isn't enough. Open Forge reports opening text and entrypoints it can't identify and keeps them. links turns links to documents into their text and removes the whole comment around an @open-forge or @rune comment link. External links, images, links to other files and code stay. Source code is never read.";
     internal static string HelpFlatten() => "Use it on a category, subcategory or custom route. SKILL.md files stay where they are, and so do entrypoints that are not deleted. Kept links are rewritten so they still work. A name two files would share stops the run before any write.";
     internal static string LabelFilesDeleted(decimal count) => count == 1 ? "file deleted" : "files deleted";
     internal static string LabelFilesRewritten(decimal count) => count == 1 ? "file rewritten" : "files rewritten";
@@ -18,6 +18,8 @@ internal static class StripText
         "invalid-input" => "Input is invalid",
         "workspace-unavailable" => "Workspace cannot be read",
         "document-unsupported" => "Document cannot be edited safely",
+        "frontmatter-kept" => "Opening text kept",
+        "entrypoint-kept" => "Entrypoint kept",
         "flatten-collision" => "Flattened names collide",
         "linked-file-skipped" => "Link left unchanged",
         "target-changed" => "File changed after the preview",

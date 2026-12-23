@@ -19,19 +19,18 @@ internal static class StripDocumentInventory
         var linked = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var root in layout.InventoryRoots.Distinct(StringComparer.Ordinal))
         {
-            var directory = new DirectoryInfo(SourceLogicalPath.ToLexicalPath(layout.Workspace.LexicalRoot, root));
-            if (!directory.Exists)
+            var (exists, link) = StripWorkspacePath.Read(layout.Workspace.LexicalRoot, root, directory: true);
+            if (link is not null)
             {
+                linked.Add(link);
                 continue;
             }
 
-            if (directory.Attributes.HasFlag(FileAttributes.ReparsePoint))
+            if (exists)
             {
-                linked.Add(root);
-                continue;
+                var directory = new DirectoryInfo(SourceLogicalPath.ToLexicalPath(layout.Workspace.LexicalRoot, root));
+                Walk(directory, root, documents, linked, token);
             }
-
-            Walk(directory, root, documents, linked, token);
         }
 
         return new StripInventory([.. documents], [.. linked]);

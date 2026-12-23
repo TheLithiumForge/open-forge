@@ -107,6 +107,8 @@ public sealed class StrippingVocabularyTests
             [StripFindingCode.InvalidInput] = "invalid-input",
             [StripFindingCode.WorkspaceUnavailable] = "workspace-unavailable",
             [StripFindingCode.DocumentUnsupported] = "document-unsupported",
+            [StripFindingCode.FrontmatterKept] = "frontmatter-kept",
+            [StripFindingCode.EntrypointKept] = "entrypoint-kept",
             [StripFindingCode.FlattenCollision] = "flatten-collision",
             [StripFindingCode.LinkedFileSkipped] = "linked-file-skipped",
             [StripFindingCode.TargetChanged] = "target-changed",

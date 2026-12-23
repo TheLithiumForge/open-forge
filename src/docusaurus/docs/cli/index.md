@@ -68,7 +68,11 @@ References lists these links, Context checks them during requested link expansio
 
 ## Take Open Forge back out
 
-`uninstall` removes the files Open Forge installed and still recognizes, its sections in `AGENTS.md` and `CLAUDE.md`, route scaffolds and its state, ending with `.open-forge-state/`. Your files stay, and so do managed files you edited. Running it again once Open Forge is gone changes nothing. `export <destination>` plans the same thing but writes the result to a new or empty folder and leaves the project unchanged, so you can keep using Open Forge. Both take `--strip` with `metadata`, `frontmatter`, `entrypoints` or `links` to end with plain Markdown, and `--flatten docs` to put the documents in one folder. See [uninstall](/guides/cli#uninstall), [export](/guides/cli#export) and the [selection flags](/guides/cli#selection-flags).
+`uninstall` removes the files Open Forge installed and still recognizes, its sections in `AGENTS.md` and `CLAUDE.md`, untouched route scaffolds and its state, ending with `.open-forge-state/`. Your files stay, and so do managed files you edited. For example, if you add a note under `Entries`, uninstall keeps the scaffold. Running it again once Open Forge is gone changes nothing.
+
+`export <destination>` writes the same result to a new or empty folder and leaves the project unchanged, so you can keep using Open Forge. Both commands skip and report paths through symbolic links or junctions.
+
+Both take `--strip` with `metadata`, `frontmatter`, `entrypoints` or `links` to end with plain Markdown, and `--flatten docs` to put the documents in one folder. If Open Forge can't identify a YAML mapping or a generated entrypoint, it keeps the text or file and tells you why. See [uninstall](/guides/cli#uninstall), [export](/guides/cli#export) and the [selection flags](/guides/cli#selection-flags).
 
 The evals use three stages of the same routed documents:
 

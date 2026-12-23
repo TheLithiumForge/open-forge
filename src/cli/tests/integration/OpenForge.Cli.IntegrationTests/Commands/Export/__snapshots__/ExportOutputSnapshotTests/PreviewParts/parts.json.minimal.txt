@@ -9,7 +9,7 @@
     "selectedBy": "explicit-workspace"
   },
   "summary": {
-    "headline": "Would write 4 files to <destination>.",
+    "headline": "Would write 6 files to <destination>.",
     "kind": "preview"
   },
   "findings": [],
@@ -40,11 +40,12 @@
     }
   ],
   "counts": {
-    "filesCopied": 1,
+    "filesCopied": 3,
     "filesRewritten": 1,
     "filesMoved": 2,
     "filesLeftOut": 1,
-    "filesKept": 0
+    "filesKept": 0,
+    "infos": 2
   },
   "limitations": [],
   "data": {

@@ -11,7 +11,7 @@ The [Interface Contract](interface.md) defines the destination and what the copy
 
 ## Plan
 
-Check the destination before anything else, against the project's full path and the destination's resolved full path, comparing without regard to case on Windows. Then form the shared plan exactly as `uninstall` does. Read the project's file list once, leave out `.open-forge-state/`, the destination when it is inside the project, links and anything inside them, then match each listed file against the plan by path. Plan entries for files the list does not hold are not part of the export.
+Check the destination before anything else, against the project's full path and the destination's resolved full path, comparing without regard to case on Windows. Then form the shared plan exactly as `uninstall` does. Read the project's file list once, leave out `.open-forge-state/`, the destination when it is inside the project, links and anything inside them, then match each listed file against the plan by path. Check each listed path from the project root and stop at its first link. Report that link once even if the shared plan also found it. Plan entries for files the list does not hold are not part of the export.
 
 A preview stops here and writes nothing.
 
