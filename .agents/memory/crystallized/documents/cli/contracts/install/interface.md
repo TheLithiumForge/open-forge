@@ -172,6 +172,10 @@ the original path. Keep any existing companion text last. Preview lists both
 changes. The new Loader starts with the chosen setup, so links in the personal
 document do not turn on routes.
 
+If you choose `--main-root docs`, first Install leaves an unrelated
+`.agents/loader.md` in place. Open Forge never reads or changes that file, and
+other commands work normally beside it.
+
 Existing valid fields stay byte-for-byte unchanged. Install leaves allowed
 omissions alone and keeps unknown YAML, body bytes, encoding and newlines. For how Install chooses
 descriptions, names and tags, handles companions and checks conflicts, see

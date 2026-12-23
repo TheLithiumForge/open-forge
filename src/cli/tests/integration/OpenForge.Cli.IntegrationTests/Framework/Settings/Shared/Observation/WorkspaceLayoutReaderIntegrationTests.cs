@@ -28,7 +28,7 @@ public sealed class WorkspaceLayoutReaderIntegrationTests
     private const string DefaultLoader = WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.LoaderFileName;
     private const string OldLoader = "old/" + WorkspaceLayoutNames.LoaderFileName;
     private const string SpacedLoader = "old root/" + WorkspaceLayoutNames.LoaderFileName;
-    private const string LoaderContent = "# Open Forge Loader\n";
+    private const string LoaderContent = "# Loader\n";
     private const string Operation = "layout-test";
     private const string Package = "fixture-framework";
     private const string Version = "1";

@@ -81,8 +81,8 @@ at exit 3, even when no other file needs a change. See
 
 A readable file with an ambiguous `Entries` section gets one
 `index.generated-region-unsafe` warning. Count it once in `filesSkipped`. If this
-is the only issue, return attention and exit 2. Unreadable files, unsafe paths
-and native package errors still stop the plan.
+is the only issue, return `completed-with-warnings` and exit 2. Unreadable files,
+unsafe paths and native package errors still stop the plan.
 
 The [wire inventory](../../technical-designs/forgiving-maintenance.md#safety-and-wire-inventory)
 defines the additive schema-3 arrays and counts, including how renames affect

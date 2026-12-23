@@ -114,6 +114,20 @@ public sealed class RouteRemoveOutsidePlanningIntegrationTests
         Assert.Empty(repeat.Effects);
     }
 
+    [Fact]
+    public async Task NamedCatalogueBesidePage()
+    {
+        using var fixture = new RouteRemoveOutsideWorkspace();
+        const string page = RouteRemoveOutsideWorkspace.DirectoryPath + "/index.md";
+        fixture.Inner.WriteText(page, RouteRemoveOutsideWorkspace.Entry(MarkdownEntriesSectionReader.EmptyEntry));
+        var original = fixture.Inner.ReadBytes(page);
+        var result = await fixture.Execute();
+        Assert.True(result.Status == CliSemanticStatus.Complete, string.Join(Environment.NewLine, result.Findings.Select(finding => finding.Cause)));
+        Assert.DoesNotContain("old.md", fixture.Inner.ReadText(fixture.Anchor));
+        Assert.Contains("keep.md", fixture.Inner.ReadText(fixture.Anchor));
+        Assert.Equal(original, fixture.Inner.ReadBytes(page));
+    }
+
     [Theory]
     [InlineData("foreign-prose")]
     [InlineData("foreign-row")]
@@ -135,7 +149,11 @@ public sealed class RouteRemoveOutsidePlanningIntegrationTests
             case "foreign-row": fixture.Inner.WriteText("included.md", RouteRemoveOutsideWorkspace.Entry("- [Old](docs/team/old.md) - #Foreign")); break;
             case "file-only": fixture.Inner.WriteText(WorkspaceSettingsDefinitions.RelativePath, fixture.Settings($",\"{WorkspaceSettingsDefinitions.RootsProperty}\":[\"{target}\"]", [])); break;
             case "missing-anchor": fixture.Inner.DeleteFile(fixture.Anchor); break;
-            case "ambiguous-anchor": fixture.Inner.WriteText(RouteRemoveOutsideWorkspace.DirectoryPath + "/index.md", RouteRemoveOutsideWorkspace.Entry(MarkdownEntriesSectionReader.EmptyEntry)); break;
+            case "ambiguous-anchor":
+                fixture.Inner.DeleteFile(fixture.Anchor);
+                fixture.Inner.WriteText(RouteRemoveOutsideWorkspace.DirectoryPath + "/index.md", RouteRemoveOutsideWorkspace.Entry(MarkdownEntriesSectionReader.EmptyEntry));
+                fixture.Inner.WriteText(RouteRemoveOutsideWorkspace.DirectoryPath + "/references.md", RouteRemoveOutsideWorkspace.Entry(MarkdownEntriesSectionReader.EmptyEntry));
+                break;
             case "ordinal-alias": target = "Docs/team/old.md"; break;
             case "ordinal-prefix": target = "docs/team-other/old.md"; fixture.Inner.WriteText(target, "Independent content\n"); break;
             case "malformed-row": fixture.Inner.WriteText(fixture.Anchor, fixture.Inner.ReadText(fixture.Anchor).Replace($"#{SourceLoadingClosureResolver.LoadNowTag} #Authored - applies to `old/**`", "malformed policy", StringComparison.Ordinal)); break;

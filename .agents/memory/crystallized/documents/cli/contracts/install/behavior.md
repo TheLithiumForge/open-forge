@@ -104,10 +104,17 @@ Ordinary first setup selection retains the existing safe initial-establishment
 and bounded adoption rules below, using the prospective selected settings.
 It also retains their ownership publication for safely installed replacements
 and preserved canonical bases. Settings and ignore files remain authored inputs.
-Use the observed workspace layout for preset checks and initial adoption. A
-personal Loader in an uninstalled workspace follows the entrypoint preservation
-plan. Keep its complete bytes, including its own lists. Check both input files
-again before the write.
+For preset checks and initial adoption, `InstallLayoutPlanner` uses the loader
+snapshots and managed host pointers from the same layout read. Recorded
+Framework, Extension or Library ownership, a managed pointer to a loader or a
+loader whose first top-level H1 reads `Open Forge Loader`
+counts as an existing installation. Keep the shared layout checks in that case.
+
+Without that evidence, first Install can use an occupied folder. Ignore only
+the missing or conflicting loader issues from that read. Keep the file and
+directory checks, including the original expectations for both loader paths.
+Save the personal loader at the chosen destination with all its text and lists
+in its companion. A personal loader outside that destination stays in place.
 
 Loader absence alone does not establish initial-adoption eligibility when a
 Framework receipt already identifies an established installation. Explicit

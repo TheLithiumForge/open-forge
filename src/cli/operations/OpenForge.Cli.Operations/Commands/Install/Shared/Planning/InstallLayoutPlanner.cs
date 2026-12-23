@@ -14,9 +14,26 @@ namespace OpenForge.Cli.Core.Commands.Install.Shared.Planning;
 
 internal sealed class InstallLayoutPlanner(PhysicalPathResolver paths)
 {
+    // Only initial setup can adopt a personal loader. Other commands need the
+    // original layout classification, including conflicts between loader paths.
+    internal async ValueTask<WorkspaceLayoutRead> ObserveAsync(InstallRequest request, CancellationToken token)
+    {
+        var (read, loader, defaultLoader, hasPointer) = await new WorkspaceLayoutReader(paths)
+            .ReadWithLoadersAsync(request.Workspace, token).ConfigureAwait(false);
+        if (read.State is not (WorkspaceLayoutReadState.Ready or WorkspaceLayoutReadState.Mismatch)
+            || read.Issues.Any(issue => issue.Code is not (WorkspaceLayoutIssueCode.ConflictingLoader or WorkspaceLayoutIssueCode.MissingLoader))
+            || read.Ownership.Document.Framework is not null || !read.Ownership.Document.Extensions.IsEmpty
+            || !read.Ownership.Document.Libraries.IsEmpty || hasPointer || WorkspaceLayoutReader.IsForgeLoader(loader)
+            || (read.Layout is { IsDefault: false } && WorkspaceLayoutReader.IsForgeLoader(defaultLoader)))
+            return read;
+
+        return new WorkspaceLayoutRead(WorkspaceLayoutReadState.Uninstalled, read.Settings, read.Ownership,
+            read.Layout, [], read.Expectations, read.OutsideRoutes);
+    }
+
     internal async ValueTask<InstallLayoutSelection> ReadAsync(InstallRequest request, CancellationToken token)
     {
-        var observed = await new WorkspaceLayoutReader(paths).ReadAsync(request.Workspace, token).ConfigureAwait(false);
+        var observed = await ObserveAsync(request, token).ConfigureAwait(false);
         if (request.RequestedMainRoot is { } requested && !WorkspaceMainRootPath.IsCanonical(requested))
             return Stop(InstallFindingCode.InvalidInput, "The requested main root must be a canonical workspace content directory.", requested);
         if (observed.Settings.State is WorkspaceSettingsReadState.Absent or WorkspaceSettingsReadState.Complete

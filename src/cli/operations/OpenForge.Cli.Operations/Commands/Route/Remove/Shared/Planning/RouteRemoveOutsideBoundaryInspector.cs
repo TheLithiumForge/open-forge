@@ -3,6 +3,7 @@ using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths.Models;
 using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Framework.Mutation.Models.Filesystem.Files;
@@ -130,7 +131,12 @@ internal static class RouteRemoveOutsideBoundaryInspector
                 var directory = SourceLogicalPath.ToLexicalPath(plan.Request.Workspace.LexicalRoot, group.Key);
                 var current = Directory.EnumerateFileSystemEntries(directory)
                     .Select(path => group.Key + "/" + Path.GetFileName(path))
-                    .Where(path => SourceIdentity.IsRecognizedEntrypointPath(plan.Layout, path)).ToArray();
+                    .Where(path => SourceIdentity.IsRecognizedEntrypointPath(plan.Layout, path))
+                    // Only pages observed beside the named catalogue are safe to ignore.
+                    // A new path after planning still invalidates the removal.
+                    .Where(path => retained != boundary.CataloguePath
+                        || subject.Catalogue.FindByPath(path)?.Base.Form != SourceDocumentForm.Markdown)
+                    .ToArray();
                 if (current.Length != 1 || current[0] != retained)
                     return "A required outside structural anchor changed or acquired a competing entrypoint.";
                 var leaf = NoFollowLeafObserver.Observe(resolver, plan.Request.Workspace,

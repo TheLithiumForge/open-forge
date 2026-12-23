@@ -1509,6 +1509,8 @@ The folder can be new or already hold files. Existing files stay as they are, an
 
 A fresh interactive Install then offers to maintain one existing folder of your own docs. The folder must sit outside the context folder, `.agents` and Git metadata, and setup stops before any plan if it doesn't exist. The plan names the folder, and after the Framework files are installed, Install registers it the same way [folder Include](#outside-routes) does. If registration fails, the installed files stay, Install's status stays complete, and the receipt gives the `open-forge route include <folder>` command to try again. Preview, JSON, automatic, redirected and `--configure` runs never ask. In scripts, run `route include <folder>` after Install.
 
+If you choose `--main-root docs` and already have a personal `.agents/loader.md`, Open Forge leaves that file alone, and every command works normally beside it.
+
 An omitted or unchanged root preserves ordinary Install behavior. An established installation refuses a different root, including with `--configure`. Relocating an established installation is not available yet. Editing `mainRoot` moves nothing. Readers report a disagreement with the installed files and writers stop. Older CLIs do not support custom roots.
 
 Status names a custom context folder. Status and Install expose `data.layout` with `mainRoot` and `loaderPath` for a custom root and omit it for the default layout. JSON output remains schema 3.

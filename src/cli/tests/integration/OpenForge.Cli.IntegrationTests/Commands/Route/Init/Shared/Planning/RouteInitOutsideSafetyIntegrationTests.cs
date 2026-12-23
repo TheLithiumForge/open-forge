@@ -195,12 +195,29 @@ public sealed class RouteInitOutsideSafetyIntegrationTests
         }
     }
 
-    [Theory(DisplayName = "Outside Init refuses competing entrypoints without choosing a canonical preference")]
+    [Theory(DisplayName = "Outside Init updates the named catalogue and keeps an index page intact")]
+    [InlineData(WorkspaceLayout.DefaultMainRoot), InlineData(RouteInitOutsideWorkspace.CustomRoot)]
+    public async Task NamedCatalogueBesidePage(string root)
+    {
+        using var workspace = new RouteInitOutsideWorkspace(root);
+        const string page = RouteInitOutsideWorkspace.Directory + "/" + SourceFormClassifier.IndexFileName;
+        workspace.Files.WriteText(workspace.Anchor, RouteInitOutsideWorkspace.Document());
+        workspace.Files.WriteText(page, RouteInitOutsideWorkspace.Document());
+        var original = File.ReadAllBytes(workspace.Files.Combine(page));
+        var target = WorkspaceRoutePath.CanonicalEntrypointPath(RouteInitOutsideWorkspace.NestedDirectory);
+        var result = await workspace.Execute(workspace.Request(target));
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Contains(result.Effects, effect => effect.Path == workspace.Anchor);
+        Assert.True(File.Exists(workspace.Files.Combine(target)));
+        Assert.Equal(original, File.ReadAllBytes(workspace.Files.Combine(page)));
+    }
+
+    [Theory(DisplayName = "Outside Init refuses two older catalogue names without a named catalogue")]
     [InlineData(WorkspaceLayout.DefaultMainRoot), InlineData(RouteInitOutsideWorkspace.CustomRoot)]
     public async Task CompetingEntrypointsAreAmbiguous(string root)
     {
         using var workspace = new RouteInitOutsideWorkspace(root);
-        workspace.Files.WriteText(workspace.Anchor, RouteInitOutsideWorkspace.Document());
+        workspace.Files.WriteText(RouteInitOutsideWorkspace.Directory + "/" + SourceFormClassifier.ReferencesFileName, RouteInitOutsideWorkspace.Document());
         workspace.Files.WriteText(RouteInitOutsideWorkspace.Directory + "/" + SourceFormClassifier.IndexFileName, RouteInitOutsideWorkspace.Document());
         var before = workspace.Files.SnapshotHashes(includeRuntime: true);
         var result = await workspace.Execute(workspace.Request(WorkspaceRoutePath.CanonicalEntrypointPath(RouteInitOutsideWorkspace.NestedDirectory)));

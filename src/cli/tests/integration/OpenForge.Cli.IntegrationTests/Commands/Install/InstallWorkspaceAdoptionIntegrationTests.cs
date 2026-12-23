@@ -71,6 +71,35 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         if (!preset) File.Delete(workspace.Combine(companion));
     }
 
+    [Fact(DisplayName = "First Install accepts a custom root beside a personal default loader")]
+    [Trait("Feature", "install-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task CustomRootBesidePersonalLoader()
+    {
+        using var workspace = InstallOperationWorkspace.Create("install-beside-loader", "docs");
+        const string personal = ".agents/loader.md";
+        workspace.WriteText(personal, "# Loader\r\n\r\nMy project notes");
+        var original = File.ReadAllBytes(workspace.Combine(personal));
+        string[] arguments = ["install", "--automatic", "--main-root", "docs", "--preset", "minimal"];
+        var before = workspace.SnapshotHashes();
+        var preview = await CliHostCapture.RunAsync([.. arguments, "--dry-run"], workspace.PhysicalPath);
+        Assert.Equal(0, preview.ExitCode);
+        Assert.Equal(before, workspace.SnapshotHashes());
+
+        var result = await CliHostCapture.RunAsync(arguments, workspace.PhysicalPath);
+
+        Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        Assert.Equal(original, File.ReadAllBytes(workspace.Combine(personal)));
+        Assert.Contains("# Open Forge Loader", File.ReadAllText(workspace.Combine("docs/loader.md")));
+        foreach (var command in new[] { "index", "doctor", "update" })
+        {
+            string[] later = command == "update" ? [command, "--automatic"] : [command];
+            var run = await CliHostCapture.RunAsync(later, workspace.PhysicalPath);
+            Assert.True(run.ExitCode == 0, command + run.Output + run.Error);
+        }
+
+        Assert.Equal(original, File.ReadAllBytes(workspace.Combine(personal)));
+    }
+
     [Theory(DisplayName = "Index and Doctor accept a folder with its own catalogue or index page")]
     [InlineData("docs", "_docs.md"), InlineData("wiki", "index.md")]
     [Trait("Feature", "route-include"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
