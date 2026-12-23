@@ -428,9 +428,10 @@ Command output does not change those rules.
 `applyTo` only filters a source that another loading or selection rule would
 include. It never selects or loads an entry by itself. Context includes a
 conditioned entry only when a loading tag, an explicit source selection, or a
-followed link would include it. With no `--for` paths, only entries that would
-otherwise load automatically are deferred and reported as pending. Untagged
-conditioned entries stay on demand and are not reported as pending. The command
+followed link would include it. With no `--for` paths, entries that would
+otherwise load automatically are deferred and reported as pending. A conditioned
+source reached through a followed link is also reported as pending. Other
+conditioned entries stay on demand and are not reported. The command
 returns `incomplete`, exit 3, and shows those pending conditions until you
 provide working paths. The CLI does not infer paths from Git or discover code
 dependencies. Repeat `--for` for the full working set, including planned files
