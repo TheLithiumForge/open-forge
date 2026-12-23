@@ -21,7 +21,7 @@ const flags = {
   wait: { type: "string", description: "Seconds to wait at the publication checkpoint, default 60." },
   [DeliveryOption.to]: { type: "string", description: "Previous version to restore on npm channels." },
   channels: { type: "string", description: "Comma-separated npm tags. Defaults to latest plus the bad version's prerelease channel." },
-  apply: { type: "boolean", description: "Check every previous version, then apply the printed channel changes to packages that have it." },
+  apply: { type: "boolean", description: "Check every previous version, then apply the printed channel changes. Only the alias may lack it and be skipped." },
   preid: { type: "string", description: "Prerelease identifier passed to npm version, such as beta." },
   log: { type: "string", description: "Write complete stdout and stderr to this file while printing them." },
   run: { type: "string", description: "GitHub workflow run ID to watch." },

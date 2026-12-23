@@ -23,7 +23,7 @@ export const deliveryCommands = {
     script: "pypi/prepare-release.ts",
     options: ["from"],
     description: "Validate collected wheels and prepare artifacts/pypi for trusted publishing.",
-    details: ["Requires matching committed release source and all selected wheels. Does not contact PyPI."],
+    details: ["Requires matching committed release source and all selected wheels. Keep --from separate from artifacts/pypi. Does not contact PyPI."],
     examples: ["release:pypi --from artifacts/release"],
   },
 } as const;

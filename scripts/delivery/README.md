@@ -212,10 +212,12 @@ transaction.
 packages without registry contact. Its default tags are `latest` and the bad
 version's prerelease channel, or just `latest` for a stable version. Use
 `--channels latest,beta` to choose tags explicitly. Add `--apply` only after
-reviewing the plan. It checks `--to` for every package before changing any tag,
-then skips and names packages without that version. When the bad release
-introduced the alias, check `npm view open-forge dist-tags --json` and remove a
-tag by hand only if it still points to the bad version. It never unpublishes or
+reviewing the plan. It checks `--to` for every package before changing any tag.
+Only the alias may lack that version, and it is skipped and named. If any other
+package lacks it, the command changes nothing and exits non-zero, so check
+`--to`. When the bad release introduced the alias, check
+`npm view open-forge dist-tags --json` and remove a tag by hand only if it
+still points to the bad version. It never unpublishes or
 deprecates a version.
 
 For GitHub recovery, open the affected release under the repository's

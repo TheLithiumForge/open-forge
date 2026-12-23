@@ -33,10 +33,13 @@ export function restoreCommands(plan: readonly ChannelRestore[]): string[] {
   return plan.map((change) => `npm ${restoreArguments(change).join(" ")}`);
 }
 
-// Checks every package before any change. A package without the previous version, such as an alias
-// introduced by the bad release, is skipped and returned so its tags can be handled by hand.
+// Checks every package before any change. Only the alias may lack the previous version, because the bad
+// release may have introduced it. It is skipped and returned so its tags can be handled by hand. Any other
+// missing package means --to is wrong, so nothing changes.
 export function applyRestorePlan(plan: readonly ChannelRestore[], exists: (name: string, version: string) => boolean, apply: (change: ChannelRestore) => void): string[] {
   const skipped = [...new Set(plan.map((change) => change.name))].filter((name) => !exists(name, plan.find((change) => change.name === name)?.version ?? assert.fail()));
+  const missing = skipped.filter((name) => name !== AliasPackageName);
+  assert.ok(missing.length === 0, `The --to version does not exist for ${missing.join(", ")}. Only the alias may lack it, so check --to.`);
   for (const change of plan) if (!skipped.includes(change.name)) apply(change);
   return skipped;
 }

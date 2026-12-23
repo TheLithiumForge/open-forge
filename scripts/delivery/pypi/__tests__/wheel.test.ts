@@ -27,12 +27,13 @@ for (const runtime of AllTargets)
       entries.filter((entry) => !entry.path.startsWith(`${info}/`)).map((entry) => entry.path),
       [wheelScript(fixture.pythonVersion, runtime)],
     );
-    assert.deepEqual(file(wheelScript(fixture.pythonVersion, runtime)).bytes, fixture.native);
+    // Buffer.equals, not deepEqual: a failing deepEqual on bytes builds a byte-by-byte diff.
+    assert.ok(file(wheelScript(fixture.pythonVersion, runtime)).bytes.equals(fixture.native), "The wheel script differs from the native fixture.");
     assert.deepEqual(
       entries.filter((entry) => entry.executable === true).map((entry) => entry.path),
       [wheelScript(fixture.pythonVersion, runtime)],
     );
-    assert.deepEqual(file(`${info}/${PythonPackage.license}`).bytes, fixture.license);
+    assert.ok(file(`${info}/${PythonPackage.license}`).bytes.equals(fixture.license), "The wheel license differs from the license fixture.");
     const fields = headers(file(`${info}/${PythonPackage.metadata}`).bytes);
     assert.deepEqual(fields.get(WheelField.name), [PythonPackageName]);
     assert.deepEqual(fields.get(WheelField.version), [fixture.pythonVersion]);
@@ -52,5 +53,5 @@ for (const runtime of AllTargets)
     const archive = hostWheel(fixture.version, runtime, fixture.native, fixture.license);
     assert.equal(archive.name, wheelName(fixture.pythonVersion, runtime));
     assert.ok(archive.name.endsWith(`-${ExpectedWheelTag[runtime]}${PythonPackage.suffix}`));
-    assert.deepEqual(hostWheel(fixture.version, runtime, fixture.native, fixture.license).bytes, archive.bytes);
+    assert.ok(hostWheel(fixture.version, runtime, fixture.native, fixture.license).bytes.equals(archive.bytes), `Rebuilding ${archive.name} changed its bytes.`);
   });

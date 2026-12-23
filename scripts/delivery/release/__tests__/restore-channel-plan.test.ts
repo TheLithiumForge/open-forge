@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { AssertionError } from "node:assert";
 import { test } from "node:test";
 import { applyRestorePlan, restoreArguments, restoreChannelPlan, restoreChannels } from "../restore-channel-plan.ts";
 import { distTagArguments, DistTagCommand } from "../../npm/dist-tag.ts";
@@ -38,7 +39,7 @@ test("restore validates exact versions and channel lists", () => {
   assert.deepEqual(restoreChannels(BadBeta, " latest,latest "), [ReleaseChannel.latest]);
 });
 
-test("apply checks every package first and skips one without the previous version", () => {
+test("apply checks every package first and skips only an alias without the previous version", () => {
   const plan = restoreChannelPlan(BadBeta, PreviousBeta);
   const checked: string[] = [];
   const applied: typeof plan = [];
@@ -58,4 +59,23 @@ test("apply checks every package first and skips one without the previous versio
     applied,
     plan.filter((change) => change.name !== AliasPackageName),
   );
+});
+
+test("apply changes nothing when the scoped or a platform package lacks the previous version", () => {
+  const plan = restoreChannelPlan(BadBeta, PreviousBeta);
+  const required = Names.filter((name) => name !== AliasPackageName);
+  // A mistyped --to is missing for every package. One missing scoped or platform package is enough to stop.
+  for (const missing of [Names, ...required.map((name) => [name])]) {
+    const applied: typeof plan = [];
+    assert.throws(
+      () =>
+        applyRestorePlan(
+          plan,
+          (name) => !missing.includes(name),
+          (change) => applied.push(change),
+        ),
+      AssertionError,
+    );
+    assert.deepEqual(applied, []);
+  }
 });

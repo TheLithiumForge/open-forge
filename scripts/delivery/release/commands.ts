@@ -31,7 +31,7 @@ export const releaseCommands = {
     usage: "release:restore-channels --version <bad> --to <previous> [--channels <tags>] [--apply]",
     details: [
       "Prints npm dist-tag commands offline. Defaults to latest plus the bad version's prerelease channel.",
-      "--apply checks the previous version of every package before changing any channel, then skips packages without it, such as an alias the bad release introduced. Requires npm credentials. Never unpublishes or deprecates a version.",
+      "--apply checks the previous version of every package before changing any channel. It skips the alias when the bad release introduced it. If any other package lacks that version, it changes nothing. Requires npm credentials. Never unpublishes or deprecates a version.",
     ],
     examples: ["release:restore-channels --version 0.9.0-beta.11 --to 0.9.0-beta.10", "release:restore-channels --version 1.0.1 --to 1.0.0 --channels latest"],
   },
