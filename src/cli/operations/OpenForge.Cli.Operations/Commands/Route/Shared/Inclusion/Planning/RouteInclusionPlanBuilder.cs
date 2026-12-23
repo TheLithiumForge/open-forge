@@ -19,6 +19,8 @@ using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Metadata;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
+using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
+using OpenForge.Cli.Core.Framework.Sources.Models.Metadata;
 using OpenForge.Cli.Core.Framework.Sources.Routing;
 using OpenForge.Cli.Core.Framework.Sources.Models.Routing;
 using OpenForge.Cli.Core.Framework.Sources.Shared.Destinations;
@@ -86,6 +88,9 @@ internal sealed class RouteInclusionPlanBuilder
         }).ToArray();
         if (include && matching.Length > 1)
             throw RouteInclusionTargetResolver.Invalid(request, "Several loader rows list this target. Exclude it, then include it again with the intended metadata.");
+        var targetSnapshot = target.DirectoryRead?.CatalogueSnapshot;
+        if (include && !folder)
+            targetSnapshot = await RouteInclusionTargetResolver.ReadAsync(request.Workspace, path, token).ConfigureAwait(false);
         var before = matching.Length == 0 ? null : string.Join("\n", matching);
         string? after = null;
         if (include && external)
@@ -93,8 +98,13 @@ internal sealed class RouteInclusionPlanBuilder
             MarkdownEntryRow? existing = null;
             if (matching.Length > 0) MarkdownEntryRowParser.TryParse(matching[0], out existing, out _);
             var rowRequest = request;
-            if (folder && existing is null && request.Description is null)
-                rowRequest = request with { Description = RouteInclusionFolderPlanner.Document(target, layoutRead).Metadata.Description };
+            if (existing is null && request.Description is null)
+            {
+                var description = ReadDescription(path, targetSnapshot);
+                if (description is null && folder)
+                    description = RouteInclusionFolderPlanner.Document(target, layoutRead).Metadata.Description;
+                rowRequest = request with { Description = description };
+            }
             after = MergeRow(layout, rowRequest, path, existing);
             if (existing is not null && SameFields(request, existing)) after = matching[0];
         }
@@ -117,13 +127,9 @@ internal sealed class RouteInclusionPlanBuilder
         observations.Add(settingsSnapshot);
         PlannedFileChange? catalogueChange = null;
         if (include && folder)
-        {
             catalogueChange = RouteInclusionFolderPlanner.PlanCatalogue(target, layoutRead, intendedLayout);
-            observations.Add(target.DirectoryRead?.CatalogueSnapshot
-                ?? throw new IOException("Folder inclusion requires its initial catalogue snapshot."));
-        }
-        else if (include)
-            observations.Add(await RouteInclusionTargetResolver.ReadAsync(request.Workspace, path, token).ConfigureAwait(false));
+        if (include)
+            observations.Add(targetSnapshot ?? throw new IOException("Include requires its initial target snapshot."));
         var intendedLoader = loader.Bytes;
         if (!(include && external && matching.Length > 0 && after == matching[0])
             && (include || matching.Length > 0))
@@ -231,6 +237,21 @@ internal sealed class RouteInclusionPlanBuilder
         if (change.LogicalPath == loader.LogicalPath) return RouteInclusionEffectKind.LoaderEntries;
         if (change.LogicalPath == settings.LogicalPath) return RouteInclusionEffectKind.Settings;
         return RouteInclusionEffectKind.Catalogue;
+    }
+
+    private static string? ReadDescription(string path, FileStateSnapshot? snapshot)
+    {
+        if (snapshot?.Kind != FileExpectationKind.File || !path.EndsWith(SourceFormClassifier.MarkdownExtension, StringComparison.OrdinalIgnoreCase))
+            return null;
+        string text;
+        try { text = StrictUtf8.GetString(snapshot.Bytes.AsSpan()); }
+        catch (DecoderFallbackException) { return null; }
+        var document = new MarkdownDocumentParser().Parse(text);
+        var facts = new SourceAuthoredMetadataParser().Parse(document, SourceDocumentForm.Markdown);
+        if (facts.State == SourceAuthoredMetadataState.Malformed || facts.ObservedDescription is not { } description
+            || description.Any(char.IsControl) || description.IndexOfAny(['[', ']']) >= 0)
+            return null;
+        return description;
     }
 
     private static bool SameFields(RouteInclusionRequest request, MarkdownEntryRow row)

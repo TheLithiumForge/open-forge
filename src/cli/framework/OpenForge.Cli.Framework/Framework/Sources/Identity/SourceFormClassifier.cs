@@ -76,7 +76,10 @@ internal static class SourceFormClassifier
     }
 
     internal static bool Matches(WorkspaceLayout layout, string canonicalPath, SourceDocumentForm form)
-        => TryClassify(layout, canonicalPath, out var classified) && classified == form;
+        => TryClassify(layout, canonicalPath, out var classified)
+            && (classified == form || (form == SourceDocumentForm.Markdown && IsCompatibilityEntrypoint(classified)
+                && layout.OutsideRoutes.Any(route => route.DirectoryPath == SourceLogicalPath.ReadParent(canonicalPath)
+                    && route.CataloguePath != canonicalPath)));
 
     internal static bool Matches(SourceContentRoots roots, string canonicalPath, SourceDocumentForm form)
         => TryClassify(roots, canonicalPath, out var classified) && classified == form;

@@ -4,6 +4,8 @@ namespace OpenForge.Cli.OutputText.Index;
 
 internal static class IndexWording
 {
+    internal static string AddedSection(bool preview) => preview ? "Would add ## Entries" : "Added ## Entries";
+
     // Names only the parts that happened, entrypoints first because they come first in the plan.
     internal static string Completion(int metadata, int entrypoints, int renames, bool preview)
     {

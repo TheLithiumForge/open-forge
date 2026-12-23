@@ -23,6 +23,14 @@ internal sealed class WorkspaceLayoutReader(PhysicalPathResolver paths)
     internal ValueTask<WorkspaceLayoutRead> ReadAsync(CliWorkspace workspace, CancellationToken cancellationToken)
         => new Observation(paths, workspace).ReadAsync(cancellationToken);
 
+    private static bool IsForgeLoader(FileStateSnapshot? snapshot)
+    {
+        if (snapshot?.Kind != FileExpectationKind.File) return false;
+        var document = new MarkdownDocumentParser().Parse(Encoding.UTF8.GetString(snapshot.Bytes.AsSpan()));
+        return document.Headings.FirstOrDefault(heading => heading.IsTopLevel && heading.Level == 1)
+            is { VisibleText: "Open Forge Loader" };
+    }
+
     internal static bool IsUnexpectedMissingLoader(
         WorkspaceLayout layout,
         WorkspaceSettingsDocument settings,
@@ -87,7 +95,8 @@ internal sealed class WorkspaceLayoutReader(PhysicalPathResolver paths)
 
             var loader = await ReadFileAsync(layout.LoaderPath, cancellationToken).ConfigureAwait(false);
             var defaultLoader = layout.IsDefault ? loader : await ReadFileAsync(WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.LoaderFileName, cancellationToken).ConfigureAwait(false);
-            var positive = loader?.Kind == FileExpectationKind.File || defaultLoader?.Kind == FileExpectationKind.File
+            var conflictingLoader = !layout.IsDefault && IsForgeLoader(defaultLoader);
+            var positive = IsForgeLoader(loader) || conflictingLoader
                 || ownership.Document.Framework is not null || !ownership.Document.Extensions.IsEmpty || !ownership.Document.Libraries.IsEmpty;
 
             foreach (var host in new[] { WorkspaceLayoutNames.AgentHostFileName, WorkspaceLayoutNames.ClaudeHostFileName })
@@ -96,7 +105,7 @@ internal sealed class WorkspaceLayoutReader(PhysicalPathResolver paths)
                 if (snapshot?.Kind == FileExpectationKind.File) positive |= InspectHost(host, snapshot, layout);
             }
 
-            if (!layout.IsDefault && defaultLoader?.Kind == FileExpectationKind.File)
+            if (conflictingLoader)
                 Issue(WorkspaceLayoutIssueCode.ConflictingLoader, WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.LoaderFileName, "The default loader conflicts with the selected main root.", layout.LoaderPath);
             if (ownership.IsTrustworthy && ownership.Document.Framework is { } framework)
             {
@@ -226,10 +235,14 @@ internal sealed class WorkspaceLayoutReader(PhysicalPathResolver paths)
                     .SelectMany(value => text[value.Span.Start..value.Span.End].Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
                     .Select(value => value.Trim())
                     .Where(value => value.StartsWith('@')).Select(value => value[1..]));
+            var hasLoaderPointer = false;
             foreach (var pointer in candidates.Where(value => value.EndsWith("/" + WorkspaceLayoutNames.LoaderFileName, StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.Ordinal))
+            {
+                hasLoaderPointer = true;
                 if (pointer != layout.LoaderPath)
                     Issue(WorkspaceLayoutIssueCode.PointerMismatch, host, "The managed host points to another loader.", pointer, layout.LoaderPath);
-            return true;
+            }
+            return hasLoaderPointer;
         }
 
         private void Capture(FileStateSnapshot? snapshot)

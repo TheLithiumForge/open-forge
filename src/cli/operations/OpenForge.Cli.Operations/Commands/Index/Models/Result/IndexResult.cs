@@ -179,11 +179,11 @@ internal sealed record IndexResult : ICliCommandResult
 
         var optionalOnly = OpenForge.Cli.Core.Commands.Index.IndexDefinitions.HasOnlyOptionalFindings(formation.Findings.ToArray());
         var skipped = formation.Findings
-            .Where(finding => finding.Code == IndexFindingCode.MetadataSkipped)
-            .ToArray();
+            .Where(finding => finding.Code == IndexFindingCode.GeneratedRegionUnsafe)
+            .Select(finding => finding.Source?.Path).ToHashSet(StringComparer.Ordinal);
+        var unexplained = regions.Any(region => region.Action == IndexRegionAction.NotEstablished && !skipped.Contains(region.Source.Path));
 
-        if ((status == CliSemanticStatus.Complete || optionalOnly)
-            && regions.Any(region => region.Action == IndexRegionAction.NotEstablished))
+        if ((status == CliSemanticStatus.Complete || optionalOnly) && unexplained)
         {
             throw new ArgumentException("A complete Index result cannot carry unavailable region facts.", nameof(formation));
         }
@@ -206,7 +206,7 @@ internal sealed record IndexResult : ICliCommandResult
             && (formation.Mode != IndexMode.Apply
                 || updates.Length == 0
                 || updates.Any(region => region.Outcome != IndexRegionOutcome.Verified)
-                || regions.Any(region => region.Action == IndexRegionAction.NotEstablished)))
+                || unexplained))
         {
             throw new ArgumentException("Index attention requires a fully verified application with a retained artifact.", nameof(formation));
         }
@@ -215,7 +215,7 @@ internal sealed record IndexResult : ICliCommandResult
             && (formation.Selection.Scope == IndexSelectionScope.NotEstablished
                 || formation.Selection.Sources.Count == 0
                 || regions.Count == 0
-                || regions.Any(region => region.Action == IndexRegionAction.NotEstablished)))
+                || unexplained))
         {
             throw new ArgumentException("A successful Index result requires an established selection and complete region facts.", nameof(formation));
         }

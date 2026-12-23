@@ -14,7 +14,7 @@ internal static class IndexText
 
     // @OpenForgeText index.help.write-policy
     internal static string HelpWritePolicy()
-        => "Omit --dry-run to apply bounded generated-interior changes. --dry-run previews the same complete checked plan and writes nothing. Repeating the command makes no further changes.";
+        => "Omit --dry-run to update Entries or append a missing section. --dry-run previews the same complete checked plan and writes nothing. Repeating the command makes no further changes.";
 
     // @OpenForgeText index.help.examples
     internal static string HelpExamples()
@@ -22,7 +22,7 @@ internal static class IndexText
 
     // @OpenForgeText index.help.notes
     internal static string HelpNotes()
-        => "Index rewrites the body of one unique ## Entries section and removes retired generated guard comments there. It does not format complete files, modify overwrites, search for another workspace, or create Git commits.";
+        => "Index appends a missing ## Entries section, updates a single section and removes retired generated guard comments there. It does not format complete files, modify overwrites, search for another workspace, or create Git commits.";
 
     // @OpenForgeText index.message.choose-a-source-id-or-exact-path
     internal static string MessageChooseASourceIdOrExactPath()
@@ -134,5 +134,5 @@ internal static class IndexText
         ];
     // @OpenForgeText index.help.details-1
     internal static string HelpScopeDetails()
-        => "An entrypoint selects its subtree and direct exposing parent. A routed leaf selects its direct exposing parent and any missing chain. Index inserts absent metadata, completes navigation files, and updates unique ## Entries sections, removing retired generated guard comments. It keeps supplied fields and authored content.";
+        => "An entrypoint selects its subtree and direct exposing parent. A routed leaf selects its direct exposing parent and any missing chain. Index adds a missing ## Entries section at the end of the loader or catalogue. It updates a single section and removes retired guard comments. If the section is ambiguous, Index warns, leaves that file alone and continues with the others.";
 }

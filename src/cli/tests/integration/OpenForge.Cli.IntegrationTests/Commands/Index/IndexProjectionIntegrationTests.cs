@@ -197,9 +197,9 @@ public sealed class IndexProjectionIntegrationTests
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Index projection rejects a missing generated region without changing real workspace bytes")]
+    [Fact(DisplayName = "Index projects an appended Entries section without changing workspace bytes")]
     [Trait("Feature", "index-command"), Trait("Evidence", "Integration")]
-    public async Task MissingGeneratedRegionIsUnsafeAndReadOnly()
+    public async Task MissingGeneratedRegionProjectsAppend()
     {
         using var workspace = TemporaryWorkspace.Create("index-projection-missing-region");
         workspace.WriteText(RootPath, "# Root\n");
@@ -213,7 +213,9 @@ public sealed class IndexProjectionIntegrationTests
             context,
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(IndexFindingCode.GeneratedRegionUnsafe, Assert.Single(result.Findings).Code);
+        Assert.True(result.IsExecutable);
+        Assert.Null(Assert.Single(result.Regions).BeforeEntryCount);
+        Assert.True(Assert.Single(result.Regions).Region.Change?.RequiresUpdate);
         Assert.Equal(before, workspace.SnapshotHashes());
     }
 

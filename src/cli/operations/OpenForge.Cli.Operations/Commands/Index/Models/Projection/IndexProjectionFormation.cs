@@ -285,8 +285,10 @@ internal sealed record IndexProjectionFormation
     internal bool IsComplete => Projection.IsComplete && !Findings.Any(finding => finding.Code == IndexFindingCode.MetadataSkipped);
 
     internal bool IsExecutable
-        => Findings.All(finding => finding.Code is IndexFindingCode.MetadataOptional or IndexFindingCode.MetadataSkipped)
-            && (Projection.IsComplete || Findings.Any(finding => finding.Code == IndexFindingCode.MetadataSkipped));
+        => Findings.All(finding => finding.Code is IndexFindingCode.MetadataOptional or IndexFindingCode.MetadataSkipped
+                or IndexFindingCode.GeneratedRegionUnsafe)
+            && (Projection.IsComplete || Findings.Any(finding => finding.Code is IndexFindingCode.MetadataSkipped
+                or IndexFindingCode.GeneratedRegionUnsafe));
 
     private static string? ReadFindingPath(IndexFinding finding)
         => finding.Details?.ParentPath ?? finding.Source?.Path;

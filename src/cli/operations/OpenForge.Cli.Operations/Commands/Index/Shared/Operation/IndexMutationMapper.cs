@@ -348,7 +348,7 @@ internal static class IndexMutationMapper
             }
         }
 
-        var findingVerification = ReadFreshMetadataFindings(original.Input.Projection, fresh);
+        var findingVerification = ReadFreshFindings(original.Input.Projection, fresh);
         if (findingVerification is not null)
         {
             return findingVerification;
@@ -402,7 +402,7 @@ internal static class IndexMutationMapper
                 {
                     return FreshFailure(
                         source: projected.Source,
-                        cause: "A skipped Index region did not retain its exact metadata boundary during application verification.");
+                        cause: "A skipped Index region did not keep its original reason for skipping during application verification.");
                 }
 
                 continue;
@@ -429,15 +429,15 @@ internal static class IndexMutationMapper
             cause: null);
     }
 
-    private static IndexMutationFindingMapping? ReadFreshMetadataFindings(
+    private static IndexMutationFindingMapping? ReadFreshFindings(
         IndexProjectionFormation original,
         IndexProjectionFormation fresh)
     {
         var originalFindings = original.Findings
-            .Where(finding => finding.Code is IndexFindingCode.MetadataOptional or IndexFindingCode.MetadataSkipped)
+            .Where(finding => finding.Code is IndexFindingCode.MetadataOptional or IndexFindingCode.MetadataSkipped or IndexFindingCode.GeneratedRegionUnsafe)
             .ToArray();
         var freshFindings = fresh.Findings
-            .Where(finding => finding.Code is IndexFindingCode.MetadataOptional or IndexFindingCode.MetadataUnsafe or IndexFindingCode.MetadataSkipped)
+            .Where(finding => finding.Code is IndexFindingCode.MetadataOptional or IndexFindingCode.MetadataUnsafe or IndexFindingCode.MetadataSkipped or IndexFindingCode.GeneratedRegionUnsafe)
             .ToArray();
         if (original.Findings.Count != originalFindings.Length
             || fresh.Findings.Count != freshFindings.Length
@@ -445,7 +445,7 @@ internal static class IndexMutationMapper
         {
             return FreshFailure(
                 source: fresh.Findings.FirstOrDefault()?.Source,
-                cause: "Application verification found a new non-metadata Index condition.");
+                cause: "Application verification found a new Index condition.");
         }
 
         var matched = new bool[freshFindings.Length];
@@ -455,8 +455,8 @@ internal static class IndexMutationMapper
             for (var index = 0; index < freshFindings.Length; index++)
             {
                 if (matched[index]
-                    || !SameFreshMetadataCode(originalFinding.Code, freshFindings[index].Code)
-                    || !SameFreshMetadataIdentity(originalFinding, freshFindings[index]))
+                    || !SameFreshCode(originalFinding.Code, freshFindings[index].Code)
+                    || !SameFreshIdentity(originalFinding, freshFindings[index]))
                 {
                     continue;
                 }
@@ -469,7 +469,7 @@ internal static class IndexMutationMapper
             {
                 return FreshFailure(
                     source: originalFinding.Source,
-                    cause: "Application verification found changed authored metadata facts.");
+                    cause: "Application verification found changed Index findings.");
             }
 
             matched[freshIndex] = true;
@@ -478,14 +478,14 @@ internal static class IndexMutationMapper
         return null;
     }
 
-    private static bool SameFreshMetadataCode(
+    private static bool SameFreshCode(
         IndexFindingCode original,
         IndexFindingCode fresh)
-        => original == IndexFindingCode.MetadataOptional
-            ? fresh == IndexFindingCode.MetadataOptional
+        => original is IndexFindingCode.MetadataOptional or IndexFindingCode.GeneratedRegionUnsafe
+            ? fresh == original
             : fresh is IndexFindingCode.MetadataUnsafe or IndexFindingCode.MetadataSkipped;
 
-    private static bool SameFreshMetadataIdentity(
+    private static bool SameFreshIdentity(
         IndexFinding expected,
         IndexFinding actual)
         => expected.Source is { } expectedSource

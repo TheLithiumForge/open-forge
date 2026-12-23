@@ -1,5 +1,6 @@
 using OpenForge.Cli.Core.Commands.Shared.WorkspaceAdoption.Models.Result;
 using System.Text.Json;
+using OpenForge.Cli.IntegrationTests.Hosting;
 using OpenForge.Cli.Core.Commands.Install;
 using OpenForge.Cli.Core.Commands.Install.Models.Operation;
 using OpenForge.Cli.Core.Commands.Install.Models.Configuration;
@@ -34,6 +35,134 @@ namespace OpenForge.Cli.IntegrationTests.Commands.Install;
 
 public sealed class InstallWorkspaceAdoptionIntegrationTests
 {
+    [Theory(DisplayName = "First Install keeps personal loader bytes, even with a preset or existing companion")]
+    [InlineData(WorkspaceLayout.DefaultMainRoot, false), InlineData(WorkspaceLayout.DefaultMainRoot, true)]
+    [InlineData("docs", false), InlineData("docs", true)]
+    [Trait("Feature", "install-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task PersonalLoader(string root, bool preset)
+    {
+        using var workspace = InstallOperationWorkspace.Create("install-personal-loader", root);
+        var loader = WorkspaceLayout.Create(workspace.Workspace, root).LoaderPath;
+        var companion = SourceOverwritePath.ReadAdjacentPath(loader);
+        const string notes = "\uFEFF# Notes\r\n\r\n## Entries\r\n\r\n- My own list";
+        const string prior = "My earlier notes";
+        var original = preset ? notes : "# Personal notes";
+        workspace.WriteText(loader, original);
+        if (preset) workspace.WriteText(companion, prior);
+        var unrelated = root + "/mine.txt";
+        workspace.WriteText(unrelated, prior);
+        string[] arguments = ["install", "--automatic"];
+        if (root != WorkspaceLayout.DefaultMainRoot) arguments = [.. arguments, "--main-root", root];
+        if (preset) arguments = [.. arguments, "--preset", "minimal"];
+        var before = workspace.SnapshotHashes();
+        var preview = await CliHostCapture.RunAsync([.. arguments, "--dry-run"], workspace.PhysicalPath);
+        Assert.Equal(0, preview.ExitCode);
+        Assert.Equal(before, workspace.SnapshotHashes());
+        var result = await CliHostCapture.RunAsync(arguments, workspace.PhysicalPath);
+        Assert.True(result.ExitCode == 0, result.Error);
+        var expected = preset ? original + "\r\n\r\n" + prior : original;
+        Assert.Equal(System.Text.Encoding.UTF8.GetBytes(expected), File.ReadAllBytes(workspace.Combine(companion)));
+        Assert.Equal(prior, File.ReadAllText(workspace.Combine(unrelated)));
+        Assert.Equal(MarkdownGeneratedRegionState.Complete, new MarkdownDocumentParser().Parse(File.ReadAllText(workspace.Combine(loader))).GeneratedRegion.State);
+        var installed = workspace.SnapshotHashes();
+        var repeated = await CliHostCapture.RunAsync(["install", "--automatic"], workspace.PhysicalPath);
+        Assert.Equal(0, repeated.ExitCode);
+        Assert.Equal(installed, workspace.SnapshotHashes());
+        if (!preset) File.Delete(workspace.Combine(companion));
+    }
+
+    [Theory(DisplayName = "Index and Doctor accept a folder with its own catalogue or index page")]
+    [InlineData("docs", "_docs.md"), InlineData("wiki", "index.md")]
+    [Trait("Feature", "route-include"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task IncludeExistingFolder(string folder, string filename)
+    {
+        using var workspace = InstallOperationWorkspace.Create("include-existing-folder");
+        var page = folder + "/" + filename;
+        var catalogue = folder + "/_" + folder + ".md";
+        const string original = "---\r\ndescription: My page\r\ntags: [Docs]\r\n---\r\n# Personal notes";
+        workspace.WriteText(page, original);
+        var install = await CliHostCapture.RunAsync(["install", "--automatic"], workspace.PhysicalPath);
+        Assert.Equal(0, install.ExitCode);
+        var include = await CliHostCapture.RunAsync(["route", "include", "./" + folder], workspace.PhysicalPath);
+        Assert.Equal(0, include.ExitCode);
+        Assert.Equal(original, File.ReadAllText(workspace.Combine(page)));
+        var index = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
+        Assert.True(index.ExitCode == 0, index.Output + index.Error);
+        var text = File.ReadAllText(workspace.Combine(catalogue));
+        if (page == catalogue)
+        {
+            Assert.StartsWith(original + "\r\n\r\n## Entries\r\n", text);
+            Assert.Contains("Added ## Entries", index.Output);
+        }
+        else
+        {
+            Assert.Equal(original, File.ReadAllText(workspace.Combine(page)));
+            Assert.Contains("[My page](index.md)", text);
+        }
+        var stable = workspace.SnapshotHashes();
+        var again = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
+        Assert.Equal(0, again.ExitCode);
+        var doctor = await CliHostCapture.RunAsync(["doctor"], workspace.PhysicalPath);
+        Assert.True(doctor.ExitCode == 0, doctor.Output + doctor.Error);
+        Assert.Equal(stable, workspace.SnapshotHashes());
+        if (page != catalogue) File.Delete(workspace.Combine(catalogue));
+    }
+
+    [Fact(DisplayName = "A managed catalogue without metadata keeps its last valid Loader declaration")]
+    [Trait("Feature", "index-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task MissingManagedMetadataKeepsLoaderRow()
+    {
+        using var workspace = InstallOperationWorkspace.Create("index-managed-metadata");
+        var install = await CliHostCapture.RunAsync(["install", "--automatic"], workspace.PhysicalPath);
+        Assert.Equal(0, install.ExitCode);
+        var loader = workspace.Combine(".agents/loader.md");
+        var before = File.ReadAllBytes(loader);
+        const string path = ".agents/directives/_directives.md";
+        workspace.ReplaceInstalledText(path, "# Personal rules");
+        var index = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
+        Assert.Equal(2, index.ExitCode);
+        Assert.Contains("Added ## Entries", index.Output);
+        Assert.Equal(before, File.ReadAllBytes(loader));
+        Assert.StartsWith("# Personal rules\n\n## Entries", File.ReadAllText(workspace.Combine(path)));
+    }
+
+    [Theory(DisplayName = "Missing managed Entries allow Repair diagnosis and Index restores them")]
+    [InlineData(".agents/loader.md"), InlineData(".agents/directives/_directives.md")]
+    [Trait("Feature", "index-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task MissingManagedSection(string path)
+    {
+        using var workspace = InstallOperationWorkspace.Create("index-managed-section");
+        var install = await CliHostCapture.RunAsync(["install", "--automatic"], workspace.PhysicalPath);
+        Assert.Equal(0, install.ExitCode);
+        var file = workspace.Combine(path);
+        var original = File.ReadAllText(file);
+        var prefix = original[..original.LastIndexOf("## Entries", StringComparison.Ordinal)];
+        workspace.ReplaceInstalledText(path, prefix);
+        var repair = await CliHostCapture.RunAsync(["repair", "--automatic", "--dry-run"], workspace.PhysicalPath);
+        Assert.True(repair.ExitCode == 0, repair.Output + repair.Error);
+        Assert.Equal(prefix, File.ReadAllText(file));
+        var index = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
+        Assert.True(index.ExitCode == 0, index.Output + index.Error);
+        Assert.Contains("Added ## Entries", index.Output);
+        Assert.Equal(original, File.ReadAllText(file));
+    }
+
+    [Fact(DisplayName = "First Install saves the personal Memory catalogue beside the bundled catalogue")]
+    [Trait("Feature", "install-command"), Trait("Evidence", "Integration"), Trait("Boundary", "OS")]
+    public async Task PersonalMemory()
+    {
+        using var workspace = InstallOperationWorkspace.Create("install-personal-memory");
+        const string path = ".agents/memory/_memory.md";
+        const string text = "# Personal memory\r\nKeep these notes";
+        workspace.WriteText(path, text);
+        var result = await CreateOperation(workspace).ExecuteAsync(workspace.Request(), TestContext.Current.CancellationToken);
+        Assert.True(result.Status == CliSemanticStatus.Complete, DescribeResult(result));
+        var companion = workspace.Combine(SourceOverwritePath.ReadAdjacentPath(path));
+        Assert.Equal(System.Text.Encoding.UTF8.GetBytes(text), File.ReadAllBytes(companion));
+        Assert.NotEqual(text, File.ReadAllText(workspace.Combine(path)));
+        File.Delete(companion);
+    }
+
     [Trait("Boundary", "OS")]
     [Fact, Trait("Feature", "install-command"), Trait("Evidence", "Integration")]
     public async Task AlreadyMatchingCategoryBaseReceivesOwnershipAfterPreservation()

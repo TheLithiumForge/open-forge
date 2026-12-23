@@ -77,6 +77,7 @@ The final observation rules incorporate chair amendments 5 through 7:
 
 - Whenever settings supply a valid layout, retain it for diagnosis even if an anchor is unsafe, loaders conflict or are missing, ownership is unreadable, or the layout changes during observation. Retaining the value does not make a blocked observation writable.
 - Only invalid or unavailable settings leave `Layout` empty. Read-only observers retain every domain, mark layout-dependent domains unavailable with the settings issue as the cause, and never substitute `.agents`.
+- Use Framework ownership, a managed host pointer or the first level-one heading `Open Forge Loader` as installation evidence. A folder or a file name alone does not establish an installation. Apply the same Loader check to a second root before reporting a conflict.
 - A loader recorded as removed is intentional. Raise `MissingLoader` only when installation evidence exists, the selected loader is absent and settings do not record its removal.
 - A missing loader alone is drift. The layout stays `Ready` with the issue retained, allowing Update and Repair to apply their existing restoration rules. Evidence of another layout, such as a conflicting loader or an ownership or host pointer naming another loader, blocks writers. A competing Skills folder is unsafe.
 - Invalid or unavailable ownership is recorded and its layout cross-check is skipped. It does not by itself make the layout unavailable. Each command retains its own ownership requirements.

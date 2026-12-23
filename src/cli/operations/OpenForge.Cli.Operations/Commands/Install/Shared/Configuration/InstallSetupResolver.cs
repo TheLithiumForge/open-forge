@@ -39,7 +39,7 @@ internal sealed class InstallSetupResolver(PhysicalPathResolver paths, InstallSe
         var ownership = layoutRead.Ownership;
         if (request.Setup?.Configure == true && ownership.State is not (WorkspaceOwnershipReadState.Absent or WorkspaceOwnershipReadState.Complete))
             return Stopped(ownership.State == WorkspaceOwnershipReadState.Unavailable ? InstallFindingCode.LifecycleUnavailable : InstallFindingCode.LifecycleBlocked, ownership.Cause ?? "Ownership is unavailable for setup selection.");
-        var installed = loader.State == InstallTargetReadState.File || ownership.Document.Framework is not null;
+        var installed = layoutRead.State == WorkspaceLayoutReadState.Ready;
         if (request.Setup is { Preset: not null, Configure: false } && installed)
             return Stopped(InstallFindingCode.InvalidInput, "An explicit preset on an installed workspace requires --configure.");
 

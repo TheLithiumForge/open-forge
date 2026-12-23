@@ -706,7 +706,7 @@ open-forge route include docs --dry-run
 open-forge route include docs
 ```
 
-Folder Include records `docs` in settings v5 `outsideRoutes` and lists its canonical `docs/_docs.md` catalogue. It creates that catalogue only when missing and preserves an existing one byte-for-byte. Competing recognized entrypoints block registration. A file Include, including a catalogue file, still uses `roots` and grants no folder scan or maintenance by itself.
+Folder Include records `docs` in settings v5 `outsideRoutes` and lists its canonical `docs/_docs.md` catalogue. It creates that catalogue only when missing and preserves an existing one byte-for-byte. If the folder already has an `index.md` or `references.md` page, Include keeps it. Index lists it in `docs/_docs.md` like any other page. A file Include, including a catalogue file, still uses `roots` and grants no folder scan or maintenance by itself.
 
 The directory must be inside the workspace without overlapping the main root, fixed `.agents` locations, another registration, Git metadata or `.open-forge-state`. Use exact case and safe ordinary paths. A physical alias never expands write authority. Outside content uses generic Workspace metadata. A folder named `skills` gains no native package meaning, and an outside `SKILL.md` is ordinary Markdown.
 
@@ -986,7 +986,9 @@ Use one workspace-relative UTF-8 text file. Both path separators and a leading
 `./` are accepted. A Markdown file with `## Entries` is followed as a catalogue.
 Other files are leaves. The file keeps its bytes and needs no Open Forge frontmatter.
 
-A new file row outside the primary content locations requires `--description`. Repeat `--tag` in the
+For a new line, Include uses `--description` first. If you omit it, Include reads `description` from the Markdown file or the folder's catalogue. If the description is missing or unusable, a folder keeps its default description and a file needs `--description`.
+
+Repeat `--tag` in the
 order to keep, with or without `#`. Without tags the document loads on demand.
 Repeat `--apply-to` for workspace-relative glob conditions. The file's own
 frontmatter never sets loading.
@@ -1228,6 +1230,8 @@ already reachable beneath `.agents/skills`, including their catalogue
 subtrees. This updates navigation without changing runtime loading or
 activating a Skill. Selecting a native `SKILL.md` alone still selects only its
 exposing parent.
+
+If the loader or a catalogue has no `## Entries` section, Index adds it at the end and keeps the existing text. If it finds two sections or can't safely add one, Index warns and skips that file. It still updates the other files. Unsafe paths and files that change during the command still stop the write.
 
 Index also completes missing metadata and entrypoints, as [manual edits](#after-you-edit-files-by-hand) describes. A leaf selection includes its missing chain and exposing parent.
 
@@ -1684,6 +1688,8 @@ support-file bytes stay intact. Skills remain native `SKILL.md` packages,
 without an Open Forge wrapper or competing Skill-root entrypoint. New resource
 catalogues and migrated original Skill files remain user-owned. Framework
 manages only its generated navigation regions in those catalogues.
+
+A folder or a file named `loader.md` alone doesn't mean Open Forge is installed. On first install, Open Forge saves your personal `loader.md` in `loader.overwrite.md` beside the bundled loader. If the companion already exists, its text stays last.
 
 During first installation, an unowned file at a bundled category entrypoint
 path in a selected route is preserved in its adjacent overwrite companion. For example, existing

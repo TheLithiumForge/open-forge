@@ -30,6 +30,57 @@ public sealed partial class RouteIncludePlanningTests
     private const string Category = "patterns";
     private const string CataloguePath = SourceLogicalPath.AgentsRoot + "/" + Category + "/_" + Category + SourceFormClassifier.MarkdownExtension;
 
+    [Theory(DisplayName = "Include falls back for unusable descriptions and gives an explicit label precedence")]
+    [InlineData(true, false), InlineData(false, false), InlineData(true, true), InlineData(false, true)]
+    [Trait("Feature", "route-include"), Trait("Evidence", "Integration")]
+    public async Task DescriptionFallback(bool folder, bool supplied)
+    {
+        using var workspace = RouteInclusionFolderFixture.Create(false, true);
+        var path = folder ? RouteInclusionFolderFixture.Catalogue : GuidePath;
+        var description = supplied ? GuideDescription : "Bad [label]";
+        workspace.Files.ReplaceText(path, $"---\ndescription: '{description}'\n---\n# Page\n");
+        var request = RouteInclusionFolderFixture.Request(workspace) with
+        {
+            File = folder ? RouteInclusionFolderFixture.Folder : path,
+            Description = supplied ? NewGuideDescription : null,
+        };
+        var result = await new RouteInclusionPlanBuilder().BuildAsync(request, RouteInclusionFolderFixture.Token);
+        if (!folder && !supplied)
+        {
+            Assert.Null(result.Plan);
+            Assert.Equal(CliSemanticStatus.Invalid, result.Outcome.Status);
+            return;
+        }
+        var expected = supplied ? NewGuideDescription : "Notes in ./" + RouteInclusionFolderFixture.Folder;
+        Assert.StartsWith($"- [{expected}](", result.Outcome.After);
+    }
+
+    [Theory(DisplayName = "Include takes only a new row description from the file or catalogue")]
+    [InlineData(true), InlineData(false)]
+    [Trait("Feature", "route-include"), Trait("Evidence", "Integration")]
+    public async Task DescriptionFromDocument(bool folder)
+    {
+        using var workspace = RouteInclusionFolderFixture.Create(false, true);
+        var path = folder ? RouteInclusionFolderFixture.Catalogue : GuidePath;
+        if (!folder) workspace.Files.ReplaceText(path, $"---\ndescription: {GuideDescription}\n---\n# Guide\n");
+        var bytes = workspace.Bytes(path);
+        var request = RouteInclusionFolderFixture.Request(workspace) with { File = folder ? RouteInclusionFolderFixture.Folder : path };
+        var first = await new RouteInclusionPlanBuilder().BuildAsync(request, RouteInclusionFolderFixture.Token);
+        var operation = new RouteIncludeOperation(workspace.Locks.StoreRoot);
+        var include = new RouteIncludeRequest { Workspace = workspace.Workspace, File = request.File };
+        var applied = await operation.ExecuteAsync(include, RouteInclusionFolderFixture.Token);
+        Assert.Equal(CliSemanticStatus.Complete, applied.Status);
+        var destination = folder ? RouteInclusionFolderFixture.Destination(workspace) : "../" + GuidePath;
+        var description = folder ? "Authored policy" : GuideDescription;
+        Assert.Equal($"- [{description}]({destination})", applied.Outcome.After);
+        Assert.Equal(first.Outcome.After, applied.Outcome.After);
+        Assert.Equal(bytes, workspace.Bytes(path));
+        workspace.Files.ReplaceText(path, $"---\ndescription: {NewGuideDescription}\n---\n# Changed\n");
+        var repeated = await operation.ExecuteAsync(include, RouteInclusionFolderFixture.Token);
+        Assert.True(repeated.Outcome.NoOp);
+        Assert.Equal(applied.Outcome.After, repeated.Outcome.After);
+    }
+
     [Theory(DisplayName = "Include previews leaf rows in text and JSON without changing bytes"), Trait("Feature", "route-include"), Trait("Evidence", "Integration")]
     [InlineData(PublishedTokens.Syntax.TextFormat, false)]
     [InlineData(PublishedTokens.Syntax.TextFormat, true)]

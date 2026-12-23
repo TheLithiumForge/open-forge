@@ -80,6 +80,10 @@ internal sealed class InstallWorkspaceAdoptionBuilder(
             .Where(pair => input.IsFirstInstall && string.Equals(pair.Key, pair.Value, StringComparison.Ordinal))
             .Select(pair => pair.Key)
             .ToHashSet(StringComparer.Ordinal);
+        if (input.PreserveLoader && catalogue.FindByPath(layout.LoaderPath) is not null
+            && selectedPayloadAssets.Any(asset => layout.MapPayloadPath(asset.Path) == layout.LoaderPath))
+            preservedEntrypointPaths.Add(layout.LoaderPath);
+
         var reusedPayloadPaths = topology.ReusedEntrypoints.Keys
             .Where(path => !preservedEntrypointPaths.Contains(path))
             .ToHashSet(StringComparer.Ordinal);
@@ -306,7 +310,7 @@ internal sealed class InstallWorkspaceAdoptionBuilder(
             var overwritePath = SourceOverwritePath.ReadAdjacentPath(path);
             input.ExistingOverwriteBytes.TryGetValue(overwritePath, out var existingOverwrite);
             userTargetBytes[overwritePath] = InstallEntrypointPreservation.Preserve(
-                input.PreservedEntrypointBytes[path], existingOverwrite);
+                input.PreservedEntrypointBytes[path], existingOverwrite, keepEntries: path == layout.LoaderPath);
             userOwnedPaths.Add(overwritePath);
             migrations.Add(overwritePath, [WorkspaceAdoptionAction.ContentPreserved], [], []);
         }

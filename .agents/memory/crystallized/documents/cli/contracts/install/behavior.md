@@ -104,6 +104,11 @@ Ordinary first setup selection retains the existing safe initial-establishment
 and bounded adoption rules below, using the prospective selected settings.
 It also retains their ownership publication for safely installed replacements
 and preserved canonical bases. Settings and ignore files remain authored inputs.
+Use the observed workspace layout for preset checks and initial adoption. A
+personal Loader in an uninstalled workspace follows the entrypoint preservation
+plan. Keep its complete bytes, including its own lists. Check both input files
+again before the write.
+
 Loader absence alone does not establish initial-adoption eligibility when a
 Framework receipt already identifies an established installation. Explicit
 `--configure` uses additive preservation with the narrow frontmatter conversion

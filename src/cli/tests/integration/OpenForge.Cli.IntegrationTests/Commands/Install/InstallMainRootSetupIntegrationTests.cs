@@ -14,7 +14,7 @@ namespace OpenForge.Cli.IntegrationTests.Commands.Install;
 public sealed class InstallMainRootSetupIntegrationTests
 {
     private const string CustomRoot = "docs/context";
-    private const string LoaderBody = "# Authored loader\r\n";
+    private const string LoaderBody = "# Open Forge Loader\r\n";
     private enum Question { MainRoot, Preset, Frontmatter }
 
     [Theory(DisplayName = "First setup asks for the context folder before route selection and keeps interactive Minimal")]

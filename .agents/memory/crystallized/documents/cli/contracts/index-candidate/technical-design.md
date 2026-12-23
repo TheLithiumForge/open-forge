@@ -128,7 +128,8 @@ needed. Never choose a pipeline by file or authored content. The shared
 section reader uses Markdig headings and returns the body byte range after
 strict UTF-8 validation. If it
 can't identify the [generated region](interface.md#generated-regions),
-it rejects the replacement.
+it rejects the replacement. A missing section is added as described under
+[JSON And Presentation](#json-and-presentation).
 
 YamlDotNet supplies typed metadata through the generated models allowed by
 each source contract. It doesn't infer descriptions, tags, routing, scope or
@@ -153,6 +154,13 @@ models. Use only the source-generated `System.Text.Json` graph for
 [report fields](interface.md#json-data-by-level) in `IndexData`.
 Rendering never prompts, reruns planning, applies effects or exposes staging files
 or recovery payloads.
+
+Index opts into `AddMissingEntries` on the shared projection request. For an absent
+section the planner parses the appended copy, then plans a zero-length insertion
+at the original EOF. The empty before body and null count distinguish an append
+from a rewrite. If the new section is still absent or ambiguous, drop every edit
+for the file. Fresh verification compares the skipped source and cause as well
+as the physical path and reason.
 
 Use only `SourceGeneratedEntriesParser` for the before count of each region.
 Don't classify by cause text. The [typed result](behavior.md#typed-result-and-ordering)

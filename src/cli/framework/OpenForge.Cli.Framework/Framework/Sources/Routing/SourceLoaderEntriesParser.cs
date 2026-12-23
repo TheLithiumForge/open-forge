@@ -13,7 +13,7 @@ internal static class SourceLoaderEntriesParser
     internal static SourceLoaderEntriesParseResult Parse(WorkspaceLayout layout, string loaderContents)
         => Parse(new SourceContentRoots(layout), loaderContents);
 
-    internal static SourceLoaderEntriesParseResult Parse(SourceContentRoots roots, string loaderContents)
+    internal static SourceLoaderEntriesParseResult Parse(SourceContentRoots roots, string loaderContents, bool reportMissingEntriesSeparately = false)
     {
         ArgumentNullException.ThrowIfNull(loaderContents);
         var normalized = loaderContents.Replace("\r\n", "\n", StringComparison.Ordinal);
@@ -23,6 +23,8 @@ internal static class SourceLoaderEntriesParser
         }
 
         var document = new MarkdownDocumentParser().Parse(normalized);
+        if (reportMissingEntriesSeparately && document.GeneratedRegion.State == MarkdownGeneratedRegionState.Absent)
+            return SourceLoaderEntriesParseResult.Valid([]);
         if (document.GeneratedRegion.State != MarkdownGeneratedRegionState.Complete
             || document.GeneratedRegion.EntriesBlock?.Span is not { } content)
         {

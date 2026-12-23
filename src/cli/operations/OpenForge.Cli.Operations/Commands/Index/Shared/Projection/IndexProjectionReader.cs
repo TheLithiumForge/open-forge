@@ -190,6 +190,14 @@ internal sealed class IndexProjectionReader
                 },
                 cancellationToken)
             .ConfigureAwait(false);
+        var skipped = projection.Findings.Where(finding => finding.Code == IndexFindingCode.GeneratedRegionUnsafe)
+            .Select(finding => finding.Source?.Path).ToHashSet(StringComparer.Ordinal);
+        if (skipped.Count > 0)
+            intent = intent with
+            {
+                Metadata = [.. intent.Metadata.Where(item => !skipped.Contains(item.Path))],
+                Replacements = intent.Replacements.Where(item => !skipped.Contains(item.Key)).ToDictionary(),
+            };
         return IndexProjectionReadResult.Projected(projection with
         {
             LayoutRead = layoutRead,

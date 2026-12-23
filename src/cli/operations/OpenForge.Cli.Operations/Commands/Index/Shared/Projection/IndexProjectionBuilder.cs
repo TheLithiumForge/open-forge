@@ -199,6 +199,7 @@ internal sealed class IndexProjectionBuilder
             assembly.Metadata)
         {
             PreserveLoaderMembership = true,
+            AddMissingEntries = true,
         });
         var countByPath = regionInputs.ToDictionary(
             region => region.Navigation.Source.Identity.CanonicalBasePath,
@@ -209,18 +210,32 @@ internal sealed class IndexProjectionBuilder
         foreach (var region in projection.Regions.Where(region =>
                      region.State == GeneratedNavigationRegionState.Unavailable
                      && !unavailableTargetPaths.Contains(region.CanonicalPath)
-                     && !findings.Any(finding => finding.Code == IndexFindingCode.MetadataSkipped)
-                     && !findings.Any(finding => finding.Details?.ParentPath == region.CanonicalPath)))
+                     && !findings.Any(finding => finding.Code != IndexFindingCode.MetadataOptional
+                         && finding.Details?.ParentPath == region.CanonicalPath)))
         {
             var reason = region.UnavailableReason
                 ?? throw new InvalidOperationException("An unavailable generated region requires a typed reason.");
+            var code = ReadFindingCode(reason);
+            if (code == IndexFindingCode.GeneratedRegionUnsafe)
+                findings.RemoveAll(finding => finding.Code == IndexFindingCode.MetadataOptional && finding.Source?.Path == region.CanonicalPath);
+            else if (findings.Any(finding => finding.Code == IndexFindingCode.MetadataSkipped))
+                continue;
             findings.Add(new IndexFinding(
-                ReadFindingCode(reason),
+                code,
                 sourceOccurrence: null,
                 source: IndexLogicalSourceProjector.Project(
                     source: region.Source,
                     formation: assembly.Formation),
-                cause: ReadProjectionCause(reason),
+                cause: reason switch
+                {
+                    GeneratedNavigationRegionUnavailableReason.GeneratedRegionInvalid =>
+                        "Skipped this file because it has more than one ## Entries section.",
+                    GeneratedNavigationRegionUnavailableReason.GeneratedRegionMissing =>
+                        "Skipped this file because the new ## Entries heading would be hidden.",
+                    GeneratedNavigationRegionUnavailableReason.GeneratedRegionLineEndingUnsupported =>
+                        "Skipped this file because its Entries section needs LF or CRLF line endings.",
+                    _ => ReadProjectionCause(reason),
+                },
                 candidates: []));
         }
 

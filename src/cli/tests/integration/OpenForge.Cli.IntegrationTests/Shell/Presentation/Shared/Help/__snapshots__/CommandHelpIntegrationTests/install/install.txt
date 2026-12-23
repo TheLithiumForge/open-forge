@@ -48,10 +48,11 @@ Global options: --workspace, --format, --detail, --detail-filter, --help,
 
 Details:
   Context folder: Choose --main-root <folder> at first installation, or answer
-  the wizard before route choices. The default is .agents. A custom folder can
-  be new or already hold files, which stay as they are. Settings and Skills stay
-  in .agents. Preview, JSON, automatic and redirected runs never ask. An omitted
-  or unchanged value keeps ordinary Install behavior. A different root on an
+  the wizard before route choices. The default is .agents. The folder can
+  already hold files. On first install, Open Forge saves your own loader.md in
+  loader.overwrite.md beside the new loader. Settings and Skills stay in
+  .agents. Preview, JSON, automatic and redirected runs never ask. An omitted or
+  unchanged value keeps ordinary Install behavior. A different root on an
   established installation is refused, including with --configure. A fresh
   interactive Install then offers to register one existing folder of your own
   docs as an outside route. Press Enter to skip it.

@@ -19,7 +19,7 @@ public sealed class SourceOutsideInventoryIntegrationTests
     private const string CustomRoot = "context/forge";
     private const string Note = "note" + SourceFormClassifier.MarkdownExtension;
 
-    [Theory(DisplayName = "Registered inventory retains every outside intrinsic form exact identity and overwrite without reading bodies")]
+    [Theory(DisplayName = "Registered inventory keeps root index pages, nested catalogue forms and exact identities without reading bodies")]
     [InlineData(WorkspaceLayout.DefaultMainRoot)]
     [InlineData(CustomRoot)]
     public async Task OutsideFormsAndPairing(string mainRoot)
@@ -30,8 +30,8 @@ public sealed class SourceOutsideInventoryIntegrationTests
         {
             (WorkspaceRoutePath.CanonicalEntrypointPath(Team), SourceDocumentForm.CanonicalEntrypoint),
             (WorkspaceRoutePath.CanonicalEntrypointPath(Nested), SourceDocumentForm.CanonicalEntrypoint),
-            (Team + "/" + SourceFormClassifier.IndexFileName, SourceDocumentForm.IndexEntrypoint),
-            (Team + "/" + SourceFormClassifier.UnderscoreIndexFileName, SourceDocumentForm.UnderscoreIndexEntrypoint),
+            (Team + "/" + SourceFormClassifier.IndexFileName, SourceDocumentForm.Markdown),
+            (Team + "/" + SourceFormClassifier.UnderscoreIndexFileName, SourceDocumentForm.Markdown),
             (Nested + "/" + SourceFormClassifier.ReferencesFileName, SourceDocumentForm.ReferencesEntrypoint),
             (Nested + "/" + SourceFormClassifier.UnderscoreReferencesFileName, SourceDocumentForm.UnderscoreReferencesEntrypoint),
             (Team + "/" + Note, SourceDocumentForm.Markdown),

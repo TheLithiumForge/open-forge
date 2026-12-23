@@ -598,6 +598,37 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
         Assert.NotNull(child.Overwrite);
     }
 
+    [Theory(DisplayName = "Entries can only be added at a visible document end")]
+    [InlineData("# My notes", true)]
+    [InlineData("# My notes\r\n\r\n", true)]
+    [InlineData("# My notes\n\n    ## Entries\n", true)]
+    [InlineData("# My notes\n\n~~~text\n", false)]
+    [InlineData("## Entries\n\n## Entries\n", false)]
+    [Trait("Boundary", "Output"), Trait("Feature", "generated-navigation"), Trait("Evidence", "Unit")]
+    public void AppendSection(string text, bool canAppend)
+    {
+        var root = Source(RootPath, "root", SourceDocumentForm.CanonicalEntrypoint);
+        var topology = new SourceRouteTopology([Node(root, SourceRouteParentState.None, [], [])], []);
+        var request = new GeneratedNavigationProjectionRequest(
+            GeneratedNavigationTestData.Formation(topology, [root]), [Region(root, text)], [])
+        {
+            AddMissingEntries = true,
+        };
+        var region = Assert.Single(new GeneratedNavigationProjector().Project(request).Regions);
+        if (!canAppend)
+        {
+            Assert.Null(region.Change);
+            Assert.Equal(GeneratedNavigationRegionState.Unavailable, region.State);
+            return;
+        }
+        var change = Assert.IsType<GeneratedNavigationBoundedChange>(region.Change);
+        Assert.Equal(text, change.Prefix);
+        Assert.Empty(change.Suffix);
+        Assert.Empty(change.BeforeBody);
+        var newline = text.Contains('\r') ? "\r\n" : "\n";
+        Assert.EndsWith("## Entries" + newline + newline + MarkdownEntriesSectionReader.EmptyEntry + newline, change.ExpectedBody);
+    }
+
     [Trait("Boundary", "Output")]
     [Fact(DisplayName = "Generated navigation returns immutable unavailable facts for duplicate heading ownership")]
     [Trait("Feature", "generated-navigation"), Trait("Evidence", "Unit")]

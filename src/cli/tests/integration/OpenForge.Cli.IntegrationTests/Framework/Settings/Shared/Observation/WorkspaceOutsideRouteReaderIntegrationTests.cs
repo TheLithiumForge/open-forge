@@ -77,7 +77,7 @@ public sealed class WorkspaceOutsideRouteReaderIntegrationTests
         {
             Directory.Move(temporary.Combine(MainRoot), temporary.Combine(RetiredMain));
         }
-        else temporary.CreateFile(WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.LoaderFileName, Content);
+        else temporary.CreateFile(WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.LoaderFileName, "# Open Forge Loader\n");
         try
         {
             if (unsafeMain) File.WriteAllText(temporary.Combine(MainRoot), Content);
@@ -462,7 +462,7 @@ public sealed class WorkspaceOutsideRouteReaderIntegrationTests
     private static void Settings(TemporaryWorkspace temporary, string[] routes, string root = MainRoot)
     {
         temporary.CreateFile(WorkspaceSettingsDefinitions.RelativePath, SettingsJson(routes, root));
-        temporary.CreateFile(root + "/" + WorkspaceLayoutNames.LoaderFileName, Content);
+        temporary.CreateFile(root + "/" + WorkspaceLayoutNames.LoaderFileName, "# Open Forge Loader\n");
     }
 
     private static string SettingsJson(string[] routes, string root)
