@@ -252,7 +252,7 @@ resolve and inspect, including no-follow final-leaf facts
   -> apply bounded filesystem changes with an immediate no-follow check per effect
   -> verify resulting identity and bytes
   -> write accepted lifecycle or Library record state last
-  -> remove the command-owned recovery bundle only after whole-command success
+  -> after whole-command success, delete or keep the recovery bundle under the command's policy
   -> form one concrete result
 ```
 

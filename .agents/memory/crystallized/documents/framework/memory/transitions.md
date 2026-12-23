@@ -60,7 +60,7 @@ When material becomes accepted, identify the question each part answers, where i
 
 Acceptance, durability, and reuse remain separate judgments. A temporary choice may be accepted current state within its scope without becoming a reusable Pattern or permanent direction.
 
-Before closeout, reconcile accepted durable outcomes, unsettled reusable findings, and state needed for continuation. Accepted durable meaning moves out of Working or Emerging independently of Checkpoint closeout. Working may retain an accepted temporary choice when its expected expiration is clear. Remove #Active and #KeepInMind from a Checkpoint when its active need ends, then archive or prune it. Move, archive, or prune candidate material after its outcome is accepted or rejected, or when the material becomes obsolete, preserving useful context first.
+Before closeout, reconcile accepted durable outcomes, unsettled reusable findings, and state needed for continuation. Accepted durable meaning moves out of Working or Emerging independently of Checkpoint closeout. The [Working contract](working.md#state-contract) says when an accepted temporary choice may stay. Remove #Active and #KeepInMind from a Checkpoint when its active need ends, then archive or prune it. Move, archive, or prune candidate material after its outcome is accepted or rejected, or when the material becomes obsolete, preserving useful context first.
 
 This classification is ordinary agent work. The user is asked to choose a destination only when a material ambiguity cannot be resolved from accepted context.
 

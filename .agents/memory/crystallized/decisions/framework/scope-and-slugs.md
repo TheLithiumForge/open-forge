@@ -75,7 +75,8 @@ Recursive freedom requires every scope `slug` to have an `entrypoint` that makes
 - [Scope and inheritance contract](../../documents/framework/routing/scope.md)
 - [Current routing model](../../documents/framework/routing/model.md)
 - [Path contract](../../documents/framework/routing/paths.md)
-- [Open Forge loader routing contract](../../../../loader.md#routing)
+- [Loader reading steps](../../../../loader.md#read-before-you-work)
+- [Workspace guide on placing scopes](../../../../../src/open-forge/.agents/README.md#where-things-go)
 
 ## Decision Relationships
 

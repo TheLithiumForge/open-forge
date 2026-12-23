@@ -9,13 +9,13 @@ open-forge:
 
 ## Source
 
-[`src/open-forge/.agents/memory/archived/_archived.md`](../../../../../../../../src/open-forge/.agents/memory/archived/_archived.md) is the canonical installed Archived Memory `entrypoint`. The repository [Archived `entrypoint`](../../../../../../archived/_archived.md) dogfoods the same authored contract and may add local generated `Entries`.
+[`src/open-forge/.agents/memory/archived/_archived.md`](../../../../../../../../src/open-forge/.agents/memory/archived/_archived.md) is the canonical installed Archived Memory `entrypoint`. Its repository counterpart is the [Archived `entrypoint`](../../../../../../archived/_archived.md).
 
 The [Archived state contract](../../../../framework/memory/archived.md) defines historical meaning and authority. The [transition contract](../../../../framework/memory/transitions.md#replacement-and-archival) owns extraction and restoration across state boundaries.
 
 ## Contract
 
-- The title is followed by `## What useful history should remain available without governing current work?` and a short paragraph describing the folder.
+- The question is `## What useful history should remain available without governing current work?`.
 - Frontmatter preserves #Memory, #Archived, #Contextual and #Historical without a loading tag. Its Entries are checked when history may help current work.
 - Archived material remains historical context without current authority
 - Archived keeps historical Memory records and links to retained sources when the history belongs elsewhere
@@ -28,6 +28,5 @@ The [Archived state contract](../../../../framework/memory/archived.md) defines 
 
 ## Verification
 
-- Use the [payload integrity checks](../../_payload.md#verification) for shipped bytes and metadata rendering.
-- Compare source and repository rules outside Entries. Check the shipped Memory row leaves Archived on demand.
+- Check the shipped Memory row leaves Archived on demand.
 - Manually review extraction, historical metadata and explicit restoration. Packaging checks do not prove retention decisions or acceptance.

@@ -46,9 +46,9 @@ A Library links a shared folder into place instead of copying its files. The sou
 3. Run the same command without `--dry-run` to apply it.
 4. Check the links with `open-forge library inspect team-rules`.
 
-Each projected file is a relative file symlink, so it always shows the shared folder's current content. The source files stay read-only input. When source files come and go, preview `open-forge library sync team-rules --dry-run`, then apply it. `--git-ignore true` keeps the links out of Git, so each checkout recreates its own. `--git-ignore false` commits them. A file that lands in a primary content location joins an existing route, so its folder and entrypoint must already exist.
+Each projected file is a relative file symlink, so it always shows the shared folder's current content. The source files stay read-only input. When source files come and go, preview `open-forge library sync team-rules --dry-run`, then apply it. `--git-ignore true` keeps the links out of Git, so each checkout recreates its own. `--git-ignore false` commits them.
 
-[Share rules across repositories](../cli/flows.md#share-rules-across-repositories) walks through attach, sync and detach, and [Workspace libraries](/guides/cli#workspace-libraries) in the CLI reference covers every option.
+[Share rules across repositories](../cli/flows.md#share-rules-across-repositories) walks through attach, sync and detach for files that land in the context folder, which need an existing route there. [Workspace libraries](/guides/cli#workspace-libraries) in the CLI reference covers every option.
 
 ## Extension
 
@@ -61,6 +61,6 @@ To share your own standards across teams or organizations:
 3. Keep the catalogue where your teams can get it, such as a repository they clone next to their projects.
 4. In each project, preview `open-forge extension install team-rules --source /path/to/catalogue --dry-run`, then apply it with the same `--source`.
 
-The source catalogue has to be separate from the target workspace. An Open Forge checkout next to your project works. A source catalogue inside that project doesn't. The [Extension guide](/guides/extensions#create-an-extension) covers the package format, and [Extensions](../extensions/index.md) explains every first-party package.
+The source catalogue has to be separate from the target workspace. The [Extension guide](/guides/extensions#create-an-extension) covers the package format, and [Extensions](../extensions/index.md) explains every first-party package.
 
 **Next:** [Grow your own framework](grow-your-framework.md).

@@ -30,4 +30,4 @@ The Skill starter is different: copy its fenced native file into `{skill-name}/S
 
 ## Install And Customize
 
-See the [installation guide](../../../docs/extensions.md). Copy only what helps, replace source metadata and prompts, and rebase links. Template copies are maintained independently. Package updates do not update the work created from them.
+See [Review And Use](../README.md#review-and-use) for installation. Copy only what helps, replace source metadata and prompts, and rebase links. Package updates do not update the work created from these starters.

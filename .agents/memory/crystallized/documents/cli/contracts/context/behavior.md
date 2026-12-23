@@ -7,57 +7,39 @@ open-forge:
 
 # Context Behavior Contract
 
-Requested link expansion includes [comment links](../shared/source-references/interface.md#comment-links). Validate their paths and fragments through the shared resolver. Existing expansion depth, deduplication and target-read rules still apply. A comment alone grants no required-read or routing behavior.
+The Context Behavior Contract defines how `context` resolves a request and
+builds one read-only result. For example, `--additions-only` compares two sets
+of sources from the same invocation.
+
+The [Context contracts](_context.md) follow the [shared rules](../_contracts.md#shared-rules).
 
 ## Workspace Layout
 
-Use the combined catalogue's retained layout, identities and authored included rows through closure, linked reads and result projection. Resolve loader links from its actual directory and preserve included aliases. Build one logical source for each merged outside target. Inventory must not erase row conditions, reorder authored edges, replace the first-reaching parent or create startup membership.
-
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout).
-
-## Status And Authority
-
-This is the current Crystallized Behavior Contract for the accepted `context`
-command. This file is authoritative for the technology-neutral resolution,
-graph, projection, ordering, completeness, result, read-only safety, and
-conformance mechanics behind the [Interface Contract](interface.md). It does
-not add public flags, statuses, output fields, schemas, or implementation
-choices. The CLI is available as a public beta. [CLI Distribution](../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work.
-
-The [Technical Design](technical-design.md) is subordinate to the [CLI
-Architecture](../../architecture.md) and records the accepted context
-realization. It cannot redefine this behavior.
+Carry the combined catalogue's layout, identities and authored inclusion rows
+through loading, linked reads and output. Resolve loader links from its actual
+directory and keep included aliases. Build one logical source per merged
+outside target. Keep the first parent, authored row order and conditions even
+when registration also lists the target. Inventory alone can't add a startup
+source or make a working path match.
 
 ## Operation Invariants
 
-- `context` is one stateless, deterministic, read-only operation. It does not
-  infer relevant routes, create a session, read a receipt, or persist operation
-  state.
-- For unchanged workspace bytes, explicit source operands, and flags, request
-  resolution forms the same selected physical layers, canonical order,
-  projected content, findings, and semantic result.
-- The operation resolves explicit sources and the Framework loading relationships
-  they expose. It never turns route order, link proximity, or graph structure
-  into relevance or authority.
-- Human and structured presentations consume one completed typed result. Neither
-  presentation reruns selection, parsing, projection, or verification.
+- The same workspace bytes, source operands and flags must give the same
+  physical layers, order, content, findings and status.
+- Resolve only the requested sources and the relationships the Framework
+  exposes. Route order, tags, link proximity, graph structure and goals written
+  in prose can't decide relevance or give a source more authority.
+- Keep each invocation independent. Follow the [limits on state and effects](interface.md#non-goals).
+  A read creates no mutation plan.
 
 ## Request Resolution
 
 ### Workspace And Source Identity
 
-Use the exact workspace selected by the shared [Global CLI Flags](../shared/global-flags/behavior.md)
-contract: the exact current working directory unless an exact `--workspace`
-value is supplied. Do not discover another workspace from parents, markers,
-Git, route operands, or nearby `.agents` directories.
-
-Use the shared [CLI Source References](../shared/source-references/behavior.md) contract for
-source-ID and exact-path interpretation, collision handling, overwrite identity,
-and canonical display. An exact path and a source ID identify sources in the
-selected workspace; they do not select another workspace. Local link targets
-must also remain physically contained by that workspace.
+Use the exact workspace from [Global CLI Flags](../shared/global-flags/behavior.md)
+for every operand and local link. Resolve IDs, paths, collisions, display names
+and overwrite pairs under [Source References](../shared/source-references/behavior.md).
+Reject lexical and physical escapes.
 
 Cross-platform physical identity and containment prevent aliases from creating
 duplicate or unsafe nodes. The CLI Architecture defines the accepted case,
@@ -66,8 +48,8 @@ realization; this behavior requires the safety property without changing it.
 
 ### Startup-Required Closure
 
-With no explicit source, resolve the startup-required closure in the current
-Framework loading order. The resolution is:
+Resolve the sources required at task start or resume in
+[Framework loading order](../../../framework/routing/loading.md#loading-order).
 
 1. Read the canonical workspace entry and Loader.
 2. Follow visible #LoadNow and #KeepInMind entries through loaded parents in
@@ -92,38 +74,26 @@ closure:
 5. Applicable scope-local loading required by the current Framework contract.
 
 An explicit source does not activate unrelated sibling or descendant scopes.
-Ordinary outgoing links are a separate expansion stage and remain absent unless
-the request supplies `--follow-links`.
+For an exact path without a route, include the supported file and any valid
+overwrite. Record the exact-path selection and absence of a route. Don't infer
+a parent chain, inherited `Axioms` or other route facts.
 
-An exact path may identify a supported file without route meaning. Resolve and
-include that file and its valid overwrite layer, but do not invent a parent route
-chain, inherited `Axioms`, or other route facts. Preserve the exact-path and no-
-established-route inclusion reason in the result.
-
-### Several Sources
-
-Resolve each routed source with its own parent chain, scope, authority, and
-inclusion reasons. Union the resulting physical layers without creating a
-combined scope. Preserve operand order and each route's internal parent, target,
-#LoadNow, #KeepInMind, and overwrite order. If several relationships select one physical
-source, retain every reason but do not use route order to resolve a conflict or
-make a later selection higher authority.
+For several sources, resolve each parent chain separately. Keep each route's
+scope, authority and reasons for inclusion separate when combining physical
+layers. Route order can't resolve a conflict.
 
 ### Invalid And Blocked Resolution
 
-An unknown source reference forms `invalid-input`. An ambiguous or unsafe reference
-forms `blocked`. A known source with unrelated structural findings may continue
-only when the safe context and the missing boundary can both be stated. Do not
-claim a complete result when an unresolved boundary could change the selected
-context, its requested projection, or its safety.
+For a known source with unrelated structural findings, continue only if you can
+identify both the safe context and what couldn't be checked. Apply the
+[result rules](#results-and-failures) to unknown, ambiguous or unsafe references.
 
 ## Included Source Reading
 
 Resolve each included destination relative to the catalogue that lists it.
-Follow linked Markdown catalogues and preserve the first parent, row order and
-physical-file deduplication. Reject lexical and physical escapes. Do not scan a
-folder because a leaf is included. The shared source reader supplies the same
-included files to Context, Find, References and Route List.
+Follow linked Markdown catalogues and read each physical file once. Including
+a leaf doesn't start a folder scan. The shared reader gives Context, Find,
+References and Route List the same included files.
 
 Selecting an included catalogue exposes its applicable required descendants.
 Inherited row conditions apply along its complete parent chain. The authoring
@@ -132,78 +102,39 @@ startup loading reason.
 
 ## Working-Path Applicability
 
-When `--for` is supplied, lexically normalize every value as a
-workspace-relative path against the exact selected workspace. Preserve the
-complete path set for the invocation, including planned paths that do not exist.
-Do not discover paths from Git, prior invocations, open files, or dependency
-relationships. Reject a path that lexically escapes the selected workspace;
-never silently discard it. Repeated values that normalize to the same path are
-one path for matching.
+Resolve the complete set of [working paths](interface.md#path-scoped-applicability)
+lexically against the selected workspace. Reject any path that escapes it.
+Match each distinct path once, including planned files. Never infer paths from
+Git, earlier invocations, open files or dependencies.
 
-Evaluate entries top-down from visible loaded parents. A condition only
-filters. Include a conditioned entry only when a loading tag, an explicit
-source, or a followed link would include it and a working path satisfies its
-chain. A source's `applyTo` patterns use OR; every
-conditioned ancestor in the source's route chain adds an AND condition evaluated
-against that same working path. A missing local condition inherits its ancestor
-conditions. A valid overwrite shares its base's applicability and remains
-immediately after the base. When paths are supplied, the state
-is `matched` if any path satisfies the full chain, `unmatched` if none does, or
-`unconditioned` if the chain has no condition. With no paths, a valid conditioned
-entry is `pending`; invalid metadata that prevents evaluation is `invalid`. Do
-not load a hidden ancestor because a descendant pattern matches. `matchingPaths`
-contains only paths that satisfy a declared condition chain. For an
-unconditioned source, `matchingPaths` remains empty; its state conveys that it
-is compatible with the supplied paths.
+Apply the Framework's [file conditions](../../../framework/routing/loading.md#file-conditions)
+top-down. Test only entries reached by a loading tag, a requested source or a
+followed link. For an automatic read, at least one path must match the full
+chain. Patterns within one condition are alternatives. A child without a
+local condition still inherits every ancestor condition.
+Use the base's conditions for its overwrite. A match can't open a hidden
+ancestor.
 
-A directly selected or referenced source remains inspectable when it does not
-match the working set. Include only the route ancestors required to establish
-that inspection; do not load its descendants automatically on that basis.
-When no working paths were supplied, a conditioned entry cannot be classified
-against the task. Defer a conditioned entry that a loading tag would include and
-retain `{ source, patterns }` in `pendingConditions`. For any conditioned
-source, report `applicability.state` as `pending` and do not call it matched,
-unmatched, or unconditioned. Encountered pending conditions make
-coverage `incomplete`. Invalid authored conditions report applicability as
-`invalid` and use the existing metadata-validation and incomplete-result policy;
-they do not change the report envelope or status vocabulary.
-
-For `--additions-only`, require explicit source operands as before. Resolve the
-filtered startup closure and the filtered startup-plus-explicit closure using
-the same complete path set, then calculate their ordered difference. If
-`--for` is omitted, preserve the existing unfiltered calculation.
+For a directly requested or referenced nonmatch, load only the ancestors
+needed to read it. Don't automatically load its descendants. Without working
+paths, defer conditioned entries that a loading tag would include. Keep each
+pending condition for the report. If malformed metadata prevents evaluation,
+use the existing metadata finding and incomplete coverage rules.
 
 ## Additions Beyond Startup
 
-When `--additions-only` is present, resolve the startup closure and the selected
-route closure during the same invocation. Calculate their ordered set
-difference, removing every source already in the startup-required closure. The
-result contains only sources added by explicit routes and optional link
-expansion, together with source blocks and findings needed to explain them.
+Before resolving sources, apply the [flag repetition rules](interface.md#operation-specific-flags).
+For `--additions-only`, require a source operand. Compare only the sets from
+this invocation, regardless of what the caller kept from an earlier run.
 
-At least one explicit source is required. Without one, `--additions-only` forms
-`invalid-input` because there is no selected addition.
-
-When link expansion is requested, expand the startup closure alone and the
-startup-plus-route closure with the same depth before subtracting. A source
-reachable from startup remains excluded even when the selected route also links
-to it. Never compare with a previous invocation, receipt, retained caller
-content, or hidden session state.
-
-If the resolved difference contains no added sources, form the explicit completed
-empty result defined by the [Interface Contract](interface.md#semantic-results).
-This is valid only after startup and selected-route resolution completes; missing
-all explicit sources with `--additions-only` remains invalid-input.
-
-### Operation Flag Repetition
-
-Normalize operation-specific flags before resolving a closure. Repeated
-`--additions-only` occurrences collapse to one enabled selection and are
-idempotent. A repeated `--follow-links` occurrence is invalid-input even when its value
-matches the first occurrence. A repeated `--content` flag is invalid-input, while
-repeated parts inside its single value are deduplicated without changing the
-projection. Shared global flags and source-operand repetition use their linked
-shared contracts. Invalid input stops before operation resolution.
+1. Resolve startup alone, then startup with the requested sources. If you have
+   working paths, use the same complete set for both. Otherwise use the
+   unfiltered calculation.
+2. If link expansion is requested, expand both sets to the same depth.
+3. Subtract the startup set from the combined set in order. Exclude a source
+   reachable from startup even if a requested route also links to it.
+4. Keep the source blocks and findings that explain the additions. Only a
+   completely resolved difference can give a [completed empty result](interface.md#additions-beyond-startup).
 
 ## Content Graph
 
@@ -218,18 +149,13 @@ the request. The graph contains:
 - Named sections and source ranges.
 - Explicit contained local Markdown links.
 
-The graph is derived from human-readable files. It exists only for the current
-invocation and is never persisted as workspace truth. Other operations may reuse
-the same graph builder when they need these relationships. A quick operation such
-as `status` should not build the complete graph.
-
-The graph prevents duplicate parsing, keeps cycle handling consistent, and lets
-`context`, tag search, checking, indexing, link repair, move, and remove share
-one view of the Framework without creating a private authority.
-
-The graph's invocation-local lifetime and non-persistence are behavior, not a
-private storage contract. The CLI Architecture defines the source structure
-that realizes this graph without changing its lifetime or authority boundary.
+Build the graph from human-readable files and discard it after forming the
+result. It prevents duplicate parsing and keeps cycle handling consistent.
+Other operations can reuse the builder for tag search, checking, indexing,
+link repair, move and remove. A quick operation such as `status` shouldn't
+build the complete graph. The [CLI Architecture](../../architecture.md)
+defines the source structure. The graph never becomes a separate source of truth.
+Its lifetime doesn't dictate a private storage format.
 
 ## Current Facts And Coverage
 
@@ -247,142 +173,59 @@ must preserve enough current facts to establish:
   containment, and resolution findings.
 - Exact authored frontmatter and body bytes when those projections are selected.
 
-Completeness is boundary-specific. A known missing section after every relevant
-layer was inspected completely is a complete selection and inspection with a
-`completed-with-warnings` result. An unreadable required layer, incomplete parse,
-duplicate matching heading within one layer, missing link target, broken
-fragment, invalid encoding, or ambiguous section prevents the operation from
-claiming more complete coverage than the facts support. Unsafe or ambiguous
-source identity, physical containment, ambiguous local target identity, or
-overwrite identity or boundary prevents a safe boundary and forms `blocked`.
-An exact target case mismatch is a safe `completed-with-warnings` observation. Safe sources
-and independently safe observations may remain in the result beside unrelated
-findings.
-
-Projection must not hide a missing startup dependency or make an incomplete
-addition look complete. A broken edge remains a finding even when other selected
-sources are safe. The result retains the missing boundary needed to explain why
-continuation is safe, incomplete, or blocked.
-
-When several ordinary conditions occur, safety and coverage take precedence in
-this order: `blocked`, then `incomplete`, then `completed-with-warnings`, then
-`completed`.
-Invalid input is rejected before operation work. An unexpected failure and a
-caller interruption retain their `failed` and `cancelled` event meanings.
+Check coverage separately for selection, links and requested content. Keep
+a record of what couldn't be checked. If that gap can affect selection,
+requested content or safety, the result can't be complete.
+A projection must never hide a missing startup dependency or make an incomplete
+addition look complete.
 
 ## Selection And Result Formation
 
 ### Closure Before Projection
 
-Complete startup and explicit route resolution before ordinary link following.
-Apply `--additions-only` to the appropriately resolved startup and selected sets.
-Then form one ordered, deduplicated logical result with physical base and
-overwrite layers. Content projection operates on that resolved result; it does
-not rerun route selection, loading, link expansion, or completeness.
+Resolve startup and requested routes before following links. Apply any
+startup subtraction after expansion. Combine the sources in order, keeping
+each logical source's physical layers. Project content only after this step.
 
 ### Link Traversal
 
-When requested, traverse only explicit local Markdown destinations. Resolve a
-destination relative to its containing source and retain it only when its
-physical target is inside the selected workspace. A link may target primary
-content or another contained local source. Record external HTTP and HTTPS links
-as unchecked observations without selecting or fetching them.
+Use the complete pre-expansion closures as the starting points for the
+[requested depth](interface.md#explicit-link-expansion). Parse destinations and fragments
+under the Framework Markdown and path rules. Exclude links hidden in code
+fences or unsupported syntax.
 
-Check contained non-Markdown file links before Markdown source selection.
-Keep a successfully checked file as a complete link observation without
-selecting its body or reducing completeness. Keep failed line and symbol
-checks as separate findings.
+Use the shared resolver for [comment links](../shared/source-references/interface.md#comment-links)
+and their fragments. Apply the same depth, deduplication and target reads.
+A comment alone never requires a read or creates a route.
 
-Positive depths count link edges from the complete pre-expansion startup and
-explicit-route seeds. Depth one adds direct targets. Depth two adds targets of
-the depth-one sources. Higher positive values continue to that depth. `all`
-follows the complete reachable local-link closure. Omitted link expansion adds no
-ordinary links; zero is invalid.
+Check contained non-Markdown files before selecting Markdown sources. Keep
+failed line and symbol checks separate. For each local Markdown link, resolve
+the target relative to its source. Check physical containment before selecting
+a target inside or outside the primary content locations.
 
-Detect cycles and emit each source once. Retain every inclusion reason and
-incoming link, and apply the same content projection to route-selected and
-link-selected sources. Links in code fences or unsupported syntax that conceals
-links are not graph edges. Markdown parsing and fragment handling follow the
-accepted Framework Markdown and path contracts.
-
-Record external HTTP and HTTPS destinations as unchecked observations. Never
-fetch them or add their targets to the selected context; the absence of a fetch
-does not make coverage incomplete. Cycles and duplicate targets do not change
-status by themselves.
-
-When a link directly names an overwrite companion, resolve the complete logical
-source. Record the incoming link to the overwrite layer, then emit the base and
-overwrite in that order. Never emit or select the overwrite alone.
-
-A contained local target outside the primary content locations that is neither
-registered nor included has no established logical source or automatic ID. The result uses the public
-`ID: none` and canonical workspace-relative path behavior defined by the
-[Interface Contract](interface.md#link-rules).
-
-Missing targets, broken fragments, case mismatches, containment escapes, invalid
-encodings, and ambiguous local targets remain visible findings. Broken edges are
-not silently dropped. Classify unsafe or ambiguous identity and containment as
-`blocked`, missing targets, broken fragments, and invalid encodings as
-`incomplete`, and a safely established exact-target case mismatch as
-`completed-with-warnings`, following the Interface precedence for combinations. Preserve safe
-sources and observations where the boundary allows them.
+Detect cycles and record every incoming link, including links to an overwrite
+layer. Resolve the complete logical source even when the link names the
+overwrite. Apply the same content projection to route and link selections.
+Follow the [link rules](interface.md#link-rules) for unchecked URLs, file
+observations and targets without a source ID.
 
 ### Projection
 
-Apply the `--content` parts after selection and before rendering. The parts are
-composable and idempotent, but repeated `--content` flags are invalid. The
-complete public part values, escaping, defaults, invalid forms, and examples
-remain in the [Interface Contract](interface.md#content-projection).
+Apply the [requested parts](interface.md#content-projection) in the Interface's
+fixed order. Keep the exact authored bytes separate from generated metadata.
+Don't rerun selection, link expansion or completeness checks.
 
-`metadata` is generated source metadata and is not authored frontmatter. It is a
-projection of the `context` operation, not a standalone provenance operation;
-`source` is not a content part.
-`frontmatter` is the complete authored YAML block without normalization or
-reconstruction. `body` is every Markdown byte after the frontmatter boundary,
-including generated regions. `paths` is one operation-level ordered physical-
-layer projection; it does not replace or simplify the resolved selection.
-
-Ordinary routed metadata reads root and scoped forms under the [shared
-rule](../../shared-operation-contract.md#frontmatter-form). Output selection
-does not filter readable forms. Generated metadata uses the selected Open Forge
-values. Authored frontmatter projections preserve the complete original block.
-
-The projection stage emits `paths` first when selected, then walks logical
-sources and physical layers in the already resolved order. Within each physical
-layer, selected parts are emitted in this fixed order: generated `metadata`,
-authored `frontmatter`, `headings`, authored `body`, and requested sections.
-Requested sections are ordered by their document positions, not by flag order.
-The stage preserves the Interface metadata-framing rules and exact authored
-bytes; it does not rerun selection, link expansion, or completeness.
-
-Heading projection and exact-section projection use the same structural heading
-nodes, visible text, levels, source forms, and source ranges. Structural input
-recognizes CommonMark ATX and Setext nodes, does not guess malformed headings,
-and does not make every structurally accepted heading a canonical Framework
-semantic section. Visible text contributes decoded inline content as described by
-the Interface Contract. Comparison is complete, culture-independent, and
-case-insensitive without Unicode normalization, slugs, fragments, substrings,
-fuzzy matching, or semantic equivalence.
-
-An exact section continues through the next parsed heading of the same or higher
-level, or the document end. Repeated matching headings in one physical layer
-make that layer's projection ambiguous rather than selecting an occurrence. A
-matching base and overwrite section are both valid and remain separate layers.
-When a requested section is proven absent after complete inspection, retain the
-source and form the Interface-defined `completed-with-warnings` result. An unreadable or
-incompletely parsed layer cannot prove absence and forms `incomplete` coverage.
-Section projection changes only emitted authored content and its own projection
-coverage; it does not change route, loading, or link-expansion completeness.
+Use the same structural heading nodes, text, levels, forms and ranges for the
+outline and [exact sections](interface.md#exact-sections). Check matches in
+each physical layer separately. Keep both layers when both match. Never choose
+among several matches within one layer. Only complete inspection of every
+relevant layer can show that a section is absent.
 
 ### Overwrite Layering
 
-Normalize a base and adjacent `{name}.overwrite.md` companion as one logical
-source with ordered layers. The base is first. Human authored body and section
-output uses the Interface-defined overwrite separator; structured output keeps
-base and overwrite rows separate with physical paths and shared route identity.
-An orphan or ambiguous overwrite whose logical identity or boundary is unsafe or
-ambiguous cannot establish a safe source boundary and forms `blocked`, never an
-independent source.
+Use the [shared overwrite rules](../shared/source-references/behavior.md#overwrite-resolution)
+to form one logical source. Keep the physical paths and route identity for
+[output in layer order](interface.md#overwrites).
 
 ### Ordering And Deduplication
 
@@ -399,15 +242,12 @@ For every repeated relationship:
 - Do not repeat authored content.
 - Do not treat later selection as higher authority.
 
-Paths, source identities, physical layers, document order, and inclusion reasons
-remain distinct facts. The projection order defined by the Interface is stable
-even when flag order changes.
+Keep routes, loading, scopes, authority and link relationships distinct from
+paths, source identities, physical layers, document order and inclusion reasons.
 
 ## Results And Failures
 
-Form one typed result with the exact seven status names and public meanings in
-the [Interface Contract](interface.md#semantic-results). Behavior forms the
-conditions; it does not create another status vocabulary.
+Use the [shared status and exit codes](../shared/result-coordinates/interface.md#status-exit-and-stream-coordinates).
 
 - Form `completed` only when resolution, required inspection, requested
   relationships, and requested projections have no unresolved finding. A fully
@@ -436,79 +276,18 @@ coverage status in this order: `blocked`, `incomplete`, `completed-with-warnings
 then `completed`. Preserve every independently safe source and observation that this
 boundary allows, and never hide a broken edge. Failed and cancelled retain
 their event meanings rather than being replaced by an ordinary finding status.
-The [Shared Result Coordinates](../shared/result-coordinates/interface.md) define
-exact numeric process exits, structured field names, schema version, and
-compatibility. This Behavior Contract defines the semantic conditions that those
-shared results represent.
 
-The typed result includes the complete Interface-defined workspace, source,
-closure, flag, count, finding, boundary, view, and content facts. When supplied,
-it echoes normalized `workingPaths`. At standard and full detail, each applicable
-source projects `applicability: { state, conditions: [ { source, patterns } ],
-matchingPaths }`. The state is `unconditioned` when a supplied path set reaches a
-source with no effective conditions, `matched` or `unmatched` when paths can be
-evaluated, `pending` with retained conditions and empty `matchingPaths` when no
-paths were supplied, and `invalid` when malformed metadata prevents evaluation.
-Omit applicability for an unconditioned source when `--for` is omitted.
-`pendingConditions: [ { source, patterns } ]` is present at every detail level,
-including a `paths`-only content projection, and any encountered pending
-condition selects `incomplete` with exit 3. It preserves
-exact authored bytes, source order, layer order, inclusion reasons, and
-projection coverage. Human and structured renderers consume that result without
-rerunning the operation.
+Build one typed result with the workspace, sources, closures, flags, counts,
+findings, limits, view and content. Keep the exact authored bytes, source and
+layer order, inclusion reasons and projection coverage. Include the
+[working paths and applicability facts](interface.md#json-data-by-level).
+Choose the [next action](interface.md#next-rules) from all findings before
+filtering by detail or severity.
 
-The report selects its next action from the complete findings before detail or
-severity filtering, following the [Interface next rules](interface.md#next-rules).
-Each line-range or symbol finding gives a manual correction sentence with its
-authored destination and source location. If these are the only findings, the
-next step is one such sentence.
-Pending `applyTo` conditions direct the reader to supply working paths with
-`open-forge context --for <path>`. Unavailable closure, source, link or projection
-facts keep `open-forge doctor` as the next action, including when pending
-conditions are also present.
-
-## Effects
-
-`context` is read-only. It does not modify files, generated regions, links,
-indexes, overwrites, or any other workspace state. It does not repair malformed
-files, links, indexes, or overwrites, and it does not fetch external links.
-
-The invocation graph is temporary in-memory derived context, not persistent
-workspace truth. Read-only execution does not create a mutation plan, receipt,
-session, cache key, or `--since` state.
-
-## Safety And Recovery
-
-Keep every workspace source and local link target within the selected workspace.
-Do not use lexical or physical aliases to escape containment. Preserve the
-Framework distinctions between route, loading, scope, source identity, physical
-path, overwrite layer, link relationship, inclusion reason, and authority.
-
-Do not follow links hidden in code fences or unsupported syntax, do not fetch
-external HTTP or HTTPS destinations, and do not infer relevance from proximity,
-tags, natural-language goals, or graph shape. Do not turn a link to an overwrite
-into an independently selected layer.
-
-When a boundary is safe and unrelated findings exist, return the safe sources
-with the finding. When a boundary could change the claimed complete result or
-cannot be safely established, preserve the incomplete or blocked condition and
-the affected boundary. Never silently truncate, summarize, normalize, repair,
-or choose among ambiguous sections or source identities.
-
-## Presentation Relationship
-
-The [Interface Contract](interface.md) is the complete public owner of human
-output, structured output, semantic status, error content, and every example.
-This behavior produces one typed result containing those facts. Minimal,
-standard, full, debug, and JSON renderers consume that result; they do not rerun
-selection, parse different content, or
-change status, completeness, safety, or process meaning. `--detail` changes only
-human density, and `--format json` uses the complete structured result under the shared
-global contract. Primary human completed, completed-with-warnings, and incomplete results are
-written to stdout; invalid-input, blocked, failed, and cancelled primary human
-results are written to stderr. JSON writes one structured result to stdout for
-every status, while bounded diagnostics use stderr and never mix human text into
-JSON stdout.
+Text and JSON use that result without rerunning selection, parsing, projection
+or verification. Rendering can't change status, completeness, safety or exit
+codes. Never silently truncate, summarize, normalize or repair the sources.
+Never choose among ambiguous source identities.
 
 ## Conformance Evidence
 
@@ -537,29 +316,18 @@ behind those facts:
 - Human and structured renderers should consume one result, including partial
   safe output and findings, without rerunning operation stages.
 
-Gate 5 executable proof must cover parsing, output, exit behavior, and packaged
-execution, including the accepted Native AOT boundary. The [Technical
-Design](technical-design.md) records that evidence shape without claiming that a
-suite, schema, exit mapping, or packaged implementation already exists.
+Gate 5 requires executable checks for parsing, output, exits and packaged
+execution. See the [verification design](technical-design.md#verification-design)
+for the Native AOT requirements and the evidence needed for acceptance. These
+requirements don't establish that a suite, schema, exit mapping or packaged
+implementation exists.
 
 ## Related Current Sources
 
-- [CLI Command Contract Set — Behavior Contract](../../command-contract-set.md#behavior-contract)
-- [Context Interface Contract](interface.md)
-- [Context Technical Design](technical-design.md)
-- [Context Command Contract Set](_context.md)
-- [Global CLI Flags Behavior Contract](../shared/global-flags/behavior.md)
-- [CLI Source References Behavior Contract](../shared/source-references/behavior.md)
-- [CLI Architecture](../../architecture.md)
 - [Historical CLI Decision Agenda](../../../../../archived/cli-release/decision-agenda-2026-08-21.md)
 - [Historical CLI Release Plan](../../../../../archived/cli-release/release-plan-2026-08-21.md)
 - [Shared CLI Operation Contract](../../shared-operation-contract.md)
-- [Loading And Refreshing Context](../../../framework/routing/loading.md)
 - [Routing Model](../../../framework/routing/model.md)
 - [Route Scope And Inheritance](../../../framework/routing/scope.md)
 - [Routing Paths And Identity](../../../framework/routing/paths.md)
 - [Overwrite Customization](../../../framework/routing/overwrites.md)
-
-## Reserved Runtime Storage
-
-The fixed `.open-forge-state/` subtree is reserved runtime storage. Exclude it before source reads and traversal, even without Git ignore rules. Direct paths and links into it do not admit its files as sources or writable package destinations.

@@ -8,15 +8,13 @@ open-forge:
 
 **Who:** A maintainer who expects drag-and-drop package installation to work.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Starting point
 
 The verified end state of F01, or an independently verified W1. Do not reinstall between the following steps.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                                          | Scenario                                                    | State passed forward                                                                                                                    |
 | ---: | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -44,7 +42,3 @@ Scenarios: [X01](../scenarios/experience.md#x01).
 ## Final result
 
 The package is discoverable and readable without adding Open Forge metadata to native files or support resources.
-
-## Verification
-
-Observe the resulting files and links independently of printed output. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome/state/communication verdicts in a run record. Carry real state between steps; fork only at an explicit alternative.

@@ -21,7 +21,7 @@ cd /path/to/your-project
 open-forge install
 ```
 
-For a first try, choose Essentials. Keep Root keys unless your workspace already declares another metadata form. Review the plan before confirming, then inspect the new files with `git status` and `git diff`. Full Core, Custom, and both metadata forms remain supported. [Installation](installation.md) explains those choices.
+For this guide, choose Essentials, because it includes the Patterns that step 3 uses. Keep Root keys unless your workspace already declares another metadata form. Review the plan before confirming, then inspect the new files with `git status` and `git diff`. [Installation](installation.md) explains the other choices.
 
 Ask your agent:
 
@@ -40,7 +40,7 @@ open-forge route init directives --framework --dry-run
 open-forge route init directives --framework
 ```
 
-If an ancestor has an explicit exclusion, restore it first as the [CLI reference](/guides/cli#route-init) explains.
+If a folder above it was excluded, restore that one first, as [Add an omitted category](grow-your-framework.md#add-an-omitted-category) explains.
 
 Create `.agents/directives/testing.md` using Root keys:
 
@@ -62,7 +62,7 @@ Use the [test report shape](../patterns/test-report.md) when reporting the resul
 <details>
 <summary>If your workspace uses scoped metadata</summary>
 
-Use an `open-forge:` mapping for the metadata in both files in this guide. Both forms are readable. New files follow `.agents/open-forge.json`, and a missing `frontmatter` setting means scoped. Keep the body of each example unchanged.
+Use an `open-forge:` mapping for the metadata in both files in this guide. Keep the body of each example unchanged.
 
 For the testing rule:
 
@@ -101,7 +101,7 @@ open-forge index
 - [Check code changes before calling them done](testing.md) - #LoadNow #Directive #Testing
 ```
 
-You can also start with plain Markdown and let Index add the missing description and category tags. Your content stays intact, and Index creates missing navigation files for nested folders. See [After you edit files by hand](/guides/cli#after-you-edit-files-by-hand) for new files, renames, and moves.
+You can also start with plain Markdown and let Index add the missing description and category tags. [After you edit files by hand](/guides/cli#after-you-edit-files-by-hand) covers new files, renames, and moves.
 
 The root Directives entrypoint loads at startup. `LoadNow` tells the agent to read this rule when that parent loads. Put specialized rules in a [scope](../concepts/scopes.md) when they apply only to that work.
 
@@ -116,7 +116,7 @@ open-forge route init patterns --framework --dry-run
 open-forge route init patterns --framework
 ```
 
-If an ancestor has an explicit exclusion, restore it first. The [CLI reference](/guides/cli#route-init) defines restoration behavior, and [growing your framework](grow-your-framework.md#add-an-omitted-category) explains how the selection stays narrow.
+The same rule for excluded folders applies here.
 
 Create this file, using the scoped metadata above if your workspace needs it:
 
@@ -164,7 +164,7 @@ Before pausing unfinished work, ask the agent to save where it stands, what's ne
 
 > Resume from `.agents/memory/working/resume.md` and refresh the relevant context.
 
-Use the actual saved path. Essentials keeps new Working records out of ordinary Git commits and leaves `_working.md` eligible for sharing. Already tracked files stay tracked. Generated `Entries` omit private contents. You can find and read local records with the CLI or your normal file tools. Copy any local notes you need before changing machines or discarding the workspace. [Memory](../concepts/memory.md) explains what to keep.
+Use the actual saved path. Essentials keeps new Working records out of ordinary Git commits, as [Installation](installation.md#choose-the-installed-routes) explains, so copy any local notes you need before changing machines or discarding the workspace. [Memory](../concepts/memory.md) explains what to keep.
 
 ## 5. Check the files and use them on a task
 

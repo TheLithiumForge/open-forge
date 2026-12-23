@@ -10,27 +10,22 @@ Save an observation worth revisiting, or give the next person, agent, or session
 - **[Package ID](../glossary.md#package-id):** `observations-and-handoffs`
 - **Depends on:** Nothing
 - **Needed by:** [Task Coordination](orchestration.md)
-- **Startup visibility:** This package adds two entry lines: Handoffs in Working Memory and Observations in Emerging Memory. The category entrypoints, records, and starters stay on demand.
-
-These counts describe this package's own entries when their parent routes expose them in `Entries` and are read. Required packages add their own entries. Linked files stay on demand unless selected or required.
+- **[Startup visibility](index.md#startup-visibility):** This package adds two entry lines: Handoffs in Working Memory and Observations in Emerging Memory. The category entrypoints, records, and starters stay on demand.
 
 ## Install
 
-Package files follow your installation choices. Essentials leaves out Templates, so Extension starters are skipped. [Restore the Templates category](index.md#if-your-setup-leaves-out-templates) if you want those starters.
+Set up the [base Framework](../getting-started/installation.md) first.
 
-From your installed Open Forge workspace, preview the package and its required packages:
+If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters. Minimal also leaves out `memory/emerging` and `memory/working`, so restore both the same way to get the Observations and Handoffs categories.
+
+Preview the package in your workspace, review the plan, then apply it:
 
 ```sh
 open-forge extension install observations-and-handoffs --dry-run
-```
-
-Review the plan. Then apply it:
-
-```sh
 open-forge extension install observations-and-handoffs
 ```
 
-The CLI installs required packages from the same [catalogue](../glossary.md#catalogue). See the [Extension guide](/guides/extensions#install-an-extension) for scripts using `--automatic`, updates, removal, or a local source.
+[Install, update, remove](index.md#install-update-remove) covers required packages, scripts and local sources.
 
 ## Why it exists
 
@@ -92,6 +87,6 @@ The Observation starter keeps interpretation separate from fact: "What It Might 
 
 - Either record works alone. Neither needs task coordination or a development workflow. An Observation can come from solo work, a conversation, or a tool.
 - A Handoff isn't a status page. Keep changing task state in the existing working record.
-- These categories used to ship with Task Coordination. Their Memory paths are unchanged, and their Templates now live under `templates/observations-and-handoffs/`.
+- If you installed these categories with Task Coordination, [moving from the earlier package layout](/guides/extensions#moving-from-the-earlier-package-layout) says which paths changed.
 
 Next: [Install this package](#install), or [update and remove Extensions](/guides/extensions#update-and-remove).

@@ -40,11 +40,7 @@ DI container, runtime registry, reflection, extra project or dependency.
 
 ## Physical Source And Destination Boundaries
 
-`sourceRoot` is a non-empty canonical portable workspace-relative directory.
-It excludes absolute, empty, dot, parent and backslash segments and portable
-aliases. The selected root and every ancestor are real ordinary directories,
-lexically and physically contained by the workspace, without linked or reparse
-ancestry. No `content/` or `.agents/` child is mandatory.
+`sourceRoot` follows the shared [Source Root rules](../contracts/library/_library.md#source-root).
 
 `destinationRoot` is `.` for the workspace root, or one canonical portable child
 directory. A Library-owned `LibraryDestinationRoot` admits `.` without changing

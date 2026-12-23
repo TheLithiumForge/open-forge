@@ -6,7 +6,7 @@ open-forge:
 
 # F25: Customize through an overwrite
 
-**Selection:** Recommended addition for maintainer validation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Who And Goal
 

@@ -38,7 +38,7 @@ Defined tags need stable meanings because changing them affects routing, authori
 
 ## Consequences
 
-- The loader is authoritative for exact installed definitions
+- The loader is authoritative for the installed loading, truth and synchronization tags, and the workspace guide for the composition tags
 - Load-policy tags appear only when their baseline or continuity cost is justified
 - Route type tags support selection and search while their entrypoints define role semantics
 - Normal words define the local concept; tags classify or point to established concepts
@@ -46,7 +46,9 @@ Defined tags need stable meanings because changing them affects routing, authori
 
 ## Authoritative Sources
 
-- [Loader defined tags](../../../../loader.md#defined-tags)
+- [Loader: required reads and refreshes](../../../../loader.md#change-what-agents-use)
+- [Loader: acceptance and synchronization](../../../../loader.md#use-what-you-read)
+- [Workspace guide: composition tags](../../../../../src/open-forge/.agents/README.md#terms)
 - [Routing loading contract](../../documents/framework/routing/loading.md)
 - [Framework composition model](../../documents/architecture.md#framework-composition)
 - [Canonical Markdown syntax](../../documents/framework/markdown/syntax.md)

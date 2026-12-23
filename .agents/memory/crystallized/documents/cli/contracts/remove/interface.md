@@ -6,23 +6,23 @@ open-forge:
 
 # remove Interface Contract
 
+`remove` removes one exact path, route, Extension or Library and saves supported exclusions.
+
+See the [shared rules](../_contracts.md#shared-rules).
+
 ## Workspace Layout
 
 Root Remove selects actual content paths in the chosen layout. In default path mode, eligible outside Markdown leaves and category directories delegate to Route Remove. A recognized entrypoint file in path mode retains its category-selection refusal. Registered directories, containing ancestors and canonical or recognized root entrypoints are protected even when absent or selected through overwrites. Settings and ownership stay in `.agents`, separate from removable content.
-
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
 
 ## Help
 
 The purpose sentence is: Remove one exact path, route, Extension, or Library and remember supported exclusions.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge remove <target> [options]
 ```
-
-Follow the [shared help template](../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
 
 ## Purpose
 
@@ -113,13 +113,13 @@ cannot be bypassed by automatic mode or a permission grant.
 
 The authored settings contain optional, duplicate-free lists:
 
-| Setting              | Meaning                                                             |
-| -------------------- | ------------------------------------------------------------------- |
+| Setting              | Meaning                                                                                  |
+| -------------------- | ---------------------------------------------------------------------------------------- |
 | `removedCategories`  | Root category names such as `guidance`, covering the selected layout’s Guidance category |
-| `removedFiles`       | Exact canonical workspace-relative file destinations                |
-| `removedDirectories` | Canonical directories and every descendant, including future files  |
-| `removedExtensions`  | Stable package IDs, including packages requested as dependencies    |
-| `removedLibraries`   | Stable local Library IDs                                            |
+| `removedFiles`       | Exact canonical workspace-relative file destinations                                     |
+| `removedDirectories` | Canonical directories and every descendant, including future files                       |
+| `removedExtensions`  | Stable package IDs, including packages requested as dependencies                         |
+| `removedLibraries`   | Stable local Library IDs                                                                 |
 
 Paths have no trailing slash, use ordinal identity and contain no wildcard or
 traversal notation. Removal records established canonical spelling rather than a
@@ -196,4 +196,4 @@ open-forge remove guidance/old-note --kind route --automatic
 
 ## Workspace Runtime Boundary
 
-Preserve `.open-forge-state/` and its recovery evidence. Explicit removal targets and aliases into it are refused. Writing commands acquire `.open-forge-state/workspace.lock` for the selected physical workspace. They prepare new recovery bundles at `.open-forge-state/recovery/v1/<workspace key>/`. The live handle owns the lock. A leftover or nonempty sentinel does not block a writer. Dry runs, refusals, observers and verified no-ops create no runtime state. The legacy per-user lock bridge ends at 1.0. `OPENFORGE_DATA_HOME` controls only that bridge and old bundles. See the [mutation and recovery design](../../technical-designs/mutation-and-recovery.md) for the bridge gap and typed failures.
+Preserve `.open-forge-state/` and its recovery evidence. Explicit removal targets and aliases into it are refused. Locking and new recovery bundles follow [Runtime State Of Writing Commands](../../shared-operation-contract.md#runtime-state-of-writing-commands).

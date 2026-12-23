@@ -27,45 +27,17 @@ The first three only read files. Review the Index preview, then run
 lists that help agents find files. These are maintenance tools, not required
 steps before every task.
 
-Doctor accepts links to existing workspace folders, with or without a trailing
-slash. Remove heading fragments from folder links. A missing folder named with
-a trailing slash needs a manual edit, and Repair does not suggest a file for it.
-Web URLs stay unchecked.
+Doctor, References and Context check heading, line and symbol fragments as well as
+paths. The [link check rules](/guides/cli#link-checks) say which links are valid, how
+to write unusual file names and which finding code each problem gets.
 
-Index encodes local link paths, such as `old%20guide.md`.
-Doctor also accepts readable paths: `<old guide.md>` and `café(one).md`.
-Escape an entity-opening ampersand as `%26`: write `entity&amp;.md` as
-`entity%26amp;.md`. Keep `#`, `%` and `?` in names escaped.
-Repair writes Index's form when
-correcting other spellings. Command arguments use literal source paths.
-Images with invalid heading fragments need a manual edit.
-
-Markdown file fragments select heading slugs. Other files accept line fragments
-such as `File.cs#L111` and `File.cs#L111-L125` when every selected line exists.
-Other fragments select symbols. For `File.cs#Type.Member`, each dotted part
-needs to appear as a complete identifier token with the same letter case.
-This lexical check includes comments and strings. It does not check declarations
-or member relationships. Fix failed file fragments by hand.
-
-Context checks code-file links without adding their bodies to Markdown context.
-Valid code links keep the result complete. For failed line or symbol checks,
-Context and References name the authored destination and source location to fix
-by hand. If those are the only findings, that correction is the next step.
-
-Link checks use these finding codes:
-
-| Check                    | Doctor                        | References                     | Context                     |
-| ------------------------ | ----------------------------- | ------------------------------ | --------------------------- |
-| Missing Markdown heading | `reference.fragment-missing`  | `references.fragment-missing`  | `context.fragment-missing`  |
-| Invalid file line bounds | `reference.line-out-of-range` | `references.line-out-of-range` | `context.line-out-of-range` |
-| Missing file symbol part | `reference.symbol-missing`    | `references.symbol-missing`    | `context.symbol-missing`    |
-
-After renaming or moving files by hand, preview `open-forge repair --automatic --dry-run`. Repair fixes proven links and affected Entries. When Git retains the old file's committed content, Index and Repair work in either order. Without Git, run Repair first while old Entries still record the file's metadata. Follow Doctor's next step for any remaining choice or edit.
+After renaming or moving files by hand, run Repair before Index when Git doesn't
+hold the old file's committed content. [Manual edits](/guides/cli#after-you-edit-files-by-hand)
+gives the steps for new, renamed, moved and deleted files.
 
 Use `open-forge --help` for the installed command inventory and
-`open-forge <command> --help` for immediate syntax and common examples. Root
-help starts with an Essentials preview and installation. Command help puts
-examples before its behavior notes and options.
+`open-forge <command> --help` for immediate syntax and common examples. The
+[command shape](/guides/cli#the-command-shape) explains what each help page contains.
 
 ## Which command for which job
 
@@ -85,18 +57,15 @@ examples before its behavior notes and options.
 
 A source can be named by an ID such as `guidance`, an exact `./<workspace-path>` path, or the literal `.agents/` path form. Custom-root files keep the same short IDs.
 See [source references](/guides/cli#source-references) when selecting a target.
-To restore one left-out built-in category, preview
-`open-forge route init <category> --framework --dry-run`, review it, then run the
-same request without `--dry-run`. Use `open-forge install --configure` as the
-interactive way to change several setup choices.
+To change which built-in categories you use, see [Change the installed routes](flows.md#change-the-installed-routes).
 
-Index and Repair preserve protected sources, including managed files. Doctor names the managing Update or required edit. If Git times out, follow the retry command before deciding that a missing file was deleted. See [manual edits](/guides/cli#after-you-edit-files-by-hand).
+Index and Repair preserve protected sources, including managed files. Doctor names the managing Update or required edit. If Git times out, follow the retry command before deciding that a missing file was deleted.
 
 ## Comment links
 
 Code and docs can connect through `@open-forge <path> <text>` at the start of a comment. The `@rune` marker is also recognised. Markdown uses an HTML comment. Plain paths start at the repository root, while `./` and `../` start next to the file holding the comment.
 
-References lists these links, Context checks them during requested link expansion and Doctor reports broken targets. Repair suggests moved targets and edits the chosen target word with an encoded repository-root path. Its choices distinguish Git renames, heading diffs, old section content and weak unique slugs. The [comment-link reference](/guides/cli#comment-links) gives the grammar, examples and repair rules.
+References lists these links, Context checks them during requested link expansion and Doctor reports broken targets. Repair suggests moved targets. The [comment-link reference](/guides/cli#comment-links) gives the grammar, examples and repair rules.
 
 ## Take Open Forge back out
 
@@ -115,8 +84,8 @@ The evals use three stages of the same routed documents:
 Preview each mutation with `--dry-run`, review its complete plan, then apply the
 same request. Check what changed and follow the result's next step. A dry run
 changes no files. Commands that need confirmation accept `--automatic` for
-unattended application. Route Init, Create, Update, Move, Index, and Cleanup
-apply directly. See [prompts and unattended runs](/guides/cli#prompts-and-noninteractive-runs).
+unattended application. Route Init, Create, Include, Exclude, Update, Move, Index
+and Cleanup apply directly. See [prompts and unattended runs](/guides/cli#prompts-and-noninteractive-runs).
 
 Use `--workspace <path>` to select another exact directory and `--detail standard`
 for reasons. The [global options](/guides/cli#global-options) define shared flags.
@@ -136,14 +105,13 @@ defines every result. Doctor returns a nonzero code for warnings or errors, so
 it can check workspace health in CI.
 
 Each directory is its own workspace, including each Git worktree. Writing commands
-use its fixed `.open-forge-state/` folder, so a sandbox needs only workspace write
+use its `.open-forge-state/` folder, so a sandbox needs only workspace write
 access. See [worktrees, sandboxes and the runtime folder](/guides/cli#worktrees-sandboxes-and-the-runtime-folder)
 for lock failures, recovery stores and the bridge to older CLIs.
 
-When an Extension or Library asks to change paths outside the primary content locations, key mode
-starts focused on `Allow once`. Enter approves only this run without saving a
-grant. The numbered order stays `1. Allow always`, `2. Allow once`, `3. Cancel`.
-Choose `Allow always` deliberately to save a grant for later operations. Line
-mode accepts `always`, `once`, or `cancel`, and an empty line cancels.
+When an operation asks to change paths outside the primary content locations, key mode
+starts on `Allow once`, so Enter approves only this run. Without key input, an empty
+line cancels. [Permission prompts](/guides/cli#permission-prompts) explains
+the other choices and how to save a grant.
 
 Next: [Everyday flows](flows.md).

@@ -51,7 +51,7 @@ uses the existing per-user `OpenForge/recovery/v1` layout. An absolute
 bridge. A relative value or failed resolution makes legacy coverage unavailable.
 It never relocates or prevents the local store.
 
-Read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals remain unknown when coverage is incomplete.
+For observation order, partial coverage and totals, follow the [two-store rules](../shared-operation-contract.md#reading-both-recovery-stores).
 
 The full SHA-256 key derives from the normalized physical workspace path.
 Separate worktrees have independent local locks and bundles. Moving a workspace

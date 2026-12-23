@@ -562,7 +562,7 @@ Commands that change files offer `--dry-run`, so you see the plan before anythin
 | `--for <path>`                         | Give working files to `context`, `find`, or `route inspect`. Repeat for each file |
 | `--help`                               | See the selected command's arguments and flags                                    |
 
-`--automatic` adds no permission to overwrite or delete files. The [CLI overview](https://thelithiumforge.github.io/open-forge/docs/cli#which-command-for-which-job) lists every command's flags in one place. `open-forge help concepts` explains the whole framework in one place: what agents use, how reading works, tags, content kinds, reuse and the file formats.
+`--automatic` adds no permission to overwrite or delete files. The [CLI overview](https://thelithiumforge.github.io/open-forge/docs/cli#which-command-for-which-job) shows which command does which job, and the [CLI reference](docs/cli.md) lists every flag. `open-forge help concepts` explains the whole framework in one place: what agents use, how reading works, tags, content kinds, reuse and the file formats.
 
 Your agent can use the CLI too. The Skills entrypoint asks agents to read the `open-forge-cli` usage guide before they run CLI commands other than `context`. It links to command details and common options, including batching initial reads with `open-forge context skills/open-forge-cli`. The loader and Skill are plain instructions an agent can read with its usual file tools.
 

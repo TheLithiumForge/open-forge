@@ -8,21 +8,17 @@ open-forge:
 
 **Who:** A maintainer retiring a Library whose source is no longer available.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Review adjustment
 
 Distinguish dangling and absent links, but allow both to be retired from a known registration. Unavailable source enumeration must not imply source retirements during sync.
-
-This desired behavior is pending flow validation before test implementation. A current CLI disagreement is recorded as evidence, not copied into the expectation.
 
 ## Starting point
 
 LIB with valid registration, current raw relative symlink targets and applicable permission.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                          | Scenario                                                      | State passed forward                                                                            |
 | ---: | ------------------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -49,7 +45,3 @@ Scenarios: [C28-08](../scenarios/commands/c28-library-detach.md#c28-08).
 ## Final result
 
 The Library is detached without fabricating source facts or confusing dangling and missing links.
-
-## Verification
-
-Observe the resulting files and links independently of printed output. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome/state/communication verdicts in a run record. Carry real state between steps; fork only at an explicit alternative.

@@ -7,28 +7,10 @@ open-forge:
 
 # extension update Command
 
-## Status And Authority
+Update reconciles managed package IDs with one chosen source. Use Install for absent packages.
 
-This entrypoint routes the accepted current Crystallized Interface and Behavior
-contracts for `open-forge extension update`. The CLI is available as a public beta.
-[CLI Distribution](../../../distribution.md) records qualified platforms and published
-versions. [CLI Development](../../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work. Update reconciles trusted managed package IDs with one explicitly selected
-current source. It is separate from install because source intent and managed
-reconciliation are different operations.
-
-## Contract Roles
-
-- [`interface.md`](interface.md) defines exact source and ID selection, `--all`,
-  force/prune/automatic modes, effects, results, errors, examples, and public
-  conformance.
-- [`behavior.md`](behavior.md) defines ownership receipts and physical Framework admission, dependency closure, current/intended planning, ownership,
-  fingerprints, generated navigation, recovery, and conformance.
-- No Technical Design file exists. The accepted CLI Architecture defines the
-  shared implementation boundary. Gate 5 must prove source-generated YamlDotNet
-  and STJ serialization, fixed Markdig where used, real `System.IO`, Native AOT,
-  OS locking, isolated tests, and package journeys. This contract does not claim
-  that implementation or proof.
+For source selection and pruning, see the [Interface](interface.md).
+For ownership checks and recovery, see [Behavior](behavior.md).
 
 ## Axioms
 

@@ -5,18 +5,13 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Contract, Route, Include, Mutation, CurrentTruth]
 ---
 
-# route include Command Contract Set
+# route include
 
-## Status And Authority
+Include adds a file or an outside folder to the Loader.
 
-The maintainer's route include record defines this command's accepted scope.
-The sibling Interface and Behavior Contracts define its public meaning.
-The implementation and evidence remain reviewable in the current change.
+See the [Interface](interface.md) for the file and folder forms and the [Behavior](behavior.md) for registration and verification.
 
-## Contract Roles
-
-- [Interface](interface.md) defines caller-visible input, output and boundaries.
-- [Behavior](behavior.md) defines resolution, planning, application and verification.
+The current change includes the implementation and its test evidence.
 
 ## Axioms
 
