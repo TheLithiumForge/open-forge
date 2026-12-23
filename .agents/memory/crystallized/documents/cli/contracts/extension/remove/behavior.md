@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension remove Behavior Contract
+
 The `extension remove` Behavior contract defines how the CLI checks dependencies and file ownership before removing a package.
 
 See the [Extension rules](../_extension.md#shared-rules).

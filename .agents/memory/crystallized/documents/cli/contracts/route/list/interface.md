@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route list Interface Contract
+
 `route list` lists navigable sources and their descendants.
 
 See the [Route rules](../_route.md#shared-rules). The [Behavior](behavior.md) explains how List resolves sources and builds rows.

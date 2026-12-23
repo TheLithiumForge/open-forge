@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # library sync Behavior Contract
+
 Sync compares the complete source inventory with the recorded paths before it plans any retirement.
 
 See the [Library rules](../_library.md#shared-rules).

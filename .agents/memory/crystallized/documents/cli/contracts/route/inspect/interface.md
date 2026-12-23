@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route inspect Interface Contract
+
 `route inspect` explains where one source belongs and when it loads.
 
 See the [Route rules](../_route.md#shared-rules).
@@ -177,8 +178,8 @@ retain their event meanings.
 
 ## Operands
 
-| Operand              | State                         | Accepted value                                                                | Omission                                                                                                        | Repetition and order                                                                                     |
-| -------------------- | ----------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Operand              | State                         | Accepted value                                                    | Omission                                                                                                        | Repetition and order                                                                                     |
+| -------------------- | ----------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `<source-reference>` | Required for domain execution | One shared automatic source ID or exact `./<workspace-path>` path | Invalid in domain mode. terminal `--help` and `--version` behavior follows the shared Global CLI Flags contract | Exactly one subject. missing or several source references are invalid. There is no source-list ordering. |
 
 The source-reference contract remains the complete authority for exact matching,
@@ -231,11 +232,11 @@ In a Git work tree, the scan lists existing tracked and untracked files and excl
 
 The [matching-file scan](behavior.md#matching-file-inspection) has one 30-second deadline, including any fallback. It reads file metadata and required `.gitignore` files within the workspace. Other file contents stay unread.
 
-| Scope | Result |
-| --- | --- |
-| `git-tracked-and-untracked` | Existing tracked files and untracked files Git doesn't ignore |
-| `workspace-files` | `workspace files filtered by .gitignore using Open Forge rules` |
-| `all-files` | No scan needed |
+| Scope                       | Result                                                          |
+| --------------------------- | --------------------------------------------------------------- |
+| `git-tracked-and-untracked` | Existing tracked files and untracked files Git doesn't ignore   |
+| `workspace-files`           | `workspace files filtered by .gitignore using Open Forge rules` |
+| `all-files`                 | No scan needed                                                  |
 
 Each eligible path must satisfy every effective ancestor and local `applyTo`
 condition. Alternatives within one condition are OR. Different files cannot

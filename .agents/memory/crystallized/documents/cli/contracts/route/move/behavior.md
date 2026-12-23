@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route move Behavior Contract
+
 Route Move checks that every selected file is unmanaged before it plans destinations and link changes.
 
 Use the [Route rules](../_route.md#shared-rules) for [subject selection](../_route.md#move-and-remove), [reference coverage](../_route.md#reference-coverage) and [structural results](../_route.md#structural-results).

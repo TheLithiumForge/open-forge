@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension create Behavior Contract
+
 The `extension create` Behavior contract defines how the CLI checks the destination before creating a package.
 
 See the [Extension rules](../_extension.md#shared-rules).

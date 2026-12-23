@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route Command Group
+
 The `route` command group lets you look up sources and maintain how the workspace loads them.
 
 For example, `route inspect` explains where one source belongs. To change its
@@ -156,13 +157,13 @@ Shared flags keep their usual meanings. Neither command prompts or accepts a con
 
 Include and Exclude use the shared exit mapping. Valid previews, verified changes and verified no-ops return `completed`. A verified result with a known retained recovery artifact or historical recovery warning returns `completed-with-warnings`. A successful no-op has the `nothing-to-do` headline and empty effects.
 
-| Condition | Status |
-| --- | --- |
-| Rejected input | `invalid-input` |
-| Unsafe or stale plan | `blocked` |
-| Required recovery facts unavailable | `incomplete` |
-| Application or verification failure | `failed` |
-| Cancellation | `cancelled` |
+| Condition                           | Status          |
+| ----------------------------------- | --------------- |
+| Rejected input                      | `invalid-input` |
+| Unsafe or stale plan                | `blocked`       |
+| Required recovery facts unavailable | `incomplete`    |
+| Application or verification failure | `failed`        |
+| Cancellation                        | `cancelled`     |
 
 The schema-3 envelope names `route include` or `route exclude` and carries effects, recovery and the next action. Command data version 1 contains `mode`, `target`, `before`, `after`, `registeredBefore`, `registeredAfter` and `verified`. Missing rows are null. For files the registration flags refer to `roots`. Only folders add `targetKind` and the canonical workspace-relative `catalogue` path. For a folder, `target` names the directory and the flags refer to `outsideRoutes`.
 

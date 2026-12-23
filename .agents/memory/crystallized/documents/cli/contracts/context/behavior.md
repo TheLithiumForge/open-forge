@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Context Behavior Contract
+
 The Context Behavior Contract defines how `context` resolves a request and
 builds one read-only result. For example, `--additions-only` compares two sets
 of sources from the same invocation.

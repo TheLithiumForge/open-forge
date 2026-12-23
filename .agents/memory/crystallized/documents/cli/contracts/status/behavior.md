@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Status Behavior Contract
+
 Status is a read-only operation that compares one workspace with the Framework shipped in the CLI.
 
 See the [shared rules](../_contracts.md#shared-rules).

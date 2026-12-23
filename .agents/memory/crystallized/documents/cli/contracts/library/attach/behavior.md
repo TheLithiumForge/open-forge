@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # library attach Behavior Contract
+
 Attach checks the complete source tree and every destination before it creates a link.
 
 See the [Library rules](../_library.md#shared-rules).

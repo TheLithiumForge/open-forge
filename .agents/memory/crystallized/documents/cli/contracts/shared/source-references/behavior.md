@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # CLI Source References Behavior Contract
+
 The CLI classifies each [source reference](interface.md) before it resolves the source against the catalogue.
 
 Follow the [runtime storage exclusions](../../../shared-operation-contract.md#runtime-storage) even for direct paths and links.

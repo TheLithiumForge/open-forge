@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Doctor
+
 Doctor checks six areas of the workspace and reports the problems it finds.
 
 The [Interface](interface.md) lists the findings and the [Behavior](behavior.md) explains how Doctor checks coverage.

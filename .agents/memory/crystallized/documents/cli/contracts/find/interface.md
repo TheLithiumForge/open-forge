@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Find Interface Contract
+
 `find` finds Markdown sources by tags, headings or file conditions.
 
 See the [shared rules](../_contracts.md#shared-rules).
@@ -85,16 +86,16 @@ open-forge find [options]
 
 ### Operation-Specific Flags
 
-| Flag                              | Role          | Accepted value                            | Omission                                                            | Repetition, ordering, and composition                                                                |
-| --------------------------------- | ------------- | ----------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `--include=<source-reference>`    | Selection     | One shared source reference               | Start with the [default inventory](#workspace-and-source-universe)   | Repeatable. Occurrences form a union of source selections.                                           |
-| `--exclude=<source-reference>`    | Selection     | One shared source reference               | Subtract nothing                                                    | Repeatable. Occurrences form a union of exclusions, and exclusions win overlap.                      |
-| `--for=<workspace-relative-path>` | Applicability | One workspace-relative file path          | Keep the existing candidate universe when omitted                   | Repeatable. Paths form one normalized working set; duplicates have no additional effect.             |
-| `--tag=<tag>`                     | Selection     | One tag query value                       | No tag predicate is added                                           | Repeatable. Each occurrence adds one scalar predicate in command-line order.                         |
-| `--heading=<heading>`             | Selection     | One complete heading query value          | No heading predicate is added                                       | Repeatable. Each occurrence adds one scalar predicate in command-line order.                         |
-| `--require=all\|any`              | Selection     | `all` or `any`                            | `all`                                                               | Repeating is invalid. Its position among predicate flags has no effect.                              |
-| `--within=<part>[,<part>...]`     | Selection     | One escaped comma-separated region union  | Each predicate uses its natural authored region                     | Repeating the flag is invalid. Parts compose inside one value; duplicate parts have no extra effect. |
-| `--content=<part>[,<part>...]`    | Projection    | One escaped comma-separated content union | No content projection                                               | Repeating the flag is invalid. Parts compose inside one value in canonical result order.             |
+| Flag                              | Role          | Accepted value                            | Omission                                                           | Repetition, ordering, and composition                                                                |
+| --------------------------------- | ------------- | ----------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `--include=<source-reference>`    | Selection     | One shared source reference               | Start with the [default inventory](#workspace-and-source-universe) | Repeatable. Occurrences form a union of source selections.                                           |
+| `--exclude=<source-reference>`    | Selection     | One shared source reference               | Subtract nothing                                                   | Repeatable. Occurrences form a union of exclusions, and exclusions win overlap.                      |
+| `--for=<workspace-relative-path>` | Applicability | One workspace-relative file path          | Keep the existing candidate universe when omitted                  | Repeatable. Paths form one normalized working set; duplicates have no additional effect.             |
+| `--tag=<tag>`                     | Selection     | One tag query value                       | No tag predicate is added                                          | Repeatable. Each occurrence adds one scalar predicate in command-line order.                         |
+| `--heading=<heading>`             | Selection     | One complete heading query value          | No heading predicate is added                                      | Repeatable. Each occurrence adds one scalar predicate in command-line order.                         |
+| `--require=all\|any`              | Selection     | `all` or `any`                            | `all`                                                              | Repeating is invalid. Its position among predicate flags has no effect.                              |
+| `--within=<part>[,<part>...]`     | Selection     | One escaped comma-separated region union  | Each predicate uses its natural authored region                    | Repeating the flag is invalid. Parts compose inside one value; duplicate parts have no extra effect. |
+| `--content=<part>[,<part>...]`    | Projection    | One escaped comma-separated content union | No content projection                                              | Repeating the flag is invalid. Parts compose inside one value in canonical result order.             |
 
 ### Bare Inventory
 
@@ -106,6 +107,7 @@ open-forge find [options]
 
   Without predicates, `find` returns every logical source in the effective
   source universe.
+
 - `--require` and `--within` are invalid without at least one
   `--tag` or `--heading` predicate because neither would modify an active query.
   Supplying `--for` does not satisfy this predicate requirement. `--include` and
@@ -404,11 +406,11 @@ for the limits on metadata reads.
 
 ### JSON data by level
 
-| Level    | `data`                                                                                                                                                                                                                                               |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| minimal  | `{ matches: [ { id, path, description, parts: [ ... ] when requested } ] }` |
+| Level    | `data`                                                                                                                                                                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| minimal  | `{ matches: [ { id, path, description, parts: [ ... ] when requested } ] }`                                                                                                                                                                                        |
 | standard | + per match `evidence: [ { kind: "tag" \| "heading", value, region, layer } ]`, `query { tags, headings, require, within, workingPaths? }` and, when applicable, `applicability: { state, conditions: [ { source, patterns: [ ... ] } ], matchingPaths: [ ... ] }` |
-| full     | + `sourceSet { mode, include: [...], exclude: [...], inspected, candidates }` |
+| full     | + `sourceSet { mode, include: [...], exclude: [...], inspected, candidates }`                                                                                                                                                                                      |
 
 ## Semantic Results
 

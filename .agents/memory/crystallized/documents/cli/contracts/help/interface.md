@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Help Interface Contract
+
 `help` explains built-in topics without selecting or installing a workspace.
 
 See the [shared rules](../_contracts.md#shared-rules).
@@ -72,11 +73,11 @@ The shared result contract governs unexpected failures and cancellation.
 
 ### Findings catalogue
 
-| Code | Severity | Family | Meaning | Next |
-| --- | --- | --- | --- | --- |
-| help.invalid-input | error | invalid-input | The topic or other input is invalid. An unknown topic's cause lists available topics and suggests command help when applicable. | Run `open-forge help`, the suggested command help, or `open-forge help --help` for invalid syntax. |
-| help.content-unavailable | error | failed | The embedded content could not be read. | Report the failure and retry with `open-forge help concepts --detail debug`. |
-| help.interrupted | error | cancelled | Help was cancelled before completion. | Rerun `open-forge help`. |
+| Code                     | Severity | Family        | Meaning                                                                                                                         | Next                                                                                               |
+| ------------------------ | -------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| help.invalid-input       | error    | invalid-input | The topic or other input is invalid. An unknown topic's cause lists available topics and suggests command help when applicable. | Run `open-forge help`, the suggested command help, or `open-forge help --help` for invalid syntax. |
+| help.content-unavailable | error    | failed        | The embedded content could not be read.                                                                                         | Report the failure and retry with `open-forge help concepts --detail debug`.                       |
+| help.interrupted         | error    | cancelled     | Help was cancelled before completion.                                                                                           | Rerun `open-forge help`.                                                                           |
 
 ## Public Verification
 

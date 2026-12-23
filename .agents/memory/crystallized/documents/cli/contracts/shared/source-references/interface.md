@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # CLI Source References Interface Contract
+
 A source reference selects a logical source by ID or exact path.
 
 See how the CLI [resolves collisions](behavior.md). Follow the [runtime storage exclusions](../../../shared-operation-contract.md#runtime-storage) even for direct paths and links.

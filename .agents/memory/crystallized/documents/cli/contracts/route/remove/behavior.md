@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route remove Behavior Contract
+
 Route Remove checks incoming links and ownership before it plans the exclusions, deletions and claim releases.
 
 Use the [Route rules](../_route.md#shared-rules) for [subject selection](../_route.md#move-and-remove), [reference coverage](../_route.md#reference-coverage) and [structural results](../_route.md#structural-results).

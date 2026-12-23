@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Doctor Behavior Contract
+
 Doctor is a read-only command that checks one workspace in six domains.
 For example, if a linked file moves, Doctor checks the evidence for the move
 before it offers a correction. It never applies the correction.
@@ -341,12 +342,12 @@ An unavailable file doesn't count as absent.
 Evaluate each verified Framework final independently in deterministic catalogue order.
 Never rank or combine entries from different bundles or pick a winner.
 
-| Comparison | Result |
-| --- | --- |
-| Every entry safely observable, at least one matches prior, another matches intended and none is third or unknown | `framework.partial-recovery` |
-| All intended | No finding. Consistent with a completed operation. |
-| All prior | No partial finding. Consistent with an unapplied or fully restored operation. |
-| Unavailable, unsafe, non-ordinary, third, unknown or mismatched state | Incomplete or blocked coverage or another applicable exact finding. Never partial recovery. |
+| Comparison                                                                                                       | Result                                                                                      |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Every entry safely observable, at least one matches prior, another matches intended and none is third or unknown | `framework.partial-recovery`                                                                |
+| All intended                                                                                                     | No finding. Consistent with a completed operation.                                          |
+| All prior                                                                                                        | No partial finding. Consistent with an unapplied or fully restored operation.               |
+| Unavailable, unsafe, non-ordinary, third, unknown or mismatched state                                            | Incomplete or blocked coverage or another applicable exact finding. Never partial recovery. |
 
 The finding compares current state to recovery evidence. It doesn't establish
 that recovery took place. Never infer state or attribution from a GUID, path,

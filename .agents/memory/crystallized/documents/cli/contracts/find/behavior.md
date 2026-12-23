@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Find Behavior Contract
+
 `find` finds Markdown sources by tags, headings or file conditions.
 
 See the [shared rules](../_contracts.md#shared-rules).

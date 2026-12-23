@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route update Behavior Contract
+
 Route Update checks the stored metadata and body before it plans a patch.
 
 See the [Route rules](../_route.md#shared-rules). The [Interface](interface.md) defines repetition, statuses, previews, streams and reports.

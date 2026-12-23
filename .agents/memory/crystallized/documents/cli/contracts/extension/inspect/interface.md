@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension inspect Interface Contract
+
 The `extension inspect` Interface contract defines how the CLI compares one package with its installed files.
 
 See the [Extension rules](../_extension.md#shared-rules).

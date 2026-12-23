@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route inspect
+
 Inspect explains where a source belongs and when it loads.
 
 See the [Interface](interface.md) for the source profile and the [Behavior](behavior.md) for resolution and measurement.

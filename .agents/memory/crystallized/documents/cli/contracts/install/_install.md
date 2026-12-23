@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Install
+
 The root `install` command sets up Framework management and verifies an exact managed state.
 
 Use the [Interface](interface.md) for initial setup, `--automatic` and force limits. The [Behavior](behavior.md) explains how Install verifies trust, compares fingerprints and applies or previews one plan. There is no root `init` command.

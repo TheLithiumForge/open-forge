@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route remove
+
 Remove deletes a routed leaf or category, releases matching claims and records exclusions.
 
 See the [Interface](interface.md) for removal scope and confirmation and the [Behavior](behavior.md) for detachment and recovery.

@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Global CLI Flags Behavior Contract
+
 The CLI resolves global flags before command work.
 
 Use the [Interface](interface.md) for public flag values, defaults and errors.

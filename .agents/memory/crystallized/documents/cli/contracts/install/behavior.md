@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Install Behavior Contract
+
 Install is the operation that plans, applies and verifies the Framework setup in one workspace.
 It writes nothing on a verified no-op with no migration. When a selected route needs
 metadata or navigation, it can complete that work in the same plan.

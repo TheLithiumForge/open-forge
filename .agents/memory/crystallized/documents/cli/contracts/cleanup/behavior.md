@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Cleanup Behavior Contract
+
 `cleanup` deletes recognized final recovery bundles and drafts for the selected workspace.
 
 Cleanup runs without calling Doctor, Repair, Index, lifecycle, package or Gate 6 operations, even internally.

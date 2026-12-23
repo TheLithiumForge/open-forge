@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Repair Behavior Contract
+
 Repair is a command that checks current Doctor findings and builds one plan for the repairs you choose.
 
 See the [shared rules](../_contracts.md#shared-rules).

@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # CLI Command Contracts
+
 The CLI command contracts define what each Open Forge command accepts, does and reports.
 
 For example, the [Cleanup Interface](cleanup/interface.md) tells you what a dry run shows.

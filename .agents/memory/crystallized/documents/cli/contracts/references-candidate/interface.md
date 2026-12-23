@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # references Interface Contract
+
 `references` shows direct authored links into and out of one source.
 
 See the [shared rules](../_contracts.md#shared-rules).

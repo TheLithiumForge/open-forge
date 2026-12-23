@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route move
+
 Move relocates one unmanaged routed leaf or category and updates its references.
 
 See the [Interface](interface.md) for source and destination forms and the [Behavior](behavior.md) for planning and verification.

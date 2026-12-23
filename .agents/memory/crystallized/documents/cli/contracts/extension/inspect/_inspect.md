@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension inspect Command
+
 Inspect compares one Extension's available content with its recorded ownership and current files.
 
 For package IDs and comparisons, see the [Interface](interface.md).

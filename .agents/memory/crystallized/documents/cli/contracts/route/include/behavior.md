@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route include Behavior Contract
+
 Route Include matches the target against Loader rows before planning registration or catalogue creation.
 
 See the [Route rules](../_route.md#shared-rules). The [Interface](interface.md) defines inputs and results.

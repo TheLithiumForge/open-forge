@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension inspect Behavior Contract
+
 The `extension inspect` Behavior contract defines how the CLI compares receipts, current files and one package source.
 
 See the [Extension rules](../_extension.md#shared-rules).

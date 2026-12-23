@@ -5,6 +5,7 @@ open-forge:
 ---
 
 # remove Behavior Contract
+
 The [Interface Contract](interface.md) defines target selection, exclusions and
 restoration. The [CLI Architecture](../../architecture.md) and shared
 [mutation and recovery design](../../technical-designs/mutation-and-recovery.md)

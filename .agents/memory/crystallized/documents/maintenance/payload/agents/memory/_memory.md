@@ -30,12 +30,12 @@ The [Memory architecture](../../../../framework/memory/_memory.md), [Memory mode
 
 These are maintainer facts for CLI selection and loading, not requirements on catalogue prose. Each state requires the Memory catalogue, while states remain independently selectable. Unselected branches stay unloaded.
 
-| Source | Shipped loading |
-| --- | --- |
-| Memory catalogue | #LoadNow when enabled in the loader |
-| Working and Crystallized | #LoadNow through Memory |
-| Emerging | #KeepInMind through Memory |
-| Archived | On demand through Memory |
+| Source                                                                        | Shipped loading                                                   |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Memory catalogue                                                              | #LoadNow when enabled in the loader                               |
+| Working and Crystallized                                                      | #LoadNow through Memory                                           |
+| Emerging                                                                      | #KeepInMind through Memory                                        |
+| Archived                                                                      | On demand through Memory                                          |
 | Decisions, Documents, Analysis, Ideas, Observations, Checkpoints and Handoffs | Optional Extension routes, each retaining its own source and tags |
 
 - The shipped Memory Entries list four state catalogues. Preset selection omits unselected states. Progress saving belongs to Working's own Axioms, with no separate policy file or Install selection special case.

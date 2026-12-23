@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # library list Interface Contract
+
 `open-forge library list` reports registered Libraries, their source folders and the state of each registered destination link.
 
 See the [Library rules](../_library.md#shared-rules).
@@ -45,14 +46,14 @@ destination to read source bytes or to discover unregistered files.
 
 The observation is one of:
 
-| State         | Meaning                                                                                                               |
-| ------------- | --------------------------------------------------------------------------------------------------------------------- |
+| State         | Meaning                                                                                                                                                     |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `current`     | The destination is a relative file link and its stored target matches the expected relative link under the [separator rules](../_library.md#windows-links). |
-| `missing`     | No destination entry is present.                                                                                      |
-| `changed`     | A destination entry is safely observable but is not the expected relative file link.                                  |
-| `unavailable` | The destination fact cannot be read completely.                                                                       |
-| `blocked`     | Link type, identity, containment, or alias meaning is unsafe or ambiguous.                                            |
-| `not-started` | An earlier boundary prevented observation.                                                                            |
+| `missing`     | No destination entry is present.                                                                                                                            |
+| `changed`     | A destination entry is safely observable but is not the expected relative file link.                                                                        |
+| `unavailable` | The destination fact cannot be read completely.                                                                                                             |
+| `blocked`     | Link type, identity, containment, or alias meaning is unsafe or ambiguous.                                                                                  |
+| `not-started` | An earlier boundary prevented observation.                                                                                                                  |
 
 `sourceId` in a path observation is the normal destination-derived automatic
 source ID when the destination is an eligible primary-content file. It is retained
@@ -100,8 +101,8 @@ For portable and raw values, see [reported targets](../_library.md#reported-targ
 | completed               | all links current                                                          | rows                                                                                    |    0 | stdout |
 | completed               | no ownership record                                                        | `No ownership record exists, so Libraries cannot be listed from it.` (Info; exit 0)     |    0 | stdout |
 | completed-with-warnings | a registered link is missing or changed, or a source folder cannot be read | `<N> Libraries registered. <K> links need attention.` then rows                         |    2 | stdout |
-| incomplete | invalid or unreadable record, unavailable layout or unreadable link fact | rows plus warning rows | 3 | stdout |
-| invalid-input | bad flag or a source root that is a file | `Cannot list Libraries: <problem>.` | 4 | stderr |
+| incomplete              | invalid or unreadable record, unavailable layout or unreadable link fact   | rows plus warning rows                                                                  |    3 | stdout |
+| invalid-input           | bad flag or a source root that is a file                                   | `Cannot list Libraries: <problem>.`                                                     |    4 | stderr |
 | blocked                 | unsafe identity, containment or link                                       | `Cannot list Libraries: <reason>.`                                                      |    5 | stderr |
 | failed                  | unexpected error                                                           | `Library list stopped because of an unexpected error: <reason>.`                        |    1 | stderr |
 | cancelled               | Ctrl+C                                                                     | `Library list was cancelled.`                                                           |  130 | stderr |

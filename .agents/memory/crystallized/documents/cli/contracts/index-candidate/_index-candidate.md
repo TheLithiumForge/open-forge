@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Index
+
 Index rebuilds generated `Entries` from routed files and their metadata.
 
 See the [Interface](interface.md) for inputs and effects and the [Behavior](behavior.md) for the checks before writing.

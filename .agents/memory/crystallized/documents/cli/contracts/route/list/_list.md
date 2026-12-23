@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route list
+
 List reads the sources a route exposes without changing the workspace.
 
 See the [Interface](interface.md) for the depth flag and output rows and the [Behavior](behavior.md) for source resolution.

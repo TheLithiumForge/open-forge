@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route inspect Behavior Contract
+
 Route Inspect uses the route graph and supplied working paths to determine when a source loads.
 
 See the [Route rules](../_route.md#shared-rules). The [Interface](interface.md) defines inputs and results.

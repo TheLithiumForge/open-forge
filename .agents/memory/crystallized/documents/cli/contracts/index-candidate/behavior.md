@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Index Behavior Contract
+
 Index is a maintenance command that plans, applies and verifies changes to routed Markdown.
 
 See the [shared rules](../_contracts.md#shared-rules).

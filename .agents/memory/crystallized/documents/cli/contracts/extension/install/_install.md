@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension install Command
+
 Install sets up absent packages or verifies an exact managed installation. For managed differences, use `extension update`.
 
 For package selection and initial force, see the [Interface](interface.md).

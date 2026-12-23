@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route init Behavior Contract
+
 Route Init resolves the target chain before it plans missing entrypoints, Framework restoration or navigation changes.
 
 See the [Route rules](../_route.md#shared-rules). The [Interface](interface.md) defines inputs and results. Use [ownership receipts](../../../shared-operation-contract.md#ownership-receipts) for managed files and regions. Follow [Index](../../index-candidate/behavior.md) for generated navigation and the Framework sources for routing and Markdown.

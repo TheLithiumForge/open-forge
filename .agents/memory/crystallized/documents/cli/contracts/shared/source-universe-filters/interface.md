@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Shared Source-Universe Filters Interface Contract
+
 The `--include` and `--exclude` flags select sources for a command that declares them.
 
 Follow the [runtime storage exclusions](../../../shared-operation-contract.md#runtime-storage) even for direct paths and links.
@@ -68,10 +69,10 @@ effective set.
 After a source reference resolves to a source identity, expansion follows the
 source's physical kind:
 
-| Resolved source kind                           | Shared expansion                                                                                                                                                                                       |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Resolved source kind                                  | Shared expansion                                                                                                                                                                                       |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Loader, a recognized entrypoint, or native `SKILL.md` | Select the physical folder containing that source and every Markdown source eligible under the consuming command that is physically contained below that folder, including eligible unrouted Markdown. |
-| Ordinary source                                | Select that one logical source.                                                                                                                                                                        |
+| Ordinary source                                       | Select that one logical source.                                                                                                                                                                        |
 
 Physical folder-root expansion is not route-descendant traversal. It does not
 follow links, infer authority, lifecycle, route, scope, or relevance. A routed

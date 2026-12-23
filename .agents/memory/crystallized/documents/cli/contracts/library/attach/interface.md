@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # library attach Interface Contract
+
 `open-forge library attach` registers one new Library and links its eligible files into the selected workspace.
 
 See the [Library rules](../_library.md#shared-rules).
@@ -38,16 +39,16 @@ or generic mutation dispatcher.
 
 ## Operands And Repetition
 
-| Operand or flag                       | Role                                                           | Accepted value                                                                 | Omission and repetition                                                                                                         |
-| ------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `<library-id>`                        | Select the new management identity                             | One value matching the [Library ID grammar](../_library.md#library-ids)                                | Required and singleton. A repeated positional value is invalid. An already registered ID is blocked, not last-wins.             |
+| Operand or flag                       | Role                                                           | Accepted value                                                                                      | Omission and repetition                                                                                                         |
+| ------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `<library-id>`                        | Select the new management identity                             | One value matching the [Library ID grammar](../_library.md#library-ids)                             | Required and singleton. A repeated positional value is invalid. An already registered ID is blocked, not last-wins.             |
 | `<source-root>`                       | Select the source directory relative to the selected workspace | One portable workspace-relative path satisfying the [source-root rules](../_library.md#source-root) | Required and singleton. A repeated positional value is invalid.                                                                 |
-| `--to <workspace-relative-directory>` | Destination root                                               | `.` or a canonical portable child directory                                    | Defaults to `.`. Singleton; repetition is invalid. Native spaced, equals and colon option-value forms follow the pinned parser. |
-| `--git-ignore <true\|false>`          | Select owned ignore rules for projected links                  | One Boolean value                                                              | Singleton; repetition is invalid. Interactive omission asks with No as default; unattended and dry-run omission means false.    |
-| `--allow-path <path>`                 | Persist shared destination permission                          | A supported workspace-relative file or directory                               | Repeat for additional grants; omission uses existing permission or an eligible interactive approval.                            |
-| `--dry-run`                           | Write policy                                                   | Boolean flag with no value                                                     | Application is selected when omitted. Repetition is accepted and idempotent.                                                    |
-| `--automatic`                         | Prompt and confirmation policy                                 | Boolean flag with no value                                                     | Suppress prompts and default omitted ignore intent to false. Bypass final confirmation. Repetition is accepted and idempotent.  |
-| Shared global flags                   | Workspace and presentation                                     | Defined by the shared global contract                                          | Shared defaults and repetition rules apply.                                                                                     |
+| `--to <workspace-relative-directory>` | Destination root                                               | `.` or a canonical portable child directory                                                         | Defaults to `.`. Singleton; repetition is invalid. Native spaced, equals and colon option-value forms follow the pinned parser. |
+| `--git-ignore <true\|false>`          | Select owned ignore rules for projected links                  | One Boolean value                                                                                   | Singleton; repetition is invalid. Interactive omission asks with No as default; unattended and dry-run omission means false.    |
+| `--allow-path <path>`                 | Persist shared destination permission                          | A supported workspace-relative file or directory                                                    | Repeat for additional grants; omission uses existing permission or an eligible interactive approval.                            |
+| `--dry-run`                           | Write policy                                                   | Boolean flag with no value                                                                          | Application is selected when omitted. Repetition is accepted and idempotent.                                                    |
+| `--automatic`                         | Prompt and confirmation policy                                 | Boolean flag with no value                                                                          | Suppress prompts and default omitted ignore intent to false. Bypass final confirmation. Repetition is accepted and idempotent.  |
+| Shared global flags                   | Workspace and presentation                                     | Defined by the shared global contract                                                               | Shared defaults and repetition rules apply.                                                                                     |
 
 `--to` selects the recorded destination root; `--git-ignore` selects remembered
 ignore intent. Source selection, ownership, collision, containment, recovery

@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Shared Result Coordinates
+
 Result coordinates connect each command's result to its JSON envelope, source locations, process exit and output streams.
 
 For example, the [Interface](interface.md) maps a status to its exit and stream.

@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension remove Command
+
 Remove releases package ownership and keeps the package source. There is no equivalent Framework operation in this group.
 
 For package selection and deletion results, see the [Interface](interface.md).

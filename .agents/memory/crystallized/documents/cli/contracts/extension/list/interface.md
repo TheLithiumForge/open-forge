@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension list Interface Contract
+
 The `extension list` Interface contract defines how the CLI lists installed and available packages.
 
 See the [Extension rules](../_extension.md#shared-rules).

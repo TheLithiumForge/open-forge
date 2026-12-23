@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Shared CLI Contracts
+
 The shared contracts define inputs and results that several Open Forge commands use.
 
 For example, every command accepts global flags. Only commands that declare

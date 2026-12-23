@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # library Command Group
+
 The `library` command group manages local files that a workspace uses through relative file links.
 
 For example, Attach registers a source folder and links its eligible files below
@@ -88,12 +89,12 @@ None of these cases selects any registered paths. An `ownership-observation`
 finding explains a missing or unavailable record where indicated below.
 It grants no ownership or permission.
 
-| Lock or registration | List | Inspect | Attach, Sync and Detach |
-| --- | --- | --- | --- |
-| Missing | `completed`, observation | `completed`, observation | No existing claims |
-| Unavailable | `incomplete` | `completed`, observation | `blocked` before effects |
-| Invalid lock | `incomplete` | `incomplete` | `blocked` before effects |
-| Decoded lock with unusable Library registrations | `incomplete` | `incomplete` | `incomplete` without effects |
+| Lock or registration                             | List                     | Inspect                  | Attach, Sync and Detach      |
+| ------------------------------------------------ | ------------------------ | ------------------------ | ---------------------------- |
+| Missing                                          | `completed`, observation | `completed`, observation | No existing claims           |
+| Unavailable                                      | `incomplete`             | `completed`, observation | `blocked` before effects     |
+| Invalid lock                                     | `incomplete`             | `incomplete`             | `blocked` before effects     |
+| Decoded lock with unusable Library registrations | `incomplete`             | `incomplete`             | `incomplete` without effects |
 
 Check the lock before interpreting its Library registrations. For example,
 Sync blocks an unreadable lock before checking for an ownership observation.

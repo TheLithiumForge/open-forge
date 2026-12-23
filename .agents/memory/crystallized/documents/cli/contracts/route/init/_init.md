@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route init
+
 Init creates missing navigation files along a route chain.
 
 See the [Interface](interface.md) for route targets and modes and the [Behavior](behavior.md) for scaffolding and navigation.

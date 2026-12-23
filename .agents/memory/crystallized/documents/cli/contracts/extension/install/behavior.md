@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension install Behavior Contract
+
 The `extension install` Behavior contract defines how the CLI checks each selected package and dependency before writing files.
 
 See the [Extension rules](../_extension.md#shared-rules).

@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Context Interface Contract
+
 The Context Interface Contract defines what you can pass to `context` and
 what the command returns.
 
@@ -95,13 +96,13 @@ paths relative to the workspace. The command rejects paths that escape it.
 Only the paths you name count as working files. See [working-path evaluation](behavior.md#working-path-applicability)
 for how Context filters automatic reads.
 
-| State | When it applies |
-| --- | --- |
+| State           | When it applies                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------- |
 | `unconditioned` | You gave working paths and the source has no effective condition. All paths are compatible. |
-| `matched` | At least one path matches the whole chain of conditions. |
-| `unmatched` | You gave paths and none matches the whole chain. |
-| `pending` | The source has a valid condition and you gave no working paths. |
-| `invalid` | Malformed metadata prevents evaluation. The metadata finding makes the result incomplete. |
+| `matched`       | At least one path matches the whole chain of conditions.                                    |
+| `unmatched`     | You gave paths and none matches the whole chain.                                            |
+| `pending`       | The source has a valid condition and you gave no working paths.                             |
+| `invalid`       | Malformed metadata prevents evaluation. The metadata finding makes the result incomplete.   |
 
 You can still read a nonmatching source directly or by reference with the ancestors needed
 to check it. This doesn't automatically load its children. Sources without
@@ -666,11 +667,11 @@ shows `open-forge context rules '--content=metadata,paths' --detail minimal --fo
 
 ### JSON data by level
 
-| Level    | `data`                                                                                                                                                                                                        |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Level    | `data`                                                                                                                                                                                                         |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | minimal  | `{ sources: [ { path, id, layer: "base" \| "overwrite", parts: [ { part, text \| headings: [ ... ] \| paths: [ ... ] } ] } ], workingPaths?: [ ... ], pendingConditions?: [ { source, patterns: [ ... ] } ] }` |
-| standard | + per source `includedBecause: [ ... ]`, `route`, `scope`, and, when applicable, `applicability: { state, conditions: [ { source, patterns: [ ... ] } ], matchingPaths: [ ... ] }`                            |
-| full     | + `order`, headings with `line`, `links: [ { from, location, destination, resolvedPath, resolution, followed } ]`, and the same optional per-source `applicability`                                           |
+| standard | + per source `includedBecause: [ ... ]`, `route`, `scope`, and, when applicable, `applicability: { state, conditions: [ { source, patterns: [ ... ] } ], matchingPaths: [ ... ] }`                             |
+| full     | + `order`, headings with `line`, `links: [ { from, location, destination, resolvedPath, resolution, followed } ]`, and the same optional per-source `applicability`                                            |
 
 Text values are exact; JSON escaping is the serializer's.
 
@@ -747,8 +748,8 @@ its diagnostic action.
 | context.invalid-encoding       | warning  | local                 | [`context.phrase.is-not-valid-utf-8-so-it-was-not-included`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Context/ContextPhrases.cs); [selection](../../../../../../../src/cli/rendering/OpenForge.Cli.Rendering/Presentation/Context/Shared/Wording/ContextWording.cs); [independent forms](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractMessageTemplates.json) (`context.invalid-encoding`).                                               | fix the file                                                                                                                                    |
 | context.markdown-unavailable   | warning  | local                 | [`context.phrase.could-not-be-parsed-as-markdown-so-its-was-not-produced`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Context/ContextPhrases.cs); [selection](../../../../../../../src/cli/rendering/OpenForge.Cli.Rendering/Presentation/Context/Shared/Wording/ContextWording.cs); [independent forms](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractMessageTemplates.json) (`context.markdown-unavailable`).                             | `open-forge doctor`                                                                                                                             |
 | context.target-missing         | warning  | local                 | [`context.phrase.the-link-at-points-to-which-does-not-exist-it-was-not-followed`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Context/ContextPhrases.cs); [selection](../../../../../../../src/cli/rendering/OpenForge.Cli.Rendering/Presentation/Context/Shared/Wording/ContextWording.cs); [independent forms](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractMessageTemplates.json) (`context.target-missing`).                            | `open-forge doctor`                                                                                                                             |
-| context.line-out-of-range      | warning  | local                 | [wording](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Context/ContextPhrases.cs) | fix by hand                                                                                                                                     |
-| context.symbol-missing         | warning  | local                 | [wording](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Context/ContextPhrases.cs) | fix by hand                                                                                                                                     |
+| context.line-out-of-range      | warning  | local                 | [wording](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Context/ContextPhrases.cs)                                                                                                                                                                                                                                                                                                                                                                                                                                      | fix by hand                                                                                                                                     |
+| context.symbol-missing         | warning  | local                 | [wording](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Context/ContextPhrases.cs)                                                                                                                                                                                                                                                                                                                                                                                                                                      | fix by hand                                                                                                                                     |
 | context.fragment-missing       | warning  | local                 | [`context.phrase.the-link-at-points-to-which-has-no-heading-it-was-not-followed`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Context/ContextPhrases.cs); [selection](../../../../../../../src/cli/rendering/OpenForge.Cli.Rendering/Presentation/Context/Shared/Wording/ContextWording.cs); [independent forms](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractMessageTemplates.json) (`context.fragment-missing`).                          | `open-forge doctor`                                                                                                                             |
 | context.link-encoding-invalid  | warning  | local                 | [`context.phrase.the-link-at-has-an-encoding-that-cannot-be-resolved-it-was-not-followed`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Context/ContextPhrases.cs); [selection](../../../../../../../src/cli/rendering/OpenForge.Cli.Rendering/Presentation/Context/Shared/Wording/ContextWording.cs); [independent forms](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractMessageTemplates.json) (`context.link-encoding-invalid`).            | fix by hand                                                                                                                                     |
 | context.target-unreadable      | warning  | local                 | [`context.phrase.the-link-at-points-to-which-could-not-be-read-it-was-not-followed`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Context/ContextPhrases.cs); [selection](../../../../../../../src/cli/rendering/OpenForge.Cli.Rendering/Presentation/Context/Shared/Wording/ContextWording.cs); [independent forms](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractMessageTemplates.json) (`context.target-unreadable`).                      | none                                                                                                                                            |

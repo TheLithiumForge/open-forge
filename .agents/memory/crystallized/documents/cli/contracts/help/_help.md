@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Help
+
 The `open-forge help [<topic>]` command explains built-in topics.
 
 The only topic is `concepts`. See the [Interface](interface.md) for the output and the [Behavior](behavior.md) for topic selection and read-only assembly.

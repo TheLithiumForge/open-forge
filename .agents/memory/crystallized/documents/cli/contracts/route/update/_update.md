@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route update
+
 Update patches routed metadata or adds Template content to an eligible empty body.
 
 See the [Interface](interface.md) for the metadata flags and the [Behavior](behavior.md) for patching and verification.

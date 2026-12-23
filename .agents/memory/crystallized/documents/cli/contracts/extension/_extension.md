@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension Command Group
+
 The `extension` command group lets you compare available packages with installed ones and manage their files.
 
 For example, `extension inspect` compares one package without changing it.
@@ -119,11 +120,11 @@ Invalid or unavailable settings stop planning before approval, even if all
 destinations are implicit. Use the [Workspace Permissions Interface](../shared/workspace-permissions/interface.md)
 for implicit paths, the repeatable `--allow-path <path>` option and approval choices.
 
-| Command | External paths that need permission |
-| --- | --- |
-| Install | Every target of the selected packages and all their dependencies |
-| Update | Every intended and previously owned target in the selected plan, including retired and kept paths |
-| Remove | Every selected owned path, including files kept for shared owners, from trusted receipts alone |
+| Command | External paths that need permission                                                               |
+| ------- | ------------------------------------------------------------------------------------------------- |
+| Install | Every target of the selected packages and all their dependencies                                  |
+| Update  | Every intended and previously owned target in the selected plan, including retired and kept paths |
+| Remove  | Every selected owned path, including files kept for shared owners, from trusted receipts alone    |
 
 Leave unrelated installed packages out. A revoked grant stops the whole
 operation, including ownership release, until you approve the exact paths
@@ -147,14 +148,14 @@ in human output. Use `extension-install.`, `extension-update.` or
 `extension-remove.` respectively. Put these findings in order immediately
 before the general target-safety findings.
 
-| Suffix | Status |
-| --- | --- |
-| `permission-required` | `blocked` |
-| `permission-declined` | `blocked` |
-| `permissions-invalid` | `blocked` |
+| Suffix                    | Status       |
+| ------------------------- | ------------ |
+| `permission-required`     | `blocked`    |
+| `permission-declined`     | `blocked`    |
+| `permissions-invalid`     | `blocked`    |
 | `permissions-unavailable` | `incomplete` |
-| `permissions-changed` | `blocked` |
-| `permission-write-failed` | `failed` |
+| `permissions-changed`     | `blocked`    |
+| `permission-write-failed` | `failed`     |
 
 A failed or unknown permission effect gives `failed`. Caller cancellation
 before an effect gives `cancelled`. For missing grants, suggest an interactive

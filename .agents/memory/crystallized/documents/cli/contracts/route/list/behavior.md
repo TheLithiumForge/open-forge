@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route list Behavior Contract
+
 Route List resolves each starting source before enumerating its descendants.
 
 See the [Route rules](../_route.md#shared-rules). The [Interface](interface.md) defines inputs and results. List is stateless and read-only. It returns one typed result without a mutation phase, receipt, cache, persistent reverse index or hidden `index` call.

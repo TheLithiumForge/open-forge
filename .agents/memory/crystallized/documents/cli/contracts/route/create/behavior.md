@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route create Behavior Contract
+
 Route Create plans the new file and its parent navigation together before writing either.
 
 See the [Route rules](../_route.md#shared-rules). The [Interface](interface.md) defines repetition, the seven statuses, streams and report contents.

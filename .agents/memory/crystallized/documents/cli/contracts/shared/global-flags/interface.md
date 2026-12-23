@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Global CLI Flags Interface Contract
+
 Global flags let you select a workspace, choose how results appear or request help or a version.
 
 For example, `--format json` selects structured output. See the [Behavior](behavior.md) for flag resolution.

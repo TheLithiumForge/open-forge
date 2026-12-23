@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Update Interface Contract
+
 The Update Interface Contract defines how you run `open-forge update` to bring a managed Framework installation in line with the files bundled in the running CLI.
 
 See the [shared rules](../_contracts.md#shared-rules).

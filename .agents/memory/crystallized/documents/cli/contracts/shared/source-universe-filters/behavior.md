@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Shared Source-Universe Filters Behavior Contract
+
 The CLI expands [source selectors](interface.md) and combines them into one set of logical sources.
 
 Follow the [runtime storage exclusions](../../../shared-operation-contract.md#runtime-storage) even for direct paths and links.

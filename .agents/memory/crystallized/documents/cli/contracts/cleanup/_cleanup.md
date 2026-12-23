@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Cleanup
+
 The root `cleanup` command removes eligible recovery bundles and drafts from the selected workspace.
 
 The [Interface](interface.md) explains which files qualify. There are no operands, artifact selectors or wizard.

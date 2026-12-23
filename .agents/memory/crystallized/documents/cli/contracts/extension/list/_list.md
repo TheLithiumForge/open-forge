@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension list Command
+
 List reports installed Extensions separately from available packages.
 
 For source and section filters, see the [Interface](interface.md).

@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension create Command
+
 Create writes a package scaffold in a local catalogue without installing it.
 
 For manifest options and defaults, see the [Interface](interface.md).

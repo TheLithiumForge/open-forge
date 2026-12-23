@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # library inspect Behavior Contract
+
 Inspect compares the union of registered and eligible paths without following destination links.
 
 See the [Library rules](../_library.md#shared-rules).

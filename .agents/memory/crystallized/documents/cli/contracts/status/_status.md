@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Status
+
 Status reports the workspace state and how much context its sources add.
 
 The [Interface](interface.md) shows the summary and the [Behavior](behavior.md) explains how Status counts sources.

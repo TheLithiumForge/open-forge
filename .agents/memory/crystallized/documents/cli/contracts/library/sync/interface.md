@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # library sync Interface Contract
+
 `open-forge library sync` compares one registered Library with its current source files and updates its links.
 
 See the [Library rules](../_library.md#shared-rules).
@@ -35,13 +36,13 @@ Only the recorded `sourceRoot` selects the source for the [Library ID](../_libra
 
 ## Operand And Repetition
 
-| Operand or flag     | Role                                      | Accepted value                                  | Omission and repetition                                                                                                        |
-| ------------------- | ----------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `<library-id>`      | Select one registered management identity | One value matching the [Library ID grammar](../_library.md#library-ids) | Required and singleton. An unknown ID in readable ownership is invalid; unavailable required ownership blocks effects.         |
-| `--allow-path <path>` | Save a shared grant | Workspace-relative file or directory | Repeat for each grant. See [Consumer Permission](#consumer-permission). |
-| `--dry-run`         | Write policy                              | Boolean flag with no value                      | Application is selected when omitted. Repetition is accepted and idempotent.                                                   |
-| `--automatic`       | Confirmation policy                       | Boolean flag with no value                      | Suppress prompts and bypass final confirmation. Without this flag, final confirmation is required. Repetition is accepted and idempotent. |
-| Shared global flags | Workspace and presentation                | Defined by the shared global contract           | Shared defaults and repetition rules apply.                                                                                    |
+| Operand or flag       | Role                                      | Accepted value                                                          | Omission and repetition                                                                                                                   |
+| --------------------- | ----------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `<library-id>`        | Select one registered management identity | One value matching the [Library ID grammar](../_library.md#library-ids) | Required and singleton. An unknown ID in readable ownership is invalid; unavailable required ownership blocks effects.                    |
+| `--allow-path <path>` | Save a shared grant                       | Workspace-relative file or directory                                    | Repeat for each grant. See [Consumer Permission](#consumer-permission).                                                                   |
+| `--dry-run`           | Write policy                              | Boolean flag with no value                                              | Application is selected when omitted. Repetition is accepted and idempotent.                                                              |
+| `--automatic`         | Confirmation policy                       | Boolean flag with no value                                              | Suppress prompts and bypass final confirmation. Without this flag, final confirmation is required. Repetition is accepted and idempotent. |
+| Shared global flags   | Workspace and presentation                | Defined by the shared global contract                                   | Shared defaults and repetition rules apply.                                                                                               |
 
 No flag adds retirement authority, bypasses expected-link proof, chooses a
 source root, or changes record ownership. Sync never treats a recommendation

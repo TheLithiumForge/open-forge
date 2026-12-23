@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # library inspect Interface Contract
+
 `open-forge library inspect` compares one registered Library's eligible source files with its registered paths and destination links.
 
 See the [Library rules](../_library.md#shared-rules).
@@ -94,17 +95,17 @@ For portable and raw values, see [reported targets](../_library.md#reported-targ
 
 ## Semantic Results
 
-| Status                  | When                                             | Headline                                                                                         | Exit | Stream |
-| ----------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ---: | ------ |
-| completed               | inventory equals the links                       | `<id> is current: <N> files from <source> are linked under <destination>.`                       |    0 | stdout |
-| completed               | empty source and no links                        | `<id> is current. The source folder <source> has no eligible files and no links are registered.` |    0 | stdout |
-| completed | missing or unavailable ownership lock | `No ownership record exists, so <id> cannot be inspected.` | 0 | stdout |
-| completed-with-warnings | additions, retirements, missing or changed links | `<id> needs a sync: <K> files differ between <source> and <destination>.`                        |    2 | stdout |
-| incomplete | source or comparison incomplete, invalid record or unusable registrations | `<id> could not be inspected completely: <limitation>.` | 3 | stdout |
-| invalid-input | bad or unknown ID or a source root that is a file | `Cannot inspect <ref>: <problem>.` | 4 | stderr |
-| blocked                 | unsafe mapping, containment or link              | `Cannot inspect <id>: <reason>.`                                                                 |    5 | stderr |
-| failed                  | unexpected error                                 | `Library inspect stopped because of an unexpected error: <reason>.`                              |    1 | stderr |
-| cancelled               | Ctrl+C                                           | `Library inspect was cancelled.`                                                                 |  130 | stderr |
+| Status                  | When                                                                      | Headline                                                                                         | Exit | Stream |
+| ----------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---: | ------ |
+| completed               | inventory equals the links                                                | `<id> is current: <N> files from <source> are linked under <destination>.`                       |    0 | stdout |
+| completed               | empty source and no links                                                 | `<id> is current. The source folder <source> has no eligible files and no links are registered.` |    0 | stdout |
+| completed               | missing or unavailable ownership lock                                     | `No ownership record exists, so <id> cannot be inspected.`                                       |    0 | stdout |
+| completed-with-warnings | additions, retirements, missing or changed links                          | `<id> needs a sync: <K> files differ between <source> and <destination>.`                        |    2 | stdout |
+| incomplete              | source or comparison incomplete, invalid record or unusable registrations | `<id> could not be inspected completely: <limitation>.`                                          |    3 | stdout |
+| invalid-input           | bad or unknown ID or a source root that is a file                         | `Cannot inspect <ref>: <problem>.`                                                               |    4 | stderr |
+| blocked                 | unsafe mapping, containment or link                                       | `Cannot inspect <id>: <reason>.`                                                                 |    5 | stderr |
+| failed                  | unexpected error                                                          | `Library inspect stopped because of an unexpected error: <reason>.`                              |    1 | stderr |
+| cancelled               | Ctrl+C                                                                    | `Library inspect was cancelled.`                                                                 |  130 | stderr |
 
 ### Current merged behavior and open questions
 

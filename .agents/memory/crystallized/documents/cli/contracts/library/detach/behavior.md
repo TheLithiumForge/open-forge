@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # library detach Behavior Contract
+
 Detach checks each destination against its recorded mapping without opening the source.
 
 See the [Library rules](../_library.md#shared-rules).

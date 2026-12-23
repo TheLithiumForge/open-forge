@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Context
+
 Context gathers the workspace sources you need for a task.
 
 The [Interface](interface.md) describes what you can request. The [Behavior](behavior.md) explains how Context follows the graph, orders the reads and checks completeness without writing.

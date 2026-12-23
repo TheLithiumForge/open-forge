@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Index Technical Design
+
 Index is a C# command that builds one plan for metadata and navigation changes.
 
 For example, when the plan adds an entrypoint, Index supplies its intended

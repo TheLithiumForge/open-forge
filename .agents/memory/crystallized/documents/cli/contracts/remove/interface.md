@@ -5,6 +5,7 @@ open-forge:
 ---
 
 # remove Interface Contract
+
 `remove` removes one exact path, route, Extension or Library and saves supported exclusions.
 
 See the [shared rules](../_contracts.md#shared-rules).
@@ -112,13 +113,13 @@ cannot be bypassed by automatic mode or a permission grant.
 
 The authored settings contain optional, duplicate-free lists:
 
-| Setting              | Meaning                                                             |
-| -------------------- | ------------------------------------------------------------------- |
+| Setting              | Meaning                                                                                  |
+| -------------------- | ---------------------------------------------------------------------------------------- |
 | `removedCategories`  | Root category names such as `guidance`, covering the selected layout’s Guidance category |
-| `removedFiles`       | Exact canonical workspace-relative file destinations                |
-| `removedDirectories` | Canonical directories and every descendant, including future files  |
-| `removedExtensions`  | Stable package IDs, including packages requested as dependencies    |
-| `removedLibraries`   | Stable local Library IDs                                            |
+| `removedFiles`       | Exact canonical workspace-relative file destinations                                     |
+| `removedDirectories` | Canonical directories and every descendant, including future files                       |
+| `removedExtensions`  | Stable package IDs, including packages requested as dependencies                         |
+| `removedLibraries`   | Stable local Library IDs                                                                 |
 
 Paths have no trailing slash, use ordinal identity and contain no wildcard or
 traversal notation. Removal records established canonical spelling rather than a

@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Cleanup Interface Contract
+
 `cleanup` deletes recognized final recovery bundles and drafts for the selected workspace.
 
 See the [shared rules](../_contracts.md#shared-rules).
@@ -198,19 +199,19 @@ Cleanup never extracts, binds, restores, rolls back, or compensates for target e
 
 ### Statuses and headlines
 
-| Status                  | When                                                                                                | Headline                                                                                           | Exit | Stream |
-| ----------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---: | ------ |
-| completed               | empty catalogue                                                                                     | `No recovery data to remove.`                                                                      |    0 | stdout |
-| completed               | removed                                                                                             | `Removed <N> recovery bundles and <K> unfinished drafts.` (omit a zero part; singular forms)       |    0 | stdout |
-| completed (dry run)     | planned                                                                                             | `Would remove <N> recovery bundles and <K> unfinished drafts.`                                     |    0 | stdout |
-| completed-with-warnings | readable ordinary malformed final retained; any independently eligible items are handled separately | normal cleanup headline plus the retained-candidate warning                                        |    2 | stdout |
-| incomplete              | store could not be read completely                                                                  | `The recovery store could not be read completely. Nothing was removed.`                            |    3 | stdout |
-| invalid-input           | operand or bad flag                                                                                 | family                                                                                             |    4 | stderr |
-| blocked | Workspace lock acquisition failed | Use the cause-specific `workspace-lock-unavailable` wording in the [shared operation contract](../../shared-operation-contract.md#shared-message-families) | 5 | stderr |
-| blocked                 | unsupported, unavailable, unreadable, non-ordinary, unsafe, or changed candidate                    | Identifies the preserved candidate and its actual blocking cause; states that nothing was removed. |    5 | stderr |
-| blocked                 | catalogue changed under the lock                                                                    | `Cannot clean up: the recovery store changed while cleanup was running. Nothing was removed.`      |    5 | stderr |
-| failed                  | a deletion or verification failed after effects                                                     | `Cleanup stopped after removing <n> of <m> items.`                                                 |    1 | stderr |
-| cancelled               | Ctrl+C                                                                                              | `Cleanup was cancelled after removing <n> of <m> items.` / `... Nothing was removed.`              |  130 | stderr |
+| Status                  | When                                                                                                | Headline                                                                                                                                                   | Exit | Stream |
+| ----------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---: | ------ |
+| completed               | empty catalogue                                                                                     | `No recovery data to remove.`                                                                                                                              |    0 | stdout |
+| completed               | removed                                                                                             | `Removed <N> recovery bundles and <K> unfinished drafts.` (omit a zero part; singular forms)                                                               |    0 | stdout |
+| completed (dry run)     | planned                                                                                             | `Would remove <N> recovery bundles and <K> unfinished drafts.`                                                                                             |    0 | stdout |
+| completed-with-warnings | readable ordinary malformed final retained; any independently eligible items are handled separately | normal cleanup headline plus the retained-candidate warning                                                                                                |    2 | stdout |
+| incomplete              | store could not be read completely                                                                  | `The recovery store could not be read completely. Nothing was removed.`                                                                                    |    3 | stdout |
+| invalid-input           | operand or bad flag                                                                                 | family                                                                                                                                                     |    4 | stderr |
+| blocked                 | Workspace lock acquisition failed                                                                   | Use the cause-specific `workspace-lock-unavailable` wording in the [shared operation contract](../../shared-operation-contract.md#shared-message-families) |    5 | stderr |
+| blocked                 | unsupported, unavailable, unreadable, non-ordinary, unsafe, or changed candidate                    | Identifies the preserved candidate and its actual blocking cause; states that nothing was removed.                                                         |    5 | stderr |
+| blocked                 | catalogue changed under the lock                                                                    | `Cannot clean up: the recovery store changed while cleanup was running. Nothing was removed.`                                                              |    5 | stderr |
+| failed                  | a deletion or verification failed after effects                                                     | `Cleanup stopped after removing <n> of <m> items.`                                                                                                         |    1 | stderr |
+| cancelled               | Ctrl+C                                                                                              | `Cleanup was cancelled after removing <n> of <m> items.` / `... Nothing was removed.`                                                                      |  130 | stderr |
 
 ### Text by level
 

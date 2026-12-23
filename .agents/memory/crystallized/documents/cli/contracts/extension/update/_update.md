@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension update Command
+
 Update reconciles managed package IDs with one chosen source. Use Install for absent packages.
 
 For source selection and pruning, see the [Interface](interface.md).

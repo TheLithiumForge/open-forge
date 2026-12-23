@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route include Interface Contract
+
 `route include` adds a file or registers a maintained outside folder.
 
 See the [Route rules](../_route.md#shared-rules).
@@ -64,21 +65,21 @@ The command is `route include`. See [registration results](../_route.md#registra
 
 ## Findings catalogue
 
-| Code | Meaning |
-| --- | --- |
-| `route-include.invalid-input` | Correct the named operand or option |
-| `route-include.workspace-unsafe` | Repair the loader, settings or catalogue boundary |
-| `route-include.workspace-lock-unavailable` | Use the exact cause and path from the shared lock-failure wording |
-| `route-include.target-changed` | Review a fresh preview |
-| `route-include.recovery-unavailable` | Restore access to recovery storage |
-| `route-include.recovery-history` | Warning. A draft, damaged or invalid bundle is retained at the reported path. It does not block unrelated work |
-| `route-include.recovery-coverage-unavailable` | Warning. History could not be checked for the reported store. Current workspace validation still applies |
-| `route-include.recovery-conflict` | Current-operation recovery identity or preparation conflict |
-| `route-include.write-failed` | Review retained recovery and partial effects |
-| `route-include.verification-failed` | Review final bytes and retained recovery |
-| `route-include.recovery-failed` | Review the recovery artifact |
-| `route-include.recovery-artifact-retained` | Verified changes retain a cleanup artifact |
-| `route-include.interrupted` | Review retained effects before retrying |
+| Code                                          | Meaning                                                                                                        |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `route-include.invalid-input`                 | Correct the named operand or option                                                                            |
+| `route-include.workspace-unsafe`              | Repair the loader, settings or catalogue boundary                                                              |
+| `route-include.workspace-lock-unavailable`    | Use the exact cause and path from the shared lock-failure wording                                              |
+| `route-include.target-changed`                | Review a fresh preview                                                                                         |
+| `route-include.recovery-unavailable`          | Restore access to recovery storage                                                                             |
+| `route-include.recovery-history`              | Warning. A draft, damaged or invalid bundle is retained at the reported path. It does not block unrelated work |
+| `route-include.recovery-coverage-unavailable` | Warning. History could not be checked for the reported store. Current workspace validation still applies       |
+| `route-include.recovery-conflict`             | Current-operation recovery identity or preparation conflict                                                    |
+| `route-include.write-failed`                  | Review retained recovery and partial effects                                                                   |
+| `route-include.verification-failed`           | Review final bytes and retained recovery                                                                       |
+| `route-include.recovery-failed`               | Review the recovery artifact                                                                                   |
+| `route-include.recovery-artifact-retained`    | Verified changes retain a cleanup artifact                                                                     |
+| `route-include.interrupted`                   | Review retained effects before retrying                                                                        |
 
 ## Conformance
 

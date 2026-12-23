@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Update
+
 The root `update` command reconciles a trusted managed Framework installation with its current payload.
 
 Use [Install](../install/_install.md) to set up management. For managed differences, see the [Update Interface](interface.md) for modes and effects and the [Behavior](behavior.md) for comparison, preflight, verification and recovery.

@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # library list Behavior Contract
+
 List reads the workspace record and checks only the roots and destinations it names.
 
 See the [Library rules](../_library.md#shared-rules).

@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Status Interface Contract
+
 `status` is a read-only command that reports the setup and context size of one workspace.
 
 See the [shared rules](../_contracts.md#shared-rules).
@@ -370,13 +371,13 @@ Untrusted or unavailable facts are not converted to empty or trusted counts.
 
 Each lifecycle-recorded managed path contributes once to exactly one state:
 
-| State     | Meaning                                                           |
-| --------- | ----------------------------------------------------------------- |
-| `current` | Current semantic identity matches the current intended payload    |
-| `changed` | Comparable disk content differs from the current intended payload |
-| `missing` | The recorded path does not exist                                  |
-| `unavailable` | The target or the intended content can't be read |
-| `blocked` | A physical or Markdown check is unsafe |
+| State         | Meaning                                                           |
+| ------------- | ----------------------------------------------------------------- |
+| `current`     | Current semantic identity matches the current intended payload    |
+| `changed`     | Comparable disk content differs from the current intended payload |
+| `missing`     | The recorded path does not exist                                  |
+| `unavailable` | The target or the intended content can't be read                  |
+| `blocked`     | A physical or Markdown check is unsafe                            |
 
 Shared owner sets do not multiply the file count. These are lifecycle facts, not
 claims about runtime meaning, user intent, safe replacement, removal authority,

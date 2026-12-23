@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Repair
+
 Repair checks the current diagnosis and applies supported fixes.
 
 The [Interface](interface.md) lists the selection and relink options. The [Behavior](behavior.md) explains how Repair resolves conflicts, verifies the changes and checks the diagnosis again.

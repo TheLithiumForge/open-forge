@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension list Behavior Contract
+
 The `extension list` Behavior contract defines how the CLI reads the workspace receipts and one package source.
 
 See the [Extension rules](../_extension.md#shared-rules).

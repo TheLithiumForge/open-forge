@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # route exclude Interface Contract
+
 `route exclude` removes a file or outside folder from the Loader list.
 
 See the [Route rules](../_route.md#shared-rules).
@@ -50,21 +51,21 @@ The command is `route exclude`. See [registration results](../_route.md#registra
 
 ## Findings catalogue
 
-| Code | Meaning |
-| --- | --- |
-| `route-exclude.invalid-input` | Correct the named operand or option |
-| `route-exclude.workspace-unsafe` | Repair the loader, settings or catalogue boundary |
-| `route-exclude.workspace-lock-unavailable` | Use the exact cause and path from the shared lock-failure wording |
-| `route-exclude.target-changed` | Review a fresh preview |
-| `route-exclude.recovery-unavailable` | Restore access to recovery storage |
-| `route-exclude.recovery-history` | Warning. A draft, damaged or invalid bundle is retained at the reported path. It does not block unrelated work |
-| `route-exclude.recovery-coverage-unavailable` | Warning. History could not be checked for the reported store. Current workspace validation still applies |
-| `route-exclude.recovery-conflict` | Current-operation recovery identity or preparation conflict |
-| `route-exclude.write-failed` | Review retained recovery and partial effects |
-| `route-exclude.verification-failed` | Review final bytes and retained recovery |
-| `route-exclude.recovery-failed` | Review the recovery artifact |
-| `route-exclude.recovery-artifact-retained` | Verified changes retain a cleanup artifact |
-| `route-exclude.interrupted` | Review retained effects before retrying |
+| Code                                          | Meaning                                                                                                        |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `route-exclude.invalid-input`                 | Correct the named operand or option                                                                            |
+| `route-exclude.workspace-unsafe`              | Repair the loader, settings or catalogue boundary                                                              |
+| `route-exclude.workspace-lock-unavailable`    | Use the exact cause and path from the shared lock-failure wording                                              |
+| `route-exclude.target-changed`                | Review a fresh preview                                                                                         |
+| `route-exclude.recovery-unavailable`          | Restore access to recovery storage                                                                             |
+| `route-exclude.recovery-history`              | Warning. A draft, damaged or invalid bundle is retained at the reported path. It does not block unrelated work |
+| `route-exclude.recovery-coverage-unavailable` | Warning. History could not be checked for the reported store. Current workspace validation still applies       |
+| `route-exclude.recovery-conflict`             | Current-operation recovery identity or preparation conflict                                                    |
+| `route-exclude.write-failed`                  | Review retained recovery and partial effects                                                                   |
+| `route-exclude.verification-failed`           | Review final bytes and retained recovery                                                                       |
+| `route-exclude.recovery-failed`               | Review the recovery artifact                                                                                   |
+| `route-exclude.recovery-artifact-retained`    | Verified changes retain a cleanup artifact                                                                     |
+| `route-exclude.interrupted`                   | Review retained effects before retrying                                                                        |
 
 ## Conformance
 

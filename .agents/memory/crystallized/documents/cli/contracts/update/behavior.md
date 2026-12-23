@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Update Behavior Contract
+
 The Update Behavior Contract defines how `open-forge update` compares a managed Framework installation with the bundled files and applies one complete plan.
 
 See the [shared rules](../_contracts.md#shared-rules).

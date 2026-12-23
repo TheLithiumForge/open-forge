@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension update Behavior Contract
+
 The `extension update` Behavior contract defines how the CLI compares managed files with the selected source before planning changes.
 
 See the [Extension rules](../_extension.md#shared-rules).

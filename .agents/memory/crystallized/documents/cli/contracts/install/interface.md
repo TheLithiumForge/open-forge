@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Install Interface Contract
+
 Install is the root command that sets up the bundled Framework in one exact workspace.
 When the exact state verifies and no effects or migrations are planned, Install writes nothing.
 To change built-in routes, restore eligible missing defaults or change the frontmatter form, use `--configure`.
@@ -187,17 +188,17 @@ named flags below, not arbitrary destination paths.
 
 ## Flags
 
-| Flag                | Role                          | Value                               | Omission                                                         | Repetition and composition                                                                                                                  |
-| ------------------- | ----------------------------- | ----------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--force`           | Initial replacement authority | Boolean                             | Selects ordinary management establishment or exact managed no-op | Repeats idempotently. It does not imply update, prune, adoption, or ownership.                                                              |
-| `--automatic`       | Guided-input policy           | Boolean                             | Human input may use the minimal inspection and confirmation flow | Repeats idempotently. It suppresses interaction and selects only deterministic safe defaults.                                               |
-| `--dry-run`         | Preview write policy          | Boolean                             | Permits application after the same preflight                     | Repeats idempotently. It writes nothing and uses the same request, facts, plan, and status as apply.                                        |
-| `--configure`       | Explicit setup change         | Boolean                             | Ordinary Install verification                                    | Repeats idempotently. Selects additive route configuration and bounded frontmatter conversion without general Update or deletion authority. |
-| `--preset`          | Built-in setup selection      | `minimal`, `essentials`, `full-core`, `custom` | Interactive first setup or deterministic unattended defaults     | Repeated identical values are idempotent. Conflicting values are invalid. Existing setup requires `--configure`.                            |
-| `--main-root <folder>` | First-install context folder | Canonical workspace-relative folder | `.agents`, or the established selection | A custom destination can be absent or an existing directory. An established root cannot change. |
-| `--frontmatter`     | Metadata output form          | `root`, `scoped`                    | Workspace preference, with root as the fresh unattended default  | Repeated identical values are idempotent. Conflicting values are invalid. An installed workspace requires `--configure`.                    |
-| `--route`           | Route override           | `<id>=<add\|remove\|git-ignore>`    | Keep the preset row                                       | Repeat for different rows. Requires Custom or Minimal. Conflicting actions for one row are invalid.                                                    |
-| Shared global flags | Workspace and presentation    | Defined by the shared contract      | Shared defaults                                                  | Shared repetition and terminal rules apply.                                                                                                 |
+| Flag                   | Role                          | Value                                          | Omission                                                         | Repetition and composition                                                                                                                  |
+| ---------------------- | ----------------------------- | ---------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--force`              | Initial replacement authority | Boolean                                        | Selects ordinary management establishment or exact managed no-op | Repeats idempotently. It does not imply update, prune, adoption, or ownership.                                                              |
+| `--automatic`          | Guided-input policy           | Boolean                                        | Human input may use the minimal inspection and confirmation flow | Repeats idempotently. It suppresses interaction and selects only deterministic safe defaults.                                               |
+| `--dry-run`            | Preview write policy          | Boolean                                        | Permits application after the same preflight                     | Repeats idempotently. It writes nothing and uses the same request, facts, plan, and status as apply.                                        |
+| `--configure`          | Explicit setup change         | Boolean                                        | Ordinary Install verification                                    | Repeats idempotently. Selects additive route configuration and bounded frontmatter conversion without general Update or deletion authority. |
+| `--preset`             | Built-in setup selection      | `minimal`, `essentials`, `full-core`, `custom` | Interactive first setup or deterministic unattended defaults     | Repeated identical values are idempotent. Conflicting values are invalid. Existing setup requires `--configure`.                            |
+| `--main-root <folder>` | First-install context folder  | Canonical workspace-relative folder            | `.agents`, or the established selection                          | A custom destination can be absent or an existing directory. An established root cannot change.                                             |
+| `--frontmatter`        | Metadata output form          | `root`, `scoped`                               | Workspace preference, with root as the fresh unattended default  | Repeated identical values are idempotent. Conflicting values are invalid. An installed workspace requires `--configure`.                    |
+| `--route`              | Route override                | `<id>=<add\|remove\|git-ignore>`               | Keep the preset row                                              | Repeat for different rows. Requires Custom or Minimal. Conflicting actions for one row are invalid.                                         |
+| Shared global flags    | Workspace and presentation    | Defined by the shared contract                 | Shared defaults                                                  | Shared repetition and terminal rules apply.                                                                                                 |
 
 ### Setup Selection
 
@@ -461,22 +462,22 @@ The separate Workspace line carries the full path in both the confirmation revie
 
 An invalid frontmatter value says `Invalid --frontmatter value: other. Use root or scoped.` An invalid preset says `Invalid --preset value: other. Use minimal, essentials, full-core, or custom.` Substitute the escaped supplied value. Print the explanation once, followed by the existing `Next: open-forge install --help` action. JSON findings retain the same fields with the supplied value in the message.
 
-| Status                  | When                                                 | Headline                                                                       | Exit | Stream |
-| ----------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------ | ---: | ------ |
-| completed               | fresh install                                        | `Installed the Open Forge Framework.`                                          |    0 | stdout |
-| completed               | force replaced existing files                        | `Installed the Open Forge Framework, replacing <N> existing files.`            |    0 | stdout |
-| completed               | `--configure` on an installed workspace              | `Changed the Open Forge setup.`                                                |    0 | stdout |
-| completed               | already installed and current                        | `Open Forge is already installed and current. Nothing to do.`                  |    0 | stdout |
-| completed (dry run)     | install plan                                         | `Would install the Open Forge Framework.` (+ `, replacing <N> existing files`) |    0 | stdout |
-| completed (dry run)     | `--configure` plan on an installed workspace         | `Would change the Open Forge setup.`                                           |    0 | stdout |
-| completed-with-warnings | recovery bundle retained after success               | headline as completed + family `recovery-artifact-retained` row                |    2 | stdout |
+| Status                  | When                                                             | Headline                                                                       | Exit | Stream |
+| ----------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---: | ------ |
+| completed               | fresh install                                                    | `Installed the Open Forge Framework.`                                          |    0 | stdout |
+| completed               | force replaced existing files                                    | `Installed the Open Forge Framework, replacing <N> existing files.`            |    0 | stdout |
+| completed               | `--configure` on an installed workspace                          | `Changed the Open Forge setup.`                                                |    0 | stdout |
+| completed               | already installed and current                                    | `Open Forge is already installed and current. Nothing to do.`                  |    0 | stdout |
+| completed (dry run)     | install plan                                                     | `Would install the Open Forge Framework.` (+ `, replacing <N> existing files`) |    0 | stdout |
+| completed (dry run)     | `--configure` plan on an installed workspace                     | `Would change the Open Forge setup.`                                           |    0 | stdout |
+| completed-with-warnings | recovery bundle retained after success                           | headline as completed + family `recovery-artifact-retained` row                |    2 | stdout |
 | incomplete              | bundled Framework, setup ownership or recovery store unavailable | `Install could not start: <limitation>. Nothing was changed.`                  |    3 | stdout |
-| invalid-input           | bad input; confirmation unavailable                  | family `invalid-input` / `confirmation-required`                               |    4 | stderr |
-| blocked                 | occupied paths without force                         | `Cannot install: <N> files already exist where the Framework would write.`     |    5 | stderr |
-| blocked                 | changed Framework files (managed divergence)         | `Cannot install: <N> Framework files have changed since they were installed.`  |    5 | stderr |
-| blocked                 | other boundary                                       | `Cannot install: <reason>.`                                                    |    5 | stderr |
-| failed                  | write or verification failed after effects           | `Install stopped after <n> of <m> changes.`                                    |    1 | stderr |
-| cancelled               | no at the prompt, Ctrl+C, end of input               | `Install was cancelled. Nothing was changed.`                                  |  130 | stderr |
+| invalid-input           | bad input; confirmation unavailable                              | family `invalid-input` / `confirmation-required`                               |    4 | stderr |
+| blocked                 | occupied paths without force                                     | `Cannot install: <N> files already exist where the Framework would write.`     |    5 | stderr |
+| blocked                 | changed Framework files (managed divergence)                     | `Cannot install: <N> Framework files have changed since they were installed.`  |    5 | stderr |
+| blocked                 | other boundary                                                   | `Cannot install: <reason>.`                                                    |    5 | stderr |
+| failed                  | write or verification failed after effects                       | `Install stopped after <n> of <m> changes.`                                    |    1 | stderr |
+| cancelled               | no at the prompt, Ctrl+C, end of input                           | `Install was cancelled. Nothing was changed.`                                  |  130 | stderr |
 
 ### Text by level
 
@@ -725,7 +726,7 @@ and do not change status.
 | Effect                               | `minimal`                                                                    | `standard` row                                                   |
 | ------------------------------------ | ---------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | create directory                     | counted                                                                      | counted (`<N> directories created`)                              |
-| create a primary-content file          | counted named installed content file. the lock file is named separately      | `<path>  created`                                                |
+| create a primary-content file        | counted named installed content file. the lock file is named separately      | `<path>  created`                                                |
 | create `AGENTS.md` or `CLAUDE.md`    | `Created AGENTS.md and CLAUDE.md with an Open Forge section.`                | `<file>  created with an Open Forge section`                     |
 | append section to existing host file | `<file>   Open Forge section added; your content was kept`                   | same                                                             |
 | replace existing file (`--force`)    | `<path>  replaced (your previous file is in the recovery bundle)`            | same                                                             |

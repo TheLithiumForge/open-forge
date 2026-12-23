@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # extension create Interface Contract
+
 The `extension create` Interface contract defines how the CLI creates a local package scaffold.
 
 See the [Extension rules](../_extension.md#shared-rules).

@@ -6,6 +6,7 @@ open-forge:
 ---
 
 # Global CLI Flags
+
 Global flags are the six options every Open Forge command accepts.
 
 For example, the [Interface](interface.md) lists the values for `--format`.
