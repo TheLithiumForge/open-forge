@@ -10,27 +10,20 @@ Find and follow installed workflows, or write your own. This package supplies th
 - **[Package ID](../glossary.md#package-id):** `workflows`
 - **Depends on:** Nothing
 - **Needed by:** [Planning](planning.md), [Project Documents](project-documents.md), [Development](development.md), and through them [Task Coordination](orchestration.md)
-- **Startup visibility:** This package adds one entry line in the Skills [entrypoint](../glossary.md#entrypoint) for `use-workflow`. `SKILL.md`, the recipe catalogue, recipes, and the Template stay on demand. Your harness may also list the Skill through its own discovery, if you've set that up.
-
-These counts describe this package's own entries when their parent routes expose them in `Entries` and are read. Required packages add their own entries. Linked files stay on demand unless selected or required.
+- **[Startup visibility](index.md#startup-visibility):** This package adds one entry line in the Skills [entrypoint](../glossary.md#entrypoint) for `use-workflow`. `SKILL.md`, the recipe catalogue, recipes, and the Template stay on demand. Your harness may also list the Skill through its own discovery, if you've set that up.
 
 ## Install
 
-Package files follow your installation choices. Essentials leaves out Templates, so Extension starters are skipped. [Restore the Templates category](index.md#if-your-setup-leaves-out-templates) if you want those starters.
+If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters.
 
-From your installed Open Forge workspace, preview the package and its required packages:
+Preview the package in your workspace, review the plan, then apply it:
 
 ```sh
 open-forge extension install workflows --dry-run
-```
-
-Review the plan. Then apply it:
-
-```sh
 open-forge extension install workflows
 ```
 
-The CLI installs required packages from the same [catalogue](../glossary.md#catalogue). See the [Extension guide](/guides/extensions#install-an-extension) for scripts using `--automatic`, updates, removal, or a local source.
+[Install, update, remove](index.md#install-update-remove) covers required packages, scripts and local sources.
 
 ## Why it exists
 

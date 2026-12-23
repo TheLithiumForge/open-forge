@@ -9,13 +9,13 @@ open-forge:
 
 ## Source
 
-[`src/extensions/planning/content/.agents/memory/working/checkpoints/_checkpoints.md`](../../../../../../../../../src/extensions/planning/content/.agents/memory/working/checkpoints/_checkpoints.md) is the canonical installed source for the optional Planning Extension's Checkpoints `entrypoint`. The repository [Checkpoints `entrypoint`](../../../../../../../working/checkpoints/_checkpoints.md) dogfoods the same authored contract and may add local generated `Entries`.
+[`src/extensions/planning/content/.agents/memory/working/checkpoints/_checkpoints.md`](../../../../../../../../../src/extensions/planning/content/.agents/memory/working/checkpoints/_checkpoints.md) is the canonical installed source for the optional Planning Extension's Checkpoints `entrypoint`. Its repository counterpart is the [Checkpoints `entrypoint`](../../../../../../../working/checkpoints/_checkpoints.md).
 
 The [Working state contract](../../../../../framework/memory/working.md) defines Checkpoints as current state for one active workstream that any future reader can use. The [transition contract](../../../../../framework/memory/transitions.md) owns durable-outcome integration and expiration.
 
 ## Contract
 
-- The title is followed by `## Where does this workstream stand, and what comes next?` and a short paragraph describing the folder.
+- The question is `## Where does this workstream stand, and what comes next?`.
 - Frontmatter uses #Extension, #Memory, #Working, #Checkpoint, and #Contextual to classify this Planning route.
 - Keep one Checkpoint for an active workstream when durable sources alone cannot support resumption. It records the current state, step and next steps, and changes with the work.
 - It carries #Active and #KeepInMind only while active and is refreshed after important state changes and context restoration
@@ -26,6 +26,5 @@ The [Working state contract](../../../../../framework/memory/working.md) defines
 
 ## Verification
 
-- Use the [payload integrity checks](../../../_payload.md#verification) for the Planning Extension source and metadata rendering.
-- Compare category rules with the repository counterpart outside Entries. Confirm Core alone has no Checkpoints category.
+- Confirm Core alone has no Checkpoints category.
 - Manually trace an active record through context restoration, transfer and closeout. Verify active tags expire, durable results leave the record and a sealed snapshot is conditional.

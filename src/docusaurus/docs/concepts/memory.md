@@ -32,11 +32,11 @@ This [record](../glossary.md#record) belongs in Crystallized because it states a
 | **Crystallized** | What accepted knowledge should remain current within this scope?            | `#CurrentTruth`           | Entrypoint at startup                             |
 | **Archived**     | What useful history should remain available without governing current work? | `#Contextual`, historical | Entrypoint on demand                              |
 
-"Entrypoint at startup" means the agent reads the state's entrypoint and its list of entries, not the records. Emerging is re-read at each refresh point because it's tagged `#KeepInMind`. [Loading and tags](loading-and-tags.md#what-loads-at-startup-in-a-fresh-install) defines these terms.
+"Entrypoint at startup" means the agent reads the state's entrypoint and its list of entries, not the records. Emerging is re-read at each refresh point because it's tagged `#KeepInMind`. [Loading and tags](loading-and-tags.md#what-loads-at-startup-in-a-fresh-install) defines the terms.
 
 The states describe how to treat material. They're not quality scores or required stages, and a record doesn't have to pass through every state.
 
-The table describes each state when present. [Installation](../getting-started/installation.md#choose-the-installed-routes) lets you select them. Essentials omits Archived. It keeps new Working records out of ordinary Git commits and leaves `_working.md` shareable. Already tracked files stay tracked. Generated `Entries` omit private contents. The CLI and normal file tools can still find and read those records locally. Working loads normally. Keep a copy of local notes you need on another machine.
+The table describes each state when present. [Installation](../getting-started/installation.md#choose-the-installed-routes) lets you select them, and explains how Essentials keeps new Working records out of ordinary Git commits. Private records load normally. Keep a copy of local notes you need on another machine.
 
 ### Working
 

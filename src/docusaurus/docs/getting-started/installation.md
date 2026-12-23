@@ -56,11 +56,9 @@ Previews, JSON output and unattended runs never ask. Older CLIs do not support c
 
 :::note[Path examples on this site]
 
-Path examples on this site use the default `.agents` context folder. With a custom folder, the loader, guide and ordinary categories follow it, and Memory keeps the same states and loading rules. Native Skills, settings and ownership stay in `.agents`. The host instructions and relative loader links follow the selected folder. Short route IDs stay the same, so use your folder's path only where a page spells one out. Growing or configuring your routes doesn't relocate an established installation.
+Path examples on this site use the default `.agents` context folder. With a custom folder, use your folder's path where a page spells one out. Short route IDs, Memory states and loading rules stay the same.
 
 :::
-
-The context folder is the main root. To keep your own documents in another folder without moving the context folder, register that folder as an outside route, as [Your own docs](your-own-docs.md) describes.
 
 ## Choose the installed routes
 
@@ -77,18 +75,16 @@ Essentials omits Guidance, Maps, Templates, and Archived Memory. You can add the
 
 Essentials keeps new Working records out of ordinary Git commits and leaves `_working.md` eligible for sharing. Already tracked files stay tracked. Generated `Entries` omit private contents. You can find and read local records with the CLI or your normal file tools. Commit the entrypoint and `.agents/open-forge*.json` files to share the route and its settings. The same sharing policy applies to any Custom route marked `~`. Git-ignore controls ordinary sharing, not local access.
 
-Custom shows one list, starting from your current choices in an existing workspace, or Essentials in a fresh one. Each row names a category, marks its action, and explains what it supplies. The focused detail explains what the action does.
-
-Press `+`, `~` or `-` to set the focused row, or space to move it to the next mark, then press Enter. Without key input, the numbered list explains each choice. Type edits such as `2+ 9~` and press Enter on an empty line to continue. It says `Type cancel to stop without changes.` Cancelling before application leaves files and settings unchanged.
+Custom shows one list, starting from your current choices in an existing workspace, or Essentials in a fresh one. Press `+`, `~` or `-` to set the focused row, then press Enter. Cancelling leaves files and settings unchanged. Two of the marks do more than add a category:
 
 - **`-` leave out** omits supplied defaults and releases their Framework management. Existing files, notes, and overwrite companions stay in place and remain routable.
 - **`~` add, keep contents out of Git** installs the route, records its sharing policy, then ignores its contents with an exception for its entrypoint. Other Git-ignore rules stay yours.
 
-The plan that follows says what happens to each existing file, such as `Entries would be updated` or `settings would be updated`. Only a whole-file swap says `replaced`.
+[Setup choices](/guides/cli#setup-choices) covers the other keys, terminals that can't read keys and the `--route` flags for scripts.
 
 ## Choose the frontmatter form
 
-Choose root fields or an `open-forge:` mapping for your workspace. Both are readable in every workspace. New files follow `.agents/open-forge.json`. A missing `frontmatter` setting means scoped.
+Open Forge writes a file's metadata as root fields or under an `open-forge:` mapping. Pick one form for your workspace. Both stay readable in every workspace:
 
 <Tabs groupId="frontmatter-form">
 <TabItem value="root" label="Root" default>
@@ -116,7 +112,7 @@ open-forge:
 </TabItem>
 </Tabs>
 
-Root keys are the recommended first choice unless settings already declare another preference. Choose the scoped form when other tools already use top-level frontmatter keys in your files. Both forms remain readable. `--frontmatter root` or `--frontmatter scoped` supplies the choice without its question. The [CLI reference](/guides/cli#setup-choices) defines metadata precedence and unattended combinations, and [metadata and file conditions](/guides/cli#frontmatter-and-metadata) explains how fields are read.
+Root keys are the recommended first choice unless settings already declare another preference. Choose the scoped form when other tools already use top-level frontmatter keys in your files. `--frontmatter root` or `--frontmatter scoped` supplies the choice without its question. The [CLI reference](/guides/cli#setup-choices) defines metadata precedence and unattended combinations, and [metadata and file conditions](/guides/cli#frontmatter-and-metadata) explains how fields are read.
 
 ## Configure an existing workspace
 
@@ -156,13 +152,13 @@ Clone the repository and follow the [local setup guide](/guides/development#link
 
 ## 2. Install the Framework
 
-Full Core supplies 20 Markdown files: `AGENTS.md`, `CLAUDE.md`, the loader, the guide for people in the context folder (`.agents/README.md` by default), the Core and Memory entrypoints, the `open-forge-cli` Skill, and its four supporting guides. The guides are `discovery.md`, `routes.md`, `packages.md`, and `common.md` under `.agents/skills/open-forge-cli/references/`, opened when needed. Essentials selects fewer routes, and Custom follows your selection. Records such as Decisions and Checkpoints, and workflow recipes, come from optional [Extensions](#add-extensions-optional) or from you.
+Your [route choice](#choose-the-installed-routes) decides which files you get. [What you install](../intro.md#what-you-install) lists all of them.
 
-The CLI records what it manages so it can update those files later. A manual copy supplies Full Core, which you can adapt by hand.
+The CLI records what it manages so it can update those files later.
 
 New installations use visible managed boundaries in `AGENTS.md` and
 `CLAUDE.md`. Keep your own instructions before or after the managed section.
-For example:
+For example, with the managed text shortened:
 
 ```md
 # Project instructions
@@ -171,9 +167,9 @@ Keep project-specific instructions here.
 
 # Open Forge
 
-Before starting a task, read `.agents/loader.md`.
-Use it to select every relevant scope, including nested scopes.
-Follow the loaded rules throughout the task.
+Open Forge provides the working rules and context for this workspace.
+
+Before you start or resume a task, read `.agents/loader.md` and follow it until the task is done...
 
 **End of Open Forge managed section.**
 
@@ -193,31 +189,21 @@ open-forge install --preset essentials
 
 Naming the preset previews that exact selection without setup questions. The second command asks about frontmatter unless a flag or declared preference supplies it, then shows the plan and asks before it writes. Use `full-core` instead when you want every built-in route. Add `--frontmatter root` or `--frontmatter scoped` to select the form explicitly. An explicit preset or form in an already installed workspace also needs `--configure`.
 
-An existing category entrypoint does not prevent first installation. If a file
-already occupies a bundled path in a selected route, such as `.agents/guidance/_guidance.md`, Install
-preserves its authored content in `_guidance.overwrite.md` and installs the
-Framework base. Existing overwrite content is kept after it. The base gets
-rebuilt navigation, while the overwrite remains yours. An existing native
-Skill at a bundled `SKILL.md` path also stays yours. Neither case requires
-`--force`.
-
-If your project already has `.agents/`, install can adopt its existing native
-Skills by filling missing metadata and adding navigation while preserving Skill
-bodies and support files. The plan shows the migration paths. No special
-migration flag or `--force` is needed for safe adoption. When the managed
-Framework still matches the embedded payload, run `open-forge install` again
-after adding a downloaded Skill to fill missing metadata or navigation.
+If your project already has `.agents/`, Install adopts it without `--force` or a
+migration flag. Content you wrote in a category entrypoint moves to an
+[overwrite companion](../concepts/customizing.md#overwrite-companions) next to the
+Framework file. Your native Skills keep their bodies and support files, and Install
+fills in missing metadata and navigation. The plan shows the migration paths.
+[Adopt an existing workspace](/guides/cli#adopt-an-existing-workspace) has the details.
 
 After upgrading the CLI in an already managed project, run
-`open-forge update --dry-run` and then plain `open-forge update`. Update
-reconciles older or edited Framework content it owns and also adopts compatible
-native Skills. It does not establish management, so use the install commands
-above for a first install into an unmanaged project, even when `.agents/`
-already exists.
+`open-forge update --dry-run` and then plain `open-forge update`. Update does
+not establish management, so use the install commands above for a first install
+into an unmanaged project, even when `.agents/` already exists.
 
 ### Manually, from a clone
 
-No CLI needed. The Framework is complete in [`src/open-forge`](../../../open-forge/). Clone the repository and copy it into your project:
+No CLI needed. The Framework is complete in [`src/open-forge`](../../../open-forge/). Clone the repository and copy it into your project. This gives you Full Core, which you can adapt by hand:
 
 ```sh
 git clone https://github.com/TheLithiumForge/open-forge.git
@@ -225,16 +211,11 @@ cp -R open-forge/src/open-forge/.agents /path/to/your-project/
 cat open-forge/src/open-forge/AGENTS.md >> /path/to/your-project/AGENTS.md
 ```
 
-If your harness reads `CLAUDE.md`, append `open-forge/src/open-forge/CLAUDE.md` to your project's `CLAUDE.md` as well. If the project already has a `.agents/` folder, merge the two by hand instead of copying over it.
+If your harness reads `CLAUDE.md`, append `open-forge/src/open-forge/CLAUDE.md` to your project's `CLAUDE.md` as well. If the project already has a `.agents/` folder, merge the two by hand instead of copying over it. For the smallest setup, copy only `.agents/loader.md` and `.agents/README.md`, then replace the loader's `Entries` with `- none - No entries - #Empty` before you add your own links.
 
 If an existing host still uses the legacy `<!-- open-forge:start -->` and
-`<!-- open-forge:end -->` pair, you do not need to migrate it by hand. Run
-`open-forge update --dry-run` to preview the conversion, then
-`open-forge update --automatic` to apply it under the normal update rules.
-Content outside the recognized managed section stays unchanged. See the
-[CLI reference](/guides/cli#update) for the complete boundary, recovery, and
-blocked-write behavior. `index` maintains routed metadata and navigation and
-does not convert these hosts.
+`<!-- open-forge:end -->` pair, you do not need to migrate it by hand.
+[Update](/guides/cli#update) converts it and keeps the content outside the managed section.
 
 ## 3. Review and commit
 

@@ -3,9 +3,6 @@ title: Reading installed files
 description: The conventions inside Extension files, so you can tell a Template from a Memory category from a workflow recipe at a glance.
 ---
 
-import Tabs from "@theme/Tabs"
-import TabItem from "@theme/TabItem"
-
 # Reading installed files
 
 Extension files follow a few conventions. Once you know them, you can open any installed file and tell what it's for, even if the CLI output didn't make it obvious.
@@ -16,6 +13,7 @@ The category a file lands in tells you its role. This tree uses the default `.ag
 
 ```text
 .agents/
+  directives/planning/work-records.md                       <- Directive: required behavior
   guidance/adaptive-collaboration.md                        <- Guidance: advice
   patterns/work-records.md                                  <- Pattern: a reusable shape
   templates/planning/task.md                                <- Template: copy this, don't follow it
@@ -28,11 +26,6 @@ The category a file lands in tells you its role. This tree uses the default `.ag
 
 Every Extension file except a native `SKILL.md` carries the `Extension` tag in its [frontmatter](../glossary.md#frontmatter), plus tags for its role:
 
-Choose root fields or an `open-forge:` mapping for your workspace. Both are readable in every workspace. New files follow `.agents/open-forge.json`. A missing `frontmatter` setting means scoped.
-
-<Tabs groupId="frontmatter-form">
-<TabItem value="root" label="Root" default>
-
 ```yaml
 ---
 description: Start a task record
@@ -40,27 +33,11 @@ tags: [Extension, Template, Planning, Task, Memory]
 ---
 ```
 
-</TabItem>
-<TabItem value="scoped" label="Scoped">
+That's the root form. In a workspace that uses the scoped form, the CLI writes the same fields under an `open-forge:` mapping. [Frontmatter](../concepts/loading-and-tags.md#frontmatter) shows both forms and explains the fields.
 
-```yaml
----
-open-forge:
-  description: Start a task record
-  tags: [Extension, Template, Planning, Task, Memory]
----
-```
+Look for the role tag: `Template`, `Directive`, `Guidance`, `Pattern`, `Workflow`, `Memory`, `Decision`, and so on. A `SKILL.md` keeps its harness's own frontmatter instead, with no Open Forge tags.
 
-</TabItem>
-</Tabs>
-
-Framework and Extension delivery uses the workspace's form for leading Open Forge metadata. Repository sources and fenced body examples stay unchanged. Native `SKILL.md` keeps its own metadata contract. [Installation](../getting-started/installation.md#configure-an-existing-workspace) explains how Configure converts unedited owned files while keeping and reporting edited files.
-
-When an `open-forge` mapping exists, root descriptions and tags belong to another tool. Open Forge does not merge them. `applyTo` is read at both locations, with equivalent sets counting once and conflicting sets rejected.
-
-Look for the role tag: `Template`, `Guidance`, `Pattern`, `Workflow`, `Memory`, `Decision`, and so on. A `SKILL.md` keeps its harness's own frontmatter instead, with no Open Forge tags.
-
-A `LoadNow` or `KeepInMind` tag would make a file load as soon as its parent [entrypoint](../glossary.md#entrypoint) (the `_{folder}.md` file that lists it under `Entries`) is read. First-party Extension files carry neither, so all of them are on demand. At startup, an agent sees at most a file's one-line entry in a parent entrypoint that's already loaded. It opens the file only when a task needs it.
+A `LoadNow` or `KeepInMind` tag makes a file load as soon as its parent [entrypoint](../glossary.md#entrypoint) (the `_{folder}.md` file that lists it under `Entries`) is read. Planning's Directive is the only first-party Extension file that carries one. [Startup visibility](index.md#startup-visibility) explains what an agent sees of a package before a task needs it.
 
 ## Templates: `{prompts}` and source guidance
 
@@ -98,8 +75,6 @@ A Memory category is an entrypoint that defines a kind of record. It arrives emp
 
 That's not a broken install. The category defines what a Decision, a Handoff, or an Observation is and the rules for writing one. Records appear as you and your agents create them, usually by copying the matching Template.
 
-A category has no loading tag. At startup, an agent sees only its one-line entry in the parent state's `Entries`, such as the Decisions entry in Crystallized. The category entrypoint and its records open on demand.
-
 ## Workflow recipes: Goal, Steps, Completion
 
 Every recipe has these three sections, in this order, and may add others:
@@ -112,15 +87,7 @@ Recipes are reached through the `use-workflow` Skill, not the loader. Ask your a
 
 ## Entrypoints: the `inherited` line
 
-Many Extension entrypoints add no rules of their own. They say so explicitly:
-
-```md
-## Axioms
-
-- inherited - No local axioms; loaded ancestor axioms remain active.
-```
-
-It means the entrypoint adds no rules of its own. It can still explain its folder and list its children. Every rule from the entrypoints above it still applies.
+Many Extension entrypoints add no rules of their own, and say so with an `inherited` line under `Axioms`. They can still explain their folder and list its children. Every rule from the entrypoints above them still applies, as [Axioms and inheritance](../concepts/routing.md#axioms-and-inheritance) describes.
 
 ## Package READMEs
 

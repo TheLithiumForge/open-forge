@@ -9,29 +9,20 @@ Explore an uncertain direction with concrete alternatives, useful questions, and
 
 - **[Package ID](../glossary.md#package-id):** `collaboration`
 - **Depends on:** Nothing
-- **Startup visibility:** This package adds one entry line in the Guidance [entrypoint](../glossary.md#entrypoint). The Guidance file and the Template stay on demand.
-
-These counts describe this package's own entries when their parent routes expose them in `Entries` and are read. Required packages add their own entries. Linked files stay on demand unless selected or required.
+- **[Startup visibility](index.md#startup-visibility):** This package adds one entry line in the Guidance [entrypoint](../glossary.md#entrypoint). The Guidance file and the Template stay on demand.
 
 ## Install
 
-Package files follow your installation choices. Essentials leaves out Templates, so Extension starters are skipped. [Restore the Templates category](index.md#if-your-setup-leaves-out-templates) if you want those starters.
+Minimal and Essentials leave out Guidance and Templates, so they skip this package's advice and its starter. [Restore both categories first](/guides/extensions#if-your-setup-leaves-out-templates) if you want them.
 
-Essentials also leaves out Guidance, so it skips this package's advice. If you want the advice too, preview `open-forge route init guidance --framework --dry-run`, then restore the category with `open-forge route init guidance --framework`.
-
-From your installed Open Forge workspace, preview the package and its required packages:
+Preview the package in your workspace, review the plan, then apply it:
 
 ```sh
 open-forge extension install collaboration --dry-run
-```
-
-Review the plan. Then apply it:
-
-```sh
 open-forge extension install collaboration
 ```
 
-The CLI installs required packages from the same [catalogue](../glossary.md#catalogue). See the [Extension guide](/guides/extensions#install-an-extension) for scripts using `--automatic`, updates, removal, or a local source.
+[Install, update, remove](index.md#install-update-remove) covers required packages, scripts and local sources.
 
 ## Why it exists
 

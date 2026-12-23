@@ -26,7 +26,7 @@ These optional Decisions and Documents `routes` follow the universal [route-scop
 
 Overlapping Decisions are consolidated, reshaped, or linked when their accepted rationale is compatible. Material divergence or competing accepted rationale is discussed instead of being merged silently. Rationale behind a replaced choice is archived or linked when it remains useful.
 
-Documents explain accepted current meaning well enough to use without reconstructing it from Decisions. A Decision links forward to the authoritative source that expresses its result, and that source links back when the rationale helps future work.
+The [accepted-state contract](../truth.md#current-views-decisions-and-history) defines how Documents, Decisions and the sources that express a result link to each other.
 
 Copy-ready creation sources belong in [Templates](../primitives/templates.md), not in the Documents `route`.
 

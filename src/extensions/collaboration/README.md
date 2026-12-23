@@ -21,6 +21,6 @@ Keep a brainstorm in an existing Emerging Memory scope until its outcomes are ac
 
 ## Install And Customize
 
-See the [installation guide](../../../docs/extensions.md). Copies of the Template are maintained independently.
+See [Review And Use](../README.md#review-and-use) for installation.
 
 Adaptive Collaboration keeps its installed path, `.agents/guidance/adaptive-collaboration.md`, after leaving Core. Existing workspaces may still have a Core-owned or edited copy. Inspect ownership and preview removal of the retired Core copy before installing this package. Preserve local changes. Matching bytes do not authorize ownership transfer. A fresh install has no such migration step.

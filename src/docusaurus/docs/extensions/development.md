@@ -12,25 +12,18 @@ The package installs three [workflow](../glossary.md#workflow) recipes. A recipe
 - **[Package ID](../glossary.md#package-id):** `development`
 - **Depends on:** [Workflow Support](workflows.md)
 - **Needed by:** [Task Coordination](orchestration.md), [Development Toolkit](development-toolkit.md)
-- **Startup visibility:** This package adds no entries to startup indexes. Its required Workflow Support package adds the `use-workflow` entry in Skills. Recipes open when a task selects them.
-
-These counts describe this package's own entries when their parent routes expose them in `Entries` and are read. Required packages add their own entries. Linked files stay on demand unless selected or required.
+- **[Startup visibility](index.md#startup-visibility):** This package adds no entries to startup indexes. Its required Workflow Support package adds the `use-workflow` entry in Skills. Recipes open when a task selects them.
 
 ## Install
 
-From your installed Open Forge workspace, preview the package and its required packages:
+Preview the package in your workspace, review the plan, then apply it:
 
 ```sh
 open-forge extension install development --dry-run
-```
-
-Review the plan. Then apply it:
-
-```sh
 open-forge extension install development
 ```
 
-The CLI installs required packages from the same [catalogue](../glossary.md#catalogue). See the [Extension guide](/guides/extensions#install-an-extension) for scripts using `--automatic`, updates, removal, or a local source.
+[Install, update, remove](index.md#install-update-remove) covers required packages, scripts and local sources.
 
 ## Why it exists
 

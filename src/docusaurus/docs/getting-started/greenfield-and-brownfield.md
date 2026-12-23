@@ -9,7 +9,7 @@ Open Forge works the same way in a brand-new project and in a ten-year-old codeb
 
 Either kind of project can include existing documents where they live. Use file Include for a document that should stay read-only input, or folder Include when Open Forge should maintain the folder, as [Your own docs](your-own-docs.md) describes.
 
-The base Framework gives you routing, loading, and your selected Core categories and Memory states. [Installation](installation.md#choose-the-installed-routes) explains Essentials, Full Core, and Custom. Several things on this page come from optional Extensions: Decisions from [Planning](../extensions/planning.md), and Vision and Architecture documents from [Project Documents](../extensions/project-documents.md). The [Development Toolkit](../extensions/development-toolkit.md) installs both, plus the Development and Flows and Scenarios packages.
+The base Framework gives you routing, loading, and your selected Core categories and Memory states. [Installation](installation.md#choose-the-installed-routes) explains the choices. Several things on this page come from optional Extensions: Decisions from [Planning](../extensions/planning.md), and Vision and Architecture documents from [Project Documents](../extensions/project-documents.md). The [Development Toolkit](../extensions/development-toolkit.md) installs both, plus the Development and Flows and Scenarios packages.
 
 |                                    | Greenfield: a new project                         | Brownfield: an existing codebase                         |
 | ---------------------------------- | ------------------------------------------------- | -------------------------------------------------------- |
@@ -40,15 +40,15 @@ Four principles guide adoption:
 
 ### Step by step
 
-Save your current work before adoption. For a trial, use a separate local clone and copy any additional local files you need. [Try it and undo a trial](installation.md#try-it-and-undo-a-trial) explains the saved baseline, how to restore changed tracked files, and how to remove only trial additions. Keep any work you want, and preserve an existing `.agents/` tree.
+Save your current work before adoption. [Try it and undo a trial](installation.md#try-it-and-undo-a-trial) explains how to try it in a separate clone and how to undo it.
 
 1. **Install the smallest setup with a dry run and review the diff.** Minimal
    writes the loader, Directives for your rules, Crystallized Memory for
    accepted knowledge, a short guide that also holds the file formats agents
    follow, which you may delete, and an Open Forge section in
    `AGENTS.md` and `CLAUDE.md` that keeps your content. The two folders start
-   empty. See [With the CLI](installation.md#with-the-cli) for
-   details, including how the CLI adopts an existing `.agents/` tree.
+   empty. [With the CLI](installation.md#with-the-cli) explains how it adopts an
+   existing `.agents/` tree.
 
    ```sh
    open-forge install --preset minimal --dry-run
@@ -101,10 +101,10 @@ No. Start with Minimal and one link to a document you already trust. Decisions b
 No. Installation adds a clearly marked Open Forge section and keeps everything you wrote. Other tools' rule files aren't touched. Read the combined instructions once, in case your rules and the loader's pull in different directions.
 
 **How much context does it add in a large repository?**
-Startup reads `AGENTS.md`, the loader, installed entrypoints tagged to load, and any files their rules require. Run `open-forge status` to estimate the tag-selected context in your workspace. Reading an entrypoint gives the agent its rules and one line per item. Linked files open when selected, tagged to load, or required by a loaded rule. Specialized rules live in [scopes](../concepts/scopes.md) that load when selected, and Memory records open when relevant. First-party Extensions add at most their entry lines at startup. Adding knowledge doesn't mean every task reads more of it.
+Startup reads `AGENTS.md`, the loader, installed entrypoints tagged to load, and any files their rules require. Run `open-forge status` to estimate the tag-selected context in your workspace. Reading an entrypoint gives the agent its rules and one line per item. Specialized rules live in [scopes](../concepts/scopes.md) that load when selected, and Memory records open when relevant. First-party Extensions add at most their entry lines at startup. Adding knowledge doesn't mean every task reads more of it.
 
 **What if the agent writes something wrong into Memory?**
-Everything is plain Markdown that you can inspect and correct. Tracked changes appear in `git diff`. Review new Git-ignored Working records directly with the CLI or your normal file tools. The rules keep unconfirmed findings in Emerging Memory and reserve Crystallized for what you accept. Tags alone never make something authoritative.
+Everything is plain Markdown that you can inspect and correct. Tracked changes appear in `git diff`. Git-ignored Working records don't, so open those files directly. The rules keep unconfirmed findings in Emerging Memory and reserve Crystallized for what you accept. Tags alone never make something authoritative.
 
 **We already keep ADRs. Do we switch to Decisions?**
 You don't have to. Keep your ADRs where they are and link them from the loader, or add a Map that points to them. Decisions from the Planning Extension are a convention, not a requirement.
@@ -113,6 +113,6 @@ You don't have to. Keep your ADRs where they are and link them from the loader, 
 Give each package or service its own scope, so its rules load only for work on it. A task that touches two packages selects both.
 
 **Does it work for a team?**
-Yes. Shared files live in the repository and get reviewed like code, and everyone's agents read the same rules. Essentials keeps new Working records out of ordinary Git commits and leaves `_working.md` eligible for sharing. Already tracked files stay tracked. Generated `Entries` omit private contents. You can find and read local records with the CLI or your normal file tools.
+Yes. Shared files live in the repository and get reviewed like code, and everyone's agents read the same rules. [Share with your team](share-with-your-team.md) covers what stays on each machine and how to share across repositories.
 
 **Next:** [Try the ten-minute guide](ten-minute-guide.md).

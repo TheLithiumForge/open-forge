@@ -73,8 +73,7 @@ open-forge:
   boundary. A focused leaf may otherwise use its cheapest decisive evidence
   plus directly affected regressions. An explicit Architecture, contract, or
   Task requirement remains binding even when this check selects focused
-  evidence. An unchanged exact predecessor may supply the beginning baseline
-  when its projects, executable, environment, counts, and result are recorded.
+  evidence.
 - Re-run the check when evidence changes the affected data, trust boundary,
   compatibility promise, reversibility, or likely harm. A changed profile or
   trigger is an evidence or architecture decision, not an excuse to silently

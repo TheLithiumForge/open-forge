@@ -9,27 +9,20 @@ Keep understandable, current project knowledge without duplicating it. Keep docu
 
 - **[Package ID](../glossary.md#package-id):** `project-documents`
 - **Depends on:** [Workflow Support](workflows.md)
-- **Startup visibility:** This package adds one entry line in Crystallized Memory for Documents. Workflow Support also adds the `use-workflow` entry in Skills. The category entrypoint, records, recipes, and Templates stay on demand.
-
-These counts describe this package's own entries when their parent routes expose them in `Entries` and are read. Required packages add their own entries. Linked files stay on demand unless selected or required.
+- **[Startup visibility](index.md#startup-visibility):** This package adds one entry line in Crystallized Memory for Documents. Workflow Support also adds the `use-workflow` entry in Skills. The category entrypoint, records, recipes, and Templates stay on demand.
 
 ## Install
 
-Package files follow your installation choices. Essentials leaves out Templates, so Extension starters are skipped. [Restore the Templates category](index.md#if-your-setup-leaves-out-templates) if you want those starters.
+If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters.
 
-From your installed Open Forge workspace, preview the package and its required packages:
+Preview the package in your workspace, review the plan, then apply it:
 
 ```sh
 open-forge extension install project-documents --dry-run
-```
-
-Review the plan. Then apply it:
-
-```sh
 open-forge extension install project-documents
 ```
 
-The CLI installs required packages from the same [catalogue](../glossary.md#catalogue). See the [Extension guide](/guides/extensions#install-an-extension) for scripts using `--automatic`, updates, removal, or a local source.
+[Install, update, remove](index.md#install-update-remove) covers required packages, scripts and local sources.
 
 ## Why it exists
 
@@ -61,7 +54,7 @@ The Vision and Architecture workflows add one discipline that matters for both: 
 
 A Document is one coherent, current explanation of a subject, written so readers don't have to piece its meaning together from past decisions. When a Document names another source as [authoritative](../glossary.md#authoritative-source), it follows that source instead of duplicating it.
 
-Documents are kept top-down. Top-level Documents give an overview of the whole and summarize each narrower Document they link to. A narrower Document explains its own part in more detail and links back up. A Document links to a Decision when that Decision's reasoning helps. When accepted knowledge changes a narrower Document, the rules ask for the summaries above it that no longer match to be updated too. [The document flow](document-flow.md) shows it with an example.
+Documents are kept top-down, with an overview on top and the detail below, and a change is meant to reach every level it affects. [The document flow](document-flow.md) shows it with an example.
 
 ### The Vision recipe: `vision.md`
 

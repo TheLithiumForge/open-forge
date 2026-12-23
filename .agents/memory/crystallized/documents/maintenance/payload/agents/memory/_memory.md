@@ -9,13 +9,13 @@ open-forge:
 
 ## Source
 
-[`src/open-forge/.agents/memory/_memory.md`](../../../../../../../../src/open-forge/.agents/memory/_memory.md) is the canonical installed Memory `entrypoint`. The repository [Memory `entrypoint`](../../../../../../_memory.md) dogfoods the same authored contract and adds repository-local generated `Entries`.
+[`src/open-forge/.agents/memory/_memory.md`](../../../../../../../../src/open-forge/.agents/memory/_memory.md) is the canonical installed Memory `entrypoint`. Its repository counterpart is the [Memory `entrypoint`](../../../../../../_memory.md).
 
 The [Memory architecture](../../../../framework/memory/_memory.md), [Memory model](../../../../framework/memory/model.md), four routed state contracts, [transition contract](../../../../framework/memory/transitions.md), and [accepted-state contract](../../../../framework/truth.md) define coherent Framework meaning beyond runtime instructions.
 
 ## Contract
 
-- The title is followed by `## What is worth remembering for current or future work?` and a short paragraph describing the folder.
+- The question is `## What is worth remembering for current or future work?`.
 - Frontmatter keeps #LoadNow and #Memory. The root defines self-growing Markdown state for continuity, accepted knowledge, candidates and history, with useful records and scopes added without a structural ceiling.
 - A record need not pass through every state.
 - The two Axioms groups, `What to keep` and `Where it goes`, retain capture thresholds, source visibility, integration timing, placement and state transitions.
@@ -43,9 +43,8 @@ These are maintainer facts for CLI selection and loading, not requirements on ca
 
 ## Verification
 
-- Use the [payload integrity checks](../../_payload.md#verification) for shipped Memory bytes and metadata rendering.
 - [SourceLoadingClosureResolverTests](../../../../../../../../src/cli/tests/unit/OpenForge.Cli.Core.UnitTests/Framework/Sources/Loading/SourceLoadingClosureResolverTests.cs) cover required loading, continuity and unselected branches.
-- Compare shared authored source and repository rules outside Entries. Review state independence, Working's saving Axioms and Extension separation manually.
+- Review state independence, Working's saving Axioms and Extension separation manually.
 - Check preset selection and navigation in isolated fixtures. Validate links directly for contract-only changes. Do not run maintenance commands against the source tree to manufacture installation evidence.
 
 ## Entries

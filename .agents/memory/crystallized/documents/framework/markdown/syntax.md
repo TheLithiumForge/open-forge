@@ -61,15 +61,9 @@ managed instructions or imports
 
 The heading and footer are ordinary Markdown blocks, but the managed-host
 contract assigns them boundary meaning. Markdown between them remains ordinary
-instructions or imports. Boundary recognition is structural, so fenced code,
-quoted blocks, nested lists, and inline examples do not claim host ownership. An
-incomplete heading and footer pair does not extend ownership to the end of the
-file.
-
-Existing exact `<!-- open-forge:start -->` and `<!-- open-forge:end -->` lines
-remain input-only compatibility for managed hosts. They are not canonical
-output. The generated `Entries` contract separately retains exact historical
-guard comments as input-only migration data. Index does not emit them.
+instructions or imports. The [compatibility boundary](compatibility.md#generated-guard-migration-input)
+defines how readers recognize this boundary, and which historical comments they
+still accept as input. Those comments are not canonical output.
 
 Generated Entries use heading boundaries, with no comment tokens.
 
@@ -252,7 +246,7 @@ Open Forge-authored tags:
 - Contain only letters, numbers, and internal hyphens
 - Appear only when they improve selection, classification, loading, or retrieval
 
-The [loader](../../../../../loader.md#defined-tags) is authoritative for reserved tag meanings. Ordinary tags remain routing and search signals unless a loaded source explicitly defines more.
+The loader is authoritative for the [loading tags](../../../../../loader.md#change-what-agents-use) and the [acceptance and synchronization tags](../../../../../loader.md#use-what-you-read). The installed [workspace guide](../../../../../../src/open-forge/.agents/README.md#terms) defines the composition tags #Core, #Memory and #Extension. Ordinary tags remain routing and search signals unless a loaded source explicitly defines more.
 
 Install may add the `Workspace` search tag only when a new required ordinary
 completion needs classification. It does not synthesize loading, behavior,
@@ -272,9 +266,9 @@ For example:
 
 CommonMark Setext headings may be discovered and selected structurally by the
 new CLI. They do not become canonical Open Forge authoring or equivalent
-semantic sections merely because the parser represents them as headings. Parser
-extensions do not add other public heading forms without a later compatibility
-decision.
+semantic sections merely because the parser represents them as headings. The
+[compatibility boundary](compatibility.md#accepted-new-cli-structural-headings)
+defines which heading forms count.
 
 The component source that requires a named section defines its meaning. Markdown syntax alone does not make `Axioms` binding or another heading semantically active.
 

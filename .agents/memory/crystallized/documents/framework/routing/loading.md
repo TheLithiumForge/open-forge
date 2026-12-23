@@ -11,7 +11,7 @@ open-forge:
 
 This document is authoritative for the loading model that turns visible `routes` into baseline context, context that needs refreshing, and selected context.
 
-The [loader](../../../../../loader.md#defined-tags) remains authoritative for the exact reserved tag wording installed in a workspace. This document explains the complete current model and its relationships. Component sources decide which of their own `routes` deliberately carry a load-policy tag.
+The [loader](../../../../../loader.md#change-what-agents-use) remains authoritative for the exact reserved tag wording installed in a workspace. This document explains the complete current model and its relationships. Component sources decide which of their own `routes` deliberately carry a load-policy tag.
 
 The [File Conditions](#file-conditions) section defines how an optional `applyTo` condition filters this model by the files a task works on.
 

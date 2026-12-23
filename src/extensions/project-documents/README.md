@@ -21,12 +21,10 @@ Maintain understandable current project knowledge without duplicating it. Keep d
 
 Use a general Document for a current explanation. Add specialized documents only when their questions need separate maintained answers. This is not a required document set.
 
-Documents are kept top-down. Top-level Documents give an overview of the whole and summarize the narrower Documents they link to. Each narrower Document explains its own part in more detail and links back up. When a Decision changes a narrower Document, the summaries above it are updated too.
+Documents are kept top-down, and a change to a narrower Document also updates the summaries above it. The Documents category has the rule.
 
 Drafts remain candidates until accepted. Existing documentation need not move into Memory. The optional Documents category loads on demand, and the package works without Planning or its Decision convention. Link to rationale wherever the workspace already keeps it.
 
 ## Install And Customize
 
-Use the complete source catalogue so dependencies resolve together. See the [installation guide](../../../docs/extensions.md) for managed and manual setup.
-
-Keep or remove the methods, categories, and starter files that fit the workspace. Review dependent references and user-created descendants before removal. Template copies remain independent. Deleting a starter never means deleting the work created from it.
+See [Review And Use](../README.md#review-and-use) for installation, and [Packaging Does Not Change Meaning](../README.md#packaging-does-not-change-meaning) before you remove part of the package.

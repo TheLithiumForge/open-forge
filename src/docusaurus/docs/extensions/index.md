@@ -26,13 +26,13 @@ An Extension is a way to ship files. Routed files take on the meaning of the [ro
 | [Task Coordination](orchestration.md)                     | `orchestration`             | Coordinate related tasks, dependencies, and the combined result                                      | Development, Observations and Handoffs, Planning |
 | [Development Toolkit](development-toolkit.md)             | `development-toolkit`       | Install Project Documents, Planning, Flows and Scenarios, and Development together                   | Those four                                       |
 
-Package files follow your installation choices. Essentials leaves out Templates, so Extension starters are skipped. [Restore the Templates category](#if-your-setup-leaves-out-templates) before choosing a package for its starters.
+Package files follow your installation choices. Minimal and Essentials leave out Templates, so they skip the starters from Extensions. Minimal also leaves out Patterns and Skills, so it skips workflow recipes too. [Restore the Templates category](/guides/extensions#if-your-setup-leaves-out-templates) before choosing a package for its starters.
 
 **Not sure where to start?** If you work on an existing codebase, start with [Planning](planning.md) for its Decisions: they keep the reasons behind changes, which the code alone rarely records. Core Templates is a good first pick if you want to write your own workspace content. Development Toolkit covers the common document, planning, scenario, and development set. Task Coordination stays outside the Toolkit. Choose it when you coordinate several related tasks and need to verify their combined result.
 
 ## Why Extensions exist
 
-Full Core supplies 20 Framework Markdown files. They include `AGENTS.md`, `CLAUDE.md`, the loader, the guide for people, six Core category entrypoints, five Memory entrypoints, and the `open-forge-cli` Skill with its four reference files. Essentials and Custom follow your [installation choices](../getting-started/installation.md#choose-the-installed-routes). The CLI also keeps settings and an [ownership record](../glossary.md#ownership-record) for maintenance. Methods for planning, documenting, developing, or coordinating agents ship as optional packages you choose. Records such as Decisions and Checkpoints, workflow recipes, and starter Templates come from an Extension or from you.
+The base Framework supplies the loader, the category entrypoints and a Skill that teaches agents the CLI, as [What you install](../intro.md#what-you-install) shows. Methods for planning, documenting, developing, or coordinating agents ship as optional packages you choose. Records such as Decisions and Checkpoints, workflow recipes, and starter Templates come from an Extension or from you.
 
 Three rules shape the [catalogue](../glossary.md#catalogue):
 
@@ -44,22 +44,7 @@ Each package page has an installation step, explains why the package exists, and
 
 ## How they fit together
 
-Arrows point from a package to what it needs:
-
-```text
-core-templates            -> (none)
-collaboration             -> (none)
-scenarios                 -> (none)
-observations-and-handoffs -> (none)
-workflows                 -> (none)
-project-documents         -> workflows
-planning                  -> workflows
-development               -> workflows
-orchestration             -> development, observations-and-handoffs, planning
-development-toolkit       -> development, planning, project-documents, scenarios
-```
-
-Workflow Support installs once, however many packages need it.
+The table above lists what each package depends on. Workflow Support installs once, however many packages need it.
 
 Project Documents and Planning also work together. Decisions record changes, and Documents are kept top-down, from an overview of the whole to the detail of each part. [The document flow](document-flow.md) explains it.
 
@@ -69,6 +54,7 @@ Package content follows the Framework’s selected main root, with native Skills
 
 | Kind of file    | Lands in                                            | What it is                                                                                                             |
 | --------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Directive       | `.agents/directives/<package>/`                     | Required behavior that applies once a task selects its scope.                                                          |
 | Guidance        | `.agents/guidance/`                                 | Advice for a recurring situation, read on demand.                                                                      |
 | Pattern         | `.agents/patterns/`                                 | A reusable shape, read on demand.                                                                                      |
 | Template        | `.agents/templates/<folder>/`                       | A starter you copy and adapt, in its package's folder, such as `core/` or `planning/`. Never followed as instructions. |
@@ -76,42 +62,13 @@ Package content follows the Framework’s selected main root, with native Skills
 | Workflow recipe | `.agents/skills/use-workflow/references/<package>/` | A step-by-step method, reached through the `use-workflow` Skill.                                                       |
 | Native Skill    | `.agents/skills/<name>/SKILL.md`                    | A capability in your harness's native Skill format.                                                                    |
 
-No first-party Extension file carries a loading tag (`LoadNow` or `KeepInMind`). At startup, an agent sees at most a one-line entry for a package file in an entrypoint that's already loaded, such as a Memory state. Entries in Guidance, Patterns or Skills show up when a task opens that entrypoint. The file itself opens on demand, when a task selects it.
-
 [Reading installed files](reading-installed-files.md) explains the conventions you'll see inside them, such as `{prompts}` in Templates and the `none` placeholder in empty categories.
 
-## If your setup leaves out Templates
+### Startup visibility
 
-Package files follow your installation choices. Essentials leaves out Templates, so it skips starter files from Extensions. Core Templates and Flows and Scenarios contain only starters. Planning installs its other enabled content, but skips its starters while Templates is left out.
+At startup, an agent sees at most a one-line entry for a package file in an entrypoint that's already loaded, such as a Memory state. Entries in Guidance, Patterns or Skills show up when a task opens that entrypoint. The file itself opens on demand, when a task selects it or a loaded rule requires it. Planning's Directive is the only first-party file with a loading tag. It loads once a task selects the Planning Directives.
 
-A fully excluded package is recorded as installed without copying package files. The result names the skipped files and excluded category and suggests a restoration preview.
-
-Plans and receipts also name packages with only some files excluded, including Planning and Workflow Support when their starters are skipped. The guidance previews restoring the category, then updating each affected package. Its commands keep the selected workspace and any local source.
-
-Restore the Templates category first if you want those starters. Preview the restoration, review the plan, then apply:
-
-```sh
-open-forge route init templates --framework --dry-run
-open-forge route init templates --framework
-```
-
-Then preview and install the package:
-
-```sh
-open-forge extension install core-templates --dry-run
-open-forge extension install core-templates
-```
-
-For a script or another non-interactive package install, add `--automatic` to the package command.
-
-If Planning is already installed without its starters, restore Templates using the preview and apply commands above. Then preview its update, review the plan, and apply:
-
-```sh
-open-forge extension update planning --dry-run
-open-forge extension update planning --automatic
-```
-
-Use the affected package's ID and the same `--source` when updating from a local catalogue.
+Each package page counts the entries of that package alone. Required packages add their own.
 
 ## Install, update, remove
 
@@ -131,9 +88,9 @@ open-forge extension install planning
 
 For a script or another non-interactive apply, add `--automatic`.
 
-The CLI has the first-party catalogue built in, so you don't need a checkout of the repository. Its [ownership record](../glossary.md#ownership-record), `.agents/open-forge.lock.json`, records what it installed so later updates can tell package files apart from your changes.
+The CLI has the first-party [catalogue](../glossary.md#catalogue) built in, so you don't need a checkout of the repository. It installs the packages yours requires from the same catalogue. Its [ownership record](../glossary.md#ownership-record), `.agents/open-forge.lock.json`, records what it installed so later updates can tell package files apart from your changes.
 
-The [Extension guide](/guides/extensions) covers installing, updating, removing, installing by hand, and creating your own package.
+The [Extension guide](/guides/extensions) covers local sources, updating, removing, installing by hand, and creating your own package.
 
 ## None of it is required
 
