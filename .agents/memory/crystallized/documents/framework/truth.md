@@ -13,7 +13,7 @@ This document defines how Open Forge distinguishes unsettled context from accept
 
 It is not another runtime primitive or Memory state. It connects existing authority, truth-status, synchronization, and recorded-state contracts.
 
-The [loader](../../../../loader.md#defined-tags) remains authoritative for the exact installed meanings of #Contextual, #CurrentTruth, and #Evergreen. This current view explains how those independent properties work together across Core, Memory, workspace routes, documents, and declared external systems.
+The [loader](../../../../loader.md#use-what-you-read) remains authoritative for the exact installed meanings of #Contextual, #CurrentTruth, and #Evergreen. This current view explains how those independent properties work together across Core, Memory, workspace routes, documents, and declared external systems.
 
 ## Independent Properties
 
@@ -66,9 +66,7 @@ When accepted direction changes current state:
 
 The current authoritative source states the accepted concept well enough to use on its own. A linked decision explains why when useful rationale exists. This is limited overlap at distinct entry boundaries, not competing authority.
 
-The [Memory transition contract](memory/transitions.md#integration-and-closeout) defines reconciliation across durable outcomes, temporary continuation state, and unsettled reusable findings. The [Core primitive model](primitives/model.md) defines the distinct questions answered by Directives, Guidance, Patterns, Skills, Templates, and Map `routes`. Workflow recipes remain useful procedures selected and followed through the native Skill mechanism; they are not a separate Core primitive.
-
-Selection remains distinct from execution. A native Skill selects a Workflow recipe when its goal fits; following its Steps is execution under the Skill's native contract, active Directives, and current user direction.
+The [Memory transition contract](memory/transitions.md#integration-and-closeout) defines reconciliation across durable outcomes, temporary continuation state, and unsettled reusable findings. The [Core primitive model](primitives/model.md) defines the distinct questions answered by Directives, Guidance, Patterns, Skills, Templates, and Map `routes`. The [Workflows document](primitives/workflows.md#composition) explains how a recipe is selected and followed through a native Skill.
 
 ## Current Views, Decisions, And History
 

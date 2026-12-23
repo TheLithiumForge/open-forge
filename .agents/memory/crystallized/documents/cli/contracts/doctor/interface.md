@@ -7,7 +7,14 @@ open-forge:
 
 # Doctor Interface Contract
 
-The local-reference domain also checks [comment links](../shared/source-references/interface.md#comment-links) in eligible workspace files. Missing paths and fragments keep their existing finding kinds. Git file moves, heading changes, section content matches and unique slugs retain separate evidence for review.
+Doctor is a read-only command that checks all known structural and
+lifecycle conditions in one exact workspace. It reports what it checked, what it
+couldn't check safely, what it found and which action to take next.
+
+See the [shared rules](../_contracts.md#shared-rules).
+
+For example, if a linked file moved, Doctor can show the evidence for the
+move and suggest a Repair command. It never runs that command.
 
 ## Workspace Layout
 
@@ -44,47 +51,31 @@ destination. Existing file-include wording and severity remain independent,
 including simultaneous file and directory registration. Outside condition is a
 typed fact, never inferred from message text or the included-file marker.
 
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
 ## Status And Authority
 
-This file is the accepted current Crystallized authority for the public `doctor`
-Interface Contract. The CLI is available as a public beta. [CLI Distribution](../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work. This contract owns the exact
-syntax, accepted global flags, fixed diagnostic domains, finite detectable
-catalogue, coverage and status meanings, output projections, errors, examples,
-non-goals, and public verification.
+This is the current Crystallized Interface Contract for `doctor`.
 
-The sibling [Behavior Contract](behavior.md) defines the deterministic,
-technology-neutral operation behind this surface. The [Global CLI Flags](../shared/global-flags/interface.md)
-contract defines the six global flags once. The [Source References](../shared/source-references/interface.md)
-contract remains the authority for source identity wherever a diagnostic finding
-reports a source.
+The [Behavior Contract](behavior.md) defines how Doctor runs its checks.
+Use [Source References](../shared/source-references/interface.md) for source
+identity in findings.
 
 The [Shared Result Coordinates](../shared/result-coordinates/interface.md) define
 the exact shared JSON result schema and numeric exit mapping. The accepted [CLI
-Architecture](../../architecture.md) defines parser roles, filesystem identity,
-hashing and concurrency constraints, resource boundaries, and C# and .NET Native
-AOT structure. The required evidence boundary covers source-generated
-YamlDotNet and STJ serialization, fixed Markdig where used, real `System.IO`,
-Native AOT, OS locking, isolated tests, and package journeys. [CLI Distribution](../../distribution.md)
-records qualified platforms and publication evidence, and [CLI Development](../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work. No Technical Design file exists
-for Doctor, and this contract does not duplicate those mechanics or constitute
-execution proof.
+Architecture](../../architecture.md) defines parser roles, filesystem aliases
+and physical identity, hashing and concurrency constraints, resource limits,
+lifecycle changes and C# and .NET Native
+AOT structure. Doctor has no local Technical Design. See
+[Public Verification](#public-verification) for the required checks.
 
 ## Help
 
 The purpose sentence is: Diagnose workspace, route, link, and managed-file problems without changing files.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge doctor [options]
 ```
-
-Follow the [shared help template](../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
 
 ## Forgiving Maintenance
 
@@ -155,119 +146,68 @@ Doctor uses the shared completion eligibility and rename observations defined by
 
 A partial header in the other form is completed in its existing form, keeping supplied bytes exact, so it uses the eligible missing-fields row and `open-forge index`.
 
-Keep one finding for each occurrence or malformed physical source. Do not emit both target-missing and target-renamed for the same link. Missing metadata remains a warning until completed. A proven rename is a warning with an exact proposal. Diagnostic errors do not make completed diagnosis a failed process. Native Skill and managed metadata retain their existing authoring or managing Update actions.
+Keep one finding per occurrence or malformed physical source. Never report
+both target-missing and target-renamed for one link. Report a missing target
+inside generated Entries once, as the stale entry Index removes. Missing
+metadata stays a warning until completed. A proven rename is a warning with
+an exact proposal. Native Skill and managed metadata keep their existing
+authoring or managing Update actions.
 
-Choose one Next from existing safety/recovery limits, safe Repair, eligible Index, guided Repair, then exact manual editing. Doctor prints no Next when nothing remains. Each explanation says what is wrong and its action line says what to do, without repeating a sentence. A missing target inside a generated Entries region is reported once, as the stale entry Index removes. Use fresh facts after every maintenance operation. Retain selected workspace coordinates. No-Git and already-indexed cases still diagnose links, but do not claim proof when no old identity remains. The end-state rule is complete Doctor coverage with no warnings or errors after all printed operations and explicit choices or edits. The [wire inventory](../../technical-designs/forgiving-maintenance.md#safety-and-wire-inventory) is exhaustive and additive within schema 3.
+Explain the problem once, then give the action on its own line. Use fresh
+facts after each operation and keep the selected workspace. After all
+printed operations, choices and edits, Doctor must have complete coverage
+with no warnings or errors. With no Git or after indexing, still diagnose
+links. Don't infer a rename when no old identity survives.
+The [wire inventory](../../technical-designs/forgiving-maintenance.md#safety-and-wire-inventory)
+is exhaustive and additive within schema 3.
 
 Doctor and Repair use the same current Entries identity records and admitted candidates. One newly generated successor row does not contradict Git-backed proof, while metadata-only proof retains its stricter identity rule. Weak reasons stay with their own link. Protected sources and targets never become safe relinks.
 
-Every incomplete result starts with `Doctor could not finish <K> checks.`, using `1 check` for one unfinished check. If the count is unavailable, use `Doctor could not finish.` Append known finding counts without saying `No problems found.` Exit codes and the JSON shape remain unchanged.
-
-When Git times out, say `Rename evidence did not finish in time, so renamed files could not be proven. Run the command again.` Suppress missing-target findings until Git can establish the evidence, report incomplete reference coverage, and retry the complete Doctor request, including its workspace. A clean Doctor prints no Next.
+When Git times out, say `Rename evidence did not finish in time, so renamed files could not be proven. Run the command again.`
+Suppress missing-target findings until Git can establish the evidence. Report
+incomplete reference coverage and offer the full Doctor request again,
+including its workspace. This changes neither exit codes nor JSON shape.
 
 ## Purpose And Boundary
 
-`doctor` diagnoses the complete known structural and lifecycle surface of one
-exact workspace without changing it. It reports what was checked, what could not
-be checked safely, what was found, and which kind of next action is appropriate.
-
-Doctor is one read-only operation. It is stateless and deterministic for the
-same CLI payload, workspace bytes, and explicit input. It does not prompt. It
-does not repair, plan, index, clean up, install, upgrade, remove, adopt, or
-otherwise change anything.
+Doctor is stateless. With the same CLI payload, workspace bytes and input,
+it gives the same result. It never prompts or makes changes. See
+[read-only safety](behavior.md#read-only-safety) for the limits on checks
+and proposals.
 
 The operation always uses these six diagnostic domains, in this order:
 
 | Order | Domain                                                   | Boundary                                                                                                                                                                                                                         |
 | ----- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1     | `workspace and entry`                                    | Establish the selected workspace, main-root boundary, Loader, entrypoints, source identity, parsing, reachable roots, and the Workspace Library record, every registered source-root inventory, and registered-projection facts. |
-| 2     | `recovery and residual state`                            | Report exact named workspace and legacy final bundles and incomplete drafts, with one semantic final-ZIP integrity check and Cleanup guidance.                                                                                               |
+| 2     | `recovery and residual state`                            | Report exact named workspace and legacy final bundles and incomplete drafts, with one semantic final-ZIP integrity check and Cleanup guidance.                                                                                   |
 | 3     | `routes, metadata, overwrites, and generated navigation` | Compare authored topology and metadata with derived route relationships and generated `Entries`.                                                                                                                                 |
 | 4     | `local references`                                       | Inspect supported authored local references, target and fragment resolution, containment, and bounded repair evidence.                                                                                                           |
 | 5     | `Framework lifecycle`                                    | Diagnose the installed or absent Framework payload, Framework ownership claims, managed files and regions, trust, ownership boundaries, and recovery evidence.                                                                   |
 | 6     | `Extension lifecycle`                                    | Diagnose the `extensions` claims of the ownership lock, manifests, managed files, dependencies, source availability, catalogues, ownership, and registration evidence.                                                           |
 
+The two lifecycle domains and the Library checks follow the shared
+[ownership and target checks](../../shared-operation-contract.md#ownership-and-target-checks).
+
 All six domain groups remain in the result. A dependent domain reports
 `incomplete` or `blocked` coverage when an earlier boundary prevents trustworthy
 work; it does not disappear.
 
-## Ownership And Current Target Boundary
-
-Ownership is read from `.agents/open-forge.lock.json` through the shared forgiving
-reader. Framework, Extension, and Library claims remain separate. Neither the
-old lifecycle document nor the old Library record supplies ownership facts.
-An absent, unreadable, nonordinary, malformed, or uninterpretable lock supplies
-no usable claims and produces an informational ownership observation, without
-blocking the command or reconstructing ownership from files. Read-only commands
-never create or repair the lock. Actual source, target, route, and recovery
-boundaries still determine their own coverage and findings.
-
-Target comparison uses actual disk content against current intended content:
-the running embedded Framework payload, or the currently read exact Extension
-source recorded by its owner. A recorded version or stored content hash does not
-gate comparison. Missing targets remain `missing`; unavailable reads or intended
-sources remain `unavailable`; unsafe physical or Markdown boundaries remain
-`blocked`. Comparable content is `current` when equal and `changed` otherwise.
-The existing immutable `open-forge-markdown-v1` policy normalizes line endings
-and eligible generated content only; authored whitespace and final-newline
-choices remain significant. Non-Markdown Extension payloads use exact bytes.
-Comparison evidence is computed during the invocation and stores no baseline.
-
-Intended content is the selected payload rendered in the workspace's frontmatter
-form before the existing comparison policy is applied. An unedited owned target
-in the other form reports the existing changed-target findings with Update
-advice. Invalid settings retain the existing invalid or unavailable boundary.
-
-Root managed hosts compare only their `open-forge` region. Scoped Framework
-entrypoints use the existing canonical payload alignment; ambiguous or missing
-alignment makes intended comparison unavailable. Generated Entries compare with
-the current authored route projection, without consulting stored fingerprints.
-
-The existing lifecycle vocabulary remains a presentation of observed coverage.
-`absent` still requires independent complete footprint and recovery inspection;
-no lock or matching file alone proves absence or ownership. Readable claims may
-remain reportable while their source is unavailable. An unavailable lock yields
-an observation, not an installation error or a trusted empty inventory.
-
-The CLI distribution embeds Framework and first-party Extension assets with
-deterministic inventory and hash proof. That proof identifies distributed source
-assets; it is not evidence of a selected workspace's current installation or of
-a proven runtime implementation.
-
 ## Syntax
-
-The complete public command form is:
 
 ```text
 open-forge doctor [global flags]
 ```
 
-`doctor` has no positional operands and no doctor-specific flags. It accepts no
-aliases, domain filters, caps, include or exclude selectors, repair or fix flag,
-wizard flag, or prompt request. The only applicable flags are the six shared
-global flags:
+Doctor accepts only the [six global flags](../shared/global-flags/interface.md#accepted-flags).
+Their shared syntax, defaults, repetition, composition, terminal modes and
+errors apply.
+Doctor accepts no operands, aliases, domain filters, caps, include or
+exclude selectors, repair, fix, wizard or prompt flags. This rules out
+`--automatic`, `--dry-run` and `--relink`.
 
-```text
---workspace <path>
---format <text|json>
---detail <minimal|standard|full|debug>
---detail debug
---help
---version
-```
-
-The shared contract defines their value grammar, defaults, repetition,
-composition, terminal behavior, and errors. Doctor does not redefine them or
-make `--automatic`, `--dry-run`, or `--relink` global. Those spellings are not
-accepted by Doctor.
-
-An omitted global flag uses the shared default. Repeated Boolean global flags
-retain the shared idempotent behavior. Repeating `--workspace` or `--detail`
-retains the shared invalid-repetition rule. `--help` and `--version` are
-terminal informational modes, are mutually exclusive, and stop before workspace
-resolution or diagnosis. A domain operand or doctor-specific flag remains
-invalid in either terminal mode. Other well-formed global flags may be no-ops in
-that terminal mode as defined by the shared contract.
+Even with `--help` or `--version`, a domain operand or Doctor-specific flag
+is invalid. Valid terminal requests stop before workspace selection.
 
 ## Workspace Selection
 
@@ -367,11 +307,17 @@ with manual next action. Its exact explanation is
 `<key> entry <path> no longer exists.` Its exact next action is
 `Remove or update <key> entry <path> in .agents/open-forge.json.`
 
-The informational `workspace.settings-version-unknown` finding has title
-`Workspace settings version is not recognized` and exact explanation
+An unrecognized settings version produces one informational
+`workspace.settings-version-unknown` finding. Its title is
+`Workspace settings version is not recognized`. Its exact explanation is
 `.agents/open-forge.json declares schemaVersion <version>, which this CLI does not recognize. This CLI uses the settings keys it knows.`
-It has no action, does not reduce coverage or raise the result status, and
-does not prevent understood settings keys from taking effect.
+It has no action and doesn't reduce coverage or raise the status. Doctor
+still uses the keys it understands, including link exclusions.
+
+Doctor checks [comment links](../shared/source-references/interface.md#comment-links)
+in eligible workspace files. Missing paths and fragments keep their existing
+finding kinds. Git file moves, heading changes, section content matches and
+unique slugs each have separate evidence for review.
 
 The local-reference domain admits supported Markdown sources, eligible comment-bearing files and local
 target paths that are both lexically and physically contained by the selected
@@ -393,10 +339,10 @@ The following catalogue is the complete first-release set of detectable finding
 kinds. A domain may also report a limitation or coverage boundary when the
 declared check cannot be trusted. A fact that is valid and needs no action is
 represented as an informational finding where that distinction helps the user.
-The Workspace Library kinds remain in `workspace and entry`; Doctor retains six
-domains. Ownership observations replace legacy document-admission findings.
-Unused legacy identifiers may remain internal during the migration and do not
-establish an emission path or a current document gate.
+Ownership findings replace checks for missing or malformed legacy Framework
+and Extension lifecycle documents or sections and Library records. Internal
+identifiers for those retired checks can stay during migration. They never
+trigger findings or gate diagnosis.
 
 ### Workspace And Entry
 
@@ -428,9 +374,10 @@ establish an emission path or a current document gate.
 
 ### Workspace Libraries
 
-The following finite subcatalogue belongs to the existing `workspace and entry`
-domain. It diagnoses only typed Workspace Library evidence and does not add a
-seventh Doctor domain:
+Library findings belong to `workspace and entry`. Their typed subjects and sources
+identify the Library ID, source root, mapping, projection or residual.
+See [Library checks](behavior.md#workspace-library-subcatalogue) for coverage
+and the conditions for reporting safe drift.
 
 | Kind                                  | Detectable condition                                                                                                                                                                                                                          | Resolution or next action                                                                              |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -446,57 +393,25 @@ seventh Doctor domain:
 | `library.extension-collision`         | An exact Library projection claim or real link occupant conflicts with an Extension target or ownership claim.                                                                                                                                | `manual-decision`; keep Library and Extension authorities separate and choose no winner automatically. |
 | `library.recovery-safe-exact`         | A semantically verified current-v1 residual is Library-attributed to the selected workspace and proves one exact typed ordinary-record, ordinary-file, or relative-file-link recovery effect with safe no-follow identity and no third state. | `safe-exact`; Repair may admit the exact effect through its existing automatic or guided selection.    |
 
-Library findings carry typed Library ID, source-root, mapping, projection, or
-residual subjects and provenance. They never invoke Library, mutate, adopt,
-delete recovery, probe link capability, or infer identity from a filename or
-path. Unavailable Library ownership produces an informational ownership observation,
-complete observation coverage, and no inferred registrations or mappings. For a readable ownership catalogue, Doctor attempts a complete
-eligible inventory for every named source root. Those registered roots are the
-complete declared Library coverage. `library.projection-missing` is safe drift
-only when every registered-root inventory and mapping fact is complete; an
-incomplete inventory emits `library.inventory-incomplete` and remains
-incomplete, with no safe prefix treated as complete. Doctor never enumerates an
-unregistered source root, and unsafe ambiguity remains blocked.
+On Windows, a matching recorded link with `/` in its raw target is unreadable.
+Report `library.projection-retargeted`, explain why and show the actual raw
+target. Give exact Detach and Attach commands that keep the recorded workspace,
+ID, roots and Git-ignore choice. Between the two commands, tell the reader to
+clear the ID saved by Detach in `removedLibraries` from workspace settings.
+Don't offer automatic Repair.
 
 ### Recovery And Residual State
 
-Read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals remain unknown when coverage is incomplete.
+Doctor reports only the exact path, kind, integrity condition and separate
+Cleanup action. The [recovery checks](behavior.md#recovery-checks)
+determine integrity and attribution. A schema-1 final with missing or invalid
+attribution is `Malformed` and unattributed. An unknown schema version is
+`Unsupported`. An unreadable final is `Unavailable`.
 
-Doctor enumerates only exact deterministic final and draft names directly under
-the selected workspace bucket. It performs at most one semantic integrity check
-for each exact named final ZIP: source-generated current schema-v1 manifest
-decoding, required immutable typed attribution validation, exact ordered entry
-names and counts, declared lengths and hashes, and exact payload bytes. A valid
-current-v1 final is `Verified`; a schema-1 final missing or carrying invalid
-attribution is `Malformed`/unattributed, an unknown schema version is
-`Unsupported`, and an unreadable final is `Unavailable`. Finals with missing or
-invalid attribution remain preserved; Doctor never migrates,
-rewrites, repairs, deletes, adopts, or infers them. An exact named draft is
-always exact-name, path-only `Incomplete` and never preparation; Doctor does not
-inspect or use draft bytes for attribution.
-Doctor never creates, renames, deletes, extracts, restores, rolls back, or
-rebinds a recovery item.
-
-The exact schema-v1 attribution vocabulary, valid producer/operation/subject
-combinations, and required non-null workspace identity are defined by the
-[Mutation And Recovery Technical Design](../../technical-designs/mutation-and-recovery.md#schema-v1-attribution-vocabulary).
-Doctor accepts no unknown value or fallback attribution.
-
-Doctor reports only the item's exact path, kind, integrity condition, and the
-separate Cleanup action. It does not inspect live targets, classify target
-state, or infer activity. Payload validation uses fixed bounded buffers and never
-extracts, discloses, renders, logs, returns, retains, or materializes payload
-bytes. Cleanup owns deletion only after it acquires the same-workspace lease,
-re-enumerates the selected bucket, and repeats final ordinary path/kind and
-semantic validation.
-
-Recovery attribution, when available, remains a neutral producer fact beside
-the recovery models. Lifecycle diagnosis consumes it only after verifying the
-current-v1 final's immutable typed attribution to a Framework producer,
-operation, and typed subject `{kind, identity}` for the selected workspace, plus
-the exact neutral recovery-state comparison defined below. A generic
-mixed-current-state observation alone is insufficient. It is not a Doctor enum,
-a presentation dependency, or a generic bag.
+Doctor never creates, renames, deletes, extracts, restores, rolls back or
+rebinds a recovery item. Cleanup can delete one only after acquiring the
+same-workspace lease, listing the bucket again and repeating the final
+ordinary path, kind and semantic checks.
 
 | Kind                              | Detectable condition                                                                                                                                                                    | Resolution or next action                                                                                                        |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -540,47 +455,45 @@ invalid. Malformed or duplicate `Axioms` headings are still diagnosed.
 
 ### Local References
 
-| Kind                                     | Detectable condition                                                                                                                                                                         | Resolution or next action                                                                                          |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `reference.target-valid`                 | A local target resolves within the accepted contained boundary.                                                                                                                              | `informational`; no repair is needed.                                                                              |
-| `reference.target-missing`               | A local destination has no current target. Bounded candidate evidence, when available, is reported separately.                                                                               | `guided-choice`; review bounded candidates or supply equivalent exact intent; never select a target automatically. |
-| `reference.fragment-missing`             | A target exists but the authored fragment has no matching heading or anchor. Bounded fragment candidates, when available, are reported separately.                                           | `guided-choice`; review the bounded evidence or supply equivalent exact intent.                                    |
-| `reference.fragment-unverified`          | A fragment cannot be verified because target parsing or coverage is incomplete; the affected reference coverage is `incomplete` or `blocked`.                                                | `blocked-repair`; retain the occurrence and never claim a safe correction.                                         |
-| `reference.destination-malformed`        | The authored destination cannot be parsed as a supported local reference.                                                                                                                    | `manual-decision`; authored text is not rewritten.                                                                 |
-| `reference.destination-absolute`         | The destination is an absolute local or filesystem form outside the accepted local grammar.                                                                                                  | `manual-decision`; no external or absolute repair.                                                                 |
-| `reference.destination-query`            | The destination contains a query component outside the accepted local repair grammar.                                                                                                        | `manual-decision`; no query is discarded automatically.                                                            |
-| `reference.destination-encoding`         | Encoding prevents safe target identity or differs from the canonical authored representation. The affected reference remains unresolved until exact identity and resulting bytes are proven. | `blocked-repair`; preserve the occurrence until its exact identity is established.                                 |
-| `reference.target-outside-workspace`     | The resolved target leaves the selected workspace.                                                                                                                                           | `blocked-repair`; no outside target is selected.                                                                   |
-| `reference.target-physical-escape`       | Lexical containment does not match physical containment.                                                                                                                                     | `blocked-repair`; preserve the occurrence and target evidence.                                                     |
-| `reference.target-alias`                 | Several path forms or physical aliases identify the target ambiguously.                                                                                                                      | `blocked-repair`; do not choose a path spelling.                                                                   |
-| `reference.target-unreadable`            | The target cannot be read for the required resolution check; affected reference coverage is `incomplete` when safely unavailable and `blocked` when the boundary is unsafe.                  | `blocked-repair`; retain the occurrence.                                                                           |
-| `reference.target-unsupported`           | The target kind is outside the supported local-reference boundary; affected reference coverage is `incomplete` when it cannot be excluded safely.                                            | `informational`; exclude it without reinterpretation and do not repair it.                                         |
-| `reference.image`                        | The occurrence is an image or other supported non-navigation local resource reference.                                                                                                       | `informational` when its bounded facts are available; no general semantic repair.                                  |
-| `reference.external-unchecked`           | The occurrence names an external URL that was not fetched.                                                                                                                                   | `informational`; no-fetch does not change the declared local coverage.                                             |
-| `reference.cycle`                        | Local references repeat a source or form a cycle during bounded evidence collection.                                                                                                         | `informational`; cycles do not select a repair.                                                                    |
-| `reference.repeat`                       | The same authored target or occurrence is repeated.                                                                                                                                          | `informational`; repetition is evidence, not a repair instruction.                                                 |
-| `reference.same-target-path`             | The authored path spelling differs from the canonical path but resolves to the same target.                                                                                                  | `safe-exact`; Repair may canonicalize the destination.                                                             |
-| `reference.same-target-case`             | Case differs from the canonical target spelling while target identity is exact.                                                                                                              | `safe-exact`; Repair may canonicalize the exact target spelling.                                                   |
-| `reference.same-target-encoding`         | Encoding matches neither accepted same-target spelling, and exact identity and resulting bytes are established.                                                                              | `safe-exact`; Repair may canonicalize the exact encoding.                                                          |
-| `reference.same-target-fragment`         | A unique canonical fragment correction identifies the same target and intended fragment.                                                                                                     | `safe-exact`; Repair may apply the unique correction.                                                              |
-| `reference.candidate-filename`           | A missing target has a filename-based candidate.                                                                                                                                             | `guided-choice`; display evidence, never choose automatically.                                                     |
-| `reference.candidate-title`              | A missing target has a title-based candidate.                                                                                                                                                | `guided-choice`; display the authored title evidence.                                                              |
-| `reference.candidate-literal-content`    | A missing target has a literal-content candidate.                                                                                                                                            | `guided-choice`; literal evidence supplies intent for review, not proof.                                           |
-| `reference.candidate-route-neighborhood` | A missing target has a bounded route-neighborhood candidate.                                                                                                                                 | `guided-choice`; structural proximity is recommendation evidence only.                                             |
-| `reference.candidates-none`              | No bounded filename, title, literal-content, or route-neighborhood candidate exists.                                                                                                         | `manual-decision`; no target is invented.                                                                          |
-| `reference.candidates-one`               | Exactly one bounded candidate is available.                                                                                                                                                  | `guided-choice`; one candidate is still not auto-selected.                                                         |
-| `reference.candidates-several`           | Several bounded candidates are available.                                                                                                                                                    | `guided-choice`; show all applicable candidates and their evidence.                                                |
+| Kind                                     | Detectable condition                                                                                                                                                        | Resolution or next action                                                                                          |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `reference.target-valid`                 | A local target resolves within the accepted contained boundary.                                                                                                             | `informational`; no repair is needed.                                                                              |
+| `reference.target-missing`               | A local destination has no current target. Bounded candidate evidence, when available, is reported separately.                                                              | `guided-choice`; review bounded candidates or supply equivalent exact intent; never select a target automatically. |
+| `reference.fragment-missing`             | A target exists but the authored fragment has no matching heading or anchor. Bounded fragment candidates, when available, are reported separately.                          | `guided-choice`; review the bounded evidence or supply equivalent exact intent.                                    |
+| `reference.fragment-unverified`          | A fragment cannot be verified because target parsing or coverage is incomplete; the affected reference coverage is `incomplete` or `blocked`.                               | `blocked-repair`; retain the occurrence and never claim a safe correction.                                         |
+| `reference.destination-malformed`        | The authored destination cannot be parsed as a supported local reference.                                                                                                   | `manual-decision`; authored text is not rewritten.                                                                 |
+| `reference.destination-absolute`         | The destination is an absolute local or filesystem form outside the accepted local grammar.                                                                                 | `manual-decision`; no external or absolute repair.                                                                 |
+| `reference.destination-query`            | The destination contains a query component outside the accepted local repair grammar.                                                                                       | `manual-decision`; no query is discarded automatically.                                                            |
+| `reference.destination-encoding`         | Unsupported encoding prevents safe target identification. The affected reference remains unresolved until exact identity and resulting bytes are proven.                    | `blocked-repair`; preserve the occurrence until its exact identity is established.                                 |
+| `reference.target-outside-workspace`     | The resolved target leaves the selected workspace.                                                                                                                          | `blocked-repair`; no outside target is selected.                                                                   |
+| `reference.target-physical-escape`       | Lexical containment does not match physical containment.                                                                                                                    | `blocked-repair`; preserve the occurrence and target evidence.                                                     |
+| `reference.target-alias`                 | Several path forms or physical aliases identify the target ambiguously.                                                                                                     | `blocked-repair`; do not choose a path spelling.                                                                   |
+| `reference.target-unreadable`            | The target cannot be read for the required resolution check; affected reference coverage is `incomplete` when safely unavailable and `blocked` when the boundary is unsafe. | `blocked-repair`; retain the occurrence.                                                                           |
+| `reference.target-unsupported`           | The target kind is outside the supported local-reference boundary; affected reference coverage is `incomplete` when it cannot be excluded safely.                           | `informational`; exclude it without reinterpretation and do not repair it.                                         |
+| `reference.image`                        | The occurrence is an image or other supported non-navigation local resource reference.                                                                                      | `informational` when its bounded facts are available; no general semantic repair.                                  |
+| `reference.external-unchecked`           | The occurrence names an external URL that was not fetched.                                                                                                                  | `informational`; no-fetch does not change the declared local coverage.                                             |
+| `reference.cycle`                        | Local references repeat a source or form a cycle during bounded evidence collection.                                                                                        | `informational`; cycles do not select a repair.                                                                    |
+| `reference.repeat`                       | The same authored target or occurrence is repeated.                                                                                                                         | `informational`; repetition is evidence, not a repair instruction.                                                 |
+| `reference.same-target-path`             | The authored path spelling differs from the canonical path but resolves to the same target.                                                                                 | `safe-exact`; Repair may canonicalize the destination.                                                             |
+| `reference.same-target-case`             | Case differs from the canonical target spelling while target identity is exact.                                                                                             | `safe-exact`; Repair may canonicalize the exact target spelling.                                                   |
+| `reference.same-target-encoding`         | Encoding matches neither accepted same-target spelling, and exact identity and resulting bytes are established.                                                             | `safe-exact`; Repair may canonicalize the exact encoding.                                                          |
+| `reference.same-target-fragment`         | A unique canonical fragment correction identifies the same target and intended fragment.                                                                                    | `safe-exact`; Repair may apply the unique correction.                                                              |
+| `reference.candidate-filename`           | A missing target has a filename-based candidate.                                                                                                                            | `guided-choice`; display evidence, never choose automatically.                                                     |
+| `reference.candidate-title`              | A missing target has a title-based candidate.                                                                                                                               | `guided-choice`; display the authored title evidence.                                                              |
+| `reference.candidate-literal-content`    | A missing target has a literal-content candidate.                                                                                                                           | `guided-choice`; literal evidence supplies intent for review, not proof.                                           |
+| `reference.candidate-route-neighborhood` | A missing target has a bounded route-neighborhood candidate.                                                                                                                | `guided-choice`; structural proximity is recommendation evidence only.                                             |
+| `reference.candidates-none`              | No bounded filename, title, literal-content, or route-neighborhood candidate exists.                                                                                        | `manual-decision`; no target is invented.                                                                          |
+| `reference.candidates-one`               | Exactly one bounded candidate is available.                                                                                                                                 | `guided-choice`; one candidate is still not auto-selected.                                                         |
+| `reference.candidates-several`           | Several bounded candidates are available.                                                                                                                                   | `guided-choice`; show all applicable candidates and their evidence.                                                |
 
-Candidate evidence is finite and explicit. Doctor does not perform semantic,
-fuzzy, relevance-ranked, synonym, network, or broad text search. A candidate
-recommendation may be highlighted for review but never supplies automatic
-authority.
+Use only these four exact sources of evidence from the producer within the
+contained source set. Keep every basis that current typed facts establish.
+Omit any basis they can't establish. Doctor never ranks candidates or bases,
+picks a winner or falls back to another basis. A recommendation can draw
+attention to a candidate but never selects it. Doctor uses no semantic,
+fuzzy, relevance, synonym, vector, network or broad text search.
 
-Candidate bases are exact producer-observed facts over the bounded contained
-source universe. Doctor retains every applicable base for each candidate. It
-does not rank bases or candidates, select a winner, fall back to another basis,
-or infer a basis through semantic, fuzzy, synonym, network, or broad text
-search. The bases have these conservative meanings:
+### Candidate evidence
 
 - `filename` is an exact canonical leaf filename.
 - `title` is an exact authored link label or title matched to the parsed primary
@@ -589,9 +502,6 @@ search. The bases have these conservative meanings:
   by retained parsed facts; it is not a broad body search.
 - `route-neighborhood` is an exact established route parent, child, or sibling
   relation.
-
-When current typed facts cannot establish a basis, that basis is absent and
-Doctor does not infer it.
 
 ### Framework Lifecycle
 
@@ -609,40 +519,9 @@ Doctor does not infer it.
 | `framework.partial-recovery`               | For one semantically verified same-workspace Framework-attributed final, a neutral producer compares every ordered existing-target entry with its exact prior and intended states; every entry is safely observable, at least one matches prior, at least one other matches intended, and none is third or unknown. | `blocked-repair`; preserve recovery evidence.                                                           |
 | `framework.distributed-payload-defect`     | The distributed Framework payload is missing or internally inconsistent.                                                                                                                                                                                                                                            | `manual-decision`; report the defect or a typed distribution action; Repair does not alter the payload. |
 
-`framework.partial-lifecycle` is a finite mixed-current-state observation within
-one exact trusted declared managed subject or set. It requires at least one
-expected member to be current and at least one other expected member to be
-non-current. It reports the observed mixed state only. It never reports
-operation history, transition intent, or recovery attribution. The more
-specific `framework.managed-missing` and `framework.managed-changed` findings
-remain alongside it whenever their facts apply.
-
-`framework.partial-recovery` requires one semantically verified current-v1 final
-whose immutable typed attribution identifies the finite Framework producer, its
-exact operation, and a `workspace` subject whose identity matches the selected
-workspace key. A neutral producer then compares the current ordinary target
-state for every ordered existing-target entry (`Replace`,
-`ReplaceGeneratedRegion`, or `Delete`) with its recorded exact prior and
-intended states. A prior match means a safely observable ordinary file contained
-by the workspace has the exact recorded prior length and lowercase SHA-256. An
-intended match means the same exact ordinary-file comparison against the
-recorded intended state, or safely proven absence when the intended state is
-absence. Absence is not unavailable. Doctor emits the finding only when every
-compared entry is safely observable, at least one entry matches prior, at least
-one other matches intended, and no compared entry is third or unknown. Each
-verified Framework-attributed final is evaluated independently in deterministic
-catalogue order; entries from separate bundles are never ranked, selected as a
-winner, or combined. All-intended is a no-finding state compatible with a
-completed historical operation; all-prior is a no-partial-finding state
-compatible with an unapplied or fully restored operation. Unavailable, unsafe,
-non-ordinary, third, unknown, or mismatched state produces incomplete or blocked
-coverage or another applicable exact finding, never partial recovery. The finding describes
-mixed current state relative to recovery evidence and never claims that recovery
-occurred. Doctor never guesses attribution or state from a GUID, path, filename,
-command text, ordered entry, or untrusted bytes. The neutral comparison may
-expose only finite states or bounded evidence; no payload bytes enter Doctor
-output. Attribution remains a verified neutral producer fact beside recovery
-models, not a Doctor enum or presentation dependency.
+A partial lifecycle finding describes [mixed current state](behavior.md#mixed-lifecycle-state).
+A partial recovery finding compares files with [one verified bundle](behavior.md#framework-recovery).
+Neither finding establishes that an operation took place.
 
 All Framework lifecycle findings remain diagnosis, targeted, manual, or future
 lifecycle actions. General Repair does not mutate Framework files.
@@ -668,39 +547,12 @@ lifecycle actions. General Repair does not mutate Framework files.
 | `extension.ownership-collision`     | User, Framework, or Extension ownership claims conflict.                                                                                                          | `manual-decision`; ownership is not inferred.                                                                    |
 | `extension.bridge-registration`     | One exact lifecycle-owned routed Extension payload target has a missing, unreadable, or inconsistent ordinary generated-navigation parent `Entries` registration. | `manual-decision`; report the evidence or use a typed future lifecycle action.                                   |
 
-`extension.partial-lifecycle` uses the same finite mixed-current-state rule as
-Framework lifecycle: within one exact trusted declared managed subject or set,
-at least one expected member is current and at least one other is non-current.
-It reports observed mixed state only, never operation history, transition intent,
-or recovery attribution. The more specific `extension.managed-missing` and
-`extension.managed-changed` findings remain whenever their facts apply.
-
-`extension.bridge-registration` is a set-valued producer horizon. It forms one
-typed observation for each exact lifecycle-owned routed Extension payload
-target whose exact reviewed source facts form exactly one ordinary
-generated-navigation parent `Entries` registration. Lifecycle supplies the
-target identity and owners. Exact reviewed source bytes and metadata establish
-the routed role. Neutral generated-navigation formation and projection supply
-the exact parent host and expected entry, and generated-entry comparison
-supplies the current, missing, unreadable, or inconsistent observation. The
-singular target wording applies to each observation, not to one global target.
-Content is inspected only when readable.
-
-An unavailable source makes the source-dependent observation `incomplete`; an
-ambiguous mapping is `blocked`. Neither case selects or reconstructs a role.
-This observation adds no manifest or lifecycle field or schema change. It never
-uses a compatibility path, provider bridge, symbolic link, registry, dependency
-injection, fuzzy path, or content inference.
-
-`extension.bridge-registration` remains backed by the accepted set-valued
-contributor observation. No finding is synthesized without its required current
-facts.
-
-Neither legacy `open-forge.extensions.json`, package-source manifests, broad
-primary-content recursion, payload/path/byte resemblance, nor Framework bridges may
-substitute for producer-owned facts. Static CLI composition is wiring only and
-cannot manufacture observations; dependency injection and a runtime registry
-are not observation substitutes.
+Extension checks use the same mixed lifecycle rule as Framework checks.
+For `extension.bridge-registration`, the singular wording applies to each
+target, even when several qualify. An unavailable source makes the check
+`incomplete`. An ambiguous mapping makes it `blocked`.
+See [bridge registration](behavior.md#bridge-registration) for the source
+and parent entry checks.
 
 All Extension lifecycle findings remain diagnosis, typed next actions, manual
 decisions, or blocked boundaries. Doctor does not run `extension install`,
@@ -709,8 +561,6 @@ does not mutate Extension files, lifecycle sections, manifests,
 dependencies, catalogues, or registrations.
 
 ## Human Output
-
-The command uses the shared native report. The default detail is `minimal`; `standard`, `full` and `debug` add the catalogue-defined facts. `--detail-filter <error|warning|info|all>` is repeatable and changes only the rendered detail. Use `--format text` for this text report. Primary result text for `completed`, `completed-with-warnings` and `incomplete` is on stdout; primary errors for `invalid-input`, `blocked`, `failed` and `cancelled` are on stderr. There is no `Status:` line.
 
 Doctor text has an opt-in minimal-warning presentation. Without an explicit
 severity filter, minimal text renders known error and warning findings with
@@ -734,9 +584,10 @@ the JSON detail ladder.
 | failed                  | unexpected error                                    | `Doctor stopped because of an unexpected error: <reason>.`                                                                                 |    1 | stderr |
 | cancelled               | Ctrl+C                                              | `Doctor was cancelled.`                                                                                                                    |  130 | stderr |
 
-Doctor retains `completed-with-warnings` for warning-only and error-containing
-diagnoses; exposing warning rows at minimal text does not change that status,
-its exit, or its stream. Errors do not make diagnosis fail.
+With complete coverage, errors and warnings both produce
+`completed-with-warnings`. Diagnostic errors don't mean Doctor failed.
+An incomplete headline uses `1 check` for a single unfinished check.
+It never says `No problems found.`
 
 ### Text by level
 
@@ -747,33 +598,23 @@ No problems found.
   6 checks complete. 21 links and 20 routes checked.
 ```
 
-`minimal`, warnings only:
+For warnings, errors or incomplete coverage, minimal text uses the same
+finding rows. Info findings count even when hidden. If checks couldn't
+finish, keep the coverage sentence.
 
-Minimal text renders the known warning findings immediately with their exact
-source/path/location, cause or message, and first action. Info findings remain
-counted but omitted; no extra run is required to see warnings.
+### Finding hints
 
-`minimal`, errors:
+When minimal or standard detail hides Info findings, show
+`To list the info findings: open-forge doctor --detail full`.
+If the request used `--workspace`, include that workspace with the shared
+quoting rules. Omit the option for an implicit workspace. An explicit
+severity filter suppresses the hint and any automatic warning inclusion.
 
-Minimal text renders all known error and warning findings with their exact
-source/path/location, cause or message, and first action. Info findings remain
-counted but omitted; any hint for hidden findings points to `--detail full`.
-The typed next action remains governed by the Next rules below.
+### Standard and full
 
-The inline hint is `To list the info findings: open-forge doctor --detail full`.
-When the request supplied `--workspace`, the command also includes that selected
-workspace, quoted with the shared command helper. An implicit workspace adds no
-workspace option. A finding filter still suppresses this hint.
-
-`minimal`, incomplete:
-
-Minimal text renders known warning findings with their exact
-source/path/location, cause or message, and first action while retaining the
-coverage sentence for checks that could not finish. Info findings remain
-omitted; any hint for hidden findings points to `--detail full`.
-
-`standard`, errors and warnings (categories appear only when they have listed
-findings; Info stays counted):
+Standard text shows only categories with listed findings. It counts Info
+findings. The preview line in this saved example is historical. With no safe exact repair,
+the [Next rules](#next-rules) give `open-forge repair` for this guided choice.
 
 ```text
 1 error, 2 warnings and 3 info findings.
@@ -803,14 +644,6 @@ and the lane counts sentence: `1 can be fixed automatically, 2 need a choice,
 1 must be fixed by hand.`
 
 `debug` adds each category's boundary and coverage on stderr.
-
-The hint line appears only when the level hides at least one finding. Because
-Doctor text opts into minimal warnings, minimal text names `--detail full`
-only when Info findings are hidden; standard likewise names `--detail full`
-when only Info is hidden. An explicit severity filter controls its requested
-rows and does not receive automatic warning inclusion.
-
-### Representative transcripts by status
 
 ### Transcript — completed
 
@@ -842,8 +675,6 @@ rows and does not receive automatic warning inclusion.
 
 ## Structured Output
 
-`--format json` writes one schema-3 envelope to stdout for every report status. It contains the command, status, workspace when applicable, detail, filter, command data, findings, effects, counts, limitations, recovery facts and next action as applicable. It is the same typed result as the text report; no ordinary text is mixed into the JSON document. If parsing fails before binding, the raw parser diagnostic remains text on stderr and no report envelope exists.
-
 ### JSON data by level
 
 | Level    | Findings                                  | `data`                                                                                            |
@@ -852,9 +683,7 @@ rows and does not receive automatic warning inclusion.
 | standard | + warnings; `category`, `resolution`      | `{ categories: [ { name, coverage, counts: { errors, warnings, infos }, limitations: [...] } ] }` |
 | full     | + infos; candidates, evidence, provenance | + `lanes: { safeExact, guidedChoice, targetedOperation, manualDecision, blockedRepair }`          |
 
-The JSON ladder remains unchanged: minimal JSON contains errors only,
-standard adds warnings, and full adds infos and evidence. The minimal-warning
-opt-in is text-only.
+The minimal warning rule applies only to text.
 
 Counts at every level: `checks`, `checksComplete`, `errors`, `warnings`,
 `infos`, `linksChecked`, `linksValid`, `externalLinksNotChecked`,
@@ -863,20 +692,32 @@ Counts at every level: `checks`, `checksComplete`, `errors`, `warnings`,
 
 ## Semantic Results
 
-The status and exit mapping above are unchanged by detail or format. Root effects and recovery receipts retain their complete result facts at every detail level; command-owned data follows the catalogue's level rows.
-
 ### Next rules
 
-One overall `Next:`, chosen in this order: any safe-exact finding ->
-`open-forge repair --dry-run` (reason: preview the N repairs that are safe to
-apply); any targeted-operation finding -> that command, first by category
-order; any guided-choice finding -> `open-forge repair`; any
-manual-decision error -> a sentence naming the first file; blocked ->
-none; healthy -> none.
+If an incomplete result includes a Git timeout, use the
+[retry instruction](#forgiving-maintenance). For invalid input, blocked,
+failed or cancelled results, omit Next. Also omit it when there are no
+warnings or errors.
+
+Otherwise choose one action. Within each step, use domain, kind, path and
+line order. Compare paths in ordinal order.
+
+1. Handle blocked repairs, restoration limits or recovery findings with
+   actions first. Use the first action or a manual review instruction.
+2. For a guided choice that needs to keep rename identity, use its first action.
+3. For a safe-exact finding, use `open-forge repair --automatic`.
+4. For targeted Index findings, prefer the first copyable command.
+   Otherwise use the first finding's instruction.
+5. For another targeted operation, use its first action when available.
+6. For a guided choice, use `open-forge repair`.
+7. For a manual decision, use its first action or a manual review instruction.
+
+For manual review, name the path, then fall back to the identifier or
+`the reported file`.
+
+If no step applies, omit Next.
 
 ## Errors And Boundaries
-
-The findings catalogue below is the command's finite error and warning vocabulary. Findings keep their code, severity, family, subject and cause; detail filtering affects display only. A blocked, failed or cancelled result prevents further effects according to the catalogue.
 
 ### Findings catalogue
 
@@ -910,15 +751,9 @@ current catalogue titles.
 | workspace.root-unreachable              | warning  | manual-decision | Root route cannot be reached          | `<route> is listed but cannot be reached from the Loader: <reason>.`                     | edit by hand                                                                    |
 | workspace.detached                      | info     | informational   | Source is outside the loaded routes   | `<path> is not reachable from any route, so agents never load it.`                       | `open-forge index` when its parent is routed                                    |
 
-The existing `workspace.frontmatter-malformed` finding also covers invalid
-`applyTo` declarations. Doctor reads root and scoped declarations whenever
-present, including a root declaration beside an `open-forge` mapping.
-Equivalent normalized declarations form one condition. Conflicting
-declarations are invalid. This validation does not depend on required
-`description` or `tags` being present and includes recognized native `SKILL.md`
-sources. Doctor validates pattern syntax and declaration consistency, not
-whether a current file matches. A valid pattern with no current matching file
-is not a finding.
+Invalid or conflicting `applyTo` declarations use
+`workspace.frontmatter-malformed`. See [metadata checks](behavior.md#routes-and-navigation)
+for root and scoped declarations, native Skills and incomplete metadata.
 
 ### Recovery data
 
@@ -959,26 +794,26 @@ is not a finding.
 
 ### Links
 
-| Kind                               | Severity | Lane            | Title                                    | Message                                                                                            | Action                                                      |
-| ---------------------------------- | -------- | --------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| reference.target-missing           | warning  | guided-choice   | Broken link                              | `The linked file was not found: <destination>.` then candidates or `No possible target was found.` | `open-forge repair` when candidates exist; else fix by hand |
+| Kind                               | Severity | Lane            | Title                                    | Message                                                                                                                                                                                                                                                                                              | Action                                                      |
+| ---------------------------------- | -------- | --------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| reference.target-missing           | warning  | guided-choice   | Broken link                              | `The linked file was not found: <destination>.` then candidates or `No possible target was found.`                                                                                                                                                                                                   | `open-forge repair` when candidates exist; else fix by hand |
 | reference.line-out-of-range        | warning  | manual-decision | Linked line range is out of range        | [wording](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Doctor/DoctorText.cs); [snapshot](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Commands/References/__snapshots__/CodeLinkFragmentSnapshotTests/CodeFragments_True/doctor.json.full.txt) | fix by hand                                                 |
 | reference.symbol-missing           | warning  | manual-decision | Linked symbol was not found              | [wording](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Doctor/DoctorText.cs); [snapshot](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Commands/References/__snapshots__/CodeLinkFragmentSnapshotTests/CodeFragments_True/doctor.json.full.txt) | fix by hand                                                 |
-| reference.fragment-missing         | warning  | guided-choice   | Linked heading was not found             | `<file> has no heading <#fragment>.` then candidates                                               | `open-forge repair` or fix by hand                          |
-| reference.fragment-unverified      | warning  | blocked-repair  | Linked heading could not be checked      | `<file> could not be parsed, so <#fragment> was not checked.`                                      | `open-forge doctor` after fixing the file                   |
-| reference.destination-malformed    | warning  | manual-decision | Link destination is invalid              | `<destination> is not a link Open Forge can check.`                                                | fix by hand                                                 |
-| reference.destination-absolute     | warning  | manual-decision | Absolute local link is unsupported       | `<destination> is an absolute path. Use a relative path.`                                          | fix by hand                                                 |
-| reference.destination-query        | warning  | manual-decision | Local link query is unsupported          | `<destination> has a query string, which local links do not support.`                              | fix by hand                                                 |
-| reference.destination-encoding     | error    | blocked-repair  | Link encoding is unsupported             | `<destination> uses an encoding that cannot be resolved safely.`                                   | fix by hand                                                 |
-| reference.target-outside-workspace | error    | blocked-repair  | Link leaves the workspace                | `<destination> points outside the workspace.`                                                      | fix by hand                                                 |
-| reference.target-physical-escape   | error    | blocked-repair  | Link resolves outside the workspace      | `<destination> resolves outside the workspace through a link.`                                     | fix by hand                                                 |
-| reference.target-alias             | error    | blocked-repair  | Link target identity is ambiguous        | `<destination> resolves to more than one file.`                                                    | fix by hand                                                 |
-| reference.target-unreadable        | warning  | blocked-repair  | Link target cannot be read               | `<file> exists but cannot be read: <reason>.`                                                      | none                                                        |
-| reference.target-unsupported       | info     | informational   | Link target type is unsupported          | `<destination> is a kind of file Open Forge does not check.`                                       | none                                                        |
-| reference.same-target-path         | info     | safe-exact      | Equivalent link path is available        | `<destination> works but is not the canonical spelling: <canonical>.`                              | `open-forge repair --automatic`                             |
-| reference.same-target-case         | info     | safe-exact      | Equivalent link letter case is available | `<destination> differs from the file's name only by letter case: <canonical>.`                     | `open-forge repair --automatic`                             |
-| reference.same-target-encoding     | info     | safe-exact      | Equivalent link encoding is available    | `<destination> uses a different encoding than the canonical: <canonical>.`                         | `open-forge repair --automatic`                             |
-| reference.same-target-fragment     | info     | safe-exact      | Equivalent heading link is available     | `<#fragment> matches the heading <#canonical> apart from spelling.`                                | `open-forge repair --automatic`                             |
+| reference.fragment-missing         | warning  | guided-choice   | Linked heading was not found             | `<file> has no heading <#fragment>.` then candidates                                                                                                                                                                                                                                                 | `open-forge repair` or fix by hand                          |
+| reference.fragment-unverified      | warning  | blocked-repair  | Linked heading could not be checked      | `<file> could not be parsed, so <#fragment> was not checked.`                                                                                                                                                                                                                                        | `open-forge doctor` after fixing the file                   |
+| reference.destination-malformed    | warning  | manual-decision | Link destination is invalid              | `<destination> is not a link Open Forge can check.`                                                                                                                                                                                                                                                  | fix by hand                                                 |
+| reference.destination-absolute     | warning  | manual-decision | Absolute local link is unsupported       | `<destination> is an absolute path. Use a relative path.`                                                                                                                                                                                                                                            | fix by hand                                                 |
+| reference.destination-query        | warning  | manual-decision | Local link query is unsupported          | `<destination> has a query string, which local links do not support.`                                                                                                                                                                                                                                | fix by hand                                                 |
+| reference.destination-encoding     | error    | blocked-repair  | Link encoding is unsupported             | `<destination> uses an encoding that cannot be resolved safely.`                                                                                                                                                                                                                                     | fix by hand                                                 |
+| reference.target-outside-workspace | error    | blocked-repair  | Link leaves the workspace                | `<destination> points outside the workspace.`                                                                                                                                                                                                                                                        | fix by hand                                                 |
+| reference.target-physical-escape   | error    | blocked-repair  | Link resolves outside the workspace      | `<destination> resolves outside the workspace through a link.`                                                                                                                                                                                                                                       | fix by hand                                                 |
+| reference.target-alias             | error    | blocked-repair  | Link target identity is ambiguous        | `<destination> resolves to more than one file.`                                                                                                                                                                                                                                                      | fix by hand                                                 |
+| reference.target-unreadable        | warning  | blocked-repair  | Link target cannot be read               | `<file> exists but cannot be read: <reason>.`                                                                                                                                                                                                                                                        | none                                                        |
+| reference.target-unsupported       | info     | informational   | Link target type is unsupported          | `<destination> is a kind of file Open Forge does not check.`                                                                                                                                                                                                                                         | none                                                        |
+| reference.same-target-path         | info     | safe-exact      | Equivalent link path is available        | `<destination> works but is not the canonical spelling: <canonical>.`                                                                                                                                                                                                                                | `open-forge repair --automatic`                             |
+| reference.same-target-case         | info     | safe-exact      | Equivalent link letter case is available | `<destination> differs from the file's name only by letter case: <canonical>.`                                                                                                                                                                                                                       | `open-forge repair --automatic`                             |
+| reference.same-target-encoding     | info     | safe-exact      | Equivalent link encoding is available    | `<destination> uses a different encoding than the canonical: <canonical>.`                                                                                                                                                                                                                           | `open-forge repair --automatic`                             |
+| reference.same-target-fragment     | info     | safe-exact      | Equivalent heading link is available     | `<#fragment> matches the heading <#canonical> apart from spelling.`                                                                                                                                                                                                                                  | `open-forge repair --automatic`                             |
 
 Counts on this category: `linksChecked`, `linksValid`,
 `externalLinksNotChecked`, `imageLinks`.
@@ -1047,42 +882,18 @@ unreadable), `blocked-workspace`, `invalid-input`, `changed-extension-file`,
 `stale-entries`, `library-drift`, `recovery-bundle`. Each at all four levels,
 text and JSON.
 
-Each status has one representative native text transcript above. JSON uses the same status and command facts under the schema-3 envelope.
-
 ### Open maintainer questions
 
 Current native output uses `To list the warnings: open-forge doctor --detail standard` and `To list the info findings`. The catalogue's shorter hint is different. The renderer emits a manual-action sentence once when its reason repeats that sentence. The `error-and-warnings` situation currently has no error finding and reports `No errors. 3 warnings and 3 info findings were recorded.` The hint wording and situation-definition questions remain unresolved. **Maintainer decision/clarification remains open.**
 
-## Non-Goals And Architecture Boundary
+## Limits
 
-Doctor does not:
+Doctor doesn't report a health score or percentage. It never edits authored
+prose, labels, route topology, metadata, overwrites or lifecycle state.
+It doesn't fetch or validate external URLs. If local checks are complete,
+unchecked external URLs alone don't reduce coverage.
 
-- Mutate files, generated navigation, lifecycle state, recovery bundles or
-  drafts, or temporary files.
-- Prompt, choose a candidate, accept a recommendation, or turn severity into
-  repair authority.
-- Build a plan, save a plan or report, create a session, or invoke a
-  public command.
-- Accept operands, domain filters, include or exclude selectors, caps, repair or
-  fix flags, `--automatic`, `--dry-run`, `--relink`, or aliases.
-- Perform semantic, fuzzy, relevance-ranked, synonym, vector, or network search.
-- Fetch or validate external URLs. External no-fetch facts remain informational
-  when the declared local coverage is complete.
-- Repair authored prose, labels, route topology, metadata, overwrites, recovery,
-  Framework lifecycle, or Extension lifecycle.
-- Invoke Workspace Library operations, enumerate an unregistered source tree,
-  adopt or create a projection, probe link capability, or delete or restore a
-  recovery residual.
-- Report a health score, percentage, or fabricated complete coverage.
-
-The [Shared Result Coordinates](../shared/result-coordinates/interface.md) define
-the exact JSON schema and numeric exits. The accepted [CLI
-Architecture](../../architecture.md) defines parser roles, filesystem alias and
-physical-identity structure, hashing and concurrency constraints, resource
-limits, and lifecycle mutation boundaries. The required evidence boundary covers
-source-generated YamlDotNet and STJ serialization, fixed Markdig where used, real
-`System.IO`, Native AOT, OS locking, isolated tests, and package journeys. This
-Interface Contract is not execution proof.
+This Interface Contract is not execution proof.
 
 ## Public Verification
 
@@ -1109,12 +920,12 @@ Conformance evidence must cover:
   provenance, candidates, proposals, and typed next actions.
 - Every workspace and entry kind, including Loader, entrypoint, compatibility,
   identity, path, metadata, parsing, root, and detached boundaries.
-- The finite Workspace Library subcatalogue: safely absent records with zero
-  Libraries and complete coverage without a finding; malformed or unavailable
-  records,
-  invalid or aliased source roots and primary content boundaries, incomplete source
-  inventory, missing/dangling/retargeted projections, path collisions,
-  unsupported proven link capability, Library/Extension collisions, and the
+- The finite Workspace Library subcatalogue. Test a readable record with zero
+  Libraries and complete coverage without a finding. Test an absent,
+  malformed or unavailable ownership record with an informational finding.
+  Also test invalid or aliased source roots and primary content boundaries,
+  incomplete inventories, missing, dangling and retargeted projections, path collisions,
+  confirmed lack of link support, Library and Extension collisions and the
   safe-exact typed residual lane.
 - The four recovery kinds for verified finals, incomplete drafts, final-name
   collisions, and unavailable provenance, with exact paths and no live-target or
@@ -1124,12 +935,11 @@ Conformance evidence must cover:
   no extraction, disclosure, retention, or materialization.
 - Every route, metadata, overwrite, generated-region, generated-entry, and
   compatibility kind.
-- Invalid or conflicting `applyTo` declarations use the existing
-  `workspace.frontmatter-malformed` finding, including on recognized native
-  Skills and sources missing required ordinary metadata. Diagnosis does not
-  depend on current file matches. A valid declaration with no current matching
-  file is not a finding. Stale generated `applyTo` suffixes use the separate
-  `route.generated-entry-apply-to` finding, distinct from tag drift.
+- The [`applyTo` checks](#workspace), including invalid or conflicting declarations
+  on recognized native Skills and on sources missing required ordinary metadata.
+  Diagnosis doesn't depend on current file matches. Include a valid pattern that matches no
+  current file. Stale generated `applyTo` suffixes use
+  `route.generated-entry-apply-to`, separate from tag drift.
 - Every local-reference kind, including valid and missing targets, fragments,
   malformed and unsafe destinations, images, external unchecked facts, cycles,
   repeats, exact same-target corrections, bounded candidate evidence, and zero,
@@ -1151,17 +961,13 @@ Conformance evidence must cover:
 ## Related Current Sources
 
 - [Doctor Command Contract Set](_doctor.md)
-- [Doctor Behavior Contract](behavior.md)
 - [Repair Interface Contract](../repair/interface.md)
 - [Repair Behavior Contract](../repair/behavior.md)
 - [CLI Command Contract Set — Interface Contract](../../command-contract-set.md#interface-contract)
 - [Global CLI Flags Interface Contract](../shared/global-flags/interface.md)
-- [CLI Source References Interface Contract](../shared/source-references/interface.md)
 - [Shared CLI Operation Contract](../../shared-operation-contract.md)
 
 ## Executable Wording References
-
-Exact wording is owned by the linked typed factories. Selection, output coordinates and behavioral requirements remain in this contract and its existing semantic owners. The independent fixture preserves the original reviewed message forms.
 
 CLI help syntax: [`doctor.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Doctor/DoctorText.cs).
 
@@ -1185,13 +991,9 @@ beginning with hyphen or containing another character, show this sentence:
 Keep the exact path. This fallback does not reject, rename or stop supporting it.
 
 The command explanation is `Refresh the generated Entries in this catalogue.`
-The report's Next action prefers a copyable command and otherwise retains the
-explicit sentence instruction. Finding kinds, resolution lanes, status, exits,
-JSON shape and read-only effects are unchanged. Other findings retain their
-existing fallback behavior.
+Finding kinds, resolution lanes, status, exits, JSON shape and read-only
+effects are unchanged. Other findings keep their existing fallback behavior.
 
 ## Recovery Stores
 
-At full and debug detail, `data.recoveryStores` reports ordered store records with `kind`, `path`, `coverage`, `candidates` and `cause`. Existing diagnosis fields remain. Producer-specific target comparison keeps its existing scope. Store kinds are `workspace` and `legacy`. Text reports candidate findings and warnings for unavailable stores. It does not print a separate inventory row for every readable store.
-
-Read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals remain unknown when coverage is incomplete.
+At `full` and `debug`, `data.recoveryStores` lists the [recovery stores](../../shared-operation-contract.md#reading-both-recovery-stores). Existing diagnosis fields remain. Producer-specific target comparison keeps its existing scope. Text reports candidate findings and warnings for unavailable stores. It does not print a separate inventory row for every readable store.

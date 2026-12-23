@@ -8,15 +8,13 @@ open-forge:
 
 **Who:** A maintainer publishing local reusable guidance.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Starting point
 
 PACKAGE-SCAFFOLD with an external ordinary CAT directory and a separate verified consumer W1.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                                                                                             | Scenario                                                        | State passed forward                                                               |
 | ---: | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -43,7 +41,3 @@ Scenarios: [C20-10](../scenarios/commands/c20-extension-create.md#c20-10).
 ## Final result
 
 The package source and consumer installation are separate and every continuation uses the selected source.
-
-## Verification
-
-Observe the resulting files and links independently of printed output. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome/state/communication verdicts in a run record. Carry real state between steps; fork only at an explicit alternative.

@@ -21,24 +21,9 @@ Task Coordination keeps the stable ID `orchestration`. Workflow Support keeps `w
 
 ## How They Fit
 
-Dependency arrows point from a package to what it needs:
-
-```text
-core-templates            -> no dependencies
-collaboration             -> no dependencies
-scenarios                 -> no dependencies
-observations-and-handoffs -> no dependencies
-project-documents         -> workflows
-planning                  -> workflows
-development               -> workflows
-orchestration             -> development, observations-and-handoffs, planning
-development-toolkit       -> development, planning, project-documents, scenarios
-workflows                 -> no dependencies
-```
-
 Core Templates is a useful first choice when you want to add your own workspace content. Choose more specialized starters when their questions fit better.
 
-Task Coordination also installs the methods it calls and the records it uses, without pulling in Project Documents or Flows and Scenarios. Development Toolkit supplies the common document, planning, scenario, and development set. Core Templates, Collaboration, Observations and Handoffs, and Task Coordination remain separate selections.
+Development Toolkit supplies the common document, planning, scenario, and development set. Core Templates, Collaboration, Observations and Handoffs, and Task Coordination remain separate selections.
 
 ## Packaging Does Not Change Meaning
 
@@ -46,10 +31,10 @@ A Decision records an accepted choice wherever it is used. An Observation can co
 
 Each package supplies complete files. A package that ships Templates owns one Template subtree: `core/`, `collaboration/`, `documents/`, `planning/`, `scenarios/`, `observations-and-handoffs/`, or `workflows/`. Project Documents, Planning, Development, and Task Coordination each supply a workflow scope under the `use-workflow` Skill. Workflow Support supplies that Skill and its shared catalogue. The Toolkit contains dependencies only.
 
-Users may customize or remove content. Review dependencies, references, and user-created descendants before removing a category. Template copies belong to their destinations. Removing a package does not authorize deleting them.
+Users may customize or remove content. Keep the methods, categories, and starter files that fit the workspace. Review dependencies, references, and user-created descendants before removing a method, category, or starter file. Template copies belong to their destinations and are maintained independently. Removing a package or a starter does not authorize deleting the work created from it.
 
 ## Review And Use
 
-See [installation and customization](../../docs/extensions.md), including the [package split migration](../../docs/extensions.md#moving-from-the-earlier-package-layout).
+See [installation and customization](../../docs/extensions.md) for managed and manual setup, including the [package split migration](../../docs/extensions.md#moving-from-the-earlier-package-layout). Use the complete source catalogue so dependencies resolve together.
 
 The source uses `content/` exactly as supplied. Package revisions are `0.4.0`. They are source metadata, not a published compatibility guarantee. The former `memory-starters` package remains retired. Existing managed ownership requires a reviewed migration, because moving a source file does not transfer ownership in an installed workspace.

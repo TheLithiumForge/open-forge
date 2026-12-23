@@ -7,29 +7,11 @@ open-forge:
 
 # library inspect Command
 
-## Status And Authority
+`open-forge library inspect` has two contracts for comparing one Library.
 
-This entrypoint routes the accepted current Crystallized Interface and Behavior
-Contracts for read-only `open-forge library inspect`. Inspect explains one
-record, inventories its source root's complete eligible ordinary-file set, and
-compares that inventory with the exact registered projection.
-
-The command is implemented in the merged native CLI. It is stateless and read-only: it does not
-acquire a lock, create recovery state, write a record or link, or invoke a
-mutation command.
-
-The [Workspace Libraries Technical Design](../../../technical-designs/workspace-libraries.md)
-defines the shared realization boundary. The [Library group entrypoint](../_library.md)
-defines group help and the exact command order only.
-
-## Contract Roles
-
-- [`interface.md`](interface.md) defines the exact Library-ID grammar, ownership
-  record subject, complete inventory result, comparison relations, statuses,
-  output, errors, examples, and exactly three public EndToEnd journeys.
-- [`behavior.md`](behavior.md) defines technology-neutral subject resolution,
-  eligible inventory, exact comparison, result formation, safety, and lower-tier
-  conformance.
+See the [Interface](interface.md) for ID selection, comparison results and errors.
+See the [Behavior](behavior.md) for inventory and comparison order.
+The [Library group](../_library.md#shared-rules) defines the rules these contracts share.
 
 ## Axioms
 

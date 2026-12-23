@@ -7,18 +7,18 @@ open-forge:
 
 # Find Interface Contract
 
+`find` finds Markdown sources by tags, headings or file conditions.
+
+See the [shared rules](../_contracts.md#shared-rules).
+
 ## Workspace Layout
 
 The default universe includes eligible primary content, registered outside inventory and active included files. Unlisted registered files remain discoverable. Outside sources keep exact `./path` identities. Row metadata and inherited conditions retain their meaning when a source is both inventoried and included. Source-universe filters and working-path applicability remain independent.
 
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
 ## Status And Authority
 
 This file is the current Crystallized authority for the caller-visible `find`
-Interface Contract. The CLI is available as a public beta. [CLI Distribution](../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work. This contract does not claim
+Interface Contract. This contract does not claim
 executable behavior.
 
 The [Shared Result Coordinates](../shared/result-coordinates/interface.md)
@@ -34,38 +34,26 @@ boundary](../../../framework/markdown/compatibility.md) distinguishes canonical
 authored syntax from structural heading input accepted by deterministic readers.
 The shared [CLI Source References](../shared/source-references/interface.md)
 contract defines automatic source IDs, canonical paths, overwrite identity, and
-result display. The shared [Global CLI Flags](../shared/global-flags/interface.md)
-contract defines the global flags used here.
+result display.
 
 ## Help
 
 The purpose sentence is: Find Markdown sources by their tags, headings, or file conditions.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge find [options]
 ```
 
-Follow the [shared help template](../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
-
 ## Purpose
 
-- `find` returns a deterministic flat inventory of Open Forge
-  Markdown sources.
-- Typed tag and heading predicates narrow that same inventory.
-  They do not select hidden child operations.
-- Bare `find` is a complete operation. Predicate flags filter
-  one established result set rather than choosing a different operation.
-- `find` answers which Open Forge Markdown sources exist in the
-  selected workspace.
-- `find` answers which sources have one or more authored tags.
-- `find` answers which sources contain one or more structural
-  headings.
-- `find` answers which tagged sources also contain a required
-  heading.
-- `find` answers which sources satisfy any one of several
-  explicit alternatives.
+- Bare `find` lists every eligible Open Forge Markdown source in the chosen workspace
+  as a flat inventory. Tags and headings filter that inventory in the same
+  operation.
+- You can search for one or more authored tags, one or more structural
+  headings, a required heading in a tagged source or any one of several
+  alternatives.
 - Given the same workspace bytes, include and exclude selector
   occurrences, predicates, locations, and projections, `find` resolves the same
   effective source universe and returns the same candidates, matches, order,
@@ -93,33 +81,21 @@ Follow the [shared help template](../shared/global-flags/interface.md#--help): c
 - `find` has no positional operands. Every query value names
   the field or source-universe dimension it constrains, so source references,
   tag values, and heading values use named flags.
-- The six shared global flags, `--workspace`, `--format json`,
-  `--detail`, `--detail debug`, `--help`, and `--version`, apply to `find` under the shared
-  [Global CLI Flags](../shared/global-flags/interface.md) contract. That contract supplies their
-  complete spelling, grammar, defaults, repetition rules, terminal behavior,
-  and errors; this command does not restate them.
+- All [global flags](../shared/global-flags/interface.md) apply. See
+  [Human Output](#human-output) for the detail levels.
 
 ### Operation-Specific Flags
 
-| Flag                              | Role          | Accepted value                            | Omission                                                            | Repetition, ordering, and composition                                                                |
-| --------------------------------- | ------------- | ----------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `--include=<source-reference>`    | Selection     | One shared source reference               | Start from the normal complete eligible Markdown universe from primary content and registered outside routes, plus active included files | Repeatable. Occurrences form a union of source selections.                                           |
-| `--exclude=<source-reference>`    | Selection     | One shared source reference               | Subtract nothing                                                    | Repeatable. Occurrences form a union of exclusions, and exclusions win overlap.                      |
-| `--for=<workspace-relative-path>` | Applicability | One workspace-relative file path          | Keep the existing candidate universe when omitted                   | Repeatable. Paths form one normalized working set; duplicates have no additional effect.             |
-| `--tag=<tag>`                     | Selection     | One tag query value                       | No tag predicate is added                                           | Repeatable. Each occurrence adds one scalar predicate in command-line order.                         |
-| `--heading=<heading>`             | Selection     | One complete heading query value          | No heading predicate is added                                       | Repeatable. Each occurrence adds one scalar predicate in command-line order.                         |
-| `--require=all\|any`              | Selection     | `all` or `any`                            | `all`                                                               | Repeating is invalid. Its position among predicate flags has no effect.                              |
-| `--within=<part>[,<part>...]`     | Selection     | One escaped comma-separated region union  | Each predicate uses its natural authored region                     | Repeating the flag is invalid. Parts compose inside one value; duplicate parts have no extra effect. |
-| `--content=<part>[,<part>...]`    | Projection    | One escaped comma-separated content union | No content projection                                               | Repeating the flag is invalid. Parts compose inside one value in canonical result order.             |
-
-- The shared `--detail` flag applies to `find`. Its values,
-  default, repetition, composition, and JSON relationship remain defined only by
-  the [Global CLI Flags](../shared/global-flags/interface.md) contract. The Find-specific minimal
-  and standard result content appears under [Human Output](#human-output).
-
-The [Behavior Contract](behavior.md) records only the deterministic operation
-stages and conformance mechanics behind these public facts. This file owns the
-complete public selection, matching, projection, and result meaning.
+| Flag                              | Role          | Accepted value                            | Omission                                                           | Repetition, ordering, and composition                                                                |
+| --------------------------------- | ------------- | ----------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `--include=<source-reference>`    | Selection     | One shared source reference               | Start with the [default inventory](#workspace-and-source-universe) | Repeatable. Occurrences form a union of source selections.                                           |
+| `--exclude=<source-reference>`    | Selection     | One shared source reference               | Subtract nothing                                                   | Repeatable. Occurrences form a union of exclusions, and exclusions win overlap.                      |
+| `--for=<workspace-relative-path>` | Applicability | One workspace-relative file path          | Keep the existing candidate universe when omitted                  | Repeatable. Paths form one normalized working set; duplicates have no additional effect.             |
+| `--tag=<tag>`                     | Selection     | One tag query value                       | No tag predicate is added                                          | Repeatable. Each occurrence adds one scalar predicate in command-line order.                         |
+| `--heading=<heading>`             | Selection     | One complete heading query value          | No heading predicate is added                                      | Repeatable. Each occurrence adds one scalar predicate in command-line order.                         |
+| `--require=all\|any`              | Selection     | `all` or `any`                            | `all`                                                              | Repeating is invalid. Its position among predicate flags has no effect.                              |
+| `--within=<part>[,<part>...]`     | Selection     | One escaped comma-separated region union  | Each predicate uses its natural authored region                    | Repeating the flag is invalid. Parts compose inside one value; duplicate parts have no extra effect. |
+| `--content=<part>[,<part>...]`    | Projection    | One escaped comma-separated content union | No content projection                                              | Repeating the flag is invalid. Parts compose inside one value in canonical result order.             |
 
 ### Bare Inventory
 
@@ -129,8 +105,8 @@ complete public selection, matching, projection, and result meaning.
   open-forge find
   ```
 
-  With no predicates, it returns every logical source in the effective source
-  universe. A source-universe filter may therefore be used with no predicate.
+  Without predicates, `find` returns every logical source in the effective
+  source universe.
 
 - `--require` and `--within` are invalid without at least one
   `--tag` or `--heading` predicate because neither would modify an active query.
@@ -180,8 +156,11 @@ complete public selection, matching, projection, and result meaning.
   #architecture
   ```
 
-- Tag normalization and validation use the independently testable rules in
-  [Section Findings And Public Ordering](#section-findings-and-public-ordering).
+- You can test tag validation independently. Before validation, remove
+  exactly one optional leading ASCII `#`.
+  The first character must be a letter. Later characters can be letters,
+  numbers or internal hyphens. A hyphen can't start or end the value or
+  follow another hyphen.
 - PascalCase and singular names remain canonical authoring
   guidance, but query casing does not need to follow that guidance.
 - These tag values are invalid:
@@ -252,8 +231,6 @@ complete public selection, matching, projection, and result meaning.
   `--require=any` is the explicit flat alternative, not an implicit group. Use
   separate invocations unless repeated evidence later justifies an explicit
   grouping contract.
-- Repeating `--require` is invalid. Its position among predicate
-  flags does not change its meaning.
 
 ### Search Regions
 
@@ -340,8 +317,6 @@ complete public selection, matching, projection, and result meaning.
 
 ## Human Output
 
-The command uses the shared native report. The default detail is `minimal`; `standard`, `full` and `debug` add the catalogue-defined facts. `--detail-filter <error|warning|info|all>` is repeatable and changes only the rendered detail. Use `--format text` for this text report. Primary result text for `completed`, `completed-with-warnings` and `incomplete` is on stdout; primary errors for `invalid-input`, `blocked`, `failed` and `cancelled` are on stderr. There is no `Status:` line.
-
 ### Statuses and text
 
 | Status                  | When                                   | Text                                                                                                                               | Exit | Stream |
@@ -380,15 +355,14 @@ memory                          .agents/memory/_memory.md                       
 memory/archived                 .agents/memory/archived/_archived.md             Useful history that no longer controls current work
 ```
 
-`full` adds under each row the match evidence (`  matched tag Memory in
-frontmatter`) and, after the rows, the search details: filters, require,
-regions searched, source set, `21 of 21 sources inspected`.
+`full` adds match evidence under each row (`  matched tag Memory in
+frontmatter`). When there are matches, search details follow the rows.
+They show filters, the requirement, regions searched, working paths when
+supplied, source set and inspection counts such as `21 of 21 sources inspected`.
 
 `--content` parts print after the rows through the shared
 `ContentPartsTextRenderer` from [17](../../../../../archived/cli-development/tasks/task30-g4/17-context.md), with the same delimiter
 form, at every level.
-
-### Representative transcripts by status
 
 ### Transcript — completed
 
@@ -422,39 +396,41 @@ form, at every level.
 
 `--content=<part>[,<part>...]` requests exact per-source content after the match rows. Supported parts are `metadata`, `frontmatter`, `headings`, `body`, and `section:<name>`. The value is a singleton input; compose several parts in its comma-separated value. The context-specific `paths` part is invalid for `find`.
 
-When a requested section is known to be absent, the source remains in the result with `find.projection-missing` and completed-with-warnings status. An ambiguous or unavailable requested projection keeps the safe matches and forms incomplete status. Candidate predicates, projected result contents, and candidate, inspected, and matched counts remain confined to the effective include/exclude/`--for` universe. Required metadata and applicability route facts may read supporting ancestor or Loader source data from the complete catalogue outside that query universe. These contextual reads never add candidates or matches, excluded query contents are not searched for predicates, and metadata reports unavailable source facts honestly.
+If complete inspection shows a requested section is absent, keep the source
+and report `find.projection-missing` with `completed-with-warnings`.
+If the requested content is ambiguous, unavailable or only partly inspected, keep safe
+matches and report `incomplete`. See [filtered coverage](#filtered-coverage-results-and-ordering)
+for the limits on metadata reads.
 
 ## Structured Output
 
-`--format json` writes one schema-3 envelope to stdout for every report status. The envelope carries the command, status, workspace, detail, filter, command data, findings, effects, counts, limitations, recovery facts and next action as applicable. It is the same typed result as the text report; no ordinary text is mixed into the JSON document. If parsing fails before binding, the raw parser diagnostic remains text on stderr and no report envelope exists.
-
 ### JSON data by level
 
-| Level    | `data`                                                                                                                                                                                                                                               |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| minimal  | `{ matches: [ { id, path, description, parts: [ ... ] when requested } ], workingPaths?: [ ... ] }`                                                                                                                                                  |
-| standard | + per match `evidence: [ { kind: "tag" \| "heading", value, region, layer } ]`, `query { tags, headings, require, within }`, and, when applicable, `applicability: { state, conditions: [ { source, patterns: [ ... ] } ], matchingPaths: [ ... ] }` |
-| full     | + `sourceSet { mode, include: [...], exclude: [...], inspected, candidates }`, the same optional applicability facts, and `workingPaths` when supplied                                                                                               |
+| Level    | `data`                                                                                                                                                                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| minimal  | `{ matches: [ { id, path, description, parts: [ ... ] when requested } ] }`                                                                                                                                                                                        |
+| standard | + per match `evidence: [ { kind: "tag" \| "heading", value, region, layer } ]`, `query { tags, headings, require, within, workingPaths? }` and, when applicable, `applicability: { state, conditions: [ { source, patterns: [ ... ] } ], matchingPaths: [ ... ] }` |
+| full     | + `sourceSet { mode, include: [...], exclude: [...], inspected, candidates }`                                                                                                                                                                                      |
 
 ## Semantic Results
 
-The status and exit mapping above are unchanged by detail or format. A
+A
 completed search with zero matches is successful. Safe matches remain visible
 for incomplete results, but the non-success status prevents automation from
 treating them as a complete set.
 
 ### Counts and limitations
 
-`matches`, `sourcesInspected`, `sourcesCandidates`. When supplied, normalized
-`workingPaths` is echoed at every detail level. With `--for`, standard and full
-detail include applicability facts for returned matches: `unconditioned` when
-the source has no effective condition, or `matched` with its condition chain
-and matching paths. An unconditioned source has `matchingPaths: []`; its state
-conveys compatibility. Invalid condition metadata retains the existing
-incomplete-coverage finding and is not treated as a match. When `--for` is
-omitted, Find applies no path-compatibility filter or applicability projection
-and preserves the existing result universe and coverage behavior. Nonmatching
-sources are removed by the filter.
+Find reports `matches`, `sourcesInspected` and `sourcesCandidates`.
+
+With `--for`, the typed result keeps the complete set of normalized working
+paths. From `standard` detail up, JSON includes `query.workingPaths`.
+Each returned match at these levels gives its applicability state, the source
+and patterns of each condition and the paths that satisfy the whole chain.
+A source with no conditions has state `unconditioned` and `matchingPaths: []`.
+A compatible conditioned source has state `matched`. If invalid condition metadata
+prevents evaluation, Find reports incomplete coverage and doesn't count the
+source as a match. Without `--for`, Find omits applicability.
 
 ### Next rules
 
@@ -463,7 +439,7 @@ Invalid selector -> `open-forge route list --depth=all`; incomplete ->
 
 ## Errors And Boundaries
 
-The findings catalogue below is the command's finite error and warning vocabulary. Findings keep their code, severity, family, subject and cause; detail filtering affects display only. A missing, unavailable or unsafe workspace or source boundary remains invalid-input, incomplete or blocked according to the catalogue.
+A missing, unavailable or unsafe workspace or source boundary remains invalid-input, incomplete or blocked according to the catalogue.
 
 ### Findings catalogue
 
@@ -496,8 +472,6 @@ The findings catalogue below is the command's finite error and warning vocabular
 `unreadable-source` (incomplete), `section-missing` (warnings), `invalid-selector`,
 `invalid-require`.
 
-Each status has one representative native text transcript above. JSON uses the same status and command facts under the schema-3 envelope.
-
 ## Non-Goals
 
 - `find` does not search arbitrary words or phrases in
@@ -524,15 +498,16 @@ Each status has one representative native text transcript above. JSON uses the s
 
 ## Public Verification
 
-The implementation must expose the following evidence through the public
-interface. Detailed technology-neutral semantic evidence is mapped in the
-[Behavior Contract](behavior.md), and built-process evidence is mapped in the
-[Technical Design](technical-design.md).
+The implementation must show these results through the public interface.
+See the [Behavior Contract](behavior.md#implementation-checks)
+for implementation checks and the [Technical Design](technical-design.md#evidence-design)
+for tests of the built process.
+
+### Public checks
 
 - Verify exact current-directory and `--workspace` selection
   without workspace discovery.
-- Verify bare inventory in the default standard view and
-  explicit minimal ID-and-path output.
+- Verify the default minimal ID-and-path inventory and the standard view.
 - Verify tag and heading flag parsing, no operands, omission
   defaults, repeatability, ordering, conflicts, and dependencies.
 - Verify optional leading `#`, tag grammar, case variants,
@@ -549,7 +524,7 @@ interface. Detailed technology-neutral semantic evidence is mapped in the
   `all`, `any`, duplicate inputs, and flat-logic limitations.
 - Verify default regions, `document`, `frontmatter`, `body`,
   exact sections, unions, redundancy, escaping, and incompatible selections.
-- Verify minimal, standard, content-projected, debug, and
+- Verify minimal, standard, full, content-projected, debug, and
   structured output from one typed result.
 - Verify source ID collisions, canonical result ordering, layer
   ordering, evidence ordering, and stable repeat invocation.
@@ -568,39 +543,24 @@ interface. Detailed technology-neutral semantic evidence is mapped in the
 
 ### Structured Result Fields
 
-- The structured JSON document exposes the selected workspace and
-  the method used to select it through the shared top-level `workspace` member.
-- The typed structured result exposes the declared source
-  universe used for the invocation, including whether it is the default or a
-  filtered effective universe.
-- The typed structured result exposes predicate occurrences in
-  command-line order and their authored query values.
-- The typed structured result exposes the effective predicates
-  after equivalent query duplicates have been removed.
-- The typed structured result exposes the requirement and the
-  selected or default search regions.
-- The typed structured result exposes the requested detail level
-  and content projection.
-- The typed structured result exposes effective candidate,
-  inspected, and matched source counts. Excluded sources are outside those
-  counts.
-- The typed structured result exposes coverage state.
-- Each returned source exposes its ordered automatic source ID
-  and canonical base path.
-- A returned source exposes its description when one is
-  available.
-- Match evidence is exposed by predicate, region, physical
-  layer, and source location.
-- The typed structured result exposes the requested content
-  projection.
-- The typed command-local result exposes findings. The shared top-level envelope
-  exposes the semantic status.
+JSON reports the workspace and how it was chosen in `workspace`.
+The shared envelope reports the status. See [JSON data by level](#json-data-by-level)
+for the fields shown at each detail level.
+
+#### Typed result
+
+- The default or filtered source universe, coverage and effective counts
+- Predicate occurrences and authored query values in command-line order,
+  plus the effective predicates after removing equivalent duplicates
+- The requirement, default or chosen search regions, requested content projection and detail level
+- Each source's automatic ID, canonical base path and description when available,
+  in result order
+- Evidence by predicate, region, physical layer and source location
+- Requested content for each source and command findings
 
 ### Workspace And Source Universe
 
-- `find` uses exactly the current working directory or the exact
-  `--workspace <path>` value. It does not search parent directories, choose a Git
-  root, or infer another workspace from nearby files.
+- Use the [workspace chosen by the CLI](../shared/global-flags/interface.md#--workspace-path).
 - The candidate universe covers every ordinary file with a
   `.md` suffix physically contained below the selected workspace’s primary content locations
   directory. A candidate must contain valid UTF-8 before it can become an
@@ -634,9 +594,6 @@ interface. Detailed technology-neutral semantic evidence is mapped in the
   establish search completeness.
 - The CLI enumerates the source universe for every invocation. It
   does not require a persistent search index or the complete context graph.
-- Loader, `entrypoint`, and `SKILL.md` physical-folder expansion remains
-  unchanged. Excluding the Loader can produce an empty effective universe,
-  which is not a defect.
 - Routed navigation may accelerate or cross-check enumeration,
   but it cannot hide an eligible Markdown source.
 
@@ -648,8 +605,6 @@ interface. Detailed technology-neutral semantic evidence is mapped in the
 - The logical source uses the automatic ID and canonical
   workspace-relative path of its base file. Minimal output emits that base ID and
   path, and the logical source is emitted only once.
-- Predicates may be satisfied across the base and overwrite
-  layers. Evidence records which layer supplied each match.
 - This is authored-occurrence discovery. It does not calculate
   merged effective metadata or erase a base occurrence because the overwrite
   answers the same question differently.
@@ -657,14 +612,9 @@ interface. Detailed technology-neutral semantic evidence is mapped in the
   ordered layers. Evidence keeps that composition visible. `context` remains
   responsible for presenting the ordered layers and their scoped precedence when
   a caller reads the source.
-- Every standard and structured layer record identifies whether
-  it is the `base` or `overwrite` layer.
-- Every standard and structured layer record includes that
-  layer's canonical physical workspace-relative path.
-- Every standard and structured layer record includes its match
-  region and source location.
-- Every matched tag or heading in an standard or structured layer
-  record retains its exact authored spelling.
+- Each typed occurrence records its layer role (`base` or
+  `overwrite`), canonical physical path relative to the workspace, match region
+  and source location. Each tag or heading keeps its authored spelling.
 - Content projection preserves the `context` framing: the base
   layer is emitted first, followed by the overwrite layer and its own physical
   path. Content from the two layers is never presented as one unlabeled Markdown
@@ -698,25 +648,13 @@ interface. Detailed technology-neutral semantic evidence is mapped in the
   list under the [shared metadata precedence rule](../../shared-operation-contract.md#frontmatter-form).
   It does not search serialized YAML text, descriptions, responsibilities,
   unknown fields, or generated `Entries` copies.
-- In `body` or a selected section, `--tag` tests complete visible
-  bare-tag tokens in parsed Markdown text.
-- Visible body-tag matching includes parsed text in paragraphs.
-- Visible body-tag matching includes parsed text in lists.
-- Visible body-tag matching includes parsed text in blockquotes.
-- Visible body-tag matching includes parsed heading text.
-- Visible body-tag matching includes link labels, emphasis, and
-  other visible inline text.
-- Body-tag matching excludes frontmatter.
-- Body-tag matching excludes generated `Entries` regions and
-  their derived lines.
-- Body-tag matching excludes inline code and fenced or indented
-  code blocks.
-- Body-tag matching excludes link destinations, image
-  destinations, titles, and URL fragments.
-- Body-tag matching excludes raw HTML markup, attributes,
-  comments, declarations, and raw blocks.
-- Body-tag matching excludes escaped forms such as
-  `\#Architecture`.
+- In `body` or a chosen section, `--tag` matches complete bare-tag tokens
+  in parsed paragraphs, lists, blockquotes, headings, link labels, emphasis
+  and other visible inline text.
+- Ignore frontmatter, generated `Entries` and their derived lines, inline
+  code, fenced or indented code blocks, link and image destinations, titles
+  and URL fragments. Also ignore raw HTML markup, attributes, comments,
+  declarations, raw blocks and escaped forms such as `\#Architecture`.
 - Body-tag matching excludes the structural marker characters
   that introduce a heading. Thus `#Architecture` is a visible tag token, while
   `# Architecture` contains a heading marker and no tag token.
@@ -735,38 +673,17 @@ interface. Detailed technology-neutral semantic evidence is mapped in the
   #ArchitectureNotes <!-- no match: larger token -->
   ```
 
-- Each body occurrence records authored spelling, source layer,
-  1-based line, and occurrence count. The [Shared Result
-  Coordinates](../shared/result-coordinates/interface.md) define the exact column
-  and source-span representation; each occurrence retains the
-  required line, count, layer, and authored-spelling facts above.
+- Each body occurrence records authored spelling, source layer, 1-based
+  line and occurrence count. Shared Result Coordinates defines columns
+  and source spans.
 
 ### Public Heading Matching
 
-- `--heading` matches complete visible heading text represented
-  by a CommonMark ATX or Setext heading node in the configured Markdown parser's
-  abstract syntax tree. It is not tied only to raw `#` characters. Parser
-  extensions do not add other public heading forms unless a later compatibility
-  decision names them.
-- Heading matching uses the complete visible heading text,
-  formed by concatenating parsed inline content as a reader sees it, rather than
-  raw source-marker text.
-- Text and decoded character entities in a heading contribute to
-  visible heading text.
-- Soft breaks and hard breaks in heading inline content
-  contribute to visible heading text.
-- Inline code content contributes to visible heading text.
-- Emphasis and strong markers do not contribute their marker
-  characters to visible heading text.
-- Consecutive whitespace created by heading inline structure is
-  collapsed to one ASCII space, and leading or trailing whitespace is removed
-  before comparison.
-- Link and image labels contribute visible heading text, while
-  destinations and titles do not.
-- Raw inline HTML and HTML blocks do not contribute visible
-  heading text.
-- Malformed text that the parser does not represent as an ATX or
-  Setext heading node is not guessed into one.
+- `--heading` matches the complete visible text of a parsed CommonMark ATX or
+  Setext heading, ignoring case. Find uses the same [heading text and section
+  boundaries](../context/interface.md#exact-sections) as `context`.
+  Parser extensions can't add a heading form without a compatibility
+  decision. Prefixes and alternate names don't match.
 
   For example:
 
@@ -780,10 +697,6 @@ interface. Detailed technology-neutral semantic evidence is mapped in the
   --heading="current state"
   ```
 
-- Heading equality ignores case.
-- Heading matching does not apply Unicode normalization or
-  approximation, and does not match slugs, fragments, substrings, prefixes,
-  alternate names, or semantic equivalents.
 - All heading levels are eligible. A separate `--title`
   predicate is unnecessary because an H1 title is already a structural heading.
 - Each heading occurrence records its level, ATX or Setext
@@ -796,10 +709,6 @@ interface. Detailed technology-neutral semantic evidence is mapped in the
   canonical, and it does not make a heading semantically active.
 - Only the component contract can make `Axioms`, `Instructions`,
   or another named section carry Framework behavior.
-- The `context section:<name>` projection uses the same accepted
-  parser heading nodes and section boundaries for structural retrieval. Its
-  result continues to identify whether the selected section satisfies canonical
-  Framework syntax.
 
 ### Section Findings And Public Ordering
 
@@ -817,8 +726,8 @@ interface. Detailed technology-neutral semantic evidence is mapped in the
 - Canonical base workspace-relative path uses ordinal comparison
   as the tie-breaker for equal source IDs.
 - ID collisions retain every distinct logical source. Result
-  display shows each exact base path, and match evidence and content layers show
-  their exact physical base or overwrite paths.
+  display shows each exact base path. Typed evidence and projected content layers
+  keep their physical paths. JSON evidence gives the kind, value, region and layer.
 - Predicate evidence follows command-line predicate order after
   deduplication.
 - Regions use `frontmatter`, then `body` document order.
@@ -833,153 +742,77 @@ interface. Detailed technology-neutral semantic evidence is mapped in the
 - Query predicates that differ only by case or one optional
   leading `#` are duplicates. The command keeps the first occurrence and
   discards later duplicates without changing the result.
-- The CLI removes exactly one optional leading ASCII `#` before
-  it validates a tag query.
-- The first character of the remaining tag value must be a
-  letter.
-- Every later character must be a letter, a number, or an
-  internal hyphen.
-- A hyphen cannot lead, trail, or repeat as an empty segment.
 
 ## Source-Universe Filters
 
-Find explicitly applies the shared [Source-Universe Filters Interface
-Contract](../shared/source-universe-filters/interface.md) to `--include` and
-`--exclude`. That shared contract is the authority for the reusable scalar
-source-reference grammar, identity, collision and disambiguation behavior,
-physical safety, expansion, set algebra, and supplied/resolved selector
-reporting. The shared [CLI Source References Interface](../shared/source-references/interface.md)
-remains the related authority for the source-reference vocabulary. The
-Find-specific rules below preserve Find's applicability, default universe,
-coverage, output, examples, and verification without redefining the shared
-contract.
+Find uses `--include` and `--exclude` to narrow the inventory before
+matching. The [shared filter rules](../shared/source-universe-filters/interface.md)
+define selector syntax, expansion, set operations, identity, disambiguation,
+safety, errors and the difference between supplied and resolved selectors.
 
 ### Working-Path Applicability
 
 `--for` supplies the complete, repeatable, stateless set of files involved in
 the task. Values are workspace-relative paths normalized lexically against the
 selected workspace. Planned nonexistent paths are valid, while paths that
-escape the selected workspace are rejected. Find does not infer paths from Git
-or earlier calls.
+escape the selected workspace are rejected. Find doesn't infer paths from Git,
+earlier calls or dependency graphs.
 
-When supplied, this is an independent compatibility filter combined with
-`--include` and `--exclude` using AND. It narrows the existing eligible candidate
-universe before tag or heading matching; it does not replace that universe or
-change source ordering. An unconditioned source remains compatible. A conditioned
-source matches if at least one working path satisfies its full route chain:
-patterns within each condition are alternatives, while ancestor conditions are
-ANDed against the same path.
-
-Find may inspect ancestor metadata needed to establish inherited conditions.
-That inspection does not add ancestors or other sources to the returned
-candidate universe.
+Combine `--for` with source filters and predicates using AND. Before testing
+tags or headings, drop incompatible sources without changing the order.
+Sources without conditions are compatible. For a conditioned source, at least
+one path must match the entire chain. Patterns within one condition are
+alternatives. The same path must satisfy every conditioned ancestor.
 
 With `--for`, Find is broad discovery and Context is the filtered context pack.
 Find returns every compatible candidate, including a matching source below an
 unselected scope, because routed navigation never hides a source from Find.
 Returning a source neither loads it nor activates its ancestors. An agent that
 decides a discovered source is relevant selects it with
-`context <source> --for <path>`, which loads it with its route context. When `--for` is omitted, do not apply the compatibility
-filter or change the existing result universe. `--require` and `--within` still
-require a `--tag` or `--heading` predicate, regardless of `--for`.
+`context <source> --for <path>`, which loads it with its route context.
+Without `--for`, Find skips this filter and leaves the inventory and coverage
+unchanged.
 
-A planned path may be supplied before it exists. If a parent condition is
-`src/**` and a child condition is `**/*.cs`, `--for=src/Order.cs` satisfies both;
-`--for=src/readme.md` does not. Each path is tested independently against the
-whole inherited chain, and compatibility combines with include/exclude and
-predicates using AND.
+If a parent condition is `src/**` and a child condition is `**/*.cs`,
+`--for=src/Order.cs` satisfies both. `--for=src/readme.md` doesn't.
 
 ### Filter Composition And Expansion
 
-- Find explicitly declares `--include` and `--exclude` as
-  repeatable scalar source-universe filters and applies the shared Interface
-  Contract. They narrow candidates before predicate matching. They are not
-  predicates, global flags, content filters, or result caps.
-- Each occurrence accepts exactly one shared source reference
-  under the [shared filter Interface](../shared/source-universe-filters/interface.md).
-  Find adds no comma-list, glob, arbitrary-directory, positional-operand,
-  tag-inference, lifecycle-inference, or new qualifier grammar.
-- Find uses the shared union, deduplication, and exclusion-wins
-  set algebra: repeated includes form one union, repeated excludes form one
-  union, and the exclude union is subtracted after the included or default
-  universe regardless of argument order. Equivalent or overlapping selectors
-  have no additional effect.
-- When `--include` is omitted, Find starts from its existing
-  normal complete eligible Markdown universe from primary content and registered outside routes, plus active included files defined in [Workspace
-  And Source Universe](#workspace-and-source-universe). When `--exclude` is
-  omitted, it subtracts nothing. An invocation with neither flag therefore
-  selects the same universe and operation as before these filters were added.
-  The shared contract defines the omission and composition relationship, not
-  Find's default.
-- Find applies the shared physical expansion rule: a source
-  reference resolving to the Loader, a recognized `entrypoint`, or `SKILL.md`
-  selects that source's containing folder as a physical folder root and
-  includes every eligible Markdown source physically contained below it,
-  including eligible unrouted sources.
-- Find's folder-root expansion is physical containment under
-  the shared contract. It is not routed-descendant selection, authority
-  inference, lifecycle inference, scope inference, or link following. A routed
-  child outside the selected physical folder is not added, and a physically
-  contained unrouted source is not removed for lacking a route.
-- A source reference resolving to an ordinary source selects
-  that one logical source under the shared identity rule. A valid base and
-  overwrite companion pair is always selected or excluded together with both
-  physical layers, whether the reference resolves through its ID, base path, or
-  overwrite path. The overwrite is not an independent candidate.
-- Find resolves and composes the effective source universe
-  before inspecting candidates or matching predicates. `--for` adds an
-  independent compatibility filter. `--require` and `--within` do not govern
-  source filtering or satisfy the predicate requirement. Source filtering is valid for bare
-  inventory with no `--tag` or `--heading` predicate; predicates then operate
-  only on the effective universe.
-- Every selector uses the shared exact source-ID or `./<workspace-path>`
-  path grammar and its normalization, identity, collision, disambiguation, and
-  safety rules. Find does not guess between an ID and a path or add another
-  selector syntax.
-- A missing, empty, unknown, or unsupported selector is
-  invalid under the shared filter Interface. An ambiguous ID is blocked unless
-  the shared interactive disambiguation flow resolves that ID. JSON and other
-  non-interactive uses do not prompt. An unsafe or escaping physical boundary
-  is blocked; no selector resolution guesses or bypasses it.
+Start with the default inventory when no `--include` occurs. Apply the
+[shared set rules](../shared/source-universe-filters/interface.md#omission-and-set-composition)
+and any working-path filter before inspecting candidates. Excluding the Loader
+can leave a valid empty inventory.
 
-A registered outside catalogue selects its bounded inventory scope. An ordinary
-included catalogue expands only its retained listed parent-child tree. A leaf
-expands to itself. A file include does not scan a physical folder.
+A registered outside catalogue selects its bounded inventory. An ordinary
+included catalogue expands only its listed parent-child tree. A leaf selects only itself.
+A file include never scans a folder.
+
+Source filters work for [bare inventory](#bare-inventory). They neither count
+as predicates nor change [predicate logic](#predicate-requirement) or
+[search regions](#search-regions).
 
 ### Filtered Coverage, Results, And Ordering
 
-- Coverage is complete when every candidate in the explicitly
-  effective source universe has been accounted for under the existing Find
-  inspection rules. When `--for` is supplied, apply compatibility before forming
-  that universe. Excluded sources and excluded physical areas are outside
-  that universe and need not be parsed. A valid effective universe with zero
-  candidates or zero matches is complete.
-- Standard human results echo the supplied include and exclude
-  occurrences, their resolved selector identities, whether the default or
-  filtered universe was used, and the effective candidate, inspected, and
-  matched counts. The selector detail appears in the source-universe portion of
-  the result, not as predicate evidence.
-- JSON results expose the same supplied and resolved selector
-  facts, default-or-filtered universe state, and effective candidate, inspected,
-  and matched counts in either JSON view. `--detail` selects the structured
-  projection under the shared global contract.
-- Minimal output visibly marks the universe as `default` or
-  `filtered` in its summary line. A filtered minimal result does not repeat the
-  full include and exclude selector detail; it still keeps the result, coverage,
-  source identity, and required next-action facts.
-- Selector occurrences are echoed in supplied command-line
-  order. Deduplication applies to resolved selector sets and effective sources,
-  not to the supplied occurrence record. Selector order does not become result
-  order. Result sources continue to use the existing automatic-ID and
-  canonical-path order, and each logical source appears once.
-- Source-universe filters do not change the flat predicate
-  requirement. Omitted `--require` is `all`, and `--require=any` is the explicit
-  flat alternative. Neither mode groups source selectors with predicates, and
-  neither changes the meaning of `--within`.
-- Find does not add `--limit`, `--max-results`, truncation,
-  pagination, or another result-cap behavior. A filtered universe changes which
-  eligible candidates are considered, not how many matching results may be
-  returned from that universe.
+Match predicates, return content and count candidates, inspected sources and
+matches only within the effective inventory. Excluded areas need no parsing
+for predicates. Coverage is complete when every effective candidate is
+accounted for, even with zero candidates or zero matches.
+
+For metadata or inherited conditions, Find can read required ancestor or
+Loader facts from the complete catalogue outside that inventory. Report any
+unavailable facts. These reads never add candidates or matches.
+
+Minimal results still carry the result, coverage, source identity and
+required next action without full selector details.
+
+Keep supplied selectors in command-line order, including duplicates.
+The typed result keeps their resolved identities separate from predicate
+evidence. In JSON, `sourceSet` gives the mode (`default` or `filtered`),
+supplied values and counts at `full` and `debug` detail. The selector order
+doesn't change [result order](#section-findings-and-public-ordering).
+
+Find has no `--limit`, `--max-results`, truncation, pagination or other
+result cap. Filters change which sources are eligible.
 
 ### Filter Scenarios
 
@@ -1072,8 +905,8 @@ expands to itself. A file include does not scan a physical folder.
     --detail minimal
   ```
 
-  Minimal output marks `universe=filtered`. JSON echoes supplied and resolved
-  selectors, with the well-formed `--detail` selecting the JSON projection.
+  Both commands use the filtered inventory. To see the supplied selectors
+  in JSON, use `--detail full`.
 
 ### Filter-Specific Errors And Non-Goals
 
@@ -1089,28 +922,16 @@ expands to itself. A file include does not scan a physical folder.
   arbitrary directory operand. Use one shared source reference per occurrence;
   use an entrypoint source reference when folder-root expansion is intended.
 
-- Source filters do not infer tags, lifecycle state, authority,
-  route descendants, scope, relevance, or link relationships. They do not follow
-  links or turn a physical folder into a Framework route.
-- Source filters do not cap, truncate, paginate, rank, or
-  otherwise limit the results after matching. They do not add a persistent index,
-  session, receipt, or mutation authority.
+- Filters don't infer tags or turn a folder into a Framework route.
+  The [limits on discovery](#non-goals) apply to filtered searches.
 
 ### Filter-Specific Public Verification
 
-- Verify that omitted filters use the prior complete eligible
-  primary-content Markdown universe and that filtered bare inventory remains valid.
-- Verify one-scalar-per-occurrence parsing, rejection of comma
-  lists, globs, arbitrary directories, positional operands, and unaccepted
-  qualifier or inference forms.
-- Verify include union, exclude union, duplicate and overlapping
-  selectors, exclude-wins behavior, and argument-order independence.
-- Verify Loader, recognized entrypoint, `SKILL.md`, ordinary
-  source, unrouted descendant, and valid base/overwrite expansion and exclusion
-  behavior by physical containment.
-- Verify shared ID/path classification, exact matching,
-  collisions, interactive disambiguation, non-interactive blocking, unknown and
-  unsupported selectors, and unsafe or escaping physical boundaries.
+- Verify the full default inventory when filters are omitted and a filtered
+  inventory with no predicates.
+- Verify all [shared selector checks](../shared/source-universe-filters/behavior.md#conformance-responsibilities),
+  including expansion and exclusion for each source kind. Check that selectors
+  can't infer tags or introduce qualifiers.
 - Verify that effective-universe formation precedes inspection
   and matching, excluded areas need not be parsed, and effective zero-candidate
   and zero-match results are complete.
@@ -1119,21 +940,16 @@ expands to itself. A file include does not scan a physical folder.
   evaluates every ancestor condition against the same path. Confirm that it
   composes with source filters and predicates without widening the candidate
   universe during ancestor inspection.
-- Verify standard and JSON selector echo, default-or-filtered
-  state, effective candidate/inspected/matched counts, minimal filtered marking,
-  stable source ordering, flat `all`/`any` behavior, and absence of result caps.
+- Verify supplied and resolved selectors in the typed result, output at
+  every text and JSON detail level, default or filtered mode and effective
+  candidate, inspected and matched counts. Check stable source order,
+  the flat `all` default and explicit flat `any` alternative and the absence of result caps.
 
 ## Related Current Sources
 
-- [Find Behavior Contract](behavior.md)
-- [Find Technical Design](technical-design.md)
 - [CLI Command Contract Set — Interface Contract](../../command-contract-set.md#interface-contract)
 - [Context Interface Contract](../context/interface.md)
 - [Status Interface Contract](../status/interface.md)
-- [Global CLI Flags](../shared/global-flags/interface.md)
-- [Shared Source-Universe Filters Interface Contract](../shared/source-universe-filters/interface.md)
-- [Shared Source-Universe Filters Behavior Contract](../shared/source-universe-filters/behavior.md)
-- [CLI Source References](../shared/source-references/interface.md)
 - [CLI Source Reference Forms](../shared/source-references/interface.md#accepted-forms)
 - [CLI Source Reference Collisions](../shared/source-references/interface.md#collisions-and-disambiguation)
 - [Framework Path Identity And Containment](../../../framework/routing/paths.md)
@@ -1147,8 +963,6 @@ expands to itself. A file include does not scan a physical folder.
 ## Executable Wording References
 
 Invalid requirement values say `Invalid --require value: other. Use all or any.` Substitute the escaped supplied value and retain `Next: open-forge find --help`. Validation, JSON shape, streams and exits stay unchanged.
-
-Exact wording is owned by the linked typed factories. Selection, output coordinates and behavioral requirements remain in this contract and its existing semantic owners. The independent fixture preserves the original reviewed message forms.
 
 CLI help syntax: [`find.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Find/FindText.cs).
 

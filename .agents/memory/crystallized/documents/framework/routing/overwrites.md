@@ -11,7 +11,7 @@ open-forge:
 
 This document is authoritative for the meaning and lifecycle of Open Forge overwrite companions.
 
-The [loader](../../../../../loader.md#routing) remains authoritative for the compact installed loading and precedence rule. The [Framework Architecture](../architecture.md#recursive-customization) places overwrites among the available customization choices. CLI and Extension documents define only the deterministic operations and package boundaries they own.
+The [loader](../../../../../loader.md#change-what-agents-use) remains authoritative for the compact installed loading and precedence rule. The [Framework Architecture](../architecture.md#recursive-customization) places overwrites among the available customization choices. CLI and Extension documents define only the deterministic operations and package boundaries they own.
 
 ## Role
 

@@ -23,4 +23,4 @@ Use either record independently. A Handoff is a fixed snapshot. Keep changing ta
 
 ## Install And Customize
 
-See the [installation guide](../../../docs/extensions.md) and [migration from the earlier package layout](../../../docs/extensions.md#moving-from-the-earlier-package-layout). The Memory categories keep their installed paths after leaving Task Coordination. Their Templates now live under `templates/observations-and-handoffs/`. Preserve user-created records and independently maintained copies.
+See [Review And Use](../README.md#review-and-use) for installation. If you installed these records with Task Coordination, follow the [migration from the earlier package layout](../../../docs/extensions.md#moving-from-the-earlier-package-layout). Preserve user-created records and independently maintained copies.

@@ -6,27 +6,21 @@ open-forge:
 
 # update: scenario collection
 
-These are reviewed user outcomes. Selection does not mean execution passed. Improved targets remain subject to flow validation before new tests. Deferred cases retain only their identity and reason; they are not adopted specifications.
-
-**Who:** A maintainer using Open Forge through the public CLI, without knowing its implementation or internal state model.
+**Read with:** the [rules for every case](../_scenarios.md#reading-the-cases) and the `update` [Interface](../../../contracts/update/interface.md) and [Behavior](../../../contracts/update/behavior.md).
 
 **Goal:** Bring managed Framework content to the intended version while knowing what will be replaced or kept.
-
-Existing baseline: [Interface](../../../contracts/update/interface.md), [Behavior](../../../contracts/update/behavior.md). Exact interface and output differences must be reconciled before implementation.
-
-See [scenario conventions](../_scenarios.md) and the [complete assessment](../../assessment.md).
 
 ## C04-01
 
 **Situation:** Up to date
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say the Framework is up to date and there is nothing to do.
+**Disposition:** Added.
 
 ### Starting point
 
 Owned files match the running bundle and no retired owned file exists.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -46,13 +40,13 @@ Compare all bytes and entries before/after; do not rewrite an unchanged lock.
 
 **Situation:** Changed file replaced
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Replace the selected changed content and name the replacement.
+**Disposition:** Added.
 
 ### Starting point
 
 Edit one owned Framework file's meaning; make the running bundle's intended bytes independently available.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -72,13 +66,13 @@ Verify intended result and the actual prior-content recovery boundary; preview f
 
 **Situation:** Missing file restored
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Restore and identify that missing file, without calling it a replacement of existing bytes.
+**Disposition:** Added.
 
 ### Starting point
 
 Remove one owned file, preserving its valid claim and intended source.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -98,13 +92,13 @@ Compare restored bytes to the pinned intended file; ensure unrelated content is 
 
 **Situation:** Retired kept
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Keep the retired file by default and explain that it remains from an earlier version.
+**Disposition:** Added.
 
 ### Starting point
 
 Use VERSION-PAIR with one formerly managed path absent from the new bundle.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -120,19 +114,17 @@ Keep the retired file by default and explain that it remains from an earlier ver
 
 Verify the kept path and its bytes, zero invented deletions and accurate kept count.
 
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## C04-05
 
 **Situation:** Retired pruned
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Remove only eligible retired owned content and name it explicitly.
+**Disposition:** Added.
 
 ### Starting point
 
 Use the same verified version pair; review which owned retired file is eligible for removal.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -152,13 +144,13 @@ Verify unowned neighbors survive and pruning does not adopt them into the remova
 
 **Situation:** Dry run changes
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show the concrete proposed effects using future tense and No files were changed.
+**Disposition:** Added.
 
 ### Starting point
 
 Use a mix of one replacement and one restoration with no blocked target.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -178,13 +170,13 @@ Compare the entire workspace and recovery inventory; match the later apply plan 
 
 **Situation:** No ownership record
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that update cannot establish its managed files and changes nothing.
+**Disposition:** Added.
 
 ### Starting point
 
 Remove the generated ownership lock, retaining matching and changed files.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -204,13 +196,13 @@ Verify no files are adopted, deleted or replaced; distinguish unavailable owners
 
 **Situation:** Confirmation unavailable
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the missing confirmation instead of starting or hanging.
+**Disposition:** Added.
 
 ### Starting point
 
 Use a real change plan, redirected input/output and no automatic flag.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -230,7 +222,7 @@ Check invalid-input outcome in the output baseline and no effects; record the pr
 
 **Situation:** Write failed partial
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report the completed portion, stopped operation and actual recovery location or failure.
+**Disposition:** Added.
 
 ### Starting point
 
@@ -252,19 +244,19 @@ Report the completed portion, stopped operation and actual recovery location or 
 
 Compare each reported effect against disk; do not state all files were updated or all prior content restored without proof.
 
-**Execution constraint:** Establish a deterministic public process or real filesystem boundary and independently verify before/after effects; no timer-only or mocked-result proof.
+**Execution constraint:** `OBSERVED-BOUNDARY`.
 
 ## C04-10
 
 **Situation:** Cancelled
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report cancellation without implying an update happened.
+**Disposition:** Added.
 
 ### Starting point
 
 Reject final update confirmation in a real terminal before writes.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -280,19 +272,19 @@ Report cancellation without implying an update happened.
 
 Verify exact pre/post equality; test post-effect cancellation separately.
 
-**Execution constraint:** Use a genuine capability-appropriate terminal and preserve actual prompt/signal evidence.
+**Execution constraint:** `TERMINAL`.
 
 ## C04-11
 
 **Situation:** Invalid input
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Reject the argument without selecting an update.
+**Disposition:** Added.
 
 ### Starting point
 
 W1 is valid; provide an unsupported operation flag.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 
@@ -312,19 +304,17 @@ Verify parser failure does not publish a misleading domain JSON success.
 
 **Situation:** Outcome 06
 
-**Disposition:** Deferred; not selected yet. Retained recovery matters, but this generic permutation has no demonstrated recovery-requiring plan or reliable post-success cleanup fault.
-
-**Required before reconsideration:** Prove this exact plan requires recovery and synchronize successful effects with denied cleanup of its positively identified bundle.
+**Disposition:** Deferred; not selected yet: no recovery fault.
 
 ## C04-S07
 
 **Situation:** Outcome 07
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the unavailable required fact and its consequence.
+**Disposition:** Added.
 
 ### Starting point
 
-Use READ-DENIED on an actually required ordinary source, Template, route input or recovery fact for this operation. An ownership-only observation is not a required-input failure where this command’s explicit ownership contract says otherwise.
+See the state, expected result and verification of an [unavailable required input](_commands.md#unavailable-required-input).
 
 Fixture: `W1`. controlled fixture required.
 
@@ -334,27 +324,17 @@ Fixture: `W1`. controlled fixture required.
 open-forge update --automatic
 ```
 
-### Expected result
-
-Name the unavailable required fact and its consequence. Do not infer a complete empty inventory or apply a partial mutation plan.
-
-### Verification
-
-Prove the read failure and why this input is required. Verify known safe facts remain distinct from unknown values and that no target effect started.
-
-**Execution constraint:** Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
-
 ## C04-S09
 
 **Situation:** Outcome 09
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the target conflict and preserve the complete selected update.
+**Disposition:** Added.
 
 ### Starting point
 
 A planned owned target has changed into an unsafe linked-ancestry or other-owner conflict. Use the physical conflict, not just an invalid ownership lock.
 
-Fixture: `W1`. fixture recipe; not instantiated.
+Fixture: `W1`.
 
 ### Steps
 

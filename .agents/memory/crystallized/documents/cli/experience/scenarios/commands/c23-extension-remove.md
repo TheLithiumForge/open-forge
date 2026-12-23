@@ -6,27 +6,21 @@ open-forge:
 
 # extension remove: scenario collection
 
-These are reviewed user outcomes. Selection does not mean execution passed. Improved targets remain subject to flow validation before new tests. Deferred cases retain only their identity and reason; they are not adopted specifications.
-
-**Who:** A maintainer using Open Forge through the public CLI, without knowing its implementation or internal state model.
+**Read with:** the [rules for every case](../_scenarios.md#reading-the-cases) and the `extension remove` [Interface](../../../contracts/extension/remove/interface.md) and [Behavior](../../../contracts/extension/remove/behavior.md).
 
 **Goal:** Remove selected package ownership and eligible content while preserving shared files and unrelated dependencies.
-
-Existing baseline: [Interface](../../../contracts/extension/remove/interface.md), [Behavior](../../../contracts/extension/remove/behavior.md). Exact interface and output differences must be reconciled before implementation.
-
-See [scenario conventions](../_scenarios.md) and the [complete assessment](../../assessment.md).
 
 ## C23-01
 
 **Situation:** Single package
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Remove the selected package's eligible effects and explain what was removed.
+**Disposition:** Added.
 
 ### Starting point
 
 toolkit is installed, has no installed dependents and owns ordinary eligible content exclusively.
 
-Fixture: `PACKAGES-INSTALLED`. fixture recipe; not instantiated.
+Fixture: `PACKAGES-INSTALLED`.
 
 ### Steps
 
@@ -42,19 +36,17 @@ Remove the selected package's eligible effects and explain what was removed.
 
 Verify target absence and selected claim removal; source package and unrelated content remain.
 
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## C23-02
 
 **Situation:** Shared file kept
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Remove toolkit while explicitly keeping the shared file for its remaining owner.
+**Disposition:** Added.
 
 ### Starting point
 
 toolkit and another installed package validly share one equal-content path.
 
-Fixture: `PACKAGES-INSTALLED`. fixture recipe; not instantiated.
+Fixture: `PACKAGES-INSTALLED`.
 
 ### Steps
 
@@ -70,19 +62,17 @@ Remove toolkit while explicitly keeping the shared file for its remaining owner.
 
 Verify shared bytes and surviving claims; do not call the file deleted merely because one claim was removed.
 
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## C23-03
 
 **Situation:** Missing file released
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Release the claim and distinguish already missing from physically deleted.
+**Disposition:** Added.
 
 ### Starting point
 
 One exclusively owned toolkit file is already absent but its claim is readable.
 
-Fixture: `PACKAGES-INSTALLED`. fixture recipe; not instantiated.
+Fixture: `PACKAGES-INSTALLED`.
 
 ### Steps
 
@@ -98,19 +88,17 @@ Release the claim and distinguish already missing from physically deleted.
 
 Compare pre/post directory entries and ownership; deletion counts must exclude nonexistent files.
 
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## C23-04
 
 **Situation:** Orphaned dependency
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Remove toolkit, keep base and explain that the dependency is now unused.
+**Disposition:** Added.
 
 ### Starting point
 
 Removing toolkit leaves base installed with no remaining dependent.
 
-Fixture: `PACKAGES-INSTALLED`. fixture recipe; not instantiated.
+Fixture: `PACKAGES-INSTALLED`.
 
 ### Steps
 
@@ -126,19 +114,17 @@ Remove toolkit, keep base and explain that the dependency is now unused.
 
 Verify base survives; do not silently cascade removal or call an orphan a blocker.
 
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## C23-05
 
 **Situation:** Dependent blocks
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the dependent package and stop removal.
+**Disposition:** Added.
 
 ### Starting point
 
 another installed package still requires toolkit.
 
-Fixture: `PACKAGES-INSTALLED`. fixture recipe; not instantiated.
+Fixture: `PACKAGES-INSTALLED`.
 
 ### Steps
 
@@ -154,19 +140,17 @@ Name the dependent package and stop removal.
 
 Verify all files and claims remain and the next action does not bypass dependency safety.
 
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## C23-06
 
 **Situation:** Select prompt
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show installed choices and honor the selected removal set.
+**Disposition:** Added.
 
 ### Starting point
 
 Use a real terminal with several installed packages; choose toolkit and approve its plan.
 
-Fixture: `PACKAGES-INSTALLED`. fixture recipe; not instantiated.
+Fixture: `PACKAGES-INSTALLED`.
 
 ### Steps
 
@@ -182,19 +166,19 @@ Show installed choices and honor the selected removal set.
 
 Record selection and confirmation; preserve unselected packages except explicitly documented shared-claim changes.
 
-**Execution constraint:** Use a genuine capability-appropriate terminal and preserve actual prompt/signal evidence. Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
+**Execution constraint:** `TERMINAL`.
 
 ## C23-07
 
 **Situation:** No selection non interactive
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that a package selection is needed and do not default to all.
+**Disposition:** Added.
 
 ### Starting point
 
 Redirect execution without package IDs.
 
-Fixture: `PACKAGES-INSTALLED`. fixture recipe; not instantiated.
+Fixture: `PACKAGES-INSTALLED`.
 
 ### Steps
 
@@ -214,13 +198,13 @@ Verify no hang or effects.
 
 **Situation:** Not installed
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say there is no installed toolkit content to remove, without deleting similarly named unowned files.
+**Disposition:** Added.
 
 ### Starting point
 
 The readable ownership lock contains no toolkit claims.
 
-Fixture: `PACKAGES-INSTALLED`. fixture recipe; not instantiated.
+Fixture: `PACKAGES-INSTALLED`.
 
 ### Steps
 
@@ -236,19 +220,17 @@ Say there is no installed toolkit content to remove, without deleting similarly 
 
 Compare known absent claims with untouched matching user paths; this is distinct from unavailable ownership.
 
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## C23-09
 
 **Situation:** Dry run
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show the removal and kept content in future tense with no writes.
+**Disposition:** Added.
 
 ### Starting point
 
 Use a valid removal containing one deleted path and one shared kept path.
 
-Fixture: `PACKAGES-INSTALLED`. fixture recipe; not instantiated.
+Fixture: `PACKAGES-INSTALLED`.
 
 ### Steps
 
@@ -264,19 +246,17 @@ Show the removal and kept content in future tense with no writes.
 
 Compare targets, claims, settings and recovery inventory.
 
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## C23-10
 
 **Situation:** Permission required
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain that removal still needs destination permission.
+**Disposition:** Added.
 
 ### Starting point
 
 A selected owned external path no longer has an applicable saved destination grant.
 
-Fixture: `PACKAGES-INSTALLED`. fixture recipe; not instantiated.
+Fixture: `PACKAGES-INSTALLED`.
 
 ### Steps
 
@@ -292,19 +272,17 @@ Explain that removal still needs destination permission.
 
 Verify ownership does not bypass revocation and source-independent removal does not mean permission-independent removal.
 
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## C23-11
 
 **Situation:** Lock held
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain contention and preserve content and ownership.
+**Disposition:** Added.
 
 ### Starting point
 
-LOCK holds this workspace during an otherwise eligible removal.
+The [lock is held](_commands.md#lock-held) during an otherwise eligible removal.
 
-Fixture: `PACKAGES-INSTALLED`. fixture recipe; not instantiated.
+Fixture: `PACKAGES-INSTALLED`.
 
 ### Steps
 
@@ -314,25 +292,19 @@ open-forge extension remove toolkit --automatic
 
 ### Expected result
 
-Explain contention and preserve content and ownership.
-
-### Verification
-
-Prove live lock ownership and exact no-write evidence.
-
-**Execution constraint:** Demonstrate live same-workspace lock ownership and release; a lock file alone is insufficient. Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
+Preserve content and ownership.
 
 ## C23-12
 
 **Situation:** Write failed partial
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say removal stopped, identify removed and remaining items, and describe actual recovery.
+**Disposition:** Added.
 
 ### Starting point
 
 Cause a deterministic failure after one real removal effect.
 
-Fixture: `PACKAGES-INSTALLED`. fixture recipe; not instantiated.
+Fixture: `PACKAGES-INSTALLED`.
 
 ### Steps
 
@@ -348,19 +320,19 @@ Say removal stopped, identify removed and remaining items, and describe actual r
 
 Compare file kinds, remaining claims and recovery; no false total removal or no-change statement.
 
-**Execution constraint:** Establish a deterministic public process or real filesystem boundary and independently verify before/after effects; no timer-only or mocked-result proof. Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
+**Execution constraint:** `OBSERVED-BOUNDARY`.
 
 ## C23-13
 
 **Situation:** Cancelled
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report cancellation and leave every package effect unapplied.
+**Disposition:** Added.
 
 ### Starting point
 
 Reject final removal confirmation in a real terminal.
 
-Fixture: `PACKAGES-INSTALLED`. fixture recipe; not instantiated.
+Fixture: `PACKAGES-INSTALLED`.
 
 ### Steps
 
@@ -376,7 +348,7 @@ Report cancellation and leave every package effect unapplied.
 
 Record the prompt and verify all claims and files are unchanged.
 
-**Execution constraint:** Use a genuine capability-appropriate terminal and preserve actual prompt/signal evidence. Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
+**Execution constraint:** `TERMINAL`.
 
 ## C23-S05
 
@@ -400,10 +372,4 @@ open-forge extension remove toolkit --automatic
 
 ### Verification
 
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
-**Execution constraint:** Independently prove the denied read and that it is required for the selected effect, not for package source lookup. Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure. Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
-## Task 86 Runtime Expectations
-
-Drafts, damaged or invalid bundles, and unavailable recovery coverage produce warnings. Verified final bundles from earlier runs are normal retained evidence and produce no warning in writing commands. Historical artifacts never veto unrelated work. Current target, ownership, permission, plan and expected-state checks still apply. The current operation must prepare and verify its own required recovery bundle before effects. Historical paths remain separate from that preparation and remain unchanged.
+**Execution constraint:** `READ-DENIED`. Prove that the read is required for the selected effect, not for package source lookup.

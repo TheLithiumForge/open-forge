@@ -6,19 +6,13 @@ open-forge:
 
 # Cross-command experience scenarios
 
-These are reviewed user outcomes. Selection does not mean execution passed. Improved targets remain subject to flow validation before new tests. Deferred cases retain only their identity and reason; they are not adopted specifications.
-
-See [scenario conventions](_scenarios.md) and the [complete assessment](../assessment.md).
+**Read with:** the [rules for every case](_scenarios.md#reading-the-cases). X02 to X05, X16 and X32 to X50 also follow the [Task 79 rules](_scenarios.md#task-79-coverage).
 
 ## X01
 
 **Situation:** Paste a native Skill and index it unchanged
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Index the recognized native package, expose it through Skills, and allow its intended source to be inspected/read.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Paste a native Skill and index it unchanged
+**Disposition:** Added.
 
 ### Starting point
 
@@ -48,13 +42,11 @@ Use the Index apply/current rules. A valid native header without Open Forge fiel
 - Compare the Skills entry against the native package identity and description. Do not independently index package support Markdown as ordinary routed leaves.
 - Record actual source IDs before using them; the explicit SKILL.md path prevents a guessed-ID dependency.
 
-Record actual outcome, state, and communication separately from this specification.
-
 ## X02
 
 **Situation:** Index fills metadata in a plain note
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -70,15 +62,11 @@ ROUTES has `.agents/guidance/my-note.md` with a heading and no header. Keep the 
 
 Index inserts heading-derived description and `[Guidance]` in the selected form. It prints `metadata completed, your content was kept`. The note is listed, Doctor is clean and repeat Index changes no bytes.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X03
 
 **Situation:** Complete only missing metadata
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -94,15 +82,11 @@ Separate description-only and tags-only valid headers include comments, an unkno
 
 Only absent fields are inserted. Existing description, tag order, unrelated YAML and body bytes remain exact. Both copies converge without missing-metadata warnings.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X04
 
 **Situation:** Preview metadata and navigation together
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -118,15 +102,11 @@ Use X02 before its first Index.
 
 Preview shows inserted fields, Entries changes and `No files were changed.` No lock, bundle, directory, temporary file or metadata is created. For unchanged inputs the apply plan matches.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X05
 
 **Situation:** Keep absent, partial, malformed and unavailable metadata distinct
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -144,17 +124,13 @@ Absent and partial fields are completed. Readable malformed ordinary frontmatter
 
 ### Verification
 
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state. Prove denied reads with the invoking account, using a real exclusive handle or ACL boundary.
+Prove denied reads with the invoking account, using a real exclusive handle or ACL boundary.
 
 ## X06
 
 **Situation:** Subtract startup context without hiding newly selected material
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Return selected material not already included at startup, in its defined order; do not drop the new leaf or repeat the startup set.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Subtract startup context without hiding newly selected material
+**Disposition:** Added.
 
 ### Starting point
 
@@ -180,17 +156,11 @@ Use Context output/content-part rules without suppressing the requested addition
 - Independently compute selected closure minus startup closure.
 - Compare logical identity deduplication separately from physical layer contribution.
 
-Record actual outcome, state, and communication separately from this specification.
-
 ## X07
 
 **Situation:** Preserve authored prose around the index-managed list
 
 **Disposition:** Improved and added. The preservation case is sound but must not import external output-05 or metadata-assistance policy.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Preserve authored prose around the index-managed list
 
 ### Starting point
 
@@ -208,23 +178,11 @@ Fixture: `ROUTES`.
 
 **Reviewed target:** Update only the accepted heading-owned generated Entries list span, preserving all surrounding authored bytes and later authored lists. Repeat indexing without byte changes. Treat any marker migration under the existing repository contract and do not add metadata assistance.
 
-### What the person sees
-
-Explain the independently observed result, useful warning, or genuinely necessary stop. Avoid requiring the user to repair unrelated content. Exact copy remains to be reviewed against the current interface.
-
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 ## X08
 
 **Situation:** Count actual files and directories after install
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Every number refers to a named set: installed content files, generated control file, created directories strictly below .agents, and host-file changes are separate.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Count actual files and directories after install
+**Disposition:** Added.
 
 ### Starting point
 
@@ -252,17 +210,11 @@ Resolve all count wording from Install output and the shared count populations. 
 - Verify claims for replaced, kept and created host regions independently.
 - Do not use the CLI headline, snapshot title or old source archive file count as the count oracle.
 
-Record actual outcome, state, and communication separately from this specification.
-
 ## X09
 
 **Situation:** Tell the truth about interruption before and after effects
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Cancellation and ordinary failure retain different event meanings.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Tell the truth about interruption before and after effects
+**Disposition:** Added.
 
 ### Starting point
 
@@ -286,23 +238,17 @@ Choose pre-effect or post-effect wording from verified stage and event. A saved 
 
 ### Verification
 
-- A timer alone does not prove the boundary; require deterministic synchronization or mark blocked by fixture.
+- Require deterministic synchronization at the interruption point, or mark the run blocked by fixture.
 - Inspect actual effect receipts and settings separately from content.
 - Do not assume every command supports rollback or that every failed operation retains a usable bundle.
 
-Record actual outcome, state, and communication separately from this specification.
-
-**Execution constraint:** Establish a deterministic public process or real filesystem boundary and independently verify before/after effects; no timer-only or mocked-result proof.
+**Execution constraint:** `OBSERVED-BOUNDARY`.
 
 ## X10
 
 **Situation:** Keep a copied Template independent
 
 **Disposition:** Added. Retain Template-copy independence; place the copied scenario under memory/working so its destination role matches its content.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Keep a copied Template independent
 
 ### Starting point
 
@@ -327,17 +273,11 @@ Use the applicable copy/create/index output rules; no later template change is d
 - Compare destination bytes before and after editing only the Template.
 - Fill/remove instructional placeholders before treating the copied document as a finished scenario.
 
-Record actual outcome, state, and communication separately from this specification.
-
 ## X11
 
 **Situation:** Keep failures in another workspace out of this request
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Each operation uses exactly the selected workspace.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Keep failures in another workspace out of this request
+**Disposition:** Added.
 
 ### Starting point
 
@@ -364,17 +304,11 @@ Only the selected workspace appears in reports, findings, limits and continuatio
 - Compare both trees and source inventories.
 - Verify a missing local installation is not quietly replaced by the parent installation.
 
-Record actual outcome, state, and communication separately from this specification.
-
 ## X12
 
 **Situation:** Ignore unrelated corrupt old records, but not required safety facts
 
 **Disposition:** Improved and added. An inert .log cannot prove useful work survives unrelated routed corruption.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Ignore unrelated corrupt old records, but not required safety facts
 
 ### Starting point
 
@@ -390,25 +324,11 @@ Use a valid custom package with effects confined to .agents/guidance/team and a 
 
 **Reviewed target:** Complete the explicitly selected safe package operation despite malformed Markdown in an untouched independent route. Preserve and report the unrelated defect without repairing it. A separate counterpart with an unavailable fact actually required by the selected source, target, permission or generated region must stop only the work that depends on that fact.
 
-### What the person sees
-
-Explain the independently observed result, useful warning, or genuinely necessary stop. Avoid requiring the user to repair unrelated content. Exact copy remains to be reviewed against the current interface.
-
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
-
 ## X13
 
 **Situation:** Treat an unusable ownership lock as unknown claims, not a universal stop
 
 **Disposition:** Improved and added. The case should specify user-visible unknown ownership, not arbitrate conflicts among external proposed tables.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Treat an unusable ownership lock as unknown claims, not a universal stop
 
 ### Starting point
 
@@ -426,25 +346,15 @@ Fixture: `OWNERSHIP-VARIANTS`.
 
 **Reviewed target:** Keep absent, unreadable, malformed and unusable ownership distinct from known empty or known different-ID records. Continue safe read-only information and explicit safe create/install/attach work when its real targets and authority are known. For Library Attach, an absent lock is known empty; invalid or unavailable required ownership blocks before effects even with explicit source and destination. Claim-dependent sync, detach or deletion makes no guessed selection. Never reconstruct ownership from matching files, overwrite conflicts or erase unrelated known claims.
 
-### What the person sees
-
-Explain the independently observed result, useful warning, or genuinely necessary stop. Avoid requiring the user to repair unrelated content. Exact copy remains to be reviewed against the current interface.
-
 ### Verification
 
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
-**Execution constraint:** Use current repository ownership behavior as baseline; any differing target requires user validation. A valid publication must preserve independently known unrelated claims. Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
+**Execution constraint:** Use current repository ownership behavior as baseline; any differing target requires user validation. A valid publication must preserve independently known unrelated claims. `READ-DENIED`.
 
 ## X14
 
 **Situation:** Distinguish one-time consent, persistent consent and ownership
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Consent is destination-scoped and separate from selection, final confirmation, force and ownership.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Distinguish one-time consent, persistent consent and ownership
+**Disposition:** Added.
 
 ### Starting point
 
@@ -473,19 +383,13 @@ Use the permission decision and publication facts, not the same sentence for onc
 - A broad allowed parent still does not authorize .git, reserved controls, source trees or unsafe ancestry.
 - Malformed settings withhold external grants without destroying implicit .agents admission; never overwrite them to save always approval.
 
-Record actual outcome, state, and communication separately from this specification.
-
-**Execution constraint:** Use a genuine capability-appropriate terminal and preserve actual prompt/signal evidence.
+**Execution constraint:** `TERMINAL`.
 
 ## X15
 
 **Situation:** Keep a copyable next action complete and relevant
 
 **Disposition:** Improved and added. Missing optional description or tags is no longer a required-input failure.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Keep a copyable next action complete and relevant
 
 ### Starting point
 
@@ -501,19 +405,11 @@ Use a genuinely missing route-create target, a custom-source package, an Extensi
 
 **Reviewed target:** A suggested runnable action preserves the known subject, workspace, source and required arguments, uses valid quoting and addresses the actual obstacle. Ask for genuinely missing identity or authority; optional metadata must not manufacture a correction step. Do not present placeholders or invented metadata as executable commands.
 
-### What the person sees
-
-Explain the independently observed result, useful warning, or genuinely necessary stop. Avoid requiring the user to repair unrelated content. Exact copy remains to be reviewed against the current interface.
-
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 ## X16
 
 **Situation:** Keep required affected navigation inside the repair gate
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -531,17 +427,13 @@ Unrelated damage remains visible while independent relinks proceed. An unsafe af
 
 ### Verification
 
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state. Verify source literals, target expectations and required closure membership, not merely exit code.
+Verify source literals, target expectations and required closure membership, not merely exit code.
 
 ## X17
 
 **Situation:** Detach known links when their source folder is unavailable
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: List reports source availability; inspect/sync cannot establish a complete source inventory.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Detach known links when their source folder is unavailable
+**Disposition:** Added.
 
 ### Starting point
 
@@ -570,17 +462,11 @@ Use the source-independent detach rule for an existing registered link. Do not c
 - Verify sync performs no inferred retirements.
 - Verify detach does not delete or recreate the unavailable source path.
 
-Record actual outcome, state, and communication separately from this specification.
-
 ## X18
 
 **Situation:** Preserve a changed Library destination while continuing safe work
 
 **Disposition:** Improved and added. The current sequence makes backup-and-repair mandatory and assumes both commands must stop globally.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Preserve a changed Library destination while continuing safe work
 
 ### Starting point
 
@@ -597,23 +483,11 @@ Replace one registered symlink with an ordinary file containing unique user edit
 
 **Reviewed target:** On separate copies, sync preserves the replaced user file and continues independent safe mapping changes while reporting the unresolved path. Detach preserves that file, removes other exact registered links, and releases safely identified registration. An optional separate restore flow may back up the user file and restore its missing link; this is not required to detach.
 
-### What the person sees
-
-Explain the independently observed result, useful warning, or genuinely necessary stop. Avoid requiring the user to repair unrelated content. Exact copy remains to be reviewed against the current interface.
-
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 ## X19
 
 **Situation:** Make a second identical operation genuinely a no-op
 
 **Disposition:** Improved and added. The blanket exclusion of remove/detach conflicts with forgiving known-absence no-op targets.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Make a second identical operation genuinely a no-op
 
 ### Starting point
 
@@ -632,23 +506,11 @@ Fixture: `REPEATABLE`.
 
 **Reviewed target:** An identical converged request performs no unnecessary file, list, settings or ownership writes. Exact already-absent remove/detach targets with trustworthy resolution return a clear no-op rather than inventing a deletion or requiring repair. Invalid IDs, ambiguous identities and unavailable ownership retain their distinct limits.
 
-### What the person sees
-
-Explain the independently observed result, useful warning, or genuinely necessary stop. Avoid requiring the user to repair unrelated content. Exact copy remains to be reviewed against the current interface.
-
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 ## X20
 
 **Situation:** Keep detail and JSON views about the same outcome
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Detail changes explanation, never the selected operation, status, exit, actual effects or underlying counts.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Keep detail and JSON views about the same outcome
+**Disposition:** Added.
 
 ### Starting point
 
@@ -676,17 +538,11 @@ Resolve all presentation expectations through the same output rule at every deta
 - Use same pre-state clones for mutation variants; never compare minimal apply with a later no-op full run.
 - Record stdout, stderr and exit separately; help/parser errors do not become fake domain envelopes.
 
-Record actual outcome, state, and communication separately from this specification.
-
 ## X21
 
 **Situation:** Allow one live writer per workspace without mistaking a lock file for a writer
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: The second same-workspace writer is blocked while the live lock is held, then can proceed after release.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Allow one live writer per workspace without mistaking a lock file for a writer
+**Disposition:** Added.
 
 ### Starting point
 
@@ -711,23 +567,15 @@ Describe an observed live lock holder, not merely a lock pathname. The continuat
 
 ### Verification
 
-- Prove actual OS lock ownership and its release.
 - Compare all target sets before and after contention.
-- Require a real concurrency fixture; a text file named lock is insufficient.
 
-Record actual outcome, state, and communication separately from this specification.
-
-**Execution constraint:** Demonstrate live same-workspace lock ownership and release; a lock file alone is insufficient.
+**Execution constraint:** `LOCK`.
 
 ## X22
 
 **Situation:** Do not confuse external links with unsupported or broken local links
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: HTTPS is a known unchecked external occurrence without a network request.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Do not confuse external links with unsupported or broken local links
+**Disposition:** Added.
 
 ### Starting point
 
@@ -754,17 +602,11 @@ Keep unvisited external links, unsupported schemes and checked-broken local link
 - Verify network-not-attempted behavior and local filesystem/heading facts independently.
 - Do not turn generated navigation into authored incoming links.
 
-Record actual outcome, state, and communication separately from this specification.
-
 ## X23
 
 **Situation:** Keep literal content literal, including whitespace and Unicode
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Generated UI prose follows the writing rules; authored payload is not sanitized to satisfy those rules.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Keep literal content literal, including whitespace and Unicode
+**Disposition:** Added.
 
 ### Starting point
 
@@ -792,17 +634,11 @@ Authored content is not a generated message template. Preserve its declared exac
 - Compute UTF-8 byte offsets and one-based Unicode-scalar locations independently.
 - Verify no accidental JSON escaping in human content or unsafe truncation of paths.
 
-Record actual outcome, state, and communication separately from this specification.
-
 ## X24
 
 **Situation:** Discover commands and correct mistakes without hidden work
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Help/version terminate before workspace validation or mutation.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Discover commands and correct mistakes without hidden work
+**Disposition:** Added.
 
 ### Starting point
 
@@ -831,17 +667,11 @@ Use the command help/input-correction rules without invoking domain work just to
 - Verify no source reads or writes required merely to display terminal help where the contract exempts them.
 - Run shown examples only after binding real user inputs, not placeholders.
 
-Record actual outcome, state, and communication separately from this specification.
-
 ## X25
 
 **Situation:** Add warning detail without repeating the same instruction
 
 **Disposition:** Improved and added. Historical external captures should not become approved copy or substitute for a real fixture.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Add warning detail without repeating the same instruction
 
 ### Starting point
 
@@ -857,23 +687,11 @@ Use focused current fixtures for route-remove link protection, unreadable cleanu
 
 **Reviewed target:** Use independently specified fixtures and compare complete reports across detail levels. Additional detail adds useful evidence without duplicating the same cause, consequence or next action. Repeated identities are allowed where separate lists or occurrences need them; no external capture or exact message text is adopted.
 
-### What the person sees
-
-Explain the independently observed result, useful warning, or genuinely necessary stop. Avoid requiring the user to repair unrelated content. Exact copy remains to be reviewed against the current interface.
-
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 ## X26
 
 **Situation:** Test grant persistence independently from later content failure
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: The report distinguishes saved permission from failed content.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Test grant persistence independently from later content failure
+**Disposition:** Added.
 
 ### Starting point
 
@@ -899,19 +717,13 @@ A verified persistent permission write is reported even when later content work 
 - Compare settings before/after independently of package/link effects.
 - Do not rely on rollback assumptions or collapse all writes into a files-installed count.
 
-Record actual outcome, state, and communication separately from this specification.
-
-**Execution constraint:** Establish a deterministic public process or real filesystem boundary and independently verify before/after effects; no timer-only or mocked-result proof.
+**Execution constraint:** `OBSERVED-BOUNDARY`.
 
 ## X27
 
 **Situation:** Keep unrelated owners and support files through a full package lifecycle
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Only selected eligible ownership effects occur.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Keep unrelated owners and support files through a full package lifecycle
+**Disposition:** Added.
 
 ### Starting point
 
@@ -938,17 +750,11 @@ Use owner-specific receipts across install/update/remove and preserve every unre
 - Compare all three inventories across the complete lifecycle, not only command snapshots.
 - Verify registered Library source trees remain protected despite a broad destination grant.
 
-Record actual outcome, state, and communication separately from this specification.
-
 ## X28
 
 **Situation:** Tell a zero result from an unknown or not-requested result
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Zero is used only for a completed empty set of the stated kind.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Tell a zero result from an unknown or not-requested result
+**Disposition:** Added.
 
 ### Starting point
 
@@ -974,17 +780,11 @@ Use numeric zero for known empty, null plus a limitation for unavailable require
 - Define the counted set before examining the result.
 - Compare distinct affected files versus total findings and checked routes versus skipped routes.
 
-Record actual outcome, state, and communication separately from this specification.
-
 ## X29
 
 **Situation:** Report verified content separately from failed ownership publication
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Best-effort ownership publication must not erase verified content effects or invent saved registrations.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Report verified content separately from failed ownership publication
+**Disposition:** Added.
 
 ### Starting point
 
@@ -1011,19 +811,13 @@ Keep verified content and failed ownership publication separate. Do not claim re
 - Compare later management behavior with absent/unusable ownership.
 - Do not automatically delete successful content or reconstruct claims as a presentation repair.
 
-Record actual outcome, state, and communication separately from this specification.
-
-**Execution constraint:** Establish a deterministic public process or real filesystem boundary and independently verify before/after effects; no timer-only or mocked-result proof.
+**Execution constraint:** `OBSERVED-BOUNDARY`.
 
 ## X30
 
 **Situation:** Do not claim a local edit when only the intended source changed
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: A current content difference is not proof that a user changed a file since installation.
-
-**Who:** A maintainer completing the user task, not a developer invoking internal CLI methods.
-
-**Goal:** Do not claim a local edit when only the intended source changed
+**Disposition:** Added.
 
 ### Starting point
 
@@ -1050,10 +844,6 @@ Use current-comparison wording. A source-only change is not evidence that the us
 - Compare current source bytes, target bytes and authored fixture history independently.
 - Keep file counts separate from version-only observations.
 - Verify comparison wording under Shared Presentation. A current difference alone does not establish a historical user edit.
-
-Record actual outcome, state, and communication separately from this specification.
-
-**Execution constraint:** Bind package IDs and bytes to a verified fixture catalogue/version pair; toolkit/base are fixture IDs, not assumed bundled packages.
 
 ## X31
 
@@ -1092,13 +882,13 @@ Delivery or conversion identifies the actual selected files and form. Configure 
 
 **State:** Check the entire independently enumerated delivery set, expected form, exact bytes, and projected navigation. Check native and ineligible assets separately. Compare the edited owned file and user note with their pre-conversion byte copies, and verify that inventory hashes continue to identify canonical repository bytes.
 
-**Output:** Compare reported paths, effects, form, and kept reasons with actual delivery and preservation results. Record outcome, state, and communication separately from this specification.
+**Output:** Compare reported paths, effects, form, and kept reasons with actual delivery and preservation results.
 
 ## X32
 
 **Situation:** Root and scoped forms with partial headers
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1113,15 +903,11 @@ Run root and scoped workspaces, including a valid partial header in the other fo
 
 Insert only absent fields and preserve supplied bytes. Complete partial headers in their existing form, including the other-form branch and flow mappings. New headers use the workspace form. Do not move supplied fields or change reader precedence.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X33
 
 **Situation:** Headingless filename and category derivation
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1136,15 +922,11 @@ Create headingless deploy-checklist.md and moneyRounding.md, a note with Setext 
 
 Use `Deploy checklist`, `Money rounding` or the first supported heading, with the exact design category table. Derive LoadNow only for ordinary Directive files as required by that category. Do not infer acceptance or business-topic tags, and leave child entrypoints on demand.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X34
 
 **Situation:** Deep note without entrypoints or metadata
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1160,15 +942,11 @@ Create memory/crystallized/platform/payments/stripe/node.md with no intermediate
 
 Create all three canonical scope entrypoints with prefilled metadata, the inherited marker and final direct-child Entries. Complete the note. One apply makes it reachable and Doctor clean.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X35
 
 **Situation:** Excluded and component-owned sources stay untouched
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1185,15 +963,13 @@ Never create or complete excluded, native, managed authored or resource-only con
 
 ### Verification
 
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 Repair applies the same protection boundary to link sources and targets during selection, planning and revalidation. Protected managed or native package bytes remain exact, with the managing Update or authoring action reported.
 
 ## X36
 
 **Situation:** Unknown roots and competing entrypoints
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1208,15 +984,11 @@ Put a deep note outside recognized roots and another below a folder with two rec
 
 Do not create a root or choose a canonical preference. Print an action that actually resolves the boundary, without a futile Index retry.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X37
 
 **Situation:** Unchanged tracked file renamed by hand
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1232,15 +1004,11 @@ LINKS has a committed non-empty note and an incoming authored link. Rename the n
 
 One proven identity is relinked without target selection. The proof says `same content`. Repair refreshes affected Entries and Doctor is clean.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X38
 
 **Situation:** Move across folders and repair outgoing relative links
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1256,15 +1024,11 @@ Two tracked notes move into new scopes. One has incoming links and an outgoing r
 
 Prove each old/new identity, compute destination from each actual containing file, complete new scope chains and keep labels, fragments and unrelated bytes.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X39
 
 **Situation:** Two strong successors require a choice
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1282,15 +1046,13 @@ Automatic Repair does not pick by order, path proximity or score. The link stays
 
 ### Verification
 
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 When Repair cannot ask, list each candidate once under its own link with the strongest proof or readable reason and a copyable command. Preserve the explicit workspace. Automatic choices point to guided Repair, while a non-interactive choice-only request tells the user to run the chosen command.
 
 ## X40
 
 **Situation:** One title or filename guess remains a choice
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1306,15 +1068,11 @@ No old content or metadata signature is available. Exactly one candidate has the
 
 A singleton weak guess is never called a proven rename. An explicit choice changes only the selected destination and affected navigation.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X41
 
 **Situation:** No Git with and without stale metadata identity
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1330,15 +1088,11 @@ No-Git copies retain a unique valid stale description/tags signature, duplicate 
 
 Only the unique full admitted metadata signature proves identity. Duplicate or title-only evidence remains guided. No Git is not an indexing failure.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X42
 
 **Situation:** Index runs before repair
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1356,15 +1110,13 @@ Git HEAD still proves old content or metadata after Index. No-Git history is not
 
 ### Verification
 
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 Doctor and Repair must agree after Index changes current Entries. A generated successor row does not contradict committed proof. Weak hints stay with their occurrence. A Git timeout postpones Doctor's missing-target findings and keeps Repair's unresolved links visible. Both retry the complete request without manual-removal advice.
 
 ## X43
 
 **Situation:** Rename and edit content
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1380,15 +1132,11 @@ Use a committed multi-line note. Make one candidate score exactly 90, another be
 
 Apply the design's weighted line score and unique metadata rule. Never say same content for changed bytes. Preserve the user's new body.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X44
 
 **Situation:** Malformed sibling does not stop a deep valid note
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1406,15 +1154,13 @@ Emit one skip finding per bad source, complete and list independent valid siblin
 
 ### Verification
 
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
-Incomplete Index and Repair instructions keep the explicit workspace inside edit-and-index prose. An incomplete Repair preview with safe independent effects points to applying them first. Applied partial headlines state verified effects and remaining choices or edits.
+An incomplete result names completed and skipped work. Incomplete Index and Repair instructions keep the explicit workspace inside edit-and-index prose. An incomplete Repair preview with safe independent effects points to applying them first. Applied partial headlines state verified effects and remaining choices or edits.
 
 ## X45
 
 **Situation:** Deleted note has no successor
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1430,15 +1176,11 @@ Delete a referenced note, retaining no strong successor.
 
 Index removes only stale navigation. Repair never recreates the note, relinks to a nearby guess or deletes authored link text. The user's named edit reaches clean Doctor.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X46
 
 **Situation:** Whole folder rename or move
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1454,15 +1196,11 @@ Fork a folder containing compatibility index.md and a canonical _billing.md. Inc
 
 Prove each file independently and preserve compatibility entrypoints. With committed-content or near-identical Git proof, rename the old canonical navigation file and keep its description, Axioms and body. Show one rename row. Without proof, create the new entrypoint and preserve the old file. Doctor then directs the user to copy any wanted rules into the new file before deleting the old one.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X47
 
 **Situation:** Follow every next step after a mixed batch
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1478,15 +1216,11 @@ Combine unchanged renames, edited moves, deep plain and partial notes, one delet
 
 The continuation has one executable next action at each stage. Safe work completes, deletion meaning is explicit, Doctor ends complete with no warnings or errors, and repeats are byte no-ops.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X48
 
 **Situation:** Changed expected state and interrupted combined plan
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1502,15 +1236,11 @@ Form metadata, entrypoint, relink and Entries effects, then synchronize a source
 
 No stale effect overwrites the new bytes. Preflight failure writes nothing. Post-effect failure preserves verified effects and exact recovery facts without rollback. Fresh continuation never replays old evidence.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X49
 
 **Situation:** Additive JSON and exact text at every detail
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1525,15 +1255,11 @@ Use a completion plan, a proven rename, a skip finding and an ambiguous successo
 
 Existing fields and effect kinds remain. New arrays, counts and evidence use only the design's exhaustive values. Text proof and next actions agree with typed JSON and independently observed effects.
 
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
 ## X50
 
 **Situation:** Explicit selection completes only the required chain
 
-**Disposition:** Accepted current Task 79 behavior under D1 to D4.
+**Disposition:** Accepted, Task 79.
 
 ### Starting point
 
@@ -1548,11 +1274,3 @@ A deep guidance leaf and an unrelated deep patterns leaf both need completion. A
 ### Expected result
 
 Explicit leaf completion includes its chain and exposing parent only. Default selection completes both recognized roots. Detached maintenance invents no root or completion authority.
-
-### Verification
-
-Compare actual bodies, supplied metadata, comments, unknown keys, directory inventory and generated rows independently of output. Record streams and exit, then run the printed continuation on the same state.
-
-## Task 86 Runtime Expectations
-
-Writing commands acquire `.open-forge-state/workspace.lock` for the selected physical workspace. They prepare new recovery bundles at `.open-forge-state/recovery/v1/<workspace key>/`. The live handle owns the lock. A leftover or nonempty sentinel does not block a writer. Dry runs, refusals, observers and verified no-ops create no runtime state. The legacy per-user lock bridge ends at 1.0. `OPENFORGE_DATA_HOME` controls only that bridge and old bundles. See the mutation and recovery design for the bridge gap and typed failures.

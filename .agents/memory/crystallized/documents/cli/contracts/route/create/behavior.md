@@ -7,39 +7,15 @@ open-forge:
 
 # route create Behavior Contract
 
+Route Create plans the new file and its parent navigation together before writing either.
+
+See the [Route rules](../_route.md#shared-rules). The [Interface](interface.md) defines repetition, the seven statuses, streams and report contents.
+
 ## Workspace Layout
 
 Build destinations from the layout and stop ancestor traversal at the relevant primary content root or selected outside anchor. Apply ordinal authority checks and revalidate the layout under the lease.
 
 For an exact outside destination, retain its available registered boundary and existing recognized anchor through discovery, planning and verification. One existing canonical or recognized compatibility entrypoint can supply that anchor. Preserve its filename and create no canonical sibling. Missing and ambiguous anchors remain blocked. A missing declared catalogue destination in the Loader does not replace outside admission when exactly one recognized anchor exists. Keep that authored row unchanged and retain other Loader safety boundaries. Stop ancestry at that anchor, preserve unlisted membership and add no Loader row. Keep implicit package permission separate from explicit route maintenance. The same observation must support each selected physical target before snapshots and effects.
-
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout).
-
-## Status And Authority
-
-This is the accepted current Crystallized authority for the technology-neutral
-Behavior Contract behind `route create`. The command is implemented in the
-merged native CLI. Its local implementation and complete executable proof are
-squash-integrated at `19412d2`.
-
-The [Interface Contract](interface.md) defines the complete public
-surface. This file defines only the deterministic, technology-neutral semantics,
-effects, safety, recovery, and conformance behind that surface. It does not
-choose implementation technology or another Technical Design. The [Shared Result
-Coordinates](../../shared/result-coordinates/interface.md) define the accepted
-shared structured schema and process-status mapping. The [CLI
-Architecture](../../../architecture.md) defines source and runtime boundaries,
-BCL-first filesystem structure, the workspace-lock boundary, and recovery
-identity relationships.
-
-The Interface Contract defines command-specific repetition, seven semantic
-statuses, stream allocation, and native-report retention; this Behavior
-implements those accepted meanings without changing shared global-flag rules.
-The [Shared Result Coordinates](../../shared/result-coordinates/interface.md)
-define the exact shared result. The [CLI Architecture](../../../architecture.md)
-defines filesystem, concurrency, and source boundaries; exact recovery-bundle
-mechanics live in the [Mutation And Recovery Technical
-Design](../../../technical-designs/mutation-and-recovery.md).
 
 ## Operation Invariants
 
@@ -82,25 +58,9 @@ zero or more valid destination metadata fields, and at most one valid Template
 before planning can continue. Omitted optional metadata is accepted; supplied
 blank or invalid values remain invalid.
 
-The resolver accepts one occurrence each of `--description`,
-`--responsibility`, and `--template`. Any repeated occurrence is invalid, even
-when its value is identical, and no last occurrence wins. `--description`,
-`--tag`, and `--apply-to` are optional. Repeated tags retain argument order.
-Each `--apply-to` occurrence supplies one expression. Binding parses each
-expression once into atomic patterns, then sorts and deduplicates the resulting
-patterns by ordinal comparison for Create output. Planning receives those
-atomic patterns and never splits expressions again. Empty tags and duplicate
-exact tags are rejected. Repeated `--dry-run` occurrences collapse to one
-idempotent Boolean choice. Shared global flags retain their shared repetition,
-composition, and terminal rules; this operation adds no precedence or last-wins
-behavior and no wizard or automatic mode.
+Check the [command flags](interface.md#flags) and bind [metadata values](../_route.md#metadata-flags) before planning. Create has no wizard or automatic mode.
 
-### Workspace and shared references
-
-The operation uses the exact current working directory or the exact
-`--workspace <path>` selected under the shared [Global CLI Flags](../../shared/global-flags/behavior.md)
-contract. It does not search parent directories, substitute a Git root, infer a
-workspace from the target, or use another `.agents` directory.
+### Source references
 
 The [CLI Source References Behavior Contract](../../shared/source-references/behavior.md) determines whether an existing-source
 reference is an automatic ID or an exact `./<workspace-path>` path. It defines ID
@@ -135,13 +95,7 @@ compatibility entrypoint names are recognized input; existing entrypoint
 filenames remain the parent representation. The command does
 not rename, normalize, or choose among multiple recognized entrypoints.
 
-An unknown or unrecognized root is invalid input with process status 4 and never
-directs the caller to `route init`. A missing Framework or other required
-existing boundary retains `route-create.parent-missing` and its existing
-`route init` action. An existing child entrypoint or another source with the
-same route identity blocks creation. Exact path input may disambiguate source
-selection, but it cannot make an ambiguous route valid or permit two direct
-children whose identities cannot remain distinct.
+Use the [file target rules](interface.md#file-target) to distinguish an unknown root from a missing required parent. Check for a conflicting child entrypoint or another source with the same route identity. An exact path resolves source selection only. It can't make an ambiguous route or indistinguishable child identities safe.
 
 An orphan overwrite companion at the intended base path is a blocking fact. The
 operation does not adopt, delete, or reinterpret it. The [Overwrite
@@ -177,29 +131,7 @@ When `--template` is omitted, no Template source is selected and the intended
 destination is metadata-only unless its selected route or component contract
 requires more content.
 
-When `--template` is supplied, the resolver uses the shared existing-source
-grammar and requires one existing ordinary routed Markdown source whose base
-frontmatter contains the exact canonical `Template` tag. The tag is a
-deterministic classification for this operation. It does not create a
-Templates root route, activate another primitive contract, or grant authority
-over the destination. The selected Template's loaded route and content still
-define how the starting content is used.
-
-An ID collision requires exact-path disambiguation. JSON and non-interactive use
-never prompt. An entrypoint, Loader, overwrite companion, ordinary routed file
-without the exact classification, orphan overwrite, ambiguous overwrite, or
-Template with an overwrite companion cannot be selected. A Template with an
-overwrite companion blocks because one-file instantiation has no accepted rule
-for collapsing two authored layers into one body.
-
-The resolver removes the selected Template source's own frontmatter and copies
-only its body. It performs no semantic placeholder substitution, so visible
-Template prompts remain in the copied body. The resolver does not inspect
-placeholder text or infer authoring quality. It does not copy Template
-frontmatter into destination metadata and retains no receipt, origin, update
-relationship, or hidden ownership marker. This is the command-local use of the
-[Framework Templates](../../../../framework/primitives/templates.md)
-one-time instantiation contract, not a route-family shared Template contract.
+For `--template`, resolve the existing source and check [Template eligibility](interface.md#template-selection) before copying. Strip its own frontmatter. Copy the body without evaluating or replacing prompts. Keep no origin, receipt, update relationship or hidden ownership marker. This implements [one-time instantiation](../../../../framework/primitives/templates.md) for Create.
 
 ## Current Facts And Coverage
 
@@ -275,15 +207,7 @@ effects:
   direct child from its actual identity and supplied metadata and change no
   authored bytes outside bounded generated interiors.
 
-The complete intended destination and required generated navigation are
-compared with current bytes. If both already match, result formation produces a
-verified no-op. That no-op has no affected mutation path and needs no bundle. An
-existing target whose intended bytes differ is
-blocked and directs the caller to `route update` or an explicit future
-replacement operation. An unsupported kind, unsafe identity, or ambiguous
-route relationship is blocked rather than adopted or overwritten. See [Existing
-Target](interface.md#existing-target), [Dry Run And Apply](interface.md#dry-run-and-apply),
-and [Errors](interface.md#errors-and-boundaries).
+Compare both destination and generated navigation with current bytes. Apply the [existing target rules](interface.md#existing-target). Only a match on both gives a verified no-op with no affected path or bundle.
 
 The operation returns one typed result. It forms the public semantic result
 according to [Semantic Results](interface.md#semantic-results):
@@ -353,13 +277,7 @@ every effect.
 
 ### Generated projection
 
-The mutation first establishes the complete intended destination and each new
-canonical intermediate entrypoint. It then projects every generated `Entries`
-body against that hypothetical post-create workspace before any persistent
-effect. The projection uses the complete [Index Behavior Contract](../../index-candidate/behavior.md)
-ordering, generated-boundary, verification, and recovery behavior. Generated
-effects are dependency-minimal, part of the same plan, and never invoke a
-hidden `index` subprocess.
+Plan the destination and every new intermediate entrypoint first. Then use [Index](../../index-candidate/behavior.md) to project only the generated regions that depend on that intended state.
 
 The new file's own authored `applyTo` set, when supplied, is projected after
 tags using the suffix defined by the [Index Interface Contract](../../index-candidate/interface.md#generated-lines).
@@ -380,23 +298,7 @@ machine-owned region affected.
 
 Dry-run and application use the same resolved request, current facts, intended
 destination and entrypoint bytes, generated projection, ordered planner,
-expected-state facts, preflight, and status formation. Dry-run produces every
-planned directory and entrypoint, the complete new file content,
-generated-navigation effects, and every exact existing-file bounded diff as
-result evidence, then stops before persistent effects. It creates no directory,
-file, replacement, recovery-bundle, or formatting effect. An omitted optional
-metadata warning is still reported, but the warning alone is not a planned
-effect; no-op requires no planned directory or file change.
-Application uses the same complete plan and applies, in order, the planned
-directories, canonical entrypoints, new destination, and existing generated
-region replacements. It never applies an unplanned effect.
-
-Omitting `--dry-run` is explicit application authority for the intended target,
-supplied metadata, optional Template body, missing intermediate route chain, and
-planned generated interiors. The command does not prompt and does not accept
-`--yes`. New directories, entrypoints, and the destination are created only at
-safe absent paths; they never overwrite old bytes. An existing generated region
-is replaced only inside its established machine-owned boundary.
+expected-state facts, preflight, and status formation. Stop the [dry run](interface.md#dry-run-and-apply) before any persistent effect, including bundle creation and formatting. Apply only planned effects in order. Create directories, entrypoints and the destination only at safe absent paths. Restrict existing-file replacements to the generated body.
 
 Compatible changes to one physical generated target are one planned exact
 replacement, not competing writes. Generated effects depend on the authored
@@ -410,33 +312,9 @@ draft or final path, and does not restore an earlier effect.
 
 ### Authority and recovery bundle
 
-The explicit command, target, supplied metadata, and optional Template select
-the intended creation. They do not grant overwrite, force, adoption, deletion,
-ownership, heading-repair, or unrelated formatting authority. The command does
-not inspect or report repository state. See [Dry Run And Apply](interface.md#dry-run-and-apply)
-and [Non-Goals](interface.md).
+The request doesn't allow overwrite, force, adoption, deletion, ownership changes, heading repair or unrelated formatting. See [Dry Run And Apply](interface.md#dry-run-and-apply).
 
-A verified no-op has no affected mutation path and needs no bundle. An actual
-creation checks every new directory, entrypoint, and destination path for
-collision. If the plan contains an
-existing-target effect (`Replace`, `ReplaceGeneratedRegion`, or `Delete`),
-orchestration uses only
-`.open-forge-state/recovery/v1/<workspace key>/`. The path is fixed. Unavailable storage is a pre-effect
-`incomplete` result. It prepares exactly one immutable ZIP bundle in the workspace runtime folder. An operation containing only
-Create effects or no-ops creates no bundle. Its source-generated
-versioned `manifest.json` and streamed ordinal payload entries record
-command/operation/workspace identity, ordered relative targets, change kinds,
-exact prior bytes/lengths/hashes, and intended final absence or length/hash.
-New-directory, new-entrypoint, and new-destination Create effects have no
-payload entry. Only existing generated-region replacements require recovery
-payloads. A
-CreateNew draft is closed/reopened for semantic manifest, exact ordered entry,
-length, hash, and payload-byte validation, moved within the same directory to
-its deterministic final name, and reopened and verified. Only the valid final
-ZIP forms the opaque `RecoveryBundlePreparation`; the draft remains
-`Incomplete`. Every planned existing-target effect must match the preparation; all
-preparation completes before the first target effect. Unknown, malformed,
-mismatched, or colliding bundles block.
+Check each new directory, entrypoint and destination path for collisions. Follow [Route recovery and retries](../_route.md#recovery-and-retries) for preparation, failure and cleanup.
 
 ### Revalidation and verification
 
@@ -450,44 +328,15 @@ safety or identity check fails.
 
 ### Failure, interruption, and concurrency
 
-Before post-verification deletion begins, a handled application, verification,
-or cancellation outcome stops new effects and reports the actual residual draft
-or final path; it does not restore, reverse, or compensate for an earlier effect.
-A valid final remains when preparation completed. An unexpected concurrent edit
-is preserved and reported as residual state rather than overwritten.
-
 Partial or uncertain effect state is reported from observed per-effect facts.
 An unresolved effect remains uncertain and is never presented as absent,
 verified, or fully completed.
 
-The requested creation remains `failed` when an unexpected application or
-verification failure occurs after a persistent effect begins, even when handled
-residual reporting succeeds. Cancellation before completion is `cancelled`
-when no stronger failure remains. A closed final ZIP may remain after abrupt process
-termination, without an executable crash or power-loss guarantee. Recovery
-provenance does not classify current target state. After final verification,
-`Deleted`/`Removed` permits normal completion. `Failed`/positively observed
-`Retained` keeps target effects successful and produces `completed-with-warnings`, the exact residual path, and cleanup guidance.
-`Failed`/`Unknown` produces `failed` and reports
-an exact expected path only when the deletion result provides one. Cleanup owns
-exact named final and draft deletion under its separate lease-bound contract. Rerunning
-`route create` computes a fresh plan and never
-replays a saved plan, receipt, journal, history, or progress record.
-
-Expected-state revalidation and preservation of unexpected concurrent edits are
-required safety properties. The persistent reusable workspace
-lock below `.open-forge-state/workspace.lock` is held with one read/write
-`FileShare.None` handle; it never receives metadata writes, deletion, or
-truncation. The BCL-first filesystem boundary is defined by the [CLI
-Architecture](../../../architecture.md), and exact recovery-bundle identity
-mechanics are defined by the [Mutation And Recovery Technical
-Design](../../../technical-designs/mutation-and-recovery.md); they are not public
-command flags.
+An unexpected application or verification failure after a persistent effect begins is `failed`, even if reporting residual state succeeds. Cancellation before completion is `cancelled` unless a stronger failure applies.
 
 ## Presentation Relationship
 
-One typed operation result feeds both the default full-detail and minimal-detail human
-renderers and the `--format json` renderer. The exact public blocks, minimal-detail retention
+One typed result feeds text and JSON at every detail level. The exact public blocks, minimal-detail retention
 rules, Template identification, changed-path reporting, and structured fields
 remain in [Human Output](interface.md#human-output) and [Structured
 Output](interface.md#structured-output). Presentation selection does not change
@@ -495,9 +344,7 @@ target resolution, planning, effects, verification, observations, availability
 conditions, semantic status, or process result.
 
 `--format json` disables prompts and renders the same complete result without rerunning
-any operation stage. It renders one complete structured result to stdout for
-every semantic status. Bounded diagnostics use stderr, and ordinary human text
-is never mixed into structured JSON stdout. minimal-detail and structured results
+any operation stage. minimal-detail and structured results
 retain at most one required `Next:` action. Exact structured schema fields and
 compatibility rules are defined by the [Shared Result
 Coordinates](../../shared/result-coordinates/interface.md).
@@ -506,10 +353,7 @@ The human renderer does not name successful internal stages by default.
 `--detail debug` and structured output may expose planning and preflight evidence
 under the shared output contract. Human rendering uses warning findings for the
 `completed-with-warnings` semantic status while structured output retains the
-status value `completed-with-warnings`. Primary human `completed`, `completed-with-warnings`, and
-`incomplete` results go to stdout; primary human `invalid-input`, `blocked`, `failed`,
-and `cancelled` results go to stderr. Each typed result stays together on its
-assigned stream. minimal-detail rendering retains the workspace, selection method, and
+status value `completed-with-warnings`. minimal-detail rendering retains the workspace, selection method, and
 target identity when available, preview or application mode, status,
 completeness and safety, supplied Template identity, affected paths,
 generated-navigation effects, and exact preview effects or diffs, with at most
@@ -555,9 +399,7 @@ obligations:
   `completed-with-warnings`; Template placeholders are not inspected and
   authoring quality is not inferred.
 - Verified no-op behavior occurs before recovery-bundle preparation.
-- External bundle storage, semantic final-ZIP verification, collision handling,
-  typed post-verification deletion state/disposition facts, and exact named
-  lease-bound Cleanup are covered.
+- [Bundle and Cleanup checks](../_route.md#recovery-and-retries) for the current workspace.
 - Expected-state changes, ordered directory/entrypoint/file/generated-region
   effects, safe creation and replacement, final route verification, retained
   partial or uncertain state without restoration, residual preservation, and
@@ -572,11 +414,7 @@ obligations:
   target, and an orphan target overwrite produce the Interface-defined result
   without unintended mutation.
 - Human and structured results are rendered from one typed result, with no
-  rerun of planning, application, or verification. Human completed,
-  completed-with-warnings, and incomplete results use stdout; invalid-input,
-  blocked, failed, and cancelled
-  results use stderr. JSON uses stdout for every status, bounded diagnostics use
-  stderr, and no human text is mixed into JSON stdout.
+  rerun of planning, application, or verification. Check the shared stream rules.
 - minimal-detail output retains the accepted workspace and target identity,
   preview/application, status, completeness and safety, supplied Template
   identity, affected paths, generated-navigation effects, exact preview
@@ -616,7 +454,3 @@ Shared scaffold composition supplies canonical missing entrypoints and intended 
 - [CLI Command Contract Set — Behavior Contract](../../../command-contract-set.md#behavior-contract)
 - [CLI Contract Document Templates](../../../../../../../templates/cli/documents/_documents.md)
 - [Interface Contract](interface.md)
-
-## Recovery History
-
-Drafts, damaged or invalid bundles, and unavailable recovery coverage produce warnings. Verified final bundles from earlier runs are normal retained evidence and produce no warning in writing commands. Historical artifacts never veto unrelated work. Current target, ownership, permission, plan and expected-state checks still apply. The current operation must prepare and verify its own required recovery bundle before effects. Historical paths remain separate from that preparation and remain unchanged.

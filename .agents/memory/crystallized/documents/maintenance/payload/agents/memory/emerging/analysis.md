@@ -9,13 +9,13 @@ open-forge:
 
 ## Source
 
-[`src/extensions/planning/content/.agents/memory/emerging/analysis/_analysis.md`](../../../../../../../../../src/extensions/planning/content/.agents/memory/emerging/analysis/_analysis.md) is the canonical installed source for the optional Planning Extension's Analysis `entrypoint`. The repository [Analysis `entrypoint`](../../../../../../../emerging/analysis/_analysis.md) dogfoods the same authored contract and may add local generated `Entries`.
+[`src/extensions/planning/content/.agents/memory/emerging/analysis/_analysis.md`](../../../../../../../../../src/extensions/planning/content/.agents/memory/emerging/analysis/_analysis.md) is the canonical installed source for the optional Planning Extension's Analysis `entrypoint`. Its repository counterpart is the [Analysis `entrypoint`](../../../../../../../emerging/analysis/_analysis.md).
 
 The [Emerging state contract](../../../../../framework/memory/emerging.md) defines Analysis as structured reasoning whose acceptance or final destination remains unsettled.
 
 ## Contract
 
-- The title is followed by `## What does the available evidence support, and what remains uncertain?` and a short paragraph describing the folder.
+- The question is `## What does the available evidence support, and what remains uncertain?`.
 - Frontmatter uses #Extension, #Memory, #Analysis, #Contextual, and #Candidate to classify this Planning route.
 - Analysis keeps its question, evidence, assumptions, limits, and current conclusion visible
 - Assumptions are rechecked before later work relies on the analysis. Exploratory Analysis may change while its question is open, and experimental use does not seal or accept it.
@@ -25,6 +25,5 @@ The [Emerging state contract](../../../../../framework/memory/emerging.md) defin
 
 ## Verification
 
-- Use the [payload integrity checks](../../../_payload.md#verification) for the Planning Extension source and metadata rendering.
-- Compare category rules with the repository counterpart outside Entries. Confirm Core alone has no Analysis category.
+- Confirm Core alone has no Analysis category.
 - Manually check a record's evidence, assumptions and uncertainty, then verify an execution handoff preserves its consumed version and leaves later findings in Working.

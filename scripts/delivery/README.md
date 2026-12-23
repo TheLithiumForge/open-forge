@@ -32,9 +32,14 @@ npx forge dist --no-restore
 ```
 
 `setup` runs `npm ci` and .NET restore. It replaces `node_modules`; it does not
-install Node, the SDK or a native toolchain. `--offline` uses cached dependencies
-and fails if required packages are unavailable. Builds restore by default;
-`--no-restore` reuses an earlier restore. Choose one of these flags, not both.
+install Node, the SDK or a native toolchain. `setup`, `restore`, `build`, `test`,
+`build:native`, `dist`, `ci:checks` and `ci:job` accept `--offline`. It uses
+cached dependencies and fails if required packages are unavailable. An offline
+.NET restore does not
+perform a fresh vulnerability audit. That evidence needs a normal connected
+restore. Builds restore by default; `--no-restore` reuses an earlier restore.
+Choose one of these flags, not both. A native build restores once during its
+managed build step, and the native publications that follow reuse it.
 
 ## Choose a stage
 
@@ -76,9 +81,16 @@ Each stage reports start, success or failure. Execution stops at the failed
 stage and identifies the command or log. GitHub Actions uses separate
 build/test/pack steps with those same commands.
 
-The six `test:built` modes run on **one host**: unit tests once, integration
-tests twice, and public-command tests three times. They exercise managed and
-native combinations. Linux does not execute macOS or Windows tests.
+`dist` packs the portable archive, the main npm package and the current host's
+native npm package. It then installs the packages and checks through the launcher
+that the native binary is the exact one it built. It uploads nothing and
+installs nothing globally.
+
+The six `test:built` modes run on **one host**: managed unit and integration
+tests, managed public tests against the managed CLI, native integration and
+public tests, and managed public tests against the native CLI. So unit tests run
+once, integration tests twice and public-command tests three times. Linux does
+not execute macOS or Windows tests.
 
 For now osx-x64 skips native integration, so `build:native` does not publish
 it and `test:built` runs five modes. Its native publish is too slow on the
@@ -89,7 +101,9 @@ adds a notice. The [delivery system](../../.agents/memory/crystallized/documents
 records the evidence.
 
 Native commands detect the current host. `--rid` makes that choice explicit
-and must match it. Supported RIDs are `linux-x64`, `linux-arm64`, `osx-x64`,
+and must match it, because Native AOT does not support
+[cross-OS compilation](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/cross-compile).
+The CI matrix supplies all six matching hosts. Supported RIDs are `linux-x64`, `linux-arm64`, `osx-x64`,
 `osx-arm64`, `win-x64` and `win-arm64`.
 
 ## Pack without tests
@@ -106,17 +120,27 @@ Or build and pack in one command:
 npx forge dist --skip-tests --no-restore
 ```
 
-The build still compiles test executables. Neither command executes tests.
-Source and artifact integrity checks remain active. These archives are marked
-untested and cannot enter native publication or release collection. To qualify
+The build still compiles test executables. Neither command executes the .NET
+tests or the npm installation check. Source, artifact-hash and license checks
+remain active. These packages record `tested: false` and cannot enter native
+publication or release collection. Add `--plan` to `dist` to preview the stages. To qualify
 the same build later, run `test:built`, then ordinary `pack`.
 
 Normal `pack` does not run .NET tests or rebuild: it requires passing
 `test:built` reports and runs the npm installation check itself.
 
+## Copy a package to another machine
+
+Copy the `open-forge-<version>-<RID>.tar.gz` archive and its checksums to a
+supported machine with the same OS and architecture. Extract it, then run
+`./open-forge --help`, or `./open-forge.exe --help` on Windows. The native
+executable needs neither Node nor an installed .NET runtime. The npm launcher
+requires Node. Native operating-system requirements still apply. Matching the
+architecture alone does not make an older unsupported OS compatible.
+
 ## Publish a wrapper for selected targets
 
-The wrapper can be prepared without native artifacts on your machine:
+The wrapper needs Node and npm dependencies, but no .NET SDK or native artifacts:
 
 ```sh
 npm ci --ignore-scripts
@@ -131,17 +155,29 @@ wrapper's dependency list; it does not cross-compile native executables.
 On each selected host, build/test/pack its native package, then preview its
 independent upload with `npx forge publish:native --tag preview --dry-run`.
 Publish all listed native packages at the same version before the wrapper.
+No publisher needs all native tarballs locally, but each optional dependency must
+exist in the registry for its platform to work. A release is complete for its
+selection when every listed native package and its wrapper are published.
 The wrapper provides the `open-forge` npm command; native packages contain the
 executable payload. Both include the license.
 
-`--dry-run` validates local artifacts and prints a plan without registry
-contact. **Removing it uploads to the configured npm registry.** Actual upload
-requires committed matching source, current packages, credentials and an
-explicit tag. Prereleases cannot use `latest` as that tag, but until a package
-has a stable version, a newly published prerelease also becomes `latest`.
-Existing versions warn and skip
-without retagging; an existing wrapper with different dependencies rejects the
-run. Changing a published wrapper's targets requires a new version.
+Every publisher first checks the existing tarball against its source, version,
+hash and license. `--dry-run` stops there and prints a plan. It contacts no
+registry and reads no credentials, so it works with uncommitted changes and
+cannot report which versions already exist. **Removing it uploads to the
+configured npm registry.** Actual upload requires committed matching source,
+current packages, credentials and an explicit tag. Prereleases cannot use
+`latest` as that tag. Until a package has a stable version, a newly published
+prerelease also becomes `latest`, because the npm package page shows that version.
+
+Before any upload, the publisher asks npm for each exact version. Existing
+versions warn and skip without retagging, so you can rerun the same command
+after an interruption. Skipping checks that a version exists, not that its bytes
+match a local rebuild. Authentication, network and unexpected lookup errors stop
+the run before any upload, and so does an existing wrapper with different
+dependencies.
+Changing a published wrapper's targets requires a new version, and changing the
+source or version requires rebuilding the affected packages.
 
 ## Collect a release from several hosts
 
@@ -155,8 +191,11 @@ npx forge publish:release --from artifacts/release --tag preview --dry-run
 
 Collection requires tested packages with matching source, version and target
 selection. It replaces the output directory and records the selection in
-`release.json`. Omitted target artifacts are not required. Publication consumes
-that exact selection, checks it before uploads, and publishes the wrapper followed by the alias.
+`release.json`. Without `--targets`, packaging and collection select all six.
+Omitted target artifacts are not required. Changing the
+selection requires repacking, but not rebuilding native executables. Publication consumes
+that exact selection, checks every package before the first upload, and publishes
+the wrapper after the native packages, then the alias. It needs no .NET SDK, native test output or matching host.
 Uploads are not atomic; rerun the same publication to fill missing versions.
 The default Actions workflows still build and release all six targets.
 
@@ -170,7 +209,8 @@ commit with all six `package-<RID>` artifacts present and unexpired. Only runs
 started by a push or by hand in this repository count. A pull request run
 builds a merge commit and a fork can change the workflow, so neither can stand
 in for a commit's own Build. A supplied `BUILD_RUN_ID` must pass the same
-checks. If no run qualifies, Release builds once.
+checks. If no run qualifies, Release builds once. Release then collects those
+packages. It does not compile, repack or change the product version.
 
 On direct branch pushes, `ci:reuse` skips duplicate checks and builds when
 another branch's trusted Build of that commit has passed. When that Build
@@ -265,31 +305,54 @@ After both new channels are published, run `npm run smoke:public -- --version <n
 
 ```sh
 npx forge version patch
+npx forge version minor
+npx forge version major
 npx forge version prerelease --preid beta
 npx forge version 0.1.0-beta.1
 ```
 
-These are alternatives, not a sequence. npm updates `package.json` and
-`package-lock.json`; the lifecycle hook updates `Directory.Build.props`.
-Review and commit those files, then rebuild and repack. `version:sync` is that
-hook and normally needs no manual invocation. `--sha` on `build:native`, `dist`
-or `dist:wrapper` stamps an artifact with the current commit without bumping the
-root version.
+These are alternatives, not a sequence. The root `package.json` owns the product
+version. npm updates it with `package-lock.json`, and the lifecycle hook copies the
+value to one property in `Directory.Build.props` for direct .NET and IDE builds. The
+informational version derives from that property. Staging generates all eight npm
+manifests, their exact dependency versions and the wheel metadata from the selected
+version, with its optional SHA, and the platform definitions, so no per-platform manifest needs
+editing. The
+command creates no commit, Git tag or release. Review and commit those files, then
+rebuild, retest and repack, because packaging reads the built version.
+`version:sync` is that hook. Run it yourself only after editing the root version
+by hand.
+
+`--sha` on `build:native`, `dist` or `dist:wrapper` stamps an artifact with the
+current commit without bumping the root version. For example, `0.1.0-beta.1`
+becomes `0.1.0-beta.1.sha-<commit>` in the artifacts.
 
 | Output                                           | Location                                    |
 | ------------------------------------------------ | ------------------------------------------- |
 | Managed development CLI                          | `artifacts/publish/open-forge-dev/Release/` |
 | Native executables                               | `artifacts/publish/<RID>/`                  |
 | Host reports and delivery metadata               | `artifacts/delivery/<RID>/`                 |
-| Portable archive, two npm tarballs and checksums | `artifacts/delivery/<RID>/packages/`        |
+| Portable archive, npm tarballs, wheel, checksums | `artifacts/delivery/<RID>/packages/`        |
 | Standalone wrapper                               | `artifacts/delivery/wrapper/packages/`      |
 | Collected release                                | The output passed to `release:collect`.     |
 
-Run `npx forge clean` to remove `artifacts/bin`, `artifacts/obj`,
-`artifacts/publish` and owned host/wrapper delivery outputs and managed reports. Dependencies,
-offline caches, logs, collected releases and npm links remain. Restore again
-before using `--no-restore`. Run commands sequentially within one worktree;
-builds and packs replace their own output directories.
+Run `npx forge clean` to remove `artifacts/bin`, `artifacts/obj` and
+`artifacts/publish`. In `artifacts/delivery/` it removes each host's `<RID>` folder,
+`wrapper` and `managed-reports`, and the older `<RID>-<number>` and
+`managed-reports-*` folders. A suite's `execution.log` stands in the host's
+`reports/` folder, so it goes too. Source, dependencies, offline caches,
+`artifacts/delivery/logs/`, collected releases, npm links and unrelated artifact
+folders remain. An output path with a symlinked ancestor is rejected before deletion.
+`Directory.Build.props` centralizes outputs, but it does not own cleanup of the
+packages and reports that the TypeScript commands create. Restore again before using
+`--no-restore`.
+
+Run commands sequentially within one worktree. Ordinary builds keep incremental
+compiler outputs. Native builds replace the publish and delivery directories of their
+selected target. Tests and packs replace the current reports and packages. Old runs
+are not archived automatically. Failure diagnostics remain until the
+next run or a clean. `package-path.txt` in the host's delivery folder is written
+only after packaging succeeds.
 
 ## Download development binaries
 
@@ -357,7 +420,8 @@ npx forge docs:build --plan
 | Release: npm publication                     | `npx forge publish:release --tag <channel> --dry-run` for a local preview                       |
 
 `ci:checks` runs `setup` and `verify`. `ci:job` runs `setup`, the delivery plan,
-native build, binary bundle, tests and pack. `--no-restore` reuses an earlier
+native build, binary bundle, tests and pack on one machine, and CI never passes
+`--skip-tests`. `--no-restore` reuses an earlier
 setup. `--offline` uses cached dependencies for setup and build. These two
 options cannot be combined. Each composite command accepts `--plan` and stops
 at the first failed stage, naming it.
@@ -452,6 +516,8 @@ Unexpected skips fail the gate using [platform-skips.ts](platform-skips.ts).
 [commands.ts](commands.ts) defines commands, options, usage, guidance and examples.
 [cli.ts](cli.ts) dispatches them; [options.ts](options.ts) parses shared options
 and renders help. [dist-plan.ts](dist-plan.ts) declares the pipeline.
+Standard npm and .NET commands own version increments, restore, compilation and
+uploads.
 The [ci](ci/) modules declare workflow plans and implement runner and operator
 commands. [process-log.ts](process-log.ts) records command output at dispatch.
 Focused modules implement each stage. [npm](npm/) contains package preparation

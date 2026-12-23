@@ -9,34 +9,22 @@ Turn an outcome into work that can be understood, carried out, and resumed. Keep
 
 - **[Package ID](../glossary.md#package-id):** `planning`
 - **Depends on:** [Workflow Support](workflows.md)
-- **Startup visibility:** This package adds five entry lines: four Memory categories and the Work Records Pattern. Checkpoints appears in Working, Ideas and Analysis in Emerging, Decisions in Crystallized, and Work Records in Patterns. Workflow Support also adds the `use-workflow` entry in Skills. Linked files open when selected or required. Recipes and Templates stay on demand.
-
-These counts describe this package's own entries when their parent routes expose them in `Entries` and are read. Required packages add their own entries. Linked files stay on demand unless selected or required.
+- **[Startup visibility](index.md#startup-visibility):** This package adds up to six entry lines: the Planning Directives, four Memory categories and the Work Records Pattern. Checkpoints appears in Working, Ideas and Analysis in Emerging, Decisions in Crystallized, and Work Records in Patterns. Workflow Support also adds the `use-workflow` entry in Skills. Recipes and Templates stay on demand.
 
 ## Install
 
-Package files follow your installation choices. Essentials leaves out Templates, so Planning skips its starters and installs only its other enabled content. If you want the starters, restore the Templates category first. Preview the restoration, review the plan, then apply:
+Set up the [base Framework](../getting-started/installation.md) first.
 
-```sh
-open-forge route init templates --framework --dry-run
-open-forge route init templates --framework
-```
+If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters. Minimal also leaves out `patterns`, `skills`, `memory/emerging` and `memory/working`. Restore the ones you want the same way to get the rest of the package. If Planning is already installed without some of its files, restore the category, then preview and apply `open-forge extension update planning`.
 
-From your installed Open Forge workspace, preview the package and its required packages:
+Preview the package in your workspace, review the plan, then apply it:
 
 ```sh
 open-forge extension install planning --dry-run
-```
-
-Review the plan. Then apply it:
-
-```sh
 open-forge extension install planning
 ```
 
-The CLI installs required packages from the same [catalogue](../glossary.md#catalogue). See the [Extension guide](/guides/extensions#install-an-extension) for scripts using `--automatic`, updates, removal, or a local source.
-
-If Planning is already installed without its starters, follow the result's guidance to restore Templates, then preview and apply the [package update](index.md#if-your-setup-leaves-out-templates). Plans and receipts name the skipped starters for Planning and Workflow Support.
+[Install, update, remove](index.md#install-update-remove) covers required packages, scripts and local sources.
 
 :::tip[Start with Decisions]
 
@@ -54,6 +42,9 @@ The Work Records Pattern gives each fact one home, which helps keep a task, a pl
 
 ```text
 .agents/
+  directives/planning/
+    _planning.md                             <- Directive scope entrypoint
+    work-records.md                          <- Directive: where each planning fact belongs
   patterns/
     work-records.md                          <- Pattern: how task records relate
   memory/
@@ -80,7 +71,13 @@ The Work Records Pattern gives each fact one home, which helps keep a task, a pl
 
 It completes when the plan covers the outcome, boundaries, dependencies, ordered steps, decision points, and completion condition, without creating an unauthorized task or a competing status source.
 
-### The Pattern: `work-records.md`
+### The Directive: `directives/planning/work-records.md`
+
+**Kind:** Directive. **Used when:** a task selects the Planning Directives. It's tagged `LoadNow`, so it loads with that scope.
+
+It requires each changing planning fact to keep one defining source, starting with the task source your project already uses. The Pattern below is only the default when no suitable structure exists.
+
+### The Pattern: `patterns/work-records.md`
 
 **Kind:** Pattern. **Used when:** work needs durable records and the project has no suitable structure.
 
