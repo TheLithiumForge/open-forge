@@ -366,10 +366,10 @@ Between those commands, tell the reader to clear the ID Detach saved in
 
 ### Lock contention
 
-For Attach, Sync and Detach the catalogue assigns a held lock to `blocked`
-with exit 5. The merged commands return `failed` with exit 1,
-`operation-failed` and an `IOException`. The implementation discrepancy is
-deferred. The maintainer decision is open. The catalogue contract still applies.
+If another process holds the workspace lock when Attach, Sync or Detach has
+changes to apply, the command returns `blocked` with exit 5 and its
+`lock-unavailable` finding. It changes nothing. Dry runs and runs with nothing
+to change don't take the lock.
 
 ## Axioms
 

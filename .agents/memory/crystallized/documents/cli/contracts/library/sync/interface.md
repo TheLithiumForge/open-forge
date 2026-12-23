@@ -202,7 +202,7 @@ completed-with-warnings (Attention2), including a dry-run warning with no
 writes. A missing retired link remains blocked because its deletion cannot be
 proven. The implementation qualification remains deferred.
 
-For the difference between the catalogue and the merged command, see [Lock contention](../_library.md#lock-contention).
+For a lock held by another process, see [Lock contention](../_library.md#lock-contention).
 
 ## Errors And Boundaries
 

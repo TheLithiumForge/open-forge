@@ -182,7 +182,7 @@ required facts as `incomplete`. Both follow the existing detail and filter rules
 
 ### Current merged behavior and open questions
 
-For the open decision on lock failures, see [Lock contention](../_library.md#lock-contention).
+For a lock held by another process, see [Lock contention](../_library.md#lock-contention).
 
 The catalogue assigns record-invalid to incomplete with exit 3. The merged
 operation returns blocked with exit 5. Maintainer decision remains open.
