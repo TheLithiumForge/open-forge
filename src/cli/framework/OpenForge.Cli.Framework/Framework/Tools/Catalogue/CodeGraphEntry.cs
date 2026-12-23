@@ -30,7 +30,11 @@ internal static class CodeGraphEntry
         Install = new([new($"npm i -g {Package}@{Version}")]),
         Setup = new([new($"{Id} install --yes {Project}")], "Adds CodeGraph to the coding agents it finds in this project")
         {
-            Notes = ["CodeGraph keeps its default telemetry. Turn it off with: codegraph telemetry off"],
+            Notes =
+            [
+                "In Claude Code, it allows CodeGraph's own commands without asking and adds a hook that runs on each prompt",
+                "CodeGraph keeps its default telemetry. Turn it off with: codegraph telemetry off",
+            ],
         },
         Uninstall = new(
             [new($"{Id} uninstall --yes {Project} --keep-cli"), new($"npm uninstall -g {Package}")],
