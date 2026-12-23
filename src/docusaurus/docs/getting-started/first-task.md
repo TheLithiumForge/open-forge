@@ -28,7 +28,7 @@ The rest of this page explains what happens underneath. The [ten-minute guide](t
 ## What the rules ask the agent to do
 
 1. **It reads `AGENTS.md`.** The installed block tells it to read the selected loader, `.agents/loader.md` by default, before starting.
-2. **It reads the loader.** The loader gives the reading steps and lists what this workspace uses. Full Core lists Directives, Guidance, Maps, Memory, Patterns, Skills, and Templates. Essentials, Custom and Minimal follow your [installation choices](installation.md#choose-the-installed-routes), and you can add links to documents anywhere in the repository.
+2. **It reads the loader.** The loader gives the reading steps and lists what this workspace uses. Full Core lists Directives, Guidance, Maps, Memory, Patterns, Skills, and Templates. The other setups follow your [installation choices](installation.md#choose-the-installed-routes), and you can add links to documents anywhere in the repository.
 3. **It loads what's marked for startup.** Entries tagged `#LoadNow` are read right away. That's how the Directives and Memory entrypoints, your workspace-wide Directives, the installed Working and Crystallized Memory entrypoints and any document you linked with `#LoadNow` reach the agent before it touches your task. Guidance, Maps, Patterns, Skills and Templates open when the task fits their description. The Emerging Memory entrypoint is tagged `#KeepInMind`, so when present it's read at startup and read again at each refresh point: task start or resume, after context restoration, and before handoff or closeout. Git-ignored routes load the same way.
 4. **It reads each entrypoint's rules and map.** An entrypoint gives the agent its category's purpose, rules, and one line per item under `Entries`. Linked files open when selected, tagged to load, or explicitly required by a loaded rule. The Skills entrypoint asks for the CLI usage guide before any CLI command other than `context`. With Planning installed, the agent sees an entry for Decisions in Crystallized Memory, but reads no Decision at startup.
 5. **It selects the routes the task needs.** The agent reads the entry lines and opens only the branches that matter. [`applyTo` patterns](../concepts/loading-and-tags.md#file-conditions) keep an entry out of tasks that don't touch matching files.
@@ -49,7 +49,7 @@ AGENTS.md                                     read at startup, first
    └─ templates/_templates.md                 entrypoint on demand: not needed, never opened
 ```
 
-"Entrypoint at startup" means the entrypoint is read. Linked items open when selected, tagged to load, or required by a loaded rule. "Entrypoint on demand" means the entrypoint itself waits until selected. A database scope next to `frontend/` would stay closed. Its entry line is visible, so the agent knows it exists, but none of its content loads.
+"Entrypoint at startup" means the entrypoint is read. "Entrypoint on demand" means the entrypoint itself waits until selected. A database scope next to `frontend/` would stay closed. Its entry line is visible, so the agent knows it exists, but none of its content loads.
 
 </details>
 
@@ -67,7 +67,7 @@ When you know which files the task will touch, pass every path with `--for`. You
 open-forge context directives/csharp directives/frontend --for src/orders/new-order.cs --for web/orders.ts
 ```
 
-Use your workspace's actual route names. `--for` checks file conditions. It does not select a scope by itself. Context checks the conditions on entries those routes expose. Adding the TypeScript path lets its own rules apply without extending C# rules to that file. Context uses the paths you supply and does not infer related files. If the paths aren't known yet, startup works as usual for entries without conditions. Only conditioned `#LoadNow` and `#KeepInMind` entries that a loaded parent exposes remain pending. Other conditioned entries stay on demand.
+Use your workspace's actual route names. `--for` checks file conditions. It does not select a scope by itself. Context checks the conditions on entries those routes expose. Adding the TypeScript path lets its own rules apply without extending C# rules to that file. Context uses the paths you supply and does not infer related files. If the paths aren't known yet, entries without conditions load as usual. Context reports the conditions that are still pending on entries it would otherwise load. Other conditioned entries stay on demand. [File conditions](../concepts/loading-and-tags.md#file-conditions) explains how they combine.
 
 To see the route tree, or inspect how one file behaves:
 

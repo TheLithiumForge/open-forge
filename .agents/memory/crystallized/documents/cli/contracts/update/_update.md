@@ -5,35 +5,12 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Contract, Update, Framework, Lifecycle, CurrentTruth]
 ---
 
-# Update Command Contract Set
+# Update
 
-## Status And Authority
+The root `update` command reconciles a trusted managed Framework installation with its current payload.
 
-This is the routing-only contract-set entrypoint for the direct root Framework
-`update` command. Its sibling Interface and Behavior files define trusted
-managed Framework reconciliation.
-
-The CLI is available as a public beta. CLI Distribution records qualified
-platforms and published versions. CLI Development records current
-implementation and release work.
-
-`install` establishes management and verifies an exact managed no-op. Managed
-divergence belongs to this `update` operation. There is no Framework group and no
-Framework uninstall or remove leaf.
-
-## Contract Roles
-
-- [`interface.md`](interface.md) defines the exact public syntax, lifecycle
-  boundaries, modes, effects, statuses, output, errors, examples, and public
-  conformance.
-- [`behavior.md`](behavior.md) defines technology-neutral current-fact
-  resolution, semantic comparison, complete planning, preflight, application,
-  verification, recovery, result formation, and conformance.
-- No Technical Design file exists. The accepted CLI Architecture defines the
-  shared implementation boundary. Gate 5 must prove source-generated YamlDotNet
-  and STJ serialization, fixed Markdig where used, real `System.IO`, Native AOT,
-  OS locking, isolated tests, and package journeys. This contract does not claim
-  that implementation or proof.
+Use [Install](../install/_install.md) to set up management. For managed differences, see the [Update Interface](interface.md) for modes and effects and the [Behavior](behavior.md) for comparison, preflight, verification and recovery.
+There is no Framework group or Framework uninstall or remove leaf.
 
 ## Axioms
 

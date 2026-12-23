@@ -7,28 +7,10 @@ open-forge:
 
 # extension create Command
 
-## Status And Authority
+Create writes a package scaffold in a local catalogue without installing it.
 
-This entrypoint routes the accepted current Crystallized Interface and Behavior
-contracts for `open-forge extension create`. The CLI is available as a public
-beta. CLI Distribution records qualified platforms and published versions. CLI
-Development records current implementation and release work. Create authors a
-package scaffold in a catalogue and does not install it into a workspace or
-write lifecycle state.
-
-## Contract Roles
-
-- [`interface.md`](interface.md) defines exact ID, destination and manifest
-  authoring flags, deterministic defaults, global no-op, wizard/direct behavior,
-  scaffold, output, statuses, errors, examples, and public conformance.
-- [`behavior.md`](behavior.md) defines deterministic catalogue-parent and
-  destination resolution, one scaffold plan, create-only verification, and
-  conformance.
-- No Technical Design file exists. The accepted CLI Architecture defines the
-  shared implementation boundary. Gate 5 must prove source-generated YamlDotNet
-  and STJ serialization, fixed Markdig where used, real `System.IO`, Native AOT,
-  OS locking, isolated tests, and package journeys. This contract does not claim
-  that implementation or proof.
+For manifest options and defaults, see the [Interface](interface.md).
+For destination checks and verification, see [Behavior](behavior.md).
 
 ## Axioms
 

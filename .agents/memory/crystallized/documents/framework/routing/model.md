@@ -70,7 +70,7 @@ Relative links, heading anchors, `descriptions`, and established tags provide ex
 
 ## Recursive Navigation
 
-The loader's [universal routing rules](../../../../../loader.md#routing) apply to every `route` tree. The [scope and inheritance contract](scope.md) explains their placement, management, and authority consequences.
+The loader's [reading steps](../../../../../loader.md#read-before-you-work) apply to every `route` tree. The [scope and inheritance contract](scope.md) explains their placement, management, and authority consequences.
 
 Recursive depth does not change navigation. Each selected `entrypoint` still exposes only direct children, and selection continues one routed boundary at a time.
 

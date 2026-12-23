@@ -22,4 +22,4 @@ Choose [Observations and Handoffs](../observations-and-handoffs/README.md) alone
 
 ## Install And Customize
 
-See the [installation guide](../../../docs/extensions.md) and [migration from the earlier package layout](../../../docs/extensions.md#moving-from-the-earlier-package-layout). Review dependencies and user-created descendants before removing a category. Template copies remain independent.
+See [Review And Use](../README.md#review-and-use) for installation. If you installed an earlier version, follow the [migration from the earlier package layout](../../../docs/extensions.md#moving-from-the-earlier-package-layout).

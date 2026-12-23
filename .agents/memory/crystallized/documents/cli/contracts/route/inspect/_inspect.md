@@ -5,25 +5,11 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Route, Inspect, Contract, CurrentTruth]
 ---
 
-# route inspect Command Contract Set
+# route inspect
 
-## Status And Authority
+Inspect explains where a source belongs and when it loads.
 
-This is the accepted current Crystallized entrypoint for the `route inspect`
-command. The command is implemented in the merged native CLI; implementation
-and executable evidence are tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md). Its sibling Interface and Behavior Contracts define
-command meaning. This entrypoint does not duplicate their detail. No Route
-Technical Design is needed.
-
-## Contract Roles
-
-- [`interface.md`](interface.md) is the caller-visible Interface Contract.
-- [`behavior.md`](behavior.md) is the technology-neutral Behavior Contract
-  behind that interface.
-
-This entrypoint and its generated `Entries` provide navigation and help routing
-only.
+See the [Interface](interface.md) for the source profile and the [Behavior](behavior.md) for resolution and measurement.
 
 ## Axioms
 

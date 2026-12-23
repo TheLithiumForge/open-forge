@@ -22,44 +22,18 @@ Keep changes in their defining sources. Generated output and a machine's install
 
 ## Build and test
 
-The [delivery CLI guide](../scripts/delivery/README.md) is the quick reference
-for setup, stage selection, target-specific packaging and publication. The CLI
-is the shared entry point for local development and CI.
-It runs directly as TypeScript with the required Node version, so a fresh
-checkout can run setup before dependencies or a compiled build tool exist.
-Run `npx forge` from the repository root. The private root package registers the
-local command, so no global link or bootstrap compilation is needed. Arguments
-after `forge` go directly to the tool without an extra `--` separator. Root npm
-scripts remain short aliases for the same CLI:
+`forge` is the shared entry point for local development and CI. The
+[delivery guide](../scripts/delivery/README.md) is its reference, from setup and
+stage selection to packaging and publication. Root npm scripts such as
+`npm run build` are aliases for the same commands, and need `--` before flags.
 
-```sh
-npx forge --help
-npx forge setup
-npx forge build
-npx forge version patch
-npx forge dist --help
-npx forge dist --no-restore --plan
-```
-
-The command catalog is `scripts/delivery/commands.ts`. It defines each command's
-implementation, description and supported options. Focused task modules own
-execution, and `dist-plan.ts` declares the pipeline and routes flags to their stages.
-Use either the unified CLI or an alias such as `npm run build`.
-Small TypeScript scripts coordinate native tests and packaging. Standard npm
-and .NET commands own version increments, restore, compilation and uploads. Repository tooling uses Node and npm, including its tests.
-
+Repository tooling and its tests use Node and npm.
 Package scripts invoke workspace tools directly: `tsc`, `eslint`, and `prettier`.
 `tsc` uses TypeScript 7. The `@typescript/native` npm alias supplies that compiler.
 The `typescript` alias supplies Microsoft's TypeScript 6 API package for ESLint.
 This follows the supported [side-by-side installation](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/).
 `npm run build:launcher` compiles only the thin npm launcher. Delivery and local
 linking use that same command when they need emitted JavaScript.
-
-Delivery scripts live together under `scripts/delivery/`. Each task has a direct
-entry point, such as `build.ts`, `restore.ts` or `pack.ts`. Shared capabilities
-stay beside their consumers, with package preparation under `npm/` and
-release coordination under `release/`. Repository agent tools
-remain separate under `scripts/agent-tooling/`.
 
 One root `tsconfig.json` checks the repository tooling TypeScript in `scripts/`
 and `eslint.config.ts`, including tests. The documentation site and the
@@ -95,12 +69,9 @@ npm run cli:dev -- --help
 ```
 
 `setup` installs locked npm dependencies and restores .NET dependencies.
-`npm run build` and `npm test` restore .NET dependencies first, then run
-`dotnet build` without restoring, in Release configuration. Native builds
-restore once during their managed build step. The native publications that
-follow reuse the restored dependencies.
-Use `-- --no-restore` after an explicit restore, or `-- --offline` to restore
-only from cached dependencies. These options are mutually exclusive. The test command
+`npm run build` and `npm test` restore .NET dependencies first, then build in
+Release configuration. [Start from a fresh checkout](../scripts/delivery/README.md#start-from-a-fresh-checkout)
+covers reusing a restore and working offline. The test command
 builds the managed solution and runs its unit, integration and public-command
 tests. IDEs can continue using the root .NET solution directly.
 
@@ -144,11 +115,6 @@ selected by an earlier build. CI and explicit Native AOT evidence compile the
 EndToEnd project for one supported target RID and use the corresponding
 `artifacts/publish/<RID>/open-forge/OpenForge.Cli[.exe]` publication.
 
-When all dependencies are already cached, `npm run setup -- --offline` or
-`npm run restore -- --offline` prepares the workspace without contacting package
-feeds. Offline .NET restore does not perform a fresh vulnerability audit. A
-normal connected restore is required for that evidence.
-
 ### Build a copyable native package
 
 Run the same preparation, checks and native journey used by CI on the host you
@@ -160,272 +126,37 @@ npm run verify
 npm run dist -- --no-restore
 ```
 
-`verify` runs formatting, lint, type checking and delivery/package-layout tests.
-`dist` prints its selected host, stages and effective commands, then builds the
-native CLI and its test executables, runs the managed/native suites, and packs
-the portable archive plus main and host npm packages. The installed-package journey
-checks the exact native payload through the launcher. No upload or global
-installation occurs. Use `-- --sha` for a commit-qualified development version,
-`-- --offline` for cached restore, or `-- --no-restore` after preparation.
+`dist` prints its host, stages and commands, then builds the native CLI, runs the
+suites and packs the archive and npm packages for this host. The
+[delivery guide](../scripts/delivery/README.md#choose-a-stage) covers the stages one
+by one, and these related jobs:
 
-CI and focused local work can run the individual steps:
-
-```sh
-npm run build:native -- --no-restore
-npm run test:built
-npm run pack
-```
-
-The native build defaults to the current OS and architecture. `--rid` can state
-that target explicitly, such as `npm run build:native -- --rid linux-x64`.
-Use a matching native host. Native AOT does not support building Windows
-executables on Linux or other cross-OS compilation. The CI matrix supplies all
-six matching hosts. See [.NET cross-compilation](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/cross-compile).
-
-`build:native` produces the native CLI and the managed/native test executables.
-`test:built` runs the existing artifacts without compiling them. Its six suites
-are six execution modes on one host: managed unit and integration tests, managed
-public tests against the managed CLI, native integration and public tests, and
-managed public tests against the native CLI. Integration tests therefore run
-in two modes and public tests in three. This does not run other OS targets.
-For now osx-x64 skips native integration tests, because their native publish
-is too slow on the Intel macOS runner. osx-arm64 still runs them for macOS.
-
-By default, `pack` requires passing `test:built` reports for the existing
-artifacts. It creates the portable archive, the main npm package, and the
-current host's native npm package, then checks the installed npm launcher
-against the native binary.
-The commands print their output locations under `artifacts/delivery/<RID>/`.
-The current reports are in `reports/`, and the packages are in `packages/`.
-`package-path.txt` is written only after packaging succeeds.
-
-To package locally when tests are failing or have not been run:
-
-```sh
-npm run pack -- --skip-tests                 # existing matching build
-npm run dist -- --skip-tests                 # build, then package
-npm run dist -- --skip-tests --plan          # inspect without executing
-```
-
-`--skip-tests` bypasses .NET qualification and the npm installation/invocation
-test. It does not bypass source, artifact-hash or license checks. The native
-build still compiles the test executables. Packages record `tested: false`.
-Native publication and complete release collection reject them. To qualify
-later, run `npm run test:built` and `npm run pack` without the flag.
-
-Stages print START/PASS/FAIL with their names. A failed .NET suite reports its
-name, log location and the end of its failure output. Later stages stop.
-
-Copy the `open-forge-<version>-<RID>.tar.gz` archive and its checksums to a
-supported machine with the same OS and architecture. Extract it, then run
-`./open-forge --help` or `./open-forge.exe --help` on Windows. The native
-executable needs neither Node nor an installed .NET runtime. The npm launcher
-requires Node. Native operating-system requirements still apply. Matching the
-architecture alone does not make an older unsupported OS compatible.
-
-Builds and tests also use the normal `artifacts/bin`, `artifacts/obj`, and
-`artifacts/publish` directories. Run these commands sequentially in one worktree.
-Generated archives and reports are build artifacts, not authored source.
-
-### Build and publish the wrapper separately
-
-The wrapper needs Node/npm dependencies but no .NET SDK or native artifacts:
-
-```sh
-npm ci --ignore-scripts
-npm run dist:wrapper
-npm run publish:wrapper -- --tag preview --dry-run
-```
-
-`dist:wrapper` compiles the launcher and packs it with the license and exact
-versioned optional dependencies for the selected platforms (all six by default). Its output is
-`artifacts/delivery/wrapper/packages/`. `--sha` uses the same optional
-commit-qualified version convention as native builds.
-
-After `dist` succeeds, preview publication of only the host's native package:
-
-```sh
-npm run publish:native -- --tag preview --dry-run
-```
-
-Both publishers validate the existing tarball against its source, version,
-hash and license. The dry run is entirely local and does not invoke npm publish
-or inspect credentials. Removing `--dry-run` explicitly uploads that one public
-npm package using the configured registry and account. An actual upload requires
-committed matching source. A dirty trial can still preview its selection.
-Before any upload, the shared publisher queries npm for each selected exact
-version. Existing versions print a warning and are skipped. Missing versions
-are published. Authentication, network and unexpected lookup errors stop the
-run before uploads. Rerun the same command after an interrupted publication.
-The release checks every selected native package and the wrapper first and publishes remaining
-native packages before the wrapper. Existing versions keep their npm tags.
-Skipping checks availability, not whether remote bytes match a local rebuild.
-Dry runs remain offline and cannot report which versions already exist.
-
-Both commands require a tag, and prerelease versions cannot use `latest` as
-that tag. Until a package has a stable version, publishing a prerelease also
-moves `latest` to it, because the npm package page shows the `latest` version.
-Changing source or version requires rebuilding the affected distribution.
-
-Publish each native package at the synchronized version, then publish the main
-wrapper once. No publisher needs all native tarballs locally. The wrapper's
-optional dependencies do need to exist in the registry for their platforms to
-work. A release is complete for its recorded selection when every listed native
-package and its wrapper are published.
-The platform package alone contains no npm command mapping. The main package
-provides the `open-forge` command.
-
-### Select targets for one version
-
-Choose the wrapper's exact dependencies when packing it:
-
-```sh
-npx forge dist:wrapper --targets linux-x64,osx-x64,win-x64
-npx forge publish:wrapper --tag preview --dry-run
-```
-
-This wrapper version lists exactly those three x64 packages. It has no ARM
-dependencies and requires no native builds locally. Publish its three native
-packages separately before publishing the wrapper. A target selection belongs
-to one version: adding ARM later requires a new wrapper version. If that
-version already exists with different dependencies, publication fails before
-any upload instead of skipping an incompatible wrapper.
-
-For collection and publication of a selected release, pass the same list to
-`pack` (or `dist`) on each selected host, then to collection:
-
-```sh
-npx forge pack --targets linux-x64,osx-x64,win-x64
-npx forge release:collect artifacts/release-input artifacts/release --targets linux-x64,osx-x64,win-x64
-npx forge publish:release --tag preview --dry-run
-```
-
-The input contains each selected host's `package-<RID>` directory. Collection
-requires their tested packages and matching wrapper dependencies. It records
-the selection in `release.json`. Publication uses that exact graph and uploads
-the wrapper last. Omitted target artifacts are neither required nor uploaded.
-Changing selection requires repacking, but not rebuilding native executables.
-Without `--targets`, packaging and collection select all six. The existing
-Actions workflows continue to build and release all six by default.
-
-### Clean generated outputs
-
-`npm run clean` removes owned .NET outputs and current/legacy delivery output
-directories. It preserves source, `node_modules`, dependency caches, the offline
-feed, staged local npm links and unrelated artifact directories. Output paths
-with symlinked ancestors are rejected before deletion.
-
-Ordinary builds preserve incremental compiler outputs. Native builds replace
-their selected target's publish and delivery directories, while tests and packs
-replace their current reports and packages. Old runs are no longer archived
-automatically. Failure diagnostics remain until the next run or explicit clean.
-Run build, test, pack, link and clean commands sequentially in one worktree.
-After clean, build/test/dist restore by default. Do not pass `--no-restore` until
-restoration has completed again. Directory.Build.props centralizes outputs but
-does not own cleanup of TypeScript-created packages and reports.
-
-### Change the product version
-
-The root `package.json` owns the product version. Use one command to calculate
-the next version and update the .NET version:
-
-```sh
-npm run version:bump -- patch
-npm run version:bump -- minor
-npm run version:bump -- major
-npm run version:bump -- prerelease --preid beta
-npm run version:bump -- 0.1.0-beta.1
-```
-
-These are alternative examples. The command uses npm's normal version handling,
-which updates package.json and its lockfile. Its version lifecycle hook projects
-that value to one property in Directory.Build.props for direct .NET/IDE builds.
-The informational version derives from it. Staging generates all seven npm
-manifests and their exact dependency versions from the selected version and
-platform definitions, so no per-platform manifests need editing. It creates no
-commit, Git tag, or release. Review and commit the resulting diff normally.
-If you edit the root version manually, run `npm run version` to refresh the .NET
-property before using direct dotnet or IDE builds.
-
-Builds use the committed product version by default. For a development artifact
-identified by the current commit, use `npm run build:native -- --sha`.
-For example, `0.1.0-beta.1` becomes `0.1.0-beta.1.sha-<commit>` in the artifacts.
-The tracked version stays unchanged. Packaging reads the built version. Changing
-the version afterward requires a new build and test run.
+- [Pack without tests](../scripts/delivery/README.md#pack-without-tests)
+- [Copy a package to another machine](../scripts/delivery/README.md#copy-a-package-to-another-machine)
+- [Publish the wrapper or a native package on its own](../scripts/delivery/README.md#publish-a-wrapper-for-selected-targets)
+- [Collect a release for selected targets](../scripts/delivery/README.md#collect-a-release-from-several-hosts)
+- [Change the product version and clean generated outputs](../scripts/delivery/README.md#version-and-clean-up)
 
 ### CI and releases
 
-Every workflow command has a local path through `forge`. `ci:checks` runs the
-Build workflow's shared `setup` and `verify` steps. `ci:job --rid <RID>` runs
-one matrix job with the same stage order and logs. `docs:build` installs,
-type-checks and builds the documentation site. Add `--plan` to preview any of
-these jobs. The [delivery guide](../scripts/delivery/README.md#run-workflow-steps-locally)
-maps individual workflow steps to their local commands.
+`build.yml` checks, builds, tests and packs all six hosts. `release.yml` publishes
+the packages of a passed Build, and runs one itself if none qualifies. `docs.yml` builds the documentation site. The
+[Delivery System](../.agents/memory/crystallized/documents/cli/delivery-system.md) document
+explains each job and the rules behind it. The delivery guide covers operating them:
 
-`build.yml` runs `setup` and `verify` once for shared checks. Its single native
-matrix covers Linux, macOS and Windows on x64 and ARM64. Each runner uses
-`ci:prepare` before SDK installation, then `setup` followed by explicit
-`build:native -- --no-restore`, `ci:bundle`, `test:built` and `pack` steps on
-the same machine. These are the stages shown by `ci:job --rid <RID> --plan`.
-CI passes one shared RID and never supplies `--skip-tests`. GitHub shows the
-failed stage directly and retains separate build/test/pack logs.
-The shared `--log <file>` option prints and records stdout and stderr while
-preserving failures. Windows uses runner-default PowerShell to preserve the
-filesystem tests' ACL denial evidence. Hosted tool setup, artifact transfer,
-secret-backed publication and Pages deployment remain in the workflows.
-The explicit matrix RID is an assertion that the host matches the target.
-The build uploads finished packages and diagnostics from stable output paths.
-There are no intermediate build/test transfers or platform packaging workflows.
+- [Run workflow steps locally](../scripts/delivery/README.md#run-workflow-steps-locally)
+- [Diagnose slow, stalled and failed suites](../scripts/delivery/README.md#diagnose-slow-stalled-and-failed-suites)
+- [Reuse Builds, cancel a publication and restore npm channels](../scripts/delivery/README.md#reuse-builds-and-cancel-publication)
 
-Each test suite stops after 30 minutes, lists running processes and fails. With
-the slowest build and suites observed so far, a stall still leaves diagnostics
-before the 120-minute job limit. Suites print progress
-every two minutes and name tests running longer than two minutes. In GitHub
-Actions, failed and hung tests become annotations that `ci:watch` prints.
-`npx forge ci:timings` compares step times across recent Build runs and lists
-failed or unusually slow steps. The [delivery guide](../scripts/delivery/README.md#diagnose-slow-stalled-and-failed-suites)
-describes these safeguards.
-
-The `release.yml` workflow coordinates complete public releases. It can run manually with a
-source ref or commit, a destination (`github`, `npm`, or `all`), and optionally
-an existing successful build run for that exact commit. Without a supplied
-run, it reuses the most recent successful `build.yml` run for the exact commit
-with all six package artifacts present and unexpired. Only push and manual runs
-in this repository count, never pull request or fork runs. A supplied run passes
-the same checks. If none qualifies, it runs the reusable build workflow once.
-Direct pushes also skip duplicate Builds when another branch's run for the same
-commit has passed. When that run is still in progress, the push waits for it
-and builds itself if it fails. Pull requests, manual runs and Release calls
-always build. Retry a failed host with GitHub's **Re-run failed jobs**,
-then let Release reuse the completed run. The release job downloads
-the finished `package-<RID>` artifacts from the selected run and calls
-`npm run release:collect -- artifacts/release-input artifacts/release`.
-The default collection checks all six targets and replaces its generated release output.
-Older build runs containing only intermediate test artifacts cannot be reused.
-Release does not compile, repack or change the product version.
-
-After collection, `release:checkpoint` prints the complete publication plan
-and waits 60 seconds before either destination. Cancelling during this wait
-uploads nothing. During npm publication, `publish:release` handles SIGINT and
-SIGTERM, starts no further upload or tag change, and lets the current effect
-settle. It reports published, interrupted and unstarted packages and exits
-non-zero. Earlier uploads remain published.
-
-To restore public npm channels, preview
-`npx forge release:restore-channels --version <bad> --to <previous>`.
-It defaults to `latest` plus the bad version's prerelease channel. Use
-`--channels <tags>` to choose tags and `--apply` to apply the plan after checking
-that the previous version exists for all seven packages. It never unpublishes
-or deprecates versions. GitHub release changes are manual. The [delivery guide](../scripts/delivery/README.md#reuse-builds-and-cancel-publication)
-describes cancellation and recovery at both destinations.
+Run `release.yml` manually with a source ref or commit, a destination (`github`,
+`npm`, or `all`), and optionally an existing successful Build run for that exact
+commit.
 
 Pushing a version tag such as `v0.1.0-beta.1` selects automatic release. The tag
 must match the source version. Automatic runs use the `RELEASE_TARGET`
 repository variable, defaulting to `all`. Merely bumping the local version does
 not release anything.
 
-For the default complete release, all six platform packages must be prepared before publication begins. npm
-publishes the platform packages before the main package that references them.
 GitHub receives one release containing the portable archives and checksums.
 Prereleases use a prerelease channel, and also become `latest` until the first
 stable release. Stable releases use `latest`. Selecting
@@ -443,14 +174,8 @@ Configure `NPM_TOKEN` as a repository Actions secret. Its npm granular token
 needs package publishing access to `@thelithiumforge` and Bypass 2FA enabled.
 Organization-management access alone does not grant package publishing access.
 See [npm's token instructions](https://docs.npmjs.com/creating-and-viewing-access-tokens/).
-Local build/test/package commands do not publish, create GitHub
-releases, or require publication credentials. The explicit `publish:native`
-and `publish:wrapper` commands upload individual packages independently.
-`publish:release -- --tag <channel>` consumes the collected release and uses the
-same package validation and publication code, with all native packages before
-the wrapper. `--dry-run` previews the complete npm publication locally. It needs
-no .NET SDK, native test output or matching target host. All packages are
-validated before any upload begins.
+Local build, test and package commands do not publish, create GitHub
+releases, or require publication credentials.
 
 ### Link the native CLI locally
 
@@ -521,7 +246,7 @@ git diff
 
 Context measurements count the Markdown in `src/open-forge/`, including hidden files, frontmatter, and generated `Entries`. The current base has 20 Markdown files, with 7 read at startup through `AGENTS.md`.
 
-The README uses the CLI's estimate method: divide each file's character count by four, round up, and sum. The current base gives about 4.0k estimated tokens for the 7 startup files and about 26.7k for all 20. The startup files are `AGENTS.md`, the loader, the Directives and Memory entrypoints, and the Crystallized, Emerging and Working entrypoints. The `open-forge-cli` Skill entry file, about 1.4k, is read before CLI commands other than `context`, and its reference files load only when the Skill points to them.
+The estimates use the CLI's method: divide each file's character count by four, round up, and sum. The current base gives about 4.0k estimated tokens for the 7 startup files and about 28.8k for all 20. The startup files are `AGENTS.md`, the loader, the Directives and Memory entrypoints, and the Crystallized, Emerging and Working entrypoints. The `open-forge-cli` Skill entry file, about 1.5k, is read before CLI commands other than `context`, and its reference files load only when the Skill points to them.
 
 `open-forge status` reports the loading-tag closure: the same 7 files, about 4.0k tokens, with Emerging counted again as a file that may load later. It does not interpret required-read instructions in prose. `open-forge context` returns that closure in one batch. Account for any further reads required by your workspace's loaded rules. Installed Extensions and your own content can change these numbers.
 
@@ -540,11 +265,11 @@ Recalculate after changing the shipped files or their loading policy. Report the
 
 ## Documentation voice
 
-READMEs, the documentation site's pages and other public introductions follow the maintainer's personal voice guide, which lives outside this repository. Ask the maintainer for it before you rewrite one. Give rules and reference text the precise, conversational voice described in the [Writing Standard](../.agents/memory/crystallized/documents/maintenance/writing.md). Both share the same accuracy and terminology requirements. Choose the voice for the passage's purpose.
+The [Writing Standard](../.agents/memory/crystallized/documents/maintenance/writing.md#choose-the-voice) says which voice fits which text. READMEs, the documentation site's pages and other public introductions follow the maintainer's personal voice guide. Ask the maintainer for it before you rewrite one.
 
 The README should quickly explain what Open Forge is, why it helps, how to start, and where to learn more. Public guides explain use in more detail. Current repository documents preserve the complete accepted subjects, and maintenance files explain how their sources stay aligned. Link between them instead of maintaining competing detailed explanations.
 
-Keep category questions synchronized between the README and their defining files. A description helps a reader decide whether to open a file. An optional responsibility helps an editor decide what belongs in it.
+Keep category questions synchronized between the README and their defining files.
 
 Follow the [Writing Directive](../.agents/directives/public-facing-writing.md) and [Dictionary](../.agents/memory/crystallized/documents/maintenance/helpers/dictionary.md). The Framework itself must remain understandable without these repository documents.
 

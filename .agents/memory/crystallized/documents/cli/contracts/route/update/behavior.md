@@ -7,35 +7,13 @@ open-forge:
 
 # route update Behavior Contract
 
+Route Update checks the stored metadata and body before it plans a patch.
+
+See the [Route rules](../_route.md#shared-rules). The [Interface](interface.md) defines repetition, statuses, previews, streams and reports.
+
 ## Workspace Layout
 
 Select through the retained layout observation. Primary ancestry keeps its existing boundaries. An outside target requires an available registration, current ordinary leaf and retained physical mapping, with every effect inside the selected boundary. Keep structural maintenance separate from Loader membership and package permission. Revalidate the original observation and expected inputs under the lease.
-
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout).
-
-## Status And Authority
-
-This is the accepted current Crystallized authority for the technology-neutral
-Behavior Contract behind `route update`. The command is implemented in the
-merged native CLI; implementation and executable evidence are tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md).
-
-The [Interface Contract](interface.md) defines the complete public syntax,
-inputs, observable output, semantic result names, errors, non-goals, and public
-examples that this Behavior satisfies. This file defines deterministic
-resolution, current facts, result formation, effects, safety, recovery, and
-conformance. It does not add operands, flags, aliases, output fields, semantic
-results, or other public meaning. Request normalization, status formation, and
-presentation follow the accepted repetition, status, dry-run, stream, and
-native-report rules in the Interface Contract.
-
-The [Shared Result Coordinates](../../shared/result-coordinates/interface.md)
-define the accepted shared result schema and process-status mapping. The [CLI
-Architecture](../../../architecture.md) defines System.CommandLine binding, fixed
-Markdig and source-generated serialization relationships, the BCL-first
-filesystem, workspace-lock and recovery boundaries, evidence, runtime, Native
-AOT, and source layout. This Behavior Contract remains technology-neutral within
-those accepted boundaries.
 
 ## Operation Invariants
 
@@ -58,9 +36,7 @@ For unchanged workspace bytes and explicit input, resolution, intended bytes,
 generated navigation, plan, effects, evidence, and semantic result are
 deterministic. A successful application repeated against unchanged state
 converges to the verified byte-level no-op defined by the [Interface
-Contract](interface.md#existing-state-and-no-ops). A protected Template request
-retains `completed-with-warnings` while its explicit body intent remains unapplied; other
-successful repeated updates are `completed` no-ops.
+Contract](interface.md#existing-state-and-no-ops).
 
 The operation is a field patch rather than whole-file replacement. It changes
 the base file of the resolved logical source, never its overwrite companion,
@@ -85,28 +61,7 @@ Library record.
 
 ### Command and workspace
 
-Request resolution validates the command path, one required source operand,
-operation-specific flags, shared global flags, the at-least-one-operation rule,
-and the complete command-specific repetition rules according to the [Interface
-Contract](interface.md#syntax). `--description`, `--responsibility`,
-`--clear-apply-to`, and `--template` each accept one occurrence only. Any
-repetition is invalid, even when the value is equal. Repeated `--tag` values remain accepted and form one
-complete replacement list in argument order, subject to the existing empty,
-duplicate, and syntax validation. Each `--apply-to` value is parsed once as an
-expression and flattened to atomic patterns in argument order. Duplicate
-patterns are removed by ordinal comparison, keeping first-seen order, and
-planning never splits a value again. `--apply-to` conflicts
-with `--clear-apply-to`. Repeated `--dry-run` collapses to an idempotent
-Boolean choice. No command-specific
-flag uses last-wins or precedence behavior. Shared global flags retain their
-shared rules and are not reinterpreted here.
-
-The selected workspace is the exact current working directory or exact
-`--workspace <path>` value under the [Global CLI Flags](../../shared/global-flags/behavior.md)
-contract. Resolution does not search parent directories, substitute a Git root,
-or infer another workspace from a source operand. Workspace and global terminal
-flag behavior remains shared meaning rather than a route-update-specific
-implementation choice.
+Check the [command and source operand](interface.md#syntax) and require at least one operation. Validate [flag repetition and conflicts](interface.md#flags) before resolving the source. Bind [metadata values](../_route.md#metadata-flags) once, keeping the first occurrence of each atomic pattern.
 
 ### Source identity and target kind
 
@@ -141,44 +96,14 @@ by the ordinary filesystem path contract.
 
 ### Frontmatter and field patch
 
-The resolver establishes safely parseable document boundaries and edits existing
-Open Forge metadata where it was authored. Any explicit `open-forge` key
-reserves scoped inspection and never falls back to root. Otherwise existing root
-Open Forge fields select root metadata. Malformed or ambiguous metadata blocks
-writes.
-
-When no Open Forge metadata exists, creation requires a complete supplied
-non-empty description and at least one valid tag, and uses the workspace's form.
-Read settings only for that creation and compare the observation during plan
-revalidation. Canonical empty-map enrichment also requires complete description
-and tags. Responsibility follows the existing set and exact-empty removal rules.
-Partial creation or enrichment is invalid. The complete intended source must
-remain valid for its ordinary-file or entrypoint representation.
+Check the [target and its metadata](interface.md#target-source) before patching. Only read settings to create missing metadata. Compare that observation during plan revalidation. The complete intended source must still be valid for its ordinary file or entrypoint form.
 
 The field patch is resolved as a set of explicitly supplied operations. Omitted
 fields retain their current values. Supplied description, responsibility, and
 tag values follow the replacement, addition, exact-empty removal, validation,
 and required-metadata rules in [Metadata Patch](interface.md#metadata-patch).
-The `--apply-to` operation replaces the target's complete local declaration set
-with the flattened atomic patterns. The mutually exclusive `--clear-apply-to`
-operation removes only its local declarations. Neither operation changes an
-ancestor's condition.
-For metadata creation and empty-map enrichment, complete supplied metadata uses
-an exact span patch that preserves unrelated YAML, body bytes, line endings,
-and encoding. It rejects arbitrary non-empty flow mappings, aliases, duplicate
-ownership maps, whole-file rewrites, and any partial enrichment request.
+Read and validate both possible `applyTo` locations. Normalize every pattern before comparing the sets. Apply the requested patch to each local declaration as the Interface specifies. For creation or empty-map enrichment, patch only the exact spans. Reject a partial enrichment request before writing.
 
-`applyTo` may be authored as one quoted scalar expression or a quoted-string list
-in flow or block form at the frontmatter root or scoped `open-forge` mapping.
-The resolver reads both locations when present, including root `applyTo` when a
-scoped mapping exists. Every value is validated under the accepted path-pattern
-grammar and normalized before set comparison. Equivalent declarations at both
-locations represent one local set. Set operations update each existing
-declaration in place, and clear operations remove all local declarations.
-Conflicting normalized declarations make the target ambiguous and block
-mutation. When a set is requested and no declaration exists, the new quoted
-list is written in the target's selected metadata location. Existing declarations
-retain their locations, including equivalent dual declarations.
 The resolver preserves unrelated top-level and unsupported scoped metadata when
 safe preservation can be established. It does not derive, summarize, correct,
 or judge field meaning from filenames, bodies, Templates, generated entries, or
@@ -194,24 +119,7 @@ can be applied.
 
 When `--template` is supplied, the resolver uses the shared existing-source
 grammar and the `route create` selection boundary named by the [Interface Contract](interface.md#template-body-completion).
-It establishes one existing ordinary routed Markdown source whose base
-frontmatter contains the exact canonical `Template` tag. The tag is a source
-classification fact for this operation. It does not create a Templates root,
-activate another primitive contract, grant authority over the destination, or
-create a continuing ownership relationship.
-
-The resolver rejects a Template with an overwrite companion because one-file
-instantiation cannot safely collapse two authored layers into one body. It
-reads only the selected Template body after its own frontmatter and performs no
-placeholder substitution. Template frontmatter is not a destination metadata
-source, and no provenance or continuing Template lifecycle state is retained.
-
-The target body is resolved as the bytes after the target frontmatter closing
-delimiter. A body containing only whitespace is eligible for canonical
-frontmatter-to-body insertion. Any authored non-whitespace byte protects the
-complete existing body and suppresses Template copying. The resolver does not
-compare headings or decide whether the existing prose is finished. A protected
-body does not prevent explicitly requested metadata patches.
+After the source checks, read only the body after the Template frontmatter. Copy it literally only when the target body contains no non-whitespace byte. If the body is protected, still process requested metadata patches. Store no Template ownership or lifecycle data.
 
 For a frontmatter-only entrypoint, the inserted Template body must establish a
 complete valid entrypoint representation. For an ordinary routed file, it must
@@ -408,11 +316,6 @@ The status formation rules are deterministic:
   unexpected failure after a write prevents completion. `cancelled` retains its cancellation meaning when
   no unexpected application or verification failure changes the result.
 
-For ordinary operation conditions, status precedence is `blocked` > `incomplete`
-
-> `completed-with-warnings` > `completed`. Invalid input stops before operation resolution and
-> forms `invalid-input`. Failed and cancelled results retain their event meaning.
-
 ## Effects
 
 ### Complete planning and preflight
@@ -490,26 +393,7 @@ same `completed-with-warnings` status because the explicit Template body was not
 
 ## Safety And Recovery
 
-### Recovery-bundle boundary and no-ops
-
-A verified no-op has no affected mutation path and therefore does not require a
-bundle. The command does not inspect or report repository state.
-When the plan contains an existing-target effect (`Replace`,
-`ReplaceGeneratedRegion`, or `Delete`), orchestration uses only
-`.open-forge-state/recovery/v1/<workspace key>/`. The path is fixed. Unavailable storage is a
-pre-effect `incomplete` result. It prepares exactly one immutable ZIP bundle in the workspace runtime folder. An operation containing only Create effects or
-no-ops creates no bundle. Its source-generated
-versioned `manifest.json` and streamed ordinal payload entries record
-command/operation/workspace identity, ordered relative targets, change kinds,
-exact prior bytes/lengths/hashes, and intended final absence or length/hash.
-`Create` and semantic/byte no-op effects have no entry. A CreateNew draft is
-closed and reopened for semantic manifest, exact ordered entry, length, hash,
-and payload-byte validation, moved within the same directory to the deterministic
-final name, and reopened and verified. Only the valid final ZIP forms the opaque
-`RecoveryBundlePreparation`; the draft remains `Incomplete`.
-`FileChangeApplier` requires that preparation for every existing-target effect and
-performs one final effect per target. All preparation completes before the first
-target effect. A missing, malformed, mismatched or colliding current-operation preparation blocks.
+Follow [Route recovery and retries](../_route.md#recovery-and-retries) for bundle preparation, failure and cleanup.
 
 ### Revalidation and verification
 
@@ -520,39 +404,13 @@ logical final leaf. Volatile target facts and that leaf observation are rechecke
 immediately before each replacement. The operation does not allow a stale plan
 or a link, reparse point, or special leaf to replace a changed target.
 
-The operation verifies each applied effect and then verifies the complete
-semantic postcondition. Generated navigation is rebuilt from the authoritative
-post-update topology and metadata projection, not from an assumed previous
-generated body.
+Apply complete planned bytes by safe same-directory replacement. Verify each effect, then check the requested fields, the decision to keep or copy the body, route validity and generated navigation. Rebuild navigation from the post-update topology and metadata.
 
 ### Failure, interruption, and rerun
 
-Before post-verification deletion begins, an application, verification, or
-cancellation outcome stops new effects and reports the actual residual draft or
-final path; a valid final remains when preparation completed. It never restores,
-reverses, or compensates for an earlier effect. An unexpected concurrent edit is
-preserved and reported as residual state rather than overwritten.
+Any unexpected failure after a write, including an application or verification failure, is `failed`. An interruption is `cancelled` unless an unexpected application or verification failure changes the result. Before bundle deletion, report the normal effect facts alongside the residual path.
 
-A failed operation remains `failed` because the requested update did not
-complete. Any unexpected failure after a write, including application or
-verification failure, is `failed`, not `completed-with-warnings`. An interruption remains
-`cancelled` when no unexpected application or verification failure changes the
-result. For these pre-deletion outcomes, the result reports ordinary effect
-facts and the actual residual draft or final path without a recovery-derived
-current-target classification.
-
-The operation does not replay a saved plan. It computes a fresh plan from current
-facts when rerun and converges when the remaining state is safe. A closed final
-ZIP may remain after abrupt process termination, without an executable crash or
-power-loss guarantee. Recovery provenance does not classify current target
-state. After final verification, `Deleted`/`Removed` permits normal completion.
-`Failed`/positively observed `Retained` keeps target effects successful and
-produces `completed-with-warnings`, the exact residual path, and
-cleanup guidance. `Failed`/`Unknown` produces `failed` and reports an exact expected path only when the deletion result
-provides one. When `Failed`/positively observed `Retained` recovery warning
-coexists with the protected-Template condition, cleanup guidance owns the single
-next action; the Template-protection facts remain visible evidence. Cleanup owns exact named
-final and draft deletion under its separate lease-bound contract.
+A fresh plan converges when the remaining state is safe. See [Dry Run And Apply](interface.md#dry-run-and-apply) for the next action when cleanup and Template protection both apply.
 
 ## Presentation Relationship
 
@@ -643,11 +501,7 @@ boundary:
   concurrent-edit preservation, residual evidence, interruption, and fresh-plan
   rerun convergence.
 - Formation of one typed result and rendering of human and structured output
-  from that result without a second operation run. Human completed,
-  completed-with-warnings, and incomplete results use stdout; invalid-input,
-  blocked, failed, and cancelled
-  results use stderr. JSON uses stdout for every status and bounded diagnostics
-  on stderr, with minimal-detail identity, mode, status, completeness, safety, field,
+  from that result without a second operation run. Check the shared stream rules and minimal-detail identity, mode, status, completeness, safety, field,
   Template, protection, path, effect, exact-preview, and at-most-one-Next
   evidence. No result proposes overwriting authored body content.
 
@@ -689,7 +543,3 @@ execution without adding another command-local implementation choice.
 - [Routing Paths And Identity](../../../../framework/routing/paths.md)
 - [Overwrite Customization](../../../../framework/routing/overwrites.md)
 - [Templates](../../../../framework/primitives/templates.md)
-
-## Recovery History
-
-Drafts, damaged or invalid bundles, and unavailable recovery coverage produce warnings. Verified final bundles from earlier runs are normal retained evidence and produce no warning in writing commands. Historical artifacts never veto unrelated work. Current target, ownership, permission, plan and expected-state checks still apply. The current operation must prepare and verify its own required recovery bundle before effects. Historical paths remain separate from that preparation and remain unchanged.

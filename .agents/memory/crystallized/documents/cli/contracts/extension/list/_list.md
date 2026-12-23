@@ -7,28 +7,10 @@ open-forge:
 
 # extension list Command
 
-## Status And Authority
+List reports installed Extensions separately from available packages.
 
-This entrypoint routes the accepted current Crystallized Interface and Behavior
-contracts for read-only `open-forge extension list`. The CLI is available as a
-public beta. CLI Distribution records qualified platforms and published
-versions. CLI Development records current implementation and release work. The
-command never mutates a workspace, package source, ownership lock, or generated
-navigation.
-
-## Contract Roles
-
-- [`interface.md`](interface.md) defines the exact grammar, source and section
-  filters, Installed and Available projections, statuses, output, errors,
-  examples, and public conformance.
-- [`behavior.md`](behavior.md) defines deterministic source and lifecycle-fact
-  resolution, trust handling, result formation, read-only safety, and
-  conformance.
-- No Technical Design file exists. The accepted CLI Architecture defines the
-  shared implementation boundary. Gate 5 must prove source-generated YamlDotNet
-  and STJ serialization, fixed Markdig where used, real `System.IO`, Native AOT,
-  OS locking, isolated tests, and package journeys. This contract does not claim
-  that implementation or proof.
+For source and section filters, see the [Interface](interface.md).
+For ownership checks and row order, see [Behavior](behavior.md).
 
 ## Axioms
 

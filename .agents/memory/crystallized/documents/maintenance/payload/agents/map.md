@@ -15,7 +15,7 @@ The [current Map document](../../../framework/primitives/map.md) defines coarse 
 
 ## Contract
 
-- The title is followed by `## Where is a useful local or external source, and when should it be used?` and a short paragraph describing the folder.
+- The question is `## Where is a useful local or external source, and when should it be used?`.
 - Frontmatter uses #Core and #Map without a loading tag. Check the category when work needs an important local or external source.
 - Each routed Map file links to one or more local or external sources and explains their contents and relevance
 - Local destinations use containing-file-relative Markdown links. External destinations use their normal URLs.
@@ -26,6 +26,5 @@ The [current Map document](../../../framework/primitives/map.md) defines coarse 
 
 ## Verification
 
-- Use the [payload integrity checks](../_payload.md#verification) for shipped bytes and frontmatter rendering.
 - Review destination descriptions, relative links and retained destination authority. Compare shared rules with the repository catalogue while allowing its local loading tag and Entries.
 - Check the shipped loader leaves Maps on demand. File presence alone is not evidence of automatic loading.

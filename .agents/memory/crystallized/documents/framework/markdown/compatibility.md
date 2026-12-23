@@ -44,12 +44,8 @@ node.
 
 ## Generated Guard Migration Input
 
-One top-level canonical ATX `## Entries` heading owns the body from the end of
-its heading span to the next top-level heading of level 1 or 2, or EOF. Fenced,
-indented-code, quoted, nested-list, Setext, differently cased and differently
-leveled lookalikes do not establish this semantic section. Trailing horizontal
-heading whitespace and an initial BOM are accepted. Duplicate `## Entries`
-headings are diagnosed; no arbitrary first section is selected.
+[Generated Regions](routes.md#generated-regions) defines which `## Entries`
+heading owns the generated body and which lookalikes do not.
 
 Exact historical generated-index start/end comment lines remain readable inside
 the heading-owned Entries body. Index replaces that body with canonical entries,
@@ -127,38 +123,19 @@ destination; it does not make that filename a canonical authoring form.
 
 ## Accepted `applyTo` Input Forms
 
-The new CLI accepts `applyTo` at either the root of YAML frontmatter or under
-`open-forge:`. Both locations have identical meaning, and a root declaration
-is read even when the scoped metadata block is present. Root and scoped metadata
-are supported authoring forms. The [syntax contract](syntax.md#frontmatter)
-defines workspace selection and metadata precedence. New `applyTo` declarations
-use quoted-string lists in the workspace's form.
-
-A quoted scalar is a comma-separated expression. Top-level commas separate
-patterns, while commas inside `{...}` or `[...]` remain part of the expression.
-Inside a string expression, `\,` represents a literal comma and `\\` represents
-a literal backslash. Whitespace around each fragment is trimmed, and empty
-fragments are dropped. A list contains one quoted string per pattern. Each
-list entry stays one atomic pattern, so commas are not split and `\,` is not
-decoded in a list entry.
+The new CLI accepts `applyTo` as a quoted expression or as a list, at the root of
+YAML frontmatter or under `open-forge:`. It reads a root declaration even when the
+scoped metadata block is present. [File Conditions](syntax.md#file-conditions)
+defines both forms, the pattern grammar, the invalid values and how two
+declarations combine. The [routed Markdown contract](routes.md) defines the
+Entries projection.
 
 To preserve a literal comma during migration, use a list entry such as
 `["reports,final/*.md"]`, or write an expression such as
 `"reports[,]final/*.md"` or `'reports\,final/*.md'`. Each form produces one
 atomic pattern containing a literal comma.
 
-Missing `applyTo` means no file condition. Empty strings, expressions with no
-fragments, empty lists, nulls, and non-string values are invalid. When both
-locations are present, each value normalizes to a set of distinct patterns
-compared with ordinal, case-sensitive equality. Equivalent sets count as one
-condition. Conflicting sets are invalid and are neither unioned nor resolved
-by precedence. Updates preserve the authored location. When equivalent
-declarations exist in both locations, updates and clears apply to both.
-
 These accepted value forms do not make arbitrary YAML forms compatible.
-`applyTo` pattern syntax remains the grammar defined in [Canonical Markdown
-Syntax](syntax.md#file-conditions), and the [routed Markdown
-contract](routes.md) defines its Entries projection.
 
 ## Historical CLI-v2 Proposal
 

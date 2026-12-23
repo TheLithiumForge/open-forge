@@ -9,13 +9,13 @@ open-forge:
 
 ## Source
 
-[`src/extensions/planning/content/.agents/memory/emerging/ideas/_ideas.md`](../../../../../../../../../src/extensions/planning/content/.agents/memory/emerging/ideas/_ideas.md) is the canonical installed source for the optional Planning Extension's Ideas `entrypoint`. The repository [Ideas `entrypoint`](../../../../../../../emerging/ideas/_ideas.md) dogfoods the same authored contract and adds repository candidates through generated `Entries`.
+[`src/extensions/planning/content/.agents/memory/emerging/ideas/_ideas.md`](../../../../../../../../../src/extensions/planning/content/.agents/memory/emerging/ideas/_ideas.md) is the canonical installed source for the optional Planning Extension's Ideas `entrypoint`. Its repository counterpart is the [Ideas `entrypoint`](../../../../../../../emerging/ideas/_ideas.md).
 
 The [Emerging state contract](../../../../../framework/memory/emerging.md) defines Ideas as future possibilities, experiments, questions, and options whose outcomes are not accepted.
 
 ## Contract
 
-- The title is followed by `## What possibility is worth exploring?` and a short paragraph describing the folder.
+- The question is `## What possibility is worth exploring?`.
 - Frontmatter uses #Extension, #Memory, #Idea, #Exploration, #Contextual, and #Candidate to classify this Planning route.
 - Ideas remain available when work explores possibilities, plans future work, or revisits postponed options
 - Each Idea preserves enough problem, opportunity, or motivation to make later reconsideration meaningful
@@ -23,6 +23,5 @@ The [Emerging state contract](../../../../../framework/memory/emerging.md) defin
 
 ## Verification
 
-- Use the [payload integrity checks](../../../_payload.md#verification) for the Planning Extension source and metadata rendering.
-- Compare category rules with the repository counterpart outside Entries. Confirm Core alone has no Ideas category.
+- Confirm Core alone has no Ideas category.
 - Review a requested Idea for its problem or motivation and continued candidate status. Package parity does not establish acceptance.

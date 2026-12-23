@@ -7,6 +7,13 @@ open-forge:
 
 # Status Interface Contract
 
+`status` is a read-only command that reports the setup and context size of one workspace.
+
+See the [shared rules](../_contracts.md#shared-rules).
+
+For example, you can compare what the CLI ships with what your workspace
+loads at startup. For a full diagnosis, run `open-forge doctor`.
+
 ## Workspace Layout
 
 Status names the context folder for a custom root. Its optional `data.layout` contains `mainRoot` and `loaderPath`, and is omitted for the default layout.
@@ -32,46 +39,28 @@ separate. Unlisted registration alone is informational. Missing, unsafe or
 unavailable registered inventory uses truthful context-inventory diagnosis,
 without calling the workspace or installation absent.
 
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
 ## Help
 
 The purpose sentence is: Show whether Open Forge is installed and whether its setup needs attention.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge status [options]
 ```
 
-Follow the [shared help template](../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
-
 ## Status And Boundary
 
-This is the current Crystallized Interface Contract for the accepted `status`
-command. This file is authoritative for the command's public syntax, observable
-facts, output, semantic result names, errors, non-goals, examples, and public
-verification. The CLI is available as a public beta. [CLI Distribution](../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work. The sibling Behavior Contract
-defines the technology-neutral operation behind this public surface.
+This current Crystallized Interface Contract defines the inputs, results and public
+verification requirements for `status`.
 
-The accepted [Shared Result
-Coordinates](../shared/result-coordinates/interface.md) define the exact shared
-JSON result schema and numeric exit mapping. Status uses those definitions without duplicating
-implementation mechanics. Gate 5 must prove source-generated YamlDotNet and STJ
-serialization, fixed Markdig where used, real `System.IO`, Native AOT, OS
-locking, isolated tests, and package journeys. Token estimation, recovery-bundle
-identity, and Status-specific source placement remain subordinate implementation
-details rather than new contract authority.
+For the JSON schema and numeric exits, see [Shared Result Coordinates](../shared/result-coordinates/interface.md).
+Token estimation, recovery bundle identity and Status source placement are
+implementation details. See the [CLI Architecture](../../architecture.md).
 
-The [Framework loading contract](../../../framework/routing/loading.md)
-defines startup and continuity loading. The [routing model](../../../framework/routing/model.md),
-[scope rules](../../../framework/routing/scope.md), and
-[overwrite rules](../../../framework/routing/overwrites.md)
-define the Framework meaning measured by this command. Those sources remain the
-authorities for their detailed Framework meanings; this Interface defines only
-what `status` exposes about them.
+For the Framework rules behind these measurements, see the
+[loading contract](../../../framework/routing/loading.md), [routing model](../../../framework/routing/model.md),
+[scope rules](../../../framework/routing/scope.md) and [overwrite rules](../../../framework/routing/overwrites.md).
 
 ## Maintenance Orientation
 
@@ -79,11 +68,7 @@ Status reports whether observed generated navigation matches the current sources
 
 ## Purpose
 
-`status` gives a quick, read-only summary of one exact workspace. It makes the
-Framework's context behavior and local customization visible without performing
-a complete structural diagnosis.
-
-It answers:
+Status answers these questions:
 
 - How much context would the Framework shipped with this CLI load at startup?
 - How much context does the Framework load for this workspace at startup now?
@@ -102,23 +87,17 @@ It answers:
   condition does each have, and how many verified finals and incomplete drafts
   are there?
 
-Given the same CLI payload, workspace bytes, and explicit input, `status` returns
-the same facts, ordering, measurements, and semantic result.
+For the conditions that make results repeatable, see [Operation](behavior.md#operation).
 
 ## Syntax
-
-The complete public command form is:
 
 ```text
 open-forge status [global flags]
 ```
 
-`status` has no operands or operation-specific flags. The shared [Global CLI
-Flags](../shared/global-flags/interface.md) contract defines `--workspace`, `--format json`,
-`--detail`, `--detail debug`, `--help`, and `--version`. All six apply to `status` under
-that contract. Their complete spelling, value grammar, defaults, repetition,
-composition, terminal behavior, and shared errors remain in that contract rather
-than being redefined here.
+`status` takes no operands or command-specific flags. All [global flags](../shared/global-flags/interface.md)
+apply, including workspace selection, format, detail, severity filters, help
+and version.
 
 ## Workspace
 
@@ -162,49 +141,10 @@ construct a mutation plan.
 
 ### Ownership And Current Target Facts
 
-Ownership is read from `.agents/open-forge.lock.json` through the shared forgiving
-reader. Framework, Extension, and Library claims remain separate. Neither the
-old lifecycle document nor the old Library record supplies ownership facts.
-An absent, unreadable, nonordinary, malformed, or uninterpretable lock supplies
-no usable claims and produces an informational ownership observation, without
-blocking the command or reconstructing ownership from files. Read-only commands
-never create or repair the lock. Actual source, target, route, and recovery
-boundaries still determine their own coverage and findings.
+Status follows the shared [ownership and target checks](../../shared-operation-contract.md#ownership-and-target-checks).
 
-Target comparison uses actual disk content against current intended content:
-the running embedded Framework payload, or the currently read exact Extension
-source recorded by its owner. A recorded version or stored content hash does not
-gate comparison. Missing targets remain `missing`; unavailable reads or intended
-sources remain `unavailable`; unsafe physical or Markdown boundaries remain
-`blocked`. Comparable content is `current` when equal and `changed` otherwise.
-The existing immutable `open-forge-markdown-v1` policy normalizes line endings
-and eligible generated content only; authored whitespace and final-newline
-choices remain significant. Non-Markdown Extension payloads use exact bytes.
-Comparison evidence is computed during the invocation and stores no baseline.
-
-Intended content is the selected payload rendered in the workspace's frontmatter
-form before the existing comparison policy is applied. An unedited owned target
-in the other form reports the existing changed-target findings with Update
-advice. Invalid settings retain the existing invalid or unavailable boundary.
-
-Root managed hosts compare only their `open-forge` region. Scoped Framework
-entrypoints use the existing canonical payload alignment; ambiguous or missing
-alignment makes intended comparison unavailable. Generated Entries compare with
-the current authored route projection, without consulting stored fingerprints.
-
-The existing lifecycle vocabulary remains a presentation of observed coverage.
-`absent` still requires independent complete footprint and recovery inspection;
-no lock or matching file alone proves absence or ownership. Readable claims may
-remain reportable while their source is unavailable. An unavailable lock yields
-an observation, not an installation error or a trusted empty inventory.
-
-Workspace Library records and registered projections remain a separate
-consumer-local authority from Framework and Extension lifecycle state. Status
-observes only the exact record and the bounded source-root and destination-entry
-facts needed for its Library summary. It does not adopt an unregistered link,
-infer a record or mapping from paths or bytes, read source-target bytes, or
-perform a complete current source inventory when the bounded profile does not
-allow it.
+Each workspace has its own Library records and registered links. Their checks are separate from Framework and Extension checks.
+See [Workspace Libraries](#workspace-libraries) for what Status reads.
 
 ## Context Inventory
 
@@ -258,29 +198,17 @@ physical files.
 
 ### Startup Context
 
-Required included files outside the primary content locations follow their Entries tags and inherited
-conditions through included catalogues. Each physical file contributes once.
+Required files outside the primary content locations follow `#LoadNow`,
+`#KeepInMind` and inherited conditions through included catalogues.
+Each physical file contributes once.
 Conditioned required files remain pending because Status has no working-file
 operands. They make the result incomplete while the known contribution remains
 measurable. The report names the startup contribution outside the primary content locations.
 
-Startup context is the complete context required when work starts or resumes:
-
-1. Read the canonical workspace entry and Loader.
-2. Follow visible #LoadNow and #KeepInMind entries through loaded parents in
-   generated order. For a loaded entrypoint, apply its child loading rules.
-3. Place each valid overwrite companion immediately after its base.
-
-Both tags use the same parent and scope boundaries. Neither activates an
-otherwise unselected ancestor or scope. Inactive continuity metadata does not
-make this closure incomplete solely because it exists elsewhere in the workspace.
-
-This is the same startup-required closure returned by `open-forge context` with
-no explicit source. Status measures that closure without rendering its content.
-It follows current target-sensitive #KeepInMind behavior and does not reproduce
-the frozen MVP's broad traversal. The [Context Interface Contract](../context/interface.md)
-defines the shared closure operation, while the Framework [loading contract](../../../framework/routing/loading.md)
-defines its loading meaning.
+Status measures the files required when work starts or resumes. These are
+the files that [Context returns without a source](../context/interface.md#no-explicit-source).
+Status applies the current target-sensitive `#KeepInMind` rules and doesn't
+print file content or use the frozen MVP's broader traversal.
 
 ### Initial And Current
 
@@ -296,14 +224,10 @@ The startup table has three rows:
 stateless and stores no historical baseline. Updating the CLI may change the
 embedded Framework used for this comparison.
 
-The Difference row uses signed values. A larger, smaller, added, removed, or
-changed context is not inherently good or bad and does not by itself change the
-semantic result.
-
-When both operands for a metric are numeric, Difference is the signed numeric
-current-minus-initial value, including zero. If a required operand is unavailable,
-the derived value is unavailable. If the comparison does not apply, the derived
-value is not-applicable.
+Changes in size or content, including additions and removals, don't affect
+status on their own. If both operands are numeric, `Difference` is signed,
+including zero. If a required operand is unavailable, so is the difference.
+If the comparison doesn't apply, the value is `not-applicable`.
 
 ### Total Available Context
 
@@ -327,9 +251,7 @@ are numeric and the total is greater than zero. When both byte values are zero,
 the percentage is not-applicable. A positive current value with a zero total is
 an incomplete accounting invariant, so the percentage is unavailable and the
 result is incomplete. An unavailable required operand makes the percentage
-unavailable. Status never renders unavailable or not-applicable as zero. The
-exact JSON representation of these values follows the [Shared Result
-Coordinates](../shared/result-coordinates/interface.md).
+unavailable.
 
 ### Continuity Context
 
@@ -341,7 +263,7 @@ overwrites. It does not add untagged ancestors solely for refresh.
 The human label is:
 
 ```text
-Continuity context (may load again)
+May load again later:
 ```
 
 It may load again after a handoff, context restoration, before closeout, or at
@@ -351,23 +273,20 @@ startup metrics and must not be added to the startup total.
 
 ### Largest Continuity Sources
 
-The standard human result shows at most the three logical continuity sources
-with the largest UTF-8 contribution. Minimal human output omits this section.
-JSON carries every logical continuity-source contribution in deterministic order.
-A logical source with a base and overwrite companion contributes the combined
-size of both ordered layers and appears once under its automatic source ID. The
-[CLI Source References](../shared/source-references/interface.md) contract
-defines that automatic source identity; `status` does not accept source-reference
-operands or create another identity scheme.
+At `full` and `debug`, text shows the three largest logical continuity sources
+by UTF-8 size. If fewer exist, it shows all of them. JSON carries every logical
+continuity-source contribution in the same order. The list is absent at `minimal`
+and `standard`. A base and its valid overwrite companion count as one source.
+Its size is the sum of both ordered layers. It appears once under its
+[automatic source ID](../shared/source-references/interface.md).
 
 Order sources by:
 
 1. Descending UTF-8 size.
 2. Canonical source ID as the deterministic tie-breaker.
 
-Show fewer than three when fewer exist. This ranking reports contribution, not
-importance, quality, or a recommendation to move the source. `doctor` owns any
-future diagnosis or recommendation about narrower placement.
+Size measures contribution alone. It doesn't indicate importance, quality
+or where a source belongs. Diagnosis and placement advice belong to `doctor`.
 
 ## Measurements
 
@@ -390,15 +309,15 @@ The accepted planning estimate is:
 estimated tokens = ceiling(characters / 4)
 ```
 
-Human output prefixes the value with `~` and may round it for display. Structured
+Human output uses `about` and can round the value for display. Structured
 output keeps the unrounded estimate and identifies the estimator. This estimate
 is not a model tokenizer, billing amount, context-window guarantee, latency
 estimate, or provider-specific token count.
 
-If exact characters or UTF-8 size cannot be measured safely, the affected value
-is unavailable. Status never substitutes a partial count without marking the
-result incomplete. Zero, unavailable, and not-applicable remain distinct; an
-unavailable or not-applicable value is never rendered as zero.
+If Status can't measure characters or UTF-8 bytes safely, that value is
+unavailable and the result is incomplete. Never substitute a partial count
+or show an unavailable or inapplicable value as zero. Keep all three states
+distinct, including when the measured value is zero.
 
 ## Workspace Structure
 
@@ -420,29 +339,20 @@ separate lifecycle operation explicitly restores them.
 
 Status does not report a scope count. Scope is a narrowing role performed by a
 routed `slug` in context, not a separately declared file type that can be
-counted reliably as a shallow workspace statistic. The [routing model](../../../framework/routing/model.md)
-and [scope rules](../../../framework/routing/scope.md)
-define those Framework meanings.
+counted reliably as a shallow workspace statistic.
 
 ### Generated Navigation
 
-Generated `Entries` remains a structural projection fact. When a generated
-region is `unavailable` only because exact typed evidence proves that its direct
-ordinary Markdown or recognized-entrypoint metadata is readable but malformed,
-Status retains that structural `unavailable` fact and records one
-`status.generated-navigation-metadata-invalid` Warning finding for each actual
-malformed source path and observed cause. Status may make this distinction only
-when all direct dependency observations are readable, contained, and otherwise
-projectable, and a pure counterfactual re-projection that treats only those
-malformed ordinary metadata facts as missing, with the eligible automatic-ID
-fallback, confirms that no other projection blocker exists. Status never
-publishes substitute metadata or generated entries and remains read-only.
+If the [metadata checks](behavior.md#metadata-checks) show that readable
+but malformed metadata is the only reason Status can't generate `Entries`,
+the structural state stays `unavailable`. Status reports one
+`status.generated-navigation-metadata-invalid` warning for each affected
+source path and cause. It keeps all independently known facts, including
+installation, toolkit, context and lifecycle facts.
 
-Unreadable or coverage-incomplete facts remain `incomplete`; unsafe or
-ambiguous facts remain `blocked`; native Skill metadata and other native
-failures remain strict. Known installed, toolkit, context, lifecycle, and other
-independently projectable facts remain in the result. This exception is not a
-healthy or complete generated-projection claim.
+Unreadable inputs or gaps in coverage still give `incomplete`. Unsafe or
+ambiguous inputs give `blocked`. Native Skill metadata and other native
+failures still follow their strict rules.
 
 ### Extensions And Managed Files
 
@@ -461,21 +371,23 @@ Untrusted or unavailable facts are not converted to empty or trusted counts.
 
 Each lifecycle-recorded managed path contributes once to exactly one state:
 
-| State     | Meaning                                                           |
-| --------- | ----------------------------------------------------------------- |
-| `current` | Current semantic identity matches the current intended payload    |
-| `changed` | Comparable disk content differs from the current intended payload |
-| `missing` | The recorded path does not exist                                  |
+| State         | Meaning                                                           |
+| ------------- | ----------------------------------------------------------------- |
+| `current`     | Current semantic identity matches the current intended payload    |
+| `changed`     | Comparable disk content differs from the current intended payload |
+| `missing`     | The recorded path does not exist                                  |
+| `unavailable` | The target or the intended content can't be read                  |
+| `blocked`     | A physical or Markdown check is unsafe                            |
 
 Shared owner sets do not multiply the file count. These are lifecycle facts, not
 claims about runtime meaning, user intent, safe replacement, removal authority,
 or repairability. Unmanaged files do not enter this summary.
 
-Supported Markdown lifecycle comparisons use the conservative
-`open-forge-markdown-v1` fingerprint policy. The CLI distribution embeds
-Framework and first-party Extension assets with deterministic inventory and hash
-proof; that proof is distributed-source identity, not evidence of a selected
-workspace's current installation or of a proven runtime implementation.
+If a package source is unavailable, Status still reports the installed
+Extension IDs, owners and paths it can read. Installed files alone can't
+show that the package source is current. Standard and higher detail and
+structured results keep lifecycle trust and coverage. Minimal text can combine
+these with the Extension and managed-file summaries.
 
 ### Workspace Libraries
 
@@ -498,11 +410,14 @@ without following it. `current` means a relative file link with the exact raw
 target derived from the recorded mapping; `missing` means no destination entry;
 `changed` means a safely observed occupant or different target; `blocked` means
 unsafe or ambiguous identity, containment, alias, or collision; and
-`unavailable` means a required fact could not be read. The observation retains
-the destination-derived automatic source ID separately from the Library ID. It
-never reads source bytes,
-follows a source target, creates or removes a link, or adopts an exact-looking
-unregistered link.
+`unavailable` means a required fact could not be read.
+
+Keep the source-relative path and mapped destination path separate. The
+automatic source ID comes from the destination and is separate from the
+Library ID. For a destination outside the primary content source-reference
+rules, `sourceId` is `null`. Neither a management ID nor an empty string can
+replace it. Status never reads source bytes, follows a source target,
+creates or removes a link or adopts an unregistered link.
 
 The bounded summary exposes the record state, Library IDs, source-root and
 source-availability facts, registered-link count, and counts partitioned into
@@ -514,13 +429,9 @@ source additions, retirements, or adoption.
 
 ### Recovery Bundles
 
-Read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals remain unknown when coverage is incomplete.
-
-If a store is absent,
-Status reports zero verified finals and zero incomplete drafts for that store. If an existing
-root or selected workspace bucket cannot be read, the recovery fact is
-unavailable and Status forms its locally contracted `incomplete` result; it does
-not treat access failure as absence.
+For an absent store, Status reports zero verified finals and zero incomplete
+drafts. If it can't read an existing root or the chosen workspace bucket,
+the recovery fact is unavailable and Status reports `incomplete`.
 
 Status enumerates only exact deterministic final and draft names directly under
 the selected workspace bucket. A final ZIP is `Verified` only when its
@@ -533,25 +444,16 @@ is reported with its path as `Incomplete`, enters only the incomplete-draft
 count, and never forms a recovery preparation. Unknown names and target-adjacent
 files do not enter the result.
 
-For each exact-name candidate, Status exposes only its kind, path, and integrity
-condition. Its counts distinguish verified finals from incomplete drafts;
-malformed, unsupported, and unavailable finals remain reported issues and never
-inflate either count. It does not acquire the workspace lease, read live targets,
-derive a current-target classification, or infer activity. Payload validation
-uses fixed bounded buffers and never extracts, discloses, renders, logs, returns,
-retains, or materializes payload bytes. A bundle keyed to an original workspace
-path after a workspace move is not auto-bound to the newly selected path.
-
-Status does not remove, clean, restore, roll back, or otherwise mutate bundles or
-workspace targets. The accepted [cleanup contract](../cleanup/interface.md) owns
-lease-validated candidate deletion; the [Mutation And Recovery Technical
-Design](../../technical-designs/mutation-and-recovery.md) defines exact bundle
-identity and storage mechanics. Status does not treat the visible
-workspace lock as a recovery bundle.
+For each candidate, Status reports only the kind, path and integrity.
+Finals that fail validation count toward neither total.
+Status never acquires the workspace lease or treats the workspace lock as a
+bundle. Moving a workspace doesn't bind bundles from the old path to
+the new one. See [recovery checks](behavior.md#recovery-bundle-accounting)
+for safe validation and [Mutation and Recovery](../../technical-designs/mutation-and-recovery.md)
+for bundle identity, storage and retention. The separate
+[Cleanup operation](../cleanup/interface.md) deletes candidates under a lease.
 
 ## Human Output
-
-The command uses the shared native report. The default detail is `minimal`; `standard`, `full` and `debug` add the catalogue-defined facts. `--detail-filter <error|warning|info|all>` is repeatable and changes only the rendered detail. Use `--format text` for this text report. Primary result text for `completed`, `completed-with-warnings` and `incomplete` is on stdout; primary errors for `invalid-input`, `blocked`, `failed` and `cancelled` are on stderr. There is no `Status:` line.
 
 ### Statuses and headlines
 
@@ -644,8 +546,6 @@ bundle paths with their integrity.
 
 `debug` adds the operational contributor coverage on stderr.
 
-### Representative transcripts by status
-
 ### Transcript — completed
 
 [Preserved interface example](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractTranscripts.md#status-completed).
@@ -676,8 +576,6 @@ bundle paths with their integrity.
 
 ## Structured Output
 
-`--format json` writes one schema-3 envelope to stdout for every report status. It contains the command, status, workspace when applicable, detail, filter, command data, findings, effects, counts, limitations, recovery facts and next action as applicable. It is the same typed result as the text report; no ordinary text is mixed into the JSON document. If parsing fails before binding, the raw parser diagnostic remains text on stderr and no report envelope exists.
-
 ### JSON data by level
 
 When included rows or registrations exist, every level adds `data.includedFiles`.
@@ -698,14 +596,10 @@ changes the legacy included-file counters.
 | full     | adds `frameworkFiles [ { path, state } ]`, `entriesSections [ { path, state } ]`, per-Extension `files [ { path, state } ]`, per-Library `links [ { path, state, expectedTarget, observedTarget } ]`, `context.mayLoadAgainSources [...]`, `recovery.candidates [ { path, kind, integrity } ]` |
 
 Scalars are plain numbers or `null`. Every non-current file is also a finding.
-A proven readable malformed ordinary metadata region keeps its `entriesSections`
-state `unavailable`; its finding subject and cause carry the actual malformed
-source path and observed cause. No new JSON member or structural state is
-introduced for this distinction.
+For malformed metadata, the [generated navigation warning](#generated-navigation)
+uses the existing finding subject and cause. It adds no JSON field or state.
 
 ## Semantic Results
-
-The status and exit mapping above are unchanged by detail or format. Root effects and recovery receipts retain their complete result facts at every detail level; command-owned data follows the catalogue's level rows.
 
 ### Counts and limitations
 
@@ -722,16 +616,25 @@ Limitations render at every level as one sentence each, under the findings.
 
 ### Next rules
 
-One line, chosen in this order: any Framework file warning ->
-`open-forge update`; any Extension file warning -> `open-forge extension
-update <id>` (first id); any Library link warning -> `open-forge library sync
-<id>`; stale Entries -> `open-forge index`; recovery bundle ->
-`open-forge cleanup`; any limitation or blocked -> `open-forge doctor`; not
-installed -> `open-forge install --dry-run`; otherwise none.
+Status shows at most one `Next:` line. A completed check of an uninstalled
+workspace suggests `open-forge install --dry-run`. Otherwise, skip findings
+whose status is `completed` and use the first applicable group:
+
+1. Framework targets.
+2. Extension targets and unavailable Extension sources.
+3. Library links and source roots.
+4. Generated navigation.
+5. Recovery bundles, drafts and catalogue.
+6. Other findings.
+
+Within a group, sort by owner or, if absent, by subject in ordinal order.
+Use the first finding's action from the [findings catalogue](#findings-catalogue).
+If it has none, use `open-forge status --help` for invalid input,
+`open-forge status --detail debug` for a failure, `open-forge status` for a
+cancellation or `open-forge doctor` otherwise. If there's no applicable finding,
+omit the line.
 
 ## Errors And Boundaries
-
-The findings catalogue below is the command's finite error and warning vocabulary. Findings keep their code, severity, family, subject and cause; detail filtering affects display only. A blocked, failed or cancelled result prevents further effects according to the catalogue.
 
 ### Findings catalogue
 
@@ -794,9 +697,8 @@ Codes gain the `status.` prefix (ledger). Subjects are paths unless stated.
 Rows written as `<path>  <phrase>` are rendered as finding rows with the
 phrase as the message; the title is the phrase's first words capitalized
 (`Changed since it was installed`).
-For `status.generated-navigation-metadata-invalid`, the subject is the actual
-malformed source path and the cause is the observed metadata error. The finding
-is emitted from the typed observation and not from message-text parsing.
+For metadata warnings, use the actual malformed source path as the subject
+and the observed metadata error as the cause.
 
 ## Scenarios
 
@@ -808,36 +710,23 @@ is emitted from the typed observation and not from message-text parsing.
 `blocked-workspace`, `invalid-input`. Each at `minimal`, `standard`, `full`,
 text and JSON.
 
-Each status has one representative native text transcript above. JSON uses the same status and command facts under the schema-3 envelope.
-
 ### Open maintainer questions
 
 The native renderer and the catalogue still disagree on four frozen wording points: the lifecycle-unavailable message, the generated-navigation-blocked message, the cancelled/interrupted message, and the recovery-catalogue-unavailable message. This contract records the current report shape without choosing which spelling is authoritative. **Maintainer decision remains open.**
 
+The catalogue gives `open-forge cleanup --dry-run` for recovery drafts and malformed or unsupported finals. The current renderer gives `open-forge cleanup`, which can delete recovery files. The renderer also limits the JSON list of [continuity sources](#largest-continuity-sources) to three. **Maintainer decision remains open.**
+
 ## Non-Goals
 
-`status` does not:
+Status doesn't assign a score, grade or context budget. It doesn't list every
+on-demand source or check every link, fragment, generated region or overwrite.
+It doesn't check target-adjacent files for recovery data or report version-control
+facts. It never infers Library records or mappings from file names, paths or bytes.
 
-- Diagnose complete Framework health.
-- Recommend moving content into a scope.
-- Assign an optimization score, grade, or context budget.
-- Treat a larger context, added category, or removed category as a problem.
-- Count scopes by guessing which routed `slugs` perform that role.
-- Validate every route, link, fragment, generated region, or overwrite.
-- List every on-demand source or every managed-file observation.
-- Claim that continuity content reloads on every request.
-- Use a model-specific tokenizer, billing calculation, or performance estimate.
-- Mutate, repair, clean, install, or restore anything.
-- Enumerate a complete Library source tree, discover unregistered mappings, adopt
-  an existing link, or infer Library ownership from filenames, paths, or bytes.
-- Inspect target-adjacent files or report version-control facts.
-- Auto-bind a bundle from an original workspace path after the workspace moves.
-- Roll back or restore a target from a recovery bundle.
-
-Complete diagnosis and recommendations belong to `doctor`. Status never lists
-repair or lifecycle proposals and never runs cleanup. Exact repair and the
-separate [cleanup operation](../cleanup/interface.md) remain distinct mutating
-operations.
+Use Doctor for full diagnosis and recommendations. Status can suggest a
+command, but it doesn't list repair or lifecycle plans. It never changes,
+repairs, cleans, installs, rolls back or restores files. Exact repair and
+cleanup are separate operations that change files.
 
 ## Public Verification
 
@@ -899,43 +788,16 @@ Implementation evidence must cover:
   `incomplete`, unsafe ambiguity or Library/Extension collision as `blocked`,
   and no complete source inventory or adoption.
 
-Direct tests should prove measurement, comparison, ordering, classifications, and
-semantic results. Focused integration tests should use real temporary workspaces,
-embedded assets, the shared ownership lock, and filesystem state. A small built Native AOT process suite
-should prove parsing, output, exit behavior, and packaged payload comparison.
-
-The [Shared Result Coordinates](../shared/result-coordinates/interface.md) define
-the exact numeric exit values, structured schema, and JSON value representation.
-The [Mutation And Recovery Technical
-Design](../../technical-designs/mutation-and-recovery.md) defines exact
-recovery-bundle identities and retention mechanics. The [CLI
-Architecture](../../architecture.md) defines .NET source boundaries and keeps
-exact Status diagnostic fields and redaction as bounded command-local
-implementation details. Gate 5 must prove those details, source-generated
-YamlDotNet and STJ serialization, fixed Markdig where used, real `System.IO`,
-Native AOT, OS locking, isolated tests, and package journeys.
+For direct tests, integration tests and Native AOT checks, see
+[Behavioral Conformance](behavior.md#behavioral-conformance).
 
 ## Related Current Sources
 
 - [Status Command Contract Set](_status.md)
-- [Status Behavior Contract](behavior.md)
 - [CLI Command Contract Set — Interface Contract](../../command-contract-set.md#interface-contract)
-- [Context Interface Contract](../context/interface.md)
-- [Global CLI Flags Interface Contract](../shared/global-flags/interface.md)
-- [CLI Source References Interface Contract](../shared/source-references/interface.md)
 - [Shared CLI Operation Contract](../../shared-operation-contract.md)
-- [Framework loading contract](../../../framework/routing/loading.md)
-- [Routing model](../../../framework/routing/model.md)
-- [Route scope and inheritance](../../../framework/routing/scope.md)
-- [Overwrite customization](../../../framework/routing/overwrites.md)
-
-Library registered links retain separate source-relative and mapped destination
-paths. A destination outside the primary-content source-reference contract has
-`sourceId: null`; neither the management ID nor an empty string replaces it.
 
 ## Executable Wording References
-
-Exact wording is owned by the linked typed factories. Selection, output coordinates and behavioral requirements remain in this contract and its existing semantic owners. The independent fixture preserves the original reviewed message forms.
 
 CLI help syntax: [`status.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Status/StatusText.cs).
 
@@ -978,10 +840,6 @@ CLI help syntax: [`status.help.syntax`](../../../../../../../src/cli/output-text
 
 ## Approved Journey Wording References
 
-The following stable IDs link the approved journey behavior above to its typed
-human-wording factories. Independently reviewed snapshots and state assertions
-remain the output evidence.
-
 - [StatusWording.cs](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Status/StatusWording.cs)
   <!-- @OpenForgeTextRef status.wording.generated-navigation-metadata-invalid -->
   <!-- @OpenForgeTextRef status.title.generated-navigation-metadata-invalid -->
@@ -991,6 +849,4 @@ remain the output evidence.
 
 ## Recovery Stores
 
-At full and debug detail, `data.recovery.stores` reports ordered store records with `kind`, `path`, `coverage`, `candidates` and `cause`. Existing aggregate recovery fields remain. Store kinds are `workspace` and `legacy`. Text lists candidate paths together and adds warnings for unavailable stores. Empty readable stores do not get separate text rows.
-
-Read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals remain unknown when coverage is incomplete.
+At `full` and `debug`, `data.recovery.stores` lists the [recovery stores](../../shared-operation-contract.md#reading-both-recovery-stores). Existing aggregate recovery fields remain. Text lists candidate paths together and adds warnings for unavailable stores. Empty readable stores do not get separate text rows.

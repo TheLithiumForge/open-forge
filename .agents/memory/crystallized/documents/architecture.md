@@ -41,7 +41,7 @@ The standard base installation ships Core and Memory together because durable co
 
 Extensions are optional packages outside the base Framework. They add whole files through existing Core or Memory `routes` instead of creating another root or interpretation model. Once installed, each file receives its runtime meaning and authority from its `route`, role, scope, content, and accepted direction rather than from package order or metadata.
 
-`#Core`, `#Memory`, and `#Extension` are routing and classification signals, not authority levels or numbered runtime stages. `#Extension` also identifies optional package provenance. The [loader](../../../loader.md#defined-tags) defines their exact installed meanings.
+`#Core`, `#Memory`, and `#Extension` are routing and classification signals, not authority levels or numbered runtime stages. `#Extension` also identifies optional package provenance. The installed [workspace guide](../../../../src/open-forge/.agents/README.md#terms) defines their exact meanings.
 
 ## Authority And Dependency Direction
 

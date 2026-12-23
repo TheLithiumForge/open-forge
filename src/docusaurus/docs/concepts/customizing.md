@@ -50,43 +50,11 @@ open-forge remove .agents/templates --dry-run
 open-forge remove planning --kind extension --dry-run
 ```
 
-The CLI records [exclusions](../glossary.md#exclusion) in `.agents/open-forge.json`:
-
-```json
-{
-  "schemaVersion": 4,
-  "removedCategories": ["skills"],
-  "removedFiles": [".agents/patterns/_patterns.md"],
-  "removedDirectories": ["docs/obsolete"],
-  "removedExtensions": ["planning"],
-  "removedLibraries": []
-}
-```
-
-Use `open-forge remove <path> --dry-run`, then apply the reviewed removal so later updates respect it. Deleting a file by hand does not record an exclusion. To restore managed content, clear every applicable exclusion and run the relevant install or update operation.
+Review the preview you chose, then run the command again without `--dry-run` and confirm. The CLI then records the removal as an [exclusion](../glossary.md#exclusion) in `.agents/open-forge.json`. Deleting a file by hand does not record one. The [Remove reference](/guides/cli#remove) lists the settings and how to restore what you removed.
 
 ## Choosing which links to check
 
-Add `ignoreLinksFrom` or `ignoreLinksTo` to `.agents/open-forge.json`:
-
-```json
-{
-  "$schema": "https://raw.githubusercontent.com/TheLithiumForge/open-forge/main/schemas/v4/open-forge.schema.json",
-  "schemaVersion": 4,
-  "ignoreLinksFrom": [".agents/memory/archived"],
-  "ignoreLinksTo": []
-}
-```
-
-Entries name workspace-relative files or folders, not patterns. A file entry covers that file. A folder entry covers everything beneath it. Paths use the same case-insensitive comparison as `allowInstallPaths`.
-
-`ignoreLinksFrom` skips links written inside a listed path. Links into that path from elsewhere stay checked, and Repair can fix them when an archived file moves. `ignoreLinksTo` skips links whose resolved target lies inside a listed path. Doctor, Repair, Context link expansion, Route Move and Route Remove honor these settings. References still lists every link.
-
-Doctor shows how many links it ignored and notes listed paths that no longer exist. Route Move updates matching entries. Route Remove drops them. Both preserve ignored links as written. Install adds the archive entry when it installs Memory archive and the key is absent. An existing key, even `[]`, is your choice. Update leaves your settings unchanged. Add the entry by hand in an existing workspace.
-
-Older CLIs do not support custom roots. An older CLI ignores settings keys it does not know. A beta14 CLI ignores both ignore lists. Doctor reports an unrecognized settings version as information and continues with the keys it understands.
-
-Install, configure, frontmatter conversion and Update keep outside registrations and the rows you wrote for them, as [Your own docs](../getting-started/your-own-docs.md#status-doctor-and-updates) describes. Directory registrations need settings v5 support.
+`ignoreLinksFrom` and `ignoreLinksTo` in `.agents/open-forge.json` tell Doctor, Repair and other commands to skip links written inside a path, or links that point into one. When Install adds Archived Memory, it puts the archive on the first list unless you've set that key yourself, so links in archived records don't show up as problems. [Choosing which links to check](/guides/cli#choosing-which-links-to-check) has an example and the rules.
 
 ## Files the CLI keeps for itself
 
@@ -97,20 +65,11 @@ Install, configure, frontmatter conversion and Update keep outside registrations
 
 Neither file gives content any authority. They exist for file maintenance only.
 
-The `frontmatter` setting accepts `root` or `scoped`. A missing key means scoped, and both forms remain readable in every workspace. Fresh unattended Install chooses root unless settings already declare a preference. Interactive Install asks after the preset, with root preselected, and `--frontmatter` supplies the choice without asking. Ordinary repeated Install and Update retain the effective form.
+The `frontmatter` setting decides the form of new route metadata and installed Templates. To switch it, follow [Change your setup choices](../getting-started/grow-your-framework.md#change-your-setup-choices), which also converts eligible, unedited managed Markdown. Files you edited and Extension files whose source is unavailable stay as they are and are reported.
 
-Change just the form without changing route choices:
+Older CLIs ignore settings keys they don't know, so a workspace that uses a custom context folder or outside routes needs a CLI that supports them.
 
-```sh
-open-forge install --configure --frontmatter root --dry-run
-open-forge install --configure --frontmatter root --automatic
-```
-
-Configure converts unedited owned Framework and Extension Markdown to the selected form in the same operation as the settings change. Edited owned files and Extension files whose source is unavailable are kept unchanged and reported. Keeping them does not block the form change. Excluded files, user-authored files, Library files, and overwrite companions are never converted. Native `SKILL.md` metadata and body content, including fenced examples, stay unchanged. This conversion differs from ordinary Update, which can replace edited managed files.
-
-New route metadata and installed Templates follow the workspace setting. `route update` edits existing metadata where it was authored. [Installation](../getting-started/installation.md#choose-the-frontmatter-form) shows both forms and the setup choices.
-
-Compatible Skill adoption can add missing metadata and navigation to user-owned content without claiming whole-file management. See the [installation guidance](../getting-started/installation.md#with-the-cli).
+Install and Update can add missing metadata and navigation to compatible native Skills you wrote. [Adopt an existing workspace](/guides/cli#adopt-an-existing-workspace) explains how those files stay yours.
 
 ## Moving and renaming
 
@@ -118,7 +77,7 @@ To maintain existing context outside the main root, register it with [folder Inc
 
 You may move, rename, or restructure routes. Moving a managed route may end automatic updates for it, but it doesn't change what the content means once loaded. A familiar folder name in a new place doesn't gain root-route behavior.
 
-For user-owned notes, Index completes missing metadata and navigation after manual creation. Repair fixes proven renames or moves and their affected Entries. Managed files, overwrite companions, and excluded or private contents keep their own maintenance boundaries. Follow the reported Update or authoring action. See [manual edits](/guides/cli#after-you-edit-files-by-hand).
+After you create, rename or move your own notes by hand, Index and Repair bring the navigation back in step, as [manual edits](/guides/cli#after-you-edit-files-by-hand) describes.
 
 ## Managed versus meaningful
 
@@ -133,4 +92,4 @@ Next: [Extensions](../extensions/index.md), or look up a term in the [Glossary](
 
 ## Runtime files
 
-Keep `.open-forge-state/` for CLI locks and recovery. It is fixed, ignores itself in Git and is excluded from source scans, inclusion, package destinations and removal. Git clean with `-x` or `-X` can delete its recovery evidence. Use [Cleanup](/guides/cli#cleanup) to preview eligible bundle removal.
+Keep `.open-forge-state/` for CLI locks and recovery. It ignores itself in Git and never counts as content. [The runtime folder](/guides/cli#worktrees-sandboxes-and-the-runtime-folder) explains what it holds and what `git clean` does to it. Use [Cleanup](/guides/cli#cleanup) to preview eligible bundle removal.

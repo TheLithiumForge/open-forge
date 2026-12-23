@@ -7,45 +7,22 @@ open-forge:
 
 # extension inspect Interface Contract
 
-## Workspace Layout
+The `extension inspect` Interface contract defines how the CLI compares one package with its installed files.
 
-Package paths remain package coordinates. Installed paths follow the selected layout, with native Skills and controls fixed in `.agents`. Workspace comparisons report the actual installed destinations.
+See the [Extension rules](../_extension.md#shared-rules).
 
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
-## Status And Authority
-
-This is the current Crystallized Interface Contract for read-only
-`open-forge extension inspect`. It owns the exact syntax, stable-ID subject,
-source selection, installed and available projections, dependency facts,
-comparison result, generated-navigation boundary, finding vocabulary, status,
-`next` values, structured result graph, examples, and public conformance. The
-CLI is available as a public beta. [CLI Distribution](../../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work; this contract does not claim
-implementation or Gate-5 evidence.
-
-The sibling [Behavior Contract](behavior.md) defines technology-neutral
-resolution, fingerprint formation, comparison, retention, and result
-formation. The [Extension group entrypoint](../_extension.md) defines group help
-only. [Global CLI Flags](../../shared/global-flags/interface.md) defines shared
-flags and terminal behavior. The [Shared Result
-Coordinates](../../shared/result-coordinates/interface.md) define the shared JSON
-envelope, source-location primitive, and status/process coordinates. The [CLI
-Architecture](../../../architecture.md) defines parser, filesystem, concrete
-serialization, and evidence boundaries.
+If the source is unavailable, Inspect can still report installed files.
+For dependency checks and fingerprints, see [Behavior](behavior.md).
 
 ## Help
 
 The purpose sentence is: Compare one Extension's available content with its installed ownership and files.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge extension inspect <stable-id> [options]
 ```
-
-Follow the [shared help template](../../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
 
 ## Purpose And Boundary
 
@@ -70,10 +47,7 @@ Exactly one stable-ID operand is required. `--source` is one exact external
 package or catalogue read location. There is no `--all`, `--automatic`,
 `--dry-run`, `--force`, `--prune`, wizard, or mutation flag.
 
-The shared flags are `--workspace <path>`, `--format json`,
-`--detail <minimal|standard|full|debug>`, `--detail debug`, `--help`, and `--version`. Their grammar,
-defaults, repetition, terminal behavior, and no-op rules remain in [Global CLI
-Flags](../../shared/global-flags/interface.md).
+Use [Global CLI Flags](../../shared/global-flags/interface.md) for shared options.
 
 The stable ID uses the accepted Extension identity grammar: lowercase ASCII
 letters and digits in non-empty segments separated by single hyphens, with a
@@ -84,27 +58,10 @@ never supplies an inferred subject.
 
 ## Subject And Source
 
-The subject is the exact supplied stable ID. Inspect resolves it only against
-the selected source universe and the selected workspace's installed lifecycle
-facts. No path, folder, version, proximity, registry, cache, network, ambient
-search, glob, resemblance, or embedded fallback supplies a different identity.
-
-Without `--source`, Inspect reads installed facts from the exact workspace and
-available facts from the embedded catalogue. With `--source`, it reads only
-that exact package or catalogue and proves that source is lexically and
-physically disjoint from the target workspace. An explicit source remains the
-only source for that invocation, even when it is missing, malformed, or
-unreadable.
-
-The selected source may contain one requested package or a catalogue containing
-it. Dependency closure is resolved only inside that one source universe. A
-multi-package source never selects another package by folder spelling, source
-order, version, or proximity.
-
-The CLI distribution embeds Framework and first-party Extension assets with
-deterministic inventory and hash proof. That proof identifies distributed
-source assets; it is not evidence of a selected workspace's current
-installation or of a proven runtime implementation.
+Look up the exact stable ID in the workspace receipts and one
+[package source](../_extension.md#package-sources). Resolve dependencies
+only within that source. A multi-package catalogue never selects a different
+package by folder, order, version or proximity.
 
 ## Installed, Available, And Comparison Views
 
@@ -189,12 +146,7 @@ becomes one LF. LF remains LF. No other Unicode scalar, whitespace byte,
 frontmatter byte, heading byte, tag byte, link or destination byte, code byte,
 or final-newline byte changes.
 
-One top-level canonical ATX `## Entries` heading owns the body from the end of
-its heading span to the next top-level heading of level 1 or 2, or EOF. Fenced,
-indented-code, quoted, nested-list, Setext, differently cased and differently
-leveled lookalikes do not establish this semantic section. Trailing horizontal
-heading whitespace and an initial BOM are accepted. Duplicate `## Entries`
-headings are diagnosed; no arbitrary first section is selected.
+Identify the single top-level `## Entries` section using the [generated region rules](../../../../framework/markdown/routes.md#generated-regions). Diagnose duplicates without choosing one.
 
 Absent sections receive semantic hashing of the complete normalized document.
 Duplicate sections produce invalid-region exact-byte fallback. A valid section
@@ -221,8 +173,6 @@ decision removes the stored third side entirely. Equality never grants mutation
 authority. The Markdown policy and golden byte vectors below are unchanged.
 
 ## Human Output
-
-The command uses the shared native report. The default detail is `minimal`; `standard`, `full` and `debug` add the catalogue-defined facts. `--detail-filter <error|warning|info|all>` is repeatable and changes only the rendered detail. Use `--format text` for this text report. Primary result text for `completed`, `completed-with-warnings` and `incomplete` is on stdout; primary errors for `invalid-input`, `blocked`, `failed` and `cancelled` are on stderr. There is no `Status:` line.
 
 ### Statuses and headlines
 
@@ -264,8 +214,6 @@ path), dependencies with their state, and every file with `unchanged`,
 order, the Entries sections the package registered in, and the record
 coverage.
 
-### Representative transcripts by status
-
 ### Transcript — completed
 
 [Preserved interface example](../../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractTranscripts.md#extension-inspect-completed). [Matching reviewed capture](../../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Commands/Extension/Inspect/__snapshots__/ExtensionInspectBeforeOutputSnapshotTests/PackageRelationship/installed-matches.minimal.txt).
@@ -296,8 +244,6 @@ coverage.
 
 ## Structured Output
 
-`--format json` writes one schema-3 envelope to stdout for every report status. It contains the command, status, workspace when applicable, detail, filter, command data, findings, effects, counts, limitations, recovery facts and next action as applicable. It is the same typed result as the text report; no ordinary text is mixed into the JSON document. If parsing fails before binding, the raw parser diagnostic remains text on stderr and no report envelope exists.
-
 ### JSON data by level
 
 | Level    | `data`                                                                                                                                      |
@@ -308,16 +254,12 @@ coverage.
 
 ## Semantic Results
 
-The status and exit mapping above are unchanged by detail or format. Root effects and recovery receipts retain their complete result facts at every detail level; command-owned data follows the catalogue's level rows.
-
 ### Counts and limitations
 
 `filesUnchanged`, `filesChanged`, `filesMissing`, `filesNew`, `filesRetired`,
 `dependencies`.
 
 ## Errors And Boundaries
-
-The findings catalogue below is the command's finite error and warning vocabulary. Findings keep their code, severity, family, subject and cause; detail filtering affects display only. A blocked, failed or cancelled result prevents further effects according to the catalogue.
 
 ### Findings catalogue
 
@@ -360,8 +302,6 @@ The findings catalogue below is the command's finite error and warning vocabular
 `installed-source-missing` (incomplete), `newer-available`, `dependency-cycle`
 (blocked), `unknown-id` (invalid-input), `no-ownership-record` (info),
 `ambiguous-source` (blocked), `invalid-input`.
-
-Each status has one representative native text transcript above. JSON uses the same status and command facts under the schema-3 envelope.
 
 ### Open maintainer questions
 
@@ -446,8 +386,6 @@ system-level evidence. This Interface owns the Inspect result, finding,
 fingerprint, scenario, and `next` meanings above.
 
 ## Executable Wording References
-
-Exact wording is owned by the linked typed factories. Selection, output coordinates and behavioral requirements remain in this contract and its existing semantic owners. The independent fixture preserves the original reviewed message forms.
 
 CLI help syntax: [`extension.inspect.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Extension/Inspect/ExtensionInspectText.cs).
 

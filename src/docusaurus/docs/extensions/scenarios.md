@@ -9,32 +9,22 @@ Describe the experience you want people to have, then record what actually happe
 
 - **[Package ID](../glossary.md#package-id):** `scenarios`
 - **Depends on:** Nothing
-- **Startup visibility:** This package adds no entries to startup indexes. The Templates root [entrypoint](../glossary.md#entrypoint) stays on demand, so these starters do too.
-
-These counts describe this package's own entries when their parent routes expose them in `Entries` and are read. Required packages add their own entries. Linked files stay on demand unless selected or required.
+- **[Startup visibility](index.md#startup-visibility):** This package adds no entries to startup indexes. The Templates root [entrypoint](../glossary.md#entrypoint) stays on demand, so these starters do too.
 
 ## Install
 
-Package files follow your installation choices. Essentials leaves out Templates, so this package skips its starters and copies no package files. The CLI still records it as installed and names the excluded category in the result. If you want the starters, restore the Templates category before installing the package. Preview the restoration, review the plan, then apply:
+Set up the [base Framework](../getting-started/installation.md) first.
 
-```sh
-open-forge route init templates --framework --dry-run
-open-forge route init templates --framework
-```
+This package contains only starters. If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates). Otherwise the CLI records the package as installed without copying its files.
 
-From your installed Open Forge workspace, preview the package and its required packages:
+Preview the package in your workspace, review the plan, then apply it:
 
 ```sh
 open-forge extension install scenarios --dry-run
-```
-
-Review the plan. Then apply it:
-
-```sh
 open-forge extension install scenarios
 ```
 
-The CLI installs required packages from the same [catalogue](../glossary.md#catalogue). See the [Extension guide](/guides/extensions#install-an-extension) for scripts using `--automatic`, updates, removal, or a local source.
+[Install, update, remove](index.md#install-update-remove) covers required packages, scripts and local sources.
 
 ## Why it exists
 

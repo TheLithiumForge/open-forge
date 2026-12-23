@@ -8,15 +8,13 @@ open-forge:
 
 **Who:** A maintainer whose operation stopped after doing some work.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Starting point
 
 FAULT-AFTER-EFFECT for a specific multi-effect mutation, with an independently recorded pre-state and recovery inventory.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                                                                                                                                   | Scenario                                              | State passed forward                                                                                                      |
 | ---: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -49,10 +47,6 @@ No additional scenario is required for this unresolved end.
 ## Final result
 
 The partial result is understood and no recovery evidence is discarded before a justified continuation.
-
-## Verification
-
-Observe the resulting files and links independently of printed output. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome/state/communication verdicts in a run record. Carry real state between steps; fork only at an explicit alternative.
 
 ## Notes
 

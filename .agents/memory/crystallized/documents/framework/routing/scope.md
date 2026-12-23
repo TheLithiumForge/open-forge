@@ -11,11 +11,11 @@ open-forge:
 
 This document is authoritative for how Open Forge `route` placement expresses scope and how loaded `routes` inherit broader meaning.
 
-The [loader](../../../../../loader.md#routing) defines the complete universal routing rules. This document explains their consequences and relationship with `managed routes`. The [routing model](model.md) defines navigation and selection. Component sources define semantics that belong only to their contents.
+The [loader](../../../../../loader.md#read-before-you-work) defines how agents read every `route`, and the installed [workspace guide](../../../../../../src/open-forge/.agents/README.md#where-things-go) defines where scopes may stand. This document explains the consequences of both and their relationship with `managed routes`. The [routing model](model.md) defines navigation and selection. Component sources define semantics that belong only to their contents.
 
 ## Universal Scope
 
-The loader's universal rules apply without a second scoping mechanism.
+The same rules apply to every `route`, without a second scoping mechanism.
 
 A scope is not a separate `route` type. It is the narrowing role performed by a routed `slug` and its `entrypoint`. A `slug` such as `mobile-app` may establish a subject scope, while `crystallized` may instead carry a defined Memory-state role.
 
@@ -116,7 +116,7 @@ Inheritance follows the loaded `route` chain. Merely inspecting an inactive sour
 
 ## Narrower Meaning
 
-Material in a narrower selected non-directive scope may safely specialize broader material of the same kind.
+Material in a narrower selected non-directive scope may safely specialize broader material of the same kind. It is preferred when it does.
 
 Loaded directives are additive. A narrower Directive `route` changes scope without silently replacing broader loaded directives, and unresolved conflicts are reported.
 

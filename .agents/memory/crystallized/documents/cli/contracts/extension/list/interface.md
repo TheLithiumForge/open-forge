@@ -7,39 +7,22 @@ open-forge:
 
 # extension list Interface Contract
 
-## Workspace Layout
+The `extension list` Interface contract defines how the CLI lists installed and available packages.
 
-Package paths remain package coordinates. Installed paths follow the selected layout, with native Skills and controls fixed in `.agents`. Workspace comparisons report the actual installed destinations.
+See the [Extension rules](../_extension.md#shared-rules).
 
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
-## Status And Authority
-
-This is the accepted current Crystallized Interface Contract for
-`open-forge extension list`. It owns the public syntax, source selection,
-section filters, installed lifecycle facts, available package facts, output,
-semantic results, errors, examples, non-goals, and public conformance.
-
-The CLI is available as a public beta. CLI Distribution records qualified
-platforms and published versions. CLI Development records current
-implementation and release work.
-
-The sibling [Behavior Contract](behavior.md) defines deterministic,
-technology-neutral read-only behavior. The [Extension group entrypoint](../_extension.md)
-defines only routing and help. Shared Global Flags define workspace and
-presentation flags once.
+It keeps a separate row in each section when an ID appears in both.
+For ownership checks and row order, see [Behavior](behavior.md).
 
 ## Help
 
 The purpose sentence is: List installed Extensions and Extensions available from a bundled or local source.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge extension list [options]
 ```
-
-Follow the [shared help template](../../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
 
 ## Purpose And Boundary
 
@@ -59,45 +42,16 @@ open-forge extension list [--installed] [--available] [--source <package-or-cata
 ```
 
 `list` has no operands, `--all`, `--automatic`, `--dry-run`, `--force`,
-`--prune`, wizard, or mutation flag. The shared flags are:
-
-```text
---workspace <path>
---format <text|json>
---detail <minimal|standard|full|debug>
---detail debug
---help
---version
-```
-
-All shared grammar, defaults, repetition, composition, terminal, and error rules
-remain in [Global CLI Flags](../../shared/global-flags/interface.md). A
-well-formed global flag with no applicable behavior is a shared no-op.
+`--prune`, wizard or mutation flag. Use [Global CLI Flags](../../shared/global-flags/interface.md)
+for shared options, including accepted no-ops.
 
 ## Source And Workspace
 
-The workspace is the exact current directory unless `--workspace` selects one
-exact directory. Installed facts come from the selected workspace's recognized
-ownership receipts in `.agents/open-forge.lock.json`. The operation
-does not discover another root. A missing document or section is not, by itself,
-proof of an empty installed set; complete inspection is required before
-reporting safe absence.
-
-`--source` is one exact external read location. Structural package and catalogue
-facts distinguish one package directory from one catalogue directory. The CLI
-does not use ambient search, a network, registry, cache, glob, fuzzy matching,
-resemblance, or a fallback source. The source is read-only and must be lexically
-and physically disjoint from the target workspace. Source overlap, aliases, and
-containment in either direction are blocked.
-
-When `--source` is omitted, available facts come from the embedded catalogue.
-Installed facts still come from the exact selected workspace and do not require
-the selected package source to be available.
-
-The CLI distribution embeds Framework and first-party Extension assets with
-deterministic inventory and hash proof. That proof identifies distributed source
-assets; it is not evidence of a selected workspace's current installation or of
-a proven runtime implementation.
+Use the [package source rules](../_extension.md#package-sources).
+Installed rows come from workspace receipts even if the selected source
+can't be read. A missing document or section is not, by itself, proof of an
+empty installed set; complete inspection is required before reporting safe
+absence.
 
 ## Section Filters
 
@@ -107,9 +61,8 @@ a proven runtime implementation.
 | `--available` | Render only the Available section         | Omitted means include Available unless `--installed` is the only filter. It composes with `--installed` back to both sections.                                                                                                                                         |
 | `--source`    | Select one exact available-package source | Omitted selects the embedded catalogue. It is a singleton and repetition is invalid.                                                                                                                                                                                   |
 
-With neither section flag, both sections are rendered. `--installed` alone
-renders Installed. `--available` alone renders Available. Both flags together
-render both. There is no last-wins rule.
+With both flags or neither, show Installed followed by Available.
+Repeating a Boolean flag has no additional effect. There is no last-wins rule.
 
 ## Ownership Observation
 
@@ -133,8 +86,6 @@ or payload-derived adoption participate in the observation. An unavailable
 package source never erases an installed row and keeps its existing finding.
 
 ## Human Output
-
-The command uses the shared native report. The default detail is `minimal`; `standard`, `full` and `debug` add the catalogue-defined facts. `--detail-filter <error|warning|info|all>` is repeatable and changes only the rendered detail. Use `--format text` for this text report. Primary result text for `completed`, `completed-with-warnings` and `incomplete` is on stdout; primary errors for `invalid-input`, `blocked`, `failed` and `cancelled` are on stderr. There is no `Status:` line.
 
 ### Statuses and headlines
 
@@ -202,8 +153,6 @@ dependencies (`needs: planning, project-documents`).
 `full` adds per Installed row the file count and the recorded source, and
 the lock coverage sentence.
 
-### Representative transcripts by status
-
 ### Transcript — completed
 
 [Preserved interface example](../../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractTranscripts.md#extension-list-completed).
@@ -234,8 +183,6 @@ the lock coverage sentence.
 
 ## Structured Output
 
-`--format json` writes one schema-3 envelope to stdout for every report status. It contains the command, status, workspace when applicable, detail, filter, command data, findings, effects, counts, limitations, recovery facts and next action as applicable. It is the same typed result as the text report; no ordinary text is mixed into the JSON document. If parsing fails before binding, the raw parser diagnostic remains text on stderr and no report envelope exists.
-
 ### JSON data by level
 
 | Level    | `data`                                                                                                                         |
@@ -246,15 +193,11 @@ the lock coverage sentence.
 
 ## Semantic Results
 
-The status and exit mapping above are unchanged by detail or format. Root effects and recovery receipts retain their complete result facts at every detail level; command-owned data follows the catalogue's level rows.
-
 ### Counts and limitations
 
 `installed`, `available`.
 
 ## Errors And Boundaries
-
-The findings catalogue below is the command's finite error and warning vocabulary. Findings keep their code, severity, family, subject and cause; detail filtering affects display only. A blocked, failed or cancelled result prevents further effects according to the catalogue.
 
 ### Findings catalogue
 
@@ -285,8 +228,6 @@ installed by <id> have changed since installation.`, `<N> files installed by
 (incomplete), `installed-source-missing` (warnings), `source-invalid`,
 `source-blocked`, `invalid-input`.
 
-Each status has one representative native text transcript above. JSON uses the same status and command facts under the schema-3 envelope.
-
 ### Open maintainer questions
 
 The native command emits `extension-list.installed-source-missing` for an installed package whose recorded source is missing, but the catalogue has no row for that code. The contract records the current warning and does not decide whether to add the row or change the code. **Maintainer decision remains open.**
@@ -302,14 +243,9 @@ Conformance must cover exact workspace and source selection, embedded versus
 explicit source, package/catalogue distinction, source disjointness, both
 section filters and their composition, trusted/incomplete/absent states, source-unavailable installed facts, deterministic ordering, all
 seven statuses, human/JSON parity and streams, no prompts, and no persistent
-effect. The [Shared Result
-Coordinates](../../shared/result-coordinates/interface.md) define the exact JSON
-result schema and exit mapping. Gate 5 must prove source-generated serialization, fixed Markdig where
-used, real `System.IO`, Native AOT, isolated tests, and package journeys.
+effect.
 
 ## Executable Wording References
-
-Exact wording is owned by the linked typed factories. Selection, output coordinates and behavioral requirements remain in this contract and its existing semantic owners. The independent fixture preserves the original reviewed message forms.
 
 CLI help syntax: [`extension.list.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Extension/List/ExtensionListText.cs).
 

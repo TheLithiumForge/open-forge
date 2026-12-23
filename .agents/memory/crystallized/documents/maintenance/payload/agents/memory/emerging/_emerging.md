@@ -9,13 +9,13 @@ open-forge:
 
 ## Source
 
-[`src/open-forge/.agents/memory/emerging/_emerging.md`](../../../../../../../../../src/open-forge/.agents/memory/emerging/_emerging.md) is the canonical installed Emerging Memory `entrypoint`. The repository [Emerging `entrypoint`](../../../../../../../emerging/_emerging.md) dogfoods the same authored contract and adds repository candidates through generated `Entries`.
+[`src/open-forge/.agents/memory/emerging/_emerging.md`](../../../../../../../../../src/open-forge/.agents/memory/emerging/_emerging.md) is the canonical installed Emerging Memory `entrypoint`. Its repository counterpart is the [Emerging `entrypoint`](../../../../../../../emerging/_emerging.md).
 
 The [Emerging state contract](../../../../../framework/memory/emerging.md) defines candidate meaning and capture thresholds. The [transition contract](../../../../../framework/memory/transitions.md) owns consolidation, promotion, archival, and pruning.
 
 ## Contract
 
-- The title is followed by `## What is useful but still unsettled?` and a short paragraph describing the folder.
+- The question is `## What is useful but still unsettled?`.
 - Frontmatter preserves #KeepInMind, #Memory, #Emerging, #Contextual and #Candidate.
 - At each applicable KeepInMind refresh, check Entries and capture useful candidate material before it is lost. An empty result is valid and raw activity alone does not justify Memory.
 - Keep source, uncertainty and scope visible when they affect later use. Refine material while its validity, use or destination is unsettled.
@@ -26,9 +26,8 @@ The [Emerging state contract](../../../../../framework/memory/emerging.md) defin
 
 ## Verification
 
-- Use the [payload integrity checks](../../../_payload.md#verification) for the state, optional Extension bytes and metadata rendering.
 - [SourceLoadingClosureResolverTests](../../../../../../../../../src/cli/tests/unit/OpenForge.Cli.Core.UnitTests/Framework/Sources/Loading/SourceLoadingClosureResolverTests.cs) cover KeepInMind propagation and unselected scopes.
-- Compare shared source and repository rules outside Entries. Manually review capture, uncertainty and acceptance transitions. Loading tests do not prove that candidate capture happens.
+- Manually review capture, uncertainty and acceptance transitions. Loading tests do not prove that candidate capture happens.
 - Check Emerging capture follows its own #KeepInMind row independently of other state selection.
 
 ## Entries

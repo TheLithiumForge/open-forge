@@ -9,18 +9,18 @@ open-forge:
 
 ## Source
 
-[`src/open-forge/.agents/templates/_templates.md`](../../../../../../../src/open-forge/.agents/templates/_templates.md) is the canonical installed Templates category entrypoint. The repository [Templates entrypoint](../../../../../../templates/_templates.md) dogfoods the same authored contract and adds repository-local generated entries.
+[`src/open-forge/.agents/templates/_templates.md`](../../../../../../../src/open-forge/.agents/templates/_templates.md) is the canonical installed Templates category entrypoint. Its repository counterpart is the [Templates entrypoint](../../../../../../templates/_templates.md).
 
 The [current Templates contract](../../../framework/primitives/templates.md) defines the primitive's role and relationship with other Core primitives. The [routed Markdown contract](../../../framework/markdown/routes.md) defines the canonical representation shared by the entrypoint and routed Template files. The [Templates as a Core Primitive decision](../../../../decisions/framework/template-primitive.md) preserves why Templates are an independent Core primitive.
 
 ## Contract
 
-- The title is followed by `## What starting content can be copied, adapted, and maintained independently?` and a short paragraph describing the folder.
+- The question is `## What starting content can be copied, adapted, and maintained independently?`.
 - Templates are copy-ready starting files. After copying and adapting one, the destination is maintained independently.
 - The entrypoint explains when to choose a Template, how the result becomes independent, how continuing requirements differ from starting content, and how customization works. Restoration follows the inherited Loader rule: removed defaults stay removed unless the user asks to restore them.
 - Every Template makes its selection information visible before use: its description and source instructions state the need and main question. Packaged starters use removable prompts where their own format calls for them.
 - Focused prompts request necessary content once, in a readable order. Optional sections are clearly marked, and adapted results preserve the destination's required structure.
-- Template prose is never hidden in HTML comments. Canonical Templates use visible Markdown and do not emit HTML guard comments. Exact legacy Open Forge control-marker pairs remain input-only compatibility, as defined by the [Markdown compatibility contract](../../../framework/markdown/compatibility.md).
+- Template guidance stays in visible Markdown, never in HTML comments, as the [current Templates contract](../../../framework/primitives/templates.md#selection-and-specialization) requires.
 - Templates are on-demand. The entrypoint uses #Core and #Template without a load-policy tag so its description remains visible while its Axioms load only when the route is selected.
 - A Template result receives destination-specific metadata in the workspace's chosen frontmatter form, scope, state, authority, and relationships. A native file keeps its own metadata. The source Template does not control the result, and later Template changes do not update it. The file-format section of the [workspace guide](README.md) defines metadata forms and placement.
 - Continuing advice or requirements belong to their defining source. A Template may link to that source without copying its complete rules.
@@ -60,7 +60,6 @@ Package source files are canonical and keep scoped frontmatter. Delivery renders
 
 ## Verification
 
-- Use the [payload integrity checks](../_payload.md#verification) for the category, packaged Templates and metadata rendering.
 - [RouteInitFrontmatterIntegrationTests](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Commands/Route/Init/RouteInitFrontmatterIntegrationTests.cs) cover scaffold metadata forms. They do not establish Template usability or validate every primitive's prose.
 - Inspect package manifests, local links and source-to-repository parity for contributed Templates. Review hidden instructions and HTML comments against the Markdown compatibility contract manually.
 - Manually copy a starter, rebase its links, replace its metadata and confirm the result is independent. Check native Skill extraction separately and keep the Templates category on demand.

@@ -9,13 +9,13 @@ open-forge:
 
 ## Source
 
-[`src/open-forge/.agents/memory/crystallized/_crystallized.md`](../../../../../../../../../src/open-forge/.agents/memory/crystallized/_crystallized.md) is the canonical installed Crystallized Memory `entrypoint`. The repository [Crystallized `entrypoint`](../../../../../../_crystallized.md) dogfoods the same authored contract and adds repository-local generated `Entries`.
+[`src/open-forge/.agents/memory/crystallized/_crystallized.md`](../../../../../../../../../src/open-forge/.agents/memory/crystallized/_crystallized.md) is the canonical installed Crystallized Memory `entrypoint`. Its repository counterpart is the [Crystallized `entrypoint`](../../../../../../_crystallized.md).
 
 The [Crystallized state contract](../../../../../framework/memory/crystallized.md) defines accepted durable Memory. The [accepted-state contract](../../../../../framework/truth.md) owns Framework-wide acceptance and synchronization.
 
 ## Contract
 
-- The title is followed by `## What accepted knowledge should remain current within this scope?` and a short paragraph describing the folder.
+- The question is `## What accepted knowledge should remain current within this scope?`.
 - Frontmatter preserves #LoadNow, #Memory, #Crystallized and #CurrentTruth.
 - Entries are checked before deciding no accepted knowledge applies. Only accepted current knowledge belongs here, within its scope and under the loader's acceptance rule. Tags, repetition and confidence do not establish acceptance.
 - Changed accepted direction updates, splits, merges or reshapes existing records rather than adding a competing current version.
@@ -25,8 +25,7 @@ The [Crystallized state contract](../../../../../framework/memory/crystallized.m
 
 ## Verification
 
-- Use the [payload integrity checks](../../../_payload.md#verification) for the Core state, optional Extension bytes and metadata rendering.
-- Compare shared source and repository rules outside Entries. Review acceptance and replacement behavior manually rather than claiming byte parity proves it.
+- Review acceptance and replacement behavior manually rather than claiming byte parity proves it.
 - Confirm optional Decisions and Documents remain Extension contributions and preserve their separate roles.
 
 ## Entries
