@@ -7,7 +7,13 @@ open-forge:
 
 # Repair Interface Contract
 
-Authored relinks also admit [comment links](../shared/source-references/interface.md#comment-links) in code and Markdown. An exact source location can name either file kind. Repair changes only the target word and writes an encoded repository-root path. Existing dry-run, selection, protection and recovery rules apply. Git and weak suggestions stay distinct evidence in the result and choice labels. Unique-slug choices are labelled weak. Weak candidates require a chosen target.
+Repair is a command that corrects local links and can restore one exact Workspace Library entry from recovery.
+
+See the [shared rules](../_contracts.md#shared-rules).
+
+For example, after you move a file, Repair can update links to its new path
+and refresh navigation in the affected routes. If the evidence leaves a choice,
+you can pick a target.
 
 ## Workspace Layout
 
@@ -15,45 +21,28 @@ Repair uses the selected layout for diagnosis and repairs. A missing loader can 
 
 Selected relinks can maintain their affected registered outside closure under the existing diagnosis and protection gates. The registration must be available and each outside effect must remain physically inside its boundary. Unlisted registration does not prevent explicit affected maintenance and never causes relisting. File inclusion alone grants no maintenance authority. Registration adds no bypass for a blocked required diagnosis domain.
 
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
+## Contract scope
 
-## Status And Authority
+This is the current Crystallized Interface Contract for `open-forge repair`.
+The [Behavior Contract](behavior.md) defines how Repair runs and checks one plan.
+The [Doctor Interface](../doctor/interface.md) defines the six diagnosis domains,
+findings, coverage and candidate evidence. Diagnostic source identities follow
+[Source References](../shared/source-references/interface.md).
+Repair has its own occurrence syntax for `--relink`.
 
-This file is the accepted current Crystallized authority for the public `repair`
-Interface Contract. The CLI is available as a public beta. [CLI Distribution](../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work. This contract owns the exact
-syntax, flags, value grammar, repetition and composition, interactive and
-non-interactive selection paths, admitted repair catalogue, output projections,
-semantic results, errors, examples, non-goals, and public verification.
-
-The sibling [Behavior Contract](behavior.md) defines the deterministic,
-technology-neutral mutation lifecycle behind this surface. The [Doctor
-Interface Contract](../doctor/interface.md) defines the six-domain diagnosis,
-finding kinds, coverage, candidate evidence, and local-reference boundary that
-Repair consumes. The [Global CLI Flags](../shared/global-flags/interface.md)
-contract defines the six global flags once. The [Source References](../shared/source-references/interface.md)
-contract remains authoritative for any source identity that is reported as
-diagnostic evidence; `--relink` uses its own exact occurrence grammar below.
-
-The [Shared Result Coordinates](../shared/result-coordinates/interface.md) define
-the accepted shared structured schema and process-status mapping. The [CLI
-Architecture](../../architecture.md) defines source and runtime boundaries,
-BCL-first filesystem structure, the workspace-lock boundary, and recovery
-identity relationships. No command-local Technical Design file exists for Repair. This Interface
-Contract remains technology-neutral.
+The [Shared Result Coordinates](../shared/result-coordinates/interface.md)
+define the structured schema and process status. Repair uses the shared [CLI
+Architecture](../../architecture.md) and has no command-local Technical Design.
 
 ## Help
 
 The purpose sentence is: Apply verified corrections or explicitly chosen repairs to local links and Library state.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge repair [options]
 ```
-
-Follow the [shared help template](../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
 
 Details explains `path@line:column` with one-based numbers at the start of the link destination. Doctor's displayed link location cannot be copied directly. For `[Rule](../working/order-rule.md)` at the start of line 7, the destination starts at column 8. The expected value must match the current authored destination, and the target must be an admitted reported candidate. The worked example remains one logical command line:
 
@@ -89,85 +78,80 @@ When only these manual folder findings remain, Next names that same edit instead
 of suggesting target selection or another Repair invocation. Protected containing
 sources retain their managing Update or protected-content advice.
 
-Task 79 extends the automatic catalogue with proven manual renames and moves. The [identity evidence model](../../technical-designs/forgiving-maintenance.md#rename-and-move-evidence) defines strong evidence and unique-candidate selection. Filename, title or independent literal-content guesses remain choices, even if only one candidate exists. Nearby-route evidence alone and the broken occurrence itself do not nominate a successor. No new flag or confirmation mode is added.
+Task 79 adds uniquely identified manual renames and moves to the automatic catalogue.
+The same flags and confirmation modes apply.
+The [identity evidence model](../../technical-designs/forgiving-maintenance.md#rename-and-move-evidence)
+defines strong evidence. Filename, title or independent literal-content guesses
+still require a choice, even with one candidate. Nearby routes alone and the
+broken occurrence itself can't nominate a successor. If Index already ran and
+Git can't recover the old identity, the link still needs a choice or manual edit.
+Repair never recreates a deleted note or substitutes a nearby guess.
 
-`repair --automatic` selects every current proven rename or move and existing safe-exact repair. It also completes eligible metadata, missing chains and generated Entries in the affected old and new route closures in the same plan. This makes one command enough for that rename's navigation. Unrelated maintenance remains Index's next job. The shared planner is called directly, never through another public command. Labels and authored bytes outside selected destination spans or absent-field insertions remain exact.
-
-An explicit relink preserves the old destination's generated Entries closure while another broken authored occurrence still points at that missing path. The stale row can be the identity evidence for its remaining choices. Refresh that closure when the last occurrence is resolved. Recompute this boundary from fresh references under the mutation lease.
+For both automatic repairs and chosen relinks, the same plan completes eligible
+metadata, missing chains and generated `Entries` in the affected old and new
+routes. Unrelated maintenance stays with Index. If another broken authored link
+still points to the old destination, Repair defers that destination's navigation
+until the last link is resolved. The stale row can identify the remaining
+choices. See [maintenance checks](behavior.md#forgiving-maintenance).
 
 Each listed candidate's complete relink command also appears at every detail in its structured finding's existing `actions` array, including the explicit workspace. JSON agents can execute these actions when Next says to choose a target. Human output keeps one command beneath each candidate label.
 
-| Result                           | Exact human text                                                                                                                                                                                                                         |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unchanged rename proof           | `<old-path> was renamed to <new-path>, same content`                                                                                                                                                                                     |
-| Across-folder proof              | `<old-path> was moved to <new-path>, same content`                                                                                                                                                                                       |
-| Edited content proof             | `<old-path> was renamed to <new-path>, content is <S>% unchanged`                                                                                                                                                                        |
-| Metadata proof                   | `<old-path> was renamed to <new-path>, recorded description and tags match`                                                                                                                                                              |
-| Navigation applied               | `<path>  Entries updated`                                                                                                                                                                                                                |
-| Navigation preview               | `<path>  Entries would be updated`                                                                                                                                                                                                       |
-| Several strong candidates        | `<old-path> is missing. More than one file looks like its new location.`                                                                                                                                                                 |
-| Only weak candidates             | `<old-path> is missing. Its new location could not be proven.`                                                                                                                                                                           |
-| One candidate command            | `To use <link-relative-path> (<strongest-reason>):`, then an indented, unwrapped `open-forge repair --relink <source-path>@<line>:<column> <expected-destination> <target-path> --automatic` with the request's workspace                |
-| Candidate reason                 | `same content`, `content is <S>% unchanged` or `recorded description and tags match` when strong evidence exists, otherwise `same file name`, `same title` or the readable weak reason                                                   |
-| Non-interactive choice headline  | `Repair cannot ask for a choice in this session. Nothing was changed.` The human report omits the duplicate selection-required row and trailing count and advice lines. JSON keeps `repair.selection-required`, and exit 5 is unchanged. |
-| Other guided link                | `1 possible target.` or `<N> possible targets.`, beneath its `Broken link` finding at `<path>:<line>:<column>`                                                                                                                           |
-| Other remaining link             | `This link still needs repair.` A manual authored-link case has action `Update or remove this link in <source-path> at line <line>, column <column>.` A pending safe-exact repair keeps its retry advice.                                |
-| No successor                     | `<old-path> is missing and no replacement was found.`, action `Update or remove this link in <source-path> at line <line>, column <column>.`                                                                                             |
-| Navigation file renamed, applied | `<new-path>  renamed from <old-name>, your rules were kept`                                                                                                                                                                              |
-| Navigation file renamed, preview | `<new-path>  would be renamed from <old-name>, your rules would be kept`                                                                                                                                                                 |
-| Headline remainder               | `<N> needs a choice` and `<M> needs an edit`, joined with `and`, naming only non-zero parts, for example `Nothing could be repaired automatically. 1 problem needs a choice.`                                                            |
-| Malformed affected source        | `<path> has invalid frontmatter. Fix its frontmatter, then run open-forge index --workspace <workspace>.` An incomplete preview with independent safe effects points to applying that safe plan first.                                   |
-| Git evidence timeout             | `Rename evidence did not finish in time, so renamed files could not be proven. Run the command again.` Next repeats the complete request, including the workspace. It does not advise removing a link.                                   |
-| Managed source                   | `<path> is managed. Its managing Update owns this file.` The action uses the managing Framework or Extension Update. Repair preserves the source.                                                                                        |
-| Excluded or private source       | `<path> is excluded or private. Restore its route or sharing intent before repairing this link.`                                                                                                                                         |
+| Result                          | Exact human text                                                                                                                                                                                                                         |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unchanged rename proof          | `<old-path> was renamed to <new-path>, same content`                                                                                                                                                                                     |
+| Across-folder proof             | `<old-path> was moved to <new-path>, same content`                                                                                                                                                                                       |
+| Edited content proof            | `<old-path> was renamed to <new-path>, content is <S>% unchanged`                                                                                                                                                                        |
+| Metadata proof                  | `<old-path> was renamed to <new-path>, recorded description and tags match`                                                                                                                                                              |
+| Navigation applied              | `<path>  Entries updated`                                                                                                                                                                                                                |
+| Navigation preview              | `<path>  Entries would be updated`                                                                                                                                                                                                       |
+| Several strong candidates       | `<old-path> is missing. More than one file looks like its new location.`                                                                                                                                                                 |
+| Only weak candidates            | `<old-path> is missing. Its new location could not be proven.`                                                                                                                                                                           |
+| One candidate command           | `To use <link-relative-path> (<strongest-reason>):`, then an indented, unwrapped `open-forge repair --relink <source-path>@<line>:<column> <expected-destination> <target-path> --automatic` with the request's workspace                |
+| Candidate reason                | `same content`, `content is <S>% unchanged` or `recorded description and tags match` when strong evidence exists, otherwise `same file name`, `same title` or the readable weak reason                                                   |
+| Non-interactive choice headline | `Repair cannot ask for a choice in this session. Nothing was changed.` The human report omits the duplicate selection-required row and trailing count and advice lines. JSON keeps `repair.selection-required`, and exit 5 is unchanged. |
+| Other guided link               | `1 possible target.` or `<N> possible targets.`, beneath its `Broken link` finding at `<path>:<line>:<column>`                                                                                                                           |
+| Other remaining link            | `This link still needs repair.` A manual authored-link case has action `Update or remove this link in <source-path> at line <line>, column <column>.` A pending safe-exact repair keeps its retry advice.                                |
+| No successor                    | `<old-path> is missing and no replacement was found.`, action `Update or remove this link in <source-path> at line <line>, column <column>.`                                                                                             |
+| Headline remainder              | `<N> needs a choice` and `<M> needs an edit`, joined with `and`, naming only non-zero parts, for example `Nothing could be repaired automatically. 1 problem needs a choice.`                                                            |
+| Malformed affected source       | `<path> has invalid frontmatter. Fix its frontmatter, then run open-forge index --workspace <workspace>.` An incomplete preview with independent safe effects points to applying that safe plan first.                                   |
+| Git evidence timeout            | `Rename evidence did not finish in time, so renamed files could not be proven. Run the command again.` Next repeats the complete request, including the workspace. It does not advise removing a link.                                   |
+| Managed source                  | `<path> is managed. Its managing Update owns this file.` The action uses the managing Framework or Extension Update. Repair preserves the source.                                                                                        |
+| Excluded or private source      | `<path> is excluded or private. Restore its route or sharing intent before repairing this link.`                                                                                                                                         |
 
-An applied incomplete result names the verified link effects and remaining choices or edits. It never claims that nothing changed after applying effects. Sentence-embedded continuation commands carry the explicit workspace, just as standalone commands do.
+An applied incomplete result names the verified link effects and remaining
+choices or edits. It never reports that nothing changed after applying effects.
+All continuation commands include the explicit workspace, even in prose.
 
-The new informational `repair.rename-proven` row states the actual evidence in preview and verified application. A proof row describes an observed rename, never an applied relink in preview. Keep existing per-occurrence old-to-new destination rows and repair counts. Completion rows use Index's exact metadata and entrypoint wording. Affected navigation safety gates belong to the same full preflight, confirmation, recovery and expected-state checks as relinks.
+The informational `repair.rename-proven` row gives the evidence under its link
+in preview and after verified application. A preview reports the observed
+rename without claiming the relink was applied. Keep the old and new destination
+row for each occurrence. Use [Index wording](../index-candidate/interface.md#forgiving-maintenance)
+for metadata, entrypoint creation and navigation renames. A created entrypoint
+has only its creation row.
 
-Repair never leaves a choice without a way to make it. When it cannot ask, because the session is not interactive or `--automatic` is set, every guided link lists each candidate with its exact relink command, and the proof or reason for that candidate. A proof row sits under its own link. A renamed navigation file is one row, never a created file plus a deleted file. A created entrypoint shows only its creation row. A dry run points to the corresponding apply command, and a preview and its application select the same Next for the same state. When Repair lists copyable choices, Next is `Choose a target above, then run its command.`, ahead of Index. Safety and recovery boundaries and safe automatic repairs remain first. The chosen explicit relink completes eligible metadata, chains and generated Entries in the affected old and new route closures in the same plan. An unavailable old identity after Index with no Git stays guided or manual. A deleted note is never recreated or replaced by a nearby guess. After the choice is applied, one fresh Next points to Index for unrelated completion, another listed choice, guided Repair, a precise manual edit, or `open-forge doctor` for verification.
+When the session can't ask or `--automatic` is set, list every guided candidate
+with its reason and command. A dry run points to the matching apply command.
+For the same state, preview and application choose the same single [next action](#next-rules).
 
 Schema 3 adds `renames`, `navigation`, completion arrays and counts with the exact [wire inventory](../../technical-designs/forgiving-maintenance.md#safety-and-wire-inventory). Existing link, file, section and directory effect kinds suffice. Existing repair counts remain link-occurrence counts. The envelope, exits, streams, Library recovery, explicit tuples and interactive final confirmation remain unchanged.
 
-## Purpose And Boundary
+## Scope
 
-`repair` applies only current diagnosis-backed, conflict-free, exact
-meaning-preserving local corrections and explicitly selected contained relinks.
-It may also consume one semantically verified current-v1 Workspace Library
-residual when an already selected safe-exact effect authorizes the bounded
-no-follow recovery described below. It does not author content, labels,
-unrelated metadata, unrelated generated navigation, unrelated route topology, recovery cleanup, Framework
-lifecycle, Extension lifecycle, or ownership decisions. It does not promise to
-eliminate every Doctor finding.
-
-Repair is one mutation operation with a single plan. It is stateless and
-deterministic for unchanged workspace bytes and explicit input. It reruns current
-diagnosis for every invocation and never treats a rendered finding, previous
-report, saved plan, message, or display code as authority.
+Repair applies only current, conflict-free corrections that keep the same
+meaning, chosen contained relinks and the exact Library recovery described
+below. It doesn't promise to resolve every Doctor finding. The same workspace
+bytes and explicit inputs give the same result. Each repair starts from current
+diagnosis. A displayed finding, message, code, previous report or saved plan
+can't authorize an edit.
 
 ## Exact Syntax
-
-The complete public command form is:
 
 ```text
 open-forge repair [--automatic] [--relink <source-location> <expected-destination> <target-path>]... [--dry-run] [global flags]
 ```
 
-The six and only six global flags are:
-
-```text
---workspace <path>
---format <text|json>
---detail <minimal|standard|full|debug>
---detail debug
---help
---version
-```
-
-`--automatic`, `--relink`, and `--dry-run` are
-Repair-specific flags. `--automatic` is not global. All six global flags apply
-to Repair under the shared contract, including its exact workspace selection,
-human view, JSON, diagnostics, and terminal help and version behavior.
+All six [global flags](../shared/global-flags/interface.md#accepted-flags)
+apply. Only `--automatic`, `--relink` and `--dry-run` are Repair-specific.
 
 Repair has no positional operands. It accepts no generic proposal reference,
 choice token, finding text or code, domain or kind mode, generic batch input,
@@ -184,21 +168,15 @@ receipt, or second `fix` spelling.
 | `--dry-run`                                                       | Sole preview policy                                           | Boolean; omission permits application when selection and authority are complete  | Repeatable and idempotent. It never creates persistent effects.                                                                                                                  |
 | global flags                                                      | Workspace, presentation, diagnostics, or terminal information | The six shared values                                                            | Shared defaults, repetition, terminal, and composition rules apply.                                                                                                              |
 
-Explicit inputs compose incrementally. `--automatic` adds all current safe-exact
-local-reference proposals and at most one Library residual to explicit relinks. An explicit relink supplies the selection for
-its addressed occurrence and suppresses candidate selection for that occurrence.
-There is no hidden precedence, disjunctive mode, order winner, or fallback
-choice. An input that conflicts with another explicit input is invalid.
+Combine flags in any order. An explicit relink selects its occurrence and
+suppresses candidate selection for it. With `--automatic`, Repair takes the
+union of both selections. Equivalent effects can combine under the
+[plan rules](behavior.md#plans-and-conflicts) and keep both origins.
+Conflicting explicit inputs are invalid. Repeating a Boolean flag can't add
+permission, previews or recovery. Repeating a triple leaves its origin unchanged.
 
-Repeated Boolean presence does not multiply selection authority, preview, or
-recovery. A duplicate explicit tuple does not multiply an effect or change its
-provenance.
-
-`--help` and `--version` remain terminal informational modes under the shared
-global contract. They are mutually exclusive and do not run diagnosis or
-planning. Domain input, Repair-specific flags, and incomplete relink tuples
-remain invalid with either terminal mode. Other well-formed global flags may be
-no-ops in terminal mode as defined by the shared contract.
+With terminal help or version, domain input, Repair-specific flags and incomplete
+relink triples are invalid. Neither mode runs diagnosis or planning.
 
 ## `--relink` Value Contract
 
@@ -239,12 +217,10 @@ inside the path remains part of the path unless the remaining terminal text is
 one valid positive line-and-column suffix. The line and column identify the
 start of the authored destination token for the supported reference occurrence.
 
-Only authored local-reference occurrences enter Repair classification. A link in
-a recognized generated `Entries` region is navigation output, not an authored
-occurrence, and is excluded from Repair occurrence classification, catalogue
-admission, and explicit relink resolution. An authored, unambiguous occurrence
-elsewhere in the same source remains independently eligible when its own facts
-are safe.
+An exact location can name a Markdown link or a [comment link](../shared/source-references/interface.md#comment-links)
+in code or Markdown. Repair excludes links inside generated `Entries` from
+classification, proposals and explicit relinks. Other unambiguous authored
+occurrences in that file stay eligible when safe.
 
 ### Expected destination
 
@@ -292,9 +268,8 @@ Illustrative:
 open-forge repair --relink "src/Order.cs@1:16" "docs/old.md#rule" "docs/new guide.md#rule" --dry-run
 ```
 
-The three values provide user intent, not mechanical proof. Repair still freshly
-resolves the source occurrence, old literal, target, and expected and intended
-bytes before planning and again before application.
+The triple gives your choice. Repair [checks it against current facts](behavior.md#exact-relink-resolution)
+before planning and again before application.
 
 An explicit tuple is admitted only when current Doctor facts classify the
 authored occurrence as either a same-target safe-exact catalogue member or a
@@ -305,9 +280,8 @@ current candidate evidence, or any other out-of-catalogue request is blocked.
 
 ## Selection And Interaction
 
-Repair has finite selection paths. Interaction and explicit authority complete
-one request; they do not select different operations or disjunctive modes.
-Finding text and display order never select a path.
+Wizard answers and direct flags fill the same request. Finding text and
+display order never choose a target.
 
 ### Human interactive `repair`
 
@@ -334,15 +308,10 @@ It opens the Repair wizard. The wizard:
    verification, and recovery requirements before application.
 8. Requests final confirmation with `No` as the default.
 
-The wizard does not create another operation or implementation. Its answers
-populate the same typed request used by direct flags. A guided candidate remains
-unselected until the user chooses it. Choosing a candidate is user intent, not
-proof that replaces fresh validation.
-
-`--dry-run` in interactive use opens the same wizard and uses the same
-selections, plan, and exact-effect display, but stops without an application
-confirmation and writes nothing. Human text may call this result Preview. It
-does not save the plan for later application.
+A choice gives intent. It never replaces fresh validation.
+Interactive `--dry-run` uses the same wizard, selections, plan and exact effect
+display. It stops before application confirmation without writing or saving the
+plan. Human text can call this result Preview.
 
 Any prompt-capable request with neither `--automatic` nor an explicit `--relink`
 enters this same wizard, including requests that supply only `--workspace`,
@@ -352,10 +321,10 @@ keep their normal meanings. `--format json`, `--help`, and
 
 ### Automatic selection
 
-`--automatic` suppresses the wizard. It selects every current safe-exact proposal
-admitted by the first-release catalogue and never selects a guided candidate,
-recommendation, divergent replacement, deletion, adoption, ownership change, or
-fuzzy choice. It applies the selected plan unless `--dry-run` is also present.
+With `--automatic`, Repair skips the wizard and applies the selection in the
+[flag table](#flag-grammar-and-composition) unless you request a preview.
+It never chooses a recommendation, fuzzy match or guided candidate. It gives no general permission to force a write or delete a target.
+Only the exact Library recovery cases below allow recovery deletions.
 
 The direct preview form is:
 
@@ -375,23 +344,12 @@ choice or exact relink supplies it, that requested effect is blocked.
 
 ### Explicit relink mode
 
-Each explicit `--relink` tuple supplies exact selection authority for one current
-local-reference occurrence. It suppresses candidate selection for that
-occurrence. The user-selected target is not silently replaced by a recommended
-candidate or another path.
+In every environment, explicit relinks give both selection and application
+intent. They skip the wizard and further confirmation. Unless you use
+`--dry-run`, Repair applies the chosen targets after validation. It never
+substitutes a recommendation or another path.
 
-An explicit-relink request is direct in every environment and does not open the
-wizard or request another confirmation. Its exact tuples supply selection and
-application intent. It applies unless `--dry-run` is present; JSON and other
-non-interactive forms use the same direct request.
-
-When `--automatic` and one or more explicit relinks are combined, the selected
-scope is the union of all current safe-exact proposals and the explicit relink
-tuples. The explicit tuple remains authoritative for its occurrence; automatic
-selection never supplies a guided choice for it. Identical effects may coalesce
-only under the Behavior rules and retain both origins.
-
-### Non-interactive and JSON omission states
+### Non-interactive requests
 
 JSON is always non-interactive. An environment that cannot prompt uses the same
 non-interactive rules even without `--format json`:
@@ -400,15 +358,13 @@ non-interactive rules even without `--format json`:
 | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | No `--automatic`, no `--relink`, no `--dry-run` selection authority | `blocked`; use the interactive wizard, `--automatic`, or one or more explicit relinks.                                           |
 | No `--automatic`, no `--relink`, with `--dry-run`                   | `blocked`; dry-run is preview policy, not selection authority. Use `--automatic --dry-run` or explicit relinks with `--dry-run`. |
-| `--automatic` without `--dry-run`                                   | Select and apply all current safe-exact proposals without prompting.                                                             |
-| `--automatic --dry-run`                                             | Select and preview all current safe-exact proposals without prompting.                                                           |
+| `--automatic` without `--dry-run`                                   | Apply the automatic selection without prompting.                                                                                 |
+| `--automatic --dry-run`                                             | Preview the automatic selection without prompting.                                                                               |
 | One or more `--relink` values without `--dry-run`                   | Resolve and apply only the explicit relinks without prompting.                                                                   |
 | One or more `--relink` values with `--dry-run`                      | Resolve and preview only the explicit relinks without prompting.                                                                 |
 | `--automatic` plus one or more `--relink` values                    | Apply or preview their union without prompting, subject to all conflicts and gates.                                              |
 
-In particular, `--format json --dry-run` without a selection is blocked. It does not
-invent a guided choice or silently change to an automatic default. Prefer the
-explicit boring structured preview:
+### Automatic JSON preview
 
 ```text
 open-forge repair --automatic --dry-run --format json
@@ -418,42 +374,23 @@ open-forge repair --automatic --dry-run --format json
 
 General Repair admits only these effects:
 
-| Catalogue member                | Proposal and selection rule                                                                                                                                                                                                                                                                                             |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Same-target canonical path      | The authored local destination resolves to the same target, but its path spelling is not canonical. It is `safe-exact` and may be selected by `--automatic`.                                                                                                                                                            |
-| Same-target canonical case      | The authored local destination differs only in case from the exact target spelling, and physical identity is unambiguous. It is `safe-exact` only when that identity is proven.                                                                                                                                         |
-| Same-target canonical encoding  | The authored destination uses a non-canonical encoding for the same target. It is `safe-exact` only when the expected and intended bytes are exact.                                                                                                                                                                     |
-| Unique canonical fragment       | The target is the same and one canonical fragment correction is proven. It is `safe-exact` and may be selected by `--automatic`.                                                                                                                                                                                        |
+| Catalogue member                | Proposal and selection rule                                                                                                                                                                                                                                                                                                        |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Same-target canonical path      | The authored local destination resolves to the same target, but its path spelling is not canonical. It is `safe-exact` and may be selected by `--automatic`.                                                                                                                                                                       |
+| Same-target canonical case      | The authored local destination differs only in case from the exact target spelling, and physical identity is unambiguous. It is `safe-exact` only when that identity is proven.                                                                                                                                                    |
+| Same-target canonical encoding  | The authored destination uses a non-canonical encoding for the same target. It is `safe-exact` only when the expected and intended bytes are exact.                                                                                                                                                                                |
+| Unique canonical fragment       | The target is the same and one canonical fragment correction is proven. It is `safe-exact` and may be selected by `--automatic`.                                                                                                                                                                                                   |
 | Missing-target relink           | The authored target or fragment is missing. Doctor supplies bounded Git rename, heading-diff, old section-content, weak unique-slug, filename, title, literal-content or structural route-neighborhood candidates. Weak evidence is `guided-choice`. A uniquely proven rename or move is `safe-exact` under Forgiving Maintenance. |
-| Typed Library residual recovery | A semantically verified current-v1 residual is attributed to the selected workspace's Library record and the existing automatic/guided selection shape authorizes one exact safe-exact ordinary-record, ordinary-file, or relative-file-link recovery effect. It uses no new syntax and never becomes generic rollback. |
+| Typed Library residual recovery | A semantically verified current-v1 residual is attributed to the selected workspace's Library record and the existing automatic/guided selection shape authorizes one exact safe-exact ordinary-record, ordinary-file, or relative-file-link recovery effect. It uses no new syntax and never becomes generic rollback.            |
 
-The candidate evidence is finite
-and visible. Zero, one, and several candidates remain distinct. A recommendation
-is never selected automatically, including when there is only one candidate.
-Explicit `--relink` supplies the user's selected target and does not rely on a
-recommendation ranking. Only authored occurrences participate in this catalogue;
-generated `Entries` links remain outside it. A concrete Library observation that
-is not a typed residual recovery proposal remains a diagnostic observation with
-its actual path, identifier, and cause. It is not converted into a Markdown
-broken-link occurrence, a guided candidate, or a Repair proposal.
+For authored links, results and choice labels distinguish all evidence kinds,
+including Git and weak suggestions. Unique-slug choices are labelled weak.
+Zero, one and several candidates are distinct results. Even a single
+recommendation requires your choice. Severity, ranking, modification time,
+path or generated order and semantic or fuzzy matching never decide it.
 
-The catalogue does not include external repairs, semantic or fuzzy target
-choices, authored prose or labels, unrelated generated navigation, unrelated route authoring or topology, unrelated route metadata, overwrite content, recovery-bundle or draft cleanup or restoration,
-Framework mutation, Extension mutation, ownership adoption, or any effect that
-lacks complete verification and recovery.
-
-Unrelated generated navigation points to `index`. Affected navigation is part of the combined Forgiving Maintenance plan. Known route intent points to an accepted
-route operation. Recovery-bundle or draft deletion belongs to the separate accepted
-[`cleanup` operation](../cleanup/interface.md). Framework and Extension lifecycle
-findings point to their accepted lifecycle operation or manual instructions.
-Repair does not invoke any public command.
-
-Library residual recovery is admitted only from typed current-v1 attribution and
-entries, never from a filename, path, matching bytes, or an inferred record. It
-uses no-follow logical parent/leaf/raw-target checks. It may delete only an exact
-intended created link or object to restore a prior-missing state, or recreate an
-exact deleted or dangling relative link from its stored raw target. It never
-follows, writes, or deletes a source target and blocks a third or unsafe state.
+A Library observation outside the typed recovery case stays a diagnostic.
+It can't become a Markdown broken link, guided candidate or Repair proposal.
 
 ### Library recovery selection
 
@@ -461,192 +398,58 @@ When several Library residual entries are offered, the wizard asks once:
 `Choose one Library recovery step for this run`. Each option names its exact
 target and retains its recovery description. The last option is
 `Leave all recovery steps out`. Key and line mode each admit at most one entry.
-Automatic mode, including dry run, selects the first offered entry. The existing
-one-entry limit, attribution, containment, expected-state and verification checks
-remain binding. The existing plan and final confirmation follow selection.
+The automatic choice in the flag table applies in preview too. Selection
+never bypasses attribution, containment, expected-state or verification checks.
+Plan review and final confirmation follow interactive selection.
 
-## Diagnosis And Completeness Gate
+## Diagnosis and safety
 
-Every Repair invocation may retain the complete Doctor diagnosis for display,
-but a selected edit is gated only by the diagnosis dependency closure it
-actually uses: exact workspace and path containment, the route/heading facts
-needed by that target, and the local-reference occurrence and candidate facts.
-Every required domain must have complete coverage for the selected edit.
-Unsafe or unavailable facts required by a selected write dependency remain
-strict and block that selected effect before application. Read or coverage
-uncertainty outside the selected write dependency remains visible; it is not
-silently treated as absence, safety, or complete coverage. In particular, a
-concrete non-information Library observation retains its warning severity and `completed-with-warnings` status (exit 2) and actual known path, identifier, and cause while an independent
-ordinary authored safe link may proceed. That Library observation does not become
-a Markdown broken-link occurrence or grant a proposal. Incomplete or blocked
-unrelated lifecycle, Extension, Framework, Library read/coverage, or recovery-
-observer facts therefore remain visible without blocking an independent safe
-local-reference repair. A selected typed Library residual instead requires
-complete current Library record attribution, exact entry, workspace, and
-no-follow identity facts for that residual; unrelated domains remain separate
-and do not grant Library authority. Recovery writer readiness for a real Replace
-is checked separately in mutation preflight. Repair never borrows mutation
-authority from another domain.
+A selected edit needs [complete current facts](behavior.md#diagnosis-requirements)
+for its dependencies. An independent safe link edit can proceed despite an
+unrelated Library warning. The result keeps that warning's actual path,
+identifier and cause. Completion with that warning gives
+`completed-with-warnings` and exit 2.
 
-## Mutation Authority And Safety
+If an occurrence, literal, target or candidate changes, Repair blocks the whole
+plan. The same applies if identity or containment is ambiguous or the current
+state matches neither expected nor intended. An effect already at its intended
+state is a verified no-op.
+Repair never applies part of a conflicting plan or picks an order winner.
 
-`--automatic` is an operation-specific selection authority, not a general force
-or ownership grant. It never:
+### Library recovery effects
 
-- Accepts a recommendation or guided candidate.
-- Replaces divergent authored content.
-- Deletes, adopts, or takes ownership of a target.
-- Bypasses containment, identity, conflict, preflight, verification, or
-  recovery requirements.
-- Makes a fuzzy, semantic, or display-order choice.
+Recovery requires trusted immutable attribution to the selected workspace's
+Library record. A filename, path or matching bytes alone can't identify a
+record or authorize recovery. The [Library permission checks](behavior.md#library-destination-permissions)
+apply without a new prompt. Repair never restores, revokes or expands grants.
 
-### Typed Workspace Library residual recovery
+### Supported entries
 
-Repair may consume a semantically verified current-v1 residual only when its
-trusted immutable attribution names the selected workspace's Workspace Library
-record and the existing automatic/guided selection shape already authorizes
-that exact safe-exact effect. This is a bounded recovery effect in the existing
-selection shape; it adds no flag, operand, child command, rollback mode, or
-fixpoint loop. The accepted typed entry classes are:
+- Ordinary Library record `Create` - If the record was missing before creation,
+  Repair can delete only the exact object in its intended created state.
+- Ordinary file `Replace` or `Delete` - If the current state matches the intended
+  state, Repair can restore the entry's exact prior bytes only at its exact
+  logical path without following links.
+- Relative file link `Create` - Repair can restore prior absence by deleting
+  only the exact link or object created.
+- Relative file link `Delete` - Only if the destination is missing, Repair can
+  recreate the exact link from its stored raw target, even if it dangles.
 
-- a prior-missing ordinary Library record `Create`, where the current record or
-  object is the exact intended created state and Repair may delete only that
-  exact object to restore the prior missing state;
-- an ordinary-file entry carrying exact prior bytes, where Repair may restore
-  those bytes only at the exact no-follow logical path after the current state
-  is the verified intended state; and
-- a relative-file-link `Create` or `Delete` entry. A `Create` entry may delete
-  only its exact intended created link/object to restore prior absence. A
-  `Delete` entry may recreate the exact relative link only when the destination
-  is exactly missing, using the stored raw target text even when that target is
-  dangling.
+Repair checks the logical parent, leaf and raw target without following links.
+It never opens or changes the source target. See [Library preflight](behavior.md#library-recovery)
+for unsafe or changed states.
 
-Every recovery check uses no-follow logical parent, leaf, and raw-target
-identity. It never follows, writes, or deletes the source target or treats
-source bytes as link payload. A destination that is third, changed, unavailable,
-unsafe, aliased, ambiguous, or otherwise outside the verified prior/intended
-states blocks the effect. Repair never infers a record or effect from a filename
-or path alone.
+### Recovery bundles
 
-For an applying plan with one or more existing-target effects (`Replace`,
-`ReplaceGeneratedRegion`, or `Delete`), the
-orchestrator prepares and verifies exactly one immutable ZIP
-recovery bundle before the first target effect. The root is
-`.open-forge-state/recovery/v1/<workspace key>/`, outside the
-workspace, with no temporary, repository, `HOME`, or custom platform fallback.
-Unavailable storage is `incomplete` before any write. A verified
-no-op creates no bundle.
-
-The deterministic final name uses the normalized physical workspace path key and
-operation ID. A `CreateNew` draft in that external directory is closed and
-reopened for semantic manifest, exact ordered entry, length, hash, and payload-
-byte validation, moved within the same directory to the final name, and reopened
-and verified again. Only the valid final ZIP forms the opaque
-`RecoveryBundlePreparation`; the draft remains `Incomplete`. The source-generated
-`manifest.json` uses the one public schema-v1 discriminator value `1` and records
-command/operation/workspace identity, one required immutable `attribution`
-object, ordered relative targets and change kinds, exact prior byte
-lengths/hashes/payload names, and intended final absence or length/hash. The
-attribution contains one finite producer, one finite operation, and a typed
-subject `{kind, identity}`. Ordered ordinal payload entries hold the exact prior
-bytes for each existing-target effect. The bundle is immutable after
-preparation.
-
-The exact schema-v1 attribution vocabulary, valid producer/operation/subject
-combinations, and required non-null workspace identity are defined by the
-[Mutation And Recovery Technical Design](../../technical-designs/mutation-and-recovery.md#schema-v1-attribution-vocabulary).
-Repair accepts no unknown value or fallback attribution.
-
-Repair's future recovery writer uses this same current-v1 shape and supplies its
-own exact producer, operation, and subject from trusted Repair-owned facts. It
-does not forward free command, GUID, path, filename, or ordered-entry values as
-attribution or place them in a generic field bag. A schema-1 final missing or
-carrying invalid attribution is malformed/unattributed and remains preserved;
-it is not migrated, rewritten, repaired, deleted, or adopted. Unknown schema
-versions are unsupported. Drafts remain exact-name, path-only `Incomplete` facts;
-observers do not inspect or use their bytes for attribution.
-
-For a typed Library residual, the already verified current-v1 bundle entry is
-the bounded recovery evidence consumed by the selected effect. Repair does not
-reinterpret it as a generic forward plan, infer a new record, or manufacture an
-automatic rollback or fixpoint; any ordinary forward Repair effects retain their
-normal recovery preparation rules.
-
-Every planned existing-target effect must match exactly one verified entry; Create and
-no-op effects have none. All preparation completes before the first effect.
-`FileChangeApplier` requires matching preparation for each existing-target effect and
-performs one final effect per target. Immediately before application, revalidate
-the source occurrence, old literal, target, expected bytes, intended bytes,
-identity, containment, and bundle facts.
-
-Before post-verification deletion begins, a handled application, verification,
-or cancellation outcome reports the actual residual draft or final path; a valid
-final remains when preparation completed. A closed final ZIP may remain after
-abrupt process termination, without an executable crash or power-loss guarantee.
-Outside the typed Library residual exception above, Repair never restores,
-rolls back, or compensates for a target effect, and it never derives current
-target state from recovery provenance or stores a journal, progress receipt, or
-persisted plan. The exception is a selected, bounded recovery effect rather
-than automatic rollback. After final verification of whole-operation success,
-delete the bundle.
-The bundle deleted on success is Repair's newly prepared forward bundle. A
-selected original Library residual ZIP remains byte-identical, including its
-unselected entries; only explicit Cleanup may delete that original bundle.
-`Deleted`/`Removed` permits normal completion.
-`Failed`/positively observed `Retained` keeps target effects successful and
-produces `completed-with-warnings`, the exact residual path, and
-cleanup guidance. `Failed`/`Unknown` produces `failed` and reports an exact expected path only when the deletion result
-provides one.
-When `Failed`/positively observed `Retained` recovery warning coexists with
-remaining non-information findings, cleanup guidance owns the single next
-action; those findings remain visible evidence.
-
-Explicit Cleanup owns exact named final and draft deletion under its separate
-lease-bound contract. Unknown or differently named artifacts remain untouched.
-New recovery storage is inside `.open-forge-state/` under the
-stable workspace and cooperating-client threat model. No special platform-
-permission or encryption behavior is promised. Recovery reads use semantic
-schema and exact ordered-entry validation and do not extract bundles or add a
-custom archive parser, reflection, native dependency, or package for this
-boundary.
-
-## Fresh State And Conflict Rules
-
-Before admitting an effect, Repair freshly resolves:
-
-- The source occurrence and its exact current location.
-- The exact old authored destination literal.
-- The local target and any candidate or selected target.
-- The expected current bytes and intended after-state bytes.
-- Identity, containment, verification, and recovery facts.
-
-If the intended after-state already holds, Repair reports a verified no-op. It
-does not invent a write. If the source occurrence shifts, the old literal
-differs, the target or candidate changes or disappears, identity or containment
-is ambiguous, or current state matches neither the expected nor intended state,
-the effect is blocked. Repair never falls back, ranks a replacement, or chooses a
-different occurrence.
-
-The complete selection is one atomic plan. Equivalent effects coalesce when
-their addressed byte range, expected state, intended result, verification
-condition, and recovery requirement are identical. Automatic and explicit
-selection may therefore coalesce one effect while every selection origin,
-finding, and tuple remains visible as provenance. Contradictory tuples are
-invalid. Stale state, missing authority, missing recovery preparation, overlapping
-non-equivalent effects, and other plan conflicts block the entire plan. There is
-no order winner and no partial application.
-
-Distinct non-overlapping relinks in one source file compose against one common
-expected complete-file state. They produce one intended complete-file state and
-one replacement effect for that file, covered by the operation's one verified
-recovery-bundle preparation, while retaining each occurrence and selection
-origin. Overlapping byte ranges, different expected
-complete-file states, or any combination that cannot prove one deterministic
-resulting file block the complete plan.
+For forward changes, [preflight](behavior.md#preflight) checks recovery before
+writing. Unavailable storage gives `incomplete` before effects.
+After verification, Repair deletes only its new forward bundle.
+The original Library ZIP stays byte-identical, including unselected entries.
+Only explicit [Cleanup](../cleanup/interface.md) can delete that ZIP. Cleanup also
+deletes other eligible bundles and drafts from earlier runs. [Shared recovery rules](../../shared-operation-contract.md#recovery-and-cleanup-boundaries)
+define residual paths and deletion results.
 
 ## Human Output
-
-The command uses the shared native report. The default detail is `minimal`; `standard`, `full` and `debug` add the catalogue-defined facts. `--detail-filter <error|warning|info|all>` is repeatable and changes only the rendered detail. Use `--format text` for this text report. Primary result text for `completed`, `completed-with-warnings` and `incomplete` is on stdout; primary errors for `invalid-input`, `blocked`, `failed` and `cancelled` are on stderr. There is no `Status:` line.
 
 ### Statuses and headlines
 
@@ -666,13 +469,10 @@ The command uses the shared native report. The default detail is `minimal`; `sta
 
 ### Text by level
 
-Guided broken-link findings for authored occurrences include the concrete
-expected destination in the finding message so the unresolved target is visible
-before candidate details. Concrete Library observations retain their actual
-path, identifier, and cause and are not rendered as Markdown broken-link
-findings. Cancelled and interrupted results retain their existing status,
-headline, stream, and output boundary; a fresh Library observation does not add
-new cancellation output.
+For a guided broken link, include the expected authored destination in the
+finding message before the candidate details. Show Library findings separately, without link candidates.
+Fresh observations never change a cancelled or interrupted result's status,
+headline, stream or output.
 
 `minimal`, applied:
 
@@ -684,7 +484,8 @@ Repaired 2 links.
 
 `minimal`, applied with remaining problems:
 
-Report completed link effects and each remaining problem. Guided authored-link findings name the unresolved destination before the available choices. Library findings show their actual observed subject and cause. The next action follows the rules below.
+Report completed link effects and every remaining problem, including the
+observed subject and cause for Library findings.
 
 `minimal`, nothing safe outside a terminal:
 
@@ -692,7 +493,8 @@ Report that no automatic repair was available, retain each unresolved authored d
 
 `minimal`, no selection possible (stderr):
 
-A choice-only request says `Repair cannot ask for a choice in this session. Nothing was changed.` Each candidate has one reason and one copyable relink command beneath its link. Next says `Choose a target above, then run its command.` If verified safe repairs await selection, the continuation can select them with `--automatic`.
+For a choice-only request, use the [non-interactive headline and candidate commands](#forgiving-maintenance).
+If safe repairs await selection, the continuation can use `--automatic`.
 
 `minimal`, partial (stderr):
 
@@ -709,11 +511,8 @@ its possible targets as rows, the Library recovery steps selected or skipped,
 concrete Library observations with their actual path, identifier, and cause,
 and the reason for `Next`. Library observations do not gain candidate rows.
 
-The result groups Library observations by their typed path and identifier and
-retains every distinct cause. Counts and report projections use those grouped
-facts, so nineteen affected links remain nineteen problems even when diagnosis
-supplies several causes for each link. Post-diagnosis, planned recovery and
-unselected residual evidence remain available.
+Keep post-diagnosis evidence, planned recovery and unselected residuals.
+The [Library counts](#counts-and-limitations) apply at every level.
 
 `full` adds why each possible target was suggested, the expected and new
 SHA-256 of each rewritten file, the checks that ran (diagnosis coverage as a
@@ -726,8 +525,6 @@ are safe? [y/N]`, then for each authored guided link a Select among possible tar
 with `skip` as the last row, then plan review, then `Apply these changes?
 [y/N]`. The old typed words (`select`, `skip`, `back`, `cancel`) and the
 SHA-256 confirmation text are removed.
-
-### Representative transcripts by status
 
 ### Transcript — completed
 
@@ -759,8 +556,6 @@ SHA-256 confirmation text are removed.
 
 ## Structured Output
 
-`--format json` writes one schema-3 envelope to stdout for every report status. It contains the command, status, workspace when applicable, detail, filter, command data, findings, effects, counts, limitations, recovery facts and next action as applicable. It is the same typed result as the text report; no ordinary text is mixed into the JSON document. If parsing fails before binding, the raw parser diagnostic remains text on stderr and no report envelope exists.
-
 ### JSON data by level
 
 | Level    | `data`                                                                                                                                                        |
@@ -771,14 +566,8 @@ SHA-256 confirmation text are removed.
 
 ## Semantic Results
 
-The status and exit mapping above are unchanged by detail or format. Root effects and recovery receipts retain their complete result facts at every detail level; command-owned data follows the catalogue's level rows.
-
-Post-diagnosis output uses current residual Library observations in place of
-pre-diagnosis Library observations that were resolved, and deduplicates only
-identical actual code, path, identifier, and cause facts. Concrete Library
-observations retain their warning severity and `completed-with-warnings` status (exit 2) and actual path, identifier, and
-cause, do not become Markdown broken-link rows or candidates, and do not add
-members to the public schema.
+After application, show current Library findings in place of resolved ones.
+This adds no public schema fields.
 
 ### Effects wording
 
@@ -792,21 +581,25 @@ unknown`.
 `linksRepaired`, `problemsRemaining`, `problemsNeedingChoice`,
 `problemsNeedingHand`, `librarySteps`.
 
+Count each Library ID and target once across diagnosis and unselected recovery
+entries. Keep distinct causes. For example, nineteen affected links still count as
+nineteen problems when each has several causes. A planned safe link recovery doesn't count
+toward preview's remaining, manual or warning totals. Text and JSON use the
+same totals. Current diagnosis still determines status and exit.
+
 ### Next rules
 
-Listed copyable choices -> `Choose a target above, then run its command.`,
-ahead of Index and after safety, recovery and safe automatic repairs.
-Remaining guided authored-link findings without listed choices -> `open-forge repair`; no selection ->
-`open-forge repair --automatic`; Library-only remaining problems ->
-`open-forge doctor`; mixed authored-link and Library problems retain the Repair
-action for authored links and explain Doctor for the Library diagnosis; partial
-or retained recovery keeps its existing `open-forge doctor` /
-`open-forge cleanup` boundary; completed -> none.
-Never `verified` wording anywhere.
+- Partial or retained recovery keeps its `open-forge doctor` or `open-forge cleanup` action. A retained bundle's cleanup advice takes priority over remaining findings. Keep those findings in the report.
+- After safety, recovery and safe automatic repairs, listed choices take priority over Index. Use `Choose a target above, then run its command.`
+- For guided authored links without listed choices, use `open-forge repair`. Never repeat the automatic command when only guided choices remain.
+- With no selection, use `open-forge repair --automatic`.
+- After a relink, point to the next listed choice, guided Repair, the named manual edit, Index for unrelated completion or `open-forge doctor` for verification as applicable.
+- For Library problems alone, use `open-forge doctor`. For mixed problems, keep the Repair action for authored links and explain Doctor for the Library diagnosis.
+- Completed work has no next action.
+
+Never use `verified` in the output.
 
 ## Errors And Boundaries
-
-The findings catalogue below is the command's finite error and warning vocabulary. Findings keep their code, severity, family, subject and cause; detail filtering affects display only. A blocked, failed or cancelled result prevents further effects according to the catalogue.
 
 ### Findings catalogue
 
@@ -845,43 +638,24 @@ The findings catalogue below is the command's finite error and warning vocabular
 `non-interactive-no-selection`, `library-recovery-step`, `lock-held`,
 `write-failed-partial`, `cancelled`, `invalid-input`.
 
-Each status has one representative native text transcript above. JSON uses the same status and command facts under the schema-3 envelope.
-
 ### Catalogue notes
 
 The current relink validation and plan-conflict findings remain distinct. Preview headlines describe planned work, applied headlines describe verified effects, and remainders use the current choice and edit counts defined above. Historical reviewed captures retain their original catalogue identities.
 
-## Non-Goals And Targeted Boundary
+## Limits
 
-Repair does not:
+Repair handles only the catalogue above. It can't edit external, absolute or
+query destinations, authored prose or labels, overwrites, receipts or manifests.
+Only affected maintenance can change route topology, metadata or generated
+navigation. Repair can't make ownership decisions or overwrite divergent content.
+It never bypasses containment, identity, conflict, preflight, verification or
+recovery checks. A selected Library step doesn't authorize generic rollback.
 
-- Add a second command name, child operation, generic apply, saved plan, saved
-  report, session, receipt, generic batch input, proposal registry, or plugin
-  fixer registry.
-- Accept `--yes`, `--preview`, `--suggestions`, `--all`, `--force`, `--apply`,
-  domain or kind modes, finding text or code dispatch, or opaque choice tokens.
-- Choose a guided target through severity, recommendation, path order,
-  modification time, generated order, fuzzy matching, semantic matching, or
-  another fallback.
-- Repair external references, absolute or query destinations, authored prose or
-  labels, generated navigation, route authoring or topology, metadata,
-  overwrites, recovery-bundle cleanup or restoration, Framework lifecycle, Extension
-  lifecycle, or ownership.
-- Recover a Workspace Library residual unless a current-v1 typed attribution and
-  existing safe-exact selection authorize the exact ordinary record/file/link
-  effect; infer recovery from a filename or path; follow or mutate a source
-  target; or apply a third or unsafe state.
-- Partially apply a plan, resolve a conflict by order, overwrite divergent
-  content, adopt a target, or bypass safety, conflict, or recovery checks.
-- Invoke `doctor`, `index`, a route operation, or a future lifecycle command as a
-  public subprocess. Shared facts and planners may be reused without invoking a
-  public command.
-
-`index` owns standalone generated-navigation drift. Accepted route operations own
-known route intent. The accepted [`cleanup` contract`](../cleanup/interface.md)
-owns recognized transient and recovery-bundle/draft deletion. Accepted Framework and
-Extension lifecycle contracts or manual instructions own those mutations. These
-boundaries do not merge their operations or syntax.
+Use Index for standalone navigation drift and route operations for known route
+intent. Use Cleanup for recognized transient files, bundles and drafts. Framework
+and Extension changes need their lifecycle commands or manual instructions.
+Repair can reuse shared facts and planners but never invokes another public
+command.
 
 ## Public Verification
 
@@ -929,8 +703,7 @@ Conformance evidence must cover:
   with no fixpoint loop.
 - Human minimal, standard, full, debug, and JSON projections from one typed
   result, including exact bounded effects and the accepted stdout and stderr
-  policy under the shared schema and process-status mapping defined by the
-  [Shared Result Coordinates](../shared/result-coordinates/interface.md).
+  policy under the shared schema and process-status mapping.
 - Selected, unselected, repaired, remaining, new, manual, guided, and blocked
   findings and effects, mode, affected paths, preflight, application,
   verification, recovery, residual, and post-diagnosis coverage.
@@ -955,10 +728,7 @@ reads `In the same folder as this link.`. Other route siblings read
 reasons. These descriptions do not change ordering or recommendation authority.
 JSON candidate evidence keeps its existing projection.
 
-For Library link recovery, result formation counts distinct Library ID and target
-pairs once. Diagnosis and unselected recovery entries for the same link represent
-one remaining problem. A safe planned recovery is excluded from the dry-run
-remaining, manual and warning totals. Current diagnosis still determines status.
+For Library link recovery, check text and JSON against the same totals.
 A one-of-twenty preview reads
 `Would restore 1 Library link. 19 Library links would still need recovery.`
 The successful result reads
@@ -970,48 +740,20 @@ three JSON counts. Field names, schemas, statuses and exits are unchanged.
 ## Related Current Sources
 
 - [Repair Command Contract Set](_repair.md)
-- [Repair Behavior Contract](behavior.md)
-- [Doctor Interface Contract](../doctor/interface.md)
 - [Doctor Behavior Contract](../doctor/behavior.md)
 - [CLI Command Contract Set — Interface Contract](../../command-contract-set.md#interface-contract)
-- [Global CLI Flags Interface Contract](../shared/global-flags/interface.md)
 - [Global CLI Flags Behavior Contract](../shared/global-flags/behavior.md)
-- [CLI Source References Interface Contract](../shared/source-references/interface.md)
-- [CLI Architecture](../../architecture.md)
 - [Historical CLI Decision Agenda](../../../../../archived/cli-release/decision-agenda-2026-08-21.md)
 - [Historical CLI Release Plan](../../../../../archived/cli-release/release-plan-2026-08-21.md)
 - [Shared CLI Operation Contract](../../shared-operation-contract.md)
 
-## Library Destination Permissions
-
-Library recovery derives every destination from the recorded `sourceRoot`,
-`destinationRoot` and source-relative suffix. It preserves source independence:
-recorded source identity is enough and no source bytes are required. The
-permission control-file entry is excluded from automatic Library residual
-attribution. A permission receipt may remain in the existing recovery bundle as
-evidence, but Repair does not restore, revoke or widen grants.
-
-Preflight and application under the held workspace lease require current
-consumer permission for every selected external Library link effect. Revocation,
-an invalid or unavailable permission observation, or source-binding mismatch
-blocks the selected recovery. Implicit permission for primary-content destinations remains.
-protected controls, all selected/registered source trees, exact no-follow link
-identity and collision checks still apply to each actual effect. Recovery adds
-no permission prompt or broad grant. Original residual bytes remain unchanged.
-
 ## Executable Wording References
-
-Exact wording is owned by the linked typed factories. Selection, output coordinates and behavioral requirements remain in this contract and its existing semantic owners. The independent fixture preserves the original reviewed message forms.
 
 CLI help syntax: [`repair.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Repair/RepairText.cs).
 
 <!-- @OpenForgeTextRef repair.help.syntax -->
 
 ## Approved Journey Wording References
-
-The following stable IDs link the approved journey behavior above to its typed
-human-wording factories. Independently reviewed snapshots and state assertions
-remain the output evidence.
 
 - [RepairPhrases.cs](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Repair/RepairPhrases.cs)
   <!-- @OpenForgeTextRef repair.phrase.remaining-link -->
@@ -1020,7 +762,3 @@ remain the output evidence.
   <!-- @OpenForgeTextRef repair.wording.inspect-remaining-library-problems -->
   <!-- @OpenForgeTextRef repair.wording.review-remaining-links-and-inspect-library-problems -->
   <!-- @OpenForgeTextRef repair.wording.broken-destination-detail -->
-
-## Workspace Runtime Boundary
-
-Writing commands acquire `.open-forge-state/workspace.lock` for the selected physical workspace. They prepare new recovery bundles at `.open-forge-state/recovery/v1/<workspace key>/`. The live handle owns the lock. A leftover or nonempty sentinel does not block a writer. Dry runs, refusals, observers and verified no-ops create no runtime state. The legacy per-user lock bridge ends at 1.0. `OPENFORGE_DATA_HOME` controls only that bridge and old bundles. See the [mutation and recovery design](../../technical-designs/mutation-and-recovery.md) for the bridge gap and typed failures.

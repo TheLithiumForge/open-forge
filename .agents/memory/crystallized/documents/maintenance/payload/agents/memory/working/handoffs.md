@@ -9,13 +9,13 @@ open-forge:
 
 ## Source
 
-[`src/extensions/observations-and-handoffs/content/.agents/memory/working/handoffs/_handoffs.md`](../../../../../../../../../src/extensions/observations-and-handoffs/content/.agents/memory/working/handoffs/_handoffs.md) is the canonical installed Handoffs `entrypoint` supplied by the Observations and Handoffs Extension. The repository [Handoffs `entrypoint`](../../../../../../../../../.agents/memory/working/handoffs/_handoffs.md) dogfoods the same authored contract and may add local generated `Entries`.
+[`src/extensions/observations-and-handoffs/content/.agents/memory/working/handoffs/_handoffs.md`](../../../../../../../../../src/extensions/observations-and-handoffs/content/.agents/memory/working/handoffs/_handoffs.md) is the canonical installed Handoffs `entrypoint` supplied by the Observations and Handoffs Extension. Its repository counterpart is the [Handoffs `entrypoint`](../../../../../../../../../.agents/memory/working/handoffs/_handoffs.md).
 
 The [Working state contract](../../../../../framework/memory/working.md) defines Handoffs as sealed boundary snapshots within temporary Working Memory.
 
 ## Contract
 
-- The title is followed by `## What state must survive this transfer or planned resumption?` and a short paragraph describing the folder.
+- The question is `## What state must survive this transfer or planned resumption?`.
 - Frontmatter preserves #Extension, #Memory, #Handoff, #AgentCommunication, and #Contextual classification
 - Check Entries when work resumes, transfers, is delegated or interrupted, or is reviewed after a context break. Create and seal a Handoff only when an actual transfer or planned resumption needs fixed boundary state while the active record may change.
 - Routine pauses, ordinary closeout, and possible future interruptions do not create a Handoff
@@ -28,6 +28,5 @@ The [Working state contract](../../../../../framework/memory/working.md) defines
 
 ## Verification
 
-- Use the [payload integrity checks](../../../_payload.md#verification) for the Observations and Handoffs Extension source and metadata rendering.
-- Compare shared source and repository rules outside Entries. Confirm Core alone has no Handoffs category.
+- Confirm Core alone has no Handoffs category.
 - Review a sealed snapshot for boundary status, next action, blockers and verification evidence in the snapshot itself. Check later state is recorded elsewhere and ordinary pauses do not require Handoffs.

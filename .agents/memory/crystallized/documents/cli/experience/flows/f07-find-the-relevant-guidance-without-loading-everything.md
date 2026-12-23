@@ -8,15 +8,13 @@ open-forge:
 
 **Who:** A caller searching by tags and headings before reading full content.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Starting point
 
 SEARCH with independently known tag sets, headings, included scopes and decoys.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                         | Scenario                                                 | State passed forward                                                      |
 | ---: | -------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -49,7 +47,3 @@ Scenarios: [X28](../scenarios/experience.md#x28).
 ## Final result
 
 The caller can locate and read the intended material with an honest search boundary.
-
-## Verification
-
-Observe the resulting files and links independently of printed output. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome/state/communication verdicts in a run record. Carry real state between steps; fork only at an explicit alternative.

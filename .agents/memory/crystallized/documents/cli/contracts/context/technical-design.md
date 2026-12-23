@@ -7,11 +7,17 @@ open-forge:
 
 # Context Technical Design
 
+The Context Technical Design describes how the CLI builds the source graph
+for one `context` request. For example, a registered file can also appear in a
+catalogue. Both reads use the same logical source.
+
 ## Layout Transport
 
 Carry the layout through graph construction, loading closure, linked reads and projection. Result constructors use established catalogue identities instead of deriving IDs from fixed-root paths. See [Workspace Layout](../../technical-designs/workspace-layout.md).
 
-`ContextGraphBuilder` uses one included read session for the combined catalogue and document reader. Each merged logical source retains its authored inclusion parent and row conditions, even when registration also inventories it. Closure and linked reads reuse that source instead of appending a second included graph. Inventory alone creates no startup membership or working-path match.
+`ContextGraphBuilder` uses one included read session for the combined catalogue
+and document reader. Closure and linked reads reuse each merged source under
+the [catalogue rules](behavior.md#workspace-layout).
 
 ## Status And Authority
 
@@ -32,17 +38,11 @@ records current implementation, release work, and executable evidence.
 
 ### Invocation-local graph
 
-`context` builds an in-memory graph only when the requested closure, link
-expansion, overwrite layering, section projection, or ordering needs those
-relationships. The graph is derived for one invocation, is discarded after the
-result is formed, and is never persisted as workspace truth. A command that does
-not need the graph does not build the complete graph merely because the facility
-exists.
-
-The graph contains the parsed sources and relationships required by the request:
-route and scope placement, loading, base and overwrite layers, sections and
-ranges, and contained local links. It does not become a private authority or a
-session cache.
+Build only the [graph relationships](behavior.md#content-graph) needed for
+closure, link expansion, overwrite layers, sections and ordering. Use this
+same graph to [follow links](behavior.md#link-traversal) and represent each
+[overwrite pair](behavior.md#overwrite-layering). A command that doesn't need
+the complete graph doesn't build it.
 
 ### Command binding
 
@@ -62,11 +62,6 @@ unaccepted public syntax.
 Authored frontmatter uses YamlDotNet source-generated semantics. The semantic
 model preserves the distinction between authored values and CLI-generated
 metadata; it does not replace authored bytes with a private normalized document.
-
-Ordinary routed metadata reads root and scoped forms under the [shared
-rule](../../shared-operation-contract.md#frontmatter-form). Output selection
-does not filter readable forms. Generated metadata uses the selected Open Forge
-values. Authored frontmatter projections preserve the complete original block.
 
 Input decoding is strict UTF-8. Source ranges remain exact and stable for the
 current decoded source, and range-bearing facts are retained through projection
@@ -91,14 +86,10 @@ atomic pattern into slash-separated path segments, and
 `ApplyToPatternMatcher.IsMatch` performs ordinal, case-sensitive atomic
 matching against normalized working paths. It uses bounded dynamic programming
 over pattern and path segments for a standalone `**` and does not enumerate
-files. Framework `Sources` uses `SourceApplicabilityEvaluator` to evaluate an
-ordered chain of typed conditions against normalized working paths. Patterns
-within one declaration are alternatives, each conditioned ancestor adds a
-condition on the same path, and any supplied path satisfying the complete
-chain makes the source match.
-`SourceApplicabilityResult` retains the state, condition provenance, and matching
-paths. A conditioned chain with no supplied paths is pending, while an invalid
-declaration remains invalid.
+files. Framework `Sources` uses `SourceApplicabilityEvaluator` to evaluate the
+ordered chain against working paths under the [working-path rules](behavior.md#working-path-applicability).
+`SourceApplicabilityResult` keeps the state, the source of each condition
+and the matching paths.
 
 `SourceWorkingPathNormalizer` resolves each supplied value lexically with
 `Path.GetFullPath(path, workspaceRoot)` and
@@ -106,19 +97,9 @@ declaration remains invalid.
 slash-separated relative path. It rejects paths outside the workspace and
 workspace-root-only results. It does not require a planned path to exist.
 
-Context applies these facts during its own top-down selection of visible entries.
-A condition does not select a hidden ancestor. It is a pre-load file condition,
-so a matching visible `LoadNow` entry retains its mandatory first-load behavior
-and `KeepInMind` retains its refresh behavior. When the workspace has no
-conditions, omitting `--for` preserves existing startup loading. The Status
-command stays outside this Context resolver. An explicitly or reference-selected
-nonmatch remains inspectable with the ancestors needed for that inspection,
-without activating its automatic descendants. With no supplied working paths,
-encountered conditions remain pending and contribute their `{ source, patterns }`
-pairs to `pendingConditions` under the Interface and Behavior contracts. The
-same normalized path set filters both the startup closure and the
-startup-plus-explicit closure before `--additions-only` calculates their
-difference.
+Context reads each typed declaration once. It applies these facts before
+loading, so a matching `LoadNow` entry still requires a first read and
+`KeepInMind` still requires refresh. Status doesn't use this Context resolver.
 
 The Context operation projects shared Framework facts into Context-owned typed
 result values. Presentation consumes that result, and the registered
@@ -128,32 +109,13 @@ command-result contracts.
 
 ### Results and filesystem boundary
 
-The operation produces one concrete typed result conforming to the [Shared Result
-Coordinates](../shared/result-coordinates/interface.md). The CLI Architecture
-defines its concrete typed pipeline and source-generated serialization. Human
-and JSON presentation consume the same result and do not rerun resolution or
-projection.
+The operation produces one concrete typed result through the CLI Architecture's
+typed pipeline and source-generated serialization.
 
 Filesystem access is BCL-first and uses real `System.IO` behavior. The design
 does not introduce a virtual filesystem or a private filesystem authority.
 Physical identity, containment, workspace selection, and recovery use the
 accepted Architecture boundary.
-
-## Contract Traceability
-
-| Contract fact                  | Design response                                                                                                                                 |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Startup and explicit closure   | Build the invocation-local graph only when closure relationships are needed, then resolve startup and explicit sources in the contract's order. |
-| Link expansion and cycles      | Check non-Markdown file links without selecting their bodies. Traverse contained local Markdown links in the same invocation graph, retain inclusion reasons and terminate cycles without persisting graph state. |
-| Base and overwrite layering    | Represent one logical source with ordered physical layers and preserve the contract's base-first projection.                                    |
-| Heading and section projection | Use fixed Markdig structural nodes, visible text, source forms, strict UTF-8, and exact source ranges.                                          |
-| Authored frontmatter           | Use YamlDotNet source-generated semantics while preserving the authored representation required by the contracts.                               |
-| Path-scoped applicability      | Read typed declarations once, evaluate visible source chains against normalized paths, and retain pending conditions.                           |
-| Human and structured results   | Form one typed result, render human views from it, and serialize the shared JSON shape with source-generated JSON.                              |
-| Read-only safety               | Use real BCL-first `System.IO` reads and no persistent graph, session, receipt, cache key, or mutation plan.                                    |
-
-These responses realize the existing Interface and Behavior facts. They do not
-add flags, statuses, output fields, or alternate source meanings.
 
 ## Verification Design
 
@@ -179,15 +141,7 @@ retained command set and its executable proof are available.
 
 ## Related Current Sources
 
-- [CLI Architecture](../../architecture.md)
 - [Context Command Contract Set](_context.md)
-- [Context Interface Contract](interface.md)
-- [Context Behavior Contract](behavior.md)
 - [Global CLI Flags Behavior Contract](../shared/global-flags/behavior.md)
 - [CLI Source References Behavior Contract](../shared/source-references/behavior.md)
 - [Shared CLI Operation Contract](../../shared-operation-contract.md)
-- [Loading And Refreshing Context](../../../framework/routing/loading.md)
-- [Routing Model](../../../framework/routing/model.md)
-- [Route Scope And Inheritance](../../../framework/routing/scope.md)
-- [Routing Paths And Identity](../../../framework/routing/paths.md)
-- [Overwrite Customization](../../../framework/routing/overwrites.md)

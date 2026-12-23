@@ -12,6 +12,8 @@ restoration. The [CLI Architecture](../../architecture.md) and shared
 define implementation boundaries. This contract extends the existing domain
 removal contracts with persistent intent and explicit managed-path removal.
 
+See the [shared rules](../_contracts.md#shared-rules).
+
 ## Workspace Layout
 
 Expand category exclusions through the layout, including absent targets. Protect fixed controls, the main root and its ancestors, every outside registration and containing ancestor, and all canonical or recognized outside root entrypoints. Protection applies to absent paths and overwrite-selected bases too. Preserve existing primary and native navigation rules and revalidate the layout under the lease.
@@ -22,8 +24,6 @@ observes current registration and rejects newly route-eligible or protected
 targets rather than falling through after registration drift. Do not invoke a
 nested mutation under a held lease. Missing directory intent alone cannot prove
 a former category's complete route absence.
-
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout).
 
 ## Plan Before Effects
 
@@ -122,4 +122,4 @@ updater or synchronizer, and independently assert that it remains absent.
 
 ## Workspace Runtime Boundary
 
-Preserve `.open-forge-state/` and its recovery evidence. Explicit removal targets and aliases into it are refused. Writing commands acquire `.open-forge-state/workspace.lock` for the selected physical workspace. They prepare new recovery bundles at `.open-forge-state/recovery/v1/<workspace key>/`. The live handle owns the lock. A leftover or nonempty sentinel does not block a writer. Dry runs, refusals, observers and verified no-ops create no runtime state. The legacy per-user lock bridge ends at 1.0. `OPENFORGE_DATA_HOME` controls only that bridge and old bundles. See the [mutation and recovery design](../../technical-designs/mutation-and-recovery.md) for the bridge gap and typed failures.
+Preserve `.open-forge-state/` and its recovery evidence. Explicit removal targets and aliases into it are refused. Locking and new recovery bundles follow [Runtime State Of Writing Commands](../../shared-operation-contract.md#runtime-state-of-writing-commands).

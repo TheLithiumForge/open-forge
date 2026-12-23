@@ -21,9 +21,7 @@ Install it, ask your agent to work as usual, and add only what makes the next ta
 
 ## Start using it
 
-Already have `AGENTS.md` or `CLAUDE.md`? Install adds a marked Open Forge section and keeps your existing text. It also creates the selected context files under `.agents/` by default. Save your current work before trying it.
-
-For a trial, use a separate local clone and copy any additional local files you need. [Installation](getting-started/installation.md#try-it-and-undo-a-trial) explains the baseline and undo steps.
+Already have `AGENTS.md` or `CLAUDE.md`? Install adds a marked Open Forge section and keeps your existing text. It also creates the selected context files under `.agents/` by default. Save your current work before trying it. [Try it and undo a trial](getting-started/installation.md#try-it-and-undo-a-trial) explains how to use a separate clone and how to undo an install.
 
 With Node.js 22.18 or later:
 
@@ -91,9 +89,7 @@ Open Forge shares context at three levels. A workspace keeps agent context in it
 
 ## What you install
 
-Full Core gives you 20 Markdown files, including a guide for people and four supporting CLI guides that are opened when needed. Minimal includes Directives and Crystallized Memory. Essentials adds Patterns, Skills, Emerging and Working Memory. Custom follows your selection.
-
-Essentials keeps new Working records out of normal Git commits and leaves `_working.md` eligible for sharing. Already tracked files stay tracked. Generated `Entries` omit private contents. You can find and read local records with the CLI or your normal file tools. [Installation](getting-started/installation.md#choose-the-installed-routes) covers the exact choices.
+You choose how much to install. Minimal gives you Directives and Crystallized Memory. Essentials adds Patterns, Skills, Emerging and Working Memory, and keeps new Working records out of normal Git commits. Full Core has every built-in folder, and Custom follows your selection. [Installation](getting-started/installation.md#choose-the-installed-routes) covers the exact choices.
 
 <details>
 <summary>See the Full Core files and startup details</summary>
@@ -126,7 +122,7 @@ CLAUDE.md                         <- the same entry for tools that read CLAUDE.m
 
 Apart from Memory state entrypoints and one Skill that teaches agents the CLI, every selected category starts empty. The content comes from your work, such as a correction you keep repeating or a decision you don't want to explain again, and from any Extensions you install. Decisions, Checkpoints, workflow recipes, and starter Templates all come from Extensions, not from the base.
 
-In Full Core, startup reads `AGENTS.md`, the loader and five entrypoints: Directives, Memory, Crystallized, Emerging and Working. The Skills entrypoint asks agents to read the CLI usage Skill before they run CLI commands other than `context`. Essentials and Custom use the same loading rules for the routes present. Reading an entrypoint doesn't load everything it lists. Other items open when selected, tagged to load, or required by a loaded rule. [Loading and tags](concepts/loading-and-tags.md) has the full table.
+In Full Core, startup reads `AGENTS.md`, the loader and five entrypoints: Directives, Memory, Crystallized, Emerging and Working. Reading an entrypoint doesn't load everything it lists. [What loads at startup](concepts/loading-and-tags.md#what-loads-at-startup-in-a-fresh-install) has the full table.
 
 </details>
 

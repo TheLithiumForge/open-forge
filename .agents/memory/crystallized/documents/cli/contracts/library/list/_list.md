@@ -7,29 +7,11 @@ open-forge:
 
 # library list Command
 
-## Status And Authority
+`open-forge library list` has two contracts for checking registered links.
 
-This entrypoint routes the accepted current Crystallized Interface and Behavior
-Contracts for read-only `open-forge library list`. The command reports only the
-consumer-local Library record, each recorded source-root state, and bounded
-no-follow observations of registered destination links. It does not enumerate a
-source root's eligible files.
-
-`library list` is stateless and read-only. It does not acquire a lock, create
-recovery state, write a record or link, or invoke `library inspect`.
-
-The [Workspace Libraries Technical Design](../../../technical-designs/workspace-libraries.md)
-defines the shared realization boundary. The [Library group entrypoint](../_library.md)
-defines group help and command order only.
-
-## Contract Roles
-
-- [`interface.md`](interface.md) defines the public grammar, ownership record
-  shape, bounded result, status meanings, output, errors, examples, and exactly
-  three public EndToEnd journeys.
-- [`behavior.md`](behavior.md) defines technology-neutral record resolution,
-  source-root checks, registered-link observation, result formation, safety,
-  and lower-tier conformance.
+See the [Interface](interface.md) for syntax, link states and results.
+See the [Behavior](behavior.md) for bounded record and link checks.
+The [Library group](../_library.md#shared-rules) defines the rules these contracts share.
 
 ## Axioms
 

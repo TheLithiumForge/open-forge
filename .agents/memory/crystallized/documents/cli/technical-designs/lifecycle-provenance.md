@@ -92,7 +92,7 @@ and migration facts are not serialized into the ownership lock.
 Update adoption is eligible only when a complete, trustworthy ownership
 observation and an existing Framework registration establish the managed base.
 Its targets are compatible documents under selected standard local routes.
-Candidate admission applies `FrameworkPayloadSelection.IncludesPath` with its
+Candidate admission applies `FrameworkPayloadSelection.IncludesInstalledPath` with its
 complete file, directory, and category exclusions while retaining the full
 source catalogue and strict projection inputs for validation. Adoption cannot
 establish an absent, unknown, or incomplete Framework state.
@@ -101,7 +101,7 @@ The shared topology and document planners form local route facts and intended
 document bytes before generated navigation projection. They complete only
 missing required native Skill fields and required resource catalogue documents,
 preserving optional and unknown frontmatter, body bytes, encoding, newlines,
-and companions. Metadata and generated Entries changes for one path coalesce
+and companions. For an eligible local entrypoint without `Entries`, [Update](../contracts/update/behavior.md#planned-workspace) can add the section at a safe top-level position. Metadata and generated Entries changes for one path coalesce
 into one exact physical effect. Local adopted files remain user-authored facts:
 they have no Framework source-asset path, are not counted as bundled payload,
 and receive no whole-file Framework receipt. A verified generated Entries

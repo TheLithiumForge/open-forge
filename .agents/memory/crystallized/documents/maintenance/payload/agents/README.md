@@ -26,6 +26,6 @@ The [loader](loader.md) defines reading behavior. The README's last section, `Wr
 
 ## Verification
 
-- Use the [payload integrity checks](../_payload.md#verification) for shipped bytes and [FrameworkPayloadSelectionTests](../../../../../../../src/cli/tests/unit/OpenForge.Cli.Core.UnitTests/Framework/Distribution/Shared/Sources/FrameworkPayloadSelectionTests.cs) for exact-file exclusions.
+- [FrameworkPayloadSelectionTests](../../../../../../../src/cli/tests/unit/OpenForge.Cli.Core.UnitTests/Framework/Distribution/Shared/Sources/FrameworkPayloadSelectionTests.cs) cover exact-file exclusions.
 - Review the guide directly and check relative links. Compare examples with the current command definitions.
 - In an isolated installed fixture, remove README, record its removedFiles exclusion and verify Update keeps it absent. Trace startup and writing a valid Directive and catalogue from `open-forge help concepts` alone. Confirm the loader names README by path, not by link, so deleting it leaves no broken link.

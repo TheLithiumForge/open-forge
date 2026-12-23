@@ -24,9 +24,7 @@ Before archival, useful present meaning is extracted to its current authoritativ
 - What replaced it when a replacement exists
 - Enough scope and provenance for later interpretation
 
-Archival may preserve, consolidate, reduce, or transform material according to its future value. It does not require keeping every record intact. Once material is archived, the destination's rules govern it. Remove metadata that would continue its former behavioral role or assert current authority.
-
-Material without plausible historical value may be pruned rather than archived. Retained material may later be deleted under user direction or accepted retention preferences.
+Archival may preserve, consolidate, reduce, or transform material according to its future value. It does not require keeping every record intact. [Replacement and archival](transitions.md#replacement-and-archival) defines the steps, including which metadata to remove, and when material may be pruned or deleted instead.
 
 ## Organization And Restoration
 

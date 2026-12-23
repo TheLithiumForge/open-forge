@@ -5,24 +5,14 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Contract, Shared, Result, JSON, Status, CurrentTruth]
 ---
 
-# Shared CLI Result Coordinates
+# Shared Result Coordinates
 
-## Status And Authority
+Result coordinates connect each command's result to its JSON envelope, source locations, process exit and output streams.
 
-This contract set defines the public coordinates shared by every replacement CLI
-command result. The [Interface Contract](interface.md) defines the caller-visible
-JSON envelope, source-location primitive, semantic statuses, process exits,
-primary streams, and compatibility boundary. The [Behavior Contract](behavior.md)
-defines technology-neutral formation and conformance from one concrete command
-result.
-
-Command-local contracts continue to define their exact `result` object, finding
-codes, command-local finite values, and `next` contents. The [Shared CLI
-Operation Contract](../../../shared-operation-contract.md) defines when the
-cross-command status and stream rule applies. The [CLI
-Architecture](../../../architecture.md) defines concrete result types, pipeline
-relationships, source-generated serialization, and process completion without
-redefining these public coordinates.
+For example, the [Interface](interface.md) maps a status to its exit and stream.
+The [Behavior](behavior.md) forms the coordinates from one command result.
+The [operation contract](../../../shared-operation-contract.md#repetition-results-and-streams)
+says when the mapping applies.
 
 ## Axioms
 

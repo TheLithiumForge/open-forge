@@ -7,35 +7,19 @@ open-forge:
 
 # route inspect Interface Contract
 
+`route inspect` explains where one source belongs and when it loads.
+
+See the [Route rules](../_route.md#shared-rules).
+
 ## Workspace Layout
 
 Inspection reports the actual selected loader and source path for custom-root content and native Skills.
 
-An already represented source within an ordinal outside registration carries
-optional `maintenanceRoot` in data at every JSON detail. The value is the
-canonical workspace-relative registered directory without `./` or a trailing
-slash. Omit it when inapplicable, rather than emitting null. This declaration
-fact is separate from physical availability, Loader reachability, effective
-loading, ownership and permission. Existing missing-source representations may
-retain the coordinate, without inventing a source to carry it. Human standard,
-full and debug views may show `Maintenance root: <directory>`. Minimal text omits
-that new line. A newly supported detached outside root labels its absent parent
-as detached rather than Loader-rooted. Existing primary, native and file-only
-output retains its behavior.
-
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
+See [outside sources](../_route.md#outside-sources) for `maintenanceRoot` and how registration affects loading. For a detached outside root, describe the absent parent as detached. Keep primary, native and file-only output unchanged.
 
 ## Status And Authority
 
-This is the accepted current Crystallized authority for the caller-visible
-Interface Contract for `route inspect`. The command is implemented in the merged CLI;
-implementation and executable evidence are tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md).
-
-The [Behavior Contract](behavior.md) defines the deterministic,
-technology-neutral operation behind this public surface. The shared
-[Global CLI Flags](../../shared/global-flags/interface.md) and [CLI Source References](../../shared/source-references/interface.md)
-contracts retain their shared meanings rather than being redefined here.
+The [Behavior Contract](behavior.md) defines how Inspect resolves the source and measures its route.
 
 The current [Routing Model](../../../../framework/routing/model.md),
 [Loading And Refreshing Context](../../../../framework/routing/loading.md),
@@ -46,35 +30,15 @@ accepted [Context Interface Contract](../../context/interface.md) defines select
 and the [Status Interface Contract](../../status/interface.md) defines the shared physical
 measurements and token estimate.
 
-The [Shared Result Coordinates](../../shared/result-coordinates/interface.md)
-define the accepted shared JSON envelope and process-status mapping. The [CLI
-Architecture](../../../architecture.md) defines source and runtime boundaries,
-the BCL-first filesystem boundary, and diagnostic structure. Primary
-human `completed`, `completed-with-warnings`, and `incomplete` results use
-stdout. Primary human `invalid-input`, `blocked`, `failed`, and `cancelled` results
-use stderr. `--format json` writes one complete structured result to stdout for every
-status; bounded diagnostics use stderr, and human text is never mixed into JSON
-stdout. Command-specific repetition beyond the shared global flags is not
-invented here.
-
-The [Shared Result Coordinates](../../shared/result-coordinates/interface.md)
-define the shared envelope, schema compatibility, and process-status mapping.
-The [CLI Architecture](../../../architecture.md) defines concrete serialization,
-parser and filesystem structure, physical identity, containment, diagnostics,
-source and runtime boundaries, and test boundaries. This Interface defines the exact
-command-local structured fields below without choosing their implementation.
-
 ## Help
 
 The purpose sentence is: Explain where one source belongs and when its rules or content are read.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge route inspect <source-reference> [options]
 ```
-
-Follow the [shared help template](../../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
 
 ## Purpose
 
@@ -127,10 +91,6 @@ automatic IDs, exact paths, prefix interpretation, quoting, collisions,
 disambiguation, overwrite identity, and reported paths. A source reference is
 not a list of subjects.
 
-The shared [Global CLI Flags](../../shared/global-flags/interface.md) contract defines
-`--workspace <path>`, `--format <text|json>`, `--detail <minimal|standard|full|debug>`, repeatable `--detail-filter <error|warning|info|all>`, `--help`, and `--version`. All
-six apply to `route inspect` under that contract.
-
 The `route` group itself continues to show help and performs no domain
 operation. `route inspect` accepts repeatable `--for=<workspace-relative-path>`
 values to report applicability for a complete working-path set. It has no `--all`,
@@ -175,7 +135,7 @@ scope. It is never reported as an independent route.
 
 When a human request supplies a non-unique automatic ID and the host reports
 that both standard input and the stderr prompt stream are terminal-capable,
-Inspect lists every candidate in canonical-path order on stderr and asks one
+Inspect lists every candidate in ordinal order by canonical path on stderr and asks one
 question. The one answer must be either the one-based displayed candidate number
 or one exact displayed path. There is no implicit default, fuzzy choice, retry,
 or selection by kind, depth, enumeration order, or likely intent. A valid
@@ -191,7 +151,7 @@ exact-path next action.
 
 ## Source-State Classification
 
-Readable generated `Entries` in an ordinary entrypoint remain measurable when optional description or tags are absent. This includes intermediate entrypoints created by nested Route Create. Missing optional metadata alone does not make those Entries unavailable. Malformed metadata, unreadable bodies, unavailable Entries and required native metadata retain their existing strict boundaries. Independently unavailable selected-source reading facts remain unavailable.
+If a description or tags are missing, readable generated `Entries` still count. See [Availability](behavior.md#availability) for the limits.
 
 The command uses this finite source-state classification after input resolution.
 The table assumes that no higher incomplete, blocked, failed, or interrupted
@@ -218,8 +178,8 @@ retain their event meanings.
 
 ## Operands
 
-| Operand              | State                         | Accepted value                                                                | Omission                                                                                                        | Repetition and order                                                                                     |
-| -------------------- | ----------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Operand              | State                         | Accepted value                                                    | Omission                                                                                                        | Repetition and order                                                                                     |
+| -------------------- | ----------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `<source-reference>` | Required for domain execution | One shared automatic source ID or exact `./<workspace-path>` path | Invalid in domain mode. terminal `--help` and `--version` behavior follows the shared Global CLI Flags contract | Exactly one subject. missing or several source references are invalid. There is no source-list ordering. |
 
 The source-reference contract remains the complete authority for exact matching,
@@ -228,10 +188,6 @@ and base/overwrite selection. This command does not add a qualifier syntax or
 another source identity system.
 
 ## Flags
-
-All six [Global CLI Flags](../../shared/global-flags/interface.md) apply to this command. Their
-spelling, values, defaults, repetition, composition, terminal behavior, errors,
-and presentation meaning remain defined only by that shared contract.
 
 `--for=<workspace-relative-path>` is repeatable and supplies the complete
 stateless working-path set. Normalize paths lexically against the selected
@@ -274,38 +230,13 @@ In a Git work tree, the scan lists existing tracked and untracked files and excl
 
 ### Matching files
 
-The scan chooses its strategy once per request. A Git probe checks whether the
-selected workspace lies inside a work tree. A confirmed work tree uses existing
-tracked and untracked files reported by Git, excluding ignored untracked files.
-Tracked files remain eligible even when an ignore pattern matches them. The
-scope is `git-tracked-and-untracked`.
+The [matching-file scan](behavior.md#matching-file-inspection) has one 30-second deadline, including any fallback. It reads file metadata and required `.gitignore` files within the workspace. Other file contents stay unread.
 
-If Git cannot start, the workspace is not a work tree, there is a repository
-refusal, or inventory fails after a confirmed probe, including warnings or
-malformed output, discard any Git output and use the ignore-aware walk with
-scope `workspace-files`. The walk reads regular `.gitignore` files when entering
-eligible directories and applies the ten documented Open Forge translation
-rules. It reads nothing above the workspace, uses no global excludes or
-`.git/info/exclude`, and gives tracked files no exemption. Matching remains
-case-sensitive. It prunes excluded directories and counts unsupported lines.
-An unreadable or undecodable required `.gitignore` discards partial results and
-returns `files-unavailable`.
-
-Scope `workspace-files` means `workspace files filtered by .gitignore using Open
-Forge rules`. Timeout or cancellation keeps the existing unavailable or
-cancelled result and does not start the fallback. Unexpected implementation
-failures remain `scan-failed`.
-
-The no-scan result uses scope `all-files`.
-
-Both strategies stay inside the exact selected workspace, including a workspace
-inside a larger repository. They return files only and exclude symbolic links,
-directory links, other reparse points, Git administrative paths, and submodule
-contents. They skip every entry named `.git`. Deleted tracked paths are not
-current files. The scan has one
-30-second deadline covering its selected strategy and any fallback. It never
-restarts that deadline. It reads candidate metadata and required `.gitignore`
-contents, not other candidate file contents.
+| Scope                       | Result                                                          |
+| --------------------------- | --------------------------------------------------------------- |
+| `git-tracked-and-untracked` | Existing tracked files and untracked files Git doesn't ignore   |
+| `workspace-files`           | `workspace files filtered by .gitignore using Open Forge rules` |
+| `all-files`                 | No scan needed                                                  |
 
 Each eligible path must satisfy every effective ancestor and local `applyTo`
 condition. Alternatives within one condition are OR. Different files cannot
@@ -605,19 +536,7 @@ The result reports:
 - Ordered Loader and ancestor entrypoint sources that contribute inherited
   `Axioms`.
 - Whether the inspected entrypoint contributes local substantive `Axioms`.
-- Applicability state, the declared and inherited conditions that form the
-  route chain, and the supplied paths that match the complete chain. With no
-  `--for`, a conditioned source has pending applicability and no matching paths.
-  With paths supplied and no effective conditions, the state is `unconditioned`
-  and every path is compatible, while `matchingPaths` remains empty because no
-  condition matched. With a condition, a path belongs to `matchingPaths` only
-  when it satisfies every condition. Paths omitted from
-  `matchingPaths` do not match the chain. Invalid metadata has state `invalid`
-  and remains subject to the existing metadata finding. A pending condition
-  does not claim unconditional `atStart` reading. A matched condition does not
-  itself establish task-start membership. For parent `src/**` and child
-  `**/*.cs`, `--for=src/Order.cs` reports both conditions in the chain and
-  includes that path in `matchingPaths`.
+- The [applicability state](#structured-output), declared and inherited conditions and supplied paths matching the whole chain. For parent `src/**` and child `**/*.cs`, `--for=src/Order.cs` reports both conditions and includes the path in `matchingPaths`.
 - The base and overwrite relationship.
 
 Human output lists source IDs, not rule bodies. Use `context` with exact section
@@ -632,17 +551,6 @@ The command does not report Extension ownership or managed-file state. Those
 are lifecycle facts rather than the reading and route behavior inspected here.
 
 ## Human Output
-
-Every semantic result is rendered by the shared native report. --format text
-is the default. The applicable global flags are --workspace <path>, --format
-<text|json>, --detail <minimal|standard|full|debug>, repeatable
---detail-filter <error|warning|info|all>, --help, and --version. The default
-detail is minimal; standard adds workspace and command-specific context, full
-adds all bounded facts, and debug adds bounded diagnostics on stderr. Detail
-does not change semantics, counts, or status. Filters select finding severities;
-all is the default filter.
-
-The catalogue text by detail level is:
 
 `minimal`:
 
@@ -679,10 +587,6 @@ loader`, `Local rules: yes`), and the tags line.
 startup context: ...`), how the source was selected, and the physical layer
 paths.
 
-Results with completed, completed-with-warnings, or incomplete status use
-stdout. Invalid-input, blocked, failed, and cancelled results use stderr.
-A parser failure is text on stderr without a result envelope.
-
 When requested, the matching-files block remains visible at minimal detail,
 including paths, count, scope, completeness, truncation, and any limitation.
 Standard adds the existing applicability explanations. Full adds existing
@@ -693,33 +597,11 @@ text, including the exact scope labels and zero-match sentence.
 
 ## Structured Output
 
---format json emits one schema-3 envelope on stdout for each semantic result.
-The envelope has exactly these fields:
-
-```text
-{
-  schemaVersion: 3,
-  command,
-  status,
-  detail,
-  filter,
-  workspace,
-  summary,
-  findings,
-  effects,
-  counts,
-  limitations,
-  data,
-  recovery,
-  next
-}
-```
-
-The command is exactly route inspect; data follows the catalogue. When
+`command` is `route inspect`. When
 `--for` is supplied, the result also echoes normalized `workingPaths` at every
 detail level. At standard and full detail, applicable sources include
 `applicability { state, conditions: [ { source, patterns } ], matchingPaths }`.
-The state is `unconditioned` when a supplied path set reaches a source with no
+Keep each condition source and its patterns. For a valid conditioned source, `matchingPaths` contains every supplied path that matches the complete chain and no others. Invalid metadata keeps its finding and never reports a match. The state is `unconditioned` when a supplied path set reaches a source with no
 effective condition, `pending` when an effective condition exists and no paths
 were supplied, `matched` when at least one supplied path satisfies the full
 chain, `unmatched` when none does, and `invalid` when metadata prevents
@@ -739,10 +621,6 @@ Neither result substitutes for the other.
 | standard | + `axioms { inheritedFrom: [...], local }`, `tags`, and `applicability { state, conditions: [ { source, patterns } ], matchingPaths: [ ... ] }` when conditions or `--for` apply                                                                                                                                                                              |
 | full     | + `selected { closure, startupOverlap }`, `selection { kind, method, requested }`, `layers: [ { path, kind } ]`, `statusReason`, and the same applicability facts                                                                                                                                                                                             |
 | debug    | Same primary data as full, with bounded diagnostics on stderr                                                                                                                                                                                                                                                                                                 |
-
-Human and JSON output are projections of one typed result. data is null only at
-the parser boundary before command binding. There is no alternate JSON
-projection.
 
 ### Matching-files data
 
@@ -809,11 +687,6 @@ The finite reasons and exact limitation sentences are:
 | `unsafe-path`           | `The matching-file scan encountered a path outside the workspace boundary.`     |
 | `cancelled`             | `The matching-file scan was cancelled.`                                         |
 
-The four ordinary Git failures select the ignore-aware walk. A timeout or
-cancellation keeps its existing result and does not start the fallback. A
-candidate-metadata failure or an unreadable or undecodable required `.gitignore`
-uses `files-unavailable` and discards partial results.
-
 ## Semantic Results
 
 | Status                  | When                                                    | Headline                                                                                  | Exit | Stream |
@@ -872,8 +745,7 @@ The finding catalogue is:
 | route-inspect.operation-failed         | error    | operation-failed      |                                                                                                                                                                                                                                                                                                                                                                   |                                                                                                                                                                                                   |
 | route-inspect.interrupted              | error    | interrupted           |                                                                                                                                                                                                                                                                                                                                                                   |                                                                                                                                                                                                   |
 
-Findings retain code, severity, family, message, subject, cause, and next
-action when available. Counts are:
+### Counts
 
 `ownBytes`, `ownTokens`, `addedFiles`, `addedBytes`, `addedTokens`,
 `loadNowFiles`, `loadNowBytes`, `loadNowTokens`, `directChildren`, `descendants`.
@@ -1163,8 +1035,6 @@ retains the matching-files action defined above.
 - [Open Forge Principles](../../../../principles.md)
 
 ## Executable Wording References
-
-Exact wording is owned by the linked typed factories. Selection, output coordinates and behavioral requirements remain in this contract and its existing semantic owners. The independent fixture preserves the original reviewed message forms.
 
 CLI help syntax: [`route.inspect.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Inspect/RouteInspectText.cs).
 

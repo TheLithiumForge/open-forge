@@ -51,9 +51,9 @@ Example: `open-forge route include CONTRIBUTING.md --description "Contribution r
 
 ### Outside route
 
-A workspace-contained directory registered in settings v5 `outsideRoutes`, separate from the main root and file-only `roots`. Registration supplies discovery and bounded maintenance, while Loader rows decide loading. It creates no short ID, package ownership or implicit destination grant.
+A directory in the workspace, separate from the main root, that the CLI finds and maintains because you registered it. Loader rows still decide what loads. See [Your own docs](getting-started/your-own-docs.md) and [outside routes](/guides/cli#outside-routes).
 
-Example: registering `docs` gives its canonical catalogue the exact source reference `./docs/_docs.md`. Its filename stays in the spelling, but discovery and command admission still depend on registration or retained inclusion. See [Your own docs](getting-started/your-own-docs.md) and [outside routes](/guides/cli#outside-routes).
+Example: Registering `docs` lists its catalogue, `./docs/_docs.md`.
 
 ### Scope
 
@@ -513,4 +513,6 @@ Next: [Routing](concepts/routing.md), or [choose an Extension](extensions/index.
 
 ## Workspace runtime folder
 
-The fixed `.open-forge-state/` folder holds the workspace lock and new recovery bundles. Its own `.gitignore` keeps it out of ordinary Git tracking. `git clean -x` and `git clean -X` can delete it. The live handle owns the lock, so a leftover file does not mean it is held. `OPENFORGE_DATA_HOME` selects only the legacy per-user store.
+The `.open-forge-state/` folder at the workspace root, which holds the CLI's lock and recovery bundles. Its own `.gitignore` keeps it out of Git. See [the runtime folder](/guides/cli#worktrees-sandboxes-and-the-runtime-folder).
+
+Example: A `workspace.lock` left in this folder does not mean a command is running.

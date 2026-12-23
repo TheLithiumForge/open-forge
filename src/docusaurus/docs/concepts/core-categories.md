@@ -33,7 +33,7 @@ This is a Directive because it requires behavior. A [Pattern](../glossary.md#pat
 | [Templates](#templates)   | What starting content can be copied, adapted, and maintained independently? | Entrypoint on demand                            |
 | [Maps](#maps)             | Where is a useful local or external source, and when should it be used?     | Entrypoint on demand                            |
 
-["Entrypoint at startup"](../glossary.md#entrypoint-at-startup) means the agent reads the category's purpose, rules, and one line per item. Linked items open when selected, tagged to load, or required by a loaded rule. Directives directly in `directives/` must carry `#LoadNow`. "Entrypoint on demand" means the entrypoint itself waits until a task fits its description. The Skills rules ask for the CLI usage guide before any CLI command other than `context`. [Loading and tags](loading-and-tags.md#what-loads-at-startup-in-a-fresh-install) lists every startup file.
+["Entrypoint at startup"](../glossary.md#entrypoint-at-startup) means the agent reads the category's purpose, rules, and one line per item. "Entrypoint on demand" means the entrypoint itself waits until a task fits its description. [Loading and tags](loading-and-tags.md#what-loads-at-startup-in-a-fresh-install) lists every startup file.
 
 In a fresh install, each selected category entrypoint lists no items except Skills, which lists `open-forge-cli`. You or an [Extension](../extensions/index.md) add the rest.
 

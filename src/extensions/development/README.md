@@ -24,6 +24,4 @@ The three recipes remain separate methods within the shared selector Skill. They
 
 ## Install And Customize
 
-Use the complete source catalogue so dependencies resolve together. See the [installation guide](../../../docs/extensions.md) for managed and manual setup.
-
-Keep or remove the methods that fit the workspace. Review dependent references and user-created descendants before removal.
+See [Review And Use](../README.md#review-and-use) for installation, and [Packaging Does Not Change Meaning](../README.md#packaging-does-not-change-meaning) before you remove part of the package.

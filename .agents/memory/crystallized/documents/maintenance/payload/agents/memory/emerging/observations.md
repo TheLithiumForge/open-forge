@@ -9,13 +9,13 @@ open-forge:
 
 ## Source
 
-[`src/extensions/observations-and-handoffs/content/.agents/memory/emerging/observations/_observations.md`](../../../../../../../../../src/extensions/observations-and-handoffs/content/.agents/memory/emerging/observations/_observations.md) is the canonical installed Observations `entrypoint` supplied by the Observations and Handoffs Extension. The repository [Observations `entrypoint`](../../../../../../../emerging/observations/_observations.md) dogfoods the same authored contract and adds repository observations through generated `Entries`.
+[`src/extensions/observations-and-handoffs/content/.agents/memory/emerging/observations/_observations.md`](../../../../../../../../../src/extensions/observations-and-handoffs/content/.agents/memory/emerging/observations/_observations.md) is the canonical installed Observations `entrypoint` supplied by the Observations and Handoffs Extension. Its repository counterpart is the [Observations `entrypoint`](../../../../../../../emerging/observations/_observations.md).
 
 The [Emerging state contract](../../../../../framework/memory/emerging.md) defines the observation capture threshold and recurrence boundary. The [transition contract](../../../../../framework/memory/transitions.md#capture-and-consolidation) owns consolidation and promotion.
 
 ## Contract
 
-- The title is followed by `## What was observed, and why might it matter later?` and a short paragraph describing the folder.
+- The question is `## What was observed, and why might it matter later?`.
 - Frontmatter preserves #Extension, #Memory, #Observation, #AgentLearning, #Contextual, and #Candidate classification
 - Concrete occurrences or patterns noticed in evidence are saved before handoff or closeout when they may matter later
 - One reusable, surprising or costly occurrence may justify capture. Keep concrete evidence and occurrence details clear enough to verify and reuse.
@@ -26,6 +26,5 @@ The [Emerging state contract](../../../../../framework/memory/emerging.md) defin
 
 ## Verification
 
-- Use the [payload integrity checks](../../../_payload.md#verification) for the Observations and Handoffs Extension source and metadata rendering.
-- Compare shared source and repository rules outside Entries. Confirm the route stays on demand and is absent from Core alone.
+- Confirm the route stays on demand and is absent from Core alone.
 - Manually review evidence, matching recurrence, blocked-write reporting and candidate status. Repetition and packaging checks do not establish validity or acceptance.

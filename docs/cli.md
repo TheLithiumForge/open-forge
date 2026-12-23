@@ -42,23 +42,6 @@ examples need no preview. Mutation examples show a preview before application.
 | Share files through Libraries | [library list](#library-list), [library inspect](#library-inspect), [library attach](#library-attach), [library sync](#library-sync), [library detach](#library-detach)                                                                  |
 | Set up developer tools        | [tool list](#tool-list), [tool install](#tool-install), [tool remove](#tool-remove)                                                                                                                                                      |
 
-## Start with the everyday commands
-
-After installing the Framework, give your agent a normal task. Reach for the
-CLI when you want to inspect or maintain its files:
-
-| Need                                              | Command                           |
-| ------------------------------------------------- | --------------------------------- |
-| Read startup context                              | `open-forge context`              |
-| Find rules                                        | `open-forge find --tag=Directive` |
-| Check links and navigation                        | `open-forge doctor`               |
-| Preview navigation updates after editing Markdown | `open-forge index --dry-run`      |
-
-Add `--detail standard` for more explanation, `--workspace <path>` for another
-project, or `--format json` for structured output. Run `open-forge index` after
-reviewing its preview to apply it. These are maintenance commands, not steps
-you must repeat before each agent task.
-
 ## After you edit files by hand
 
 Create, rename or move user-owned Markdown inside routed folders, then let the CLI catch up.
@@ -94,7 +77,7 @@ open-forge <command> [command options] [global options]
 ```
 
 Use `open-forge --help` to see commands and `open-forge <command> --help`
-for arguments, options, and examples. Root help starts with an Essentials
+for arguments, options, and examples. Root help starts with a Minimal
 preview and installation, then groups commands by task. Each command's help
 leads with its purpose, Usage, Examples, and Behavior, followed by its arguments
 and options, Details, Automation, and Related commands where applicable.
@@ -210,10 +193,8 @@ that cannot read keys shows a numbered list with option descriptions and asks
 for numbers instead. Package lists explain their marks and accept an empty
 line to continue or `cancel` to stop without changes.
 
-Install can ask setup questions before building the plan on a first interactive
-apply or with `--configure`. Dry-run, automatic, JSON, and redirected requests
-skip those questions. Noninteractive Configure requires an explicit preset or
-`--frontmatter`.
+On a first interactive apply or with `--configure`, Install can also ask
+[setup questions](#setup-choices) before it builds the plan.
 
 These commands confirm this way and accept `--automatic`, which skips
 interaction and adds no force, prune, or other authority:
@@ -223,16 +204,8 @@ interaction and adds no force, prune, or other authority:
   `extension remove`
 - `library attach`, `library sync`, and `library detach`
 
-Permission prompts list the affected path and scope in the order `1. Allow always`,
-`2. Allow once`, `3. Cancel`. Key mode starts focused on `Allow once`, so Enter
-approves only this run without saving a grant. Choose `Allow always` deliberately
-to save a grant that every Extension and Library can reuse. Line mode accepts
-`always`, `once`, or `cancel`, and an empty line cancels. A directory grant means
-everything beneath that directory. `--allow-path <path>` supplies the same
-grant noninteractively. Explicit grants and interactive Always answers are
-published only after final confirmation. A declined, exhausted, or cancelled
-prompt leaves files and settings unchanged and returns `cancelled` with exit
-`130`. JSON, redirected operation, `--automatic`, and dry-run never prompt. A
+A declined, exhausted, or cancelled prompt leaves files and settings unchanged
+and returns `cancelled` with exit `130`. JSON, redirected operation, `--automatic`, and dry-run never prompt. A
 noninteractive request that needs confirmation returns `invalid-input`, writes
 nothing, and names the `--automatic` form to run instead. Cancellation before
 any change reports that the operation was cancelled and nothing changed,
@@ -243,6 +216,19 @@ values. Parser choices appear on separate lines.
 Suggested next actions and retries keep the selected workspace and the options
 needed for that action, including a local Extension source and selected IDs.
 Use the reported command after resolving its explanation.
+
+#### Permission prompts
+
+When an operation needs permission to change paths outside the primary content
+locations, the prompt lists the affected path and scope in the order
+`1. Allow always`, `2. Allow once`, `3. Cancel`. Key mode starts focused on
+`Allow once`, so Enter approves only this run without saving a grant. Choose
+`Allow always` deliberately to save a grant that every Extension and Library can
+reuse. Line mode accepts `always`, `once`, or `cancel`, and an empty line cancels.
+
+A directory grant means everything beneath that directory. `--allow-path <path>`
+supplies the same grant noninteractively. Explicit grants and interactive Always
+answers are published only after final confirmation.
 
 ### Status and exit codes
 
@@ -369,8 +355,7 @@ to resolve their conditions for the task.
 Registered directories appear separately from included files. JSON adds optional `data.outsideRoutes` at every detail in settings declaration order, with directory `path`, `state` and optional `listed`. States are `available`, `missing`, `unsafe` or `unavailable`. Listing requires a direct logical Loader row to the declared canonical catalogue or an actual recognized entrypoint at that directory. A stale canonical row can establish listing without loading a compatibility anchor. Descendant rows and physical aliases do not establish it. Unknown listing omits `listed`. Known-empty and unknown registration inventories omit the collection, with unknown coverage retaining its cause. Standard, full and debug text distinguish listed, unlisted and unknown outside routes. These facts grant no loading, ownership or package permission.
 
 It is a report. It does not repair stale navigation, adopt changed files, or
-make a lifecycle record trusted. Use `doctor` when the summary names a fact
-that needs diagnosis.
+make a lifecycle record trusted.
 
 #### Next step
 
@@ -444,11 +429,14 @@ Command output does not change those rules.
 `applyTo` only filters a source that another loading or selection rule would
 include. It never selects or loads an entry by itself. Context includes a
 conditioned entry only when a loading tag, an explicit source selection, or a
-followed link would include it. With no `--for` paths, only entries that would
-otherwise load automatically are deferred and reported as pending. Untagged
-conditioned entries stay on demand and are not reported as pending. The command
-returns `incomplete`, exit 3, and shows those pending conditions until you
-provide working paths. The CLI does not infer paths from Git or discover code
+followed link would include it. With no `--for` paths, Context defers entries that
+would otherwise load automatically. It reports their conditions, and those of
+sources reached through a followed link, as pending. Either case returns
+`incomplete`, exit 3, until you provide working paths. If you request a
+conditioned source directly, Context includes it. Standard and more detailed JSON
+show its `applicability.state` as `pending`, but the request alone doesn't make the
+result incomplete. Other conditioned entries stay on demand and aren't reported
+as pending. The CLI does not infer paths from Git or discover code
 dependencies. Repeat `--for` for the full working set, including planned files
 and related callers or tests. Reading a Markdown source only to obtain context
 does not add that source to the working set. A source passes the filter when at
@@ -458,11 +446,10 @@ permission.
 
 To look further than the loading rules, use Find for discovery and Context to
 load what you choose. `find --for` lists every compatible source, including
-sources below scopes nobody selected, without loading anything:
-
-The first command returns what the loading rules load for that file. The second
-lists other compatible sources. The third loads a source you selected, with its
-route context.
+sources below scopes nobody selected, without loading anything. In the second
+example above, the first command returns what the loading rules load for that
+file. The second lists other compatible sources. The third loads a source you
+selected, with its route context.
 
 With supplied paths, an explicit source or followed reference can retrieve a
 known nonmatch for inspection with its needed route context. That inspection
@@ -556,11 +543,9 @@ See [global options](#global-options) for shared flags.
 
 #### Behavior notes
 
-`references` reports direct authored Markdown links and [comment links](#comment-links) for one source. The default direction is `both`. Active included Markdown files and eligible comment-bearing code files also participate. Loader rows stay navigation.
+`references` reports direct authored Markdown links and [comment links](#comment-links) for one source. Active included Markdown files and eligible comment-bearing code files also participate. Loader rows stay navigation.
 
-`--direction=in|out|both` selects the report. `--include` and `--exclude`
-limit the incoming scan. Combining them with `--direction=out` is invalid
-input. Links listed under `Entries` are generated navigation, so they aren't
+Combining `--include` or `--exclude` with `--direction=out` is invalid input. Links listed under `Entries` are generated navigation, so they aren't
 counted as references.
 
 #### Next step
@@ -608,9 +593,7 @@ show `Maintenance root`. The fact is omitted when inapplicable and says nothing
 about loading, direct Loader listing, ownership or package permission. Source
 identities still keep `./` and the filename.
 
-`route list` shows routed sources and descendants at a structural depth. The
-default depth is `1`. Use `--depth=0` for the selected sources only, or
-`--depth=all` to include the complete routed descendant set. Both `--depth=2` and `--depth 2` are accepted.
+Both `--depth=2` and `--depth 2` are accepted.
 
 #### Next step
 
@@ -850,11 +833,8 @@ The command flags use the same concepts:
   exact empty value removes the key.
 - Each `--apply-to <glob>` on `route create`, `route init`, or
   `route update` accepts comma-separated patterns. Repeat the option to supply
-  additional expressions. Patterns match from the workspace root and are
-  case-sensitive. For example, `*.py` matches only files at the root,
-  `**/*.py` matches at any depth, and `docs/**` matches everything under
-  `docs`. A trailing `/`, as in `docs/`, is rejected. A leading `!` is literal
-  and does not exclude files.
+  additional expressions. [File conditions](https://thelithiumforge.github.io/open-forge/docs/concepts/loading-and-tags#file-conditions)
+  explains the pattern syntax and how conditions combine.
 - `route update --clear-apply-to` removes the condition and cannot be combined
   with `--apply-to`.
 
@@ -920,7 +900,7 @@ does not initialize the Loader itself.
 
 To add an omitted Core category later, name its canonical root with
 `--framework`. This restores the category's packaged contents and necessary
-missing ancestors in the installed Framework:
+missing ancestors in the installed Framework.
 
 Use `skills` to restore the bundled Skills payload, including the CLI Skill,
 or `memory/archived` to add just that Memory state. The plan clears only the
@@ -986,7 +966,7 @@ not a directory, entrypoint, overwrite companion, Loader, or general external
 path. An unknown root is invalid input. The command never overwrites an
 existing target. Use `route update` for an existing source.
 
-Planning supplies `templates/planning/decision`. Essentials leaves Templates out. Before installing Planning or `development-toolkit` for its Templates, preview `open-forge route init templates --framework --dry-run`, review it, then run `open-forge route init templates --framework`. After installation, continue when `open-forge find --tag Template` lists the required Template. For an already installed package with skipped files, follow the [restoration and update guidance](#extension-install).
+Planning supplies `templates/planning/decision`. Continue when `open-forge find --tag Template` lists the Template you need. If your setup leaves out Templates, [restore the category](extensions.md#if-your-setup-leaves-out-templates) first, then install the package, or update it if it's already installed.
 
 #### Next step
 
@@ -1110,9 +1090,6 @@ See [global options](#global-options) for shared flags.
 
 `route update <source-reference>` applies one or more explicit metadata
 changes, or copies one Template body when the target is eligible.
-
-For an existing source with a declared condition, preview its removal with
-`--clear-apply-to` by itself:
 
 At least one metadata or Template operation is required. The selected Template
 contributes body content only. Its frontmatter and continuing lifecycle do not
@@ -1253,7 +1230,7 @@ subtrees. This updates navigation without changing runtime loading or
 activating a Skill. Selecting a native `SKILL.md` alone still selects only its
 exposing parent.
 
-Index also fills missing descriptions and tags in user-owned routed Markdown and creates missing entrypoints below existing roots. A leaf selection includes its missing chain and exposing parent. Existing content and supplied metadata stay intact. See [manual edits](#after-you-edit-files-by-hand) for the everyday procedure.
+Index also completes missing metadata and entrypoints, as [manual edits](#after-you-edit-files-by-hand) describes. A leaf selection includes its missing chain and exposing parent.
 
 Completion leaves overwrite companions, managed authored content, and excluded or recorded private contents to their own maintenance rules. A user-owned `SKILL.md` gets its native `name` from the folder and its `description` from the heading, and other Markdown in its package gets the usual description and tags. Index does not invent a root. Invalid frontmatter stays unchanged with a precise edit instruction, while independent valid files are indexed.
 
@@ -1293,6 +1270,14 @@ update or remove rejected registrations. Doctor never changes them.
 
 Outside directories retain separate diagnoses for missing directories, missing or competing anchors, unsafe boundaries, physical aliases and unavailable coverage. Doctor uses existing finding codes and typed outside conditions. Unlisted alone is information and does not mean that no other edge can load the content. Init or Index advice requires the existing safe maintenance, ownership and physical prerequisites. Unknown or unsafe observations supply no automatic restoration authority. Use `--format json --detail full` to include informational findings and their evidence.
 
+Use it when `status` or another command reports `blocked`, `incomplete`, or
+`completed-with-warnings`. Diagnosis can show the next repair boundary, but it does not
+apply a proposal.
+
+Doctor gives one next action: safe Repair, eligible Index completion, a target choice, or a precise edit. It uses the same rename proof and protected-source rules as Repair. A missing generated Entries target is reported once as stale navigation. A clean Doctor prints no next step.
+
+##### Link checks
+
 Links to existing folders inside the workspace are valid, with or without a
 trailing slash. A folder has no heading fragments. A missing folder named with
 a trailing slash needs a manual link edit, and Repair never suggests a file in
@@ -1325,12 +1310,6 @@ Link checks use these finding codes:
 | Missing Markdown heading | `reference.fragment-missing`  | `references.fragment-missing`  | `context.fragment-missing`  |
 | Invalid file line bounds | `reference.line-out-of-range` | `references.line-out-of-range` | `context.line-out-of-range` |
 | Missing file symbol part | `reference.symbol-missing`    | `references.symbol-missing`    | `context.symbol-missing`    |
-
-Use it when `status` or another command reports `blocked`, `incomplete`, or
-`completed-with-warnings`. Diagnosis can show the next repair boundary, but it does not
-apply a proposal.
-
-Doctor gives one next action: safe Repair, eligible Index completion, a target choice, or a precise edit. It uses the same rename proof and protected-source rules as Repair. A missing generated Entries target is reported once as stale navigation. A clean Doctor prints no next step.
 
 #### Next step
 
@@ -1489,10 +1468,9 @@ showing the selected plan and asking for confirmation. An explicit preset
 skips the preset question. `--dry-run` changes nothing and never
 asks setup questions. Naming the preset makes a preview use the intended
 selection. Minimal is marked as recommended. Each built-in preset includes the
-one before it. Essentials adds patterns, skills and notes for active work, and
-its focused detail explains that new notes for active work stay out of Git.
-Full Core adds advice, pointers to sources, starter files, and archived
-records, without Install-owned Git-ignore rules.
+one before it. Essentials adds Patterns, Skills, Emerging and Working Memory, keeps new
+Working records out of normal Git commits and leaves the Working entrypoint shareable.
+Full Core has every built-in route and adds no Git-ignore rules.
 
 After resolving the preset, first interactive Install asks `How should Open Forge write file metadata?` and shows a short example of each form when settings do not already declare a preference. Root is preselected. An explicit `--frontmatter` skips that question.
 
@@ -1514,7 +1492,7 @@ line. Explanations wrap at spaces to fit the terminal width.
 
 ##### Context folder
 
-At first installation, `install --main-root <folder>` selects where Open Forge keeps its context files. The wizard asks "Where should Open Forge keep its context files?" before route choices, with `.agents` as the default. Explicit `--main-root` input answers it. Previews, JSON output and unattended runs never ask.
+At first installation, `install --main-root <folder>` selects where Open Forge keeps its context files, with `.agents` as the default. It answers the wizard's first question. Previews, JSON output and unattended runs never ask. [Choose the context folder](https://thelithiumforge.github.io/open-forge/docs/getting-started/installation#choose-the-context-folder) explains the choice and which files stay in `.agents` or at the workspace root.
 
 For example, use an existing `docs` folder:
 
@@ -1526,9 +1504,7 @@ open-forge install --main-root docs --preset minimal --automatic
 
 The folder can be new or already hold files. Existing files stay as they are, and a file already at a Framework path follows the ordinary existing-file rules. A fresh Install without `--force` keeps a file already at `<mainRoot>/README.md`, leaves the Framework guide out and records that path in `removedFiles`, so later updates leave it alone. A file in place of the folder itself is refused.
 
-The loader, guide and ordinary categories go under that folder. Native Skills stay at `.agents/skills`, settings at `.agents/open-forge.json` and ownership at `.agents/open-forge.lock.json`. `AGENTS.md` and `CLAUDE.md` stay at the workspace root and point to the selected loader. `.open-forge-state/` also stays at the workspace root.
-
-After the context-folder question, a fresh interactive Install asks "Do you also want Open Forge to maintain a folder of your own docs?". Enter an existing workspace-relative folder, such as `docs`, or press Enter to skip. The folder must sit outside the context folder, `.agents` and Git metadata, and setup stops before any plan if it doesn't exist. The plan names the folder, and after the Framework files are installed, Install registers it the same way [folder Include](#outside-routes) does. If registration fails, the installed files stay, Install's status stays complete, and the receipt gives the `open-forge route include <folder>` command to try again. Preview, JSON, automatic, redirected and `--configure` runs never ask. In scripts, run `route include <folder>` after Install.
+A fresh interactive Install then offers to maintain one existing folder of your own docs. The folder must sit outside the context folder, `.agents` and Git metadata, and setup stops before any plan if it doesn't exist. The plan names the folder, and after the Framework files are installed, Install registers it the same way [folder Include](#outside-routes) does. If registration fails, the installed files stay, Install's status stays complete, and the receipt gives the `open-forge route include <folder>` command to try again. Preview, JSON, automatic, redirected and `--configure` runs never ask. In scripts, run `route include <folder>` after Install.
 
 An omitted or unchanged root preserves ordinary Install behavior. An established installation refuses a different root, including with `--configure`. Relocating an established installation is not available yet. Editing `mainRoot` moves nothing. Readers report a disagreement with the installed files and writers stop. Older CLIs do not support custom roots.
 
@@ -1536,18 +1512,7 @@ Status names a custom context folder. Status and Install expose `data.layout` wi
 
 ##### Setup choices
 
-| Preset       | Supplied defaults                                                                                                                                           |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `minimal`    | Directives and Crystallized Memory, with the Memory catalogue, plus the loader, the guide at `<mainRoot>/README.md` and the managed sections in `AGENTS.md` and `CLAUDE.md` |
-| `essentials` | Everything in Minimal, plus Patterns, Skills and Emerging Memory, and Working Memory with private contents and a shared entrypoint                          |
-| `full-core`  | Every built-in category and Memory state, with no Install-owned Git-ignore entries                                                                          |
-| `custom`     | The current concrete selection in an existing workspace, or Essentials in a fresh one, with selected row overrides                                          |
-
-Essentials omits Guidance, Maps, Templates, and Archived Memory. Full Core
-includes the base categories, not optional Extensions or an agent runtime.
-Minimal installs Directives and Crystallized Memory, so agents read your rules
-and accepted knowledge from the first task. Link existing documents from the
-loader, or add rows with `--route`, such as `--route memory/working=git-ignore`.
+The presets are `minimal`, `essentials`, `full-core` and `custom`. [Choose the installed routes](https://thelithiumforge.github.io/open-forge/docs/getting-started/installation#choose-the-installed-routes) lists what each one supplies and leaves out. Custom starts from the current selection in an existing workspace, or from Essentials in a fresh one, and applies your row overrides.
 A Memory state brings the Memory catalogue with it. Presets select supplied
 defaults. Existing content in an omitted route remains in place and routable.
 
@@ -1707,8 +1672,7 @@ that kept an edited file:
 Only the selected root or Memory state's exact exclusions and necessary
 ancestor exclusions may change. Unselected ownership, unrelated omissions, and
 unknown settings members remain preserved. To add just one omitted canonical
-Core category, [`route init --framework`](#route-init) remains
-available.
+Core category, use [`route init <category> --framework`](#route-init).
 
 ##### Adopt an existing workspace
 
@@ -1748,7 +1712,7 @@ managed content. Existing `--force` and update boundaries still apply.
 is being established. It does not adopt arbitrary existing content or bypass a
 conflict. `--automatic` removes prompting but adds no force or safety authority.
 
-Restore one left-out built-in category with [`route init <category> --framework`](#route-init), previewed with `--dry-run` first. Use `install --configure` for the interactive way to change several setup choices. Name the same preset in a fresh installation preview and its apply request. Omitting it uses Full Core unattended, while the first interactive choice is Essentials.
+Name the same preset in a fresh installation preview and its apply request. Omitting it uses Full Core unattended, while the wizard starts with Minimal.
 
 An Install retry command preserves the request, including the selected
 workspace, resolved preset and frontmatter choices, Custom rows, force, and
@@ -1795,17 +1759,14 @@ See [global options](#global-options) for shared flags.
 
 After upgrading the CLI, use `update --dry-run` and then plain `update` for an
 already managed Framework. `update` also adopts compatible native Skills while
-reconciling older or edited Framework content it owns, under the same metadata,
-navigation, ownership, and conflict rules described under `install`. Previews
-report planned migration paths. Applied paths appear only after verification.
+reconciling older or edited Framework content it owns, under the rules in
+[Adopt an existing workspace](#adopt-an-existing-workspace).
 The adoption totals in the preview and result count the same selected files,
-including files that only need metadata or navigation changes. JSON results
-include `data.migrations` only when rows exist. Normal Update
+including files that only need metadata or navigation changes. Normal Update
 confirmation, recovery, verification, exclusions, and foreign-owner boundaries
 apply. `--automatic` skips confirmation but grants no force. After a successful
 migration, repeating `update` makes no further migration changes. `update` does
-not establish management for an absent or unknown installation. Safe adoption
-needs no migration flag or `--force`.
+not establish management for an absent or unknown installation.
 
 Managed `AGENTS.md` and `CLAUDE.md` hosts use a visible boundary. The
 canonical form starts with a top-level `# Open Forge` heading and ends with a
@@ -1871,8 +1832,8 @@ Add `ignoreLinksFrom` or `ignoreLinksTo` to `.agents/open-forge.json`:
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/TheLithiumForge/open-forge/main/schemas/v4/open-forge.schema.json",
-  "schemaVersion": 4,
+  "$schema": "https://raw.githubusercontent.com/TheLithiumForge/open-forge/main/schemas/v5/open-forge.schema.json",
+  "schemaVersion": 5,
   "ignoreLinksFrom": [".agents/memory/archived"],
   "ignoreLinksTo": []
 }
@@ -1955,7 +1916,7 @@ need not survive. Deleting a file by hand does not infer an exclusion.
 
 ```json
 {
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "removedCategories": ["skills"],
   "removedFiles": [".agents/patterns/_patterns.md", "AGENTS.md"],
   "removedDirectories": ["docs/obsolete"],
@@ -1964,8 +1925,7 @@ need not survive. Deleting a file by hand does not infer an exclusion.
 }
 ```
 
-To restore one selected built-in category, preview `open-forge route init <category> --framework --dry-run`, review it, then apply the same request without `--dry-run`. This preserves narrower omissions and authored content. Use [`install --configure`](#setup-choices) as the interactive way to change several setup choices. A broader excluded ancestor requires
-an explicit add first for `route init`. Alternatively, remove every applicable
+To restore one selected built-in category, use [`route init <category> --framework`](#route-init). It preserves narrower omissions and authored content. Use [`install --configure`](#setup-choices) as the interactive way to change several setup choices. Alternatively, remove every applicable
 exclusion from the settings and run the relevant install, update, attach, or
 sync command. Use `update` when managed Framework content needs reconciliation.
 For individual Library
@@ -2005,11 +1965,10 @@ See [global options](#global-options) for shared flags.
 #### Behavior notes
 
 `cleanup` removes only recognized Open Forge recovery bundles and drafts for
-the selected workspace. New bundles are stored in `.open-forge-state/recovery/v1/<workspace key>/`, and
-`status` reports the ones that remain. Status, Doctor and Cleanup also read the
-legacy per-user store. With `--format json --detail full`, they report each store's path, coverage
-and candidates. Cleanup checks each store separately. Unavailable legacy coverage
-or deletion authority does not prevent eligible local deletion.
+the selected workspace, in the workspace store and the older per-user store that
+[the runtime folder](#worktrees-sandboxes-and-the-runtime-folder) describes. `status` reports the ones that remain.
+Cleanup checks each store separately. Unavailable legacy coverage or deletion
+authority does not prevent eligible local deletion.
 
 Install compares a verified bundle with the current files before deciding
 whether it blocks the operation. Fully restored, fully applied and superseded
@@ -2047,7 +2006,8 @@ resolve offline within the selected source and install first. There is no
 network, registry, cache, or fallback lookup.
 
 `--allow-path <path>` grants supported write permission for a destination outside
-the primary content locations and records it in `.agents/open-forge.json`. It adds no task authority.
+the primary content locations and records it in `.agents/open-forge.json`, as
+[permission prompts](#permission-prompts) describes. It adds no task authority.
 Unattended writing operations that confirm need `--automatic` and an explicit
 package selection or supported `--all`. With no IDs, interactive Install, Update,
 and Remove offer package selection.
@@ -2160,15 +2120,7 @@ Install selected Extensions and the dependencies they require.
 
 #### Common examples
 
-On Essentials, restore Templates before installing Planning or the toolkit for its supplied Templates:
-
-```sh
-open-forge route init templates --framework --dry-run
-# Review the plan before applying it.
-open-forge route init templates --framework
-```
-
-After restoration, discover and inspect the toolkit:
+Discover and inspect the toolkit, then preview and install it. If your setup leaves out Templates, [restore the category](extensions.md#if-your-setup-leaves-out-templates) first to get the toolkit's starters.
 
 ```sh
 open-forge extension list --available
@@ -2194,17 +2146,11 @@ See [global options](#global-options) for shared flags.
 
 #### Behavior notes
 
-Select explicit IDs, `--all`, the sole package in a one-package source, or an interactive choice. Use Extension Update for already managed content. Packages honor exclusions. Essentials leaves Templates out, so restore that category before installing Planning or `development-toolkit` when their Templates are needed. Confirm `find --tag Template` lists `templates/planning/decision`. For an already installed package with skipped files, follow the restoration and update guidance below. See [shared Extension rules](#extension-operations).
+Select explicit IDs, `--all`, the sole package in a one-package source, or an interactive choice. Use Extension Update for already managed content. See [shared Extension rules](#extension-operations).
 
-A fully excluded package is recorded as installed without copying package
-files. The result names the skipped files and excluded category and suggests a
-`route init <category> --framework --dry-run` preview. It does not claim the
-package was already installed. Plans and receipts also name partially excluded
-packages and explain which files are skipped. For example, Planning's starters
-are skipped while Templates is left out, but its other enabled files install.
-The guidance previews restoring the category, then updating each affected
-package. Review and apply the restoration before previewing the update. Those
-commands keep the selected workspace and any local package source.
+Packages honor exclusions, so files for a category your setup leaves out are
+skipped. [If your setup leaves out Templates](extensions.md#if-your-setup-leaves-out-templates)
+explains what the plan reports and how to add the skipped files later.
 
 A cancelled installation reports no changes and does not claim that Entries
 were updated.
@@ -2380,15 +2326,9 @@ See [global options](#global-options) for shared flags.
 
 #### Behavior notes
 
-Add `--dry-run` to `attach`, `sync`, or `detach` to inspect the complete plan
-before writing. They also accept `--automatic` and `--allow-path <path>`.
-`attach --to` selects the workspace-relative projection directory and defaults
-to the workspace root. Each projected file is a relative file symlink. A file
+Each projected file is a relative file symlink. A file
 that lands in a primary content location joins an existing route: its folder and entrypoint
-must already exist, and the command updates that entrypoint's `Entries`. A
-Library ID is a management identity. It is not a source ID.
-Use `doctor` when a record, source root, link capability, permission, or
-projection is blocked.
+must already exist, and the command updates that entrypoint's `Entries`.
 
 On-disk link targets use the platform's path separator. Recorded paths stay
 portable, and ownership checks accept either separator.
@@ -2479,7 +2419,7 @@ See [global options](#global-options) for shared flags.
 
 #### Behavior notes
 
-Sync reads the complete source inventory and preserves source files. It remembers the Git-ignore choice and updates Library-owned rules as files come and go. Permission for `.gitignore` is required when those rules change, unless a saved grant covers it. Other authored rules and Libraries remain intact. See [Library permissions and ignore rules](#keep-projected-links-out-of-git).
+Sync reads the complete source inventory and preserves source files. [Library permissions and ignore rules](#keep-projected-links-out-of-git) covers the Git-ignore choice it remembers and the `.gitignore` permission it needs, unless a saved grant covers it.
 
 #### Next step
 
@@ -2509,7 +2449,7 @@ See [global options](#global-options) for shared flags.
 
 #### Behavior notes
 
-Detach releases corresponding Library-owned Git-ignore rules and preserves authored rules and other Libraries. It needs `.gitignore` permission when changing that file. Source files remain unchanged. See [Library permissions and ignore rules](#keep-projected-links-out-of-git).
+Source files remain unchanged. [Library permissions and ignore rules](#keep-projected-links-out-of-git) covers the ignore rules Detach releases and the `.gitignore` permission it needs.
 
 #### Next step
 

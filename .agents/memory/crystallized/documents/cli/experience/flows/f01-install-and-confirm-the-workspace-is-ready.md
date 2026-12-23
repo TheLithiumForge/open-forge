@@ -8,15 +8,13 @@ open-forge:
 
 **Who:** A first-time maintainer who knows normal files and commands, not Open Forge internals.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Starting point
 
 W0, with a hand-authored README and no installed Framework.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                            | Scenario                                              | State passed forward                                                                                |
 | ---: | --------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -59,7 +57,3 @@ Scenarios: [C03-08](../scenarios/commands/c03-install.md#c03-08).
 ## Final result
 
 The workspace is installed, inspectable and repeatable; original unrelated content survives.
-
-## Verification
-
-Observe the resulting files and links independently of printed output. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome/state/communication verdicts in a run record. Carry real state between steps; fork only at an explicit alternative.

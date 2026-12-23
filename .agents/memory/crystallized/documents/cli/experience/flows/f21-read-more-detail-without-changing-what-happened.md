@@ -8,21 +8,17 @@ open-forge:
 
 **Who:** A user moving from a concise result to troubleshooting or machine consumption.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Review adjustment
 
 Capture current executable output from identical pre-state copies. Historical supplied captures are provenance only, not a required flow step or an oracle. Expose actionable warnings at the default detail level.
-
-This desired behavior is pending flow validation before test implementation. A current CLI disagreement is recorded as evidence, not copied into the expectation.
 
 ## Starting point
 
 VIEW-VARIANTS, with exact identical pre-state copies for each mutating view and unchanged state for read-only views.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                                 | Scenario                              | State passed forward                                                                  |
 | ---: | -------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -54,10 +50,6 @@ Scenarios: [X24](../scenarios/experience.md#x24).
 ## Final result
 
 Human and machine consumers see consistent facts at different levels of detail.
-
-## Verification
-
-Observe the resulting files and links independently of printed output. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome/state/communication verdicts in a run record. Carry real state between steps; fork only at an explicit alternative.
 
 ## Notes
 

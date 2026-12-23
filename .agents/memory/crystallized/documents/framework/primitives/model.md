@@ -11,7 +11,7 @@ open-forge:
 
 Core primitives are the reusable roles within the Framework that shape or perform work. They separate materially different questions so a `route` communicates how its contents should be selected, interpreted, applied, and maintained.
 
-Core currently defines six primitives: Directives, Guidance, Patterns, Skills, Templates, and Map. Workflow recipes are expressed through Skills rather than a separate Core primitive. The loader, routing, loading, and inherited `Axioms` are Core mechanics that make these roles work, not additional primitives. Direct Directive leaves use `Instructions`; `Axioms` remain the inherited mechanics of the loader and entrypoints.
+Core currently defines six primitives: Directives, Guidance, Patterns, Skills, Templates, and Map. [Workflow recipes](workflows.md) are expressed through Skills rather than a separate Core primitive or `root route`. The loader, routing, loading, and inherited `Axioms` are Core mechanics that make these roles work, not additional primitives. Direct Directive leaves use `Instructions`; `Axioms` remain the inherited mechanics of the loader and entrypoints.
 
 The primitive type does not decide whether a file is currently relevant. The [routing model](../routing/model.md) selects visible context, and the [authority model](../architecture.md#authority) resolves its force within the current scope.
 
@@ -37,8 +37,6 @@ Each primitive has a focused current document for its deeper meaning and boundar
 
 Installed `entrypoints` contain the compact complete runtime contracts users receive. Primitive documents explain the design beyond immediate execution, while Maintenance documents own canonical sources, synchronization obligations, and verification.
 
-Workflow recipes remain a useful procedure term. The native [Use Workflow Skill](../../../../../skills/use-workflow/SKILL.md) selects and follows them; a recipe is not a seventh primitive or a separate `root route`.
-
 ## Selection And Authority
 
 Routing, loading, type, and authority are separate:
@@ -63,9 +61,9 @@ If one artifact needs several roles, each independently meaningful role uses its
 
 Core primitives use the [universal scope contract](../routing/scope.md). Routed scopes inherit the active primitive role from their loaded ancestor, so they do not reinitialize it.
 
-For non-directive primitives, a narrower selected `route` is preferred when it safely specializes broader material. Directives are additive: a narrower selected Directive adds binding constraints without silently overriding active ancestor Directives.
+[Narrower Meaning](../routing/scope.md#narrower-meaning) defines how narrower Directives add to broader ones and when other narrower material is preferred.
 
-Core `root routes` compose through explicit relationships. A Skill may select and follow a Workflow recipe, which can invoke Skills, consult Guidance, apply Patterns, instantiate Templates, and follow Map `routes` through Steps or ordinary links instead of physically containing those `root routes`.
+Core `root routes` compose through explicit relationships, such as Steps or ordinary links, instead of physically containing each other.
 
 A routed folder may use any name, but a familiar primitive `slug` beneath another root does not acquire that primitive's contract automatically. The [scope contract](../routing/scope.md#universal-scope) defines the boundary.
 
@@ -84,9 +82,7 @@ A new shared primitive is justified only when it:
 3. Provides likely reusable value across workspaces
 4. Justifies another `route`, explanation, validation, and maintenance surface
 
-Specialized local content, routed scopes, and Extensions do not require expanding the shared primitive vocabulary.
-
-A repeatable Workflow recipe does not require expanding the shared primitive vocabulary. The native Skill mechanism supplies its selection and execution boundary.
+Specialized local content, routed scopes, Extensions, and repeatable Workflow recipes do not require expanding the shared primitive vocabulary. The native Skill mechanism supplies a recipe's selection and execution boundary.
 
 The contract of a primitive does not also become a Pattern merely because it has structure. A Pattern is justified only when an inspectable shape remains useful independently of the contract that defines a primitive, `route`, or state.
 

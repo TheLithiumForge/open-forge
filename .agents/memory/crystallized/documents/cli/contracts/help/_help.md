@@ -5,18 +5,11 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Command, Contract, Help, CurrentTruth]
 ---
 
-# Help Command Contract Set
+# Help
 
-## Status And Authority
+The `open-forge help [<topic>]` command explains built-in topics.
 
-This set defines `open-forge help [<topic>]`. Its only topic is `concepts`.
-The [Interface](interface.md) defines the public command and output.
-The [Behavior](behavior.md) defines topic selection, content assembly and read-only effects.
-The [CLI Architecture](../../architecture.md) defines implementation boundaries.
-The [Shared Result Coordinates](../shared/result-coordinates/interface.md)
-define the result envelope, status, exit and stream rules.
-
-Help has no separate Technical Design.
+The only topic is `concepts`. See the [Interface](interface.md) for the output and the [Behavior](behavior.md) for topic selection and read-only assembly.
 
 ## Axioms
 
