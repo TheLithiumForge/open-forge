@@ -486,7 +486,7 @@ Route list was cancelled.
 
 ## Executable Wording References
 
-Exact wording is owned by the linked typed factories. Selection, output coordinates and behavioral requirements remain in this contract and its existing semantic owners. The independent fixture preserves the original reviewed message forms.
+These references follow the [wording ownership rule](../../../command-contract-set.md#executable-wording-references).
 
 CLI help syntax: [`route.list.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/List/RouteListText.cs).
 

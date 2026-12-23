@@ -646,7 +646,7 @@ resulting file block the complete plan.
 
 ## Human Output
 
-The command uses the shared native report. The default detail is `minimal`; `standard`, `full` and `debug` add the catalogue-defined facts. `--detail-filter <error|warning|info|all>` is repeatable and changes only the rendered detail. Use `--format text` for this text report. Primary result text for `completed`, `completed-with-warnings` and `incomplete` is on stdout; primary errors for `invalid-input`, `blocked`, `failed` and `cancelled` are on stderr. There is no `Status:` line.
+This text report follows the [shared presentation rules](../../shared-operation-contract.md#shared-presentation-rules) for detail levels, severity filter, streams and headline.
 
 ### Statuses and headlines
 
@@ -806,7 +806,7 @@ Never `verified` wording anywhere.
 
 ## Errors And Boundaries
 
-The findings catalogue below is the command's finite error and warning vocabulary. Findings keep their code, severity, family, subject and cause; detail filtering affects display only. A blocked, failed or cancelled result prevents further effects according to the catalogue.
+The catalogue below follows the shared [rules for findings catalogues](../../shared-operation-contract.md#findings-catalogues).
 
 ### Findings catalogue
 
@@ -1001,7 +1001,7 @@ no permission prompt or broad grant. Original residual bytes remain unchanged.
 
 ## Executable Wording References
 
-Exact wording is owned by the linked typed factories. Selection, output coordinates and behavioral requirements remain in this contract and its existing semantic owners. The independent fixture preserves the original reviewed message forms.
+These references follow the [wording ownership rule](../../command-contract-set.md#executable-wording-references).
 
 CLI help syntax: [`repair.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Repair/RepairText.cs).
 
@@ -1023,4 +1023,4 @@ remain the output evidence.
 
 ## Workspace Runtime Boundary
 
-Writing commands acquire `.open-forge-state/workspace.lock` for the selected physical workspace. They prepare new recovery bundles at `.open-forge-state/recovery/v1/<workspace key>/`. The live handle owns the lock. A leftover or nonempty sentinel does not block a writer. Dry runs, refusals, observers and verified no-ops create no runtime state. The legacy per-user lock bridge ends at 1.0. `OPENFORGE_DATA_HOME` controls only that bridge and old bundles. See the [mutation and recovery design](../../technical-designs/mutation-and-recovery.md) for the bridge gap and typed failures.
+Locking and new recovery bundles follow [Runtime State Of Writing Commands](../../shared-operation-contract.md#runtime-state-of-writing-commands).

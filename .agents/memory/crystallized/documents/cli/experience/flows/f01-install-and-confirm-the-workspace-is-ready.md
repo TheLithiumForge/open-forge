@@ -62,4 +62,4 @@ The workspace is installed, inspectable and repeatable; original unrelated conte
 
 ## Verification
 
-Observe the resulting files and links independently of printed output. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome/state/communication verdicts in a run record. Carry real state between steps; fork only at an explicit alternative.
+Follow the shared rules for [verifying a flow](_flows.md#verifying-a-flow).

@@ -6,15 +6,13 @@ open-forge:
 
 # library sync: scenario collection
 
-These are reviewed user outcomes. Selection does not mean execution passed. Improved targets remain subject to flow validation before new tests. Deferred cases retain only their identity and reason; they are not adopted specifications.
-
-**Who:** A maintainer using Open Forge through the public CLI, without knowing its implementation or internal state model.
+See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
 
 **Goal:** Make an existing Library match its complete current source without overwriting changed destination files.
 
 Existing baseline: [Interface](../../../contracts/library/sync/interface.md), [Behavior](../../../contracts/library/sync/behavior.md). Exact interface and output differences must be reconciled before implementation.
 
-See [scenario conventions](../_scenarios.md) and the [complete assessment](../../assessment.md).
+See the [complete assessment](../../assessment.md).
 
 ## C27-01
 
@@ -450,4 +448,4 @@ Observe whether the reviewed target is achieved. Compare affected paths, relevan
 
 ## Task 86 Runtime Expectations
 
-Writing commands acquire `.open-forge-state/workspace.lock` for the selected physical workspace. They prepare new recovery bundles at `.open-forge-state/recovery/v1/<workspace key>/`. The live handle owns the lock. A leftover or nonempty sentinel does not block a writer. Dry runs, refusals, observers and verified no-ops create no runtime state. The legacy per-user lock bridge ends at 1.0. `OPENFORGE_DATA_HOME` controls only that bridge and old bundles. See the mutation and recovery design for the bridge gap and typed failures.
+Check locking and new recovery bundles against [Runtime State Of Writing Commands](../../../shared-operation-contract.md#runtime-state-of-writing-commands).

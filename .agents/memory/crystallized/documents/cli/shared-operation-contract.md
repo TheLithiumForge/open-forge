@@ -480,7 +480,9 @@ The current `Next:` rule is defined in
 ### Shared presentation rules
 
 These are the rules the shared renderer enforces once. Command catalogues rely
-on them and do not restate them.
+on them and do not restate them. `--format text` selects the text report and is
+the default. A command's catalogue defines the facts that `standard`, `full` and
+`debug` add to its report.
 
 | Rule            | Content                                                                                                                                                                                                                                                                                                                 |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -588,6 +590,13 @@ command's verb phrase ("install", "update the Framework", "move the route").
 The family names above are the vocabulary used in the `Family` column of each
 command catalogue. A code whose family is `local` has its complete sentence in
 the command file.
+
+### Findings catalogues
+
+The findings catalogue in a command's Interface is that command's finite error
+and warning vocabulary. Findings keep their code, severity, family, subject and
+cause; detail filtering affects display only. A blocked, failed or cancelled
+result prevents further effects according to the catalogue.
 
 ### Repetition, Results, And Streams
 
@@ -979,10 +988,18 @@ content on its own. Read-only `extension list` and `extension inspect` reject
 
 ## Workspace Lock And Historical Recovery
 
-Writing commands acquire `.open-forge-state/workspace.lock` for the selected physical workspace. They prepare new recovery bundles at `.open-forge-state/recovery/v1/<workspace key>/`. The live handle owns the lock. A leftover or nonempty sentinel does not block a writer. Dry runs, refusals, observers and verified no-ops create no runtime state. The legacy per-user lock bridge ends at 1.0. `OPENFORGE_DATA_HOME` controls only that bridge and old bundles. See the mutation and recovery design for the bridge gap and typed failures.
+### Runtime State Of Writing Commands
+
+Writing commands acquire `.open-forge-state/workspace.lock` for the selected physical workspace. They prepare new recovery bundles at `.open-forge-state/recovery/v1/<workspace key>/`. The live handle owns the lock. A leftover or nonempty sentinel does not block a writer. Dry runs, refusals, observers and verified no-ops create no runtime state. The legacy per-user lock bridge ends at 1.0. `OPENFORGE_DATA_HOME` controls only that bridge and old bundles. See the [mutation and recovery design](technical-designs/mutation-and-recovery.md#persistent-workspace-lock) for the bridge gap and typed failures.
+
+### Recovery History In Writing Commands
 
 Route and Extension writers report drafts, damaged or invalid bundles, and unavailable recovery coverage as warnings. Verified final bundles from earlier runs are normal retained evidence and produce no warning in writing commands. Historical artifacts never veto unrelated Route or Extension work. Install keeps its state-based recovery checks. Current target, ownership, permission, plan and expected-state checks still apply. The current operation must prepare and verify its own required recovery bundle before effects. Historical paths remain separate from that preparation and remain unchanged.
 
+### Lock Failure Reporting
+
 Only Busy establishes contention. Lock wording keeps the exact failed path at every detail level and in JSON. Install keeps its `install.workspace-unsafe` code for lock failure. Cancellation keeps its existing command result mapping. The shared family above does not change any command's code, status, stream or exit. No lock failure recommends deleting a lock or bundle.
+
+### Reading Both Recovery Stores
 
 Read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals remain unknown when coverage is incomplete.

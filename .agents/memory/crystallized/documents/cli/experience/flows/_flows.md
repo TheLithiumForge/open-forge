@@ -8,6 +8,12 @@ open-forge:
 
 These flows define useful user outcomes selected under the maintainer's request. The [review boundary](../_experience.md) distinguishes intended behavior, existing contracts and actual run evidence. F03, F05, F08 and F29 to F31 describe current Task 79 behavior. Validate other proposed changes before implementing new tests.
 
+## Verifying A Flow
+
+These rules apply to every flow whose Verification section links here.
+
+Observe the resulting files and links independently of printed output. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome/state/communication verdicts in a run record. Carry real state between steps; fork only at an explicit alternative.
+
 ## Entries
 
 - [Install and confirm the workspace is ready](f01-install-and-confirm-the-workspace-is-ready.md) - #Memory #Document #CLI #UserFlow #Evergreen

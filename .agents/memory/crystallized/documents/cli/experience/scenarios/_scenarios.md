@@ -8,11 +8,11 @@ open-forge:
 
 ## Reading The Cases
 
-Each stable ID identifies one reviewed source case. The shared actor and goal apply unless a case narrows them. Describe expected behavior before executing it, and keep real state checks separate from text snapshots. Multiple named snapshots can capture different steps or views of one test. Use direct assertions for meaning and effects, not arbitrary strings.
+These are reviewed user outcomes. Each stable ID identifies one reviewed source case. The shared actor and goal apply unless a case narrows them. In the command collections, the shared actor is a maintainer using Open Forge through the public CLI, without knowing its implementation or internal state model. Describe expected behavior before executing it, and keep real state checks separate from text snapshots. Multiple named snapshots can capture different steps or views of one test. Use direct assertions for meaning and effects, not arbitrary strings.
 
-Added cases retain a useful user outcome; improved cases state the revised target explicitly. Neither status claims the current executable passes. Deferred and rejected IDs remain short traceability stubs, not selected specifications. The source pack's proposed output catalogue and contract rewrite were not adopted.
+Added cases retain a useful user outcome; improved cases state the revised target explicitly. Selection does not mean execution passed, and neither status claims the current executable passes. Deferred and rejected IDs remain short traceability stubs, not selected or adopted specifications. A deferred case retains only its identity and reason. The source pack's proposed output catalogue and contract rewrite were not adopted.
 
-Flow validation is required before new test implementation. Current command contracts define the exact existing interface, while these cases expose desired differences for reconciliation. A missing fixture produces not-run or fixture-unavailable, never a product pass.
+Flow validation is required before new test implementation, including for improved targets. Current command contracts define the exact existing interface, while these cases expose desired differences for reconciliation. A missing fixture produces not-run or fixture-unavailable, never a product pass.
 
 ## Task 79 coverage
 

@@ -47,4 +47,4 @@ Configure preserves the edited owned file and user note during the form change. 
 
 ## Verification
 
-Check settings, ownership, rendered payload, generated navigation, and actual file bytes independently of reports. Preserve the pre-conversion copies through step 5 to prove retention, then record the distinct replacement authorized by Update at step 8. Verify the user note across the whole flow and compare scoped return bytes and the repeated no-op. Record actions, stdout, stderr, exit, and separate outcome, state, and communication verdicts. Carry actual state between all 10 steps and fork only for the hand-edited preference alternative.
+Check settings, ownership, rendered payload, generated navigation, and actual file bytes independently of reports. Preserve the pre-conversion copies through step 5 to prove retention, then record the distinct replacement authorized by Update at step 8. Verify the user note across the whole flow and compare scoped return bytes and the repeated no-op. Record the run and carry its state as in [verifying a flow](_flows.md#verifying-a-flow), across all 10 steps; the hand-edited preference alternative is the only fork.

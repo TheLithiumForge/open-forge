@@ -45,8 +45,8 @@ Concurrency is controlled by actual ownership, and the user receives accurate re
 
 ## Verification
 
-Observe the resulting files and links independently of printed output. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome/state/communication verdicts in a run record. Carry real state between steps; fork only at an explicit alternative.
+Follow the shared rules for [verifying a flow](_flows.md#verifying-a-flow).
 
 ## Task 86 Runtime Expectations
 
-Writing commands acquire `.open-forge-state/workspace.lock` for the selected physical workspace. They prepare new recovery bundles at `.open-forge-state/recovery/v1/<workspace key>/`. The live handle owns the lock. A leftover or nonempty sentinel does not block a writer. Dry runs, refusals, observers and verified no-ops create no runtime state. The legacy per-user lock bridge ends at 1.0. `OPENFORGE_DATA_HOME` controls only that bridge and old bundles. See the mutation and recovery design for the bridge gap and typed failures.
+Check locking and new recovery bundles against [Runtime State Of Writing Commands](../../shared-operation-contract.md#runtime-state-of-writing-commands).

@@ -6,15 +6,13 @@ open-forge:
 
 # library inspect: scenario collection
 
-These are reviewed user outcomes. Selection does not mean execution passed. Improved targets remain subject to flow validation before new tests. Deferred cases retain only their identity and reason; they are not adopted specifications.
-
-**Who:** A maintainer using Open Forge through the public CLI, without knowing its implementation or internal state model.
+See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
 
 **Goal:** Compare one registered Library with its current source before deciding to synchronize it.
 
 Existing baseline: [Interface](../../../contracts/library/inspect/interface.md), [Behavior](../../../contracts/library/inspect/behavior.md). Exact interface and output differences must be reconciled before implementation.
 
-See [scenario conventions](../_scenarios.md) and the [complete assessment](../../assessment.md).
+See the [complete assessment](../../assessment.md).
 
 ## C25-01
 

@@ -6,15 +6,13 @@ open-forge:
 
 # update: scenario collection
 
-These are reviewed user outcomes. Selection does not mean execution passed. Improved targets remain subject to flow validation before new tests. Deferred cases retain only their identity and reason; they are not adopted specifications.
-
-**Who:** A maintainer using Open Forge through the public CLI, without knowing its implementation or internal state model.
+See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
 
 **Goal:** Bring managed Framework content to the intended version while knowing what will be replaced or kept.
 
 Existing baseline: [Interface](../../../contracts/update/interface.md), [Behavior](../../../contracts/update/behavior.md). Exact interface and output differences must be reconciled before implementation.
 
-See [scenario conventions](../_scenarios.md) and the [complete assessment](../../assessment.md).
+See the [complete assessment](../../assessment.md).
 
 ## C04-01
 

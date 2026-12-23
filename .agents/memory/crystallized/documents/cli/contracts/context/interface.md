@@ -763,7 +763,7 @@ returns it and its adjacent overwrite. It is never added to startup reads by its
 
 ## Human Output
 
-The command uses the shared native report. The default detail is `minimal`; `standard`, `full` and `debug` add the catalogue-defined facts. `--detail-filter <error|warning|info|all>` is repeatable and changes only the rendered detail. Use `--format text` for this text report. Primary result text for `completed`, `completed-with-warnings` and `incomplete` is on stdout; primary errors for `invalid-input`, `blocked`, `failed` and `cancelled` are on stderr. There is no `Status:` line.
+This text report follows the [shared presentation rules](../../shared-operation-contract.md#shared-presentation-rules) for detail levels, severity filter, streams and headline.
 
 ### Statuses and headlines
 
@@ -891,7 +891,7 @@ its diagnostic action.
 
 ## Errors And Boundaries
 
-The findings catalogue below is the command's finite error and warning vocabulary. Findings keep their code, severity, family, subject and cause; detail filtering affects display only. A blocked, failed or cancelled result prevents further effects according to the catalogue.
+The catalogue below follows the shared [rules for findings catalogues](../../shared-operation-contract.md#findings-catalogues).
 
 ### Findings catalogue
 
@@ -1030,7 +1030,7 @@ claiming that the suite or artifacts exist.
 
 Invalid link-depth values say `Invalid --follow-links value: -1. Use a positive number or all.` Substitute the escaped supplied value and retain `Next: open-forge context --help`.
 
-Exact wording is owned by the linked typed factories. Selection, output coordinates and behavioral requirements remain in this contract and its existing semantic owners. The independent fixture preserves the original reviewed message forms.
+These references follow the [wording ownership rule](../../command-contract-set.md#executable-wording-references).
 
 CLI help syntax: [`context.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Context/ContextText.cs).
 

@@ -581,7 +581,7 @@ Next: open-forge library detach team-knowledge
 
 Report each changed settings file once. Say `settings updated` only for a verified settings change, and `settings would be updated` for a preview. A blocked or repeated unchanged request makes no settings-update claim. Keep the planned and observed effect facts in JSON.
 
-Exact wording is owned by the linked typed factories. Selection, output coordinates and behavioral requirements remain in this contract and its existing semantic owners. The independent fixture preserves the original reviewed message forms.
+These references follow the [wording ownership rule](../../../command-contract-set.md#executable-wording-references).
 
 CLI help syntax: [`library.detach.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/Detach/LibraryDetachText.cs).
 
@@ -599,4 +599,4 @@ remain the output evidence.
 
 ## Workspace Runtime Boundary
 
-Writing commands acquire `.open-forge-state/workspace.lock` for the selected physical workspace. They prepare new recovery bundles at `.open-forge-state/recovery/v1/<workspace key>/`. The live handle owns the lock. A leftover or nonempty sentinel does not block a writer. Dry runs, refusals, observers and verified no-ops create no runtime state. The legacy per-user lock bridge ends at 1.0. `OPENFORGE_DATA_HOME` controls only that bridge and old bundles. See the [mutation and recovery design](../../../technical-designs/mutation-and-recovery.md) for the bridge gap and typed failures.
+Locking and new recovery bundles follow [Runtime State Of Writing Commands](../../../shared-operation-contract.md#runtime-state-of-writing-commands).

@@ -65,4 +65,4 @@ The workspace records root form, delivers current Framework and Extension conten
 
 ## Verification
 
-Observe files, settings, ownership, and recovery state independently of printed output. Compare the entire canonical delivery with an independent root rendering and projected navigation. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome, state, and communication verdicts. Carry actual state between all 12 steps and fork only for the four explicit alternatives.
+Observe files, settings, ownership, and recovery state independently of printed output. Compare the entire canonical delivery with an independent root rendering and projected navigation. Record the run and carry its state as in [verifying a flow](_flows.md#verifying-a-flow), across all 12 steps; the four explicit alternatives are the only forks.

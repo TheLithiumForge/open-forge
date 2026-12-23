@@ -106,26 +106,9 @@ reconstruct or write a lock. Matching files and old records create no claims.
 
 ## Source-Root Resolution
 
-The source root is a non-empty canonical portable workspace-relative directory,
-strictly contained by the selected workspace lexically and physically. It has
-no absolute, empty, backslash, `.` or `..` segment and no portable alias. Every
-ancestor and the selected root must be a real ordinary directory, without
-symlink, junction or reparse ancestry. No specially named child is required.
-The selected directory itself scopes the recursively discovered eligible files.
-
-An absent or non-directory source root is `invalid-input` for Attach. For an existing
-registration, unavailable or missing source facts make Inspect or Sync
-`incomplete`; a readable non-directory root is `invalid-input`. Unsafe containment,
-linked ancestry or ambiguous identity is `blocked`. List reports only bounded
-root availability and does not enumerate descendants. An incomplete source is
-never an empty source inventory.
-
-The consumer workspace and its existing ordinary `.agents` control directory
-remain consumer-owned. The operation does not create or replace either root.
-The destination root may be an ancestor of a contained source root, including
-`.`. Actual destination leaves and every mutation target must remain outside
-all selected and registered source trees. This per-leaf check preserves source
-contents without forbidding workspace-root projection.
+The shared [Source Root](../_library.md#source-root) rules define which root is accepted,
+the status for an absent, unreadable or unsafe root, and how the destination may
+overlap it.
 
 ## Eligible Source Inventory
 

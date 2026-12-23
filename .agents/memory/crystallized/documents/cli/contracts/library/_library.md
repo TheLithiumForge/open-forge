@@ -1,7 +1,7 @@
 ---
 open-forge:
   description: Route the accepted current Workspace Library list, inspect, attach, sync, and detach contracts
-  responsibility: Provide Library group help and route child contracts without defining operation behavior
+  responsibility: Provide Library group help, define the shared source-root boundary, and route child contracts without defining operation behavior
   tags: [Memory, Crystallized, CLI, Release, Command, Contract, Library, Workspace, CurrentTruth]
 ---
 
@@ -32,8 +32,7 @@ command or alias is implied by this group.
 
 Workspace Libraries register a contained source root for one consumer workspace
 and recursively expose eligible source files below a recorded destination root
-through individual relative file links. No specially named source child is
-required. Optional Attach `--to` defaults to the workspace root (`.`). The source root and the consumer workspace retain separate identities.
+through individual relative file links. The [Source Root](#source-root) rules below define that root. Optional Attach `--to` defaults to the workspace root (`.`). The source root and the consumer workspace retain separate identities.
 Library registrations come from the `libraries` claims in
 `.agents/open-forge.lock.json`, alongside separate Framework and Extension claims.
 Each Library records its ID, source root, destination root, source-relative
@@ -50,6 +49,32 @@ the shared [Result Coordinates](../shared/result-coordinates/interface.md), and
 the shared source-ID derivation in [CLI Source References](../shared/source-references/interface.md).
 They do not acquire a lock, create recovery state, or mutate a workspace,
 record, source, or link.
+
+### Source Root
+
+These rules apply to List, Inspect, Attach and Sync. [Detach](detach/behavior.md)
+does not require the source root to exist.
+
+The source root is a non-empty canonical portable workspace-relative directory,
+strictly contained by the selected workspace lexically and physically. It has
+no absolute, empty, backslash, `.` or `..` segment and no portable alias. Every
+ancestor and the selected root must be a real ordinary directory, without
+symlink, junction or reparse ancestry. No specially named child is required.
+The selected directory itself scopes the recursively discovered eligible files.
+
+An absent or non-directory source root is `invalid-input` for Attach. For an existing
+registration, unavailable or missing source facts make Inspect or Sync
+`incomplete`; a readable non-directory root is `invalid-input`. Unsafe containment,
+linked ancestry or ambiguous identity is `blocked`. List reports only bounded
+root availability and does not enumerate descendants. An incomplete source is
+never an empty source inventory.
+
+The consumer workspace and its existing ordinary `.agents` control directory
+remain consumer-owned. These operations do not create or replace either root.
+The destination root may be an ancestor of a contained source root, including
+`.`. Actual destination leaves and every mutation target must remain outside
+all selected and registered source trees. This per-leaf check preserves source
+contents without forbidding workspace-root projection.
 
 ## Child Contract Sets
 

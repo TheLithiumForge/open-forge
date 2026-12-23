@@ -6,15 +6,13 @@ open-forge:
 
 # find: scenario collection
 
-These are reviewed user outcomes. Selection does not mean execution passed. Improved targets remain subject to flow validation before new tests. Deferred cases retain only their identity and reason; they are not adopted specifications.
-
-**Who:** A maintainer using Open Forge through the public CLI, without knowing its implementation or internal state model.
+See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
 
 **Goal:** Find the material I asked for and distinguish no matches from material that could not be searched.
 
 Existing baseline: [Interface](../../../contracts/find/interface.md), [Behavior](../../../contracts/find/behavior.md). Exact interface and output differences must be reconciled before implementation.
 
-See [scenario conventions](../_scenarios.md) and the [complete assessment](../../assessment.md).
+See the [complete assessment](../../assessment.md).
 
 ## C09-01
 

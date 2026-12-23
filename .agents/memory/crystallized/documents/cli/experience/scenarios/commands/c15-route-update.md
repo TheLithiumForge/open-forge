@@ -6,15 +6,13 @@ open-forge:
 
 # route update: scenario collection
 
-These are reviewed user outcomes. Selection does not mean execution passed. Improved targets remain subject to flow validation before new tests. Deferred cases retain only their identity and reason; they are not adopted specifications.
-
-**Who:** A maintainer using Open Forge through the public CLI, without knowing its implementation or internal state model.
+See [how to read these cases and who the shared actor is](../_scenarios.md#reading-the-cases).
 
 **Goal:** Change the metadata I selected, while keeping authored content and unrelated fields.
 
 Existing baseline: [Interface](../../../contracts/route/update/interface.md), [Behavior](../../../contracts/route/update/behavior.md). Exact interface and output differences must be reconciled before implementation.
 
-See [scenario conventions](../_scenarios.md) and the [complete assessment](../../assessment.md).
+See the [complete assessment](../../assessment.md).
 
 ## C15-01
 
@@ -464,4 +462,4 @@ The complete supplied description and valid tags allow Route Update to create ro
 
 ## Task 86 Runtime Expectations
 
-Drafts, damaged or invalid bundles, and unavailable recovery coverage produce warnings. Verified final bundles from earlier runs are normal retained evidence and produce no warning in writing commands. Historical artifacts never veto unrelated work. Current target, ownership, permission, plan and expected-state checks still apply. The current operation must prepare and verify its own required recovery bundle before effects. Historical paths remain separate from that preparation and remain unchanged.
+Check warnings about earlier recovery data against [Recovery History In Writing Commands](../../../shared-operation-contract.md#recovery-history-in-writing-commands).

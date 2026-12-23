@@ -38,6 +38,17 @@ contract files define reusable input and output coordinates once. A
 command-local Interface states how that shared meaning applies to its own
 operation without copying it.
 
+### Executable Wording References
+
+The typed factories linked in an Interface's `Executable Wording References`
+section own its exact wording. Selection, output coordinates and behavioral
+requirements remain in that Interface and its existing semantic owners. The
+independent fixture preserves the original reviewed message forms. The [Index
+Interface](contracts/index-candidate/interface.md#executable-wording-references)
+states one exception for its maintenance wording. The [CLI
+Architecture](architecture.md#accepted-modularization-target) defines the
+reference markers.
+
 ## Behavior Contract
 
 A Behavior Contract defines how a conforming implementation resolves, executes,
