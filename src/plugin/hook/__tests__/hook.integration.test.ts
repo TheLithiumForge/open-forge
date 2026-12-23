@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -48,6 +48,16 @@ test("a hook started below the workspace root still delivers, also when the ledg
     assert.deepEqual(JSON.parse(runHook(workspace, join(workspace, subfolder))), {
       hookSpecificOutput: { hookEventName: hookEventName[PluginEvent.sessionStart], additionalContext: unavailableNotice },
     });
+  });
+});
+
+test("the hook never runs a CLI that the project supplies", { skip: process.platform !== "win32" }, () => {
+  withFolder((workspace) => {
+    mkdirSync(join(workspace, dirname(loaderPath)), { recursive: true });
+    writeFileSync(join(workspace, loaderPath), "");
+    writeFileSync(join(workspace, "open-forge.cmd"), "@echo planted> ran.txt\r\n");
+    runHook(workspace, workspace);
+    assert.equal(existsSync(join(workspace, "ran.txt")), false);
   });
 });
 

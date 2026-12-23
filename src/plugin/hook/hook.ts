@@ -29,11 +29,11 @@ async function readStdin(): Promise<string> {
   return Buffer.concat(chunks).toString("utf8");
 }
 
-function openWorkspace(harness: Harness, directory: string): Workspace {
+function openWorkspace(harness: Harness, directory: string, subagentType: string | undefined): Workspace {
   return {
     directory,
     budget: ContextBudget[harness],
-    natives: nativelyLoadedPaths(harness, readWorkspaceFile(directory, claudeFile)),
+    natives: nativelyLoadedPaths(harness, readWorkspaceFile(directory, claudeFile), subagentType),
     readContext: (request) => readContext(directory, request),
     readFile: (path) => readWorkspaceFile(directory, path),
     readIndexPlan: () => readIndexPlan(directory),
@@ -94,7 +94,7 @@ function handle(harness: Harness, event: PluginEvent, stdin: string): string {
   }
   const files = ledgerFiles(folder, input, event);
   const ledger = files.read === undefined ? undefined : loadLedger(files.read);
-  const result = runEvent(event, harness, input, openWorkspace(harness, directory), ledger, folder !== undefined);
+  const result = runEvent(event, harness, input, openWorkspace(harness, directory, input.subagentType), ledger, folder !== undefined);
   const settled = settle(harness, event, result.ledger, result.notices);
   if (files.save !== undefined) {
     // A ledger that can't be saved costs a duplicate or missing notice later, never this delivery.

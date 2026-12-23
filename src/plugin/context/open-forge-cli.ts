@@ -107,6 +107,13 @@ export function cliOutput(run: Pick<SpawnSyncReturns<string>, "error" | "stdout"
   return run.error === undefined && typeof run.stdout === "string" ? run.stdout : undefined;
 }
 
+/**
+ * Windows looks for a program in the current folder before PATH, so a cloned
+ * project could supply its own `open-forge.cmd` and have the hook run it. This
+ * variable turns that lookup off for the shell and everything it starts.
+ */
+const noCurrentFolderLookup = { NoDefaultCurrentDirectoryInExePath: "1" };
+
 /** Run a fixed CLI command line in the workspace and return its stdout. */
 function runCli(directory: string, command: string): string | undefined {
   const timeout = remainingTimeout(process.uptime() * millisecondsPerSecond);
@@ -116,6 +123,7 @@ function runCli(directory: string, command: string): string | undefined {
   const run = spawnSync(command, {
     cwd: directory,
     encoding: "utf8",
+    env: { ...process.env, ...noCurrentFolderLookup },
     maxBuffer: maxOutputBytes,
     shell: true,
     timeout,
