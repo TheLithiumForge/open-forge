@@ -84,9 +84,13 @@ for (const targets of [AllTargets, ["osx-x64", "win-x64"]] as const)
     assert.throws(() => readReleasePublications(root, releaseDirectory, { ...source, sha: "b".repeat(40) }, version), AssertionError);
     assert.throws(() => readReleasePublications(root, releaseDirectory, source, "0.1.0-beta.2"), AssertionError);
     writeFileSync(join(root, ThirdPartyNotices), "changed notices");
+    assert.throws(() => collectPackages(input, output, sha, version, targets, root), /Portable third-party notices do not match the source/u);
     assert.throws(() => readReleasePublications(root, releaseDirectory, source, version), AssertionError);
     assert.throws(() => releaseWheels(root, releaseDirectory, source, version), AssertionError);
     copyFileSync(join(repository, ThirdPartyNotices), join(root, ThirdPartyNotices));
+    writeFileSync(join(root, "LICENSE"), "changed license");
+    assert.throws(() => collectPackages(input, output, sha, version, targets, root), /Portable license does not match the source/u);
+    copyFileSync(join(repository, "LICENSE"), join(root, "LICENSE"));
     preparePyPI(root, releaseDirectory, source, version);
     assert.deepEqual(readdirSync(join(root, PyPIOutput)).sort(), targets.map((target) => wheelName(pythonVersion(version), target)).sort());
     const plan = readReleasePlan(root, releaseDirectory, source, version, ReleaseTarget.all, "beta", true);

@@ -61,7 +61,9 @@ for (const platform of ExpectedPlatforms) {
       const licenseBytes = readFileSync(join(repositoryRoot, licenseName));
       assert.deepEqual(readFileSync(join(mainDirectory, licenseName)), licenseBytes);
       assert.deepEqual(readFileSync(join(platformDirectory, licenseName)), licenseBytes);
-      assert.deepEqual(readFileSync(join(platformDirectory, ThirdPartyNotices)), readFileSync(join(repositoryRoot, ThirdPartyNotices)));
+      // Buffer.equals keeps a failure cheap. A failing deepEqual on the notices builds a byte-by-byte diff that starved the CI runner.
+      const stagedNotices = readFileSync(join(platformDirectory, ThirdPartyNotices));
+      assert.ok(stagedNotices.equals(readFileSync(join(repositoryRoot, ThirdPartyNotices))), `The staged ${platform.runtime} ${ThirdPartyNotices} differs from the repository's.`);
       assert.equal(existsSync(join(stageRoot, AliasDirectory, ThirdPartyNotices)), false, "The alias carries only a forwarding launcher, so it needs no notices.");
       assert.equal(readFileSync(join(mainDirectory, readmeName), "utf8"), packageReadme(readFileSync(join(repositoryRoot, readmeName), "utf8")));
       if (process.platform !== "win32") {
