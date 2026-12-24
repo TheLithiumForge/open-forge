@@ -8,15 +8,13 @@ open-forge:
 
 **Who:** A maintainer moving between repositories and subdirectories.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Starting point
 
 TWO-WORKSPACES with healthy A, malformed B, and an uninstalled subdirectory inside A.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                    | Scenario                                             | State passed forward                                                      |
 | ---: | --------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -36,7 +34,3 @@ Scenarios: [C05-07](../scenarios/commands/c05-index.md#c05-07).
 ## Final result
 
 Every result and potential effect belongs to the directory the user selected.
-
-## Verification
-
-Observe the resulting files and links independently of printed output. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome/state/communication verdicts in a run record. Carry real state between steps; fork only at an explicit alternative.

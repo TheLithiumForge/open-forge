@@ -7,6 +7,10 @@ open-forge:
 
 # route list Behavior Contract
 
+Route List resolves each starting source before enumerating its descendants.
+
+See the [Route rules](../_route.md#shared-rules). The [Interface](interface.md) defines inputs and results. List is stateless and read-only. It returns one typed result without a mutation phase, receipt, cache, persistent reverse index or hidden `index` call.
+
 ## Workspace Layout
 
 Carry the observed layout through inventory, loader selection and included-source projection. Preserve aliases and conditions when reconstructing the catalogue.
@@ -14,28 +18,7 @@ Carry the observed layout through inventory, loader selection and included-sourc
 Use the retained outside observations for inventory admission and relevant
 diagnostics. Keep registration, listing, availability and effective loading
 separate. Preserve every authored row and first-reaching effective policy.
-Derive `maintenanceRoot` only from an ordinal registration match on an already
-represented logical coordinate. It grants no selection, loading, ownership or
-permission. Omission preserves primary and file-only presentation. Do not infer
-an available source or restore a Loader row from registration alone.
-
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout).
-
-## Status And Authority
-
-This is the accepted current Crystallized Behavior Contract for `open-forge route
-list`. It defines how a conforming implementation resolves and reports the
-Interface Contract without selecting a runtime, parser, library, storage model,
-or generated-index implementation. The [Interface Contract](interface.md) owns
-the public vocabulary and observable shape. The shared [CLI Source References](../../shared/source-references/interface.md)
-and [Global CLI Flags](../../shared/global-flags/interface.md) contracts own
-their shared input and presentation meaning.
-
-The operation is read-only and stateless. The merged native CLI implements it;
-implementation and executable evidence are tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md). Its behavior ends at one typed result;
-it has no mutation phase, receipt, cache, persistent reverse index,
-or hidden `index` invocation.
+See [outside sources](../_route.md#outside-sources) for `maintenanceRoot` and how registration affects loading. Never restore a Loader row from registration alone.
 
 ## Conformance Model
 

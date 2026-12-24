@@ -15,8 +15,8 @@ To connect a code comment to a rule, put `@open-forge <path> <text>` first in th
 
 Start with the base Framework. Later flows use Documents from Project Documents,
 and Decisions and their Template from Planning. `development-toolkit` installs
-both. Essentials leaves Templates out, so restore that category before installing
-Planning or the toolkit when their Templates are wanted.
+both. If your setup leaves out Templates, as Minimal and Essentials do,
+[restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get their starters.
 
 ## Set up a workspace
 
@@ -104,17 +104,18 @@ Review the settings registration, Loader row and any missing canonical catalogue
 open-forge route include docs
 ```
 
-The catalogue is `docs/_docs.md`. An existing catalogue keeps its bytes. Use exact source references with filenames, such as `./docs/_docs.md`, when previewing Index or another supported route command. A file Include instead lists one document without granting folder maintenance.
+The catalogue is `docs/_docs.md`. Use exact source references with filenames, such as `./docs/_docs.md`, when previewing Index or another supported route command.
 
-Deleting the Loader row leaves a maintained but unlisted registration. Bare Index leaves that tree alone, while `open-forge index ./docs/_docs.md --dry-run` previews explicit maintenance without relisting it. Folder Exclude removes the registration and matching rows without deleting content. Move stays within one registration, and required foreign rewrites block Move or Remove. Registration adds no package ownership or implicit destination permission. The [outside-route reference](/guides/cli#outside-routes) covers compatibility anchors, exclusions and recovery.
+If you delete the Loader row, the folder stays registered but unlisted. Bare Index then leaves that tree alone, while `open-forge index ./docs/_docs.md --dry-run` previews explicit maintenance without relisting it. To stop maintaining the folder, run `open-forge route exclude docs`, which deletes no content.
+
+[Your own docs](../getting-started/your-own-docs.md#include-a-folder) explains what registration does and doesn't grant. The [outside-route reference](/guides/cli#outside-routes) covers each command inside the folder, exclusions and recovery.
 
 ## Change the installed routes
 
 Use this to add a category, change sharing choices, or restore missing packaged
 scaffolding. To restore only one left-out built-in category, use
-[`route init <category> --framework`](/guides/cli#route-init), previewed with
-`--dry-run` first. `open-forge install --configure` is the interactive way to
-change several setup choices.
+[`route init <category> --framework`](/guides/cli#route-init). To change several
+setup choices interactively, run `open-forge install --configure`.
 
 1. Preview this repeatable change to the current selection.
 
@@ -137,17 +138,10 @@ change several setup choices.
    ```
 
    Check `.agents/guidance/_guidance.md` and the Working rules in `.gitignore`.
-   Index leaves private child files out of shared Entries. Find and explicit
-   Context requests can still read them locally. Files already tracked by Git
-   stay tracked.
 
-Custom Remove omits supplied defaults and releases their Framework management.
-Existing files, notes, and overwrite companions remain routable. Explicit
-configuration can restore eligible missing defaults after a checkout, with or
-without a lock file, while preserving authored files and narrower omissions.
-Missing private notes need your own copy or backup. See
-[installation](../getting-started/installation.md#configure-an-existing-workspace)
-and [setup choices](/guides/cli#setup-choices).
+[Installation](../getting-started/installation.md#choose-the-installed-routes) explains what each
+choice does to existing files and what stays private. [Setup choices](/guides/cli#setup-choices)
+covers every row and restoring defaults after a checkout.
 
 ## Choose an Extension when you need one
 
@@ -157,7 +151,7 @@ includes Project Documents, Planning, Flows and Scenarios, Development, and thei
 Workflow Support dependency. The [catalogue](../extensions/index.md) explains
 each package.
 
-1. Restore Templates before installing the toolkit on Essentials.
+1. Restore Templates if your setup left them out.
 
    ```sh
    open-forge route init templates --framework --dry-run
@@ -191,13 +185,10 @@ each package.
    Continue when `templates/planning/decision` is listed and the Documents and
    Decisions entrypoints exist under `.agents/memory/crystallized/`.
 
-You can choose a smaller package, such as `planning`, instead. Restore Templates
-before its installation too. With no IDs, interactive Extension Install offers
-a package picker. For unattended apply, supply the IDs and `--automatic` after
-reviewing the preview. `--source <path>` selects a separate local package or
-catalogue. If Planning is already installed without its starters, restore
-Templates first, then preview and apply its update using the
-[restore and update procedure](../extensions/index.md#if-your-setup-leaves-out-templates). See
+You can choose a smaller package, such as `planning`, instead. With no IDs,
+interactive Extension Install offers a package picker. For unattended apply,
+supply the IDs and `--automatic` after reviewing the preview. `--source <path>`
+selects a separate local package or catalogue. See
 [Extension Install](/guides/cli#extension-install).
 
 ## Find out why an agent ignored a rule
@@ -237,11 +228,10 @@ assumes `directives/frontend/components` is an existing rule you wrote.
    request without `--dry-run`. Check Context again with the complete file set.
    Preserve unrelated tags and conditions when choosing the patch.
 
-Without known paths, exposed conditioned `LoadNow` and `KeepInMind` entries stay
-pending. Context returns incomplete, exit `3`. Other conditioned entries stay on
-demand. Neither command globally selects hidden ancestors or discovers code
-dependencies. Add related caller or test paths when they are part of the work.
-A file condition controls applicability, not permission to edit related files.
+If you leave out `--for` and a file that would otherwise load automatically has a
+condition, Context returns `incomplete`, exit `3`, and shows the pending conditions.
+Add related caller or test paths when they are part of the
+work. [Context](/guides/cli#context) gives the complete rules.
 
 ## Record something new
 
@@ -270,7 +260,7 @@ example starts from the base Framework and uses Planning's Decision Template.
 
    Continue when `templates/planning/decision` is listed. If Planning is already
    installed without its starters, use the
-   [restore and update procedure](../extensions/index.md#if-your-setup-leaves-out-templates).
+   [restore and update procedure](/guides/extensions#if-your-setup-leaves-out-templates).
 
 2. Search for an existing answer and preview a new record if needed.
 
@@ -303,8 +293,8 @@ example starts from the base Framework and uses Planning's Decision Template.
 
 Use this when a file belongs in a narrower scope. Here `billing` is a Document
 you wrote in the Documents category supplied by Project Documents. If the category
-is missing, follow the reviewed Extension flow with `project-documents` as the
-package ID. Restore Templates before installing it on Essentials too, since its
+is missing, follow the [Extension flow](#choose-an-extension-when-you-need-one) with
+`project-documents` as the package ID. Restore Templates first there too, since its
 workflow guides link to the supplied Document Templates.
 
 1. Inspect incoming links and preview the destination scope.
@@ -336,14 +326,12 @@ workflow guides link to the supplied Document Templates.
 
 To delete instead, preview and review [`route remove`](/guides/cli#route-remove),
 then apply the same request. It records the removal and turns supported incoming
-links into plain text. Move and Remove scan supported workspace Markdown, retain
-tracked-file coverage, and include private routes in both primary content locations. Ignored files outside
-the primary content locations stay unchanged. See the [reference scan rules](/guides/cli#reference-scans-for-moves-and-removals)
-for Git exclusions, fallback behavior, and debug counts.
+links into plain text. The [reference scan rules](/guides/cli#reference-scans-for-moves-and-removals)
+say which files Move and Remove read and which ones they leave unchanged.
 
 ## Keep the workspace healthy
 
-Use this after manual edits, a merge, or a Status warning. When Git retains the old file's committed content, Index and Repair work in either order. Without Git, run Repair first while old Entries still record the file's metadata.
+Use this after manual edits, a merge, or a Status warning. Run Repair before Index, because Repair can need the old Entries to recognize a renamed file. [After you edit files by hand](/guides/cli#after-you-edit-files-by-hand) says when the order doesn't matter.
 
 1. Diagnose the current workspace and preview safe repairs.
 
@@ -365,10 +353,7 @@ Use this after manual edits, a merge, or a Status warning. When Git retains the 
    Review missing metadata, new entrypoints, and Entries changes. Automatic Repair selects only currently
    safe corrections. To choose a target yourself, use interactive Repair or
    the [explicit relink procedure](/guides/cli#repair) as a separate reviewed task.
-   When Repair cannot ask in the current session, it lists copyable
-   `--relink ... --automatic` commands for the possible targets.
-   Interactive Repair explains candidate targets and lets you leave a link
-   unchanged. Remaining broken links stay in the result. For Library recovery,
+   Remaining broken links stay in the result. For Library recovery,
    choose one step or leave all recovery steps out, then review the plan.
 
 3. Apply the navigation plan and verify the result.
@@ -378,11 +363,11 @@ Use this after manual edits, a merge, or a Status warning. When Git retains the 
    open-forge doctor
    ```
 
-   Check the corrected destinations and rebuilt Entries. Repair refreshes navigation affected by its corrections. Index completes unrelated new notes and folders. Follow any reported target choice or manual edit before checking Doctor again. See [After you edit files by hand](/guides/cli#after-you-edit-files-by-hand) for the full procedure. Agents use Entries to discover files. Keep
-   shared Entries current after manual edits. Private routes intentionally omit
-   their child files from shared Entries. Find can still discover those local files.
+   Check the corrected destinations and rebuilt Entries. Follow any reported target
+   choice or manual edit before checking Doctor again. Agents use Entries to discover
+   files, so keep shared Entries current after manual edits.
 
-Repair keeps managed files protected. Follow their reported managing Update or authoring action. A partial result states what changed and what remains. Copyable commands retain the selected workspace. A Git timeout asks you to retry before editing a possibly renamed link.
+If a finding names a managed file, follow its reported Update or authoring action. If Git times out, retry before editing a possibly renamed link.
 
 ## Take a Framework update
 
@@ -442,7 +427,7 @@ records an exclusion, so later updates keep it removed.
    ```
 
    Review deleted files, detached links, and the exclusion in
-   `.agents/open-forge.json`. On Essentials, an already omitted category may
+   `.agents/open-forge.json`. A category your setup already left out may
    need no file deletion.
 
 2. Apply and check the removed category and settings.
@@ -457,10 +442,7 @@ records an exclusion, so later updates keep it removed.
    review it, then apply without `--dry-run`.
 
 Removing `development-toolkit` leaves its dependency packages installed. Apply
-that removal before previewing further dependency removals. An Extension Remove
-preview's next command applies the selected removal. The applied result supplies commands for
-the dependencies. Preview each further removal before applying it. A
-dependency cannot be removed while a retained package needs it. See
+that removal first, then preview each further removal its result suggests. See
 [Extension Remove](/guides/cli#extension-remove).
 
 ## Share rules across repositories
@@ -470,7 +452,7 @@ files in a contained folder, such as a Git submodule. This example assumes
 `vendor/team-rules/.agents/guidance/team/review.md` is a reviewed source file.
 Its destination needs an existing route.
 
-1. Restore Guidance first if Essentials left it out.
+1. Restore Guidance first if your setup left it out.
 
    ```sh
    open-forge route init guidance --framework --dry-run
@@ -502,8 +484,7 @@ Its destination needs an existing route.
    Check the relative link at `.agents/guidance/team/review.md` and its Entries
    listing. Source files stay in the shared folder. This example keeps local
    links out of ordinary Git commits because the source folder is the versioned
-   copy. Interactive Attach offers that choice with No as the default. Use
-   `--git-ignore false` to leave ignore rules unchanged.
+   copy. Use `--git-ignore false` to leave ignore rules unchanged.
 
 3. After adding or removing a source file, preview and review synchronization.
 
@@ -541,16 +522,8 @@ grant above is saved for later operations. Add destination grants when files lan
 outside the primary content locations. Library Detach and removal release their owned ignore rules.
 See [Library permissions](/guides/cli#keep-projected-links-out-of-git).
 
-If an interactive operation asks to change paths outside the primary content locations, key mode
-starts focused on `Allow once`. Press Enter to approve only this run, or
-deliberately choose `1. Allow always` to save the displayed grant. Line mode
-accepts `always`, `once`, or `cancel`, and an empty line cancels.
-
-On Windows, Inspect, List, Doctor, or Sync may report unreadable legacy links
-whose on-disk targets use forward slashes. Follow the reported detach command,
-remove only that Library ID from `removedLibraries` in `.agents/open-forge.json`,
-then use the reported attach command with the same options. Preview and review
-each operation first. Source files stay intact. See
+If an operation asks for permission to change a path, [permission prompts](/guides/cli#permission-prompts)
+explains the choices. If a command reports unreadable legacy links on Windows, follow
 [recreate legacy Windows links](/guides/cli#recreate-legacy-windows-links).
 
 ## Automate it
@@ -572,6 +545,6 @@ Next: [Command reference](/guides/cli#command-index).
 
 ## Work in separate worktrees
 
-Each directory has its own `.open-forge-state/` lock and recovery store. A sandbox needs workspace write access. A leftover lock file does not mean a command is running.
+Each worktree is a workspace of its own, with its own lock and recovery store in `.open-forge-state/`.
 
-Use `open-forge status --detail full` or `open-forge doctor --detail full` to inspect workspace and legacy recovery stores. Preview `open-forge cleanup --dry-run` before removing evidence. Eligible local cleanup can proceed when the legacy store is unavailable. See [worktrees and sandboxes](/guides/cli#worktrees-sandboxes-and-the-runtime-folder).
+Use `open-forge status --detail full` or `open-forge doctor --detail full` to inspect the recovery stores. Preview `open-forge cleanup --dry-run` before removing evidence. [Worktrees and sandboxes](/guides/cli#worktrees-sandboxes-and-the-runtime-folder) covers locks, the access a sandbox needs and the older per-user store.

@@ -9,13 +9,13 @@ open-forge:
 
 ## Source
 
-[`src/extensions/planning/content/.agents/memory/crystallized/decisions/_decisions.md`](../../../../../../../../../src/extensions/planning/content/.agents/memory/crystallized/decisions/_decisions.md) is the canonical installed source for the optional Planning Extension's Decisions `entrypoint`. The repository [Decisions `entrypoint`](../../../../../../decisions/_decisions.md) dogfoods the base contract and adds repository decisions through generated `Entries`. A user-owned [overwrite](../../../../../../decisions/_decisions.overwrite.md) adds the repository-only knowledge-role helper without changing the installable payload.
+[`src/extensions/planning/content/.agents/memory/crystallized/decisions/_decisions.md`](../../../../../../../../../src/extensions/planning/content/.agents/memory/crystallized/decisions/_decisions.md) is the canonical installed source for the optional Planning Extension's Decisions `entrypoint`. Its repository counterpart is the [Decisions `entrypoint`](../../../../../../decisions/_decisions.md). A user-owned [overwrite](../../../../../../decisions/_decisions.overwrite.md) adds the repository-only knowledge-role helper without changing the installable payload.
 
 The [Crystallized state contract](../../../../../framework/memory/crystallized.md) defines the role of Decisions inside accepted durable Memory. The [accepted-state relationship contract](../../../../../framework/truth.md#current-views-decisions-and-history) defines how rationale links to current results without competing with them.
 
 ## Contract
 
-- The title is followed by `## What was chosen, why, and what follows from the choice?` and a short paragraph describing the folder.
+- The question is `## What was chosen, why, and what follows from the choice?`.
 - Frontmatter uses #Extension, #Memory, #Decision, and #CurrentTruth to classify this Planning route.
 - Decisions record important accepted choices, why they were made and which applicable authority accepted them. Unaccepted proposals stay in candidate routes.
 - The source for the current behavior, record, route, code, or external state defines the result and may link back to the Decision for why
@@ -27,6 +27,5 @@ The [Crystallized state contract](../../../../../framework/memory/crystallized.m
 
 ## Verification
 
-- Use the [payload integrity checks](../../../_payload.md#verification) for the Planning Extension source and metadata rendering.
 - Compare the packaged and repository category rules outside Entries. Verify the repository-only overwrite remains adjacent and its helper does not enter the shipped source.
 - Review accepted authority, focused rationale and links to current results manually. Confirm Core alone has no Decisions category.

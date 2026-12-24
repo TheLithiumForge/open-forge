@@ -9,13 +9,13 @@ open-forge:
 
 ## Source
 
-[`src/open-forge/.agents/directives/_directives.md`](../../../../../../../src/open-forge/.agents/directives/_directives.md) is the canonical installed Directives entrypoint. The repository [Directives entrypoint](../../../../../../directives/_directives.md) dogfoods the same authored contract and may add local generated entries.
+[`src/open-forge/.agents/directives/_directives.md`](../../../../../../../src/open-forge/.agents/directives/_directives.md) is the canonical installed Directives entrypoint. Its repository counterpart is the [Directives entrypoint](../../../../../../directives/_directives.md).
 
 The [current Directive contract](../../../framework/primitives/directives.md) defines the coherent activation, authority, scope, and file model.
 
 ## Contract
 
-- The title is followed by `## What behavior is required in this scope?` and a short paragraph describing the folder.
+- The question is `## What behavior is required in this scope?`.
 - Frontmatter uses #LoadNow, #Core, and #Directive so the `root route` enters baseline context with its primitive type visible
 - When its loader row is enabled, #LoadNow reads its catalogue and applicable rule files in order.
 - Sibling Directives under the root apply across the workspace. A child catalogue narrows the scope. It may stay on demand, or carry #LoadNow and applicable file conditions when its rules must load automatically.
@@ -29,6 +29,5 @@ The file-format section of the [workspace guide](README.md) defines catalogue an
 
 ## Verification
 
-- Use the [payload integrity checks](../_payload.md#verification) for shipped bytes and frontmatter rendering.
 - [SourceLoadingClosureResolverTests](../../../../../../../src/cli/tests/unit/OpenForge.Cli.Core.UnitTests/Framework/Sources/Loading/SourceLoadingClosureResolverTests.cs) cover required loading and conditions. They do not validate the meaning of Directive prose.
-- Review the source for non-empty Instructions, #LoadNow rule files and the distinction between selected and automatically loaded child catalogues. Compare shared source and repository rules outside Entries.
+- Review the source for non-empty Instructions, #LoadNow rule files and the distinction between selected and automatically loaded child catalogues.

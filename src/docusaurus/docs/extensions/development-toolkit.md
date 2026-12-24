@@ -9,27 +9,22 @@ Install the common set for software work in one step. This package has no files 
 
 - **[Package ID](../glossary.md#package-id):** `development-toolkit`
 - **Depends on:** [Development](development.md), [Planning](planning.md), [Project Documents](project-documents.md), [Flows and Scenarios](scenarios.md)
-- **Startup visibility:** This package has no entries of its own. Required packages add the Memory categories and Work Records Pattern from Planning, the Documents category from Project Documents, and the `use-workflow` entry from Workflow Support. The files behind those entries stay on demand.
-
-These counts describe this package's own entries when their parent routes expose them in `Entries` and are read. Required packages add their own entries. Linked files stay on demand unless selected or required.
+- **[Startup visibility](index.md#startup-visibility):** This package has no entries of its own. Required packages add the Directives, Memory categories and Work Records Pattern from Planning, the Documents category from Project Documents, and the `use-workflow` entry from Workflow Support. The files behind those entries stay on demand.
 
 ## Install
 
-Package files follow your installation choices. Essentials leaves out Templates, so Extension starters are skipped. [Restore the Templates category](index.md#if-your-setup-leaves-out-templates) if you want those starters.
+Set up the [base Framework](../getting-started/installation.md) first.
 
-From your installed Open Forge workspace, preview the package and its required packages:
+If your setup leaves out Templates, as Minimal and Essentials do, [restore the category first](/guides/extensions#if-your-setup-leaves-out-templates) to get the starters. Minimal also leaves out `patterns`, `skills`, `memory/emerging` and `memory/working`. Restore the ones you want the same way to get the rest of the files.
+
+Preview the package in your workspace, review the plan, then apply it:
 
 ```sh
 open-forge extension install development-toolkit --dry-run
-```
-
-Review the plan. Then apply it:
-
-```sh
 open-forge extension install development-toolkit
 ```
 
-The CLI installs required packages from the same [catalogue](../glossary.md#catalogue). See the [Extension guide](/guides/extensions#install-an-extension) for scripts using `--automatic`, updates, removal, or a local source.
+[Install, update, remove](index.md#install-update-remove) covers required packages, scripts and local sources.
 
 ## Why it exists
 
@@ -37,13 +32,13 @@ These four packages are the common set for software work, and the Toolkit makes 
 
 ## What you get
 
-| Package                                   | Contribution                                                                                                                 |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| [Project Documents](project-documents.md) | The Documents Memory category, document starters, and the Vision and Architecture workflows                                  |
-| [Planning](planning.md)                   | Ideas, Analysis, Decisions, and Checkpoints Memory categories, the Work Records Pattern, starters, and the Planning workflow |
-| [Flows and Scenarios](scenarios.md)       | User Flow, Scenario, Scenario Collection, and Run Record starters                                                            |
-| [Development](development.md)             | Development, Debugging, and Review workflows                                                                                 |
-| [Workflow Support](workflows.md)          | The `use-workflow` Skill that selects and guides the workflows above, and a starter for writing your own                     |
+| Package                                   | Contribution                                                                                                                                          |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Project Documents](project-documents.md) | The Documents Memory category, document starters, and the Vision and Architecture workflows                                                           |
+| [Planning](planning.md)                   | Ideas, Analysis, Decisions, and Checkpoints Memory categories, the Planning Directives, the Work Records Pattern, starters, and the Planning workflow |
+| [Flows and Scenarios](scenarios.md)       | User Flow, Scenario, Scenario Collection, and Run Record starters                                                                                     |
+| [Development](development.md)             | Development, Debugging, and Review workflows                                                                                                          |
+| [Workflow Support](workflows.md)          | The `use-workflow` Skill that selects and guides the workflows above, and a starter for writing your own                                              |
 
 ## Separate choices
 

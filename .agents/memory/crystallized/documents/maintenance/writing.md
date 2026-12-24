@@ -13,7 +13,7 @@ Use this repository-only standard when writing or reviewing Open Forge text. Thi
 
 This standard does not define Markdown syntax, component behavior, code identifiers, external formats, quotations, or archived text. [Canonical Markdown Syntax](../framework/markdown/syntax.md) defines Markdown notation. The source for each component defines what its text must mean. The root [Writing Directive](../../../../directives/public-facing-writing.md) makes this standard mandatory for repository work. Use the [Open Forge Dictionary](helpers/dictionary.md) when choosing Open Forge terms.
 
-The [Loader](../../../../loader.md#working-with-the-user) defines shared concision requirements. This standard adds writing-specific requirements.
+The [Loader](../../../../loader.md#use-what-you-read) defines shared concision requirements. This standard adds writing-specific requirements.
 
 ## Choose The Voice
 
@@ -104,13 +104,11 @@ A `description` helps a reader decide whether to open the file.
 
 ### Responsibilities
 
-An optional `responsibility` helps an editor decide what belongs in the file by stating what it defines. Include it only when it adds a useful boundary beyond the route and description. It creates no authority or loading behavior.
+Include an optional `responsibility` only when it adds a useful boundary beyond the route and description. [Frontmatter](../framework/markdown/syntax.md#frontmatter) defines what it states and how it differs from a `description`.
 
 ### Category Openings
 
-Keep the category name as the level-1 title. Put its primary question in a level-2 heading immediately below it, followed by the definition and any necessary supporting explanation. Explain how the category helps answer that question.
-
-The question describes the category's role. It does not expand the entrypoint's responsibility or make the entrypoint define every answer beneath it. The heading has no special parsing or loading meaning and adds no metadata field.
+[Category Entrypoints](../framework/markdown/routes.md#category-entrypoints) defines where a category's name, primary question and definition stand, and what the question does not imply. After the question, explain how the category helps answer it.
 
 ### Essence And Summaries
 
@@ -124,7 +122,7 @@ An essence summary keeps only what a reader needs to understand the subject's id
 
 ## Sources And Links
 
-Follow the [Loader's source and relationship rules](../../../../loader.md#sources-and-acceptance). Keep enough meaning for each source to stand on its own. Repeat only the meaning needed at an independent entry boundary, such as the shared product summary in Vision and README.
+Follow the [Loader's source and relationship rules](../../../../loader.md#use-what-you-read). Keep enough meaning for each source to stand on its own. Repeat only the meaning needed at an independent entry boundary, such as the shared product summary in Vision and README.
 
 Name or link a standard `route` only when its role or direct relationship changes how the source is selected or used. A parent may name the standard child `routes` it exposes. Another source may name a directly related `route` only when omitting it would hide real behavior or a meaningful boundary. Name an exact path only for navigation, loading, validation, management, mutation, migration, or standard topology. Physical depth alone never justifies a reference. Otherwise, name the role or authoritative source that applies.
 

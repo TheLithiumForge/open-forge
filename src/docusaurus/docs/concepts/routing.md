@@ -3,9 +3,6 @@ title: Routing
 description: The loader, entrypoints, and Entries, and how an agent uses them to find context without reading everything.
 ---
 
-import Tabs from "@theme/Tabs"
-import TabItem from "@theme/TabItem"
-
 # Routing
 
 Routing is how an agent finds the right context. Instead of reading every file, it starts at the loader and follows short links whose descriptions tell it whether a branch is worth opening.
@@ -42,24 +39,21 @@ Every routed folder has exactly one [**entrypoint**](../glossary.md#entrypoint),
 
 An entrypoint has a predictable shape:
 
-<Tabs groupId="frontmatter-form">
-<TabItem value="root" label="Root" default>
-
 ```md title=".agents/patterns/_patterns.md (shortened, with an example entry)"
 ---
 description: Reusable default shapes for code, files, APIs, documents, and other work
-tags: [LoadNow, Core, Pattern]
+tags: [Core, Pattern]
 ---
 
 # Patterns
 
 ## What reusable shape makes related work easy to create and inspect?
 
-Patterns define reusable default shapes that make related work consistent...
+Each Pattern shows one reusable shape for code, files, naming, placement...
 
 ## Axioms
 
-- Check `Entries` when the work creates, changes, or reviews something with a visible structure.
+- Check these Entries when the work creates, changes or reviews something with a visible structure.
 - ...
 
 ## Entries
@@ -67,42 +61,7 @@ Patterns define reusable default shapes that make related work consistent...
 - [Keep API responses in one envelope shape](api-envelope.md) - #Pattern #API
 ```
 
-</TabItem>
-<TabItem value="scoped" label="Scoped">
-
-```md title=".agents/patterns/_patterns.md (shortened, with an example entry)"
----
-open-forge:
-  description: Reusable default shapes for code, files, APIs, documents, and other work
-  tags: [LoadNow, Core, Pattern]
----
-
-# Patterns
-
-## What reusable shape makes related work easy to create and inspect?
-
-Patterns define reusable default shapes that make related work consistent...
-
-## Axioms
-
-- Check `Entries` when the work creates, changes, or reviews something with a visible structure.
-- ...
-
-## Entries
-
-- [Keep API responses in one envelope shape](api-envelope.md) - #Pattern #API
-```
-
-</TabItem>
-</Tabs>
-
-### Frontmatter forms
-
-For [frontmatter](../glossary.md#frontmatter), choose root fields or an `open-forge:` mapping for your workspace. Both are readable in every workspace. New files follow `.agents/open-forge.json`. A missing `frontmatter` setting means scoped.
-
-When an `open-forge` mapping exists, root descriptions and tags belong to another tool. Open Forge does not merge them. `applyTo` is read at both locations, with equivalent sets counting once and conflicting sets rejected.
-
-The same precedence applies to `responsibility`. Frontmatter alone does not create a route. Native `SKILL.md` files keep their own metadata contract. [Loading and tags](loading-and-tags.md#frontmatter) explains the fields and how the workspace chooses its output form.
+The example uses root [frontmatter](../glossary.md#frontmatter). [Loading and tags](loading-and-tags.md#frontmatter) shows the scoped form and explains the fields. Frontmatter alone does not create a route.
 
 You can write a plain Markdown file inside a routed category and run `open-forge index`. It fills missing descriptions and category tags, creates missing entrypoints in nested folders, and updates Entries while keeping your content and supplied values. Preview with `--dry-run` first. [Manual edits](/guides/cli#after-you-edit-files-by-hand) covers renames and moves too.
 
@@ -134,8 +93,6 @@ An entrypoint with no children has a placeholder line so the section is never am
 ```
 
 `open-forge index` rebuilds `Entries` from the files' frontmatter. Without the CLI, update the list by hand whenever a file's path, description, or tags change.
-
-After a folder rename, Index keeps a compatibility entrypoint or renames a proven old canonical navigation file while preserving its rules. Without proof, Doctor explains how to keep the rules in the current entrypoint. Index completes only folders below existing roots and preserves exclusions and protected content.
 
 ## Documents outside the context folder
 

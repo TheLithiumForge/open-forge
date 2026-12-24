@@ -6,27 +6,21 @@ open-forge:
 
 # route update: scenario collection
 
-These are reviewed user outcomes. Selection does not mean execution passed. Improved targets remain subject to flow validation before new tests. Deferred cases retain only their identity and reason; they are not adopted specifications.
-
-**Who:** A maintainer using Open Forge through the public CLI, without knowing its implementation or internal state model.
+**Read with:** the [rules for every case](../_scenarios.md#reading-the-cases) and the `route update` [Interface](../../../contracts/route/update/interface.md) and [Behavior](../../../contracts/route/update/behavior.md).
 
 **Goal:** Change the metadata I selected, while keeping authored content and unrelated fields.
-
-Existing baseline: [Interface](../../../contracts/route/update/interface.md), [Behavior](../../../contracts/route/update/behavior.md). Exact interface and output differences must be reconciled before implementation.
-
-See [scenario conventions](../_scenarios.md) and the [complete assessment](../../assessment.md).
 
 ## C15-01
 
 **Situation:** Description changed
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show the old and new description and the bounded navigation update.
+**Disposition:** Added.
 
 ### Starting point
 
 notes.md has an older nonempty description and distinctive body.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -46,13 +40,13 @@ Compare body bytes and unrelated frontmatter; only authorized fields and generat
 
 **Situation:** Tags replaced
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Replace the complete tag list in the supplied order, rather than appending silently.
+**Disposition:** Added.
 
 ### Starting point
 
 The source has an ordered old tag list different from Guidance,Team.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -88,21 +82,17 @@ open-forge route update guidance/notes --responsibility ""
 
 **Reviewed target:** Remove only the responsibility key requested by the empty value. Preserve the existing description, tags, other metadata and authored body exactly; absent optional fields remain absent.
 
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 ## C15-04
 
 **Situation:** Template applied
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Copy the Template body while retaining destination metadata and independent ownership.
+**Disposition:** Added.
 
 ### Starting point
 
 The destination is eligible frontmatter-only content; templates/example has a distinctive body.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -122,13 +112,13 @@ Compare the exact eligible body result and verify the Template source remains un
 
 **Situation:** Template body protected
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Apply the allowed metadata change but explain that existing body content was kept and the Template body was not copied.
+**Disposition:** Added.
 
 ### Starting point
 
 The destination already has meaningful body text; supply a Template and a valid metadata change.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -148,13 +138,13 @@ Verify both halves: metadata changed, body byte-identical. Neither total success
 
 **Situation:** No change
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Say the source already has the requested values and nothing changed.
+**Disposition:** Added.
 
 ### Starting point
 
 Requested metadata already equals the existing supported values.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -174,13 +164,13 @@ Compare the exact file and parent entry; avoid formatting churn disguised as a n
 
 **Situation:** Dry run
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Show old-to-new values in future tense and No files were changed.
+**Disposition:** Added.
 
 ### Starting point
 
 Use a real metadata difference and a current parent list.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -206,7 +196,7 @@ Compare source bytes, parent bytes and recovery inventory.
 
 The source exists but no metadata or Template operation is supplied.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -218,21 +208,17 @@ open-forge route update guidance/notes
 
 **Reviewed target:** Explain that no change was requested and change nothing. Do not claim an update occurred or require metadata merely to turn the request into a mutation.
 
-### Verification
-
-Observe whether the reviewed target is achieved. Compare affected paths, relevant ownership and source bytes independently of the report. Preserve content outside the requested change. Record current disagreement as a failure or unresolved contract difference, not a new expectation.
-
 ## C15-09
 
 **Situation:** Unknown source
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the missing source without creating it.
+**Disposition:** Added.
 
 ### Starting point
 
 The source operand does not resolve.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -252,7 +238,7 @@ Verify no create fallback or parent-list addition.
 
 **Situation:** An ambiguous ID requires an exact path
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Stop without a write.
+**Disposition:** Added.
 
 ### Starting point
 
@@ -278,19 +264,19 @@ Compare both candidate files and their parents byte-for-byte. Confirm no prompt
 was attempted on a terminal or redirected input. A separately executed exact-path
 rerun uses the ordinary fields-changed scenario, not the blocked result above.
 
-**Execution constraint:** Use a genuine capability-appropriate terminal and preserve actual prompt/signal evidence.
+**Execution constraint:** `TERMINAL`.
 
 ## C15-11
 
 **Situation:** Lock held
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Explain the active operation without modifying metadata or navigation.
+**Disposition:** Added.
 
 ### Starting point
 
-LOCK holds this workspace during a real metadata change.
+The [lock is held](_commands.md#lock-held) during a real metadata change.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -300,25 +286,23 @@ open-forge route update guidance/notes --description "Current team operating not
 
 ### Expected result
 
-Explain the active operation without modifying metadata or navigation.
+Do not modify metadata or navigation.
 
 ### Verification
 
-Confirm actual lock ownership and byte-identical preservation.
-
-**Execution constraint:** Demonstrate live same-workspace lock ownership and release; a lock file alone is insufficient.
+Confirm byte-identical preservation.
 
 ## C15-12
 
 **Situation:** Write failed partial
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: State the completed portion and the real recovery status.
+**Disposition:** Added.
 
 ### Starting point
 
 Fail deterministically after one of the source/parent effects.
 
-Fixture: `ROUTES`. fixture recipe; not instantiated.
+Fixture: `ROUTES`.
 
 ### Steps
 
@@ -334,13 +318,13 @@ State the completed portion and the real recovery status.
 
 Verify the file and parent independently; a changed description does not prove navigation finished.
 
-**Execution constraint:** Establish a deterministic public process or real filesystem boundary and independently verify before/after effects; no timer-only or mocked-result proof.
+**Execution constraint:** `OBSERVED-BOUNDARY`.
 
 ## C15-13
 
 **Situation:** Cancel before any persistent effect
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Report cancellation with no changed files.
+**Disposition:** Added.
 
 ### Starting point
 
@@ -368,25 +352,23 @@ Record signal delivery and the process status. Compare the full selected fixture
 state and any settings/recovery locations. No signal or unproven delivery means
 this case is not run, not passed.
 
-**Execution constraint:** Establish a deterministic public process or real filesystem boundary and independently verify before/after effects; no timer-only or mocked-result proof.
+**Execution constraint:** `OBSERVED-BOUNDARY`.
 
 ## C15-S05
 
 **Situation:** Outcome 05
 
-**Disposition:** Deferred; not selected yet. Retained recovery matters, but this generic permutation has no demonstrated recovery-requiring plan or reliable post-success cleanup fault.
-
-**Required before reconsideration:** Prove this exact plan requires recovery and synchronize successful effects with denied cleanup of its positively identified bundle.
+**Disposition:** Deferred; not selected yet: no recovery fault.
 
 ## C15-S06
 
 **Situation:** Outcome 06
 
-**Disposition:** Added. Worth retaining as an independently checked user outcome: Name the unavailable required fact and its consequence.
+**Disposition:** Added.
 
 ### Starting point
 
-Use READ-DENIED on an actually required ordinary source, Template, route input or recovery fact for this operation. An ownership-only observation is not a required-input failure where this command’s explicit ownership contract says otherwise.
+See the state, expected result and verification of an [unavailable required input](_commands.md#unavailable-required-input).
 
 Fixture: `ROUTES`. controlled fixture required.
 
@@ -395,16 +377,6 @@ Fixture: `ROUTES`. controlled fixture required.
 ```text
 open-forge route update guidance/notes --template templates/example
 ```
-
-### Expected result
-
-Name the unavailable required fact and its consequence. Do not infer a complete empty inventory or apply a partial mutation plan.
-
-### Verification
-
-Prove the read failure and why this input is required. Verify known safe facts remain distinct from unknown values and that no target effect started.
-
-**Execution constraint:** Prove any denied read genuinely fails under the invoking account; missing or malformed metadata is not an I/O failure.
 
 ## C15-14
 
@@ -461,7 +433,3 @@ The complete supplied description and valid tags allow Route Update to create ro
 **State:** Inspect the created root fields and ordered tags, compare the original title and body bytes, and check the parent entry independently. Verify that settings bytes and unrelated files remain unchanged.
 
 **Output:** Check reported field changes and actual generated effects separately from preservation. The new metadata must come from the explicit values, without inferred descriptions or tags.
-
-## Task 86 Runtime Expectations
-
-Drafts, damaged or invalid bundles, and unavailable recovery coverage produce warnings. Verified final bundles from earlier runs are normal retained evidence and produce no warning in writing commands. Historical artifacts never veto unrelated work. Current target, ownership, permission, plan and expected-state checks still apply. The current operation must prepare and verify its own required recovery bundle before effects. Historical paths remain separate from that preparation and remain unchanged.

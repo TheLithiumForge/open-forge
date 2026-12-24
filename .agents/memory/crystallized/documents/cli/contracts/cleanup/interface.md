@@ -7,50 +7,25 @@ open-forge:
 
 # Cleanup Interface Contract
 
+`cleanup` deletes recognized final recovery bundles and drafts for the selected workspace.
+
+See the [shared rules](../_contracts.md#shared-rules).
+
 ## Workspace Layout
 
 Cleanup continues to inspect the fixed workspace and legacy recovery stores with a custom context folder. The folder choice adds no cleanup target.
 
-See the [shared layout contract](../../shared-operation-contract.md#workspace-layout). Path and transcript examples using `.agents` show the default layout.
-
-## Status And Authority
-
-This is the accepted current Crystallized Interface Contract for the
-root `open-forge cleanup` operation. It owns the public purpose, exact syntax,
-operand and flag boundary, recognized catalogue, consent, observable effects,
-statuses, output, errors, examples, non-goals, and public verification.
-
-The sibling [Behavior Contract](behavior.md) defines technology-neutral
-catalogue formation, planning, preflight, deletion, verification, and the
-narrow cleanup-specific recovery exception. The shared [Global CLI Flags
-Interface](../shared/global-flags/interface.md) defines the global flags once.
-The [Doctor Interface](../doctor/interface.md) and [Repair Interface](../repair/interface.md)
-remain authoritative for their read-only diagnosis and local-repair boundaries;
-cleanup does not invoke either operation.
-
-The [Shared Result Coordinates](../shared/result-coordinates/interface.md) define
-the accepted shared structured schema and process-status mapping. The [CLI
-Architecture](../../architecture.md) defines source and runtime boundaries,
-BCL-first filesystem structure, the workspace-lock boundary, and recovery
-identity relationships. This Interface Contract remains the authority for cleanup's public
-meaning. The development implementation provides this operation;
-[Task 20: Cleanup](../../../../../archived/cli-development/tasks/operations/cleanup.md)
-records its implementation and execution evidence. The CLI is available as a public beta.
-[CLI Distribution](../../distribution.md) records qualified platforms and published versions.
-[CLI Development](../../../../../working/cli-development/_cli-development.md) records current
-implementation and release work.
+For the checks before each deletion and the recovery exception, see the [Cleanup Behavior](behavior.md).
 
 ## Help
 
 The purpose sentence is: Delete recognized completed recovery bundles and drafts for the selected workspace.
 
-The public Usage line is:
+### Usage
 
 ```text
 open-forge cleanup [options]
 ```
-
-Follow the [shared help template](../shared/global-flags/interface.md#--help): common Examples, Behavior, generated Arguments when needed, full local Options once, one compact global-options block, additional Details when needed, shared Automation, and two-column Related commands. Details never repeats Behavior. Keep runnable examples on one logical line. Help does not change operand parsing or validation.
 
 ## Purpose And Operation Boundary
 
@@ -68,8 +43,6 @@ does not add a wizard or confirmation step. `--dry-run` is the only preview or
 review mechanism.
 
 ## Syntax
-
-The complete public command form is:
 
 ```text
 open-forge cleanup [--dry-run] [global flags]
@@ -113,46 +86,20 @@ delete flag. `--dry-run` is not an implicit plan command.
 
 ## Recognized Catalogue
 
-Read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals remain unknown when coverage is incomplete.
-
 | Artifact kind    | Candidate and eligibility facts                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Exact-name final | Semantic source-generated current schema-v1 validation, including the required immutable typed attribution, determines `Verified`, `Malformed`, `Unsupported`, or `Unavailable`. Only a `Verified` ordinary file is deletion-eligible. A readable ordinary `Malformed` final is reported as a warning, preserved, and may coexist with independently eligible removals; it is never deleted. Every other integrity or file-kind condition, including unsupported, unavailable, non-ordinary, unsafe, or unreadable state, is reported, preserved, and blocks deletion. |
 | Exact-name draft | An ordinary direct-child file is exact-name, path-only `Incomplete` support data, never a recovery preparation, and is deletion-eligible; observers do not inspect or use its bytes for attribution. A non-ordinary or otherwise unsafe exact-name draft is reported, preserved, and blocks deletion.                                                                                                                                                                                                                                                                  |
 
-A final is `Verified` only when the schema discriminator is exactly `1`, the
-manifest has valid immutable typed attribution, its typed entries use the
-admissible state pairs, and its ordered entries and payload bytes pass semantic
-validation. This includes a typed `ordinary-create` entry whose prior state is
-`Missing` and has no prior payload, and typed `relative-file-link-create` and
-`relative-file-link-delete` entries whose identity is the exact
-`relative-file-symbolic-link` kind and raw `/`-separated relative target;
-absolute targets are invalid.
-For a Library final, the attribution tuple is exactly `producer: library` with
-one of `operation: attach`, `operation: sync`, or `operation: detach`, and
-`subject.kind: workspace` with
-`subject.identity` equal to the selected workspace key. Cleanup validates these
-facts as recovery evidence only. It never resolves or follows a relative link,
-reads source bytes as payload, applies or restores an entry, invokes Repair, or
-deletes a Library projection, Library record, or source path. A schema-1 final
-without valid attribution is malformed/unattributed and remains preserved; it is
-not migrated, rewritten, repaired, adopted, or inferred. An unknown schema
-version is `Unsupported`. Cleanup recognizes only current schema-v1 and has no
-v2, dual reader, compatibility, or migration path. Attribution is an integrity
-fact, not deletion authority: Cleanup still requires the exact selected bucket
-and name, explicit cleanup intent, the same-workspace lease, under-lease
-re-enumeration, and final semantic revalidation.
+A final needs schema `1`, valid immutable [attribution](../../technical-designs/mutation-and-recovery.md#schema-v1-attribution-vocabulary), allowed state pairs and valid ordered entries and payloads. A missing or invalid attribution makes a schema-1 final `Malformed`. An unknown version is `Unsupported`. Cleanup accepts no unknown value or fallback attribution. Never infer attribution, migrate, rewrite, repair or adopt a final. Cleanup recognizes only current schema v1. It has no v2, second reader, compatibility path or migration path.
 
-The exact schema-v1 attribution vocabulary, valid producer/operation/subject
-combinations, and required non-null workspace identity are defined by the
-[Mutation And Recovery Technical Design](../../technical-designs/mutation-and-recovery.md#schema-v1-attribution-vocabulary).
-Cleanup accepts no unknown value or fallback attribution.
+For a Library final, require `producer: library` and operation `attach`, `sync` or `detach`. The subject kind must be `workspace` and its identity must equal the selected workspace key. An `ordinary-create` entry has prior state `Missing` and no prior payload. For `relative-file-link-create` and `relative-file-link-delete`, require the exact `relative-file-symbolic-link` kind and raw relative target with `/` separators. Reject absolute targets.
+
+These facts check integrity only. Deletion also requires the exact bucket and name, cleanup intent, the same-workspace lease, a fresh enumeration under that lease and final semantic validation. Cleanup never extracts, resolves or follows a recorded link, reads source bytes as payload, applies or restores an entry, calls Repair or deletes a Library projection, Library record or source path.
 
 Semantic final validation may stream each ZIP payload entry through fixed bounded
 buffers solely to validate the exact declared length and lowercase SHA-256.
-Prior-missing ordinary `Create` entries and relative-file-link `Create` and
-`Delete` entries have no source payload. Link validation uses only the recorded
-kind and raw `/`-separated relative target.
+These create and link entries have no source payload. Link validation uses only the recorded kind and raw `/`-separated relative target.
 Cleanup never extracts, discloses, renders, logs, returns, retains, or
 materializes payload bytes, and validation memory remains independent of payload
 size.
@@ -199,11 +146,7 @@ deterministic deletion plan per store before effects. Each catalogue includes ev
 named final or draft path and its observed kind and integrity condition. The plan
 includes only verified final ordinary files and ordinary exact-name drafts, with
 the required same-workspace lease boundary, deletion verification condition, and
-result effect. A readable ordinary `Malformed` final is retained as a warning
-preservation entry and does not block independently eligible deletions; it is
-never a deletion entry. Unsupported, unavailable, unreadable, non-ordinary,
-unsafe, or changed exact-name candidates remain reported and preserved and
-block all deletion in that store.
+result effect. Apply the [eligibility rules](#recognized-catalogue) separately in each store. If an exact-name candidate has changed, report it, keep it and stop deletion in that store.
 
 `--dry-run` uses the same candidate catalogue, plan, deterministic ordering,
 expected-state facts, and preflight as application. It lists every exact-name
@@ -250,38 +193,25 @@ association and valid current-v1 attribution are required to verify a final.
 They are not required to catalogue a draft or an invalid final.
 The catalogue is a direct-child read, not a recursive workspace scan.
 
-Read the workspace store at `.open-forge-state/recovery/v1/<workspace key>/` and the legacy per-user store separately, in that order. Reads create neither store and never probe lock writability. An absent store is an available empty catalogue. Unavailable coverage is not an empty catalogue. Keep readable candidates when the other store is unavailable. Preserve store identity, exact paths, integrity and causes. Aggregate totals remain unknown when coverage is incomplete.
-
-Only verified final ordinary files and ordinary exact-name drafts that pass final
-under-lease validation are eligible. A bundle is not a restore source: Cleanup
-never extracts, binds, restores, rolls back, or compensates for target effects.
-It may report a bundle for an original workspace path after a workspace move,
-but it never binds that bundle to the newly selected path. A readable ordinary
-`Malformed` final remains reported and preserved as a warning and does not
-block independently eligible removals. Unsupported, unavailable, unreadable,
-non-ordinary, unsafe, or changed exact-name candidates remain reported and
-preserved and block deletion. Unknown, mismatched, differently keyed, or
-differently named items remain outside the candidate set and untouched.
+Cleanup never extracts, binds, restores, rolls back, or compensates for target effects. After a workspace move, it can report a bundle for the original path. Unknown, mismatched, differently keyed or differently named items stay outside the catalogue and untouched.
 
 ## Human Output
 
-The command uses the shared native report. The default detail is `minimal`; `standard`, `full` and `debug` add the catalogue-defined facts. `--detail-filter <error|warning|info|all>` is repeatable and changes only the rendered detail. Use `--format text` for this text report. Primary result text for `completed`, `completed-with-warnings` and `incomplete` is on stdout; primary errors for `invalid-input`, `blocked`, `failed` and `cancelled` are on stderr. There is no `Status:` line.
-
 ### Statuses and headlines
 
-| Status                  | When                                                                                                | Headline                                                                                           | Exit | Stream |
-| ----------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---: | ------ |
-| completed               | empty catalogue                                                                                     | `No recovery data to remove.`                                                                      |    0 | stdout |
-| completed               | removed                                                                                             | `Removed <N> recovery bundles and <K> unfinished drafts.` (omit a zero part; singular forms)       |    0 | stdout |
-| completed (dry run)     | planned                                                                                             | `Would remove <N> recovery bundles and <K> unfinished drafts.`                                     |    0 | stdout |
-| completed-with-warnings | readable ordinary malformed final retained; any independently eligible items are handled separately | normal cleanup headline plus the retained-candidate warning                                        |    2 | stdout |
-| incomplete              | store could not be read completely                                                                  | `The recovery store could not be read completely. Nothing was removed.`                            |    3 | stdout |
-| invalid-input           | operand or bad flag                                                                                 | family                                                                                             |    4 | stderr |
-| blocked | Workspace lock acquisition failed | Use the cause-specific `workspace-lock-unavailable` wording in the [shared operation contract](../../shared-operation-contract.md#shared-message-families) | 5 | stderr |
-| blocked                 | unsupported, unavailable, unreadable, non-ordinary, unsafe, or changed candidate                    | Identifies the preserved candidate and its actual blocking cause; states that nothing was removed. |    5 | stderr |
-| blocked                 | catalogue changed under the lock                                                                    | `Cannot clean up: the recovery store changed while cleanup was running. Nothing was removed.`      |    5 | stderr |
-| failed                  | a deletion or verification failed after effects                                                     | `Cleanup stopped after removing <n> of <m> items.`                                                 |    1 | stderr |
-| cancelled               | Ctrl+C                                                                                              | `Cleanup was cancelled after removing <n> of <m> items.` / `... Nothing was removed.`              |  130 | stderr |
+| Status                  | When                                                                                                | Headline                                                                                                                                                   | Exit | Stream |
+| ----------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---: | ------ |
+| completed               | empty catalogue                                                                                     | `No recovery data to remove.`                                                                                                                              |    0 | stdout |
+| completed               | removed                                                                                             | `Removed <N> recovery bundles and <K> unfinished drafts.` (omit a zero part; singular forms)                                                               |    0 | stdout |
+| completed (dry run)     | planned                                                                                             | `Would remove <N> recovery bundles and <K> unfinished drafts.`                                                                                             |    0 | stdout |
+| completed-with-warnings | readable ordinary malformed final retained; any independently eligible items are handled separately | normal cleanup headline plus the retained-candidate warning                                                                                                |    2 | stdout |
+| incomplete              | store could not be read completely                                                                  | `The recovery store could not be read completely. Nothing was removed.`                                                                                    |    3 | stdout |
+| invalid-input           | operand or bad flag                                                                                 | family                                                                                                                                                     |    4 | stderr |
+| blocked                 | Workspace lock acquisition failed                                                                   | Use the cause-specific `workspace-lock-unavailable` wording in the [shared operation contract](../../shared-operation-contract.md#shared-message-families) |    5 | stderr |
+| blocked                 | unsupported, unavailable, unreadable, non-ordinary, unsafe, or changed candidate                    | Identifies the preserved candidate and its actual blocking cause; states that nothing was removed.                                                         |    5 | stderr |
+| blocked                 | catalogue changed under the lock                                                                    | `Cannot clean up: the recovery store changed while cleanup was running. Nothing was removed.`                                                              |    5 | stderr |
+| failed                  | a deletion or verification failed after effects                                                     | `Cleanup stopped after removing <n> of <m> items.`                                                                                                         |    1 | stderr |
+| cancelled               | Ctrl+C                                                                                              | `Cleanup was cancelled after removing <n> of <m> items.` / `... Nothing was removed.`                                                                      |  130 | stderr |
 
 ### Text by level
 
@@ -319,8 +249,6 @@ place; independently verified eligible items may still be removed. Unsupported,
 unavailable, unreadable, non-ordinary, unsafe, and changed candidates retain
 the blocking result and no-delete rule.
 
-### Representative transcripts by status
-
 ### Transcript â€” completed
 
 [Preserved interface example](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Presentation/Invariants/Fixtures/ContractTranscripts.md#cleanup-completed). [Matching reviewed capture](../../../../../../../src/cli/tests/integration/OpenForge.Cli.IntegrationTests/Commands/Cleanup/__snapshots__/CleanupBeforeOutputSnapshotTests/RecoveryCatalogue/nothing-to-remove.minimal.txt).
@@ -351,8 +279,6 @@ the blocking result and no-delete rule.
 
 ## Structured Output
 
-`--format json` writes one schema-3 envelope to stdout for every report status. It contains the command, status, workspace when applicable, detail, filter, command data, findings, effects, counts, limitations, recovery facts and next action as applicable. It is the same typed result as the text report; no ordinary text is mixed into the JSON document. If parsing fails before binding, the raw parser diagnostic remains text on stderr and no report envelope exists.
-
 ### JSON data by level
 
 | Level    | `data`                                                                               |
@@ -362,8 +288,6 @@ the blocking result and no-delete rule.
 | full     | + `lock`, `finalCheck` in words                                                      |
 
 ## Semantic Results
-
-The status and exit mapping above are unchanged by detail or format. Root effects and recovery receipts retain their complete result facts at every detail level; command-owned data follows the catalogue's level rows.
 
 ### Effects wording
 
@@ -380,8 +304,6 @@ Partial, lock or changed -> `open-forge cleanup`; damaged -> a sentence;
 completed -> none.
 
 ## Errors And Boundaries
-
-The findings catalogue below is the command's finite error and warning vocabulary. Findings keep their code, severity, family, subject and cause; detail filtering affects display only. A blocked, failed or cancelled result prevents further effects according to the catalogue.
 
 ### Findings catalogue
 
@@ -411,8 +333,6 @@ The findings catalogue below is the command's finite error and warning vocabular
 `nothing-to-remove`, `two-bundles-one-draft`, `dry-run`, `damaged-bundle`,
 `lock-held`, `store-unreadable`, `deletion-failed-partial`, `cancelled-partial`,
 `invalid-input`.
-
-Each status has one representative native text transcript above. JSON uses the same status and command facts under the schema-3 envelope.
 
 ## Non-Goals And Technical Boundary
 
@@ -476,8 +396,7 @@ Conformance evidence must cover:
 - default-all filtered exact-name candidate-catalogue formation, deterministic
   ordering, complete contingent plan formation, preflight, exact dry-run
   candidate-plan parity, and no dry-run writes or lease acquisition;
-- external-root unavailability, deterministic bundle identity, and the absence
-  of workspace-local recovery or version-control inspection;
+- unavailable legacy storage, deterministic bundle identity, workspace-local recovery and no version-control checks;
 - empty no-lease no-op, one held same-workspace `WorkspaceLockLease` before every
   deletion, one filtered-candidate catalogue and relevant-fact comparison under
   that lease, unknown-name exclusion from equality, no deletion when a
@@ -494,7 +413,6 @@ Conformance evidence must cover:
 
 ## Related Sources
 
-- [Cleanup Behavior Contract](behavior.md)
 - [Global CLI Flags Interface](../shared/global-flags/interface.md)
 - [Global CLI Flags Behavior](../shared/global-flags/behavior.md)
 - [Doctor Interface Contract](../doctor/interface.md)
@@ -504,8 +422,6 @@ Conformance evidence must cover:
 - [Shared CLI Operation Contract](../../shared-operation-contract.md)
 
 ## Executable Wording References
-
-Exact wording is owned by the linked typed factories. Selection, output coordinates and behavioral requirements remain in this contract and its existing semantic owners. The independent fixture preserves the original reviewed message forms.
 
 CLI help syntax: [`cleanup.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Cleanup/CleanupText.cs).
 
@@ -523,4 +439,4 @@ CLI help syntax: [`cleanup.help.syntax`](../../../../../../../src/cli/output-tex
 
 ## Recovery Stores
 
-At full and debug detail, `data.stores` reports ordered store records with kind, path, coverage, candidates, cause and `safety`, `revalidation` and `verification`. Candidate rows carry their integrity and outcome. Existing aggregate fields remain. Each store has a frozen plan and deletion session. Local deletion can complete when legacy coverage or matching legacy lock authority is unavailable. The result reports completed effects and retained or unknown items even when its aggregate status is incomplete or blocked. Store kinds are `workspace` and `legacy`. Text reports planned or completed deletions, retained items and findings. The separate store records are JSON data.
+At `full` and `debug`, `data.stores` lists the [recovery stores](../../shared-operation-contract.md#reading-both-recovery-stores) with `safety`, `revalidation` and `verification`. Candidate rows carry their integrity and outcome. Existing aggregate fields remain. Local deletion can complete when legacy coverage or matching legacy lock authority is unavailable. The result reports completed effects and retained or unknown items even when its aggregate status is incomplete or blocked. Text reports planned or completed deletions, retained items and findings. The separate store records are JSON data.

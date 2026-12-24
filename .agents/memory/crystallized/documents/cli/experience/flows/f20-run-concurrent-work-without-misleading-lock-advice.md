@@ -8,15 +8,13 @@ open-forge:
 
 **Who:** A maintainer or agent running more than one command.
 
-**Execution:** See the separate [run record](../../../../../archived/beta-preparation/cli-experience-run.md). Inclusion records a reviewed user outcome, not a passing implementation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Starting point
 
 LOCK with a reproducible live first writer and a second independently prepared workspace.
 
 ## Flow
-
-Run the steps on the actual resulting state. A linked scenario supplies a verification boundary, not permission to reset the workspace between steps.
 
 | Step | Action                                                                                | Scenario                                            | State passed forward                                                    |
 | ---: | ------------------------------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -45,8 +43,4 @@ Concurrency is controlled by actual ownership, and the user receives accurate re
 
 ## Verification
 
-Observe the resulting files and links independently of printed output. Record actions, stdout, stderr, exit, preserved bytes, and separate outcome/state/communication verdicts in a run record. Carry real state between steps; fork only at an explicit alternative.
-
-## Task 86 Runtime Expectations
-
-Writing commands acquire `.open-forge-state/workspace.lock` for the selected physical workspace. They prepare new recovery bundles at `.open-forge-state/recovery/v1/<workspace key>/`. The live handle owns the lock. A leftover or nonempty sentinel does not block a writer. Dry runs, refusals, observers and verified no-ops create no runtime state. The legacy per-user lock bridge ends at 1.0. `OPENFORGE_DATA_HOME` controls only that bridge and old bundles. See the mutation and recovery design for the bridge gap and typed failures.
+Check locking and new recovery bundles against [Runtime State Of Writing Commands](../../shared-operation-contract.md#runtime-state-of-writing-commands).

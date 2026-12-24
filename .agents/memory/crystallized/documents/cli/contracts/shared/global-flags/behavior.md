@@ -7,21 +7,9 @@ open-forge:
 
 # Global CLI Flags Behavior Contract
 
-## Status And Boundary
+The CLI resolves global flags before command work.
 
-This file is the accepted current Crystallized authority for technology-neutral
-resolution, invariants, safety, result formation, and conformance behind the
-[Interface Contract](interface.md). The flags ship with the public beta CLI. Current implementation and release work is tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md). The Interface Contract remains the
-complete public authority for spelling, value grammar, defaults, observable
-presentation, errors, examples, and non-goals. This file links to those
-definitions rather than maintaining a second public contract.
-
-The [Shared Result Coordinates](../result-coordinates/interface.md) define the
-shared result envelope and process-status mapping. The [CLI
-Architecture](../../../architecture.md) defines parser binding, runtime,
-filesystem, and evidence boundaries. This behavior remains technology-neutral within those
-accepted choices.
+Use the [Interface](interface.md) for public flag values, defaults and errors.
 
 ## Shared Flag Invariants
 
@@ -88,32 +76,7 @@ format contract](interface.md#--format-textjson).
 
 ## Detail Presentation
 
-The selected `--detail` value applies to both formats. `minimal` is the default,
-and each level adds to the previous level:
-
-- `minimal` keeps the subject, one-line cause, and one action.
-- `standard` adds the reason for the action and per-finding actions.
-- `full` adds evidence, possible targets with why they were included, provenance,
-  SHA-256 values, and finding codes.
-- `debug` keeps the full primary result and adds bounded run diagnostics on
-  stderr.
-
-The shared listing ladder lists errors and, except for diagnosis-shaped
-commands, warnings at `minimal`; lists warnings for diagnosis-shaped commands
-at `standard`; and lists info findings at `full` and `debug`. Findings hidden
-by a level remain counted. Requested rows, authored content, and mutation
-receipts are never shortened. Detail changes presentation only and does not
-change selection, parsing, planning, effects, verification, findings, status,
-or process exit.
-
-## Detail Filter
-
-`--detail-filter` replaces the shared listing ladder with the requested
-severity set. The flag is repeatable and accepts `error`, `warning`, `info`,
-and `all`. `all` lists every severity and wins when combined with other values.
-The filter changes which findings are listed, not their per-finding detail
-depth. Counts and limitations are never affected. When the flag is absent, the
-selected detail level supplies the listing ladder.
+Apply the [detail levels](interface.md#--detail-minimalstandardfulldebug) to text and JSON after forming the result. Use the [listing rules](../../../shared-operation-contract.md#shared-presentation-rules) unless a [severity filter](interface.md#--detail-filter-errorwarninginfoall) replaces them. Select text and JSON findings separately so Doctor can show minimal warnings in text. Never recompute counts or change limitations when filtering.
 
 ## Terminal Informational Modes
 
@@ -123,12 +86,7 @@ and flag vocabulary, and shows the public operands, flags, defaults, examples,
 and related commands. A group shows its child operations and performs no domain
 operation.
 
-Version resolution returns the canonical distributed executable version without
-workspace access or a domain operation. A thin wrapper reports or invokes that
-same version rather than defining its own Framework version. Exact version and
-wrapper mismatch behavior remains later distribution design. These behaviors
-are the public definitions in [`--help`](interface.md#--help) and
-[`--version`](interface.md#--version), not new Behavior choices.
+Resolve the distributed executable version under the [version rules](interface.md#--version). Use the [help rules](interface.md#--help) for the chosen command path.
 
 Both terminal modes write ordinary text to stdout and return exit `0`.
 `--format`, `--detail`, and `--detail-filter` are well-formed no-ops in terminal

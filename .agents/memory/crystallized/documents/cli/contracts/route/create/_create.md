@@ -5,25 +5,13 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Contract, Route, Create, Template, Mutation, CurrentTruth]
 ---
 
-# route create Command Contract Set
+# route create
 
-## Status And Authority
+Create writes a new routed file and updates its parent catalogue.
 
-This is the accepted current Crystallized entrypoint for `route create`. The
-command is implemented in the merged native CLI. Its local implementation and
-complete managed, published-process, Native AOT, dogfood, and independent-review
-proof are squash-integrated at `19412d2`. Its
-sibling Interface and Behavior Contracts define command meaning. This
-entrypoint does not duplicate their detail. No Route Technical Design is needed.
+See the [Interface](interface.md) for target and Template inputs and the [Behavior](behavior.md) for preflight and verification.
 
-## Contract Roles
-
-- [`interface.md`](interface.md) is the caller-visible Interface Contract.
-- [`behavior.md`](behavior.md) is the technology-neutral Behavior Contract
-  behind that interface.
-
-This entrypoint and its generated `Entries` provide navigation and help routing
-only. They do not define command detail.
+The implementation and complete managed, published-process, Native AOT, dogfood and independent review evidence are integrated at `19412d2`.
 
 ## Axioms
 

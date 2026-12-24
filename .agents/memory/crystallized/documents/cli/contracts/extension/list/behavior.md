@@ -7,23 +7,12 @@ open-forge:
 
 # extension list Behavior Contract
 
-## Workspace Layout
+The `extension list` Behavior contract defines how the CLI reads the workspace receipts and one package source.
 
-Use the observed layout for installed closure, path comparisons and lifecycle fingerprints. Keep package `Path` separate from installed `TargetPath`.
+See the [Extension rules](../_extension.md#shared-rules).
 
-See the [shared layout contract](../../../shared-operation-contract.md#workspace-layout).
-
-## Status And Boundary
-
-This is the accepted current Crystallized Behavior Contract for read-only
-`open-forge extension list`. It defines deterministic request resolution, exact
-workspace and source handling, ownership observation, Installed
-and Available projection, coverage, result formation, and read-only conformance.
-The [Shared Result Coordinates](../../shared/result-coordinates/interface.md)
-define the exact shared JSON result schema and exit mapping. The accepted [CLI
-Architecture](../../../architecture.md) defines parser, filesystem, and package
-implementation boundaries. This
-behavior does not duplicate those mechanics or claim their Gate 5 proof.
+Before rendering, List sorts package IDs so directory order never affects the result.
+For source and section filters, see the [Interface](interface.md).
 
 ## Typed Flow
 
@@ -46,21 +35,9 @@ plan. Human and JSON renderers consume the same typed result.
 2. Reject positional operands and mutation or wizard flags.
 3. Collapse repeated `--installed` and `--available` presence idempotently; reject
    repeated singleton `--source` values.
-4. Select exactly CWD or exact `--workspace` without discovery.
-5. Classify one explicit `--source` structurally as a package or catalogue. If
-   omitted, use the embedded catalogue for Available facts only.
-6. Prove lexical and physical disjointness between an external source and target
-   workspace before reading it as an available source.
-
-An explicit source never falls back to the embedded catalogue. A malformed,
-ambiguous, unavailable, aliased, or overlapping source is invalid, blocked, or
-incomplete according to the public boundary; no resemblance or path spelling
-chooses a different source.
-
-The CLI distribution embeds Framework and first-party Extension assets with
-deterministic inventory and hash proof. That proof identifies distributed source
-assets; it is not evidence of a selected workspace's current installation or of
-a proven runtime implementation.
+4. Apply the [workspace and source rules](../_extension.md#package-sources)
+   before reading an external source. Report malformed, ambiguous, unavailable,
+   aliased and overlapping sources under the Interface's error rules.
 
 A failed selected manifest read retains two identities: the requested package or
 catalogue and the exact attempted manifest. Preserve its typed failure reason
@@ -71,32 +48,21 @@ source selection, dependency-conflict handling, early exits or cancellation.
 
 ## Ownership Facts
 
-Read installed facts only from `.agents/open-forge.lock.json` in the selected
-workspace through the forgiving ownership reader. Select its Extension receipts;
-Framework and Library claims do not create installed Extension packages. The
-receipt has no persisted content baseline, workspace binding or fingerprint
-policy. Old state files are unrelated user content and are never read,
-converted, rewritten or deleted.
+Read only Extension receipts from the [ownership lock](../_extension.md#ownership-receipts)
+with the forgiving reader. Framework and Library claims never create
+installed packages. Classify [ownership coverage](interface.md#ownership-observation)
+before forming rows. For incomplete coverage, keep the informational finding's
+`status: complete`. An empty Extension section means no recorded packages, not
+proof that manually copied content is absent. No matching file, source ID or
+payload inventory recreates ownership.
 
-A complete observation with unambiguous IDs exposes the recorded packages in
-ordinal ID order. An empty Extension section means no recorded packages, not
-proof that manually copied content is absent. Missing, malformed, unreadable or
-ambiguous ownership produces no installed rows, incomplete installed coverage,
-and the informational `extension-list.ownership-observation` finding with
-`status: complete`. It never raises the aggregate status by itself. The finding
-names the lock and explains that installed packages could not be established.
-No matching file, source ID or payload inventory recreates ownership.
-
-Installed identities, descriptive versions and path counts remain reportable
-when the selected package source is unavailable. Source availability is an
-independent observation and keeps its existing finding and status rules.
+If the package source is unavailable, keep installed IDs, descriptive
+versions and path counts. Report source availability independently.
 
 ## Section Projection And Ordering
 
-With no section filter, project Installed followed by Available. With only
-`--installed` or only `--available`, project that section. With both, project
-both in the stable order. Each package ID appears once per section, while
-installed and available facts remain separate records for the same ID.
+Apply the [section filters](interface.md#section-filters).
+Emit each ID once per section in ordinal ID order. Keep separate records for the same ID.
 
 Installed rows expose stable ID, descriptive version when present, ownership
 state, managed-path or dependency counts, source availability, and finite
@@ -134,11 +100,6 @@ It does not write payload, generated navigation, lifecycle sections, backups,
 temporary files, or diagnostics. It does not invoke install,
 update, remove, create, status, or doctor as a public subprocess.
 
-Conformance must demonstrate source and target boundaries, section filters,
-deterministic ordering, trust-state preservation, source-unavailable installed
-facts, one typed result, all statuses and streams, JSON parity, repeated-read
-determinism, no prompts, and no mutation. The [Shared Result
-Coordinates](../../shared/result-coordinates/interface.md) define the exact JSON
-result schema and exit mapping. Gate 5 must prove source-generated
-serialization, fixed Markdig where used, real `System.IO`, Native AOT, isolated
-tests, and package journeys.
+Check the [Interface cases](interface.md#non-goals-and-public-conformance)
+against one typed result. Verify repeated-read
+determinism, no prompts and no mutation.

@@ -6,7 +6,7 @@ open-forge:
 
 # F26: Select only needed extensions
 
-**Selection:** Recommended addition for maintainer validation.
+**Rules:** [Running a flow](_flows.md#running-a-flow).
 
 ## Who And Goal
 
@@ -21,7 +21,7 @@ A fresh Core installation from the current build, with no Extensions.
 1. Install `collaboration --automatic` through the Extension command and inspect its installed files.
 2. Read `.agents/guidance/adaptive-collaboration.md` through context.
 3. Install `planning --automatic` and list installed Extensions.
-4. Read the User Flow and Scenario Templates through their explicit installed paths.
+4. Read the Plan and Task Templates through their explicit installed paths.
 5. Remove Collaboration automatically and run Doctor.
 
 ## Expected Result

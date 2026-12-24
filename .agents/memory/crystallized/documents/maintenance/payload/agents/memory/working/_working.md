@@ -15,7 +15,7 @@ The [Working state contract](../../../../../framework/memory/working.md) defines
 
 ## Contract
 
-- The title is followed by `## What temporary context is needed to continue or resume this work?` and a short paragraph describing unfinished-work records for a later session.
+- The question is `## What temporary context is needed to continue or resume this work?`. The short paragraph below it describes unfinished-work records for a later session.
 - Frontmatter preserves #LoadNow, #Memory, #Working and #Contextual.
 - At task start or resume, check Entries and read any record for that work, then compare it with current files before relying on it.
 - Working's own Axioms require updating or creating a record before pausing or handing off unfinished work, with the goal, current state, next step and open questions.
@@ -27,7 +27,6 @@ The [Working state contract](../../../../../framework/memory/working.md) defines
 
 ## Verification
 
-- Use the [payload integrity checks](../../../_payload.md#verification) for Core and optional Extension bytes and metadata rendering.
 - Compare shipped and repository rules outside Entries, including the saving Axioms. Report any missing counterpart update within the task's edit boundary.
 - Manually trace start, resume, pause, handoff and closeout with an ordinary Working record. Verify its resume fields and temporary-state limit, without requiring a named record category or sealed transfer snapshot.
 

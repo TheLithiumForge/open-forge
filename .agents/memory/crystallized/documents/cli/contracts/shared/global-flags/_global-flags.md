@@ -5,26 +5,13 @@ open-forge:
   tags: [Memory, Crystallized, CLI, Release, Command, Contract, Global, Flag, CurrentTruth]
 ---
 
-# Global CLI Flags Contract Set
+# Global CLI Flags
 
-## Status And Authority
+Global flags are the six options every Open Forge command accepts.
 
-This routed set is the accepted current Crystallized authority for shared global
-flags. The flags define current behavior and ship with the public beta CLI.
-Current implementation and release work is tracked in
-[CLI Development](../../../../../../working/cli-development/_cli-development.md).
-This entrypoint provides navigation only. Consumers link directly to the
-Interface for public definitions and to the Behavior file for technology-neutral
-resolution and conformance.
-
-## Contract Roles
-
-- [`interface.md`](interface.md) is the current Crystallized authority for the
-  complete caller-visible public contract and observable results.
-- [`behavior.md`](behavior.md) is the current Crystallized authority for
-  technology-neutral resolution, invariants, safety, result formation, and
-  conformance for the Interface Contract.
-- No Technical Design file is created for this shared contract set.
+For example, the [Interface](interface.md) lists the values for `--format`.
+The [Behavior](behavior.md) explains how the CLI handles repeated flags before it runs a command.
+These flags ship with the public beta.
 
 ## Axioms
 

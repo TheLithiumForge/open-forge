@@ -33,7 +33,7 @@ You get documents into agent context in one of two ways:
 | One document to stay read-only input                         | File Include   | Lists it in the loader and reports it if it breaks |
 | Open Forge to maintain a safe existing folder where it lives | Folder Include | Maintains the folder's catalogue and files         |
 
-Folder registration is separate from the [main-root choice](installation.md#choose-the-context-folder). It doesn't move files or grant package ownership. Loader rows still decide loading.
+Folder registration is separate from the [main-root choice](installation.md#choose-the-context-folder), and it doesn't move files.
 
 ## Include a file
 
@@ -69,7 +69,7 @@ open-forge route include docs
 
 This registers a safe existing directory in settings v5 `outsideRoutes` and lists its catalogue, `docs/_docs.md`. The command creates the catalogue only when it's missing, and keeps an existing one byte for byte. The separate `roots` list stays files only.
 
-Registration gives discovery and bounded maintenance. It doesn't decide loading, and it grants no package ownership or permission. The Loader row still decides whether and when the branch loads. If you delete that row, the registration stays, unlisted, and scanning it never activates its content. An omitted Loader row stays omitted during explicit maintenance. `open-forge route exclude docs` removes the registration and its matching rows without deleting content.
+Registration lets the CLI find and maintain the folder's files. It grants no package ownership or permission. The Loader row still decides whether and when the branch loads. If you delete that row, the folder stays registered but unlisted, and maintaining it never adds the row back. `open-forge route exclude docs` removes the registration and its matching rows without deleting content.
 
 [Maintain a folder where it lives](../cli/flows.md#maintain-a-folder-where-it-lives) walks through registration, explicit Index and unlisted maintenance step by step.
 
@@ -89,28 +89,15 @@ Route create, init, update, move and remove, Index and Repair all work within th
 - A required rewrite of foreign content blocks the complete Move or Remove plan.
 - Existing recognized compatibility anchors can stay in a registered tree. Source references keep the filename, such as `./docs/index.md`, and get no short IDs.
 - Folder names such as `memory` or `skills` don't get the standard category defaults. An outside `SKILL.md` stays ordinary Markdown.
-- The folder can hold scoped context. Loaded entrypoints, authored rows and conditions still decide what applies, as [Scopes](../concepts/scopes.md) describes.
-
-### Read an unlisted folder
-
-`route list ./docs/_docs.md --depth all` or `route inspect ./docs/_docs.md` selects a registered catalogue even when it has no Loader row. Bare `route list` keeps its Loader-root selection and doesn't add unlisted directories as roots.
-
-Applicable List rows and Inspect source data include optional `maintenanceRoot` at every JSON detail. It names the workspace-relative registered directory, such as `docs`, without `./` or a trailing slash. Standard, full and debug text can show `Maintenance root`. The field is left out when it doesn't apply, and it implies no loading, direct Loader listing, ownership or package permission. Exact source references still keep `./` and the filename.
+- The folder can hold scoped context, as [Scopes](../concepts/scopes.md) describes.
 
 ### Status, Doctor and updates
 
-`status` reports each registered directory's availability and whether the loader lists it directly. `doctor` diagnoses the folder's structure without granting restoration authority, and gives only grounded maintenance advice.
+`status` reports each registered directory's availability and whether the loader lists it directly. `doctor` diagnoses the folder's structure and suggests only maintenance it can check.
 
-Ordinary Install, configure, frontmatter conversion and Update keep outside registrations and the exact unlisted state:
+Install, configure, frontmatter conversion and Update keep your registrations and the rows you wrote for them, and they don't relist or restore an outside catalogue. Directory registrations need settings v5 support, so an older CLI doesn't maintain outside routes.
 
-- Authored outside rows keep their bytes, conditions and mutual order, including stale destinations.
-- When a target is both inventoried and included, authored rows keep their tags, conditions, aliases, order and first-reaching metadata.
-- Generated primary rows keep their own order.
-- These operations don't relist or restore outside anchors.
-
-Directory registrations need settings v5 support. An older CLI doesn't maintain outside routes, and keeping an unknown property doesn't mean a downgrade is safe.
-
-[Outside routes](/guides/cli#outside-routes) in the CLI reference covers exact paths, unlisted maintenance and the safety limits.
+[Outside routes](/guides/cli#outside-routes) in the CLI reference covers exact paths, unlisted folders and the safety limits.
 
 ## Mark accepted sources
 

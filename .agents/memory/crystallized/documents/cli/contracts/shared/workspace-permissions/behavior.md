@@ -8,6 +8,7 @@ open-forge:
 
 The [Interface](interface.md) owns syntax and result coordinates. Authorization
 uses the same authored settings reader as the rest of `.agents/open-forge.json`.
+Apply the [runtime storage exclusions](interface.md#reserved-runtime-storage) before granting a destination.
 There is no independent grant parser, persisted subject graph or legacy reader.
 
 ## Content Admission
@@ -27,8 +28,9 @@ controls, deleting a region's host file, or writing into a Library source.
 Read settings once for the permission observation. Evaluate every distinct
 external destination against the shared allow list. A grant from any previous
 Extension or Library operation is reusable by every other owner. Missing,
-malformed or unavailable settings withhold external admission. Commands that need
-no external destination proceed independently of those settings.
+malformed or unavailable settings withhold external admission. A command with only implicit destinations needs no grant. It still needs
+readable settings to check removal exclusions. A missing file means no saved
+exclusions. Invalid or unavailable settings block that check before approval.
 
 The observed raw settings bytes and file expectation accompany the typed settings.
 Before content effects, reread settings under the normal workspace lease and
@@ -76,8 +78,10 @@ Acquire the normal workspace lease, revalidate the settings observation and all
 other concrete command preconditions, and prepare the existing recovery bundle
 before publishing an interactive grant or changing content. Recovery contains
 exact prior settings bytes or proven absence. Apply and verify the settings
-create/replace, then run the consuming command's content effects and its single
-best-effort ownership publication in their existing order.
+create/replace, then apply and verify the content effects. Follow the command's publication
+rule for the single ownership write. [Extension](../../extension/_extension.md#ownership-receipts)
+and [Library](../../library/_library.md#lock-publication) commands handle an
+unavailable write differently.
 
 Only a verified file receipt establishes a saved interactive grant. Later
 content failure does not erase that receipt or roll back settings. Preserve the
@@ -87,7 +91,3 @@ could widen current grants. Existing recovery source/ownership checks remain.
 
 A known unavailable grant file is never replaced by an empty synthetic grant
 record. The only persisted authority is the authored shared list.
-
-## Reserved Runtime Storage
-
-A grant never admits `.open-forge-state/` as an Extension or Library destination. Check lexical and resolved physical paths. The CLI itself uses this fixed folder for locks and recovery with ordinary workspace write access. No `--allow-path` grant is needed for runtime storage.

@@ -7,29 +7,15 @@ open-forge:
 
 # CLI Source References Interface Contract
 
+A source reference selects a logical source by ID or exact path.
+
+See how the CLI [resolves collisions](behavior.md). Follow the [runtime storage exclusions](../../../shared-operation-contract.md#runtime-storage) even for direct paths and links.
+
 ## Content Locations
 
 The primary content locations are the selected main root, defaulting to `.agents`, and native Skills at `.agents/skills`. Short IDs are relative to the main root, with `skills/...` retained for native Skills. A custom root such as `docs/forge` therefore gives `docs/forge/guidance/style.md` the ID `guidance/style`. Use `./docs/forge/guidance/style.md` for its exact path. The bare `docs/forge/guidance/style.md` is still an ID operand.
 
 The [shared layout contract](../../../shared-operation-contract.md#workspace-layout) defines fixed controls and layout availability. Examples below using `.agents` show the default layout.
-
-## Status And Authority
-
-This file is the accepted current Crystallized authority for the caller-visible
-shared source-reference contract. The CLI is available as a public beta. [CLI Distribution](../../../distribution.md)
-records qualified platforms and published versions. [CLI Development](../../../../../../working/cli-development/_cli-development.md)
-records current implementation and release work. Command contracts link here for public
-grammar, identity, disambiguation, results, errors, and examples instead of
-defining a second source grammar.
-
-The sibling [Behavior Contract](behavior.md) defines technology-neutral
-classification, resolution, invariants, safety, result formation, and
-conformance. The [Shared Result Coordinates](../result-coordinates/interface.md)
-define the shared result envelope and process-status mapping. The [CLI
-Architecture](../../../architecture.md) defines the BCL-first filesystem and
-physical-identity, runtime, and evidence boundaries. This file remains the
-caller-visible source-reference authority rather than creating an implementation
-contract.
 
 ## Purpose
 
@@ -396,13 +382,7 @@ Structured results expose the same automatic ID and canonical path as separate
 fields. A source with an ID collision keeps its path and reports the ambiguous
 ID state.
 
-A registered outside source or included file outside the primary content locations uses the exact-reference display described
-under [Accepted Forms](#accepted-forms). An unregistered, unincluded local Markdown link target
-has no source operand identity. Context keeps the null-ID cases described under
-[Accepted Forms](#accepted-forms), and uses the exact reference for explicit outside or included selections. The canonical workspace-relative path remains
-required. A filesystem symlink projection at an eligible primary-content
-destination retains its canonical destination path and normal destination-derived
-automatic source ID.
+Follow the [outside and included source rules](#accepted-forms) for exact references and null IDs. An unregistered, unincluded local Markdown link target has no source operand identity. Always show its workspace-relative path. For an eligible primary-content file link, report the [destination identity](#path-resolution).
 
 ## Unknown Source Guidance
 
@@ -437,7 +417,3 @@ a useful next action.
 - [Framework path rules](../../../../framework/routing/paths.md)
 - [Framework overwrite rules](../../../../framework/routing/overwrites.md)
 - [Shared CLI Operation Contract](../../../shared-operation-contract.md)
-
-## Reserved Runtime Storage
-
-The fixed `.open-forge-state/` subtree is reserved runtime storage. Exclude it before source reads and traversal, even without Git ignore rules. Direct paths and links into it do not admit its files as sources or writable package destinations.
