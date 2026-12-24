@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { AllTargets, parseTargets, readTargets } from "./targets.ts";
-import { chmodSync, copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { PlatformPackages, type SupportedRuntime } from "./package-model.ts";
 import { readBuilt } from "./built-artifacts.ts";
@@ -15,11 +15,16 @@ import { packNpmPackages } from "./npm/pack-packages.ts";
 import { testInstalledNative } from "./npm/__tests__/installed-native.ts";
 import { runStage } from "./stage.ts";
 import { recordWrapper } from "./npm/wrapper-artifact.ts";
+import { hostWheel } from "./pypi/wheel.ts";
+import { pythonVersion } from "./pypi/version.ts";
+import { smokeAliases } from "./aliases/smoke.ts";
 
 export function pack(root: string, rid: SupportedRuntime, skipTests = false, targets: readonly SupportedRuntime[] = AllTargets): void {
   targets = readTargets(targets);
   assert.ok(targets.includes(rid), "The wrapper target selection must include the native package being packed.");
   const manifest = readBuilt(root, rid, !skipTests);
+  // A prerelease shape without a PEP 440 wheel version fails here, before any output is removed or written.
+  pythonVersion(manifest.version);
   if (skipTests) process.stderr.write("Warning: tests skipped; these packages are untested and cannot enter the native release publisher.\n");
   const directory = join(root, deliveryDirectory(rid));
   removeOutputs(root, [`${deliveryDirectory(rid)}/package-path.txt`]);
@@ -45,6 +50,8 @@ export function pack(root: string, rid: SupportedRuntime, skipTests = false, tar
       compiledLauncher: join(directory, "build/launcher"),
     }),
   );
+  const wheel = hostWheel(manifest.version, rid, readFileSync(packages.stagedNative), readFileSync(join(root, "LICENSE")));
+  writeFileSync(join(output, wheel.name), wheel.bytes);
   if (!skipTests)
     runStage("Test installed npm package", () =>
       testInstalledNative({
@@ -55,7 +62,8 @@ export function pack(root: string, rid: SupportedRuntime, skipTests = false, tar
         ...packages,
       }),
     );
-  const paths = [archive, basename(packages.mainTarball), basename(packages.platformTarball)];
+  if (!skipTests) runStage("Test installed alias", () => smokeAliases(output, rid, manifest.version, false));
+  const paths = [archive, basename(packages.mainTarball), basename(packages.platformTarball), basename(packages.aliasTarball), wheel.name];
   const files = paths.map((path) => ({ path, sha256: hashArtifact(output, path) }));
   writeFileSync(join(output, "SHA256SUMS"), files.map((file) => `${file.sha256}  ${basename(file.path)}\n`).join(""));
   readBuilt(root, rid, !skipTests);

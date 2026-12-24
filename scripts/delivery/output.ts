@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { existsSync, lstatSync, mkdirSync, rmSync } from "node:fs";
-import { isAbsolute, join } from "node:path";
+import { isAbsolute, join, relative as relativePath, sep } from "node:path";
+
+// Release commands reset their output first. An output that is, holds or sits inside the input would delete it.
+export function assertSeparateDirectories(input: string, output: string): void {
+  const within = (parent: string, child: string) => {
+    const path = relativePath(parent, child);
+    return path === "" || (path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path));
+  };
+  assert.ok(!within(input, output) && !within(output, input), "Release input and output directories must be separate.");
+}
 
 export function validateOutput(root: string, relative: string): string {
   const segments = relative.split(/[\\/]/u);

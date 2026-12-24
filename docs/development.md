@@ -152,6 +152,13 @@ Run `release.yml` manually with a source ref or commit, a destination (`github`,
 `npm`, or `all`), and optionally an existing successful Build run for that exact
 commit.
 
+Each host also packs the same-version npm alias and one platform-tagged
+`open-forge` wheel. PyPI publishing stays off until the maintainer completes the
+[trusted publisher setup](../scripts/delivery/README.md#pypi-setup), which also
+describes the wheel and its checks. Run `npm run smoke:aliases` on the matching host
+for an offline alias and wheel installation check. Add `--aliases` to `smoke:public`
+only after both channels publish the selected version.
+
 Pushing a version tag such as `v0.1.0-beta.1` selects automatic release. The tag
 must match the source version. Automatic runs use the `RELEASE_TARGET`
 repository variable, defaulting to `all`. Merely bumping the local version does
@@ -171,7 +178,9 @@ retains the setup and successful run. When retrying publication, keep the
 qualified source ref and build run and select only the unfinished destination.
 
 Configure `NPM_TOKEN` as a repository Actions secret. Its npm granular token
-needs package publishing access to `@thelithiumforge` and Bypass 2FA enabled.
+needs Bypass 2FA enabled and package publishing access to both the
+`@thelithiumforge` scope and the unscoped `open-forge` alias. Access to the
+scope alone cannot publish the alias.
 Organization-management access alone does not grant package publishing access.
 See [npm's token instructions](https://docs.npmjs.com/creating-and-viewing-access-tokens/).
 Local build, test and package commands do not publish, create GitHub
