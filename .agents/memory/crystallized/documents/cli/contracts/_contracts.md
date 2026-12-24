@@ -89,6 +89,10 @@ a particular workspace or the runtime implementation.
 - Use the [Route rules](route/_route.md#shared-rules) for source selection, navigation and structural changes.
   Move takes an eligible ordinary unmanaged leaf or category. Remove can also take managed
   content, release its claims and save exclusions under its own safety rules.
+- Use the [plain-docs plan](shared/plain-docs/_plain-docs.md), with its strip parts and flatten, for `uninstall` and `export`.
+  [`uninstall`](uninstall/_uninstall.md) removes the Framework and Extension files Open Forge installed and still
+  recognizes, its managed sections and its state. [`export`](export/_export.md) writes the project as uninstall
+  would leave it to a new folder.
 
 The [MVP Architecture](../mvp-architecture.md)
 records the frozen `open-forge-old` implementation as historical reference. The
@@ -103,6 +107,7 @@ active development records track execution without replacing these contracts.
 - [Route the accepted current root cleanup contracts for lease-validated recovery-bundle and draft deletion](cleanup/_cleanup.md) - #Memory #Crystallized #CLI #Release #Command #Contract #Cleanup #Mutation #Recovery #Safety #CurrentTruth
 - [Current Crystallized contract set for stateless ordered context resolution, projection, and explicit link expansion](context/_context.md) - #Memory #Crystallized #CLI #Release #Command #Contract #Context #CurrentTruth
 - [Route the accepted current read-only Doctor Interface and Behavior contracts](doctor/_doctor.md) - #Memory #Crystallized #CLI #Release #Command #Contract #Doctor #CurrentTruth
+- [Route the export contracts that write the project as uninstall would leave it to a new folder](export/_export.md) - #Memory #Crystallized #CLI #Command #Contract #Export #CurrentTruth
 - [Route the accepted current Extension list, inspect, create, install, update, and remove contracts](extension/_extension.md) - #Memory #Crystallized #CLI #Release #Command #Contract #Extension #Lifecycle #CurrentTruth
 - [Route the accepted current `find` contracts for deterministic source inventory and typed tag or heading discovery](find/_find.md) - #Memory #Crystallized #CLI #Release #Command #Contract #Find #Discovery #Tag #Heading #CurrentTruth
 - [Read built-in Open Forge topics without a workspace](help/_help.md) - #Memory #Crystallized #CLI #Command #Contract #Help #CurrentTruth
@@ -115,4 +120,5 @@ active development records track execution without replacing these contracts.
 - [Routing-only group entrypoint for the `route` command family](route/_route.md) - #Memory #Crystallized #CLI #Release #Command #Route #Contract #CurrentTruth
 - [Permanent route for accepted shared CLI contract sets](shared/_shared.md) - #Memory #Crystallized #CLI #Release #Command #Contract #Shared #CurrentTruth
 - [Current Crystallized contract set for workspace status, context-size comparison, root customization, managed Extensions, and recognized recovery bundles](status/_status.md) - #Memory #Crystallized #CLI #Release #Command #Contract #Status #CurrentTruth
+- [Route the uninstall contracts that take Open Forge back out of a workspace while keeping the files the user wrote](uninstall/_uninstall.md) - #Memory #Crystallized #CLI #Command #Contract #Uninstall #Lifecycle #Mutation #CurrentTruth
 - [Route the accepted current root Framework update contracts for trusted managed reconciliation](update/_update.md) - #Memory #Crystallized #CLI #Release #Command #Contract #Update #Framework #Lifecycle #CurrentTruth

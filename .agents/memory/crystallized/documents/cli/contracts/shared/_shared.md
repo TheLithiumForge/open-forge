@@ -18,6 +18,7 @@ source filters accept `--include` and `--exclude`. Other commands reject them as
 - [Source references](source-references/_source-references.md) identify sources by ID or path.
 - [Source filters](source-universe-filters/_source-universe-filters.md) select the logical sources a command considers.
 - [Result coordinates](result-coordinates/_result-coordinates.md) give the envelope, source locations, status, exit, streams and compatibility rules.
+- [Plain docs](plain-docs/_plain-docs.md) give the plan, selection flags and strip parts that `uninstall` and `export` share.
 - [Workspace permissions](workspace-permissions/_workspace-permissions.md) apply where a command opts in to exact path grants, approval, reporting and publication.
 
 These accepted contracts live permanently in
@@ -38,6 +39,7 @@ without a command-local design.
 ## Entries
 
 - [Accepted current shared global-flag Interface and Behavior contract set](global-flags/_global-flags.md) - #Memory #Crystallized #CLI #Release #Command #Contract #Global #Flag #CurrentTruth
+- [Route the plain-docs plan that uninstall and export share, with its selection flags, strip parts and flatten](plain-docs/_plain-docs.md) - #Memory #Crystallized #CLI #Command #Contract #Strip #Uninstall #Export #Shared #CurrentTruth
 - [Accepted shared CLI result envelope, source-location, status, exit, stream, and compatibility contracts](result-coordinates/_result-coordinates.md) - #Memory #Crystallized #CLI #Release #Command #Contract #Shared #Result #JSON #Status #CurrentTruth
 - [Accepted current shared source-reference Interface and Behavior contract set](source-references/_source-references.md) - #Memory #Crystallized #CLI #Release #Command #Contract #Source #Reference #CurrentTruth
 - [Permanent route for the shared operation-specific source-universe filter contracts](source-universe-filters/_source-universe-filters.md) - #Memory #Crystallized #CLI #Release #Command #Contract #Shared #Source #Universe #Filter #CurrentTruth
