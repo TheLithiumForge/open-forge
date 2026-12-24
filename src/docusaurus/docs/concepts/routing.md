@@ -35,9 +35,13 @@ A root route exists only because the loader lists it. A folder called `patterns/
 
 ## Entrypoints
 
-Every routed folder has exactly one [**entrypoint**](../glossary.md#entrypoint), named after the folder with a leading underscore: `directives/_directives.md`, `memory/working/_working.md`, `directives/frontend/_frontend.md`.
+Every routed folder has one [**entrypoint**](../glossary.md#entrypoint). Open Forge names a new entrypoint after the folder. E.g. it creates `directives/_directives.md`, `memory/working/_working.md` and `directives/frontend/_frontend.md`.
 
-An entrypoint has a predictable shape:
+Open Forge looks for `_{folder-name}.md` first, then `index.md`, `_index.md`, `references.md` or `_references.md`. If none exists, it uses `README.md` in any letter case. If another catalogue exists, the README stays a normal page.
+
+For a README catalogue, `index` keeps your frontmatter and uses the first heading if there's no description. It adds or updates only `## Entries`. The guide at the top of the context folder and READMEs inside native Skills stay out of this search. A README alone can't start a new route under the context root. List it in the loader first.
+
+A new entrypoint has a predictable shape:
 
 ```md title=".agents/patterns/_patterns.md (shortened, with an example entry)"
 ---
@@ -72,8 +76,6 @@ You can write a plain Markdown file inside a routed category and run `open-forge
 | Title and question        | Name the category and the one question it answers.              |
 | `Axioms`                  | Required rules for this route. Loaded descendants inherit them. |
 | `Entries`                 | One line per direct child. This is the navigation.              |
-
-`index.md`, `_index.md`, `references.md`, and `_references.md` are accepted as compatibility names for an entrypoint.
 
 ## Entries
 

@@ -87,6 +87,7 @@ compatibility input:
 - `_index.md`
 - `references.md`
 - `_references.md`
+- `README.md` in any letter case, only when none of the other names applies
 
 Canonical authoring still uses `_{folder-name}.md`. The CLI creates only that
 canonical filename for a new entrypoint.
@@ -95,10 +96,12 @@ Recognition is contextual to the containing folder. For example, `_index.md`
 is canonical inside a folder named `index` and a compatibility name elsewhere.
 The same rule applies to `_references.md` inside a folder named `references`.
 
+In a maintained folder, look for `_{folder-name}.md` first, then the four older names and finally a README. A README beside another entrypoint stays a normal page. It never counts towards a conflict. Keep the guide at `<mainRoot>/README.md`, READMEs inside native Skills and READMEs outside maintained routes as pages. A README can start a primary route only if the loader lists it. An outside route gets its scope from the registered directory.
+
 When exactly one canonical or compatibility entrypoint exists in a folder, the
 new CLI:
 
-- Treats its automatic source ID as the containing folder ID.
+- Uses the folder ID in the primary tree and the exact `./` file path in an outside route.
 - Reads and validates it as that folder's entrypoint.
 - Preserves its filename during indexing and bounded route updates.
 - Uses its actual relative path when generated navigation must point to it.
@@ -109,7 +112,7 @@ The CLI does not rename, copy, or migrate a compatibility entrypoint merely to
 normalize its filename. A later explicit move or migration operation requires
 its own authority and complete reference plan.
 
-When a folder contains more than one recognized entrypoint, the route is
+At a registered outside root with `_{folder-name}.md`, the older names count as pages too. If two or more entrypoints still apply, the route is
 structurally ambiguous. An exact path may select one file for read-only
 inspection, but indexing, route initialization, route mutation, and other
 operations that require valid route meaning block until one recognized

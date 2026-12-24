@@ -13,6 +13,7 @@ internal static class RouteInspectSourcePolicy
                 or SourceDocumentForm.IndexEntrypoint
                 or SourceDocumentForm.UnderscoreIndexEntrypoint
                 or SourceDocumentForm.ReferencesEntrypoint
+                or SourceDocumentForm.ReadmeEntrypoint
                 or SourceDocumentForm.UnderscoreReferencesEntrypoint => RouteInspectSourceKind.Entrypoint,
             SourceDocumentForm.Markdown => RouteInspectSourceKind.Markdown,
             SourceDocumentForm.Skill => RouteInspectSourceKind.Native,
@@ -28,6 +29,7 @@ internal static class RouteInspectSourcePolicy
             SourceDocumentForm.IndexEntrypoint
                 or SourceDocumentForm.UnderscoreIndexEntrypoint
                 or SourceDocumentForm.ReferencesEntrypoint
+                or SourceDocumentForm.ReadmeEntrypoint
                 or SourceDocumentForm.UnderscoreReferencesEntrypoint => RouteInspectSourceForm.CompatibilityEntrypoint,
             SourceDocumentForm.Markdown => RouteInspectSourceForm.Markdown,
             SourceDocumentForm.Skill => RouteInspectSourceForm.Native,

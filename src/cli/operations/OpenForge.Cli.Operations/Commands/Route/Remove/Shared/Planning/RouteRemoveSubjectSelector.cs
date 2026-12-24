@@ -341,6 +341,7 @@ internal sealed partial class RouteRemoveSubjectSelector(
             SourceDocumentForm.IndexEntrypoint
                 or SourceDocumentForm.UnderscoreIndexEntrypoint
                 or SourceDocumentForm.ReferencesEntrypoint
+                or SourceDocumentForm.ReadmeEntrypoint
                 or SourceDocumentForm.UnderscoreReferencesEntrypoint =>
                 RouteRemoveSourceForm.CompatibilityEntrypoint,
             _ => default,
@@ -350,6 +351,7 @@ internal sealed partial class RouteRemoveSubjectSelector(
             or SourceDocumentForm.IndexEntrypoint
             or SourceDocumentForm.UnderscoreIndexEntrypoint
             or SourceDocumentForm.ReferencesEntrypoint
+            or SourceDocumentForm.ReadmeEntrypoint
             or SourceDocumentForm.UnderscoreReferencesEntrypoint;
     }
 }

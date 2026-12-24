@@ -38,9 +38,16 @@ internal sealed class WorkspaceLayout
 
     internal ImmutableArray<WorkspaceOutsideRoute> OutsideRoutes { get; }
     internal ImmutableArray<string> InventoryRoots { get; }
+    internal ImmutableHashSet<string> ListedReadmes { get; private init; } = [];
 
     internal WorkspaceLayout WithOutsideRoutes(IEnumerable<string> directories)
-        => new(Workspace, MainRoot, WorkspaceOutsideRoutePath.Validate(MainRoot, directories));
+        => new(Workspace, MainRoot, WorkspaceOutsideRoutePath.Validate(MainRoot, directories)) { ListedReadmes = ListedReadmes };
+
+    internal WorkspaceLayout WithObservedOutsideRoutes(IEnumerable<WorkspaceOutsideRoute> routes)
+        => new(Workspace, MainRoot, [.. routes]) { ListedReadmes = ListedReadmes };
+
+    internal WorkspaceLayout WithListedReadmes(IEnumerable<string> paths)
+        => new(Workspace, MainRoot, OutsideRoutes) { ListedReadmes = paths.ToImmutableHashSet(StringComparer.Ordinal) };
 
     /// <summary>Classifies maintenance scope without granting loading, ownership or package permission.</summary>
     internal bool TryGetMaintenanceBoundary(string canonicalPath, out WorkspaceMaintenanceBoundary boundary)

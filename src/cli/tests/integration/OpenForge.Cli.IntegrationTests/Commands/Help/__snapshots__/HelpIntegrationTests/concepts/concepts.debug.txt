@@ -83,7 +83,7 @@ For a new line, Include uses `--description` first. If you omit it, Include read
 
 An included file needs no frontmatter. Its line carries the description, tags and conditions, and another tool's frontmatter never decides when it loads. A Markdown file with its own `## Entries` brings its listed files along. `.agents/open-forge.json` records included files under `roots`, but the loader's line decides whether and how each one loads.
 
-Folder Include instead registers a safe existing directory outside the main root as a maintained route. `open-forge route include docs/team --dry-run` previews registration in settings v5 `outsideRoutes`, a Loader row and creation of only the missing canonical `docs/team/_team.md`. An existing catalogue keeps its bytes. An existing `index.md` beside it stays a page. File inclusion alone never grants folder maintenance. Folder Exclude removes the registration and matching Loader rows without deleting content.
+Folder Include registers a safe existing directory outside the main root as a maintained route. `open-forge route include docs/team --dry-run` previews the settings and loader changes. Include keeps the existing catalogue byte for byte. For example, if the folder has only `README.md`, the loader links to it. If the folder needs a new catalogue, Include creates `docs/team/_team.md`. File inclusion alone never grants folder maintenance. Folder Exclude removes the registration and matching Loader rows without deleting content.
 
 Use exact source references with filenames, such as `./docs/team/_team.md`. Registration supplies inventory, while authored rows, loading tags and conditions decide what agents read. An unlisted registration can be maintained explicitly without relisting it. Outside `SKILL.md` files are ordinary Markdown. Registration grants no package ownership or implicit Extension or Library permission. Older CLIs do not maintain directory registrations, and preserving an unknown settings key does not make them compatible.
 
@@ -131,7 +131,11 @@ Keep each entry's path, description, tags and conditions current. With the CLI, 
 
 ### Catalogues
 
-A catalogue lists a folder's context under its own `## Entries`. A folder has one, named `_{folder-name}.md`. The older names `index.md`, `_index.md`, `references.md` and `_references.md` also work.
+A catalogue lists a folder's context under its own `## Entries`. Open Forge looks for `_{folder-name}.md` first, then `index.md`, `_index.md`, `references.md` or `_references.md`. If none exists, it uses `README.md` in any letter case. If another catalogue exists, the README stays a normal page.
+
+For a README catalogue, `index` keeps your frontmatter and uses the first heading if there's no description. It adds or updates only `## Entries`. The guide at the top of the context folder and READMEs inside native Skills stay out of this search.
+
+New catalogues use `_{folder-name}.md`.
 
 ```markdown
 ---

@@ -53,7 +53,7 @@ Startup rules + relevant links
 Work, keep useful outcomes
 ```
 
-An agent doesn't need to know everything, but it does need to know where everything is. Each context folder has a short `entrypoint`, a Markdown file named `_{folder-name}.md` that lists what's inside. The rules load startup context, then guide the agent to the branches the task needs. Other content opens when selected, tagged to load, or required by a loaded rule.
+An agent doesn't need to know everything, but it does need to know where everything is. Each context folder has a short `entrypoint`, a Markdown file that lists what's inside. New entrypoints use `_{folder-name}.md`. The rules load startup context, then guide the agent to the branches the task needs. Other content opens when selected, tagged to load, or required by a loaded rule.
 
 This is **Adaptive Context Engineering (ACE)**: start from the task, bring in context as the work unfolds, and keep what's useful next time. [Loading and tags](concepts/loading-and-tags.md) explains the exact rules.
 

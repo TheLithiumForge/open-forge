@@ -332,7 +332,8 @@ internal sealed class GeneratedNavigationRegionPlanner
 
             // An existing primary Loader row needs tags. A protected catalogue without
             // metadata cannot supply them, so keep its last valid declaration.
-            if (request.AddMissingEntries && parent.Base.Form == SourceDocumentForm.Loader && tags.Count == 0
+            if ((request.AddMissingEntries || child.Base.Form == SourceDocumentForm.ReadmeEntrypoint)
+                && parent.Base.Form == SourceDocumentForm.Loader && tags.Count == 0
                 && ReadLoaderEntry(document, child, destination) is { } existing)
             {
                 projected.Add(existing);

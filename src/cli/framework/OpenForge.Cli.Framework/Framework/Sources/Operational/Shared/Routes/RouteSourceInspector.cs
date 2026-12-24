@@ -116,7 +116,7 @@ internal sealed class RouteSourceInspector
         else
         {
             authoredMetadata = _sourceMetadataParser.Parse(document, source.Base.Form);
-            frameworkMetadata = _frameworkMetadataParser.Parse(document, FrameworkMetadataReadScope.ScopedOnly);
+            frameworkMetadata = authoredMetadata.FrameworkMetadata ?? _frameworkMetadataParser.Parse(document, FrameworkMetadataReadScope.ScopedOnly);
         }
 
         return new RouteSourceObservation

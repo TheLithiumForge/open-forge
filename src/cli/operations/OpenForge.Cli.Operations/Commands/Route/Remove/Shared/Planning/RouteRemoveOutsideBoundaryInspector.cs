@@ -23,7 +23,8 @@ internal static class RouteRemoveOutsideBoundaryInspector
         var canonical = SourceOverwritePath.HasSuffix(path) ? SourceOverwritePath.ReadBasePath(path) : path;
         return layout.OutsideRoutes.Any(route => Contains(canonical, route.DirectoryPath)
             || SourceLogicalPath.ReadParent(canonical) == route.DirectoryPath
-                && SourceIdentity.IsRecognizedEntrypointPath(layout, canonical));
+                && SourceIdentity.IsRecognizedEntrypointPath(layout, canonical)
+                && (canonical == route.CataloguePath || !SourceFormClassifier.IsReadme(SourceLogicalPath.ReadFileName(canonical))));
     }
 
     internal static bool IsAlias(WorkspaceLayout layout, string path)
@@ -129,14 +130,12 @@ internal static class RouteRemoveOutsideBoundaryInspector
             try
             {
                 var directory = SourceLogicalPath.ToLexicalPath(plan.Request.Workspace.LexicalRoot, group.Key);
-                var current = Directory.EnumerateFileSystemEntries(directory)
-                    .Select(path => group.Key + "/" + Path.GetFileName(path))
-                    .Where(path => SourceIdentity.IsRecognizedEntrypointPath(plan.Layout, path))
-                    // Only pages observed beside the named catalogue are safe to ignore.
-                    // A new path after planning still invalidates the removal.
+                // Only pages observed beside the named catalogue are safe to ignore.
+                // A new path after planning still invalidates the removal.
+                var entries = Directory.EnumerateFileSystemEntries(directory)
                     .Where(path => retained != boundary.CataloguePath
-                        || subject.Catalogue.FindByPath(path)?.Base.Form != SourceDocumentForm.Markdown)
-                    .ToArray();
+                        || subject.Catalogue.FindByPath(group.Key + "/" + Path.GetFileName(path))?.Base.Form != SourceDocumentForm.Markdown);
+                var current = SourceFormClassifier.EntrypointsOnDisk(plan.Layout, group.Key, entries).ToArray();
                 if (current.Length != 1 || current[0] != retained)
                     return "A required outside structural anchor changed or acquired a competing entrypoint.";
                 var leaf = NoFollowLeafObserver.Observe(resolver, plan.Request.Workspace,

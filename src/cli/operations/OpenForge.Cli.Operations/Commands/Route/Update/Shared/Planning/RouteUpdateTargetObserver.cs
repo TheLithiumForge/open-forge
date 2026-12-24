@@ -1,4 +1,5 @@
 using OpenForge.Cli.Core.Framework.Documents.Metadata;
+using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Models;
 using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Commands.Route.Update.Models.Planning;
@@ -86,6 +87,12 @@ internal sealed class RouteUpdateTargetObserver(
         WorkspaceSettingsRead? settings = null;
         if (metadata.Syntax.AuthoredForm is null)
         {
+            if (source.Base.Form == SourceDocumentForm.ReadmeEntrypoint)
+            {
+                return Stop(selection, RouteUpdateFindingCode.InvalidPatch,
+                    "This README uses its first heading as the description. Edit the heading or add frontmatter before updating metadata.");
+            }
+
             if (!operation.Patch.Description.Requested || !operation.Patch.Tags.Requested
                 || string.IsNullOrWhiteSpace(operation.Patch.Description.Value)
                 || operation.Patch.Tags.Values.IsEmpty)

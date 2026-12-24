@@ -68,6 +68,12 @@ changes or restoration. In eligible user-owned Skill packages, complete missing
 root `name` and `description` in `SKILL.md` and missing ordinary Markdown
 metadata. Never create package entrypoints.
 
+If a maintained folder has only a README as its
+[entrypoint](../../../framework/markdown/compatibility.md#accepted-new-cli-entrypoint-filenames),
+update only `## Entries`. Keep existing frontmatter and use the first heading when
+the description is missing. An existing catalogue keeps its role, so a README
+beside it still follows the rules for a normal page.
+
 For a readable malformed ordinary source, follow the
 [skip rule](../../technical-designs/forgiving-maintenance.md#malformed-input).
 Omit its row and leave its bytes and dependent work untouched. For a malformed

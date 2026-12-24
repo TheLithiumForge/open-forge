@@ -53,6 +53,13 @@ internal static class SourceFormClassifier
             return true;
         }
 
+        if (IsReadme(fileName))
+        {
+            form = SourceLogicalPath.ReadParent(canonicalPath) == mainRoot
+                ? SourceDocumentForm.Markdown : SourceDocumentForm.ReadmeEntrypoint;
+            return true;
+        }
+
         if (!fileName.EndsWith(MarkdownExtension, StringComparison.Ordinal))
         {
             return false;
@@ -77,7 +84,8 @@ internal static class SourceFormClassifier
 
     internal static bool Matches(WorkspaceLayout layout, string canonicalPath, SourceDocumentForm form)
         => TryClassify(layout, canonicalPath, out var classified)
-            && (classified == form || (form == SourceDocumentForm.Markdown && IsCompatibilityEntrypoint(classified)
+            && (classified == form || (form == SourceDocumentForm.Markdown && classified == SourceDocumentForm.ReadmeEntrypoint)
+                || (form == SourceDocumentForm.Markdown && IsCompatibilityEntrypoint(classified)
                 && layout.OutsideRoutes.Any(route => route.DirectoryPath == SourceLogicalPath.ReadParent(canonicalPath)
                     && route.CataloguePath != canonicalPath)));
 
@@ -99,7 +107,8 @@ internal static class SourceFormClassifier
             or SourceDocumentForm.IndexEntrypoint
             or SourceDocumentForm.UnderscoreIndexEntrypoint
             or SourceDocumentForm.ReferencesEntrypoint
-            or SourceDocumentForm.UnderscoreReferencesEntrypoint;
+            or SourceDocumentForm.UnderscoreReferencesEntrypoint
+            or SourceDocumentForm.ReadmeEntrypoint;
     }
 
     internal static bool IsCompatibilityEntrypoint(SourceDocumentForm form)
@@ -107,7 +116,43 @@ internal static class SourceFormClassifier
         return form is SourceDocumentForm.IndexEntrypoint
             or SourceDocumentForm.UnderscoreIndexEntrypoint
             or SourceDocumentForm.ReferencesEntrypoint
-            or SourceDocumentForm.UnderscoreReferencesEntrypoint;
+            or SourceDocumentForm.UnderscoreReferencesEntrypoint
+            or SourceDocumentForm.ReadmeEntrypoint;
+    }
+
+    internal static bool IsReadme(string fileName)
+        => fileName.Equals(WorkspaceLayoutNames.HumanGuideFileName, StringComparison.OrdinalIgnoreCase);
+
+    // A README only represents its folder when no established name already does.
+    // Keep ambiguous legacy names for the existing diagnostics and Include's scaffold fallback.
+    internal static string? ExistingCatalogue(string directory, IEnumerable<string> fileNames)
+    {
+        var canonical = CanonicalEntrypointFileName(SourceLogicalPath.ReadFileName(directory));
+        string? legacy = null;
+        string? readme = null;
+        var multiple = false;
+        foreach (var name in fileNames)
+        {
+            if (name == canonical) return name;
+            if (IsCompatibilityFileName(name))
+            {
+                multiple |= legacy is not null;
+                legacy = name;
+            }
+            else if (IsReadme(name) && (readme is null || string.CompareOrdinal(name, readme) < 0))
+            {
+                readme = name;
+            }
+        }
+        return multiple ? null : legacy ?? readme;
+    }
+
+    internal static IEnumerable<string> EntrypointsOnDisk(WorkspaceLayout layout, string directory, IEnumerable<string> entries)
+    {
+        var candidates = entries.Select(entry => directory + "/" + Path.GetFileName(entry))
+            .Where(path => SourceIdentity.IsRecognizedEntrypointPath(layout, path)).ToArray();
+        var stronger = candidates.Where(path => !IsReadme(SourceLogicalPath.ReadFileName(path))).ToArray();
+        return stronger.Length > 0 ? stronger : candidates.Order(StringComparer.Ordinal).Take(1);
     }
 
     internal static bool IsCompatibilityFileName(string fileName)
@@ -122,7 +167,8 @@ internal static class SourceFormClassifier
     {
         return SourceLogicalPath.IsCanonicalSource(path)
             && SourceLogicalPath.ReadParent(path) is { } parent && parent != "."
-            && ReadEntrypointForm(SourceLogicalPath.ReadFileName(path), parent) is not null;
+            && (IsReadme(SourceLogicalPath.ReadFileName(path))
+                || ReadEntrypointForm(SourceLogicalPath.ReadFileName(path), parent) is not null);
     }
 
     private static SourceDocumentForm? ReadEntrypointForm(string fileName, string parent)

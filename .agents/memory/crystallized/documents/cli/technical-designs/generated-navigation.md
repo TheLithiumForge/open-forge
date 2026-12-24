@@ -100,6 +100,7 @@ intermediate entrypoint keeps the lower tree detached; no parent is invented.
 At a registered outside root, the named catalogue takes precedence. Treat
 `index.md`, `references.md` and their underscored forms beside it as pages.
 Without the named catalogue, one older entrypoint can still serve the folder.
+In a maintained route with no stronger name, use a README in any letter case. A README alone does not start a primary route. Use the loader row to recognize that root. If a README has no tags, keep the existing tagged loader row. Doctor compares against that same row. A README beside another catalogue is a sibling page. Inside a native Skill, keep README files as pages throughout the package.
 Multiple recognized entrypoints for the same folder are ambiguous.
 
 Only physical aliases proven on the current host may collapse, and only when

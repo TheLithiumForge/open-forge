@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 
@@ -34,7 +35,9 @@ internal sealed record IndexLogicalSource
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         if (!SourceLogicalPath.IsCanonicalSource(path)
-            || !string.Equals(SourceIdentity.DeriveId(layout, path), id, StringComparison.Ordinal))
+            || !(string.Equals(SourceIdentity.DeriveId(layout, path), id, StringComparison.Ordinal)
+                || SourceFormClassifier.IsReadme(SourceLogicalPath.ReadFileName(path))
+                && SourceIdentity.DeriveId(layout, path, SourceDocumentForm.Markdown) == id))
         {
             throw new ArgumentException(
                 "An Index logical source requires its canonical source path and derived source ID.",

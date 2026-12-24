@@ -110,6 +110,10 @@ No legacy record is read, migrated or deleted.
 
 For each contained item, determine how to release ownership, detach incoming references and update generated navigation.
 
+If removing a category would delete a README catalogue, stop before writing. Name
+the file so the reader can move it first. Removing another page can refresh the
+README catalogue under `## Entries`.
+
 ## Reference Resolution And Intended Detachments
 
 The planner selects only exact incoming references from a source outside the

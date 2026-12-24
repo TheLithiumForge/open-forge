@@ -15,7 +15,7 @@ See the [Route rules](../_route.md#shared-rules).
 
 Include changes the selected loader. The native Skills catalogue remains a primary category even when it is outside the main root.
 
-Including a safe outside folder registers a maintained route in `outsideRoutes` and lists its canonical catalogue. Including a file, including a catalogue file, retains the existing file-only `roots` meaning. Registration, loading, ownership and package permissions remain separate.
+Including a safe outside folder registers a maintained route in `outsideRoutes` and lists its chosen catalogue. Including a file, including a catalogue file, retains the existing file-only `roots` meaning. Registration, loading, ownership and package permissions remain separate.
 
 ## Purpose
 
@@ -37,11 +37,11 @@ See [Include and Exclude](../_route.md#include-and-exclude) for path rules, prev
 
 A maintained folder stays inside the repository and cannot overlap the workspace root, main root, `.agents`, another outside route, Git metadata or runtime storage. Apply portable lexical validation and physical checks. Registration keeps the exact outside source identities and adds no alias or short-ID mapping.
 
-Use the folder catalogue if it exists. Otherwise create it. Keep pages such as `index.md` and `references.md` in place. Index lists them in the folder catalogue. E.g. `route include ./wiki` adds `wiki/_wiki.md` beside `wiki/index.md`.
+Reuse `_{folder-name}.md` first, then a single `index.md`, `_index.md`, `references.md` or `_references.md`. If none exists, use `README.md` in any letter case. With no catalogue or several older names to choose from, create `_{folder-name}.md`. E.g. `route include ./wiki` lists `wiki/index.md` if that file already exists on its own.
 
 ## Metadata And Existing Rows
 
-For a new row, use `--description` first. If it is absent, read the description from the Markdown file or the folder catalogue. If that value is missing or unusable, use the generic Route Init description for a folder and require `--description` for a file. Repeat `--tag` in the order to keep,
+For a new row, use `--description` first. If it is absent, read the description from the Markdown file or the folder catalogue. For a README catalogue without a description, use its first heading. If a README has no usable heading, use `Readme`. For other targets, if the value is missing or unusable, use the generic Route Init description for a folder and require `--description` for a file. Repeat `--tag` in the order to keep,
 with or without a leading `#`. Reject blank, invalid and duplicate tags.
 Without tags the document loads on demand. Repeat `--apply-to` using the existing
 applyTo expression grammar. Sort supplied atomic patterns by ordinal comparison and remove exact duplicates, as Create does.

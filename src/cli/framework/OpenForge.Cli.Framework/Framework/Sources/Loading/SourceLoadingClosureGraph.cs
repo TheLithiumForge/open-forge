@@ -95,6 +95,7 @@ internal sealed class SourceLoadingClosureGraph
                 or SourceDocumentForm.IndexEntrypoint
                 or SourceDocumentForm.UnderscoreIndexEntrypoint
                 or SourceDocumentForm.ReferencesEntrypoint
+                or SourceDocumentForm.ReadmeEntrypoint
                 or SourceDocumentForm.UnderscoreReferencesEntrypoint
                 or SourceDocumentForm.Skill
                 or SourceDocumentForm.Markdown

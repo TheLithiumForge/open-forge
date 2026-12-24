@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 using System.Text;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
+using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Framework.Sources.Loading;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths.Models;
@@ -109,6 +111,17 @@ internal sealed class WorkspaceLayoutReader(PhysicalPathResolver paths)
             var defaultLoader = layout.IsDefault ? loader : await ReadFileAsync(WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.LoaderFileName, cancellationToken).ConfigureAwait(false);
             Loader = loader;
             DefaultLoader = defaultLoader;
+            var document = loader?.Kind == FileExpectationKind.File
+                ? new MarkdownDocumentParser().Parse(Encoding.UTF8.GetString(loader.Bytes.AsSpan()))
+                : null;
+            if (document is not null)
+            {
+                var readmes = SourceGeneratedEntriesParser.Parse(document).Entries
+                    .Select(entry => SourceGeneratedDestinationResolver.Resolve(layout, layout.LoaderPath, isLoader: true, entry.Destination))
+                    .OfType<string>()
+                    .Where(path => SourceFormClassifier.IsReadme(SourceLogicalPath.ReadFileName(path)));
+                layout = layout.WithListedReadmes(readmes);
+            }
             var positive = loader?.Kind == FileExpectationKind.File || defaultLoader?.Kind == FileExpectationKind.File
                 || ownership.Document.Framework is not null || !ownership.Document.Extensions.IsEmpty || !ownership.Document.Libraries.IsEmpty;
 
@@ -134,6 +147,7 @@ internal sealed class WorkspaceLayoutReader(PhysicalPathResolver paths)
 
             var outsideReader = new WorkspaceOutsideRouteReader(paths, layout);
             var outsideRoutes = await outsideReader.ReadAsync(cancellationToken).ConfigureAwait(false);
+            layout = layout.WithObservedOutsideRoutes(outsideRoutes.Select(route => route.Descriptor));
 
             foreach (var expectation in _expectations.Values)
             {

@@ -163,7 +163,9 @@ open-forge route include docs
 
 At first installation, the install wizard offers the same thing for one folder right after the context-folder question. Press Enter to skip it.
 
-This registers an outside route and lists its catalogue, `docs/_docs.md`. The command creates the catalogue only when it's missing. From then on, the CLI works inside the folder the same way it works in the main root:
+This registers an outside route and lists its catalogue. For example, if `docs/README.md` is the only catalogue, Open Forge uses it as it is. Run `open-forge index --dry-run` to see which links it will add under `## Entries`. Index takes the description from the first heading if needed and leaves the frontmatter alone.
+
+If the folder has no catalogue, Include creates `docs/_docs.md`. You can then preview a new rule and the links in that catalogue.
 
 ```sh
 open-forge route create ./docs/testing.md --description "Team testing rules" --tag Testing --dry-run

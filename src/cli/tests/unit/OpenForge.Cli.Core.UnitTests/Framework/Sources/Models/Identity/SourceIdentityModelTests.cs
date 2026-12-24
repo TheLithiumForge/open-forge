@@ -20,6 +20,7 @@ public sealed class SourceIdentityModelTests
                 nameof(SourceDocumentForm.Skill),
                 nameof(SourceDocumentForm.Markdown),
                 nameof(SourceDocumentForm.OverwriteCompanion),
+                nameof(SourceDocumentForm.ReadmeEntrypoint),
             ],
             Enum.GetNames<SourceDocumentForm>());
     }

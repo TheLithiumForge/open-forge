@@ -29,9 +29,11 @@ Global options: --workspace, --format, --detail, --detail-filter, --help,
 
 Details:
   Scope: An entrypoint selects its subtree and direct exposing parent. A routed
-  leaf selects its direct exposing parent and any missing chain. Index adds a
-  missing ## Entries section at the end of the loader or catalogue. It updates a
-  single section and removes retired guard comments. If the section is
+  leaf selects its direct exposing parent and any missing chain. If no other
+  catalogue exists, Index uses README.md in any letter case. It reads the first
+  heading when the description is missing and leaves frontmatter alone. Index
+  adds a missing ## Entries section at the end of the loader or catalogue. It
+  updates a single section and removes retired guard comments. If the section is
   ambiguous, Index warns, leaves that file alone and continues with the others.
 
 Automation:
