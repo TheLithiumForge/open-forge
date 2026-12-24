@@ -18,6 +18,9 @@ internal sealed record StripData
 
     public required IReadOnlyList<StripDataKept> Kept { get; init; }
 
+    [JsonIgnore]
+    public IReadOnlyList<string> Notices { get; init; } = [];
+
     public required IReadOnlyList<StripDataCollision> Collisions { get; init; }
 
     public required bool Verified { get; init; }

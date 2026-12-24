@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Text;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
+using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 
@@ -16,7 +17,7 @@ internal sealed record StripDocumentRewrite(ImmutableArray<byte> Bytes, Immutabl
 /// Plans every selected part for one document against its original source, then
 /// applies the non-overlapping edits from the end so spans never shift.
 /// </summary>
-internal sealed class StripDocumentEditor
+internal sealed class StripDocumentEditor(List<StripFinding> findings)
 {
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
@@ -75,7 +76,7 @@ internal sealed class StripDocumentEditor
         return new StripDocumentRewrite([.. bytes], parts);
     }
 
-    private static IEnumerable<StripDocumentEdits> Read(
+    private IEnumerable<StripDocumentEdits> Read(
         StripDocument document,
         StripRequest request,
         StripLinkContext links,
@@ -84,7 +85,7 @@ internal sealed class StripDocumentEditor
         // frontmatter removes the whole block, so it wins over metadata.
         if (request.Includes(StripPart.Frontmatter))
         {
-            yield return StripFrontmatterEdits.Read(document.Path, facts);
+            yield return StripFrontmatterEdits.Read(document.Path, facts, findings);
         }
         else if (request.Includes(StripPart.Metadata))
         {

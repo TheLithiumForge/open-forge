@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using OpenForge.Cli.Core.Commands.Export.Models.Copy;
+using OpenForge.Cli.Core.Commands.Stripping;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Framework.Workspace.Shared.Runtime;
 
@@ -33,7 +34,7 @@ internal static class ExportCopyPlanner
                 continue;
             }
 
-            var (file, link) = Read(root, path);
+            var (file, link) = StripWorkspacePath.Read(root, path, directory: false);
             if (link is not null)
             {
                 linked.Add(link);
@@ -77,40 +78,6 @@ internal static class ExportCopyPlanner
             [.. copied.OrderBy(file => file.Target, StringComparer.Ordinal)],
             [.. plan.Entries.Where(entry => entry.Action != StripPlanAction.DeleteDirectory && files.Contains(entry.Path))],
             [.. linked]);
-    }
-
-    // Reads every component below the root, because Git for Windows lists the files inside a junction as ordinary
-    // paths. The first linked component is the link to report. A missing component means Git still lists a tracked
-    // file that was deleted from the work tree.
-    private static (bool File, string? Link) Read(string root, string path)
-    {
-        var parts = path.Split('/');
-        var current = root;
-        for (var index = 0; index < parts.Length; index++)
-        {
-            current = Path.Combine(current, parts[index]);
-            FileAttributes attributes;
-            try
-            {
-                attributes = File.GetAttributes(current);
-            }
-            catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
-            {
-                return (false, null);
-            }
-
-            if (attributes.HasFlag(FileAttributes.ReparsePoint))
-            {
-                return (false, string.Join('/', parts[..(index + 1)]));
-            }
-
-            if (!attributes.HasFlag(FileAttributes.Directory))
-            {
-                return (index == parts.Length - 1, null);
-            }
-        }
-
-        return (false, null);
     }
 
     private static bool Within(string path, string folder)

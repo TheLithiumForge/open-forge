@@ -52,7 +52,7 @@ Only ownership records make a file Open Forge's, with one exception: while they 
 
 - Every file Open Forge does not own, including notes the user added to Framework folders and overwrite companions.
 - Owned files and managed sections the user edited. Each one is reported as `uninstall.edited-kept`, an information finding naming the `--remove-edited` option.
-- Entrypoints that are not route scaffolds, with their generated `Entries` sections. Add `--strip entrypoints` to delete them.
+- Entrypoints that aren't route scaffolds, with their `Entries` sections. The [entrypoints part](../shared/plain-docs/interface.md#entrypoints) removes only managed or generated entrypoints.
 - Git-ignore rules. This pass leaves the Install and Library sections of `.gitignore` in place.
 
 Libraries project links into the workspace and record them in the lock. While a Library is attached, uninstall stops with `uninstall.library-attached` and the `library detach` next action, so no projected link loses its record.
@@ -66,7 +66,7 @@ An entrypoint that no package owns is a route scaffold when it holds nothing but
 3. the `## Axioms` heading;
 4. the inherited marker `- inherited - No local axioms; loaded ancestor axioms remain active.`
 
-Its frontmatter may hold only Open Forge keys. Any other line, key or section means the user wrote in it, so it stays and is stripped like other documents.
+Its frontmatter can hold only Open Forge keys. The file needs an `Entries` section. It can be empty or contain only the empty marker. If it lists entries, every item must parse as a generated entry. If you add a handwritten bullet, uninstall keeps the scaffold, reports `uninstall.entrypoint-kept` and continues. Any other extra line, key or section also keeps the file. Other strip parts still apply.
 
 ## Strip And Flatten
 
@@ -82,7 +82,7 @@ The command is `uninstall` in the shared schema-3 report, with the [plain-docs r
 
 ## Errors And Boundaries
 
-Uninstall uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `uninstall.invalid-input`, `uninstall.workspace-unavailable`, `uninstall.ownership-unavailable`, `uninstall.library-attached`, `uninstall.target-unavailable`, `uninstall.edited-kept`, `uninstall.document-unsupported`, `uninstall.flatten-collision`, `uninstall.linked-file-skipped`, `uninstall.interrupted`. Its own codes are:
+Uninstall uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `uninstall.invalid-input`, `uninstall.workspace-unavailable`, `uninstall.ownership-unavailable`, `uninstall.library-attached`, `uninstall.target-unavailable`, `uninstall.edited-kept`, `uninstall.document-unsupported`, `uninstall.frontmatter-kept`, `uninstall.entrypoint-kept`, `uninstall.flatten-collision`, `uninstall.linked-file-skipped`, `uninstall.interrupted`. Its own codes are:
 
 | Code                                    | Meaning                                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------- |

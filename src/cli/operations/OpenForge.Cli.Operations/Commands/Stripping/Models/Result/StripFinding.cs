@@ -8,6 +8,8 @@ internal enum StripFindingCode
     InvalidInput,
     WorkspaceUnavailable,
     DocumentUnsupported,
+    FrontmatterKept,
+    EntrypointKept,
     FlattenCollision,
     LinkedFileSkipped,
     TargetChanged,

@@ -1,5 +1,6 @@
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
+using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Presentation.Stripping;
 using OpenForge.Cli.Core.Shell.Definitions;
@@ -30,6 +31,8 @@ public sealed class ExportOutputSnapshotTests
     public async Task PreviewParts()
     {
         using var workspace = Seed("export-output-parts");
+        workspace.Write(Folder + "/game/" + SourceFormClassifier.IndexFileName, "# My index\n");
+        workspace.Write(Folder + "/intro.md", "---\nThe opening paragraph.\n---\n");
         workspace.Write(Folder + "/game/_game.md", "---\nopen-forge:\n  description: Game\n  tags: [Docs]\n---\n# Game\n\n## Entries\n\n- [Rules](rules.md) - #Docs\n");
         workspace.Write(Folder + "/game/moves.md", "---\ntitle: Moves\n---\n# Moves\n\n<!-- @open-forge ./rules.md defines the board -->\n");
 

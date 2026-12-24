@@ -52,11 +52,11 @@ The copy starts from the project's files:
 
 - In a Git work tree, Git's own file list: tracked files plus untracked files that Git does not ignore. When a `.git` entry is at or above the project folder but Git cannot list the files, export stops as `export.workspace-unavailable` and writes nothing.
 - Outside a Git work tree, the same walk that [comment discovery](../shared/source-references/interface.md#comment-links) uses: every file except `.git` and nested Git repositories, applying the workspace's `.gitignore` rules.
-- Never `.open-forge-state/`, a symbolic link, a junction or anything inside them. A link is reported as `export.linked-file-skipped`.
+- Never `.open-forge-state/`, a symbolic link, a junction or anything inside them. The first link on a path below the project root is reported once as `export.linked-file-skipped`, even when it leads to a registered route.
 
 The plan then shapes the copy. In the copy, its actions mean:
 
-- `delete`: the file is left out of the copy. Uninstall's selection leaves out Open Forge's own files and state, and `entrypoints` leaves out every entrypoint, managed ones included.
+- `delete`: the file is left out of the copy. Uninstall's selection leaves out Open Forge's own files and state, and the [entrypoints part](../shared/plain-docs/interface.md#entrypoints) leaves out managed and generated entrypoints. A handwritten `index.md` stays in the copy.
 - `rewrite`: the file is copied with its edits, such as a root host without Open Forge's managed section or a stripped document.
 - `move`: the file is copied to its flattened path with its edits.
 - Every other listed file is copied byte for byte.
@@ -71,7 +71,7 @@ A preview says how many files the copy would hold. A completed run says how many
 
 ## Errors And Boundaries
 
-`export` uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `export.invalid-input`, `export.workspace-unavailable`, `export.ownership-unavailable`, `export.library-attached`, `export.target-unavailable`, `export.edited-kept`, `export.document-unsupported`, `export.flatten-collision`, `export.linked-file-skipped`, `export.interrupted`. Its own code is:
+`export` uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `export.invalid-input`, `export.workspace-unavailable`, `export.ownership-unavailable`, `export.library-attached`, `export.target-unavailable`, `export.edited-kept`, `export.document-unsupported`, `export.frontmatter-kept`, `export.entrypoint-kept`, `export.flatten-collision`, `export.linked-file-skipped`, `export.interrupted`. Its own code is:
 
 | Code                  | Meaning                                                                                   |
 | --------------------- | ----------------------------------------------------------------------------------------- |

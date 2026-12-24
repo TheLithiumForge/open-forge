@@ -75,8 +75,22 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
         var removals = new SortedDictionary<string, StripRemoval>(StringComparer.Ordinal);
         var kept = new List<StripKeptFile>();
         var findings = new List<StripFinding>();
+        // Managed targets and state files can enter the plan without going through the document inventory.
+        var linked = new SortedSet<string>(StringComparer.Ordinal);
+        bool SkipLink(string path)
+        {
+            if (StripWorkspacePath.Read(input.Request.Workspace.LexicalRoot, path, directory: false).Link is not { } link)
+            {
+                return false;
+            }
+
+            linked.Add(link);
+            return true;
+        }
+
         foreach (var target in framework.OrderBy(target => target.Path, StringComparer.Ordinal))
         {
+            if (SkipLink(target.Path)) continue;
             var stop = await AddAsync(input, target.Path, target.State, target.Cause, named, removals, kept, findings,
                 target.Kind == FrameworkManagedTargetKind.ManagedRegion ? StripPlanReason.RootHost : StripPlanReason.Framework, cancellationToken).ConfigureAwait(false);
             if (stop is not null) return stop;
@@ -84,26 +98,21 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
 
         foreach (var target in extensions.OrderBy(target => target.Path, StringComparer.Ordinal))
         {
-            if (removals.ContainsKey(target.Path) || kept.Any(file => file.Path == target.Path)) continue;
+            if (removals.ContainsKey(target.Path) || kept.Any(file => file.Path == target.Path) || SkipLink(target.Path)) continue;
             var stop = await AddAsync(input, target.Path, target.State, target.Cause, named, removals, kept, findings,
                 StripPlanReason.Extension, cancellationToken).ConfigureAwait(false);
             if (stop is not null) return stop;
         }
 
-        // Only ownership records make a file Open Forge's. Once they are gone, a second run finds nothing to remove,
-        // even an entrypoint that still has the scaffold's shape.
         var owned = ownership.State != WorkspaceOwnershipReadState.Absent;
-        foreach (var document in owned ? input.Documents : [])
+        if (owned || input.Request.Includes(StripPart.Entrypoints))
         {
-            if (!removals.ContainsKey(document.Path) && !ownership.Document.HasManagedPath(document.Path)
-                && StripDocumentShapes.IsRouteScaffold(input.Layout, document))
-            {
-                removals.Add(document.Path, new StripRemoval { Path = document.Path, Reason = StripPlanReason.Scaffold, Before = document.Snapshot });
-            }
+            SelectEntrypoints(input, removals, findings);
         }
 
         foreach (var path in owned ? [SettingsPath, OwnershipPath] : Array.Empty<string>())
         {
+            if (SkipLink(path)) continue;
             var snapshot = await input.Read(path, cancellationToken).ConfigureAwait(false);
             if (snapshot is null)
             {
@@ -116,7 +125,40 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
             }
         }
 
-        return new StripRemovalSet { Removals = [.. removals.Values], Kept = [.. kept], Findings = [.. findings], RemovesRuntimeFolder = owned };
+        return new StripRemovalSet { Removals = [.. removals.Values], Kept = [.. kept], Findings = [.. findings], Linked = [.. linked], RemovesRuntimeFolder = owned };
+    }
+
+    private static void SelectEntrypoints(StripRemovalInput input, SortedDictionary<string, StripRemoval> removals, List<StripFinding> findings)
+    {
+        var ownership = input.LayoutRead.Ownership;
+        var owned = ownership.State != WorkspaceOwnershipReadState.Absent;
+        var stripEntrypoints = input.Request.Includes(StripPart.Entrypoints);
+
+        foreach (var document in input.Documents)
+        {
+            if (removals.ContainsKey(document.Path) || !StripDocumentShapes.IsEntrypoint(input.Layout, document.Path))
+            {
+                continue;
+            }
+
+            var managedFile = ownership.Document.HasManagedPath(document.Path);
+            var shape = managedFile ? StripEntrypointShape.Uncertain : StripDocumentShapes.ReadEntrypoint(document);
+            if (owned && shape == StripEntrypointShape.Scaffold)
+            {
+                removals.Add(document.Path, new StripRemoval { Path = document.Path, Reason = StripPlanReason.Scaffold, Before = document.Snapshot });
+            }
+            else if (stripEntrypoints && (managedFile || shape is StripEntrypointShape.Scaffold or StripEntrypointShape.Navigation))
+            {
+                removals.Add(document.Path, new StripRemoval { Path = document.Path, Reason = StripPlanReason.Strip, Before = document.Snapshot });
+            }
+            else if (stripEntrypoints || shape == StripEntrypointShape.EditedEntries)
+            {
+                var message = shape == StripEntrypointShape.EditedEntries
+                    ? $"Kept '{document.Path}' because Entries contains text Open Forge didn't generate."
+                    : $"Kept '{document.Path}' because Open Forge couldn't confirm it generated the file.";
+                findings.Add(StripResultFactory.Info(StripFindingCode.EntrypointKept, message, document.Path));
+            }
+        }
     }
 
     private static string SettingsPath => WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.SettingsFileName;

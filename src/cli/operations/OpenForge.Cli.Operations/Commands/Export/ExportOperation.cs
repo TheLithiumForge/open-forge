@@ -62,7 +62,7 @@ internal sealed class ExportOperation(ExportFileList files)
             Destination = destination,
             Copied = copy.Files.Count(file => file.Bytes is null),
             Findings = [.. plan.Findings, .. copy.Linked.Where(path => !linkedDocuments.Contains(path))
-                .Select(path => StripResultFactory.Info(StripFindingCode.LinkedFileSkipped, $"'{path}' is a link and was left out of the copy.", path))],
+                .Select(path => StripResultFactory.SkippedLink(request.Command, path))],
             Verified = false,
             Next = null,
         };

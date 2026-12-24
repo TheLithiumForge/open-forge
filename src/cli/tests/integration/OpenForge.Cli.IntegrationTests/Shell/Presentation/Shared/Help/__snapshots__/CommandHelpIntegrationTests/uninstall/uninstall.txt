@@ -10,8 +10,10 @@ Examples:
 
 Behavior:
   Uninstall deletes the Framework and Extension files that still match what
-  Open Forge installed, its sections in AGENTS.md and CLAUDE.md, route
-  scaffolds, its settings and lock, and folders left empty.
+  Open Forge installed, its sections in AGENTS.md and CLAUDE.md,
+  untouched route scaffolds, its settings and lock, and folders left empty.
+  A bullet you add under Entries keeps the scaffold. Uninstall skips and
+  reports symbolic links and junctions anywhere on a route's path.
   Files you wrote stay. Managed files you edited stay unless you name them.
   Preview with --dry-run. Applying asks first unless you add --automatic.
   Redirected or JSON requests that would write need --automatic.
@@ -37,12 +39,14 @@ Details:
   --remove-edited to remove it anyway. Your own text in AGENTS.md and CLAUDE.md
   stays, and Git-ignore rules stay. Detach Libraries first.
   Parts: metadata removes Open Forge frontmatter keys and keeps other keys and
-  the body. frontmatter removes the whole frontmatter block and wins over
-  metadata. A SKILL.md keeps its Skill keys under both. entrypoints deletes the
-  entrypoint files, with their Entries lists and any text you wrote in them.
-  links turns links to documents into their text and removes the whole comment
-  around an @open-forge or @rune comment link. External links, images, links to
-  other files and code stay. Source code is never read.
+  the body. frontmatter removes the whole block only if it contains a YAML
+  mapping. It wins over metadata. A SKILL.md keeps its Skill keys under both.
+  entrypoints removes managed and generated entrypoints. A name like index.md
+  alone isn't enough. Open Forge reports opening text and entrypoints it can't
+  identify and keeps them. links turns links to documents into their text and
+  removes the whole comment around an @open-forge or @rune comment link.
+  External links, images, links to other files and code stay. Source code is
+  never read.
   Flatten: Use it on a category, subcategory or custom route. SKILL.md files
   stay where they are, and so do entrypoints that are not deleted. Kept links
   are rewritten so they still work. A name two files would share stops the run

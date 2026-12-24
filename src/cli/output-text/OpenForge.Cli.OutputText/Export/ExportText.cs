@@ -14,6 +14,9 @@ internal static class ExportText
         state are left out, and every other file is copied: Git's tracked and
         untracked files that are not ignored, or without Git every file the
         .gitignore rules allow.
+        A route scaffold with a bullet you added under Entries stays in the copy.
+        Export reports symbolic links and junctions and leaves out everything
+        reached through them.
         Prefer a folder outside the project. Preview with --dry-run. Export asks no
         question and keeps no recovery data. When writing stops part way, delete the
         destination and run the command again.

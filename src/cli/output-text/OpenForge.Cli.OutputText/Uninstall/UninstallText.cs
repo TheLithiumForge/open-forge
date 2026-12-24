@@ -10,8 +10,10 @@ internal static class UninstallText
         """;
     internal static string HelpBehavior() => """
         Uninstall deletes the Framework and Extension files that still match what
-        Open Forge installed, its sections in AGENTS.md and CLAUDE.md, route
-        scaffolds, its settings and lock, and folders left empty.
+        Open Forge installed, its sections in AGENTS.md and CLAUDE.md,
+        untouched route scaffolds, its settings and lock, and folders left empty.
+        A bullet you add under Entries keeps the scaffold. Uninstall skips and
+        reports symbolic links and junctions anywhere on a route's path.
         Files you wrote stay. Managed files you edited stay unless you name them.
         Preview with --dry-run. Applying asks first unless you add --automatic.
         Redirected or JSON requests that would write need --automatic.

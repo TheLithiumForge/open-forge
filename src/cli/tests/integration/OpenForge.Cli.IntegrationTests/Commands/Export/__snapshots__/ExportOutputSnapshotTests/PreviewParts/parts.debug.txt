@@ -1,5 +1,9 @@
-Would write 4 files to <destination>.
+Would write 6 files to <destination>.
 Workspace: <workspace>
+  Info  .agents/docs/game/index.md  Entrypoint kept [export.entrypoint-kept]
+         Kept '.agents/docs/game/index.md' because Open Forge couldn't confirm it generated the file.
+  Info  .agents/docs/intro.md  Opening text kept [export.frontmatter-kept]
+         Kept the opening text in '.agents/docs/intro.md' because it isn't a complete YAML mapping.
   rewrite          .agents/docs/README.md  (frontmatter, links)
       before 1c415c08b68fa57123daf17720ae5fa0af2f52a63fedbfff4b8cfd1af2fec198  after c6f045a371eb0c43d64965ff7c7cdeb9793926ec07113775afd1ae6ed7830e45
   delete           .agents/docs/game/_game.md  (entrypoints)
@@ -9,6 +13,6 @@ Workspace: <workspace>
   move             .agents/docs/game/rules.md -> .agents/docs/rules.md  (frontmatter, links)
       before cdafc9dc11867b8cd4acca9c167acd3688d70450aaa56645ed8742cdf78d5cd1  after d1d6b2445ff35da75677ec776cbe4060f49472f74bcba0cbe921700a7bd98298
 No files were changed.
-1 file copied, 1 file rewritten, 2 files moved, 1 file left out.
+3 files copied, 1 file rewritten, 2 files moved, 1 file left out, 2 infos.
   Write the copy.
 Next: open-forge export <destination> --strip frontmatter --strip entrypoints --strip links --flatten .agents/docs --workspace <workspace>

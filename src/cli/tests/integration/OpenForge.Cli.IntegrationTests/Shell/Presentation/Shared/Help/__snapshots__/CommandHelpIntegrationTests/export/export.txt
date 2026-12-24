@@ -14,6 +14,9 @@ Behavior:
   state are left out, and every other file is copied: Git's tracked and
   untracked files that are not ignored, or without Git every file the
   .gitignore rules allow.
+  A route scaffold with a bullet you added under Entries stays in the copy.
+  Export reports symbolic links and junctions and leaves out everything
+  reached through them.
   Prefer a folder outside the project. Preview with --dry-run. Export asks no
   question and keeps no recovery data. When writing stops part way, delete the
   destination and run the command again.
@@ -37,12 +40,14 @@ Global options: --workspace, --format, --detail, --detail-filter, --help,
 
 Details:
   Parts: metadata removes Open Forge frontmatter keys and keeps other keys and
-  the body. frontmatter removes the whole frontmatter block and wins over
-  metadata. A SKILL.md keeps its Skill keys under both. entrypoints deletes the
-  entrypoint files, with their Entries lists and any text you wrote in them.
-  links turns links to documents into their text and removes the whole comment
-  around an @open-forge or @rune comment link. External links, images, links to
-  other files and code stay. Source code is never read.
+  the body. frontmatter removes the whole block only if it contains a YAML
+  mapping. It wins over metadata. A SKILL.md keeps its Skill keys under both.
+  entrypoints removes managed and generated entrypoints. A name like index.md
+  alone isn't enough. Open Forge reports opening text and entrypoints it can't
+  identify and keeps them. links turns links to documents into their text and
+  removes the whole comment around an @open-forge or @rune comment link.
+  External links, images, links to other files and code stay. Source code is
+  never read.
   Flatten: Use it on a category, subcategory or custom route. SKILL.md files
   stay where they are, and so do entrypoints that are not deleted. Kept links
   are rewritten so they still work. A name two files would share stops the run

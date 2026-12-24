@@ -9,10 +9,47 @@
     "selectedBy": "explicit-workspace"
   },
   "summary": {
-    "headline": "Would write 4 files to <destination>.",
+    "headline": "Would write 6 files to <destination>.",
     "kind": "preview"
   },
-  "findings": [],
+  "findings": [
+    {
+      "severity": "info",
+      "code": "export.entrypoint-kept",
+      "title": "Entrypoint kept",
+      "message": "Kept '.agents/docs/game/index.md' because Open Forge couldn't confirm it generated the file.",
+      "subject": {
+        "kind": "file",
+        "path": ".agents/docs/game/index.md",
+        "id": null,
+        "location": null
+      },
+      "category": null,
+      "resolution": "informational",
+      "actions": [],
+      "candidates": [],
+      "evidence": [],
+      "provenance": null
+    },
+    {
+      "severity": "info",
+      "code": "export.frontmatter-kept",
+      "title": "Opening text kept",
+      "message": "Kept the opening text in '.agents/docs/intro.md' because it isn't a complete YAML mapping.",
+      "subject": {
+        "kind": "file",
+        "path": ".agents/docs/intro.md",
+        "id": null,
+        "location": null
+      },
+      "category": null,
+      "resolution": "informational",
+      "actions": [],
+      "candidates": [],
+      "evidence": [],
+      "provenance": null
+    }
+  ],
   "effects": [
     {
       "path": ".agents/docs/README.md",
@@ -46,11 +83,12 @@
     }
   ],
   "counts": {
-    "filesCopied": 1,
+    "filesCopied": 3,
     "filesRewritten": 1,
     "filesMoved": 2,
     "filesLeftOut": 1,
-    "filesKept": 0
+    "filesKept": 0,
+    "infos": 2
   },
   "limitations": [],
   "data": {

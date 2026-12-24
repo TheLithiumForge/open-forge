@@ -35,7 +35,7 @@ The plan starts from uninstall's selection, which the [uninstall Interface](../.
 
 ## Documents
 
-The parts read every Markdown file below the main root, the native Skills folder and each registered outside route. These are the layout's inventory roots. A file counts when its name ends in `.md`, including overwrite companions. The plan never enters `.open-forge-state/`, Git metadata or a symbolic link. A symbolic link or junction inside a root is skipped and reported as `<command>.linked-file-skipped`, so a Library link never rewrites its source. Files outside these roots, such as a root `README.md`, are not documents and keep their bytes.
+The parts read every Markdown file below the main root, the native Skills folder and each registered outside route. These are the layout's inventory roots. A file counts when its name ends in `.md`, including overwrite companions. The plan never enters `.open-forge-state/`, Git metadata or a symbolic link. Starting below the workspace root, the plan checks each path component, including the parents of inventory roots and the flatten folder. It reports the first symbolic link or junction as `<command>.linked-file-skipped` and skips everything reached through it. Uninstall leaves the link in place. Export leaves it out of the copy. Files outside these roots, such as a root `README.md`, are not documents and keep their bytes.
 
 Edited managed files that the selection keeps are documents like any other, because Open Forge no longer reads them. Only Markdown documents are read. Source code and other files outside this set stay untouched by every part, including the comment links they hold.
 
@@ -55,11 +55,11 @@ Removal takes whole lines, from the key's line to the last line of its value. Wh
 
 ### `frontmatter`
 
-Removes the whole frontmatter block, Open Forge keys and every other key alike, with its delimiters and the line ending after the closing `---`, so the file starts with the first body byte. The YAML inside need not be valid. A block without a closing `---` line is `<command>.document-unsupported`. A native `SKILL.md` keeps its Skill keys and loses only Open Forge's, exactly as with `metadata`, because the Skill format needs its frontmatter.
+If the opening block contains a YAML mapping, the part removes all its keys, both delimiters and the line ending after the closing `---`. The file then starts with the first body byte. If the closing line is missing or the text doesn't parse as a YAML mapping, the part keeps the text, reports `<command>.frontmatter-kept` and continues. A native `SKILL.md` keeps its Skill keys and loses only Open Forge's, exactly as with `metadata`, because the Skill format needs its frontmatter.
 
 ### `entrypoints`
 
-Deletes every entrypoint file in the document set, such as `docs/_docs.md` or `.agents/memory/_memory.md`, managed or not. Entrypoints are the only place generated `Entries` lists live, so this removes the index navigation. Any text the user wrote in an entrypoint goes with it. The loader `.agents/loader.md` is not an entrypoint. It goes as part of uninstall's selection. A folder left empty is removed, deepest first.
+Deletes managed entrypoints, including edited ones, and entrypoints that match the generated format. An unowned file needs the [route scaffold](../../uninstall/interface.md#route-scaffolds) format or the `_<folder>.md` name with only Open Forge metadata, a title and a generated `Entries` list. Older names such as `index.md` need the full scaffold format when the file isn't managed. The file name alone doesn't identify a generated entrypoint. For example, a handwritten `index.md` stays on its own or beside `_guide.md`. If Open Forge can't confirm the format, it keeps the file, reports `<command>.entrypoint-kept` and continues. Other parts still apply to the documents that stay. The loader `.agents/loader.md` is not an entrypoint. It goes as part of uninstall's selection. A folder left empty is removed, deepest first.
 
 ### `links`
 
@@ -114,7 +114,7 @@ Both commands use the shared schema-3 report with the command's own name. The JS
 
 `action` is `delete`, `rewrite`, `move` or `delete-directory`. Each command's Interface says what the actions mean for its output. `reason` says why an entry exists. The shared values are `strip` for a document the parts rewrite or, with `entrypoints`, delete, `flatten` for a moved document and `empty-folder` for a folder the plan leaves empty. [`uninstall`](../../uninstall/interface.md#results) adds the selection's values.
 
-`outcome` is the run's, the same for every entry: `planned` in a preview, `done` once every effect verified, `not-started` when the run stopped before its first effect and `unknown` when it stopped after effects started. `parts` names what changed in a rewrite or move: `metadata`, `frontmatter`, `links`, `relink` for flatten link updates, and `managed-section` for root hosts. A deleted entrypoint's `parts` is `entrypoints`. Text output lists the plan. Full detail adds the hashes. Counts use singular labels for one, such as `1 file moved`.
+`outcome` is the run's, the same for every entry: `planned` in a preview, `done` once every effect verified, `not-started` when the run stopped before its first effect and `unknown` when it stopped after effects started. `parts` names what changed in a rewrite or move: `metadata`, `frontmatter`, `links`, `relink` for flatten link updates, and `managed-section` for root hosts. A deleted entrypoint's `parts` is `entrypoints`. Text output lists the plan. At minimal and standard detail, the default text report also gives one line for each opening block, entrypoint or link it skipped. Full detail adds the hashes and lists the information findings. An explicit severity filter controls which findings appear. Counts use singular labels for one, such as `1 file moved`.
 
 ## Shared Errors
 
@@ -130,6 +130,8 @@ These codes carry the command's prefix, `uninstall.` or `export.`:
 | `edited-kept`           | Information. An edited managed file or section stays.                                 |
 | `document-unsupported`  | A document's frontmatter, link or comment cannot be edited without losing meaning.    |
 | `flatten-collision`     | Two documents, or a document and an existing file, would share a flattened name.      |
+| `frontmatter-kept`      | Information. The opening text isn't a complete YAML mapping and stays.                 |
+| `entrypoint-kept`       | Information. The entrypoint has handwritten entries or its source is uncertain.       |
 | `linked-file-skipped`   | Information. A symbolic link or junction was left unchanged.                          |
 | `interrupted`           | The run was cancelled.                                                                |
 
@@ -169,9 +171,9 @@ The maintainer accepted these:
 
 - `uninstall` and `export` are one plan with two outputs and the same selection flags: `--strip`, `--flatten`, `--remove-edited` and `--dry-run`. The standalone `strip` command is gone.
 - `metadata` removes only Open Forge's frontmatter keys and keeps foreign keys.
-- `frontmatter` removes the whole frontmatter block. With `metadata` it wins.
+- `frontmatter` removes a complete YAML mapping. With `metadata` it wins.
 - A native `SKILL.md` keeps its normal Skill frontmatter under both `metadata` and `frontmatter`. Only Open Forge's keys go.
-- `entrypoints` replaces `entries` with no alias. It deletes the entrypoint files, managed ones included, the only place index links live, together with any user text in them.
+- `entrypoints` replaces `entries` with no alias. It removes managed and generated entrypoints as described under [entrypoints](#entrypoints).
 - `links` removes every link between documents, including `@open-forge` and `@rune` comment links in the Markdown documents the plan reads, by removing the whole comment. Code files stay outside the document set.
 - `--flatten` works in the same run as `entrypoints`.
 - The fixed order is `frontmatter` or `metadata`, then `entrypoints`, then `links`, then flatten.
