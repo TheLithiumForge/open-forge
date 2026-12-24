@@ -131,6 +131,14 @@ public static class PublishedTokens
         public const string WorkspaceUnsafeCode = "install.workspace-unsafe";
     }
 
+    public static class Uninstall
+    {
+        public const string Command = "uninstall";
+        public const string Strip = "--strip";
+        public const string Automatic = "--automatic";
+        public const string MetadataPart = "metadata";
+    }
+
     public static class Index
     {
         public const string Command = "index";
@@ -374,7 +382,7 @@ public static class PublishedTokens
         public const string RootsProperty = "roots";
         public const string OutsideRoutesProperty = "outsideRoutes";
         public const string RelativePath = ".agents/open-forge.json";
-        public const int SchemaVersion = 5;
+        public const int SchemaVersion = 6;
         public const string SchemaVersionProperty = "schemaVersion";
         public const string MainRootProperty = "mainRoot";
         public const string FrontmatterProperty = "frontmatter";

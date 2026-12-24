@@ -64,8 +64,10 @@ managed build step, and the native publications that follow reuse it.
 | `ci:prepare`               | Write runner SDK paths and macOS temporary paths to `GITHUB_ENV`.            |
 | `ci:reuse`                 | On a direct push, reuse another branch's Build for the same commit.          |
 | `release:checkpoint`       | Print the publication plan and wait 60 seconds before uploads.               |
-| `release:restore-channels` | Preview or apply npm channel recovery for all seven packages.                |
-| `ci:bundle`                | Archive the published CLI for `--rid` with its license and checksum.         |
+| `release:restore-channels` | Preview or apply npm channel recovery for all eight packages.                |
+| `release:pypi`             | Validate collected wheels and prepare them for trusted publishing.           |
+| `smoke:aliases`            | Install local alias tarballs and one wheel, then check their version.        |
+| `ci:bundle`                | Archive the published CLI for `--rid` with its licenses and checksum.        |
 | `ci:checks`                | Run the Build workflow's shared setup and verification.                      |
 | `ci:job`                   | Run one Build matrix job for `--rid` with the workflow's logs.               |
 | `docs:build`               | Install, type-check and build the documentation site.                        |
@@ -119,7 +121,7 @@ npx forge dist --skip-tests --no-restore
 ```
 
 The build still compiles test executables. Neither command executes the .NET
-tests or the npm installation check. Source, artifact-hash and license checks
+tests or the npm installation check. Source, artifact-hash, license and notices checks
 remain active. These packages record `tested: false` and cannot enter native
 publication or release collection. Add `--plan` to `dist` to preview the stages. To qualify
 the same build later, run `test:built`, then ordinary `pack`.
@@ -157,10 +159,10 @@ No publisher needs all native tarballs locally, but each optional dependency mus
 exist in the registry for its platform to work. A release is complete for its
 selection when every listed native package and its wrapper are published.
 The wrapper provides the `open-forge` npm command; native packages contain the
-executable payload. Both include the license.
+executable payload. Both include the license, and native packages also include the third-party notices.
 
 Every publisher first checks the existing tarball against its source, version,
-hash and license. `--dry-run` stops there and prints a plan. It contacts no
+hash and license, and a native package also against the third-party notices. `--dry-run` stops there and prints a plan. It contacts no
 registry and reads no credentials, so it works with uncommitted changes and
 cannot report which versions already exist. **Removing it uploads to the
 configured npm registry.** Actual upload requires committed matching source,
@@ -193,7 +195,7 @@ selection. It replaces the output directory and records the selection in
 Omitted target artifacts are not required. Changing the
 selection requires repacking, but not rebuilding native executables. Publication consumes
 that exact selection, checks every package before the first upload, and publishes
-the wrapper last. It needs no .NET SDK, native test output or matching host.
+the wrapper after the native packages, then the alias. It needs no .NET SDK, native test output or matching host.
 Uploads are not atomic; rerun the same publication to fill missing versions.
 The default Actions workflows still build and release all six targets.
 
@@ -246,12 +248,15 @@ published. Force cancellation can prevent this report. Inspect npm and GitHub
 before recovery because publication across packages and destinations is not a
 transaction.
 
-`release:restore-channels` prints `npm dist-tag add` commands for all seven
+`release:restore-channels` prints `npm dist-tag add` commands for all eight
 packages without registry contact. Its default tags are `latest` and the bad
 version's prerelease channel, or just `latest` for a stable version. Use
 `--channels latest,beta` to choose tags explicitly. Add `--apply` only after
-reviewing the plan. It checks that `--to` exists for every package before
-changing any tag. It never unpublishes or deprecates a version.
+reviewing the plan. It checks `--to` for every package before changing any tag,
+then skips and names packages without that version. When the bad release
+introduced the alias, check `npm view open-forge dist-tags --json` and remove a
+tag by hand only if it still points to the bad version. It never unpublishes or
+deprecates a version.
 
 For GitHub recovery, open the affected release under the repository's
 **Releases** page. Use **Edit** to mark it as a prerelease, remove its latest
@@ -259,6 +264,40 @@ designation or explain the withdrawal in its notes. If it should be removed,
 use **Delete** on that release. Edit the previous release's latest designation
 as needed and inspect the source tag separately. These manual actions do not
 restore npm channels or undo downloaded files.
+
+## PyPI setup
+
+The maintainer configures this once before enabling uploads:
+
+1. Create a GitHub environment named `pypi` in `TheLithiumForge/open-forge`. Set its release protections as needed.
+2. In PyPI publishing settings, add a [pending trusted publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) for the one project `open-forge`. Use GitHub owner `TheLithiumForge`, repository `open-forge`, workflow `release.yml` and environment `pypi`. Once the project exists, manage the publisher in its own publishing settings.
+3. Set the GitHub repository Actions variable `PUBLISH_PYPI` to `true`. It defaults off when absent. An `all` release then publishes wheels after the npm and GitHub jobs succeed.
+
+The PyPI job uses `id-token: write` and the [PyPA publishing action](https://docs.pypi.org/trusted-publishers/using-a-publisher/). It uses no long-lived PyPI token. `github` and `npm` destinations keep their existing scope. Clear `PUBLISH_PYPI` to disable the PyPI job.
+
+`pack` creates the npm alias and one `open-forge` wheel tagged for the host platform. The wheel holds the same staged executable as npm at `open_forge-<version>.data/scripts/`, which installers copy onto the environment's PATH. Its `.dist-info/licenses/` folder holds `LICENSE` and `THIRD-PARTY-NOTICES.txt`. The ZIP entry gives the executable mode `0755`, which pip reads to mark the installed file executable on Linux and macOS. The wheel has no dependencies and no Python code.
+
+Collection checks the license files in each portable archive against the checkout. It checks each host's wheel against that host's portable archive and records its hash in `release.json`. `release:pypi` verifies those hashes and checks both license files against the repository before copying the wheels into `artifacts/pypi`. It stays offline. The OIDC job uploads them in one step.
+
+The publication checkpoint includes wheels when `--pypi` or `RELEASE_PYPI=true` is set. Cross-service uploads are separate effects. A failed PyPI job leaves earlier npm and GitHub uploads present. Re-run the failed job after checking PyPI's state. The action rejects existing files, so a partial PyPI upload needs maintainer recovery.
+
+To check local packages on their matching native host, run:
+
+```sh
+npm run smoke:aliases -- --from artifacts/delivery/win-x64/packages
+```
+
+The smoke installs the three local npm tarballs offline in a temporary prefix and invokes the alias bin. In a clean venv, it installs the local wheel with `--no-index --find-links` and runs the installed `open-forge --version`. If Python is unavailable, it reports that the wheel check didn't run. It removes its temporary installs. `pack` checks the npm alias without requiring Python. Python is needed only for execution evidence, not wheel generation.
+
+To build the local packages from an existing matching-version host executable instead of a native build, run the tracked fixture preparation from an npm environment:
+
+```sh
+npm exec --offline --call "node scripts/delivery/pypi/__tests__/smoke-local.ts artifacts/alias-smoke-source/package/bin/open-forge.exe"
+```
+
+This Windows example reuses a previously extracted executable. It checks this host's installation only. CI qualifies real native payloads on all six hosts.
+
+After both new channels are published, run `npm run smoke:public -- --version <npm-version> --aliases` to check the alias and the PyPI command too. The default public smoke checks only the scoped npm package, so it still works for older releases. No workflow runs the new public checks before publication.
 
 ## Version and clean up
 
@@ -273,9 +312,9 @@ npx forge version 0.1.0-beta.1
 These are alternatives, not a sequence. The root `package.json` owns the product
 version. npm updates it with `package-lock.json`, and the lifecycle hook copies the
 value to one property in `Directory.Build.props` for direct .NET and IDE builds. The
-informational version derives from that property. Staging generates all seven npm
-manifests and their exact dependency versions from the selected version, with its
-optional SHA, and the platform definitions, so no per-platform manifest needs
+informational version derives from that property. Staging generates all eight npm
+manifests, their exact dependency versions and the wheel metadata from the selected
+version, with its optional SHA, and the platform definitions, so no per-platform manifest needs
 editing. The
 command creates no commit, Git tag or release. Review and commit those files, then
 rebuild, retest and repack, because packaging reads the built version.
@@ -291,7 +330,7 @@ becomes `0.1.0-beta.1.sha-<commit>` in the artifacts.
 | Managed development CLI                          | `artifacts/publish/open-forge-dev/Release/` |
 | Native executables                               | `artifacts/publish/<RID>/`                  |
 | Host reports and delivery metadata               | `artifacts/delivery/<RID>/`                 |
-| Portable archive, two npm tarballs and checksums | `artifacts/delivery/<RID>/packages/`        |
+| Portable archive, npm tarballs, wheel, checksums | `artifacts/delivery/<RID>/packages/`        |
 | Standalone wrapper                               | `artifacts/delivery/wrapper/packages/`      |
 | Collected release                                | The output passed to `release:collect`.     |
 
@@ -318,7 +357,7 @@ only after packaging succeeds.
 The GitHub Actions **Build** workflow produces a `binary-<RID>` artifact for each
 platform whose native build succeeds. Open the workflow run, choose the artifact
 for your platform, then extract its portable archive. It contains `open-forge`
-(`open-forge.exe` on Windows), the license and a development-build notice.
+(`open-forge.exe` on Windows), the license, the third-party notices and a development-build notice.
 The download also includes a SHA-256 checksum. Artifacts remain available for
 14 days; creating them does not publish a release or an npm package.
 

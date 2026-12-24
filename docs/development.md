@@ -152,6 +152,13 @@ Run `release.yml` manually with a source ref or commit, a destination (`github`,
 `npm`, or `all`), and optionally an existing successful Build run for that exact
 commit.
 
+Each host also packs the same-version npm alias and one platform-tagged
+`open-forge` wheel. PyPI publishing stays off until the maintainer completes the
+[trusted publisher setup](../scripts/delivery/README.md#pypi-setup), which also
+describes the wheel and its checks. Run `npm run smoke:aliases` on the matching host
+for an offline alias and wheel installation check. Add `--aliases` to `smoke:public`
+only after both channels publish the selected version.
+
 Pushing a version tag such as `v0.1.0-beta.1` selects automatic release. The tag
 must match the source version. Automatic runs use the `RELEASE_TARGET`
 repository variable, defaulting to `all`. Merely bumping the local version does
@@ -246,7 +253,7 @@ git diff
 
 Context measurements count the Markdown in `src/open-forge/`, including hidden files, frontmatter, and generated `Entries`. The current base has 20 Markdown files, with 7 read at startup through `AGENTS.md`.
 
-The estimates use the CLI's method: divide each file's character count by four, round up, and sum. The current base gives about 4.0k estimated tokens for the 7 startup files and about 28.8k for all 20. The startup files are `AGENTS.md`, the loader, the Directives and Memory entrypoints, and the Crystallized, Emerging and Working entrypoints. The `open-forge-cli` Skill entry file, about 1.5k, is read before CLI commands other than `context`, and its reference files load only when the Skill points to them.
+The estimates use the CLI's method: divide each file's character count by four, round up, and sum. The current base gives about 4.0k estimated tokens for the 7 startup files and about 30.1k for all 20. The startup files are `AGENTS.md`, the loader, the Directives and Memory entrypoints, and the Crystallized, Emerging and Working entrypoints. The `open-forge-cli` Skill entry file, about 1.7k, is read before CLI commands other than `context`, and its reference files load only when the Skill points to them.
 
 `open-forge status` reports the loading-tag closure: the same 7 files, about 4.0k tokens, with Emerging counted again as a file that may load later. It does not interpret required-read instructions in prose. `open-forge context` returns that closure in one batch. Account for any further reads required by your workspace's loaded rules. Installed Extensions and your own content can change these numbers.
 
