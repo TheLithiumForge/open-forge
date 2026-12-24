@@ -73,7 +73,7 @@ Open Forge keeps the tail of each command's output. A failed command reports its
 ## Setup
 
 Run the tool's own project setup unchanged and say in one sentence what it does.
-CodeGraph's setup adds CodeGraph to the coding agents it finds in the project. Open Forge passes `--location local` and leaves the target list to CodeGraph's own default. With `--yes`, CodeGraph keeps its default telemetry, so the plan adds: `Turn it off with: codegraph telemetry off`.
+CodeGraph's setup adds CodeGraph to the coding agents it finds in the project. Open Forge passes `--location local` and leaves the target list to CodeGraph's own default. With `--yes`, CodeGraph also allows its own commands in Claude Code and adds a `UserPromptSubmit` hook there, so the plan says so before asking. It keeps its default telemetry, so the plan also adds: `Turn it off with: codegraph telemetry off`.
 Codebase Memory has no separate setup. Its installer configures every coding agent it finds for the person's account and adds its folder to PATH.
 Open Forge writes no MCP entries, hooks, permissions, instruction blocks or Skills of its own.
 

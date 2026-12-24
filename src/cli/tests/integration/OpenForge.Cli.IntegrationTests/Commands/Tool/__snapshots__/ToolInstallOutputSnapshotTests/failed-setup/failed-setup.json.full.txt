@@ -60,6 +60,7 @@
             "command": "codegraph install --yes --location local",
             "effect": "Adds CodeGraph to the coding agents it finds in this project",
             "notes": [
+              "In Claude Code, it allows CodeGraph's own commands without asking and adds a hook that runs on each prompt",
               "CodeGraph keeps its default telemetry. Turn it off with: codegraph telemetry off"
             ],
             "outcome": "failed",
