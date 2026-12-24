@@ -20,6 +20,7 @@ internal sealed record InstallWorkspaceAdoptionSourceInput
     public required WorkspaceAdoptionTopologyPlan Topology { get; init; }
 
     public required bool IsFirstInstall { get; init; }
+    public bool PreserveLoader { get; init; }
 }
 
 internal sealed record InstallWorkspaceAdoptionSourcePlan

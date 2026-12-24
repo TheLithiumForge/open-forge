@@ -192,8 +192,12 @@ public sealed class DoctorOutsideStructureClosureIntegrationTests
     public async Task MissingAndCompetingAnchorsDoNotAdmitDescendants(string root, bool competing)
     {
         using var files = Seed(root);
-        if (competing) files.WriteText(Team + "/index.md", Catalogue("Competing", PublishedTokens.Metadata.EmptyEntry));
-        else File.Delete(files.Combine(Anchor));
+        File.Delete(files.Combine(Anchor));
+        if (competing)
+        {
+            files.WriteText(Team + "/index.md", Catalogue("Competing", PublishedTokens.Metadata.EmptyEntry));
+            files.WriteText(Team + "/references.md", Catalogue("Other", PublishedTokens.Metadata.EmptyEntry));
+        }
         var before = files.SnapshotHashes();
         var read = await Diagnose(files);
         Assert.Contains(Findings(read), finding => finding.OutsideRoute?.State == (competing

@@ -13,6 +13,20 @@ public sealed class IndexBeforeOutputSnapshotTests
 {
     private static readonly CommandOutputRenderers<IndexResult> Renderers = CommandOutputRenderers<IndexResult>.From(OpenForge.Cli.Core.Presentation.Index.IndexPresentation.Rendering);
 
+    [Fact(DisplayName = "Index reports one skipped catalogue and one added Entries section"), Trait("Boundary", "Output")]
+    public async Task MissingAndDuplicateSections()
+    {
+        using var workspace = IndexOperationWorkspace.CreateMultiTarget("index-output-sections");
+        File.WriteAllText(Path.Combine(workspace.Workspace.LexicalRoot, IndexOperationWorkspace.AlphaPath),
+            "# Alpha\n\n## Entries\n\n- First\n\n## Entries\n\n- Second\n");
+        File.WriteAllText(Path.Combine(workspace.Workspace.LexicalRoot, IndexOperationWorkspace.BetaPath),
+            "---\ndescription: Beta\ntags: [Docs]\n---\n# Beta");
+        var result = await IndexOperationFactory.Create(workspace.LockStoreRoot).ExecuteAsync(
+            workspace.MultiTargetRequest(IndexMode.Apply), TestContext.Current.CancellationToken);
+        Assert.Equal(CliSemanticStatus.Attention, result.Status);
+        Renderers.MatchDetails(result, "missing-and-duplicate");
+    }
+
     [Fact(DisplayName = "Index outside preview shows explicit unlisted completion without Loader membership"), Trait("Boundary", "Output")]
     public async Task OutsidePreview()
     {

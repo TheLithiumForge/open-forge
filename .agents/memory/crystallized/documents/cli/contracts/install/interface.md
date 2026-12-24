@@ -166,6 +166,16 @@ its authored content in the adjacent `.overwrite.md` and installs the base.
 An unowned native `SKILL.md` stays in place even at a bundled destination.
 Other payload collisions follow the [initial occupant rules](#--force).
 
+A personal `loader.md` can already exist in either root. On first Install, save
+its full text in the adjacent `loader.overwrite.md` and put the bundled Loader at
+the original path. Keep any existing companion text last. Preview lists both
+changes. The new Loader starts with the chosen setup, so links in the personal
+document do not turn on routes.
+
+If you choose `--main-root docs`, first Install leaves an unrelated
+`.agents/loader.md` in place. Open Forge never reads or changes that file, and
+other commands work normally beside it.
+
 Existing valid fields stay byte-for-byte unchanged. Install leaves allowed
 omissions alone and keeps unknown YAML, body bytes, encoding and newlines. For how Install chooses
 descriptions, names and tags, handles companions and checks conflicts, see

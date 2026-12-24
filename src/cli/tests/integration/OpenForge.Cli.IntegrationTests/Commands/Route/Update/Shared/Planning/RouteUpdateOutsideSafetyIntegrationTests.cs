@@ -17,6 +17,21 @@ public sealed class RouteUpdateOutsideSafetyIntegrationTests
 {
     public enum Refusal { MissingAnchor, MissingParent, AmbiguousAnchor, AmbiguousParent, Unregistered, Ordinal, Directory, MissingFile }
 
+    [Theory(DisplayName = "Outside Update writes the named catalogue and leaves the index page intact")]
+    [InlineData(WorkspaceLayout.DefaultMainRoot), InlineData(RouteUpdateOutsideWorkspace.CustomRoot)]
+    public async Task NamedCatalogueBesidePage(string root)
+    {
+        using var workspace = new RouteUpdateOutsideWorkspace(root);
+        var page = workspace.DirectoryPath + "/" + SourceFormClassifier.IndexFileName;
+        workspace.Files.WriteText(page, RouteUpdateOutsideWorkspace.Entrypoint());
+        var original = workspace.Bytes(page);
+        var result = await workspace.Execute(workspace.Request(workspace.Parent));
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Contains(result.Effects, effect => effect.Path == workspace.Anchor);
+        Assert.Contains(RouteUpdateOutsideWorkspace.After, workspace.Text(workspace.Anchor));
+        Assert.Equal(original, workspace.Bytes(page));
+    }
+
     [Theory(DisplayName = "Outside Update requires exact registration and one existing bounded route chain")]
     [InlineData(WorkspaceLayout.DefaultMainRoot, Refusal.MissingAnchor), InlineData(RouteUpdateOutsideWorkspace.CustomRoot, Refusal.MissingAnchor)]
     [InlineData(WorkspaceLayout.DefaultMainRoot, Refusal.MissingParent), InlineData(RouteUpdateOutsideWorkspace.CustomRoot, Refusal.MissingParent)]
@@ -35,6 +50,8 @@ public sealed class RouteUpdateOutsideSafetyIntegrationTests
             case Refusal.MissingAnchor: File.Delete(workspace.Files.Combine(workspace.Anchor)); break;
             case Refusal.MissingParent: File.Delete(workspace.Files.Combine(workspace.Parent)); break;
             case Refusal.AmbiguousAnchor:
+                File.Delete(workspace.Files.Combine(workspace.Anchor));
+                workspace.Files.WriteText(workspace.DirectoryPath + "/" + SourceFormClassifier.ReferencesFileName, RouteUpdateOutsideWorkspace.Entrypoint());
                 workspace.Files.WriteText(workspace.DirectoryPath + "/" + SourceFormClassifier.IndexFileName, RouteUpdateOutsideWorkspace.Entrypoint()); break;
             case Refusal.AmbiguousParent:
                 workspace.Files.WriteText(workspace.ParentDirectory + "/" + SourceFormClassifier.IndexFileName, RouteUpdateOutsideWorkspace.Entrypoint()); break;

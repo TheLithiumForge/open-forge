@@ -46,7 +46,7 @@ internal sealed class RouteSourceInspector
         CancellationToken cancellationToken)
     {
         var session = await _sessionReader.ReadAsync(layout, cancellationToken).ConfigureAwait(false);
-        var routes = await new SourceRouteFactsResolver()
+        var routes = await new SourceRouteFactsResolver(reportMissingEntriesSeparately: true)
             .ResolveAsync(
                 new SourceRouteFactsRequest(session.Catalogue, session.Catalogue.SelectAll()),
                 session.DocumentReader,

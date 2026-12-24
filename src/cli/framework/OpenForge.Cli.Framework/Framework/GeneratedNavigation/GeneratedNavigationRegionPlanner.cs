@@ -27,6 +27,13 @@ internal sealed class GeneratedNavigationRegionPlanner
         GeneratedNavigationProjectionRequest request,
         GeneratedNavigationRegionInput input)
     {
+        var original = input.Document;
+        var append = request.AddMissingEntries && original?.GeneratedRegion.State == MarkdownGeneratedRegionState.Absent;
+        if (append && original is not null)
+        {
+            var candidate = MarkdownEntriesSectionReader.AppendEntriesSection(original.Source);
+            input = new GeneratedNavigationRegionInput(input.Source, new MarkdownDocumentParser().Parse(candidate));
+        }
         var document = ReadRegionDocument(input);
         if (!document.IsComplete)
         {
@@ -36,7 +43,7 @@ internal sealed class GeneratedNavigationRegionPlanner
                 document.ReadCause());
         }
 
-        var childProjection = ReadChildren(request, input.Source, document.ReadValue());
+        var childProjection = ReadChildren(request, input.Source, original ?? document.ReadValue());
         if (!childProjection.IsComplete)
         {
             return GeneratedNavigationRegion.Unavailable(
@@ -45,7 +52,7 @@ internal sealed class GeneratedNavigationRegionPlanner
                 childProjection.ReadCause());
         }
 
-        var entryProjection = BuildEntries(request, input.Source, childProjection.ReadValue());
+        var entryProjection = BuildEntries(request, input.Source, document.ReadValue(), childProjection.ReadValue());
         if (!entryProjection.IsComplete)
         {
             return GeneratedNavigationRegion.Unavailable(
@@ -55,7 +62,7 @@ internal sealed class GeneratedNavigationRegionPlanner
         }
 
         return BuildRegion(request.Formation.Catalogue.Layout, input.Source, document.ReadValue(), entryProjection.ReadValue(), ReadObservedLoader(request, input.Source),
-            request);
+            request, append ? original : null);
     }
 
     // When an operation rewrites the Loader from the payload, the user's authored links live in the
@@ -128,7 +135,8 @@ internal sealed class GeneratedNavigationRegionPlanner
         MarkdownDocumentFacts document,
         IReadOnlyList<GeneratedNavigationEntry> entries,
         MarkdownDocumentFacts? observedLoader,
-        GeneratedNavigationProjectionRequest? request = null)
+        GeneratedNavigationProjectionRequest? request = null,
+        MarkdownDocumentFacts? appendTo = null)
     {
         try
         {
@@ -140,7 +148,9 @@ internal sealed class GeneratedNavigationRegionPlanner
                 authoredLinks = ApplyLoaderEdit(roots, authoredLinks, loaderEdit);
             }
             var expectedBody = BuildExpectedBlock(document, entries, authoredLinks);
-            var change = BuildGeneratedChange(document, expectedBody);
+            var change = appendTo is null
+                ? BuildGeneratedChange(document, expectedBody)
+                : AppendSection(appendTo, document, expectedBody);
             return GeneratedNavigationRegion.Available(source, entries, change) with { AuthoredLinkCount = authoredLinks.Count };
         }
         catch (ArgumentException exception)
@@ -242,6 +252,7 @@ internal sealed class GeneratedNavigationRegionPlanner
     private static GeneratedNavigationProjectionStage<IReadOnlyList<GeneratedNavigationEntry>> BuildEntries(
         GeneratedNavigationProjectionRequest request,
         SourceLogicalSource parent,
+        MarkdownDocumentFacts document,
         IReadOnlyList<SourceLogicalSource> children)
     {
         var projected = new List<GeneratedNavigationEntry>();
@@ -319,6 +330,15 @@ internal sealed class GeneratedNavigationRegionPlanner
                     "Direct routed children produce a duplicate generated navigation destination.");
             }
 
+            // An existing primary Loader row needs tags. A protected catalogue without
+            // metadata cannot supply them, so keep its last valid declaration.
+            if (request.AddMissingEntries && parent.Base.Form == SourceDocumentForm.Loader && tags.Count == 0
+                && ReadLoaderEntry(document, child, destination) is { } existing)
+            {
+                projected.Add(existing);
+                continue;
+            }
+
             var label = EncodeLinkLabel(description);
             var tagsSuffix = tags.Count == 0
                 ? string.Empty
@@ -341,6 +361,19 @@ internal sealed class GeneratedNavigationRegionPlanner
             .ThenBy(entry => entry.CanonicalPath, StringComparer.Ordinal)
             .ToArray();
         return GeneratedNavigationProjectionStage<IReadOnlyList<GeneratedNavigationEntry>>.Complete(entries);
+    }
+
+    private static GeneratedNavigationEntry? ReadLoaderEntry(
+        MarkdownDocumentFacts document, SourceLogicalSource child, string destination)
+    {
+        if (document.GeneratedRegion.EntriesBlock is not { Exists: true } block) return null;
+        foreach (var line in document.Source[block.Span.Start..block.Span.End].Split(['\r', '\n']))
+        {
+            if (MarkdownEntryRowParser.TryParse(line, out var row, out _)
+                && row.Destination == destination && row.Tags.Count > 0)
+                return new GeneratedNavigationEntry(child, row.Description, destination, row.Tags, line) { ApplyTo = row.ApplyTo };
+        }
+        return null;
     }
 
     private static bool IsPartialMetadataSource(SourceDocumentForm form)
@@ -538,6 +571,17 @@ internal sealed class GeneratedNavigationRegionPlanner
 
         if (!replaced && edit.Row is { } appended) result.Add(appended);
         return result;
+    }
+
+    private static GeneratedNavigationBoundedChange AppendSection(
+        MarkdownDocumentFacts original, MarkdownDocumentFacts candidate, string expectedBlock)
+    {
+        var start = original.Source.Length;
+        if (candidate.GeneratedRegion.EntriesBlock is not { } block || block.Span.Start < start
+            || block.Span.End != candidate.Source.Length)
+            throw new ArgumentException("Entries could not be added at the end of the document.");
+        return BuildChange(original, new MarkdownTextSpan(start, 0), string.Empty,
+            candidate.Source[start..block.Span.Start] + expectedBlock);
     }
 
     private static GeneratedNavigationBoundedChange BuildGeneratedChange(MarkdownDocumentFacts document, string expectedBlock)

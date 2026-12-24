@@ -48,7 +48,7 @@ internal static class IndexDefinitions
             IndexFindingCode.TargetUnsafe => Definition(code, "index.target-unsafe", CliSemanticStatus.Blocked),
             IndexFindingCode.MetadataUnsafe => Definition(code, "index.metadata-unsafe", CliSemanticStatus.Blocked),
             IndexFindingCode.MetadataOptional => Definition(code, "index.metadata-optional", CliSemanticStatus.Attention),
-            IndexFindingCode.GeneratedRegionUnsafe => Definition(code, "index.generated-region-unsafe", CliSemanticStatus.Blocked),
+            IndexFindingCode.GeneratedRegionUnsafe => Definition(code, "index.generated-region-unsafe", CliSemanticStatus.Attention),
             IndexFindingCode.WorkspaceLockUnavailable => Definition(code, "index.workspace-lock-unavailable", CliSemanticStatus.Blocked),
             IndexFindingCode.TargetChanged => Definition(code, "index.target-changed", CliSemanticStatus.Blocked),
             IndexFindingCode.RecoveryConflict => Definition(code, "index.recovery-conflict", CliSemanticStatus.Blocked),
@@ -187,7 +187,7 @@ internal static class IndexDefinitions
     {
         ArgumentNullException.ThrowIfNull(findings);
         return findings.Count > 0
-            && findings.All(finding => finding.Code == IndexFindingCode.MetadataOptional);
+            && findings.All(finding => finding.Code is IndexFindingCode.MetadataOptional or IndexFindingCode.GeneratedRegionUnsafe);
     }
 
     private static IndexFindingCode? FirstForStatus(

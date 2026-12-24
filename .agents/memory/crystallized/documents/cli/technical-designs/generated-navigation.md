@@ -97,7 +97,10 @@ Retained authored rows keep their mutual order, labels, tags, conditions, duplic
 A missing Loader produces zero roots. Operand-free Index selection blocks, while
 an explicit complete detached selection may still proceed. A missing
 intermediate entrypoint keeps the lower tree detached; no parent is invented.
-Multiple recognized entrypoints representing one root folder are ambiguous.
+At a registered outside root, the named catalogue takes precedence. Treat
+`index.md`, `references.md` and their underscored forms beside it as pages.
+Without the named catalogue, one older entrypoint can still serve the folder.
+Multiple recognized entrypoints for the same folder are ambiguous.
 
 Only physical aliases proven on the current host may collapse, and only when
 their route and document-form identities are compatible. Proven incompatible
@@ -116,6 +119,13 @@ recognizes one already selected valid generated region, forms canonical direct-
 child `Entries` bytes including the empty projection, deduplicates by physical
 identity, preserves deterministic ordinal order, and returns immutable expected-
 region and bounded-change facts.
+
+Index and affected Repair routes opt into `AddMissingEntries`. When the section
+is absent, append the heading and an empty list to a copy. Parse the copy and
+require the new list to end at EOF. Use the original Loader to decide which
+roots to list. Apply the new section as a single insertion after the original
+bytes. A duplicate heading or a heading hidden in a code fence gives the caller
+a typed failure and no change for that file.
 
 The region is the body of exactly one top-level `## Entries` section, ending
 at the next same-or-higher-level heading or EOF. Reads are strict UTF-8. A malformed boundary produces

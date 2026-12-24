@@ -23,6 +23,22 @@ internal sealed class WorkspaceLayoutReader(PhysicalPathResolver paths)
     internal ValueTask<WorkspaceLayoutRead> ReadAsync(CliWorkspace workspace, CancellationToken cancellationToken)
         => new Observation(paths, workspace).ReadAsync(cancellationToken);
 
+    internal async ValueTask<(WorkspaceLayoutRead Read, FileStateSnapshot? Loader, FileStateSnapshot? DefaultLoader, bool HasLoaderPointer)>
+        ReadWithLoadersAsync(CliWorkspace workspace, CancellationToken cancellationToken)
+    {
+        var observation = new Observation(paths, workspace);
+        var read = await observation.ReadAsync(cancellationToken).ConfigureAwait(false);
+        return (read, observation.Loader, observation.DefaultLoader, observation.HasLoaderPointer);
+    }
+
+    internal static bool IsForgeLoader(FileStateSnapshot? snapshot)
+    {
+        if (snapshot?.Kind != FileExpectationKind.File) return false;
+        var document = new MarkdownDocumentParser().Parse(Encoding.UTF8.GetString(snapshot.Bytes.AsSpan()));
+        return document.Headings.FirstOrDefault(heading => heading.IsTopLevel && heading.Level == 1)
+            is { VisibleText: "Open Forge Loader" };
+    }
+
     internal static bool IsUnexpectedMissingLoader(
         WorkspaceLayout layout,
         WorkspaceSettingsDocument settings,
@@ -63,6 +79,10 @@ internal sealed class WorkspaceLayoutReader(PhysicalPathResolver paths)
         private readonly HashSet<string> _directories = new(StringComparer.Ordinal);
         private readonly FileExpectationValidator _validator = new(paths);
 
+        internal FileStateSnapshot? Loader { get; private set; }
+        internal FileStateSnapshot? DefaultLoader { get; private set; }
+        internal bool HasLoaderPointer { get; private set; }
+
         internal async ValueTask<WorkspaceLayoutRead> ReadAsync(CancellationToken cancellationToken)
         {
             var settings = await WorkspaceSettingsReader.ReadAsync(paths, workspace, cancellationToken).ConfigureAwait(false);
@@ -87,6 +107,8 @@ internal sealed class WorkspaceLayoutReader(PhysicalPathResolver paths)
 
             var loader = await ReadFileAsync(layout.LoaderPath, cancellationToken).ConfigureAwait(false);
             var defaultLoader = layout.IsDefault ? loader : await ReadFileAsync(WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.LoaderFileName, cancellationToken).ConfigureAwait(false);
+            Loader = loader;
+            DefaultLoader = defaultLoader;
             var positive = loader?.Kind == FileExpectationKind.File || defaultLoader?.Kind == FileExpectationKind.File
                 || ownership.Document.Framework is not null || !ownership.Document.Extensions.IsEmpty || !ownership.Document.Libraries.IsEmpty;
 
@@ -96,7 +118,9 @@ internal sealed class WorkspaceLayoutReader(PhysicalPathResolver paths)
                 if (snapshot?.Kind == FileExpectationKind.File) positive |= InspectHost(host, snapshot, layout);
             }
 
-            if (!layout.IsDefault && defaultLoader?.Kind == FileExpectationKind.File)
+            // Once Open Forge records its installation in a custom root, a personal .agents/loader.md is an ordinary file.
+            var personalDefaultLoader = ownership.IsTrustworthy && ownership.Document.Framework is not null && !IsForgeLoader(defaultLoader);
+            if (!layout.IsDefault && defaultLoader?.Kind == FileExpectationKind.File && !personalDefaultLoader)
                 Issue(WorkspaceLayoutIssueCode.ConflictingLoader, WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.LoaderFileName, "The default loader conflicts with the selected main root.", layout.LoaderPath);
             if (ownership.IsTrustworthy && ownership.Document.Framework is { } framework)
             {
@@ -227,8 +251,11 @@ internal sealed class WorkspaceLayoutReader(PhysicalPathResolver paths)
                     .Select(value => value.Trim())
                     .Where(value => value.StartsWith('@')).Select(value => value[1..]));
             foreach (var pointer in candidates.Where(value => value.EndsWith("/" + WorkspaceLayoutNames.LoaderFileName, StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.Ordinal))
+            {
+                HasLoaderPointer = true;
                 if (pointer != layout.LoaderPath)
                     Issue(WorkspaceLayoutIssueCode.PointerMismatch, host, "The managed host points to another loader.", pointer, layout.LoaderPath);
+            }
             return true;
         }
 

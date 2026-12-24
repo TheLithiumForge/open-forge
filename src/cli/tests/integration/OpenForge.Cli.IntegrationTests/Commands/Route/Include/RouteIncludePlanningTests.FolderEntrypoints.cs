@@ -20,52 +20,40 @@ public sealed partial class RouteIncludePlanningTests
     private const string FolderNote = RouteInclusionFolderFixture.Folder + "/note" + SourceFormClassifier.MarkdownExtension;
     private const string CompatibilityDocument = "# Existing catalogue\n\n## Entries\n\n- [Note](note.md)\n";
 
-    [Theory(DisplayName = "Folder Include refuses to create a canonical anchor beside a compatibility catalogue"), Trait("Feature", "route-include"), Trait("Evidence", "Integration")]
+    [Theory(DisplayName = "Folder Include uses its own catalogue and keeps an existing index or references page"), Trait("Feature", "route-include"), Trait("Evidence", "Integration")]
     [InlineData(false, SourceFormClassifier.IndexFileName), InlineData(true, SourceFormClassifier.IndexFileName)]
     [InlineData(false, SourceFormClassifier.UnderscoreIndexFileName), InlineData(true, SourceFormClassifier.UnderscoreIndexFileName)]
     [InlineData(false, SourceFormClassifier.ReferencesFileName), InlineData(true, SourceFormClassifier.ReferencesFileName)]
     [InlineData(false, SourceFormClassifier.UnderscoreReferencesFileName), InlineData(true, SourceFormClassifier.UnderscoreReferencesFileName)]
-    public async Task CompatibilityCataloguePreventsCompetingAnchor(bool custom, string filename)
+    public async Task CompatibilityPageKeepsItsBytes(bool custom, string filename)
     {
         using var workspace = RouteInclusionFolderFixture.Create(custom);
         var compatibility = RouteInclusionFolderFixture.Folder + "/" + filename;
         workspace.Files.WriteText(compatibility, CompatibilityDocument);
         workspace.Files.WriteText(FolderNote, "# Ordinary note\n");
-        var before = workspace.Files.SnapshotHashes();
-        var prior = await FolderNoteNode(workspace);
-        Assert.Equal(SourceRouteParentState.Resolved, prior.ParentState);
-        Assert.Equal(compatibility, Assert.Single(prior.ParentPaths));
-
+        var before = workspace.Bytes(compatibility);
         var result = await new RouteIncludeOperation(workspace.Locks.StoreRoot).ExecuteAsync(new RouteIncludeRequest
         { Workspace = workspace.Workspace, File = RouteInclusionFolderFixture.Folder }, RouteInclusionFolderFixture.Token);
 
         var after = await FolderNoteNode(workspace);
-        Assert.True(result.Status == CliSemanticStatus.Blocked,
-            $"Status={result.Status}, verified={result.Outcome.Verified}, canonicalCreated={File.Exists(workspace.Files.Combine(RouteInclusionFolderFixture.Catalogue))}, beforeParent={prior.ParentState}, afterParent={after.ParentState}");
-        Assert.Equal(RouteInclusionFindingCode.WorkspaceUnsafe, result.Outcome.Code);
-        Assert.Empty(result.Outcome.Effects);
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
         Assert.Equal(SourceRouteParentState.Resolved, after.ParentState);
-        Assert.Equal(compatibility, Assert.Single(after.ParentPaths));
-        Assert.False(File.Exists(workspace.Files.Combine(RouteInclusionFolderFixture.Catalogue)));
-        Assert.Empty(RouteInclusionFolderFixture.Settings(workspace).OutsideRoutes);
-        Assert.Equal(before, workspace.Files.SnapshotHashes());
-        Assert.False(workspace.Locks.InfrastructureExists);
+        Assert.Equal(RouteInclusionFolderFixture.Catalogue, Assert.Single(after.ParentPaths));
+        Assert.Equal(before, workspace.Bytes(compatibility));
     }
 
-    [Theory(DisplayName = "Folder Include preserves and refuses already competing entrypoints"), Trait("Feature", "route-include"), Trait("Evidence", "Integration")]
+    [Theory(DisplayName = "Folder Include keeps several existing pages and plans one catalogue"), Trait("Feature", "route-include"), Trait("Evidence", "Integration")]
     [InlineData(false, false), InlineData(false, true), InlineData(true, false), InlineData(true, true)]
-    public async Task AmbiguousFolderCannotBeRegistered(bool custom, bool canonical)
+    public async Task SeveralCompatibilityPagesStayInPlace(bool custom, bool canonical)
     {
         using var workspace = RouteInclusionFolderFixture.Create(custom, canonical);
         workspace.Files.WriteText(RouteInclusionFolderFixture.Folder + "/" + SourceFormClassifier.IndexFileName, CompatibilityDocument);
         if (!canonical) workspace.Files.WriteText(RouteInclusionFolderFixture.Folder + "/" + SourceFormClassifier.UnderscoreIndexFileName, CompatibilityDocument);
         workspace.Files.WriteText(FolderNote, "# Ordinary note\n");
-        Assert.Equal(SourceRouteParentState.Ambiguous, (await FolderNoteNode(workspace)).ParentState);
         var before = workspace.Files.SnapshotHashes();
         var result = await new RouteInclusionPlanBuilder().BuildAsync(RouteInclusionFolderFixture.Request(workspace), RouteInclusionFolderFixture.Token);
-        Assert.Equal(CliSemanticStatus.Blocked, result.Outcome.Status);
-        Assert.Equal(RouteInclusionFindingCode.WorkspaceUnsafe, result.Outcome.Code);
-        Assert.Null(result.Plan);
+        Assert.NotNull(result.Plan);
+        Assert.NotEmpty(result.Outcome.Effects);
         Assert.Equal(before, workspace.Files.SnapshotHashes());
         Assert.False(workspace.Locks.InfrastructureExists);
     }
@@ -89,29 +77,27 @@ public sealed partial class RouteIncludePlanningTests
         Assert.True((await operation.ExecuteAsync(request, RouteInclusionFolderFixture.Token)).Outcome.NoOp);
     }
 
-    [Theory(DisplayName = "A compatibility catalogue added after planning blocks folder application before effects"), Trait("Feature", "route-include"), Trait("Evidence", "Integration")]
+    [Theory(DisplayName = "An unrelated page added after planning stays in place"), Trait("Feature", "route-include"), Trait("Evidence", "Integration")]
     [InlineData(false), InlineData(true)]
-    public async Task LateCompatibilityCatalogueBlocksApply(bool custom)
+    public async Task LatePageStaysInPlace(bool custom)
     {
         using var workspace = RouteInclusionFolderFixture.Create(custom);
         var build = await new RouteInclusionPlanBuilder().BuildAsync(RouteInclusionFolderFixture.Request(workspace), RouteInclusionFolderFixture.Token);
         var plan = Assert.IsType<RouteInclusionPlan>(build.Plan);
         workspace.Files.WriteText(RouteInclusionFolderFixture.Folder + "/" + SourceFormClassifier.IndexFileName, CompatibilityDocument);
-        var before = workspace.Files.SnapshotHashes();
+        var page = RouteInclusionFolderFixture.Folder + "/" + SourceFormClassifier.IndexFileName;
+        var before = workspace.Bytes(page);
         var result = await new RouteInclusionApplication(workspace.Locks.StoreRoot).ApplyAsync(plan, RouteInclusionFolderFixture.Token);
-        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
-        Assert.Equal(RouteInclusionFindingCode.TargetChanged, result.Code);
-        Assert.All(result.Effects, effect => Assert.Equal(RouteInclusionEffectState.NotStarted, effect.State));
-        Assert.Equal(before, workspace.Files.SnapshotHashes());
-        Assert.False(File.Exists(workspace.Files.Combine(RouteInclusionFolderFixture.Catalogue)));
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal(before, workspace.Bytes(page));
     }
 
-    [Theory(DisplayName = "Canonical compatibility names do not permit an additional competing entrypoint"), Trait("Feature", "route-include"), Trait("Evidence", "Integration")]
+    [Theory(DisplayName = "Folders named index or references keep their catalogue and index page"), Trait("Feature", "route-include"), Trait("Evidence", "Integration")]
     [InlineData(false, "index", false), InlineData(false, "index", true)]
     [InlineData(true, "index", false), InlineData(true, "index", true)]
     [InlineData(false, "references", false), InlineData(false, "references", true)]
     [InlineData(true, "references", false), InlineData(true, "references", true)]
-    public async Task CanonicalCompatibilityNameStillRefusesCompetition(bool custom, string name, bool anchor)
+    public async Task CanonicalCompatibilityNameWithIndexPage(bool custom, string name, bool anchor)
     {
         using var workspace = RouteInclusionFolderFixture.Create(custom);
         var folder = "docs/" + name;
@@ -120,17 +106,16 @@ public sealed partial class RouteIncludePlanningTests
         if (anchor) workspace.Files.WriteText(catalogue, RouteInclusionFolderFixture.AuthoredCatalogue);
         workspace.Files.WriteText(folder + "/" + SourceFormClassifier.IndexFileName, CompatibilityDocument);
         workspace.Files.WriteText(folder + "/note" + SourceFormClassifier.MarkdownExtension, "# Ordinary note\n");
-        var before = workspace.Files.SnapshotHashes();
+        var page = folder + "/" + SourceFormClassifier.IndexFileName;
+        var before = workspace.Bytes(page);
+        if (!anchor) workspace.ExpectCreate(catalogue);
 
         var result = await new RouteIncludeOperation(workspace.Locks.StoreRoot).ExecuteAsync(new RouteIncludeRequest
         { Workspace = workspace.Workspace, File = folder }, RouteInclusionFolderFixture.Token);
 
-        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
-        Assert.Equal(RouteInclusionFindingCode.WorkspaceUnsafe, result.Outcome.Code);
-        Assert.Empty(result.Outcome.Effects);
-        Assert.Empty(RouteInclusionFolderFixture.Settings(workspace).OutsideRoutes);
-        Assert.Equal(before, workspace.Files.SnapshotHashes());
-        Assert.False(workspace.Locks.InfrastructureExists);
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal(before, workspace.Bytes(page));
+        Assert.True(File.Exists(workspace.Files.Combine(catalogue)));
     }
 
     private static async Task<SourceRouteNode> FolderNoteNode(RouteInclusionWorkspace workspace)

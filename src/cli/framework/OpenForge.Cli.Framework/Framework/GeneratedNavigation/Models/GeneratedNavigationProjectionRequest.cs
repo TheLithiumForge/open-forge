@@ -87,6 +87,8 @@ internal sealed class GeneratedNavigationProjectionRequest
 
     internal SourceSharing Sharing { get; }
 
+    internal bool AddMissingEntries { get; init; }
+
     /// <summary>
     /// When true, the Loader's generated Entries keep only the roots its current Entries already list,
     /// so a root the user removed stays removed. Maintenance and read-only freshness checks set it.

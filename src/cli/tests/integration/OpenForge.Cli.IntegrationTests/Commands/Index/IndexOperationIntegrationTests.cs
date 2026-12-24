@@ -12,24 +12,61 @@ namespace OpenForge.Cli.IntegrationTests.Commands.Index;
 
 public sealed class IndexOperationIntegrationTests
 {
+    [Fact(DisplayName = "Index skips both Entries lists and still verifies the independent catalogue")]
+    [Trait("Feature", "index-command"), Trait("Evidence", "Integration"), Trait("Boundary", "OS")]
+    public async Task DuplicateDoesNotBlockSibling()
+    {
+        using var workspace = IndexOperationWorkspace.CreateMultiTarget("index-independent-catalogues");
+        var alpha = Path.Combine(workspace.Workspace.LexicalRoot, IndexOperationWorkspace.AlphaPath);
+        var original = Encoding.UTF8.GetBytes("# My list\n\n## Entries\n\n- Keep\n\n## Entries\n\n- Both\n");
+        File.WriteAllBytes(alpha, original);
+        var operation = IndexOperationFactory.Create(workspace.LockStoreRoot);
+        var result = await operation.ExecuteAsync(workspace.MultiTargetRequest(IndexMode.Apply), TestContext.Current.CancellationToken);
+        Assert.Equal(CliSemanticStatus.Attention, result.Status);
+        Assert.Equal(IndexFindingCode.GeneratedRegionUnsafe, Assert.Single(result.Findings).Code);
+        Assert.Equal(original, File.ReadAllBytes(alpha));
+        Assert.Contains(result.Regions, item => item.Source.Path == IndexOperationWorkspace.BetaPath && item.Outcome == IndexRegionOutcome.Verified);
+        Assert.Contains(IndexOperationWorkspace.BetaExpectedEntry, await workspace.ReadTargetAsync(IndexOperationWorkspace.BetaPath, TestContext.Current.CancellationToken));
+    }
+
+    [Fact(DisplayName = "Index appends Entries to the loader and lists primary roots only once")]
+    [Trait("Feature", "index-command"), Trait("Evidence", "Integration"), Trait("Boundary", "OS")]
+    public async Task LoaderWithoutEntries()
+    {
+        using var workspace = IndexOperationWorkspace.Create("index-loader-append");
+        workspace.SeedLoader();
+        var loader = Path.Combine(workspace.Workspace.LexicalRoot, IndexOperationWorkspace.LoaderPath);
+        const string prefix = "# Open Forge Loader\n\nKeep this text.";
+        File.WriteAllText(loader, prefix);
+        var operation = IndexOperationFactory.Create(workspace.LockStoreRoot);
+        var result = await operation.ExecuteAsync(workspace.AutomaticRequest(IndexMode.Apply), TestContext.Current.CancellationToken);
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        var text = File.ReadAllText(loader);
+        Assert.StartsWith(prefix + "\n\n## Entries\n\n", text);
+        Assert.Contains("root/_root.md", text);
+        var repeated = await operation.ExecuteAsync(workspace.AutomaticRequest(IndexMode.Apply), TestContext.Current.CancellationToken);
+        Assert.Equal(CliSemanticStatus.Complete, repeated.Status);
+        Assert.Equal(0, repeated.Counts.Updates);
+        Assert.Equal(text, File.ReadAllText(loader));
+    }
+
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Index operation refuses unsafe targets and missing generated regions without writes"),
+    [Fact(DisplayName = "Index appends missing Entries and refuses undecodable targets"),
      Trait("Feature", "index-command"), Trait("Evidence", "Integration")]
-    public async Task InitialUnsafeAndMissingGeneratedBoundariesAreReadOnly()
+    public async Task MissingEntriesAndInvalidEncoding()
     {
         using var missing = IndexOperationWorkspace.Create("index-operation-missing-region");
-        missing.ReplaceRootText("# Root\n");
-        var missingBefore = missing.SnapshotHashes();
+        const string original = "\uFEFF---\r\ndescription: Root\r\ntags: [Docs]\r\n---\r\n# Root\r\n\r\nMy notes without a final newline";
+        missing.ReplaceRootText(original);
 
         var missingResult = await IndexOperationFactory.Create(missing.LockStoreRoot).ExecuteAsync(
             missing.Request(IndexMode.Apply),
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(CliSemanticStatus.Blocked, missingResult.Status);
-        Assert.Equal(IndexFindingCode.GeneratedRegionUnsafe, Assert.Single(missingResult.Findings).Code);
-        Assert.Equal(IndexRegionOutcome.NotEstablished, Assert.Single(missingResult.Regions).Outcome);
-        Assert.Equal(IndexRecoveryState.NotRequired, missingResult.Recovery.State);
-        Assert.Equal(missingBefore, missing.SnapshotHashes());
+        Assert.Equal(CliSemanticStatus.Complete, missingResult.Status);
+        Assert.Equal(IndexRegionOutcome.Verified, Assert.Single(missingResult.Regions).Outcome);
+        var expected = original + "\r\n\r\n## Entries\r\n\r\n" + IndexOperationWorkspace.ExpectedEntry + "\r\n";
+        Assert.Equal(System.Text.Encoding.UTF8.GetBytes(expected), missing.ReadBytes(IndexOperationWorkspace.RootPath));
 
         using var unsafeTarget = IndexOperationWorkspace.Create("index-operation-unsafe-target");
         unsafeTarget.ReplaceRootBytes([0xC3, 0x28]);

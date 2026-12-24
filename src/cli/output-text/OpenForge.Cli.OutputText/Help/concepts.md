@@ -79,9 +79,11 @@ There are three ways to bring reusable knowledge in:
 - A **Library** projects a folder registered in this workspace into another place through relative file links.
 - An **Extension** packages files you can install in any project and keeps them up to date.
 
+For a new line, Include uses `--description` first. If you omit it, Include reads `description` from the Markdown file or the folder's catalogue. If the description is missing or unusable, a folder keeps its default description and a file needs `--description`.
+
 An included file needs no frontmatter. Its line carries the description, tags and conditions, and another tool's frontmatter never decides when it loads. A Markdown file with its own `## Entries` brings its listed files along. `.agents/open-forge.json` records included files under `roots`, but the loader's line decides whether and how each one loads.
 
-Folder Include instead registers a safe existing directory outside the main root as a maintained route. `open-forge route include docs/team --dry-run` previews registration in settings v5 `outsideRoutes`, a Loader row and creation of only the missing canonical `docs/team/_team.md`. An existing catalogue keeps its bytes. File inclusion alone never grants folder maintenance. Folder Exclude removes the registration and matching Loader rows without deleting content.
+Folder Include instead registers a safe existing directory outside the main root as a maintained route. `open-forge route include docs/team --dry-run` previews registration in settings v5 `outsideRoutes`, a Loader row and creation of only the missing canonical `docs/team/_team.md`. An existing catalogue keeps its bytes. An existing `index.md` beside it stays a page. File inclusion alone never grants folder maintenance. Folder Exclude removes the registration and matching Loader rows without deleting content.
 
 Use exact source references with filenames, such as `./docs/team/_team.md`. Registration supplies inventory, while authored rows, loading tags and conditions decide what agents read. An unlisted registration can be maintained explicitly without relisting it. Outside `SKILL.md` files are ordinary Markdown. Registration grants no package ownership or implicit Extension or Library permission. Older CLIs do not maintain directory registrations, and preserving an unknown settings key does not make them compatible.
 
@@ -95,6 +97,8 @@ Management decides which files the CLI may install, update or remove. It never d
 - **Restoring.** `open-forge route init <category> --framework` restores a category.
 
 ## Keeping navigation current
+
+If the loader or a catalogue has no `## Entries` section, Index adds it at the end and keeps the existing text. If it finds two sections or can't safely add one, Index warns and skips that file. It still updates the other files. Unsafe paths and files that change during the command still stop the write.
 
 `open-forge index` fills missing metadata and generated `Entries` in selected primary or registered outside routes. Bare Index maintains listed roots. Exact explicit selection can maintain an unlisted outside tree without relisting it. File-only inclusion does not make its target writable. Retained authored rows keep their policy and mutual order. Preview with `open-forge index --dry-run`.
 

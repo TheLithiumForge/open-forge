@@ -16,7 +16,7 @@ offer file replacements for it.
 
 ## Outside routes
 
-Folder Include registers a safe existing workspace directory in settings v5 `outsideRoutes`, lists its canonical catalogue and creates that catalogue only when missing. File Include, including a catalogue file, stays file-only in `roots`. The two registrations can coexist. Neither adds loading authority, package ownership or an implicit Extension or Library grant.
+Folder Include registers a safe existing workspace directory in settings v5 `outsideRoutes`, lists its canonical catalogue and creates that catalogue only when missing. Pages such as `index.md` stay in place. Index lists them in the new catalogue. File Include, including a catalogue file, stays file-only in `roots`. The two registrations can coexist. Neither adds loading authority, package ownership or an implicit Extension or Library grant.
 
 Use exact source references with filenames, such as `./docs/team/_team.md`. Registration supplies inventory, not Loader membership. Bare Index maintains listed roots. Explicit Index and affected Repair can maintain an unlisted registration without relisting it. Create requires one safe existing recognized anchor. Generic Init can restore its missing chain and stops at the registration. Update edits eligible existing content. Existing compatibility anchors keep their actual filenames, including with a stale canonical Loader row.
 
@@ -79,8 +79,9 @@ open-forge route create memory/crystallized/decisions/api-choice --description "
 
 ## `route include <workspace-path>`
 
-List a project document in the loader where it lives. A new external row requires
-`--description <text>`. Repeat `--tag <tag>` in order, with or without `#`, and
+List a project document in the loader where it lives. For a new line, Include uses `--description` first. If you omit it, Include reads `description` from the Markdown file or the folder's catalogue. If the description is missing or unusable, a folder keeps its default description and a file needs `--description`.
+
+Repeat `--tag <tag>` in order, with or without `#`, and
 `--apply-to <glob>` for conditions. Without tags the document loads on demand.
 A file's own frontmatter never controls its loading.
 
@@ -91,7 +92,7 @@ open-forge route include CONTRIBUTING.md --description "How to contribute"
 
 A file target is one workspace-relative UTF-8 file. A Markdown file with
 `## Entries` is followed as a catalogue. Both path separators and a leading
-`./` are accepted. A folder instead uses [outside registration](#outside-routes), with an omitted description taking the generic scaffold description. Globs, URLs, fragments,
+`./` are accepted. A folder instead uses [outside registration](#outside-routes). Globs, URLs, fragments,
 workspace escapes, Git metadata and control files are invalid.
 
 An existing row keeps omitted fields. Each supplied option replaces only its own
@@ -173,7 +174,7 @@ open-forge index memory/crystallized
 
 For an Install Git-ignore route, Index uses the policy recorded in `.agents/open-forge.lock.json` to omit private child files and nested private entrypoints from shareable `Entries`. It still maintains the whitelisted route entrypoint and its parent link. This keeps the route available to the team without publishing local private navigation. See [Install setup](packages.md#install) for how the route is recorded before its contents are ignored.
 
-Context, Find, and References can still read local private files when selected. Ignore rules do not change their loading authority. Index rewrites the unique `## Entries` interior and removes retired generated guard comments there. Metadata completion preserves authored bytes outside inserted fields. In a user-owned Skill, Index fills a missing native `name` and `description` in `SKILL.md` and the usual description and tags in other package Markdown, without adding entrypoints inside the package. Overwrites, managed authored content, excluded paths, and recorded private contents are not completed. Index never invents a root or clears an exclusion. Invalid frontmatter stays untouched with an edit instruction, while independent valid files are indexed.
+Context, Find, and References can still read local private files when selected. Ignore rules do not change their loading authority. If the loader or a catalogue has no `## Entries` section, Index adds it at the end and keeps the existing text. If it finds two sections or can't safely add one, Index warns and skips that file. It still updates the other files. Unsafe paths and files that change during the command still stop the write. Index rewrites the unique `## Entries` interior and removes retired generated guard comments there. Metadata completion preserves authored bytes outside inserted fields. In a user-owned Skill, Index fills a missing native `name` and `description` in `SKILL.md` and the usual description and tags in other package Markdown, without adding entrypoints inside the package. Overwrites, managed authored content, excluded paths, and recorded private contents are not completed. Index never invents a root or clears an exclusion. Invalid frontmatter stays untouched with an edit instruction, while independent valid files are indexed.
 
 ## `repair`
 

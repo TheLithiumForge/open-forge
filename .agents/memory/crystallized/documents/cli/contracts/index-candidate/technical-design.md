@@ -130,6 +130,13 @@ strict UTF-8 validation. If it
 can't identify the [generated region](interface.md#generated-regions),
 it rejects the replacement.
 
+Index opts into `AddMissingEntries` on the shared projection request. For an absent
+section the planner parses the appended copy, then plans a zero-length insertion
+at the original EOF. The empty before body and null count distinguish an append
+from a rewrite. If the new section is still absent or ambiguous, drop every edit
+for the file. Fresh verification compares the skipped source and cause as well
+as the physical path and reason.
+
 YamlDotNet supplies typed metadata through the generated models allowed by
 each source contract. It doesn't infer descriptions, tags, routing, scope or
 permissions. Use exact local byte ranges for changes. Never render a whole

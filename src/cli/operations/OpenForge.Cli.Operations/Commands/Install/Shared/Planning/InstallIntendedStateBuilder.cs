@@ -116,9 +116,7 @@ internal sealed class InstallIntendedStateBuilder(PhysicalPathResolver physicalP
                 .BuildAsync(input, cancellationToken).ConfigureAwait(false);
         if (request.Configuration is { } configuration)
         {
-            var loaderRead = await _targetReader.ReadAsync(request.Workspace, layout.LoaderPath, cancellationToken).ConfigureAwait(false);
-            var initialAdoption = !configuration.Configure && ownership.Document.Framework is null
-                && loaderRead.State == InstallTargetReadState.Missing;
+            var initialAdoption = !configuration.Configure && input.LayoutRead.State == WorkspaceLayoutReadState.Uninstalled;
             if (!initialAdoption)
                 return await new InstallConfigurationIntendedStateBuilder(physicalPathResolver)
                     .BuildAsync(input, cancellationToken).ConfigureAwait(false);
@@ -215,6 +213,7 @@ internal sealed class InstallIntendedStateBuilder(PhysicalPathResolver physicalP
                     Catalogue = catalogue,
                     Topology = topology,
                     IsFirstInstall = ownership.Document.Framework is null,
+                    PreserveLoader = input.LayoutRead.State == WorkspaceLayoutReadState.Uninstalled,
                 });
             if (sourcePlan.Cause is { } sourceCause)
             {
@@ -412,7 +411,9 @@ internal sealed class InstallIntendedStateBuilder(PhysicalPathResolver physicalP
                 .DistinctBy(source => source.Identity.CanonicalBasePath, StringComparer.Ordinal)
                 .OrderBy(source => source.Identity.CanonicalBasePath, StringComparer.Ordinal)
                 .ToArray();
-            var observedLoader = await ReadObservedLoaderAsync(layout, cancellationToken).ConfigureAwait(false);
+            var observedLoader = sourcePlan.PreservedEntrypointPaths.Contains(layout.LoaderPath)
+                ? null
+                : await ReadObservedLoaderAsync(layout, cancellationToken).ConfigureAwait(false);
             var projection = _projector.Project(new GeneratedNavigationProjectionRequest(
                 formation,
                 ReadRegionInputs(regionSources, documents, parsedDocuments),

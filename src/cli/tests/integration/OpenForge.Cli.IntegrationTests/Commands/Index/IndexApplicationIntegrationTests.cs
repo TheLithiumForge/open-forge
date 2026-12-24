@@ -276,15 +276,15 @@ public sealed class IndexApplicationIntegrationTests
     }
 
     [Trait("Boundary", "Host")]
-    [Fact(DisplayName = "Index refuses duplicate Entries headings without changing workspace bytes")]
+    [Fact(DisplayName = "Index warns about duplicate Entries headings without changing the file")]
     [Trait("Feature", "index-command"), Trait("Evidence", "Integration")]
-    public async Task DuplicateEntriesPreventWrites()
+    public async Task DuplicateEntriesSkipOnlyThatFile()
     {
         using var workspace = IndexOperationWorkspace.Create("index-duplicate-entries");
         workspace.ReplaceRootText("# Root\n\n## Entries\n\nstale\n\n## Entries\n\nother\n");
         var before = workspace.SnapshotHashes();
         var result = await CliHostCapture.RunAsync(["index", IndexOperationWorkspace.RootPath, "--format", "json"], workspace.Workspace.LexicalRoot);
-        Assert.NotEqual(0, result.ExitCode);
+        Assert.Equal(2, result.ExitCode);
         using var json = JsonDocument.Parse(result.Output);
         Assert.Contains(json.RootElement.GetProperty("findings").EnumerateArray(),
             finding => finding.GetProperty("code").GetString() == "index.generated-region-unsafe");

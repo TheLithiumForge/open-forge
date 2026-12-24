@@ -132,6 +132,10 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                 .OrderBy(entry => Path.GetFileName(entry), StringComparer.Ordinal)
                 .ThenBy(entry => entry, StringComparer.Ordinal)
                 .ToArray();
+            // The named catalogue takes precedence only at a registered folder root.
+            // Without it, keep resolving legacy catalogues and reporting conflicts between them.
+            var anchor = state.Layout.OutsideRoutes.FirstOrDefault(route => route.DirectoryPath == directory.CanonicalPath)?.CataloguePath;
+            var hasAnchor = anchor is not null && entries.Any(entry => Path.GetFileName(entry) == SourceLogicalPath.ReadFileName(anchor));
             foreach (var entry in entries)
             {
                 if (cancellationToken.IsCancellationRequested)
@@ -152,6 +156,8 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                     continue;
                 }
                 var recognized = SourceFormClassifier.TryClassify(state.Layout, canonicalPath, out var form);
+                if (recognized && hasAnchor && canonicalPath != anchor && SourceFormClassifier.IsCompatibilityEntrypoint(form))
+                    form = SourceDocumentForm.Markdown;
                 var resolution = Resolve(state, canonicalPath);
                 if (resolution.State != PhysicalPathState.Contained)
                 {

@@ -11,7 +11,6 @@ using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Framework.Ownership.Shared.Observation;
 using OpenForge.Cli.Core.Framework.Ownership.Models.Observation;
-using OpenForge.Cli.Core.Framework.Settings.Shared.Observation;
 using OpenForge.Cli.Core.Framework.Settings.Shared.Planning;
 using OpenForge.Cli.Core.Framework.Settings;
 using OpenForge.Cli.Core.Shell.Interaction.Models;
@@ -24,10 +23,11 @@ internal sealed class InstallSetupResolver(PhysicalPathResolver paths, InstallSe
 
     internal async ValueTask<InstallSetupResolution> ResolveAsync(InstallRequest request, CancellationToken token)
     {
+        var planner = new InstallLayoutPlanner(paths);
         var selection = request.RequestedMainRoot is null ? null
-            : await new InstallLayoutPlanner(paths).ReadAsync(request, token).ConfigureAwait(false);
+            : await planner.ReadAsync(request, token).ConfigureAwait(false);
         if (selection?.Boundary is { } layoutBoundary) return Stopped(layoutBoundary.Code, layoutBoundary.Cause);
-        var layoutRead = selection?.Observation ?? await new WorkspaceLayoutReader(paths).ReadAsync(request.Workspace, token).ConfigureAwait(false);
+        var layoutRead = selection?.Observation ?? await planner.ObserveAsync(request, token).ConfigureAwait(false);
         var settings = layoutRead.Settings;
         if (layoutRead.Layout is not { } layout)
             return Stopped(settings.State == WorkspaceSettingsReadState.Invalid ? InstallFindingCode.InvalidInput : InstallFindingCode.LifecycleUnavailable,
@@ -39,7 +39,7 @@ internal sealed class InstallSetupResolver(PhysicalPathResolver paths, InstallSe
         var ownership = layoutRead.Ownership;
         if (request.Setup?.Configure == true && ownership.State is not (WorkspaceOwnershipReadState.Absent or WorkspaceOwnershipReadState.Complete))
             return Stopped(ownership.State == WorkspaceOwnershipReadState.Unavailable ? InstallFindingCode.LifecycleUnavailable : InstallFindingCode.LifecycleBlocked, ownership.Cause ?? "Ownership is unavailable for setup selection.");
-        var installed = loader.State == InstallTargetReadState.File || ownership.Document.Framework is not null;
+        var installed = layoutRead.State == WorkspaceLayoutReadState.Ready;
         if (request.Setup is { Preset: not null, Configure: false } && installed)
             return Stopped(InstallFindingCode.InvalidInput, "An explicit preset on an installed workspace requires --configure.");
 
