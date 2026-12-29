@@ -43,6 +43,20 @@ public sealed class MarkdownManagedHostReaderTests
         Assert.Equal(suffix, document.Source[span.End..]);
     }
 
+    // Appending a line to AGENTS.md puts it right after the footer, where Markdown reads both as one paragraph.
+    [Theory(DisplayName = "A line added right after the footer stays outside the managed span")]
+    [InlineData("\n"), InlineData("\r\n")]
+    [Trait("Feature", "markdown-documents"), Trait("Evidence", "Unit"), Trait("Boundary", "Input")]
+    public void LineAfterFooterStaysOutside(string newline)
+    {
+        var host = $"# Open Forge{newline}{newline}Instructions.{newline}{newline}**End of Open Forge managed section.**{newline}";
+        var suffix = $"Always run the tests.{newline}";
+        var document = new MarkdownDocumentParser().Parse($"{host}{suffix}");
+
+        Assert.Equal(MarkdownManagedHostState.Present, document.ManagedHost.State);
+        Assert.Equal(new MarkdownTextSpan(0, host.Length), document.ManagedHost.Span);
+    }
+
     [Theory(DisplayName = "Hard-wrapped strong footers cannot close a managed host")]
     [InlineData("\n", "  "), InlineData("\r\n", "  ")]
     [InlineData("\n", "\\"), InlineData("\r\n", "\\")]
@@ -101,7 +115,7 @@ public sealed class MarkdownManagedHostReaderTests
     [InlineData("<!-- open-forge:start -->\n<!-- open-forge:end -->\n\n# Open Forge")]
     [InlineData("<!-- open-forge:start -->\n# Open Forge\n\n<!-- open-forge:end -->\n\n# Open Forge\n\n**End of Open Forge managed section.**")]
     [InlineData("# Open Forge\n\n**End of Open Forge managed section.** trailing text")]
-    [InlineData("# Open Forge\n\n**End of Open Forge managed section.**\nMore in the same paragraph")]
+    [InlineData("# Open Forge\n\nMore in the same paragraph\n**End of Open Forge managed section.**")]
     [InlineData("---\nunterminated frontmatter")]
     [Trait("Feature", "markdown-documents"), Trait("Evidence", "Unit"), Trait("Boundary", "Input")]
     public void AuthenticInvalidBoundariesAreBlocked(string source)

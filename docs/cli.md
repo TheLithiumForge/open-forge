@@ -1774,7 +1774,8 @@ write this form. Update still accepts the exact legacy pair
 `<!-- open-forge:start -->` and `<!-- open-forge:end -->` as input.
 Instructions and Claude imports remain ordinary Markdown between the
 boundaries. Put user instructions before or after the managed span so Update
-leaves them outside managed content.
+leaves them outside managed content. A line right below the closing paragraph
+counts as outside too.
 
 To convert an existing legacy host, preview the conversion with
 `open-forge update --dry-run`, then apply it with

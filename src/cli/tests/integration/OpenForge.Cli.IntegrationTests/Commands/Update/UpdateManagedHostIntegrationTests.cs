@@ -17,14 +17,14 @@ public sealed class UpdateManagedHostIntegrationTests
     private const string LegacyEndMarker = "<!-- open-forge:end -->";
 
     [Trait("Boundary", "OS")]
-    [Theory(DisplayName = "Update ignores outside text around an installed managed root block"), Trait("Feature", "update"), Trait("Evidence", "Integration")]
-    [InlineData("AGENTS.md"), InlineData("CLAUDE.md")]
-    public async Task OutsideRootHostTextDoesNotCreateManagedDivergence(string path)
+    [Theory(DisplayName = "Update ignores outside text around an installed managed root block, also right after it"), Trait("Feature", "update"), Trait("Evidence", "Integration")]
+    [InlineData("AGENTS.md", Suffix), InlineData("CLAUDE.md", Suffix), InlineData("AGENTS.md", "Always run the tests.\n")]
+    public async Task OutsideRootHostTextDoesNotCreateManagedDivergence(string path, string suffix)
     {
         using var workspace = UpdateIntegrationWorkspace.Create("update-managed-host-outside-no-op");
         await workspace.EstablishTrustedFrameworkAsync(TestContext.Current.CancellationToken);
         var canonicalPayload = workspace.ReadText(path);
-        workspace.ReplaceText(path, $"{Prefix}{canonicalPayload}{Suffix}");
+        workspace.ReplaceText(path, $"{Prefix}{canonicalPayload}{suffix}");
         var before = workspace.SnapshotHashes();
 
         var result = await workspace.ExecuteAsync(workspace.Request());
