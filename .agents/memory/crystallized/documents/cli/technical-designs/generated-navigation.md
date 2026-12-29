@@ -101,7 +101,7 @@ The catalogue reader picks one entrypoint per folder by the
 [filename order](../../framework/markdown/compatibility.md#accepted-new-cli-entrypoint-filenames)
 and treats every other file as a page, so later steps see one entrypoint. An
 intended topology that adds a second entrypoint to a folder is still ambiguous.
-In a maintained route with no stronger name, use a README in any letter case. A README alone does not start a primary route. Use the loader row to recognize that root. If a README has no tags, keep the existing tagged loader row. Doctor compares against that same row. A README beside another catalogue is a sibling page. Inside a native Skill, keep README files as pages throughout the package. An `index.md`, `references.md` or README that is a link stays a page too, so nothing is ever written through it.
+In a maintained route with no stronger name, use a README in any letter case. A README alone does not start a primary route. Use the loader row to recognize that root. If a README has no tags, keep the existing tagged loader row. Doctor compares against that same row. A README beside another catalogue is a sibling page. In the context folder, it also stays a page while another `_name.md` lies beside it, because that file is the folder's catalogue from before the folder was renamed and holds its Axioms. Inside a native Skill, keep README files as pages throughout the package. An `index.md`, `references.md` or README that is a link stays a page too, so nothing is ever written through it.
 
 A README without an Entries section gets one only when there is a row to write. Until then every reader treats its list as empty. When an Extension brings a stronger entrypoint for its folder, the README is a page in the intended topology.
 

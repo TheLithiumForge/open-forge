@@ -138,11 +138,17 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
             var inSkill = directory.InSkill || (entries.Any(entry => Path.GetFileName(entry) == SourceFormClassifier.NativeSkillFileName)
                 && SourceFormClassifier.TryClassify(state.Layout, directory.CanonicalPath + "/" + SourceFormClassifier.NativeSkillFileName, out var skill)
                 && skill == SourceDocumentForm.Skill);
+            var readme = catalogueName is not null && SourceFormClassifier.IsReadme(catalogueName) ? SourceLogicalPath.Combine(directory.CanonicalPath, catalogueName) : null;
+            var listed = readme is not null && state.Layout.ListedReadmes.Contains(readme);
             // A stray README must not turn an unlisted folder into a new route.
             var maintained = directory.InRoute || state.Layout.OutsideRoutes.Any(route => route.DirectoryPath == directory.CanonicalPath)
-                || directory.CanonicalPath != state.Layout.MainRoot && catalogueName is not null
-                    && (!SourceFormClassifier.IsReadme(catalogueName)
-                        || state.Layout.ListedReadmes.Contains(SourceLogicalPath.Combine(directory.CanonicalPath, catalogueName)));
+                || directory.CanonicalPath != state.Layout.MainRoot && catalogueName is not null && (readme is null || listed);
+            // In the context folder, another `_name.md` is the folder's list from before the folder was renamed. It holds the
+            // folder's rules, so Index renames it and the README stays a page.
+            if (readme is not null && !listed && !SourceLogicalPath.IsOutsideSource(state.Layout, readme)
+                && entries.Any(entry => Path.GetFileName(entry) is ['_', ..] name && SourceFormClassifier.TryClassify(state.Layout,
+                    SourceLogicalPath.Combine(directory.CanonicalPath, name), out var page) && page == SourceDocumentForm.Markdown))
+                catalogueName = null;
             var ignored = directory.Ignored?.Enter(directory.PhysicalPath, directory.CanonicalPath, cancellationToken);
             foreach (var entry in entries)
             {
