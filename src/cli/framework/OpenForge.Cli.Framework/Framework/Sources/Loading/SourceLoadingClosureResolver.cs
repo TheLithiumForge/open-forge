@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using OpenForge.Cli.Core.Framework.Documents.Metadata;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Loading;
 using OpenForge.Cli.Core.Framework.Sources.Models.Metadata;
@@ -11,8 +12,9 @@ namespace OpenForge.Cli.Core.Framework.Sources.Loading;
 
 internal sealed class SourceLoadingClosureResolver
 {
-    internal const string LoadNowTag = "LoadNow";
-    internal const string KeepInMindTag = "KeepInMind";
+    internal const string LoadNowTag = FrameworkDocumentMetadataTagGrammar.LoadNow;
+    internal const string KeepInMindTag = FrameworkDocumentMetadataTagGrammar.KeepInMind;
+
     internal SourceLoadingClosureResolution Resolve(SourceLoadingClosureRequest request)
         => new ClosureBuilder(request).Build();
 

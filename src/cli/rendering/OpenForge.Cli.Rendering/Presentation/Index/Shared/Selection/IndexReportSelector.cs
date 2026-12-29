@@ -37,6 +37,9 @@ internal static class IndexReportSelector
         var leftOutTags = result.Regions.Where(region => region.Outcome is IndexRegionOutcome.Applied or IndexRegionOutcome.Verified or IndexRegionOutcome.NotRequested)
             .SelectMany(region => region.Change?.LeftOutTags ?? [])
             .Select(item => new IndexDataLeftOutTags(item.Path, item.Tags)).ToArray();
+        var lostFromLines = result.Regions.Where(region => region.Outcome is IndexRegionOutcome.Applied or IndexRegionOutcome.Verified or IndexRegionOutcome.NotRequested)
+            .SelectMany(region => region.Change?.LostFromLines ?? [])
+            .Select(item => new IndexDataLostFromLine(item.Path, item.Tags, item.ApplyTo)).ToArray();
         return new CliReport<IndexData>
         {
             Command = result.Command,
@@ -65,9 +68,13 @@ internal static class IndexReportSelector
             Data = new IndexData
             {
                 Mode = preview ? "dry-run" : "apply",
-                Metadata = result.Metadata.Select(item => new IndexDataMetadata(item.Path, item.Fields, item.Description, item.Tags?.ToArray(), Outcome(item.Outcome))).ToArray(),
+                Metadata = result.Metadata.Select(item => new IndexDataMetadata(item.Path, item.Fields, item.Description, item.Tags?.ToArray(), Outcome(item.Outcome))
+                {
+                    ApplyTo = item.ApplyTo.IsEmpty ? null : item.ApplyTo,
+                }).ToArray(),
                 Entrypoints = result.Entrypoints.Select(item => new IndexDataEntrypoint(item.Path, Outcome(item.Outcome))).ToArray(),
                 LeftOutTags = leftOutTags.Length > 0 ? leftOutTags : null,
+                LostFromLines = lostFromLines.Length > 0 ? lostFromLines : null,
                 Changes = regions.Where(region => region.ResultAction == IndexRegionAction.Update)
                     .Select(region => new IndexDataChange(region.Path, region.Before, region.After)
                     {

@@ -21,6 +21,7 @@ internal sealed record FrameworkMetadataCompletionResult
     internal FrontmatterForm? Form { get; init; }
     internal string? Description { get; init; }
     internal ImmutableArray<string>? Tags { get; init; }
+    internal ImmutableArray<string> ApplyTo { get; init; } = [];
     internal string? Cause { get; init; }
     internal MarkdownDocumentFacts? Document { get; init; }
 

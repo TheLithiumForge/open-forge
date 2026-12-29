@@ -2,6 +2,7 @@ Updated the Entries section in 2 of 2 files.
 Workspace: <workspace>
   .agents/loader.md      1 -> 1 entries
   .agents/root/_root.md  1 -> 1 entries
+  .agents/root/_root.md  its line had #LoadNow, but the page's own metadata wins. To keep that, add LoadNow to its tags.
 Selection: .agents/root/_root.md
 The recovery bundle was removed.
   Check the workspace after indexing.

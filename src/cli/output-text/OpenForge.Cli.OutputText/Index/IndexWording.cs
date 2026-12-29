@@ -40,6 +40,13 @@ internal static class IndexWording
     internal static string LeftOutTags(IReadOnlyList<string> tags, bool preview)
         => $"{(preview ? "would be listed" : "listed")} without the {(tags.Count == 1 ? "tag" : "tags")} {string.Join(", ", tags.Select(tag => $"\"{tag}\""))}";
     internal static string TagRule() => "A tag starts with a letter and has only letters, digits and single hyphens.";
+    internal static string LostFromLine(IReadOnlyList<string> tags, IReadOnlyList<string> applyTo, bool preview)
+    {
+        string[] lost = [.. tags.Select(tag => $"#{tag}"), .. applyTo.Count > 0 ? [$"\"applies to {string.Join(", ", applyTo)}\""] : Array.Empty<string>()];
+        string[] add = [.. tags.Count > 0 ? [$"{string.Join(" and ", tags)} to its tags"] : Array.Empty<string>(),
+            .. applyTo.Count > 0 ? [$"applyTo: [{string.Join(", ", applyTo.Select(pattern => $"\"{pattern}\""))}]"] : Array.Empty<string>()];
+        return $"its line {(preview ? "has" : "had")} {string.Join(" and ", lost)}, but the page's own metadata wins. To keep that, add {string.Join(" and ", add)}.";
+    }
     internal static string Verify() => "Check the workspace after indexing.";
     internal static string ApplyPreview() => "Apply the checked plan.";
     // @OpenForgeText index.wording.cannot-index

@@ -79,6 +79,8 @@ internal sealed class IndexPlanBuilder
                         LeftOutTags = [.. projected.Region.Entries.Where(entry => entry.UnusableTags.Count > 0
                             && !change.BeforeBody.Contains(entry.Line, StringComparison.Ordinal))
                             .Select(entry => new IndexLeftOutTags(entry.CanonicalPath, entry.UnusableTags))],
+                        LostFromLines = [.. projected.Region.Entries.Where(entry => entry.LostTags.Count + entry.LostApplyTo.Count > 0)
+                            .Select(entry => new IndexLostFromLine(entry.CanonicalPath, entry.LostTags, entry.LostApplyTo))],
                     },
                     Outcome = IndexPlanningOutcome.ReadInitial(input.Request.Mode),
                 }),

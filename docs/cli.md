@@ -52,7 +52,7 @@ open-forge index --dry-run
 open-forge index
 ```
 
-Index fills missing descriptions and category tags, creates missing navigation files below existing roots, and updates Entries. It keeps your content and supplied metadata. Refine the prefilled values later.
+Index fills missing descriptions and category tags, creates missing navigation files below existing roots, and updates Entries. If a line under Entries already lists the page, it uses that line's label, tags and `applyTo`. It keeps your content and supplied metadata. Refine the prefilled values later.
 
 After a rename or move, preview and apply Repair:
 
@@ -731,7 +731,7 @@ open-forge index ./docs/_docs.md --dry-run
 
 Within a registration, existing recognized compatibility anchors keep their filenames. Unlisted maintenance and a stale Loader row naming a missing canonical anchor do not authorize relisting, renaming a compatibility file or restoring content implicitly. Create needs one safe existing anchor. Init owns generic missing-chain restoration.
 
-Registration supplies discovery and bounded maintenance, while Loader and catalogue rows still control loading. Removing a Loader row leaves the registration unlisted. Bare Index leaves that tree alone, and explicit Index does not relist it. Within a maintained tree, Index treats each catalogue like any entrypoint. It rebuilds the row of every routed file and folder from that source's current description, tags and `applyTo`, and keeps other rows, such as links that leave the folder, as written. Context does not activate inventory merely because it was scanned. Find discovers registered unlisted Markdown, and References uses the combined universe while excluding generated Entries from authored-link counts. Repeated authored rows retain labels, tags, conditions, aliases, mutual order and first-reaching included policy.
+Registration supplies discovery and bounded maintenance, while Loader and catalogue rows still control loading. Removing a Loader row leaves the registration unlisted. Bare Index leaves that tree alone, and explicit Index does not relist it. Within a maintained tree, Index treats each catalogue like any entrypoint. It rebuilds the row of every routed file and folder from that source's current description, tags and `applyTo`, and keeps other rows, such as links that leave the folder, as written. A page without a description or tags keeps what its row says. Context does not activate inventory merely because it was scanned. Find discovers registered unlisted Markdown, and References uses the combined universe while excluding generated Entries from authored-link counts. Repeated authored rows retain labels, tags, conditions, aliases, mutual order and first-reaching included policy.
 
 Ordinary Install, configure, frontmatter conversion and root Update preserve outside registrations, independent file includes, exact unlisted state and authored row bytes, conditions, aliases, mutual order and first-reaching policy. Stale targets remain authored, and these operations do not relist or restore outside anchors. Generated primary rows keep their own ordering, so absolute mixed-row positions can change. Registration still grants no package ownership or permission.
 
@@ -1232,6 +1232,8 @@ activating a Skill. Selecting a native `SKILL.md` alone still selects only its
 exposing parent.
 
 Under `## Entries`, Index writes its own rows first and keeps your other lines after them, such as a plain list or links to other places. A description becomes one line, whatever it contains.
+
+If you already listed a page yourself, that line stays. For example, `- [Always test the release](release.md) - #LoadNow` for a page without metadata gives the page that description and that tag, so the rule still loads. A page with its own description and tags wins over the line. If that takes `#LoadNow`, `#KeepInMind` or an `applyTo` away, Index says so and names what to add to the page.
 
 If the loader or a catalogue has no `## Entries` section, Index adds it at the end and keeps the existing text. If it finds two sections or can't safely add one, Index warns and skips that file. It still updates the other files. Unsafe paths and files that change during the command still stop the write.
 

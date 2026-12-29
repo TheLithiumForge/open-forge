@@ -92,6 +92,10 @@ directly or through a proven physical alias, is that child's generated row.
 Links that leave the folder, links to deeper descendants and stale targets
 stay authored and retain their bytes.
 
+For a page without a description or tags, the
+planner takes them from the row that already lists it. A completion in the same
+plan writes the same values into the page.
+
 Retained authored rows keep their mutual order, labels, tags, conditions, duplicates and provenance. Regenerated rows keep their established ordering, so preservation does not freeze absolute mixed-row slots. A command changing an outside destination supplies intended row meanings through retained catalogue evidence before projection. It must compose row, ordinary-reference and region changes once from the same original snapshot, folding Entries edits into the intended region rather than overlapping replacements.
 
 A missing Loader produces zero roots. Operand-free Index selection blocks, while

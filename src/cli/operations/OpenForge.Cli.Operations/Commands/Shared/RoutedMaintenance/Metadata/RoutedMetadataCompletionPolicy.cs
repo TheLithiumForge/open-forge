@@ -86,6 +86,7 @@ internal sealed class RoutedMetadataCompletionPolicy
                 Document = input.Document,
                 Form = context.Settings.Frontmatter,
                 DefaultTags = RoutedMetadataDefaults.Tags(context.Layout, input.File),
+                ListedAs = input.ListedAs,
             });
         }
 

@@ -5,7 +5,9 @@ using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Models;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Models.Syntax;
+using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Applicability.Models;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Completion.Models;
+using OpenForge.Cli.Core.Framework.Documents.Shared.Applicability.Models;
 using OpenForge.Cli.Core.Framework.Documents.Yaml;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Shared.Parsing;
 
@@ -60,6 +62,7 @@ internal sealed class FrameworkMetadataCompleter
         var fields = ImmutableArray.CreateBuilder<FrameworkMetadataField>();
         string? description = null;
         ImmutableArray<string>? tags = null;
+        ImmutableArray<ApplyToPattern> applyTo = [];
         if (document.Frontmatter.YamlSpan is { } yamlSpan)
         {
             var yaml = source[yamlSpan.Start..yamlSpan.End];
@@ -72,7 +75,7 @@ internal sealed class FrameworkMetadataCompleter
 
             form = before.Syntax.AuthoredForm ?? input.Form;
             DeriveMissing();
-            var emission = new FrameworkDocumentMetadataEmission(description, tags ?? [], responsibility: null);
+            var emission = new FrameworkDocumentMetadataEmission(description, tags ?? [], responsibility: null, applyTo);
             var mapping = before.Syntax.SelectedMapping;
             var insertionForm = form;
             if (before.Syntax.AuthoredForm is null)
@@ -101,7 +104,7 @@ internal sealed class FrameworkMetadataCompleter
         {
             DeriveMissing();
             var newline = FrameworkMetadataInsertionEditor.Newline(source);
-            var emitted = FrameworkMetadataCompletionEmitter.Emit(new(description, tags ?? [], responsibility: null), form, flow: false).Replace("\n", newline);
+            var emitted = FrameworkMetadataCompletionEmitter.Emit(new(description, tags ?? [], responsibility: null, applyTo), form, flow: false).Replace("\n", newline);
             insertion = (source.StartsWith('\uFEFF') ? 1 : 0, $"---{newline}{emitted}---{newline}{newline}");
         }
 
@@ -117,8 +120,8 @@ internal sealed class FrameworkMetadataCompleter
             || tags is { } insertedTags && !completed.Tags.SequenceEqual(insertedTags, StringComparer.Ordinal)
             || before?.ObservedDescription is { } suppliedDescription && completed.Description != suppliedDescription
             || before is { ObservedTags.IsEmpty: false } && !completed.Tags.SequenceEqual(before.ObservedTags, StringComparer.Ordinal)
-            || before is not null && !after.ApplyTo.Patterns.Select(pattern => pattern.Text)
-                .SequenceEqual(before.ApplyTo.Patterns.Select(pattern => pattern.Text), StringComparer.Ordinal))
+            || !after.ApplyTo.Patterns.Select(pattern => pattern.Text)
+                .SequenceEqual((applyTo.IsEmpty && before is not null ? before.ApplyTo.Patterns : applyTo).Select(pattern => pattern.Text), StringComparer.Ordinal))
             return Failed(input, FrameworkMetadataCompletionState.Unsafe, "The completed metadata did not preserve supplied values.");
 
         return new()
@@ -129,6 +132,7 @@ internal sealed class FrameworkMetadataCompleter
             Form = form,
             Description = description,
             Tags = tags,
+            ApplyTo = [.. applyTo.Select(pattern => pattern.Text)],
             Document = afterDocument,
         };
 
@@ -136,14 +140,20 @@ internal sealed class FrameworkMetadataCompleter
         {
             if (before?.Syntax.Members.Any(member => member.Field == FrameworkMetadataField.Description) != true)
             {
-                description = FrameworkMetadataDescriptionDeriver.Derive(input.CanonicalPath, document);
+                description = input.ListedAs?.Description ?? FrameworkMetadataDescriptionDeriver.Derive(input.CanonicalPath, document);
                 fields.Add(FrameworkMetadataField.Description);
             }
 
             if (before?.Syntax.Members.Any(member => member.Field == FrameworkMetadataField.Tags) != true)
             {
-                tags = input.DefaultTags;
+                tags = input.ListedAs is { Tags.Count: > 0 } listed ? [.. listed.Tags.Distinct(StringComparer.Ordinal)] : input.DefaultTags;
                 fields.Add(FrameworkMetadataField.Tags);
+            }
+
+            if (input.ListedAs is { ApplyTo.Count: > 0 } limited && before?.ApplyTo.State is null or ApplyToMetadataState.Absent)
+            {
+                applyTo = [.. limited.ApplyTo.DistinctBy(pattern => pattern.Text, StringComparer.Ordinal).OrderBy(pattern => pattern.Text, StringComparer.Ordinal)];
+                fields.Add(FrameworkMetadataField.ApplyTo);
             }
         }
     }
