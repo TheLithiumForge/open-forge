@@ -30,6 +30,7 @@ const flags = {
   [DeliveryOption.version]: { type: "string", description: "Exact published version to check or recover from." },
   [SmokeOption.aliases]: { type: "boolean", description: "Also check the published npm alias and PyPI wheel. Use only after both exist." },
   pypi: { type: "boolean", description: "Include PyPI wheels in the publication checkpoint." },
+  "npm-alias": { type: "boolean", description: "Include the unscoped npm alias. Off unless RELEASE_NPM_ALIAS=true." },
   help: { type: "boolean", short: "h", description: "Show this command's options." },
 } as const;
 

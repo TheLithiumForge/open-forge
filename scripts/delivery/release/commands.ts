@@ -16,7 +16,7 @@ export const releaseCommands = {
   "release:checkpoint": {
     script: "release/checkpoint.ts",
     description: "Print the complete publication plan and wait before uploads.",
-    options: ["from", "target", "tag", "wait", "pypi"],
+    options: ["from", "target", "tag", "wait", "pypi", "npm-alias"],
     usage: "release:checkpoint [--wait <seconds>] [--from <directory>] [--target <destination>] [--tag <channel>]",
     details: [
       "Reads collected release packages matching the current source/version. Defaults to artifacts/release, all destinations and the version's channel.",
@@ -49,9 +49,9 @@ export const releaseCommands = {
   },
   "publish:release": {
     script: "release/publish-release.ts",
-    description: "Publish selected native packages, then the wrapper and alias.",
-    options: ["from", "tag", "dry-run"],
-    usage: "publish:release --tag <channel> [--from <directory>] [--dry-run]",
+    description: "Publish selected native packages, then the wrapper, and the alias when it is on.",
+    options: ["from", "tag", "dry-run", "npm-alias"],
+    usage: "publish:release --tag <channel> [--from <directory>] [--npm-alias] [--dry-run]",
     details: [
       "Requires release:collect output matching the current source/version. Uses the exact selection recorded in release.json.",
       "Checks every selected package before uploads. Existing versions warn and skip; a different published wrapper graph rejects the run.",

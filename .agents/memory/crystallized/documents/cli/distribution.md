@@ -59,8 +59,11 @@ Status: decided on 2026-11-12 by the maintainer through [issue #24](https://gith
 Staging generates the npm alias from the same selected version as the main
 package. Its dependency pins that exact main-package version. Its bin imports
 the main launcher and contains no launcher logic or native payload. The release
-coordinator publishes it immediately after the main package. It is never bumped
-or published separately.
+coordinator publishes it immediately after the main package, and only when the
+repository switch `PUBLISH_NPM_ALIAS` is on. The switch defaults off, because npm
+will probably refuse the name. The [delivery guide](../../../../../scripts/delivery/README.md#npm-alias-setup)
+says why and what to settle first. The alias is never bumped or published
+separately.
 
 PyPI has one project, `open-forge`, decided by the maintainer on 2026-11-17
 after an earlier three-kind layout. It publishes one platform-tagged wheel per
@@ -224,7 +227,7 @@ directories. Intermediate-only historical builds do not supply the new inputs.
 
 GitHub receives one release with the complete portable target set and checksums.
 npm publishes every platform package at the synchronized version before the
-main package, then the alias. No command subset, platform subset presented as complete,
+main package, then the alias when its switch is on. No command subset, platform subset presented as complete,
 partial graph presented as a successful release, or warning-bearing artifact is
 accepted. Publication across packages and services is not a transaction: a
 failure or cancellation can leave earlier uploads present. A publication

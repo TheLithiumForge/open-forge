@@ -71,7 +71,7 @@ Each host packs a same-version npm alias and one platform-tagged `open-forge`
 wheel alongside its existing packages. The wheel holds the host's executable
 as an installed script. Collection checks each wheel against the host's
 portable archive. The release publishes npm platform packages, then the main
-package and alias. The optional `pypi` job publishes collected wheels
+package, and the alias only when `PUBLISH_NPM_ALIAS=true`. The optional `pypi` job publishes collected wheels
 through OIDC after the main publish job succeeds. It runs only for `all` when
 `PUBLISH_PYPI=true`. The switch defaults off. The
 [PyPI setup guide](../../../../../scripts/delivery/README.md#pypi-setup) gives the

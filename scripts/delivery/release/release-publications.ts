@@ -6,7 +6,12 @@ import { readPublicationPackage, type Publication } from "../npm/publication-pac
 
 import { readTargets } from "../targets.ts";
 
-export function readReleasePublications(root: string, directory: string, source: { sha: string; dirty: boolean }, version: string): Publication[] {
+/**
+ * The npm packages one release uploads, native packages first. The collected set
+ * must be complete either way. The alias goes out only when `includeAlias` is set,
+ * so a registry that refuses its name can't stop the other packages.
+ */
+export function readReleasePublications(root: string, directory: string, source: { sha: string; dirty: boolean }, version: string, includeAlias: boolean): Publication[] {
   const release = readPackage(validateOutput(root, `${directory}/release.json`));
   assert.equal(release["sha"], source.sha, "Release source mismatch.");
   assert.equal(release["version"], version, "Release version mismatch.");
@@ -18,5 +23,6 @@ export function readReleasePublications(root: string, directory: string, source:
     (entry: unknown) => typeof entry === "object" && entry !== null && "path" in entry && typeof entry.path === "string" && entry.path.endsWith(".tgz"),
   );
   assert.equal(packages.length, names.length, "The npm release requires the recorded native targets, wrapper and alias.");
-  return names.map((name) => readPublicationPackage(root, directory, packages, name, version, source.dirty, targets));
+  const publications = names.map((name) => readPublicationPackage(root, directory, packages, name, version, source.dirty, targets));
+  return publications.filter((publication) => includeAlias || publication.name !== AliasPackageName);
 }

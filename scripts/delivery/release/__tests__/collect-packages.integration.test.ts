@@ -73,16 +73,20 @@ for (const targets of [AllTargets, ["osx-x64", "win-x64"]] as const)
     assert.equal(readdirSync(output).filter((file) => file.endsWith(".tar.gz")).length, targets.length);
     assert.equal(readFileSync(join(output, "SHA256SUMS"), "utf8").trim().split("\n").length, targets.length);
     const source = { sha, dirty: false };
-    const publications = readReleasePublications(root, releaseDirectory, source, version);
+    const publications = readReleasePublications(root, releaseDirectory, source, version, true);
     assert.deepEqual(
       publications.map((publication) => publication.name),
       [...targets.map((target) => PlatformPackages[target].packageName), MainPackageName, AliasPackageName],
     );
-    assert.throws(() => readReleasePublications(root, releaseDirectory, { ...source, sha: "b".repeat(40) }, version), AssertionError);
-    assert.throws(() => readReleasePublications(root, releaseDirectory, source, "0.1.0-beta.2"), AssertionError);
+    assert.deepEqual(
+      readReleasePublications(root, releaseDirectory, source, version, false).map((publication) => publication.name),
+      [...targets.map((target) => PlatformPackages[target].packageName), MainPackageName],
+    );
+    assert.throws(() => readReleasePublications(root, releaseDirectory, { ...source, sha: "b".repeat(40) }, version, true), AssertionError);
+    assert.throws(() => readReleasePublications(root, releaseDirectory, source, "0.1.0-beta.2", true), AssertionError);
     preparePyPI(root, releaseDirectory, source, version);
     assert.deepEqual(readdirSync(join(root, PyPIOutput)).sort(), targets.map((target) => wheelName(pythonVersion(version), target)).sort());
-    const plan = readReleasePlan(root, releaseDirectory, source, version, ReleaseTarget.all, "beta", true);
+    const plan = readReleasePlan(root, releaseDirectory, source, version, ReleaseTarget.all, "beta", { npmAlias: true, pypi: true });
     assert.deepEqual(
       plan.packages,
       publications.map((publication) => publication.name),
@@ -105,10 +109,10 @@ for (const targets of [AllTargets, ["osx-x64", "win-x64"]] as const)
     assert.ok(wrapper);
     const originalWrapper = readFileSync(wrapper.tarball);
     writeFileSync(wrapper.tarball, "changed after collection");
-    assert.throws(() => readReleasePublications(root, releaseDirectory, source, version), AssertionError);
+    assert.throws(() => readReleasePublications(root, releaseDirectory, source, version, true), AssertionError);
     writeFileSync(wrapper.tarball, originalWrapper);
     rmSync(wrapper.tarball);
-    assert.throws(() => readReleasePublications(root, releaseDirectory, source, version));
+    assert.throws(() => readReleasePublications(root, releaseDirectory, source, version, true));
     assert.throws(() => collectPackages(input, join(root, "wrong-sha"), "b".repeat(40), version, targets));
     assert.throws(() => collectPackages(input, join(root, "wrong-version"), sha, "0.1.0-beta.2", targets));
     const last = join(input, `package-${targets.at(-1)}`);

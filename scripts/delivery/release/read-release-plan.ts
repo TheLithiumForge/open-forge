@@ -3,6 +3,7 @@ import { readPackage } from "../package-json.ts";
 import { validateOutput } from "../output.ts";
 import { readReleasePublications } from "./release-publications.ts";
 import { ReleaseFile, type ReleasePlan, type ReleaseTarget } from "./release-plan.ts";
+import type { ReleaseSwitches } from "./release-switches.ts";
 import { releaseWheels } from "../pypi/release-wheels.ts";
 
 export function readReleasePlan(
@@ -12,9 +13,9 @@ export function readReleasePlan(
   version: string,
   target: ReleaseTarget,
   channel: string,
-  pypi = false,
+  switches: ReleaseSwitches,
 ): ReleasePlan {
-  const publications = readReleasePublications(root, directory, source, version);
+  const publications = readReleasePublications(root, directory, source, version, switches.npmAlias);
   const release = readPackage(validateOutput(root, `${directory}/release.json`));
   const artifacts = release["artifacts"];
   assert.ok(Array.isArray(artifacts));
@@ -29,6 +30,6 @@ export function readReleasePlan(
     sha: source.sha,
     packages: publications.map((publication) => publication.name),
     files: [...files, `${directory}/${ReleaseFile.checksums}`],
-    ...(pypi ? { wheels: releaseWheels(root, directory, source, version) } : {}),
+    ...(switches.pypi ? { wheels: releaseWheels(root, directory, source, version) } : {}),
   };
 }

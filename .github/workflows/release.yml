@@ -68,6 +68,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       RELEASE_PYPI: ${{ vars.PUBLISH_PYPI == 'true' && needs.select.outputs.target == 'all' }}
+      RELEASE_NPM_ALIAS: ${{ vars.PUBLISH_NPM_ALIAS == 'true' }}
     permissions:
       contents: write
       actions: read
@@ -95,7 +96,7 @@ jobs:
         run: npm run release:pypi
       - name: Review publication plan and wait before uploads
         run: npm run release:checkpoint -- --target ${{ needs.select.outputs.target }} --tag ${{ needs.select.outputs.channel }}
-      - name: Publish native packages, then the scoped package and alias
+      - name: Publish native packages, then the scoped package, and the alias when it is on
         if: needs.select.outputs.target == 'npm' || needs.select.outputs.target == 'all'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

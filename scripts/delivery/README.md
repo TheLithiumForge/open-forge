@@ -195,7 +195,7 @@ selection. It replaces the output directory and records the selection in
 Omitted target artifacts are not required. Changing the
 selection requires repacking, but not rebuilding native executables. Publication consumes
 that exact selection, checks every package before the first upload, and publishes
-the wrapper after the native packages, then the alias. It needs no .NET SDK, native test output or matching host.
+the wrapper after the native packages, then the alias when its [switch](#npm-alias-setup) is on. It needs no .NET SDK, native test output or matching host.
 Uploads are not atomic; rerun the same publication to fill missing versions.
 The default Actions workflows still build and release all six targets.
 
@@ -267,13 +267,33 @@ use **Delete** on that release. Edit the previous release's latest designation
 as needed and inspect the source tag separately. These manual actions do not
 restore npm channels or undo downloaded files.
 
+## npm alias setup
+
+`pack` always creates the unscoped npm package `open-forge`, and collection
+always checks it. A release uploads it only when the GitHub repository Actions
+variable `PUBLISH_NPM_ALIAS` is `true`. It defaults off when absent.
+
+npm compares a new unscoped name with the existing ones without their dots,
+dashes and underscores, and `openforge` belongs to someone else. So npm will
+probably refuse `open-forge`, and only a real upload shows it. With the switch
+on, a refused alias stops the release after the scoped packages are uploaded, so
+settle the name with npm support before you turn it on.
+
+Locally, `--npm-alias` includes the alias in `release:checkpoint` and
+`publish:release`.
+
+Once the alias is live, add `npm install -g open-forge@beta` to the root README,
+the installation guide, `docs/cli.md` and the CLI Skill. Say that people install
+one of the two npm names, because both provide `open-forge`.
+
 ## PyPI setup
 
 The maintainer configures this once before enabling uploads:
 
-1. Create a GitHub environment named `pypi` in `TheLithiumForge/open-forge`. Set its release protections as needed.
-2. In PyPI publishing settings, add a [pending trusted publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) for the one project `open-forge`. Use GitHub owner `TheLithiumForge`, repository `open-forge`, workflow `release.yml` and environment `pypi`. Once the project exists, manage the publisher in its own publishing settings.
+1. Create a GitHub environment named `pypi` in `TheLithiumForge/open-forge`. Limit it to `main` and `v*` tags, because PyPI checks the workflow and the environment but not the branch.
+2. In PyPI publishing settings, add a [pending trusted publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) for the one project `open-forge`. Use GitHub owner `TheLithiumForge`, repository `open-forge`, workflow `release.yml` and environment `pypi`. PyPI also compares names without dots, dashes and underscores, and `openforge` exists there, so it may refuse this name. The form shows that without publishing anything. Once the project exists, manage the publisher in its own publishing settings.
 3. Set the GitHub repository Actions variable `PUBLISH_PYPI` to `true`. It defaults off when absent. An `all` release then publishes wheels after the npm and GitHub jobs succeed.
+4. After the first upload, add the pipx and uvx commands from the [distribution document](../../.agents/memory/crystallized/documents/cli/distribution.md#alias-and-pypi) to the root README, the installation guide, `docs/cli.md` and the CLI Skill, with the Python, glibc and macOS versions the wheels need.
 
 The PyPI job uses `id-token: write` and the [PyPA publishing action](https://docs.pypi.org/trusted-publishers/using-a-publisher/). It uses no long-lived PyPI token. `github` and `npm` destinations keep their existing scope. Clear `PUBLISH_PYPI` to disable the PyPI job.
 
@@ -281,7 +301,7 @@ The PyPI job uses `id-token: write` and the [PyPA publishing action](https://doc
 
 Collection checks each host's wheel against that host's portable archive and records its hash in `release.json`. `release:pypi` verifies those hashes before copying the wheels into `artifacts/pypi`. It stays offline. The OIDC job uploads them in one step.
 
-The publication checkpoint includes wheels when `--pypi` or `RELEASE_PYPI=true` is set. Cross-service uploads are separate effects. A failed PyPI job leaves earlier npm and GitHub uploads present. Re-run the failed job after checking PyPI's state. The action rejects existing files, so a partial PyPI upload needs maintainer recovery.
+The publication checkpoint includes wheels when `--pypi` or `RELEASE_PYPI=true` is set. Cross-service uploads are separate effects. A failed PyPI job leaves earlier npm and GitHub uploads present. After a partial PyPI upload, re-run the failed job. PyPI accepts a file it already has when the bytes are the same, so the run fills the gaps.
 
 To check local packages on their matching native host, run:
 

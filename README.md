@@ -2,7 +2,7 @@
 
 Open Forge gives your coding agent the rules, docs and decisions each task needs, and a place to keep what it learns for the next session.
 
-I built it because one long `AGENTS.md` hands every task every rule, and every new session starts by relearning the project. At The Lithium Forge we forge software, and over time that became a way of working, a forge methodology. Open Forge opens it up to everyone, together with the tooling that makes it easy to follow. It has three parts: agent documents with the routes that link them, a CLI that installs and maintains them, and optional workflows from Extensions. It's all built on Markdown files in your repository, so you read, diff and review it like the rest of your code.
+I built it because one long `AGENTS.md` hands every task every rule, and every new session starts by relearning the project. At The Lithium Forge we forge software, and over time that became a way of working. Open Forge opens it up to everyone, together with the tooling that makes it easy to follow. It has three parts: agent documents with the routes that link them, a CLI that installs and maintains them, and optional workflows from Extensions. It's all built on Markdown files in your repository, so you read, diff and review it like the rest of your code.
 
 E.g. a rule tagged `LoadNow` with `applyTo: ["src/export/**"]` loads only for tasks that change export code. A fact your team accepted last month, such as "CSV exports use UTF-8", sits in Crystallized Memory, so the next export task starts from it instead of guessing.
 
@@ -21,7 +21,6 @@ To use Open Forge, you need:
 
 - An agent tool that reads `AGENTS.md` or `CLAUDE.md`.
 - Node.js 22.18 or later, if you install the CLI from npm. The native release and the manual copy need no Node.js.
-- Python 3.9 or later with pipx or uv, if you install the CLI from PyPI.
 
 ## Install
 
@@ -32,29 +31,6 @@ npm install -g @thelithiumforge/open-forge@beta
 ```
 
 The CLI is optional. Everything it does, you can do by editing files. The other install methods are below.
-
-### Alias And Python
-
-The next release adds the unscoped npm alias and PyPI wheels. Until those packages are published, use the scoped npm command above.
-
-To use the npm alias after that release, run:
-
-```sh
-npm install -g open-forge@beta
-```
-
-The alias uses `@thelithiumforge/open-forge` at the same version. That entry package selects one native platform package. Install one entry name or the other globally because both provide `open-forge`.
-
-To install the beta from PyPI with pipx, run:
-
-```sh
-pipx install --pip-args=--pre open-forge
-open-forge --version
-```
-
-To run it with uv, use `uvx --prerelease allow open-forge --version`. Stable releases work with `pipx install open-forge` and `uvx open-forge`.
-
-PyPI has one wheel per platform, and pip or uv picks the one that matches your system. Each wheel holds the same native executable as npm and puts it straight on your PATH, so Python doesn't start when you run `open-forge`. Linux wheels require glibc 2.39 or later, and macOS wheels require macOS 15 or later. Windows wheels cover x64 and ARM64.
 
 ### From a GitHub release
 
@@ -410,14 +386,14 @@ Essentials also keeps new Working records out of normal Git commits and leaves `
 
 The Framework has two parts. Core defines routing, loading and a few reusable content roles. Memory keeps useful context as the work evolves. Each Core category answers one question:
 
-| Category                                                       | Question it answers                                                         |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| [Directives](src/open-forge/.agents/directives/_directives.md) | What behavior is required in this scope?                                    |
-| [Guidance](src/open-forge/.agents/guidance/_guidance.md)       | What approach is recommended, and when does it fit?                         |
-| [Patterns](src/open-forge/.agents/patterns/_patterns.md)       | What reusable shape makes related work easy to create and inspect?          |
-| [Skills](src/open-forge/.agents/skills/_skills.md)             | Which specialized capability would help with this work?                     |
+| Category                                                       | Question it answers                                                        |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [Directives](src/open-forge/.agents/directives/_directives.md) | What behavior is required in this scope?                                   |
+| [Guidance](src/open-forge/.agents/guidance/_guidance.md)       | What approach is recommended, and when does it fit?                        |
+| [Patterns](src/open-forge/.agents/patterns/_patterns.md)       | What reusable shape makes related work easy to create and inspect?         |
+| [Skills](src/open-forge/.agents/skills/_skills.md)             | Which specialized capability would help with this work?                    |
 | [Templates](src/open-forge/.agents/templates/_templates.md)    | What starting content can be copied, adapted and maintained independently? |
-| [Maps](src/open-forge/.agents/maps/_maps.md)                   | Where is a useful local or external source, and when should it be used?     |
+| [Maps](src/open-forge/.agents/maps/_maps.md)                   | Where is a useful local or external source, and when should it be used?    |
 
 A Pattern shows what related work should look like: a concrete example, tree, table, diagram or annotated outline you can hold against real code or files. Its notes say when it applies, which parts are required, optional or repeatable, and which names, values and orders are fixed or illustrative. The [Patterns entrypoint](src/open-forge/.agents/patterns/_patterns.md) has the full rules, including how a review reports justified adaptations.
 
@@ -469,14 +445,14 @@ The fields do different jobs:
 
 These tags have defined behavior:
 
-| Tag                           | Meaning                                                                                                                      |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `LoadNow`                     | Read the linked file when its loaded parent lists it                                                                         |
-| `KeepInMind`                  | Read it when its parent loads, then again at task start or resume, after context restoration and before handoff or closeout  |
-| `Contextual`                  | Treat the content as useful context, not accepted truth, unless an applicable source accepts it                              |
-| `CurrentTruth`                | Identify accepted current state within its stated scope                                                                      |
-| `Evergreen`                   | Keep the content aligned with the current state it represents                                                                |
-| `Core`, `Memory`, `Extension` | Identify the part of the Framework or package the content relates to                                                         |
+| Tag                           | Meaning                                                                                                                     |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `LoadNow`                     | Read the linked file when its loaded parent lists it                                                                        |
+| `KeepInMind`                  | Read it when its parent loads, then again at task start or resume, after context restoration and before handoff or closeout |
+| `Contextual`                  | Treat the content as useful context, not accepted truth, unless an applicable source accepts it                             |
+| `CurrentTruth`                | Identify accepted current state within its stated scope                                                                     |
+| `Evergreen`                   | Keep the content aligned with the current state it represents                                                               |
+| `Core`, `Memory`, `Extension` | Identify the part of the Framework or package the content relates to                                                        |
 
 Tags don't make content a source of truth. Loading tags act only through a parent that is already loaded, so they can't pull in a scope nobody selected. Any other tag is yours to describe your own subjects, and it adds no loading behavior.
 
@@ -524,18 +500,18 @@ Follow the links, edit the files, and keep each `Entries` list in step with the 
 
 Extensions are optional packages of content you can install and then adapt. The [first-party catalogue](src/extensions/README.md) has the full details and dependencies:
 
-| Package                   | What it's for                                                                                           |
-| ------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Core Templates            | Starting files for your own Directives, Guidance, Patterns, Skills, Templates, Maps and Memory records  |
-| Collaboration             | Exploring ideas, comparing alternatives and clarifying decisions through discussion                     |
-| Project Documents         | Vision, architecture, principles and other current project documentation                                |
-| Planning                  | Ideas, analysis, decisions, tasks, plans, backlogs and checkpoints                                      |
-| Flows and Scenarios       | User journeys, expected outcomes and records of what happened when they were tried                      |
-| Observations and Handoffs | Saving observations and leaving a clear snapshot for whoever resumes the work                           |
-| Development               | Implementing, debugging and reviewing with the project's existing tools                                 |
-| Task Coordination         | Coordinating related tasks, their dependencies and the combined result                                  |
-| Workflow Support          | Finding and following installed workflows through the `use-workflow` Skill                              |
-| Development Toolkit       | Installing Project Documents, Planning, Flows and Scenarios, and Development together                   |
+| Package                   | What it's for                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Core Templates            | Starting files for your own Directives, Guidance, Patterns, Skills, Templates, Maps and Memory records |
+| Collaboration             | Exploring ideas, comparing alternatives and clarifying decisions through discussion                    |
+| Project Documents         | Vision, architecture, principles and other current project documentation                               |
+| Planning                  | Ideas, analysis, decisions, tasks, plans, backlogs and checkpoints                                     |
+| Flows and Scenarios       | User journeys, expected outcomes and records of what happened when they were tried                     |
+| Observations and Handoffs | Saving observations and leaving a clear snapshot for whoever resumes the work                          |
+| Development               | Implementing, debugging and reviewing with the project's existing tools                                |
+| Task Coordination         | Coordinating related tasks, their dependencies and the combined result                                 |
+| Workflow Support          | Finding and following installed workflows through the `use-workflow` Skill                             |
+| Development Toolkit       | Installing Project Documents, Planning, Flows and Scenarios, and Development together                  |
 
 Each package helps an agent do something it wouldn't reliably do on its own: a method that changes the outcome, a record that keeps what would otherwise be lost, or a starter that makes the right shape obvious. The packages are split the way people choose them, so you install what helps and nothing else.
 

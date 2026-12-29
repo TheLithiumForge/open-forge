@@ -178,9 +178,10 @@ retains the setup and successful run. When retrying publication, keep the
 qualified source ref and build run and select only the unfinished destination.
 
 Configure `NPM_TOKEN` as a repository Actions secret. Its npm granular token
-needs Bypass 2FA enabled and package publishing access to both the
-`@thelithiumforge` scope and the unscoped `open-forge` alias. Access to the
-scope alone cannot publish the alias.
+needs Bypass 2FA enabled and package publishing access to the
+`@thelithiumforge` scope. The unscoped `open-forge` alias stays off until its
+[switch](../scripts/delivery/README.md#npm-alias-setup) is turned on, and then
+needs access to that name too.
 Organization-management access alone does not grant package publishing access.
 See [npm's token instructions](https://docs.npmjs.com/creating-and-viewing-access-tokens/).
 Local build, test and package commands do not publish, create GitHub
