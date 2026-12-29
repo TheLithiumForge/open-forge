@@ -94,7 +94,7 @@ internal sealed class ExtensionUpdateTopologyBuilder
                 packageBytes[pair.Key] = [.. pair.Value];
             }
         }
-        if (catalogue.Issues.Any(issue => issue.Code != SourceCatalogueIssueCode.RootMissing
+        if (catalogue.Issues.Any(issue => issue.Code != SourceCatalogueIssueCode.RootMissing && !issue.LeavesFilesUsable
             && !(issue.Code == SourceCatalogueIssueCode.IdentityUnavailable
                 && packagePaths.Contains(issue.AttemptedCanonicalPath)
                 && issue.RelatedPaths.All(packagePaths.Contains))))
@@ -129,7 +129,7 @@ internal sealed class ExtensionUpdateTopologyBuilder
                 ? packaged
                 : await File.ReadAllBytesAsync(source.Base.PhysicalPath, cancellationToken)
                     .ConfigureAwait(false);
-            documents.Add(path, StrictUtf8.GetString(bytes));
+            documents.Add(path, SourceText.Read(path, bytes));
         }
 
         var metadata = intendedSources

@@ -39,7 +39,7 @@ internal sealed record RouteInitProspectiveTopology
     internal IReadOnlyList<SourceLogicalSource> AddedSources { get; }
 
     internal bool IsSafeForProjection => !Current.IsCancelled
-        && Formation.Issues.All(issue => issue.Code == SourceCatalogueIssueCode.RootMissing)
+        && Formation.Issues.All(issue => issue.Code is SourceCatalogueIssueCode.RootMissing or SourceCatalogueIssueCode.IdentityCollision)
         && Formation.Ambiguities.Count == 0
         && Formation.IntendedTargetCollisions.Count == 0
         && Formation.PhysicalAliasGroups.All(group =>

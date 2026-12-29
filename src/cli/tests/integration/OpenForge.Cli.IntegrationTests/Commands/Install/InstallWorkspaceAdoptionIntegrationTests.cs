@@ -139,6 +139,40 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         File.Delete(workspace.Combine("docs/guidance/review/_review.md"));
     }
 
+    [Fact(DisplayName = "Odd pages beside it do not stop the commands that work on a folder after Install")]
+    [Trait("Feature", "install-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task OddPagesDoNotStopLaterCommands()
+    {
+        using var workspace = InstallOperationWorkspace.Create("odd-pages-beside");
+        string[] pages = ["note.md", "plain.md", "broken.md", "latin.md", "api.md", "api/index.md"];
+        byte[] latin = [(byte)'#', (byte)' ', 0xE9, (byte)'\n'];
+        foreach (var folder in new[] { ".agents/guidance/", "docs/" })
+        {
+            foreach (var page in pages) workspace.WriteText(folder + page, "# Page\n");
+            File.WriteAllText(workspace.Combine(folder + "note.md"), "---\ndescription: Note\ntags: [Docs]\n---\n# Note\n");
+            File.WriteAllText(workspace.Combine(folder + "broken.md"), "---\ndescription: [\n---\n# Broken\n");
+            File.WriteAllBytes(workspace.Combine(folder + "latin.md"), latin);
+        }
+        foreach (var arguments in new string[][]
+        {
+            ["install", "--automatic"],
+            ["route", "include", "docs"],
+            ["route", "create", "./docs/new.md", "--description", "New", "--tag", "Docs", "--dry-run"],
+            ["route", "init", "./docs/api/deep/_deep.md", "--description", "Deep", "--tag", "Docs", "--dry-run"],
+            ["route", "update", "./docs/note.md", "--description", "Changed", "--dry-run"],
+            ["route", "create", ".agents/guidance/new.md", "--description", "New", "--tag", "Docs", "--dry-run"],
+            ["route", "init", "guidance/api/deep", "--description", "Deep", "--tag", "Docs", "--dry-run"],
+            ["route", "update", "guidance/note", "--description", "Changed", "--dry-run"],
+            ["install", "--configure", "--preset", "custom", "--route", "templates=git-ignore", "--automatic", "--dry-run"],
+        })
+        {
+            var result = await CliHostCapture.RunAsync(arguments, workspace.PhysicalPath);
+            Assert.True(result.ExitCode == 0, string.Join(' ', arguments) + "\n" + result.Output + result.Error);
+        }
+        Assert.Equal(latin, File.ReadAllBytes(workspace.Combine("docs/latin.md")));
+        File.Delete(workspace.Combine("docs/_docs.md"));
+    }
+
     [Theory(DisplayName = "Index and Doctor accept a folder with its own catalogue or index page")]
     [InlineData("docs", "_docs.md"), InlineData("wiki", "index.md")]
     [Trait("Feature", "route-include"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]

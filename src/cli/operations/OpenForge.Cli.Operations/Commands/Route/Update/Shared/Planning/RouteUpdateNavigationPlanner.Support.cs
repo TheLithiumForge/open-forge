@@ -60,12 +60,20 @@ internal sealed partial class RouteUpdateNavigationPlanner
                 continue;
             }
 
+            if (outside is not null && !path.StartsWith(outside.DirectoryPath + "/", StringComparison.Ordinal))
+                return NavigationMetadataBuild.Stop(new(RouteUpdateFindingCode.TargetUnsafe,
+                    "Outside navigation cannot acquire another folder's maintenance inputs.", path));
+
+            var read = await reader.ReadAsync(source.Base, cancellationToken).ConfigureAwait(false);
+            if (read.Read?.State == FileReadState.InvalidEncoding)
+            {
+                metadata.Add(GeneratedNavigationMetadata.Unreadable(source));
+                continue;
+            }
+
             string text;
             if (outside is not null)
             {
-                if (!path.StartsWith(outside.DirectoryPath + "/", StringComparison.Ordinal))
-                    return NavigationMetadataBuild.Stop(new(RouteUpdateFindingCode.TargetUnsafe,
-                        "Outside navigation cannot acquire another folder's maintenance inputs.", path));
                 var observed = await new RouteUpdateLayerObserver(new SourceDocumentSnapshotReader()).ObserveAsync(new()
                 {
                     Workspace = observation.Request.Workspace,
@@ -78,29 +86,14 @@ internal sealed partial class RouteUpdateNavigationPlanner
                 text = layer.Text;
                 snapshots.Add(layer.Snapshot);
             }
-            else
+            else if (!TryReadText(read, out text, out var finding))
             {
-                var read = await reader.ReadAsync(source.Base, cancellationToken)
-                .ConfigureAwait(false);
-                if (!TryReadText(read, out text, out var finding))
-                    return NavigationMetadataBuild.Stop(finding);
+                return NavigationMetadataBuild.Stop(finding);
             }
 
-            var facts = new SourceAuthoredMetadataParser().Parse(
+            metadata.Add(new GeneratedNavigationMetadata(source, new SourceAuthoredMetadataParser().Parse(
                 new MarkdownDocumentParser().Parse(text),
-                source.Base.Form);
-            if (outside is null && facts.State != SourceAuthoredMetadataState.Complete)
-            {
-                return NavigationMetadataBuild.Stop(
-                    new RouteUpdateFinding(
-                        facts.State == SourceAuthoredMetadataState.Malformed
-                            ? RouteUpdateFindingCode.GeneratedRegionUnsafe
-                            : RouteUpdateFindingCode.ProjectionIncomplete,
-                        "Every direct routed child requires complete authored metadata.",
-                        source.Identity.CanonicalBasePath));
-            }
-
-            metadata.Add(new GeneratedNavigationMetadata(source, facts));
+                source.Base.Form)));
         }
 
         return NavigationMetadataBuild.Complete(metadata, snapshots.ToImmutable());

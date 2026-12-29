@@ -112,7 +112,7 @@ internal sealed class RouteInitProspectivePlanBuilder
                 && boundary.Kind == WorkspaceMaintenanceBoundaryKind.Outside)
             {
                 var snapshots = ImmutableArray.CreateBuilder<FileStateSnapshot>();
-                foreach (var read in inspection.Current.Reads)
+                foreach (var read in inspection.Current.Reads.Where(read => read.Base.Read?.State != FileReadState.InvalidEncoding))
                 {
                     snapshots.Add(await ReadSourceSnapshotAsync(request, read.Base, cancellationToken).ConfigureAwait(false));
                     if (read.Overwrite is { } overwrite)

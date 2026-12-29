@@ -51,6 +51,8 @@ For Create and Init, test workspace-local bundle storage, semantic verification 
 
 For Create, Init and Update, derive each affected `Entries` body from the intended workspace before writing. Apply the complete [Index rules](../index-candidate/interface.md) for projection, ordering, region limits, verification and recovery. Keep these effects in the same plan, preview, application and result. Never start a hidden `index` process.
 
+Add a missing `Entries` section to an affected catalogue. A direct child whose metadata can't be read, or that isn't UTF-8 text, keeps the row it has and never stops the command.
+
 ### Metadata flags
 
 Create, generic Init and Update accept `--tag Memory`, `--tag=Memory` and `--tag:Memory` with the same meaning. Keep repeated tags in argument order. Use the [tag syntax](../../../framework/markdown/syntax.md) without the `#` prefix. Reject an empty tag, an exact duplicate or an empty set supplied as tags.

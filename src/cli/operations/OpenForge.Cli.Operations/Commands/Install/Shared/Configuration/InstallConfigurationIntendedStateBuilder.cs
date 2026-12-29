@@ -102,13 +102,15 @@ internal sealed class InstallConfigurationIntendedStateBuilder(PhysicalPathResol
 
         var catalogue = await _catalogue.ReadAsync(new(layout, layout.SourceRoots), token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
-        if (catalogue.Issues.Any(issue => issue.Code != SourceCatalogueIssueCode.RootMissing))
+        if (catalogue.Issues.Any(issue => issue.Code != SourceCatalogueIssueCode.RootMissing && !issue.LeavesFilesUsable))
             return Boundary("Current source topology is unsafe or ambiguous for configuration.", InstallFindingCode.GeneratedRegionUnsafe);
         var topology = _adoption.PlanTopology(layout, catalogue.Sources,
             selected.Select(asset => FrameworkPayloadSourceProjection.Create(layout, asset)).ToArray(), intendedSettings, ownership);
         if (topology.Cause is { } topologyCause)
             return Boundary(topologyCause, InstallFindingCode.GeneratedRegionUnsafe);
         var sources = catalogue.Sources.ToDictionary(source => source.Identity.CanonicalBasePath, StringComparer.Ordinal);
+        // Only the selected routes have to be readable. Another page that isn't UTF-8 keeps the row it has.
+        var selectedPaths = selected.Select(asset => layout.MapPayloadPath(asset.Path)).Concat(topology.ReusedEntrypoints.Values).ToHashSet(StringComparer.Ordinal);
         var documents = new Dictionary<string, string>(StringComparer.Ordinal);
         var targetBytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         var observations = new List<InstallProjectionInputObservation>();
@@ -117,7 +119,10 @@ internal sealed class InstallConfigurationIntendedStateBuilder(PhysicalPathResol
         {
             var read = await _reader.ReadAsync(request.Workspace, source.Identity.CanonicalBasePath, token).ConfigureAwait(false);
             var snapshot = RequireFile(read);
-            documents.Add(source.Identity.CanonicalBasePath, Utf8.GetString(snapshot.Bytes.AsSpan()));
+            if (System.Text.Unicode.Utf8.IsValid(snapshot.Bytes.AsSpan()))
+                documents.Add(source.Identity.CanonicalBasePath, Utf8.GetString(snapshot.Bytes.AsSpan()));
+            else if (selectedPaths.Contains(source.Identity.CanonicalBasePath))
+                return Boundary($"{source.Identity.CanonicalBasePath} is not UTF-8 text. Save it as UTF-8, then retry.", InstallFindingCode.TargetUnsafe);
             observations.Add(Observation(source, source.Base, snapshot));
             existingPaths.Add(source.Identity.CanonicalBasePath);
             if (source.Overwrite is { } overwrite)
@@ -166,10 +171,13 @@ internal sealed class InstallConfigurationIntendedStateBuilder(PhysicalPathResol
             throw new InvalidDataException("Configuration would form an ambiguous route or target.");
         if (FrameworkPayloadSelection.FindMissingRequiredAncestor(layout, payload, intendedSettings, formation) is { } ancestor)
             throw new InvalidDataException($"Excluded ancestor '{ancestor}' is required by a selected route.");
-        var parsed = sharedSources.ToDictionary(source => source.Identity.CanonicalBasePath,
-            source => _markdown.Parse(documents[source.Identity.CanonicalBasePath]), StringComparer.Ordinal);
+        var parsed = sharedSources.Where(source => documents.ContainsKey(source.Identity.CanonicalBasePath))
+            .ToDictionary(source => source.Identity.CanonicalBasePath,
+                source => _markdown.Parse(documents[source.Identity.CanonicalBasePath]), StringComparer.Ordinal);
         var metadata = sharedSources.Where(source => source.Base.Form != SourceDocumentForm.Loader)
-            .Select(source => new GeneratedNavigationMetadata(source, _metadata.Parse(parsed[source.Identity.CanonicalBasePath], source.Base.Form))).ToArray();
+            .Select(source => parsed.TryGetValue(source.Identity.CanonicalBasePath, out var document)
+                ? new GeneratedNavigationMetadata(source, _metadata.Parse(document, source.Base.Form))
+                : GeneratedNavigationMetadata.Unreadable(source)).ToArray();
         var payloadPaths = payload.Assets.Select(asset => layout.MapPayloadPath(asset.Path)).Concat(topology.ReusedEntrypoints.Values).ToHashSet(StringComparer.Ordinal);
         var conversionPaths = frontmatterPlan?.Replacements.Select(replacement => replacement.Path).ToHashSet(StringComparer.Ordinal) ?? [];
         var keptPaths = frontmatterPlan?.Kept.Select(file => file.Path).ToHashSet(StringComparer.Ordinal) ?? [];

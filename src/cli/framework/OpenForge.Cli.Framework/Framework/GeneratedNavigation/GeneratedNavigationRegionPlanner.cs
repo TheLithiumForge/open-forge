@@ -23,6 +23,8 @@ namespace OpenForge.Cli.Core.Framework.GeneratedNavigation;
 
 internal sealed class GeneratedNavigationRegionPlanner
 {
+    internal static string UnreadableChildCause(string path) => $"{path} needs readable frontmatter with a description and tags.";
+
     internal GeneratedNavigationRegion Plan(
         GeneratedNavigationProjectionRequest request,
         GeneratedNavigationRegionInput input)
@@ -292,7 +294,7 @@ internal sealed class GeneratedNavigationRegionPlanner
                 {
                     return GeneratedNavigationProjectionStage<IReadOnlyList<GeneratedNavigationEntry>>.Unavailable(
                         incomplete ? GeneratedNavigationRegionUnavailableReason.MetadataUnavailable : GeneratedNavigationRegionUnavailableReason.MetadataInvalid,
-                        "Every direct routed child requires complete authored source metadata.");
+                        UnreadableChildCause(child.Identity.CanonicalBasePath));
                 }
 
                 // A page whose metadata can't be read never stops the other rows. It keeps the row it has.
