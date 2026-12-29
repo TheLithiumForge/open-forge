@@ -7,12 +7,15 @@ using OpenForge.Cli.Core.Commands.Shared.RoutedMaintenance.Metadata;
 using OpenForge.Cli.Core.Commands.Shared.RoutedMaintenance.Metadata.Models;
 using OpenForge.Cli.Core.Commands.Shared.RoutedMaintenance.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
+using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Completion;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Completion.Models;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Models.Syntax;
+using OpenForge.Cli.Core.Framework.Documents.Shared.Entries.Models;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths.Models;
 using OpenForge.Cli.Core.Framework.Filesystem.TypedReads.Models;
+using OpenForge.Cli.Core.Framework.GeneratedNavigation;
 using OpenForge.Cli.Core.Framework.GeneratedNavigation.Models.Formation;
 using OpenForge.Cli.Core.Framework.Mutation.Models.Filesystem.Files;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
@@ -38,10 +41,12 @@ internal sealed class RoutedMaintenancePlanner(PhysicalPathResolver paths, IRout
         var catalogue = request.Catalogue;
         var policy = request.Policy with { Layout = catalogue.Layout };
         var originals = new Dictionary<string, FileStateSnapshot>(StringComparer.Ordinal);
-        var documents = new Dictionary<string, OpenForge.Cli.Core.Framework.Documents.Markdown.Models.MarkdownDocumentFacts>(StringComparer.Ordinal);
+        var documents = new Dictionary<string, MarkdownDocumentFacts>(StringComparer.Ordinal);
         var completions = new List<RoutedMaintenanceMetadata>();
         var replacements = new Dictionary<string, ImmutableArray<byte>>(StringComparer.Ordinal);
         var limitations = new List<RoutedMaintenanceLimitation>();
+        var listedAs = new Dictionary<string, MarkdownEntryRow>(StringComparer.Ordinal);
+        var lists = new Dictionary<string, ILookup<string, MarkdownEntryRow>?>(StringComparer.Ordinal);
         var eligible = new List<SourceLogicalSource>();
         var readPaths = paths.CreateReadSession();
         var reader = new SourceDocumentReader(catalogue.Workspace, readPaths);
@@ -76,6 +81,11 @@ internal sealed class RoutedMaintenancePlanner(PhysicalPathResolver paths, IRout
             var bytes = request.IntendedBytes.TryGetValue(path, out var intended) ? intended : original.Bytes;
             request.ObservedDocuments.TryGetValue(path, out var observedDocument);
             var result = _policy.Complete(new() { File = facts, Bytes = bytes, Document = observedDocument }, policy).Completion;
+            if (result.State == FrameworkMetadataCompletionState.Completed && await ReadListedRowAsync(source).ConfigureAwait(false) is { } row)
+            {
+                listedAs[path] = row;
+                result = _policy.Complete(new() { File = facts, Bytes = bytes, Document = observedDocument, ListedAs = row }, policy).Completion;
+            }
             documents.Add(path, result.Document ?? _parser.Parse(Encoding.UTF8.GetString(result.Bytes.AsSpan())));
             if (result.State is FrameworkMetadataCompletionState.Malformed or FrameworkMetadataCompletionState.Unsafe)
             {
@@ -120,7 +130,7 @@ internal sealed class RoutedMaintenancePlanner(PhysicalPathResolver paths, IRout
             if (metadata.Completion.Tags is { } currentTags && currentTags.SequenceEqual(RoutedMetadataDefaults.Tags(policy.Layout, facts), StringComparer.Ordinal)) continue;
             var original = originals[metadata.Path];
             var bytes = request.IntendedBytes.TryGetValue(metadata.Path, out var intended) ? intended : original.Bytes;
-            var completion = _policy.Complete(new() { File = facts, Bytes = bytes }, policy).Completion;
+            var completion = _policy.Complete(new() { File = facts, Bytes = bytes, ListedAs = listedAs.GetValueOrDefault(metadata.Path) }, policy).Completion;
             completions[index] = new(metadata.Path, completion);
             replacements[metadata.Path] = completion.Bytes;
             documents[metadata.Path] = completion.Document ?? _parser.Parse(Encoding.UTF8.GetString(completion.Bytes.AsSpan()));
@@ -203,6 +213,27 @@ internal sealed class RoutedMaintenancePlanner(PhysicalPathResolver paths, IRout
             RenameProofs = [.. proofs],
             Replacements = replacements.ToImmutableDictionary(StringComparer.Ordinal),
         };
+
+        // The line that already lists a page, in the list of the folder that shows it. A person's own list can be in the
+        // companion, where a first Install saves it.
+        async ValueTask<MarkdownEntryRow?> ReadListedRowAsync(SourceLogicalSource page)
+        {
+            var folder = SourceLogicalPath.ReadParent(page.Identity.CanonicalBasePath);
+            if (SourceFormClassifier.IsEntrypoint(page.Base.Form)) folder = SourceLogicalPath.ReadParent(folder);
+            var path = folder == catalogue.Layout.MainRoot ? catalogue.Layout.LoaderPath : entrypointsByFolder.FirstOrDefault(item => item.Folder == folder).Path;
+            if (path is null || catalogue.FindByPath(path) is not { } list) return null;
+            foreach (var layer in new[] { list.Base, list.Overwrite }.OfType<SourceLayer>())
+            {
+                if (!lists.TryGetValue(layer.CanonicalPath, out var rows))
+                {
+                    var text = request.IntendedBytes.TryGetValue(layer.CanonicalPath, out var intended) ? Encoding.UTF8.GetString(intended.AsSpan())
+                        : (await reader.ReadAsync(layer, token).ConfigureAwait(false)).Read?.Value;
+                    lists.Add(layer.CanonicalPath, rows = text is null ? null : GeneratedNavigationListedRows.Read(catalogue, list, _parser.Parse(text)));
+                }
+                if (rows is not null && GeneratedNavigationListedRows.Choose(rows[page.Identity.CanonicalBasePath], page) is { } row) return row;
+            }
+            return null;
+        }
 
         RoutedMetadataFileFacts Facts(SourceLogicalSource source, IEnumerable<string>? intendedEntrypoints = null)
         {

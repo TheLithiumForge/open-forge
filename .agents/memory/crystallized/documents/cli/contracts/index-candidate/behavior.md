@@ -99,8 +99,8 @@ An absent lock or absent records mean no privacy policy. An unreadable or invali
 existing lock blocks Index without effects. Validate recognized paths and records
 and recheck the exact lock under the workspace lease before writing. Index
 doesn't interpret general Gitignore rules for the context folder. Below a registered
-outside folder it leaves out what those rules name, as the
-[maintenance design](../../technical-designs/forgiving-maintenance.md) describes. Other local readers, including
+outside folder it leaves out what those rules name and every repository of its own,
+as the [maintenance design](../../technical-designs/forgiving-maintenance.md) describes. Other local readers, including
 Context, Find and References, still see private content.
 [Install configuration](../install/behavior.md#configuration-planning)
 sets up or restores the record.
@@ -356,9 +356,9 @@ Each region records `source`, `action`, optional `beforeEntryCount`, optional
 A region with action `not-established` has no counts or change and outcome
 `not-established`; `unchanged` has both counts, no change, and
 `already-current`; `update` has a non-null expected count and a change. Its
-before count is the sole generated-Entries parser's count when the entire
-bounded interior parses, and is null for a valid replaceable but unparseable
-interior; human output renders that fact as `unknown`, never `0`. Dry-run updates are
+before count is the number of lines with a link, including one that can't be read.
+It is null when there was no section to count; human output renders that as
+`unknown`, never `0`. Dry-run updates are
 `not-requested`; an apply stopped before a target is `not-started`; known applied
 but unverified is `applied`; known applied and verified is `verified`; and
 unprovable disposition is `unknown`. Counts are exactly `regions`, `updates`,

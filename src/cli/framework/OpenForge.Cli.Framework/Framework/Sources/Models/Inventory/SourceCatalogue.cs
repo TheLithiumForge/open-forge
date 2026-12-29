@@ -154,6 +154,9 @@ internal sealed class SourceCatalogue
 
     internal IReadOnlyDictionary<string, string> Aliases { get; }
 
+    /// <summary>The Git repositories inside registered folders. Their files are left out.</summary>
+    internal IReadOnlyList<string> Repositories { get; init; } = [];
+
     internal IReadOnlyList<(SourceLogicalSource Source, SourceLayer Layer)> FindLayersByPhysicalPath(string physicalPath)
         => _layersByPhysicalPath.TryGetValue(physicalPath, out var layers) ? layers : [];
 

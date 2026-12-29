@@ -12,26 +12,30 @@ public sealed class InstallEntrypointPreservationTests
         var original = Encoding.UTF8.GetBytes($"\uFEFF# Local context{newline}{newline}Keep café and [guide](guide.md).{newline}");
         var companion = Encoding.UTF8.GetBytes($"# Existing customization{newline}Prefer local guidance.{newline}");
 
-        var result = InstallEntrypointPreservation.Preserve(original, companion);
+        var result = InstallEntrypointPreservation.Preserve(original, companion, []);
 
         Assert.Equal(original, result[..original.Length]);
         Assert.Equal(companion, result[^companion.Length..]);
-        Assert.Equal(original, InstallEntrypointPreservation.Preserve(original, null));
+        Assert.Equal(original, InstallEntrypointPreservation.Preserve(original, null, []));
     }
 
-    [Fact]
+    [Theory(DisplayName = "The saved text only leaves out a list that the installed one repeats")]
+    [InlineData("- [Rule](rule.md) - #Directive\n", true)]
+    [InlineData("- none - No entries - #Empty\n", true)]
+    [InlineData("- [Rule](rule.md) - #Directive\n- Nurse on call is Ann.\n", false)]
+    [InlineData("- [First call Joe](rule.md)\n", false)]
+    [InlineData("- [Rule](rule.md) - #Directive\n\nAsk Ann before you change this.\n", false)]
     [Trait("Boundary", "Processing"), Trait("Feature", "install-command"), Trait("Evidence", "Unit")]
-    public void GeneratedNavigationIsOmittedWhileAuthoredProseSurvives()
+    public void OwnListStaysWhole(string entries, bool leftOut)
     {
-        const string original = "# Local rules\n\nKeep this rule.\n\n## Entries\n\n- [Old route](old.md)\n\n## Notes\n\nKeep these notes.\n";
+        const string before = "# Local rules\n\nKeep this rule.\n\n";
+        const string after = "## Notes\n\nKeep these notes.\n";
+        var original = before + "## Entries\n\n" + entries + "\n" + after;
 
         var result = Encoding.UTF8.GetString(InstallEntrypointPreservation.Preserve(
-            Encoding.UTF8.GetBytes(original), null));
+            Encoding.UTF8.GetBytes(original), null, ["- [Rule](rule.md) - #Directive"]));
 
-        Assert.Contains("Keep this rule.", result, StringComparison.Ordinal);
-        Assert.Contains("## Notes\n\nKeep these notes.", result, StringComparison.Ordinal);
-        Assert.DoesNotContain("old.md", result, StringComparison.Ordinal);
-        Assert.DoesNotContain("## Entries", result, StringComparison.Ordinal);
+        Assert.Equal(leftOut ? before + after : original, result);
     }
 
     [Fact]
@@ -40,6 +44,6 @@ public sealed class InstallEntrypointPreservationTests
     {
         var original = Encoding.UTF8.GetBytes("# Local\n\n## Entries\n\nKeep this prose.\n\n## Entries\n\nAlso keep this.\n");
 
-        Assert.Equal(original, InstallEntrypointPreservation.Preserve(original, null));
+        Assert.Equal(original, InstallEntrypointPreservation.Preserve(original, null, []));
     }
 }

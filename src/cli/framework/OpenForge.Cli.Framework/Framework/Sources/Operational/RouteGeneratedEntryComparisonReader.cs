@@ -14,28 +14,30 @@ internal static class RouteGeneratedEntryComparisonReader
     internal static IReadOnlyList<RouteGeneratedEntryComparison> Read(
         WorkspaceLayout layout, SourceLogicalSource parent,
         SourceGeneratedEntriesFacts current,
-        IReadOnlyList<GeneratedNavigationEntry> expected,
-        Utf8SourceMap? locations)
+        GeneratedNavigationRegion region,
+        string? text)
     {
-        if (current.State != SourceGeneratedEntriesState.Complete || locations is null)
+        if (current.State != SourceGeneratedEntriesState.Complete || text is null)
         {
             return [];
         }
 
+        var locations = new Utf8SourceMap(text);
+        var expected = region.Entries;
         var expectedBySource = expected.ToDictionary(entry => entry.CanonicalPath, StringComparer.Ordinal);
         var matched = new HashSet<string>(StringComparer.Ordinal);
         var currentOrder = new List<string>();
         var comparisons = new List<RouteGeneratedEntryComparison>();
         foreach (var entry in current.Entries)
         {
+            // Index keeps this line as the person's own, so there is nothing to compare.
+            if (region.AuthoredLines.Contains(text[entry.Span.Start..entry.Span.End], StringComparer.Ordinal)) continue;
             var resolved = SourceGeneratedDestinationResolver.Resolve(
                 layout,
                 parent.Identity.CanonicalBasePath,
                 parent.Base.Form == SourceDocumentForm.Loader,
                 entry.Destination);
             var expectedEntry = resolved is null ? null : expectedBySource.GetValueOrDefault(resolved);
-            // Native Skills can require traversal from a custom loader and still be generated.
-            if (expectedEntry is null && SourceGeneratedDestinationResolver.IsAuthoredLink(entry.Destination)) continue;
             var location = locations.Map(entry.Span.Start, entry.Span.Length);
             if (expectedEntry is null)
             {

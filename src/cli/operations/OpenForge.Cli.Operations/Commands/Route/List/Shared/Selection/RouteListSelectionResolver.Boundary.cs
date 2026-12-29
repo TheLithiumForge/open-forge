@@ -44,7 +44,8 @@ internal sealed partial class RouteListSelectionResolver
             throw new ArgumentException("The route-list request and source catalogue must share one workspace.", nameof(catalogue));
         }
 
-        foreach (var source in catalogue.Sources)
+        // A file that only a list links to, such as a text, was never a candidate for a route.
+        foreach (var source in catalogue.Sources.Where(source => source.IncludedEntry is null))
         {
             ValidateCatalogueLayer(catalogue, source.Base, source.Identity.AutomaticId);
             if (source.Overwrite is { } overwrite)

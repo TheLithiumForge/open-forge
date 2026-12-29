@@ -310,12 +310,9 @@ internal sealed class InstallWorkspaceAdoptionBuilder(
             }
         }
 
-        foreach (var path in input.PreservedEntrypointBytes.Keys.Order(StringComparer.Ordinal))
+        foreach (var path in input.PreservedEntrypointPaths.Order(StringComparer.Ordinal))
         {
             var overwritePath = SourceOverwritePath.ReadAdjacentPath(path);
-            input.ExistingOverwriteBytes.TryGetValue(overwritePath, out var existingOverwrite);
-            userTargetBytes[overwritePath] = InstallEntrypointPreservation.Preserve(
-                input.PreservedEntrypointBytes[path], existingOverwrite, keepEntries: path == layout.LoaderPath);
             userOwnedPaths.Add(overwritePath);
             migrations.Add(overwritePath, [WorkspaceAdoptionAction.ContentPreserved], [], []);
         }

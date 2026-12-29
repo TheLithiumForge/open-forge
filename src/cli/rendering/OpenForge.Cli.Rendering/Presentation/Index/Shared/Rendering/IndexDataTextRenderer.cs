@@ -53,6 +53,12 @@ internal static class IndexDataTextRenderer
                     .Append(CliText.Escape(global::OpenForge.Cli.OutputText.Index.IndexWording.LeftOutTags(item.Tags, preview))).Append('\n');
             builder.Append("  ").Append(global::OpenForge.Cli.OutputText.Index.IndexWording.TagRule()).Append('\n');
         }
+        foreach (var item in data.LostFromLines ?? [])
+            builder.Append($"  {style.Subject(CliText.Escape(item.Path))}  ")
+                .Append(CliText.Escape(global::OpenForge.Cli.OutputText.Index.IndexWording.LostFromLine(item.Tags, item.ApplyTo, preview))).Append('\n');
+        foreach (var repository in data.LeftOutRepositories ?? [])
+            builder.Append($"  {style.Subject(CliText.Escape(repository))}  ")
+                .Append(global::OpenForge.Cli.OutputText.Index.IndexWording.LeftOutRepository()).Append('\n');
         if (data.NothingWritten && data.CurrentCount > 0)
             builder.Append("  ").Append(IndexWording.OtherCurrent(data.CurrentCount)).Append('\n');
         else if (selection.Detail >= CliDetail.Standard && selection.Detail < CliDetail.Full && data.CurrentCount > 0)
@@ -67,6 +73,8 @@ internal static class IndexDataTextRenderer
                     spans.Add(new CliTextSpan(CliText.Escape($"  description: {description}") + "\n"));
                 if (metadata.Tags is { } tags)
                     spans.Add(new CliTextSpan(CliText.Escape($"  tags: [{string.Join(", ", tags)}]") + "\n"));
+                if (metadata.ApplyTo is { } applyTo)
+                    spans.Add(new CliTextSpan(CliText.Escape($"  applyTo: [{string.Join(", ", applyTo)}]") + "\n"));
             }
             foreach (var region in visible.Where(region => region.ResultAction == IndexRegionAction.Update))
             {

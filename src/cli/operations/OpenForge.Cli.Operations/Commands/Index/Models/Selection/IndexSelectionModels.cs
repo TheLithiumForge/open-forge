@@ -100,6 +100,9 @@ internal sealed record IndexSelection
 
     internal IReadOnlyList<IndexLogicalSource> Sources { get; }
 
+    /// <summary>The Git repositories inside the selected folders. Index leaves them alone.</summary>
+    internal IReadOnlyList<string> Repositories { get; init; } = [];
+
     internal static IndexSelection NotEstablished(IndexSelectionOrigin origin)
         => new(origin, IndexSelectionScope.NotEstablished, []);
 

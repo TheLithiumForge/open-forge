@@ -421,8 +421,8 @@ internal sealed class ExtensionBridgeRegistrationObservationReader
             layout,
             region.Source,
             current,
-            region.Entries,
-            new Utf8SourceMap(text));
+            region,
+            text);
         var missing = comparisons.Any(comparison =>
             comparison.Kind == RouteGeneratedEntryComparisonKind.Missing
             && string.Equals(comparison.Expected, expected.Destination, StringComparison.Ordinal));

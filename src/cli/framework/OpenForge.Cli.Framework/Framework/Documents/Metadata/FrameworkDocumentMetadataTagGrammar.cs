@@ -4,6 +4,12 @@ namespace OpenForge.Cli.Core.Framework.Documents.Metadata;
 
 internal static class FrameworkDocumentMetadataTagGrammar
 {
+    internal const string LoadNow = "LoadNow";
+    internal const string KeepInMind = "KeepInMind";
+
+    /// <summary>Whether the tag makes a page load by itself.</summary>
+    internal static bool IsRequired(string tag) => tag is LoadNow or KeepInMind;
+
     internal static bool IsValid(string? tag)
     {
         if (string.IsNullOrEmpty(tag))

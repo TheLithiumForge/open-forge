@@ -261,8 +261,9 @@ routability. During first establishment, it reuses a unique recognized
 entrypoint in place unless that unowned file occupies the exact shipped category entrypoint path. At that exact
 path, Install preserves its authored content in the adjacent `.overwrite.md`
 companion and installs the Framework base without requiring `--force`.
-Recognized generated navigation and its heading are omitted from the preserved
-content; ambiguous sections remain intact rather than being discarded. An
+The `## Entries` section and its heading are only left out when every line in it is
+a row that the installed list has too, the empty row or a retired guard. Otherwise
+the whole section stays in the companion, because it may be a person's text. An
 existing companion is retained after the preserved content so its precedence
 survives. The companion remains user owned, while the installed base receives
 Framework ownership. Both effects use exact observations and the existing

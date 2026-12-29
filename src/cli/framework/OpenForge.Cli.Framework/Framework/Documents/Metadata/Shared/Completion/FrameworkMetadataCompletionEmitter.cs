@@ -1,5 +1,6 @@
 using System.Globalization;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Models;
+using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Applicability;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Reading;
 using YamlDotNet.Core;
 using YamlDotNet.Core.Events;
@@ -35,6 +36,14 @@ internal static class FrameworkMetadataCompletionEmitter
             emitter.Emit(new Scalar(FrameworkMetadataFieldReader.Tags));
             emitter.Emit(new SequenceStart(null, null, true, SequenceStyle.Flow));
             foreach (var tag in metadata.Tags) emitter.Emit(new Scalar(tag));
+            emitter.Emit(new SequenceEnd());
+        }
+
+        if (!metadata.ApplyTo.IsEmpty)
+        {
+            emitter.Emit(new Scalar(ApplyToMetadataReader.ApplyToKey));
+            emitter.Emit(new SequenceStart(null, null, true, SequenceStyle.Flow));
+            foreach (var pattern in metadata.ApplyTo) emitter.Emit(new Scalar(null, null, pattern.Text, ScalarStyle.DoubleQuoted, true, true));
             emitter.Emit(new SequenceEnd());
         }
 
