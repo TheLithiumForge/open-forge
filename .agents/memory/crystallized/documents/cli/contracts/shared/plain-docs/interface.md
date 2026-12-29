@@ -53,7 +53,7 @@ Removes Open Forge frontmatter keys and keeps every other key and the body bytes
 - Without an `open-forge:` key, the part removes the root `description`, `tags`, `responsibility` and `applyTo` keys.
 - A native `SKILL.md` keeps its Skill keys, such as `name` and `description`. Only `open-forge:`, `applyTo`, `tags` and `responsibility` go.
 
-Removal takes whole lines, from the key's line to the last line of its value. A comment between a removed list and the next key stays. When no keys remain, the part removes the whole frontmatter block, its delimiters and the line ending after the closing `---`, so the file starts with the first body byte. Comments inside a frontmatter block without keys go with it. If the closing `---` is missing, the YAML is malformed, `open-forge` appears twice a removable key shares a line with a kept one or a kept key repeats its value through a YAML alias, the part keeps this document's frontmatter, reports `<command>.frontmatter-kept` and continues.
+Removal takes whole lines, from the key's line to the last line of its value. A comment between a removed list and the next key stays. When no keys remain, the part removes the whole frontmatter block, its delimiters and the line ending after the closing `---`, so the file starts with the first body byte. Comments inside a frontmatter block without keys go with it. If the closing `---` is missing, the YAML is malformed, `open-forge` appears twice, a removable key shares a line with a kept one or a kept key repeats its value through a YAML alias, the part keeps this document's frontmatter, reports `<command>.frontmatter-kept` and continues.
 
 ### `frontmatter`
 

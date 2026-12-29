@@ -146,4 +146,4 @@ Extension workflows files
   .agents/templates/workflows/_workflows.md              current
   .agents/templates/workflows/workflow.md                current
 Recovery data: none
-59 routed files, 7 startup files, 4148 startup tokens, 1 may-load-again files, 315 may-load-again tokens, 47147 all routed tokens, 8.798014719918552612043184084 startup share, 7 root categories, 26 current Entries sections, 20 current Framework files, 6 installed Extensions.
+59 routed files, 7 startup files, 4148 startup tokens, 1 may-load-again files, 315 may-load-again tokens, 47147 all routed tokens, 8.797968068126985136991022806 startup share, 7 root categories, 26 current Entries sections, 20 current Framework files, 6 installed Extensions.

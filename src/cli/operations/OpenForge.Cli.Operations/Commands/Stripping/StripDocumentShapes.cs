@@ -130,21 +130,17 @@ internal static class StripDocumentShapes
 
     /// <summary>The loader's lines for what the user included, as far as their words or conditions come from the user.</summary>
     internal static IReadOnlyList<StripIncludedLine> ReadIncludedLines(StripRemovalInput input, string loader)
-    {
-        var lines = new List<StripIncludedLine>();
-        foreach (var entry in SourceGeneratedEntriesParser.Parse(new MarkdownDocumentParser().Parse(loader)).Entries)
-        {
-            if (ReadRegistered(input, entry.Destination) is { } path
-                && (entry.Tags.Count > 0 || entry.ApplyTo.Count > 0 || entry.Description != ReadDescription(input, path)))
-            {
-                lines.Add(new StripIncludedLine(entry.Description, path));
-            }
-        }
+        => [.. SourceGeneratedEntriesParser.Parse(new MarkdownDocumentParser().Parse(loader)).Entries
+            .Select(entry => (Entry: entry, Path: ReadRegistered(input, entry.Destination)))
+            .Where(line => line.Path is not null && HasOwnWords(input, line.Entry, line.Path))
+            .Select(line => new StripIncludedLine(line.Entry.Description, line.Path!))];
 
-        return lines;
-    }
+    // Without options, route include takes the words for a folder from its list, or says which folder it is.
+    private static bool HasOwnWords(StripRemovalInput input, SourceGeneratedEntry entry, string path)
+        => entry.Tags.Count > 0 || entry.ApplyTo.Count > 0
+            || entry.Description != ReadDescription(input, path)
+                && entry.Description != RouteScaffoldComposer.DefaultDescription(SourceWorkspaceRelativePath.LiteralReferencePrefix + SourceLogicalPath.ReadParent(path));
 
-    // Without options, route include takes the words for a folder from its catalogue.
     private static string? ReadDescription(StripRemovalInput input, string path)
         => input.Documents.FirstOrDefault(document => document.Path == path) is { } catalogue && SourceFormClassifier.TryClassify(input.Layout, path, out var form)
             ? new SourceAuthoredMetadataParser().Parse(new MarkdownDocumentParser().Parse(catalogue.Source), form).Description : null;
