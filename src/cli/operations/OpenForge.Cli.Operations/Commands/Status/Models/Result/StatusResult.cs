@@ -59,6 +59,7 @@ internal enum StatusFindingCode
     OperationFailed,
     Interrupted,
     GeneratedNavigationMetadataInvalid,
+    OwnershipRecordUnreadable,
 }
 internal sealed record StatusFinding
 {

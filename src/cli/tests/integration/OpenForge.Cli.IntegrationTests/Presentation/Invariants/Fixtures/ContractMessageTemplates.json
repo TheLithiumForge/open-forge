@@ -1026,6 +1026,10 @@
       "forms": ["The recovery store at <path> could not be read."]
     },
     {
+      "code": "status.ownership-record-unreadable",
+      "forms": ["<path> cannot be read: <reason>. Status cannot tell which Framework files, Extensions and Libraries are installed, or whether the Entries sections are current."]
+    },
+    {
       "code": "status.library-record-malformed",
       "forms": ["The Library section of .agents/open-forge.lock.json is invalid: <reason>."]
     },

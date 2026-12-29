@@ -198,7 +198,7 @@ internal static class DoctorWording
             DoctorFindingKind.FrameworkInstallAbsent => global::OpenForge.Cli.OutputText.Doctor.DoctorText.TitleFrameworkIsNotInstalled(),
             DoctorFindingKind.FrameworkManagedMissing => global::OpenForge.Cli.OutputText.Doctor.DoctorText.TitleFrameworkFileIsMissing(),
             DoctorFindingKind.FrameworkManagedChanged => global::OpenForge.Cli.OutputText.Doctor.DoctorText.TitleFrameworkFileChanged(),
-            DoctorFindingKind.FrameworkLifecycleEvidenceUnavailable => global::OpenForge.Cli.OutputText.Doctor.DoctorText.TitleOwnershipRecordCannotBeRead(),
+            DoctorFindingKind.FrameworkLifecycleEvidenceUnavailable => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleOwnershipRecordCannotBeRead(),
             DoctorFindingKind.FrameworkOwnershipObservation => global::OpenForge.Cli.OutputText.Doctor.DoctorText.TitleNoOwnershipRecord(),
             DoctorFindingKind.FrameworkBridgeBoundary => global::OpenForge.Cli.OutputText.Doctor.DoctorText.TitleOpenForgeSectionInAgentsMdNeedsReview(),
             DoctorFindingKind.FrameworkRootRegionBoundary => global::OpenForge.Cli.OutputText.Doctor.DoctorText.TitleOpenForgeSectionBoundaryIsUnclear(),
@@ -330,7 +330,7 @@ internal static class DoctorWording
             DoctorFindingKind.FrameworkInstallAbsent => global::OpenForge.Cli.OutputText.Doctor.DoctorText.MessageOpenForgeIsNotInstalledInThisWorkspace(),
             DoctorFindingKind.FrameworkManagedMissing => global::OpenForge.Cli.OutputText.Doctor.DoctorPhrases.FormatIsMissingItWasInstalledByTheFramework($"{path}"),
             DoctorFindingKind.FrameworkManagedChanged => global::OpenForge.Cli.OutputText.Doctor.DoctorPhrases.FormatChangedSinceItWasInstalled($"{path}"),
-            DoctorFindingKind.FrameworkLifecycleEvidenceUnavailable => global::OpenForge.Cli.OutputText.Doctor.DoctorPhrases.FormatAgentsOpenForgeLockJsonCouldNotBeRead($"{Cause(finding, "the reason is unavailable")}"),
+            DoctorFindingKind.FrameworkLifecycleEvidenceUnavailable => global::OpenForge.Cli.OutputText.Doctor.DoctorPhrases.FormatAgentsOpenForgeLockJsonCouldNotBeRead(Presentation.Shared.Wording.CliFindingWording.PlainCause(finding.Message)),
             DoctorFindingKind.FrameworkBridgeBoundary => global::OpenForge.Cli.OutputText.Doctor.DoctorPhrases.FormatTheOpenForgeSectionInIsMissingOrChanged($"{BridgeFile(finding)}"),
             DoctorFindingKind.FrameworkRootRegionBoundary => global::OpenForge.Cli.OutputText.Doctor.DoctorPhrases.FormatTheOpenForgeSectionInHasNoClearStartOrEnd($"{path}"),
             DoctorFindingKind.FrameworkOwnershipConflict => global::OpenForge.Cli.OutputText.Doctor.DoctorPhrases.FormatIsClaimedByTheFrameworkAndByAnotherManagedDomain($"{path}"),
@@ -764,6 +764,8 @@ internal static class DoctorWording
             DoctorFindingKind.FrameworkManagedMissing or DoctorFindingKind.FrameworkManagedChanged
                 or DoctorFindingKind.FrameworkBridgeBoundary or DoctorFindingKind.FrameworkPartialLifecycle
                 => Action("open-forge update", global::OpenForge.Cli.OutputText.Doctor.DoctorText.MessageReconcileTheFrameworkFiles()),
+            DoctorFindingKind.FrameworkLifecycleEvidenceUnavailable when finding.Subject.Path is not null
+                => Sentence(global::OpenForge.Cli.OutputText.Shared.SharedText.MessageRestoreTheOwnershipRecord()),
             DoctorFindingKind.FrameworkPartialRecovery => Action("open-forge doctor --detail full", global::OpenForge.Cli.OutputText.Doctor.DoctorText.MessageInspectTheIncompleteFrameworkRecovery()),
             DoctorFindingKind.FrameworkDistributedPayloadDefect => Sentence(global::OpenForge.Cli.OutputText.Doctor.DoctorText.MessageReinstallTheCli()),
             DoctorFindingKind.FrameworkInstallAbsent => Action("open-forge install --dry-run", global::OpenForge.Cli.OutputText.Doctor.DoctorText.MessagePreviewTheFrameworkInstallation()),

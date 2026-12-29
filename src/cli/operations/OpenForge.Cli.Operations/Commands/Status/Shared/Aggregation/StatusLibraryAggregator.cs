@@ -31,7 +31,7 @@ internal static class StatusLibraryAggregator
         {
             findings.Add(Finding(
                 StatusFindingCode.LibraryRecordMalformed,
-                CliSemanticStatus.Blocked,
+                CliSemanticStatus.Incomplete,
                 WorkspaceOwnershipDefinitions.RelativePath,
                 observation.Record.Cause ?? "The Library record is unsafe or malformed."));
         }

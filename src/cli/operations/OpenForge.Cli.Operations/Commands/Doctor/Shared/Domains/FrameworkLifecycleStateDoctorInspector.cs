@@ -3,6 +3,7 @@ using OpenForge.Cli.Core.Framework.Distribution.Models;
 using OpenForge.Cli.Core.Framework.Distribution.Operational;
 using OpenForge.Cli.Core.Framework.Distribution.Operational.Models;
 using OpenForge.Cli.Core.Framework.OperationalContributors.Models;
+using OpenForge.Cli.Core.Framework.Ownership;
 
 namespace OpenForge.Cli.Core.Commands.Doctor.Shared.Domains;
 
@@ -24,6 +25,17 @@ internal static class FrameworkLifecycleStateDoctorInspector
         ICollection<DoctorLimitation> limitations,
         ref DoctorCoverageState coverage)
     {
+        if (view.Ownership.IsUnreadable)
+        {
+            findings.Add(Create(
+                DoctorDomainSupport.Warning(DoctorFindingKind.FrameworkLifecycleEvidenceUnavailable,
+                    view.Ownership.Cause ?? "The ownership record could not be read.", DoctorResolutionLane.ManualDecision),
+                WorkspaceOwnershipDefinitions.RelativePath,
+                DoctorProvenanceSource.LifecycleOwnership,
+                DoctorObservedState.Unavailable));
+            return;
+        }
+
         if (FrameworkLifecycleOperationalContributor.ReadOwnershipObservation(view.Ownership) is { } cause)
         {
             findings.Add(Create(

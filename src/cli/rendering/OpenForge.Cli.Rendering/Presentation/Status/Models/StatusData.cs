@@ -29,9 +29,10 @@ internal sealed record StatusData
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<StatusDataEntrySection>? EntriesSections { get; init; }
 
-    public required IReadOnlyList<StatusDataExtension> Extensions { get; init; }
+    // Null means unknown, so it is written out rather than left away.
+    public required IReadOnlyList<StatusDataExtension>? Extensions { get; init; }
 
-    public required IReadOnlyList<StatusDataLibrary> Libraries { get; init; }
+    public required IReadOnlyList<StatusDataLibrary>? Libraries { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName(StatusRecoveryJsonFields.Recovery)]

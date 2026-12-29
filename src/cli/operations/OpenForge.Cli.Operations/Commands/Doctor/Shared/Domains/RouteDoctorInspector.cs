@@ -57,7 +57,7 @@ internal static class RouteDoctorInspector
             {
                 DoctorDomainSupport.Limitation(
                     coverage,
-                    "Route facts contain unavailable distinctions; malformed-region and authored-metadata causes were not inferred."),
+                    "At least one route or its Entries section could not be checked."),
             }
             : [];
         return new DoctorDomainReport

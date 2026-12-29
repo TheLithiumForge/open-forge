@@ -73,10 +73,15 @@ Status and Doctor read ownership from `.agents/open-forge.lock.json` through the
 reader. Framework, Extension, and Library claims remain separate. Neither the
 old lifecycle document nor the old Library record provides ownership facts.
 An absent, unreadable, nonordinary, malformed, or uninterpretable lock supplies
-no usable claims and produces an informational ownership observation, without
-blocking the command or reconstructing ownership from files. Read-only commands
-never create or repair the lock. Actual source, target, route, and recovery
-boundaries still determine their own coverage and findings.
+no usable claims. Neither command reconstructs ownership from files. An absent
+lock produces only informational ownership observations. An unreadable,
+nonordinary or malformed lock produces one warning that names the lock, and the
+result is `incomplete`. Both commands still report everything that doesn't
+depend on the lock, and show what does as unknown, never as empty. The lock also records
+[route sharing](#route-sharing), so without it the `Entries` sections can't be
+checked. Read-only commands never create or repair the lock. Actual source,
+target, route, and recovery boundaries still determine their own coverage and
+findings.
 
 Compare disk content with the running embedded Framework payload or the current Extension
 source recorded by its owner. A recorded version or stored content hash does not

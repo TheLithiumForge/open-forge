@@ -413,10 +413,6 @@ internal static class DoctorText
     internal static string TitleFrameworkFileChanged()
         => "Framework file changed";
 
-    // @OpenForgeText doctor.title.ownership-record-cannot-be-read
-    internal static string TitleOwnershipRecordCannotBeRead()
-        => "Ownership record cannot be read";
-
     // @OpenForgeText doctor.title.open-forge-section-in-agents-md-needs-review
     internal static string TitleOpenForgeSectionInAgentsMdNeedsReview()
         => "Open Forge section in AGENTS.md needs review";
