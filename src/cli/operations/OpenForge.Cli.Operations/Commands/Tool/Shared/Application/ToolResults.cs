@@ -2,6 +2,7 @@ using OpenForge.Cli.Core.Commands.Tool.Models;
 using OpenForge.Cli.Core.Framework.Workspace.Models;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.Core.Shell.Interaction.Models;
+using OpenForge.Cli.Core.Shell.Pipeline.Models.Operation;
 
 namespace OpenForge.Cli.Core.Commands.Tool.Shared.Application;
 
@@ -24,6 +25,9 @@ internal static class ToolResults
             Data = new(request.Preview, tools),
             Findings = findings ?? [],
         };
+
+    /// <summary>What is left for the person, as the report's last line.</summary>
+    internal static CliNextAction Next(string sentence) => new(sentence, sentence) { Kind = CliNextActionKind.Sentence };
 
     internal static ToolWriteResult Stop(ToolWriteRequest request, ToolFinding finding, IReadOnlyList<ToolWriteTool>? tools = null)
         => Create(request, finding.Status, tools ?? [], [finding]);

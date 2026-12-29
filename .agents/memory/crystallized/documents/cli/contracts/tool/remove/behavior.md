@@ -15,11 +15,11 @@ Status: Lean design decided on 17 November 2026.
 
 1. Read the settings, detect the tool and read its integration files. Stop on a conflict.
 2. Remove each of Open Forge's integration changes that is present, then remove the ID from the settings `tools` list.
-3. If the tool is installed, ask whether to run its own uninstall commands. Run them only on a yes.
+3. If the tool is installed, ask whether to run its own uninstall commands. Run them only on a yes. If it isn't installed and has a project setup, say how to take that setup out.
 
 Open Forge's changes are self-identifying, so Remove needs no record of what Install did.
 A change that isn't present is skipped.
-When nothing is present and the tool isn't installed, Remove reports that there was nothing to remove.
+When nothing is present and the tool isn't installed, Remove reports that there was nothing to remove. It still says how to take the tool's project setup out, because a teammate may have removed only Open Forge's changes.
 
 ## Results
 

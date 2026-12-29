@@ -30,5 +30,9 @@
     ]
   },
   "recovery": null,
-  "next": null
+  "next": {
+    "kind": "sentence",
+    "command": "CodeGraph isn't on this machine, but its own setup may still be in this project. To remove that too, run: npx @colbymchenry/codegraph@1.6.2 uninstall --yes --location local --keep-cli",
+    "reason": "CodeGraph isn't on this machine, but its own setup may still be in this project. To remove that too, run: npx @colbymchenry/codegraph@1.6.2 uninstall --yes --location local --keep-cli"
+  }
 }

@@ -1,5 +1,9 @@
 Previewed tool install. Nothing was run or changed.
 Workspace: <workspace>
-Open Forge will run these commands to install CodeGraph:
-  npm i -g @colbymchenry/codegraph@1.6.2
-      Installs the codegraph command on this machine, for every project
+CodeGraph 1.6.2 is already installed.
+Open Forge will run these commands to install Codebase Memory:
+  curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash
+      Sets up Codebase Memory in every coding agent it finds, for your whole account and not only this project
+      In those agents it adds instructions, skills, sub-agents and hooks. A hook is a command that runs on its own while the agent works
+      It adds its folder to your PATH
+      It installs the newest release. Open Forge was tested with 0.12.1

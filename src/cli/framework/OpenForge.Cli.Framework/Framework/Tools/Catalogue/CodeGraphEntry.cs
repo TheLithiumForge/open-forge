@@ -15,6 +15,7 @@ internal static class CodeGraphEntry
     // --yes alone means --location global, so the project scope is explicit. The target stays CodeGraph's own default:
     // with --yes, install uses its detected agents and uninstall uses all of them.
     private const string Project = "--location local";
+    private const string RemoveSetup = $"uninstall --yes {Project} --keep-cli";
 
     internal static ToolEntry Create() => new()
     {
@@ -38,9 +39,14 @@ internal static class CodeGraphEntry
                 "CodeGraph sends anonymous usage statistics, starting with this setup. Turn them off with: codegraph telemetry off",
             ],
         },
+        // CodeGraph's setup connects agents but doesn't index, and its own hint is in output the report leaves out.
+        NextStep = $"Run {Id} init in this project to build CodeGraph's index, then restart your coding agent.",
         Uninstall = new(
-            [new($"{Id} uninstall --yes {Project} --keep-cli"), new($"npm uninstall -g {Package}")],
-            "Removes CodeGraph from every coding agent in this project and uninstalls the codegraph command. Your project index stays."),
+            [new($"{Id} {RemoveSetup}"), new($"npm uninstall -g {Package}")],
+            "Removes CodeGraph from every coding agent in this project and uninstalls the codegraph command. Your project index stays.")
+        {
+            WithoutTool = $"CodeGraph isn't on this machine, but its own setup may still be in this project. To remove that too, run: npx {Package}@{Version} {RemoveSetup}",
+        },
         Integrations = [new ToolJsonUnion(ConfigurationPath, "Keep archived Open Forge memory out of the graph", ExcludeMember, "/**")],
     };
 }

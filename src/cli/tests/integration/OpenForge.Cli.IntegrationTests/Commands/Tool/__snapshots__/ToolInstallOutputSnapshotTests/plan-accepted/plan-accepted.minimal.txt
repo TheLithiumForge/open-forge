@@ -11,3 +11,4 @@ Open Forge ran these commands for CodeGraph:
 Then Open Forge made these changes:
   codegraph.json           Keep archived Open Forge memory out of the graph  (done)
   .agents/open-forge.json  Add codegraph to this project's tools  (done)
+Next: Run codegraph init in this project to build CodeGraph's index, then restart your coding agent.

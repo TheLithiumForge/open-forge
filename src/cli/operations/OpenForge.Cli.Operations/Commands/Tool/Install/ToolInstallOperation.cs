@@ -70,7 +70,8 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
                 [later with { Status = CliSemanticStatus.Failed }]);
         var applied = await files.ApplyAsync(request.Workspace, request.Kind, fresh.Edits, cancellationToken).ConfigureAwait(false);
         progress[0] = tool = tool with { Changes = ToolResults.WithOutcomes(fresh.Changes, applied.Applied, applied.Failure is not null) };
-        if (applied.Failure is not { } code) return ToolResults.Create(request, CliSemanticStatus.Complete, [tool]);
+        if (applied.Failure is not { } code)
+            return ToolResults.Create(request, CliSemanticStatus.Complete, [tool]) with { Next = ToolResults.Next(entry.NextStep) };
         var status = code == ToolFindingCode.Interrupted ? CliSemanticStatus.Interrupted : CliSemanticStatus.Failed;
         return ToolResults.Create(request, status, [tool], [new(code, status, entry.Id, applied.Cause)]) with { RecoveryPath = applied.RecoveryPath };
     }
@@ -115,7 +116,10 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
             failure = failed;
         }
         return failure is null
-            ? ToolResults.Create(request, CliSemanticStatus.Complete, tools)
+            ? ToolResults.Create(request, CliSemanticStatus.Complete, tools) with
+            {
+                Next = ToolResults.Next(string.Join(' ', planned.Select(item => item.Entry.NextStep))),
+            }
             : ToolResults.Create(request, failure.Status, tools, [failure]);
     }
 

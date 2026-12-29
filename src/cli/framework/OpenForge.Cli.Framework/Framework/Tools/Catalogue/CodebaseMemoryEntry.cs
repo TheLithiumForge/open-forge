@@ -38,6 +38,8 @@ internal static class CodebaseMemoryEntry
                 $"It installs the newest release. Open Forge was tested with {Version}",
             ],
         },
+        // The new PATH reaches only new terminals, and agents read their settings when they start.
+        NextStep = "Open a new terminal, restart your coding agent and ask it to index this project with Codebase Memory.",
         Uninstall = new(
             [platform == ToolPlatform.Windows
                 // The binary's own default folder is ~/.local/bin, so Windows names the folder install.ps1 uses.

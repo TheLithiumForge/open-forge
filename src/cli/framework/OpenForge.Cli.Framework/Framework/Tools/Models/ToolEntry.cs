@@ -18,6 +18,9 @@ internal sealed record ToolEntry
     public required ToolCommand Detection { get; init; }
     public required ToolStep Install { get; init; }
     public ToolStep? Setup { get; init; }
+
+    /// <summary>What a person still does after a finished install before the tool works, as one plain sentence.</summary>
+    public required string NextStep { get; init; }
     public required ToolUninstall Uninstall { get; init; }
     public required ImmutableArray<ToolIntegration> Integrations { get; init; }
 }
@@ -50,7 +53,14 @@ internal sealed record ToolStep(ImmutableArray<ToolCommand> Commands, string? Ef
     public ImmutableArray<string> Notes { get; init; } = [];
 }
 
-internal sealed record ToolUninstall(ImmutableArray<ToolCommand> Commands, string Description);
+internal sealed record ToolUninstall(ImmutableArray<ToolCommand> Commands, string Description)
+{
+    /// <summary>
+    /// How to take the tool's own setup out of the project on a machine without the tool, where <see cref="Commands"/>
+    /// can't run. Null for a tool that leaves nothing in the project.
+    /// </summary>
+    public string? WithoutTool { get; init; }
+}
 
 /// <summary>Open Forge's own self-identifying change to one workspace file.</summary>
 internal abstract record ToolIntegration(string Path, string Purpose);

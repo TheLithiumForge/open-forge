@@ -1,8 +1,10 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using OpenForge.Cli.Core.Commands.Tool.Models;
 using OpenForge.Cli.Core.Framework.Tools.Catalogue;
 using OpenForge.Cli.Core.Framework.Tools.Models;
 using OpenForge.Cli.Core.Framework.Tools.Shared.Integration;
+using OpenForge.Cli.Core.Presentation.Shared.Rendering;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.IntegrationTests.Commands.Tool.Shared;
 
@@ -86,6 +88,28 @@ public sealed class ToolRemoveOutputSnapshotTests
         var remaining = JsonNode.Parse(fixture.Read(CodeGraphEntry.ConfigurationPath)!)!.AsObject();
         Assert.True(remaining[UnrelatedMember]!.GetValue<bool>());
         ToolInstallOutputSnapshotTests.AssertIntegrated(fixture, fixture.CodeGraph, ToolIntegrationState.Absent);
+    }
+
+    [Fact(DisplayName = "Without the tool on this machine, Remove says how to take its own setup out of the project")]
+    public async Task WithoutTheTool()
+    {
+        using var result = await ToolOutputCapture.MatchAsync(new("without-tool", ToolCommandFixture.Remove(CodeGraphEntry.Id, Yes))
+        {
+            Arrange = static async fixture =>
+            {
+                foreach (var entry in fixture.Catalogue.Entries)
+                    Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), (await fixture.RunAsync(ToolCommandFixture.Install(entry.Id, Yes))).ExitCode);
+            },
+        });
+
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), result.Run.ExitCode);
+        Assert.Equal([CodebaseMemoryEntry.Id], result.Fixture.ConfiguredTools());
+        Assert.Empty(result.Fixture.Processes.Effects);
+
+        // Codebase Memory sets up the account and leaves nothing in the project, so there is nothing to take out.
+        var other = await result.Fixture.RunAsync(ToolCommandFixture.Remove(CodebaseMemoryEntry.Id, [Yes, .. ToolCommandFixture.Json]));
+        using var report = JsonDocument.Parse(other.Output);
+        Assert.Equal(JsonValueKind.Null, report.RootElement.GetProperty(CliJsonFields.Next).ValueKind);
     }
 
     [Fact(DisplayName = "Remove reports nothing to do for a tool that isn't set up or installed")]

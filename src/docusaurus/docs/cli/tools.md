@@ -65,7 +65,12 @@ Then Open Forge will make these changes:
 Continue? [y/N]
 ```
 
-After you say yes, Open Forge names each command when it starts, so you can see what a slow download is doing. The report follows when everything is done.
+After you say yes, Open Forge names each command when it starts, so you can see what a slow download is doing. The report follows when everything is done. It ends with a `Next:` line that says what's left for you:
+
+- **CodeGraph** - run `codegraph init` in your project to build its index, then restart your coding agent.
+- **Codebase Memory** - open a new terminal, restart your coding agent and ask it to index the project.
+
+Until you do this, the tool finds nothing in your project. The index stays on your machine, so each teammate does it once too.
 
 If npm isn't installed, Open Forge stops before running anything and tells you to install Node.js, which includes npm. For a script install it checks for curl and bash, or for Windows PowerShell on Windows.
 
@@ -94,6 +99,8 @@ open-forge tool remove codegraph
 ```
 
 Open Forge removes its own changes first. Then it explains what the tool's own uninstall does and asks whether to run it too. The answer defaults to no, so the tool stays installed unless you say yes.
+
+If the tool isn't on your machine, Open Forge can't run its uninstall. CodeGraph's setup can still be in your project's files then. The report ends with an `npx` command that takes it out without installing CodeGraph.
 
 ## What Open Forge doesn't do
 

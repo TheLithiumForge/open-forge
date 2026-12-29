@@ -67,5 +67,9 @@
     ]
   },
   "recovery": null,
-  "next": null
+  "next": {
+    "kind": "sentence",
+    "command": "Run codegraph init in this project to build CodeGraph's index, then restart your coding agent.",
+    "reason": "Run codegraph init in this project to build CodeGraph's index, then restart your coding agent."
+  }
 }

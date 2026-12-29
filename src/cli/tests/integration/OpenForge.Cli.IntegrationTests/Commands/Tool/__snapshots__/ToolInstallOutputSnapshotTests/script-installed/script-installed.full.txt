@@ -9,3 +9,4 @@ Open Forge ran these commands for Codebase Memory:
 Then Open Forge made these changes:
   .cbmignore               Keep archived Open Forge memory out of the index  (done)
   .agents/open-forge.json  Add codebase-memory to this project's tools  (done)
+Next: Open a new terminal, restart your coding agent and ask it to index this project with Codebase Memory.

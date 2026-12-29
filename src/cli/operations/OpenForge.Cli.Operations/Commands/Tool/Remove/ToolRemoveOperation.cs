@@ -33,7 +33,10 @@ internal sealed class ToolRemoveOperation(ToolObserver observer, ToolSteps runne
                 Steps = [.. uninstall.Select(item => item.Step)],
                 Changes = plan.Changes,
             };
-            if (request.Preview || plan.Edits.Count == 0 && version is null) return ToolResults.Create(request, CliSemanticStatus.Complete, [tool]);
+            // Without the tool its own uninstall can't run here, but its setup may be in files the whole team shares.
+            var next = version is null && entry.Uninstall.WithoutTool is { } withoutTool ? ToolResults.Next(withoutTool) : null;
+            if (request.Preview || plan.Edits.Count == 0 && version is null)
+                return ToolResults.Create(request, CliSemanticStatus.Complete, [tool]) with { Next = next };
 
             var applied = await files.ApplyAsync(request.Workspace, request.Kind, plan.Edits, cancellationToken).ConfigureAwait(false);
             tool = tool with { Changes = ToolResults.WithOutcomes(plan.Changes, applied.Applied, applied.Failure is not null) };
@@ -45,7 +48,8 @@ internal sealed class ToolRemoveOperation(ToolObserver observer, ToolSteps runne
             var reply = uninstall.Count == 0 ? CliPromptReply<bool>.Answered(false)
                 : await ConfirmUninstallAsync(request, tool, cancellationToken).ConfigureAwait(false);
             if (reply.State == CliPromptState.Cancelled) return ToolResults.Interrupted(request, [tool]);
-            if (reply.State != CliPromptState.Answered || !reply.Value) return ToolResults.Create(request, CliSemanticStatus.Complete, [tool]);
+            if (reply.State != CliPromptState.Answered || !reply.Value)
+                return ToolResults.Create(request, CliSemanticStatus.Complete, [tool]) with { Next = next };
 
             var (ran, failure) = await runner.RunAsync(
                 [.. uninstall.Select(item => item with { Step = item.Step with { Outcome = ToolWire.Planned } })],

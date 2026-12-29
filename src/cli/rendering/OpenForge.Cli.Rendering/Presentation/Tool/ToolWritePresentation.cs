@@ -22,6 +22,8 @@ internal static class ToolWritePresentation
         DataTextRenderer = Render,
         DataJsonTypeInfo = ToolListPresentation.Json.ToolWriteData,
         Shape = CliCommandShape.ChangeReport,
+        // The next step is one sentence, so its reason would only repeat it.
+        SelectText = static selected => selected with { ShowNextReason = false },
     };
 
     private static CliReport<ToolWriteData> Select(ToolWriteResult result, CliSelection selection) => new()
@@ -32,6 +34,7 @@ internal static class ToolWritePresentation
         Workspace = result.WorkspacePath is { } path ? new(path, result.WorkspaceExplicit) : null,
         Data = result.Data,
         Recovery = result.RecoveryPath is { } bundle ? new(bundle, CliRecoveryDisposition.Retained) : null,
+        Next = result.Next,
         Findings = [.. result.Findings.Select(finding => ToolFindings.Create(result.Kind, result.Command, finding,
             id => result.Data.Tools.FirstOrDefault(tool => tool.Id == id)?.Name, result.RecoveryPath))],
     };

@@ -22,7 +22,7 @@
       {
         "id": "codegraph",
         "name": "CodeGraph",
-        "installedVersion": null,
+        "installedVersion": "1.6.2",
         "uninstallDescription": null,
         "steps": [
           {
@@ -30,6 +30,28 @@
             "command": "npm i -g @colbymchenry/codegraph@1.6.2",
             "effect": "Installs the codegraph command on this machine, for every project",
             "notes": [],
+            "outcome": "skipped",
+            "exitCode": null,
+            "output": null
+          }
+        ],
+        "changes": []
+      },
+      {
+        "id": "codebase-memory",
+        "name": "Codebase Memory",
+        "installedVersion": null,
+        "uninstallDescription": null,
+        "steps": [
+          {
+            "kind": "install",
+            "command": "curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash",
+            "effect": "Sets up Codebase Memory in every coding agent it finds, for your whole account and not only this project",
+            "notes": [
+              "In those agents it adds instructions, skills, sub-agents and hooks. A hook is a command that runs on its own while the agent works",
+              "It adds its folder to your PATH",
+              "It installs the newest release. Open Forge was tested with 0.12.1"
+            ],
             "outcome": "planned",
             "exitCode": null,
             "output": null

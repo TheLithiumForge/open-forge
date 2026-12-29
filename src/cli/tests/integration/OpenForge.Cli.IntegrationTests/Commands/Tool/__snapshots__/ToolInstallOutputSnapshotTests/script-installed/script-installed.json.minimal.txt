@@ -57,5 +57,9 @@
     ]
   },
   "recovery": null,
-  "next": null
+  "next": {
+    "kind": "sentence",
+    "command": "Open a new terminal, restart your coding agent and ask it to index this project with Codebase Memory.",
+    "reason": "Open a new terminal, restart your coding agent and ask it to index this project with Codebase Memory."
+  }
 }

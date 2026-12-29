@@ -24,8 +24,9 @@ Before adding or updating an entry, check the upstream release at its tag:
 3. Record the package manager or runner the install method needs.
 4. Check that `--version` prints a version number.
 5. Record what the install and the tool's own project setup change, in plain sentences for the plan. Look for project files a team may share, account-wide files, PATH, permissions, hooks and telemetry. Check which agents the setup picks, also when it finds none.
-6. Record the tool's own uninstall commands and one plain sentence about what they remove.
-7. Keep Open Forge's integration changes additive and self-identifying.
-8. Update the design's evidence and the user documentation in the same change.
+6. Record what a person still does after the install, such as building an index or restarting the agent.
+7. Record the tool's own uninstall commands and one plain sentence about what they remove. For a tool with a project setup, record how to take that setup out without the tool.
+8. Keep Open Forge's integration changes additive and self-identifying.
+9. Update the design's evidence and the user documentation in the same change.
 
 Open Forge doesn't rewrite what a tool's own setup writes.

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 3,
+  "command": "tool remove",
+  "status": "completed",
+  "detail": "full",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "current-directory"
+  },
+  "summary": {
+    "headline": "Finished tool remove.",
+    "kind": "done"
+  },
+  "findings": [],
+  "effects": [],
+  "counts": {},
+  "limitations": [],
+  "data": {
+    "preview": false,
+    "tools": [
+      {
+        "id": "codegraph",
+        "name": "CodeGraph",
+        "installedVersion": null,
+        "uninstallDescription": "Removes CodeGraph from every coding agent in this project and uninstalls the codegraph command. Your project index stays.",
+        "steps": [],
+        "changes": [
+          {
+            "path": "codegraph.json",
+            "kind": "integration",
+            "purpose": "Keep archived Open Forge memory out of the graph",
+            "outcome": "done"
+          },
+          {
+            "path": ".agents/open-forge.json",
+            "kind": "remove-tool",
+            "purpose": null,
+            "outcome": "done"
+          }
+        ]
+      }
+    ]
+  },
+  "recovery": null,
+  "next": {
+    "kind": "sentence",
+    "command": "CodeGraph isn't on this machine, but its own setup may still be in this project. To remove that too, run: npx @colbymchenry/codegraph@1.6.2 uninstall --yes --location local --keep-cli",
+    "reason": "CodeGraph isn't on this machine, but its own setup may still be in this project. To remove that too, run: npx @colbymchenry/codegraph@1.6.2 uninstall --yes --location local --keep-cli"
+  }
+}

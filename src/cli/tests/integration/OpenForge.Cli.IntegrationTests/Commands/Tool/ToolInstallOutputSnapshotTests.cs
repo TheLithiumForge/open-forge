@@ -182,12 +182,12 @@ public sealed class ToolInstallOutputSnapshotTests
     public async Task BareInstallsMissing()
     {
         static async Task Configured(ToolCommandFixture fixture)
-            => Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete),
-                (await fixture.RunAsync(ToolCommandFixture.Install(CodeGraphEntry.Id, Yes))).ExitCode);
+        {
+            foreach (var entry in fixture.Catalogue.Entries)
+                Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), (await fixture.RunAsync(ToolCommandFixture.Install(entry.Id, Yes))).ExitCode);
+        }
 
-        using var preview = await ToolOutputCapture.MatchAsync(new("bare-dry-run", ToolCommandFixture.Install(null, DryRun)) { Arrange = Configured });
-        using var result = await ToolOutputCapture.MatchAsync(new("bare-installed", ToolCommandFixture.Install(null, Yes)) { Arrange = Configured });
-        using var nothing = await ToolOutputCapture.MatchAsync(new("bare-nothing-missing", ToolCommandFixture.Install(null, Yes))
+        using var preview = await ToolOutputCapture.MatchAsync(new("bare-dry-run", ToolCommandFixture.Install(null, DryRun))
         {
             Arrange = static async fixture =>
             {
@@ -195,9 +195,18 @@ public sealed class ToolInstallOutputSnapshotTests
                 fixture.Processes.Installed(fixture.CodeGraph);
             },
         });
+        using var result = await ToolOutputCapture.MatchAsync(new("bare-installed", ToolCommandFixture.Install(null, Yes)) { Arrange = Configured });
+        using var nothing = await ToolOutputCapture.MatchAsync(new("bare-nothing-missing", ToolCommandFixture.Install(null, Yes))
+        {
+            Arrange = static async fixture =>
+            {
+                await Configured(fixture);
+                foreach (var entry in fixture.Catalogue.Entries) fixture.Processes.Installed(entry);
+            },
+        });
 
         Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), result.Run.ExitCode);
-        Assert.Equal(result.Fixture.CodeGraph.Install.Commands.Select(command => command.Text), result.Fixture.Processes.Effects);
+        Assert.Equal(result.Fixture.Catalogue.Entries.SelectMany(entry => entry.Install.Commands).Select(command => command.Text), result.Fixture.Processes.Effects);
         Assert.Equal(result.Before, result.Fixture.Files());
         Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), nothing.Run.ExitCode);
         Assert.Empty(nothing.Fixture.Processes.Effects);

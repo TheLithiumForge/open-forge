@@ -51,6 +51,13 @@ Changes that are already present aren't listed.
 
 After the run, the same lines carry their outcome.
 A failed command shows its exit code, the tail of its output and a plain next step.
+A finished run ends with a `Next:` line that says what a person still does before the tool works, one sentence for each tool it installed or set up:
+
+```text
+Next: Run codegraph init in this project to build CodeGraph's index, then restart your coding agent.
+```
+
+JSON carries the same sentence in `next`, with the kind `sentence`. A run with nothing to do has no next step.
 The [common Interface](../interface.md) defines consent and result coordinates.
 
 

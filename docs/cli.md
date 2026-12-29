@@ -2692,7 +2692,12 @@ Install checks npm, or curl and bash (Windows PowerShell on Windows) for a scrip
 
 #### Next step
 
-Run `open-forge tool list` to check the installed version.
+The report ends with a `Next:` line that says what's left for you. Until you do it, the tool finds nothing in your project:
+
+- CodeGraph - run `codegraph init` in the project to build its index, then restart your coding agent.
+- Codebase Memory - open a new terminal, restart your coding agent and ask it to index the project.
+
+Each index stays on the machine that built it, so every teammate does this once.
 
 ### `tool remove`
 
@@ -2714,6 +2719,8 @@ open-forge tool remove codegraph
 #### Behavior notes
 
 Remove takes the archive exclusion out of the tool's file and the tool out of `tools`. A file left with nothing else is deleted. Then, when the tool is installed, Remove explains what the tool's own uninstall does and asks `Run it too?`. The default answer is no. Codebase Memory's uninstall removes it from every coding agent on your account, so read the description before you answer yes.
+
+When the tool isn't on your machine, Remove can't run its uninstall. CodeGraph's setup can still be in your project's files then, so the report ends with an `npx` command that takes it out without installing CodeGraph.
 
 #### Next step
 
