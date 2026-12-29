@@ -125,7 +125,7 @@ internal static class InstallReportSelector
             TextRows = textRows,
             TextSetupLines = InstallSetupRecapSelector.Select(result),
             SkippedPages = facts.SkippedPages.Count > 0 ? facts.SkippedPages : null,
-            TextNoticeLines = [.. InstallKeptGuideSelector.Select(result), .. InstallSkippedPageSelector.Select(result), .. InstallOutsideRouteSelector.Select(result)],
+            TextNoticeLines = [.. InstallKeptGuideSelector.Select(result), .. InstallSavedLoaderSelector.Select(result), .. InstallSkippedPageSelector.Select(result), .. InstallOutsideRouteSelector.Select(result)],
             ShowFrontmatter = (result.Input.Setup?.Configure != true && result.Input.Configuration?.Configure != true) || result.Frontmatter?.Changed == true,
             ShowFirstTask = !preview && result.Status == CliSemanticStatus.Complete
                 && result.Input.Setup?.Configure != true
