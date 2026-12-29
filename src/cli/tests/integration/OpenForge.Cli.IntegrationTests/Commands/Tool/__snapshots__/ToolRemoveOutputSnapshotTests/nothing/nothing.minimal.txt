@@ -1,0 +1,2 @@
+Nothing to do for tool remove.
+Next: CodeGraph isn't on this machine, but its own setup may still be in this project. To remove that too, run: npx @colbymchenry/codegraph@1.6.2 uninstall --yes --location local --keep-cli

@@ -1,0 +1,11 @@
+Finished tool install.
+Open Forge ran these commands for Codebase Memory:
+  curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash  (done)
+      Sets up Codebase Memory in every coding agent it finds, for your whole account and not only this project
+      In those agents it adds instructions, skills, sub-agents and hooks. A hook is a command that runs on its own while the agent works
+      It adds its folder to your PATH
+      It installs the newest release. Open Forge was tested with 0.12.1
+Then Open Forge made these changes:
+  .cbmignore               Keep archived Open Forge memory out of the index  (done)
+  .agents/open-forge.json  Add codebase-memory to this project's tools  (done)
+Next: Open a new terminal, restart your coding agent and ask it to index this project with Codebase Memory.

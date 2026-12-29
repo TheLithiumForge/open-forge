@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 3,
+  "command": "tool install",
+  "status": "completed",
+  "detail": "standard",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "current-directory"
+  },
+  "summary": {
+    "headline": "Finished tool install.",
+    "kind": "done"
+  },
+  "findings": [],
+  "effects": [],
+  "counts": {},
+  "limitations": [],
+  "data": {
+    "preview": false,
+    "tools": [
+      {
+        "id": "codegraph",
+        "name": "CodeGraph",
+        "installedVersion": null,
+        "updateCommand": null,
+        "uninstallDescription": null,
+        "steps": [
+          {
+            "kind": "install",
+            "command": "npm i -g @colbymchenry/codegraph@1.6.2",
+            "effect": "Installs the codegraph command on this machine, for every project",
+            "notes": [],
+            "outcome": "done",
+            "exitCode": null,
+            "output": null
+          },
+          {
+            "kind": "setup",
+            "command": "codegraph install --yes --location local",
+            "effect": "Adds CodeGraph to the coding agents set up in this project, or to Claude Code if it finds none",
+            "notes": [
+              "It writes to project files your team may share, such as .mcp.json, .claude/settings.json and AGENTS.md",
+              "In Claude Code, it lets CodeGraph's tools run without asking",
+              "It also adds a Claude Code hook, a command that runs on each prompt you send and can add matching code to it",
+              "CodeGraph sends anonymous usage statistics, starting with this setup",
+              "To send none, set CODEGRAPH_TELEMETRY=0 before you install, and run codegraph telemetry off afterwards"
+            ],
+            "outcome": "done",
+            "exitCode": null,
+            "output": null
+          }
+        ],
+        "changes": [
+          {
+            "path": "codegraph.json",
+            "kind": "integration",
+            "purpose": "Keep archived Open Forge memory out of the graph",
+            "outcome": "done"
+          },
+          {
+            "path": ".agents/open-forge.json",
+            "kind": "add-tool",
+            "purpose": null,
+            "outcome": "done"
+          }
+        ],
+        "kept": []
+      }
+    ]
+  },
+  "recovery": null,
+  "next": {
+    "kind": "sentence",
+    "command": "Run codegraph init in this project to build CodeGraph's index, then restart your coding agent.",
+    "reason": "Run codegraph init in this project to build CodeGraph's index, then restart your coding agent."
+  }
+}

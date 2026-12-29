@@ -105,6 +105,10 @@ internal sealed partial class CliPrompts(CliTerminal terminal, bool standardErro
         }
     }
 
+    /// <summary>Writes one line that asks nothing. It needs no interactive terminal, so a script's log shows it too.</summary>
+    internal ValueTask AnnounceAsync(string line, CancellationToken cancellationToken)
+        => _terminal.AnnounceAsync(CliText.PlatformLineEndings($"{CliText.Escape(line)}\n").AsMemory(), cancellationToken);
+
     private ValueTask WriteFrameAsync(string frame, CancellationToken cancellationToken)
         => _terminal.WriteAsync(CliText.PlatformLineEndings(frame).AsMemory(), cancellationToken);
 

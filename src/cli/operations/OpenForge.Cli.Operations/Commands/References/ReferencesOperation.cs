@@ -10,6 +10,7 @@ using OpenForge.Cli.Core.Framework.Documents.Markdown.Shared.Parsing;
 using OpenForge.Cli.Core.Commands.References.Shared.Resolution;
 using OpenForge.Cli.Core.Commands.References.Shared.Result;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
+using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
@@ -87,6 +88,11 @@ internal sealed class ReferencesOperation
         {
             AddEvent(findings, ReferencesFindingCode.Interrupted, null);
             interrupted = true;
+        }
+        catch (WorkspaceLayoutException exception)
+        {
+            AddFinding(findings, new ReferencesFindingInput(ReferencesFindingCode.OperationFailed, exception.Message));
+            failed = true;
         }
         catch (Exception)
         {

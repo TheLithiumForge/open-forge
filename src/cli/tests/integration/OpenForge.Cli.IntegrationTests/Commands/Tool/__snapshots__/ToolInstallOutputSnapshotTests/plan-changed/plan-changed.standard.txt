@@ -1,0 +1,19 @@
+Finished tool install.
+Workspace: <workspace>
+  Warning  codegraph.json  Check the tool command.
+         codegraph.json changed while the tool was set up, so Open Forge now has a change to make there too. It wasn't in the plan you agreed to, so nothing was written. Run the command again to see the new plan.
+Open Forge ran these commands for CodeGraph:
+  npm i -g @colbymchenry/codegraph@1.6.2  (done)
+      Installs the codegraph command on this machine, for every project
+  codegraph install --yes --location local  (done)
+      Adds CodeGraph to the coding agents set up in this project, or to Claude Code if it finds none
+      It writes to project files your team may share, such as .mcp.json, .claude/settings.json and AGENTS.md
+      In Claude Code, it lets CodeGraph's tools run without asking
+      It also adds a Claude Code hook, a command that runs on each prompt you send and can add matching code to it
+      CodeGraph sends anonymous usage statistics, starting with this setup
+      To send none, set CODEGRAPH_TELEMETRY=0 before you install, and run codegraph telemetry off afterwards
+Then Open Forge made these changes:
+  .agents/open-forge.json  Add codegraph to this project's tools  (done)
+  codegraph.json           Keep archived Open Forge memory out of the graph  (not started)
+1 warnings.
+Next: Run codegraph init in this project to build CodeGraph's index, then restart your coding agent.

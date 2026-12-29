@@ -210,7 +210,7 @@ internal sealed class FindResultFindingBuilder
         }
     }
 
-    private static FindFinding CreateAggregateFinding(FindFindingCode code, string cause)
+    internal static FindFinding CreateAggregateFinding(FindFindingCode code, string cause)
         => new(
             code,
             FindDefinitions.ReadFindingStatus(code),
