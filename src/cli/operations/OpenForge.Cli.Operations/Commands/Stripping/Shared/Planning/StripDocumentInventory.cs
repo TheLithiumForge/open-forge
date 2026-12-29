@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Framework.Sources.Inventory;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 
 namespace OpenForge.Cli.Core.Commands.Stripping.Shared.Planning;
@@ -15,6 +16,7 @@ internal sealed record StripInventory(ImmutableArray<string> Files, ImmutableArr
 /// <summary>
 /// Lists the files below the layout's inventory roots in ordinal order, without entering Git metadata, runtime storage,
 /// any symbolic link or another Git repository. That one has its own history, so a plan for this project leaves it alone.
+/// It also leaves out what index leaves out: dependencies, and below an outside route the paths that .gitignore files name.
 /// </summary>
 internal static class StripDocumentInventory
 {
@@ -35,18 +37,24 @@ internal static class StripDocumentInventory
             if (exists)
             {
                 var directory = new DirectoryInfo(SourceLogicalPath.ToLexicalPath(layout.Workspace.LexicalRoot, root));
-                Walk(directory, root);
+                Walk(directory, root, SourceIgnoredPaths.ForRoot(layout, root, token));
             }
         }
 
         return new StripInventory([.. files], [.. linked], [.. repositories]);
 
-        void Walk(DirectoryInfo directory, string path)
+        void Walk(DirectoryInfo directory, string path, SourceIgnoredPaths? above)
         {
             token.ThrowIfCancellationRequested();
+            var ignored = above?.Enter(directory.FullName, path, token);
             foreach (var entry in directory.EnumerateFileSystemInfos())
             {
                 var child = $"{path}/{entry.Name}";
+                if (entry.Name == SourceIgnoredPaths.DependencyFolder || ignored?.Contains(child, entry.FullName) == true)
+                {
+                    continue;
+                }
+
                 if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint))
                 {
                     linked.Add(child);
@@ -61,7 +69,7 @@ internal static class StripDocumentInventory
                 }
                 else if (!StripWorkspacePath.IsSkippedDirectory(entry.Name))
                 {
-                    Walk(nested, child);
+                    Walk(nested, child, ignored);
                 }
             }
         }

@@ -36,6 +36,9 @@ internal sealed class RouteScaffoldComposer
         return _writer.WriteOptional(document.Metadata, body, document.Form);
     }
 
+    /// <summary>What a folder's list says until somebody describes it.</summary>
+    internal static string DefaultDescription(string folderId) => $"Notes in {folderId}";
+
     internal static RouteScaffoldDocument FolderDocument(
         string folderId,
         string sentenceCaseTitle,
@@ -44,7 +47,7 @@ internal sealed class RouteScaffoldComposer
         => new()
         {
             Title = sentenceCaseTitle,
-            Metadata = new FrameworkDocumentMetadataEmission($"Notes in {folderId}", categoryTags, responsibility: null),
+            Metadata = new FrameworkDocumentMetadataEmission(DefaultDescription(folderId), categoryTags, responsibility: null),
             Form = form,
         };
 }

@@ -11,6 +11,9 @@ internal sealed record StripLists
     // The one entrypoint of each folder. Only the source catalogue knows whether a README is one.
     public required IReadOnlySet<string> Entrypoints { get; init; }
 
+    // What each listed document says about itself, by path.
+    public required IReadOnlyDictionary<string, string> Descriptions { get; init; }
+
     // The exact Entries rows that are Open Forge's own, by catalogue path.
     public required ILookup<string, string> GeneratedRows { get; init; }
 

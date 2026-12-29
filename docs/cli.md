@@ -2052,12 +2052,13 @@ everything reached through it. Uninstall leaves the link in place. Export leaves
 it out of the copy.
 
 The parts edit Markdown files below the main root, the native Skills folder
-and each registered outside route. Source code is never read. Every byte outside
-the selected edits stays. When a part can't edit something safely, it leaves that
+and each registered outside route. They leave out `node_modules`, and in an outside
+route whatever your `.gitignore` files name. Source code is never read. Every byte
+outside the selected edits stays. When a part can't edit something safely, it leaves that
 frontmatter, comment, link or document as it is, reports it in one line and goes
 on. A document that isn't UTF-8 text stays as it is.
 
-- `metadata` removes Open Forge frontmatter keys in either form and keeps other keys, comments and the body. When no key is left, the whole block goes with one empty line below it, so a page that had no frontmatter before is exactly as it was. Leave `metadata` out if your documentation site uses `description` or `tags`, because Open Forge can't tell your keys from its own. Tags it can't have written, such as `getting started`, always stay.
+- `metadata` removes Open Forge frontmatter keys in either form and keeps other keys, comments and the body. When no key is left, the whole block goes with one empty line below it, so a page that had no frontmatter before is exactly as it was. Leave `metadata` out if your documentation site uses `description` or `tags`, because Open Forge can't tell your keys from its own. Tags it can't have written, such as `getting started`, always stay. If it can't read a page's `description` or `tags`, the whole block stays.
 - `frontmatter` removes the whole opening block only when the text between the two `---` lines is a YAML mapping, such as `title: Notes`. Otherwise it keeps the text and reports the file. With `metadata`, `frontmatter` wins.
 - `entrypoints` removes the entrypoints Open Forge generated. An entrypoint you edited stays unless you name it with `--remove-edited`. If Open Forge can't tell that it generated a file, it keeps the file and reports it. For example, a handwritten `index.md` stays even beside `_guide.md`. In a README or an `index.md` of yours, only the list Open Forge wrote goes.
 - `links` turns links to documents into their text, `Entries` lists included, and removes `@open-forge` and `@rune` comment links. A comment that holds nothing else goes completely, and your own text in a comment stays. External links, images, links to other files and code stay.

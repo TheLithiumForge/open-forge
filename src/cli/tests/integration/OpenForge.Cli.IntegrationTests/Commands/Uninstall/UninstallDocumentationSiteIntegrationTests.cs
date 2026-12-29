@@ -1,5 +1,6 @@
 using System.Text;
 using OpenForge.Cli.Core.Commands.Index;
+using OpenForge.Cli.Core.Commands.Install.Shared.Configuration;
 using OpenForge.Cli.Core.Commands.Shared.RouteScaffolding;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
@@ -19,6 +20,7 @@ public sealed class UninstallDocumentationSiteIntegrationTests
     private const string OwnLine = "\nWritten while Open Forge was installed.\n";
     private const string Readme = Docs + "/README.md";
     private const string Handbook = "# Handbook\r\n\r\nWelcome.\r\n";
+    private const string Unclear = Docs + "/about.md";
 
     private static readonly Dictionary<string, string> Pages = new(StringComparer.Ordinal)
     {
@@ -31,6 +33,8 @@ public sealed class UninstallDocumentationSiteIntegrationTests
         [Docs + "/teams/README.md"] = "# Teams\n\nWho does what.\n\n## Contact\n\nAsk Mia.\n",
         [Docs + "/teams/design.md"] = "# Design\n",
         [Tagged] = "---\ntitle: API\ntags:\n  - release notes\n  - API v2\n---\n\n# API\n",
+        // Open Forge can't read this description, so it lists the page nowhere and leaves its tags alone too.
+        [Unclear] = "---\ntitle: About\ntags: [how to]\ndescription: [some, values]\n---\n\n# About\n",
     };
 
     [Theory(DisplayName = "Uninstall with strip metadata gives the pages of a documentation site back as the user wrote them, whichever page lists the folder"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
@@ -49,8 +53,8 @@ public sealed class UninstallDocumentationSiteIntegrationTests
 
         await workspace.InstallAsync();
         await workspace.IncludeAsync(Docs);
-        Assert.Equal(CliSemanticStatus.Complete, (await workspace.RunAsync([IndexDefinitions.CommandIdentity])).Status);
-        Assert.Equal([Tagged], pages.Keys.Where(path => workspace.ReadBytes(path).SequenceEqual(Encoding.UTF8.GetBytes(pages[path]))));
+        Assert.Equal(CliSemanticStatus.Incomplete, (await workspace.RunAsync([IndexDefinitions.CommandIdentity])).Status);
+        Assert.Equal([Tagged, Unclear], pages.Keys.Where(path => workspace.ReadBytes(path).SequenceEqual(Encoding.UTF8.GetBytes(pages[path]))));
         workspace.Write(Edited, workspace.Read(Edited) + OwnLine);
 
         var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Metadata]));
@@ -60,7 +64,27 @@ public sealed class UninstallDocumentationSiteIntegrationTests
         Assert.All(expected, page => Assert.Equal(Encoding.UTF8.GetBytes(page.Value), workspace.ReadBytes(page.Key)));
         Assert.Equal(expected.Keys.Order(StringComparer.Ordinal), Directory.GetFiles(workspace.Combine(Docs), "*", SearchOption.AllDirectories)
             .Select(file => Path.GetRelativePath(workspace.Path, file).Replace(Path.DirectorySeparatorChar, '/')).Order(StringComparer.Ordinal));
-        Assert.Equal((StripFindingCode.TagsKept, Tagged), (Assert.Single(result.Findings).Code, result.Findings[0].Path));
+        Assert.Equal([(StripFindingCode.FrontmatterKept, Unclear), (StripFindingCode.TagsKept, Tagged)], result.Findings.Select(finding => (finding.Code, finding.Path!)));
+    }
+
+    [Fact(DisplayName = "Uninstall never edits or moves what index leaves out of a connected folder"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    public async Task IgnoredPagesStay()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("uninstall-ignored-pages");
+        const string Page = "---\ndescription: Not for Open Forge\n---\n# Page\n";
+        string[] ignored = [Docs + "/private/staff.md", Docs + "/node_modules/tool/README.md"];
+        workspace.Write(InstallIgnoreSection.Path, "docs/private/\n");
+        workspace.Write(Docs + "/api/rest.md", Page);
+        foreach (var path in ignored) workspace.Write(path, Page);
+        await workspace.InstallAsync();
+        await workspace.IncludeAsync(Docs);
+
+        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Metadata], flatten: Docs));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.All(ignored, path => Assert.Equal(Page, workspace.Read(path)));
+        Assert.Equal("# Page\n", workspace.Read(Docs + "/rest.md"));
+        Assert.Equal([Docs + "/rest.md"], Assert.Single(result.OwnFiles).Paths);
     }
 
     [Fact(DisplayName = "A README always stays. Its list stays too once the user added a line, unless they name the file"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]

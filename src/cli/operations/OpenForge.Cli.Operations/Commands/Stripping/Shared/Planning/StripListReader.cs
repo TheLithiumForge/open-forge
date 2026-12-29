@@ -4,10 +4,12 @@ using OpenForge.Cli.Core.Framework.Distribution;
 using OpenForge.Cli.Core.Framework.Distribution.Shared.Content;
 using OpenForge.Cli.Core.Framework.Distribution.Shared.Sources;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
+using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Applicability.Models;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Loading;
+using OpenForge.Cli.Core.Framework.Sources.Models.Metadata;
 using OpenForge.Cli.Core.Framework.Sources.Operational.Shared.Routes;
 using OpenForge.Cli.Core.Framework.Sources.Reading;
 using OpenForge.Cli.Core.Framework.Sources.Sharing;
@@ -26,13 +28,20 @@ internal static class StripListReader
     {
         var inspection = await new RouteSourceInspector(new SourceReadSessionReader(resolver), resolver).ReadAsync(layout, token).ConfigureAwait(false);
         var sharing = new SourceSharing(read.Ownership.Document.Framework?.GitIgnoredRoutes ?? []);
+        // Index keeps the row that a page it can't read already has, whoever wrote it. So that row says nothing here.
+        var unreadable = inspection.Sources
+            .Where(source => source.AuthoredMetadata.State == SourceAuthoredMetadataState.Malformed || source.AuthoredMetadata.ApplyTo.State == ApplyToMetadataState.Invalid)
+            .Select(source => source.Source.Base.CanonicalPath).ToHashSet(StringComparer.Ordinal);
         return new StripLists
         {
             Layout = layout,
             Entrypoints = inspection.Catalogue.Sources.Where(source => SourceFormClassifier.IsEntrypoint(source.Base.Form))
                 .Select(source => source.Base.CanonicalPath).ToHashSet(StringComparer.Ordinal),
-            GeneratedRows = new RouteDoctorGeneratedNavigationReader().Read(inspection, sharing)
-                .SelectMany(catalogue => catalogue.ExpectedEntries.Select(entry => (catalogue.Path, entry.Line)))
+            Descriptions = inspection.Sources.Where(source => source.AuthoredMetadata.Description is not null)
+                .ToDictionary(source => source.Source.Base.CanonicalPath, source => source.AuthoredMetadata.Description!, StringComparer.Ordinal),
+            GeneratedRows = new RouteDoctorGeneratedNavigationReader().Read(inspection, sharing, requireReadablePages: false)
+                .SelectMany(catalogue => catalogue.ExpectedEntries.Where(entry => !unreadable.Contains(entry.Source.Base.CanonicalPath))
+                    .Select(entry => (catalogue.Path, entry.Line)))
                 .Concat(ReadShipped(layout, read))
                 .ToLookup(row => row.Path, row => row.Line, StringComparer.Ordinal),
         };

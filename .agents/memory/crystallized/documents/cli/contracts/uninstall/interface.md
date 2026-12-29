@@ -93,7 +93,7 @@ A row counts as generated only when it is exactly a line `index` would write for
 - a handwritten row for a document in the same folder
 - a generated row whose words the user changed
 
-A row that is only out of date looks the same as a changed one, so it keeps the file too. When `index` couldn't write the list at all, for example because a listed document has broken metadata, no row counts as generated.
+A row that is only out of date looks the same as a changed one, so it keeps the file too. A page with metadata that can't be read never keeps the other rows from being recognized. Its own row counts as the user's, because `index` keeps such a row without looking at who wrote it. When `index` couldn't write the list at all, no row counts as generated.
 
 ## Strip And Flatten
 

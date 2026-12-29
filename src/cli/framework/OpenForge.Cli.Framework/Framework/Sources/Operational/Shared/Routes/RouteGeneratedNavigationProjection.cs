@@ -20,7 +20,8 @@ internal static class RouteGeneratedNavigationProjection
         GeneratedNavigationFormation formation,
         IReadOnlyDictionary<string, RouteSourceObservation> observations,
         IEnumerable<SourceLogicalSource> sources,
-        SourceSharing sharing)
+        SourceSharing sharing,
+        bool requireReadablePages = true)
     {
         var regions = sources.Select(source =>
         {
@@ -46,7 +47,7 @@ internal static class RouteGeneratedNavigationProjection
             new GeneratedNavigationProjectionRequest(formation, regions, metadata, sharing)
             {
                 PreserveLoaderMembership = true,
-                RequireReadableMetadata = true,
+                RequireReadableMetadata = requireReadablePages,
             });
     }
 
