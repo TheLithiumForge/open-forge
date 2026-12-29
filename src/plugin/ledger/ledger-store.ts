@@ -1,8 +1,8 @@
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseJson } from "../json/json-value.ts";
-import { parseLedger } from "./ledger-file.ts";
-import type { Ledger } from "./ledger.ts";
+import { parseSession } from "./ledger-file.ts";
+import type { SessionRecord } from "./session-record.ts";
 
 /** Plugin data variables, in the order Codex, Claude Code, and Copilot set them. */
 const dataVariables = ["PLUGIN_DATA", "CLAUDE_PLUGIN_DATA", "COPILOT_PLUGIN_DATA"] as const;
@@ -18,7 +18,7 @@ const busyErrorCodes: ReadonlySet<unknown> = new Set(["EPERM", "EBUSY", "EACCES"
 const renameAttempts = 5;
 const renameRetryMilliseconds = 20;
 
-/** The folder where ledgers live, or undefined when the harness gives the plugin no data folder. */
+/** The folder where session files live, or undefined when the harness gives the plugin no data folder. */
 export function ledgerFolder(environment: NodeJS.ProcessEnv): string | undefined {
   const dataFolder = dataVariables.map((name) => environment[name]).find((value) => value !== undefined && value !== "");
   return dataFolder === undefined ? undefined : join(dataFolder, sessionsFolder);
@@ -29,9 +29,9 @@ export function ledgerFile(folder: string, sessionId: string, agentId: string | 
   return join(folder, name.replace(unsafeNameCharacters, "_") + ledgerExtension);
 }
 
-export function loadLedger(file: string): Ledger | undefined {
+export function loadSession(file: string): SessionRecord | undefined {
   try {
-    return parseLedger(parseJson(readFileSync(file, "utf8")));
+    return parseSession(parseJson(readFileSync(file, "utf8")));
   } catch {
     return undefined;
   }
@@ -66,16 +66,16 @@ function removeQuietly(file: string): void {
 }
 
 /**
- * Replace the ledger atomically, so a reader never sees a partial file. Hooks
- * for parallel tool calls can save at once, so each writer uses its own
- * temporary file. The ledger is disposable: a save that fails is dropped and
+ * Replace the session file atomically, so a reader never sees a partial one.
+ * Hooks for parallel tool calls can save at once, so each writer uses its own
+ * temporary file. The record is disposable: a save that fails is dropped and
  * reported as false, and the caller still delivers its notices.
  */
-export function saveLedger(file: string, ledger: Ledger): boolean {
+export function saveSession(file: string, session: SessionRecord): boolean {
   const temporary = `${file}.${String(process.pid)}${temporarySuffix}`;
   try {
     mkdirSync(join(file, ".."), { recursive: true });
-    writeFileSync(temporary, JSON.stringify(ledger));
+    writeFileSync(temporary, JSON.stringify(session));
     replaceFile(temporary, file);
     return true;
   } catch {
@@ -84,7 +84,7 @@ export function saveLedger(file: string, ledger: Ledger): boolean {
   }
 }
 
-/** Remove ledgers, and temporary files of stopped saves, that no hook has touched for `ledgerMaxAgeDays`. */
+/** Remove session files, and temporary files of stopped saves, that no hook has touched for `ledgerMaxAgeDays`. */
 export function pruneLedgers(folder: string, now: number): void {
   let names: string[];
   try {

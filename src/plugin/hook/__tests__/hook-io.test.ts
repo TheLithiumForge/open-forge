@@ -21,7 +21,21 @@ test("Claude Code and Codex input uses snake_case fields", () => {
   const input = parseHookInput(stdin, "");
   assert.equal(input.sessionId, sessionId);
   assert.equal(input.cwd, workspaceDirectory);
-  assert.deepEqual(input.tool, { name: toolName, input: { file_path: SourcePath.memory }, response: toolResponse });
+  assert.deepEqual(input.tools, [{ name: toolName, input: { file_path: SourcePath.memory }, response: toolResponse }]);
+});
+
+test("Claude Code reports every tool call of one step together, with the text the model saw", () => {
+  const stdin = JSON.stringify({
+    session_id: sessionId,
+    tool_calls: [
+      { tool_name: toolName, tool_input: { file_path: SourcePath.memory }, tool_response: toolResponse },
+      { tool_name: "Bash", tool_input: { command: "ls" }, tool_response: [{ type: "text", text: toolResponse }] },
+    ],
+  });
+  assert.deepEqual(parseHookInput(stdin, "").tools, [
+    { name: toolName, input: { file_path: SourcePath.memory }, response: toolResponse },
+    { name: "Bash", input: { command: "ls" }, response: toolResponse },
+  ]);
 });
 
 test("Copilot input uses camelCase fields, with tool arguments as a JSON string and a result object", () => {
@@ -32,14 +46,14 @@ test("Copilot input uses camelCase fields, with tool arguments as a JSON string 
     toolArgs: JSON.stringify({ path: SourcePath.memory }),
     toolResult: { textResultForLlm: toolResponse },
   });
-  assert.deepEqual(parseHookInput(stdin, "").tool, { name: toolName, input: { path: SourcePath.memory }, response: toolResponse });
+  assert.deepEqual(parseHookInput(stdin, "").tools, [{ name: toolName, input: { path: SourcePath.memory }, response: toolResponse }]);
 });
 
 test("Copilot tool arguments sent as plain text, such as a patch, are kept as one field", () => {
   const patch = `*** Begin Patch\n*** Add File: ${SourcePath.memory}\n*** End Patch`;
   for (const toolArgs of [patch, JSON.stringify(patch)]) {
     const stdin = JSON.stringify({ sessionId, toolName: patchTool, toolArgs });
-    assert.deepEqual(parseHookInput(stdin, "").tool?.input, { [rawInputField]: patch });
+    assert.deepEqual(parseHookInput(stdin, "").tools[0]?.input, { [rawInputField]: patch });
   }
 });
 
@@ -67,14 +81,14 @@ test("a subagent event carries its type, and a main session started as an agent 
 test("unreadable input falls back to the process directory and no tool", () => {
   const input = parseHookInput("not json", workspaceDirectory);
   assert.equal(input.cwd, workspaceDirectory);
-  assert.equal(input.tool, undefined);
+  assert.deepEqual(input.tools, []);
 });
 
 test("Claude Code and Codex output names the event, and empty text prints nothing", () => {
-  for (const harness of [Harness.claude, Harness.codex]) {
+  for (const harness of [Harness.claude, Harness.codex] as const) {
     for (const event of Object.values(PluginEvent).filter((candidate) => candidate !== PluginEvent.preCompact)) {
       assert.deepEqual(JSON.parse(renderHookOutput(harness, event, toolResponse)), {
-        hookSpecificOutput: { hookEventName: hookEventName[event], additionalContext: toolResponse },
+        hookSpecificOutput: { hookEventName: hookEventName[harness][event], additionalContext: toolResponse },
       });
       assert.equal(renderHookOutput(harness, event, ""), "");
     }

@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CliStatus } from "../cli-result.ts";
 import { contextCommandName, parseContextResult } from "../context-result.ts";
-import { claudeImports, nativelyLoadedPaths, agentsFile } from "../native-sources.ts";
+import { agentsFile, claudeImports, nativelyLoadedPaths, readsInstructionFiles } from "../native-sources.ts";
 import { isSafeCliArgument } from "../open-forge-cli.ts";
 import { Harness } from "../../harness.ts";
+import { windowsPlatform } from "../../workspace-path.ts";
 import { csharpPattern, SourcePath, WorkingFile } from "../../__tests__/memory-workspace.ts";
 
 const contextResult = (command: string, status: string = CliStatus.incomplete): string =>
@@ -62,18 +63,30 @@ test("Claude Code loads what CLAUDE.md imports with standalone @ lines, Codex an
   const bridge = [`@${SourcePath.agents}`, `@./${SourcePath.loader}`, `Mentions @someone inline.`].join("\n");
   assert.deepEqual(claudeImports(bridge), [SourcePath.agents, SourcePath.loader]);
   assert.equal(nativelyLoadedPaths(Harness.claude, undefined).size, 0);
-  assert.ok(nativelyLoadedPaths(Harness.claude, bridge, "general-purpose").size > 0);
-  for (const subagentType of ["Explore", "Plan"]) {
-    assert.equal(nativelyLoadedPaths(Harness.claude, bridge, subagentType).size, 0);
-  }
+  assert.deepEqual([...nativelyLoadedPaths(Harness.claude, bridge)], [SourcePath.agents, SourcePath.loader]);
   assert.deepEqual([...nativelyLoadedPaths(Harness.codex, bridge)], [agentsFile]);
 });
 
-test("CLI arguments are limited to characters both shells read literally inside double quotes", () => {
-  for (const safe of [WorkingFile.csharp, "app/[slug]/(group)/page.tsx", "docs/Übersicht, v2 #1 (it's ok).md", "src/a=b~c{d}.ts"]) {
-    assert.ok(isSafeCliArgument(safe), safe);
+test("only Claude Code's Explore and Plan agents start without the project's instruction files", () => {
+  assert.deepEqual(
+    [undefined, "general-purpose", "Explore", "Plan"].map((subagentType) => readsInstructionFiles(Harness.claude, subagentType)),
+    [true, true, false, false],
+  );
+  assert.ok(readsInstructionFiles(Harness.codex, "Explore"));
+});
+
+test("on Windows, CLI arguments are limited to characters its shell reads literally inside double quotes", () => {
+  for (const safe of [WorkingFile.csharp, "app/[slug]/(group)/page.tsx", "routes/$id.tsx", "docs/Übersicht, v2 #1 (it's ok).md", "src/a=b~c{d}.ts"]) {
+    assert.ok(isSafeCliArgument(safe, windowsPlatform), safe);
   }
-  for (const unsafe of ['a"b', "a&b", "%PATH%", "$(id)", "a`b", "a!b", "a^b", "a\\b", "a;b", "a|b", "a<b", "a>b", "a*b", "a\nb", ""]) {
-    assert.equal(isSafeCliArgument(unsafe), false, unsafe);
+  for (const unsafe of ['a"b', "a&b", "%PATH%", "a`b", "a!b", "a^b", "a\\b", "a;b", "a|b", "a<b", "a>b", "a*b", "a\nb", ""]) {
+    assert.equal(isSafeCliArgument(unsafe, windowsPlatform), false, unsafe);
   }
+});
+
+test("without a shell, every file name reaches the CLI, except one with control characters", () => {
+  for (const name of ["routes/$id.tsx", "src/a&b.ts", "docs/100%.md", "notes/what now?.md"]) {
+    assert.ok(isSafeCliArgument(name, "linux"), name);
+  }
+  assert.equal(isSafeCliArgument("a\nb", "linux"), false);
 });

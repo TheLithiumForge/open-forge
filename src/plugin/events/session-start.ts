@@ -1,8 +1,17 @@
 import { emptyLedger, listSources, SourceOrigin, type Ledger } from "../ledger/ledger.ts";
-import { compactionIntroduction, releasedNotice, resumeNotice, startupIntroduction, unavailableNotice } from "../notices/notice-text.ts";
+import {
+  arrivalIntroduction,
+  compactionIntroduction,
+  releasedNotice,
+  resumeNotice,
+  sameStartupNotice,
+  startupIntroduction,
+  unavailableNotice,
+  visitNotice,
+} from "../notices/notice-text.ts";
 import { checkSourceChanges } from "./source-changes.ts";
 import { loadStartupSet, packStartup, withStartupSet, type StartupSet } from "./startup-set.ts";
-import { hashSources, readSources, type EventResult, type Workspace } from "./workspace.ts";
+import { hashSources, readSources, splitReadElsewhere, type EventResult, type Workspace } from "./workspace.ts";
 
 /** Why a session started, as Claude Code, Codex, and Copilot report it. */
 export const SessionSource = {
@@ -14,10 +23,31 @@ export const SessionSource = {
   compact: "compact",
 } as const;
 
-/** Deliver the startup set and the rules waiting for a working file, and record what went out in full. */
+/**
+ * Deliver the startup set and the rules waiting for a working file, and record
+ * what went out in full. Sources the session already read with the same text
+ * in another workspace count as read here too. When that covers all of them,
+ * one line says so.
+ */
 export function freshStart(workspace: Workspace, startup: StartupSet, base?: Ledger): EventResult {
-  const delivery = packStartup(workspace, startup, startupIntroduction, startup.deliverable, []);
-  return { ledger: withStartupSet(workspace, startup, delivery.packed, base), notices: delivery.notices };
+  const { known, fresh } = splitReadElsewhere(workspace, startup.deliverable);
+  const knownPaths = known.map((source) => source.path);
+  if (fresh.length === 0 && known.length > 0) {
+    return { ledger: withStartupSet(workspace, startup, { included: knownPaths, listed: [] }, base), notices: [sameStartupNotice(workspace.directory)] };
+  }
+  const delivery = packStartup(workspace, startup, known.length === 0 ? startupIntroduction : arrivalIntroduction(workspace.directory), fresh, []);
+  const packed = { included: [...knownPaths, ...delivery.packed.included], listed: delivery.packed.listed };
+  return { ledger: withStartupSet(workspace, startup, packed, base), notices: delivery.notices };
+}
+
+/**
+ * The agent works in another workspace and touched a file of this one. It has
+ * that workspace's startup set, so only the paths that differ here are named.
+ */
+export function visit(workspace: Workspace, startup: StartupSet, base?: Ledger): EventResult {
+  const { known, fresh } = splitReadElsewhere(workspace, startup.deliverable);
+  const packed = { included: known.map((source) => source.path), listed: fresh.map((source) => source.path) };
+  return { ledger: withStartupSet(workspace, startup, packed, base), notices: [visitNotice(workspace.directory, packed.listed)] };
 }
 
 /**

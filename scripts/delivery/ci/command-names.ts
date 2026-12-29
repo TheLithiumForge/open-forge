@@ -34,6 +34,7 @@ export const LeafCommand = {
   deliveryFormat: "format:delivery:check",
   deliveryTests: "test:delivery",
   packageLayout: "test:package-layout",
+  pluginTests: "test:plugin",
   dotnetWhitespace: "check:dotnet:whitespace",
   dotnetStyle: "check:dotnet:style",
   docs: "check:docs",

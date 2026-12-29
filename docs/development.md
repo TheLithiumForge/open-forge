@@ -110,7 +110,9 @@ Use `npm run check:delivery` for delivery TypeScript, lint and formatting,
 `npm run check:dotnet` for C# formatting and warning-level diagnostics, and
 `npm run test:delivery` for the delivery helpers. `npm run test:agent-tooling`
 checks the separate repository agent tools.
-Use `npm run test:plugin` for the harness plugin.
+Use `npm run test:plugin` for the harness plugin. It also reads the CLI's
+snapshot files, so a change of the CLI's JSON output that the plugin can't read
+fails there.
 
 Use `npm run check:docs` for the offline documentation gate. It reuses the
 pinned .NET Markdown parser to check local links and anchors in `README.md`,
@@ -163,7 +165,8 @@ npm run verify
 npm run dist -- --no-restore
 ```
 
-`verify` runs formatting, lint, type checking and delivery/package-layout tests.
+`verify` runs formatting, lint, type checking and the delivery, package-layout
+and harness plugin tests.
 `dist` prints its selected host, stages and effective commands, then builds the
 native CLI and its test executables, runs the managed/native suites, and packs
 the portable archive plus main and host npm packages. The installed-package journey

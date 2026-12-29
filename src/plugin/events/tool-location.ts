@@ -1,21 +1,22 @@
 import { isAbsolute, join } from "node:path";
-import { agentsFolder, insideWorkspace } from "../workspace-path.ts";
+import { agentsFolder, insideWorkspace, windowsPlatform } from "../workspace-path.ts";
 import type { Workspace } from "./workspace.ts";
 
 /** Where a tool ran: the workspace, and the agent's current folder, which relative paths start from. */
-export type ToolLocation = Pick<Workspace, "directory" | "readFile"> & {
+export type ToolLocation = Pick<Workspace, "directory" | "sourceFolders" | "readFile"> & {
   readonly cwd: string;
 };
 
 const markdownExtension = ".md";
-const windowsPlatform = "win32";
 /** Git Bash writes a Windows drive as /d/ and WSL as /mnt/d/. */
 const posixDrivePath = /^\/(?:mnt\/)?(?<drive>[a-z])\/(?<rest>.*)$/iu;
 
 export const isOutsideAgentsFolder = (path: string): boolean => !path.startsWith(agentsFolder);
 
-/** A Markdown file under .agents/ is a source that the loader can route. */
-export const isSourcePath = (path: string): boolean => !isOutsideAgentsFolder(path) && path.endsWith(markdownExtension);
+/** The Markdown files among `paths` that the loader can route: those under .agents, the context folder, or a registered outside route. */
+export function sourcePaths({ sourceFolders }: Pick<ToolLocation, "sourceFolders">, paths: readonly string[]): string[] {
+  return paths.filter((path) => path.endsWith(markdownExtension) && sourceFolders.some((folder) => path.startsWith(folder)));
+}
 
 /** The Windows form of a Git Bash or WSL drive path, or undefined for any other path or platform. */
 function windowsDrivePath(rawPath: string): string | undefined {

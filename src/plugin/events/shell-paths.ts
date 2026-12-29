@@ -1,8 +1,8 @@
 import { parseContextResult } from "../context/context-result.ts";
-import { isSourcePath, isOutsideAgentsFolder, workspacePaths, type ToolLocation } from "./tool-location.ts";
+import { isOutsideAgentsFolder, sourcePaths, workspacePaths, type ToolLocation } from "./tool-location.ts";
 
 const cliName = "open-forge";
-const sourceInText = /[^\s'"`;|&<>()]*\.agents[\\/][^\s'"`;|&<>()]*?\.md\b/giu;
+const markdownInText = /[^\s'"`;|&<>()]+?\.md\b/giu;
 const contextHeader = /^=== (?<path>\S+)(?: \([^)]*\))? ===$/gmu;
 /** Shell words that can't be part of a plain path, and characters a glob would expand. */
 const shellWordBreak = /[\s'"`;|&<>()=,]+/u;
@@ -32,9 +32,9 @@ function shownSources(location: ToolLocation, command: string, response: string)
   const output = plainText(response);
   const named = workspacePaths(
     location,
-    [...command.matchAll(sourceInText)].map((match) => match[0]),
-  ).filter(isSourcePath);
-  return named.filter((path) => {
+    [...command.matchAll(markdownInText)].map((match) => match[0]),
+  );
+  return sourcePaths(location, named).filter((path) => {
     const text = plainText(location.readFile(path) ?? "");
     return text !== "" && output.includes(text);
   });
@@ -47,7 +47,7 @@ function printedSources(location: ToolLocation, command: string, response: strin
   }
   const headers = [...response.matchAll(contextHeader)].flatMap((match) => match.groups?.["path"] ?? []);
   const fromJson = (parseContextResult(response.trim())?.sources ?? []).map((source) => source.path);
-  return workspacePaths(location, [...headers, ...fromJson]).filter(isSourcePath);
+  return sourcePaths(location, workspacePaths(location, [...headers, ...fromJson]));
 }
 
 /** What a shell command read: sources its output showed, and working files it names, which may not exist. */

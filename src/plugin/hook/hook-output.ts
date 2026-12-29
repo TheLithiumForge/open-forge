@@ -1,7 +1,7 @@
 import { Harness, PluginEvent } from "../harness.ts";
 
-/** Event names Claude Code and Codex expect in `hookSpecificOutput.hookEventName`. */
-export const hookEventName = {
+/** Event names Codex expects in `hookSpecificOutput.hookEventName`. Claude Code's differ only after tools. */
+const codexEventName = {
   [PluginEvent.sessionStart]: "SessionStart",
   [PluginEvent.prompt]: "UserPromptSubmit",
   [PluginEvent.beforeTool]: "PreToolUse",
@@ -9,6 +9,11 @@ export const hookEventName = {
   [PluginEvent.subagent]: "SubagentStart",
   [PluginEvent.preCompact]: "PreCompact",
 } as const satisfies Record<PluginEvent, string>;
+
+export const hookEventName = {
+  [Harness.codex]: codexEventName,
+  [Harness.claude]: { ...codexEventName, [PluginEvent.afterTool]: "PostToolBatch" },
+} as const satisfies Record<typeof Harness.codex | typeof Harness.claude, Record<PluginEvent, string>>;
 
 /** Turn delivered text into the stdout a harness reads from a hook. */
 export function renderHookOutput(harness: Harness, event: PluginEvent, text: string): string {
@@ -19,7 +24,7 @@ export function renderHookOutput(harness: Harness, event: PluginEvent, text: str
   switch (harness) {
     case Harness.claude:
     case Harness.codex:
-      return text === "" ? "" : JSON.stringify({ hookSpecificOutput: { hookEventName: hookEventName[event], additionalContext: text } });
+      return text === "" ? "" : JSON.stringify({ hookSpecificOutput: { hookEventName: hookEventName[harness][event], additionalContext: text } });
     case Harness.copilot:
       return JSON.stringify(text === "" ? {} : { additionalContext: text });
   }

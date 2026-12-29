@@ -1,6 +1,6 @@
 import { stringField, type JsonRecord } from "../json/json-value.ts";
 import { shellReads } from "./shell-paths.ts";
-import { isSourcePath, isOutsideAgentsFolder, workspacePaths, type ToolLocation } from "./tool-location.ts";
+import { isOutsideAgentsFolder, sourcePaths, workspacePaths, type ToolLocation } from "./tool-location.ts";
 
 /** One tool call as the hook sees it, with the harness's field names removed. */
 export type ToolCall = {
@@ -46,42 +46,57 @@ const patchFileLine = /^\*\*\* (?:Add File|Update File|Delete File|Move to): (?<
 /** A file read tool's path: a source it read, or a working file to check for rules. */
 function readEffects(location: ToolLocation, filePath: string): ToolEffects {
   const paths = workspacePaths(location, [filePath]);
-  return { ...noEffects, readSources: paths.filter(isSourcePath), readFiles: paths.filter(isOutsideAgentsFolder) };
+  return { ...noEffects, readSources: sourcePaths(location, paths), readFiles: paths.filter(isOutsideAgentsFolder) };
 }
 
 /**
  * Every edited path is a working file, and an edited source is also a source
  * change. Editing a source is work on its Markdown file, so its rules apply.
  */
-function editEffects(paths: readonly string[]): ToolEffects {
-  return { ...noEffects, editedSources: paths.filter(isSourcePath), workingFiles: paths };
+function editEffects(location: ToolLocation, filePaths: readonly string[]): ToolEffects {
+  const paths = workspacePaths(location, filePaths);
+  return { ...noEffects, editedSources: sourcePaths(location, paths), workingFiles: paths };
+}
+
+/** The file a read or edit tool names, or undefined for a shell command, a patch, or another tool. */
+export function toolFile(tool: ToolCall): string | undefined {
+  return stringField(tool.input, ...pathFields);
 }
 
 /** What a tool call did, judged from its name, input, and output. Relative paths start at `cwd`. */
 export function toolEffects(tool: ToolCall, workspace: Omit<ToolLocation, "cwd">, cwd: string = workspace.directory): ToolEffects {
-  const location: ToolLocation = { directory: workspace.directory, readFile: workspace.readFile, cwd };
+  const location: ToolLocation = { directory: workspace.directory, sourceFolders: workspace.sourceFolders, readFile: workspace.readFile, cwd };
   const name = tool.name.toLowerCase();
-  const filePath = stringField(tool.input, ...pathFields);
+  const filePath = toolFile(tool);
   const command = stringField(tool.input, commandField) ?? "";
   if (filePath !== undefined) {
     if (readTools.has(name) || (name === editorTool && command === editorViewCommand)) {
       return readEffects(location, filePath);
     }
     if (editTools.has(name) || name === editorTool) {
-      return editEffects(workspacePaths(location, [filePath]));
+      return editEffects(location, [filePath]);
     }
   }
   if (name === patchTool) {
     const patch = stringField(tool.input, ...patchFields) ?? "";
     return editEffects(
-      workspacePaths(
-        location,
-        [...patch.matchAll(patchFileLine)].flatMap((match) => match.groups?.["path"] ?? []),
-      ),
+      location,
+      [...patch.matchAll(patchFileLine)].flatMap((match) => match.groups?.["path"] ?? []),
     );
   }
   if (shellTools.has(name)) {
     return { ...noEffects, ...shellReads(location, command, tool.response) };
   }
   return noEffects;
+}
+
+/** What several tool calls of one step did together. */
+export function combineEffects(effects: readonly ToolEffects[]): ToolEffects {
+  const all = (read: (one: ToolEffects) => readonly string[]): readonly string[] => [...new Set(effects.flatMap(read))];
+  return {
+    readSources: all((one) => one.readSources),
+    editedSources: all((one) => one.editedSources),
+    workingFiles: all((one) => one.workingFiles),
+    readFiles: all((one) => one.readFiles),
+  };
 }

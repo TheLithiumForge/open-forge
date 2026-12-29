@@ -15,12 +15,13 @@ const readTool = (agent: string | undefined): HookInput => ({
   subagentType: undefined,
   cwd: workspaceDirectory,
   source: undefined,
-  tool: { name: "view", input: { path: WorkingFile.readme }, response: "" },
+  tools: [{ name: "view", input: { path: WorkingFile.readme }, response: "" }],
 });
 
 test("the first tool event of a session the plugin joined late delivers the startup set", () => {
   const workspace = memoryWorkspace();
-  const result = runEvent(PluginEvent.afterTool, Harness.copilot, readTool(undefined), workspace, undefined, true);
+  const input = readTool(undefined);
+  const result = runEvent(PluginEvent.afterTool, Harness.copilot, input, input.tools, workspace, undefined, true);
   const sessionStart = startSession(workspace, SessionSource.startup, undefined);
   assert.deepEqual(result.notices, sessionStart.notices);
   assert.deepEqual(result.ledger.sources, sessionStart.ledger.sources);
@@ -28,7 +29,20 @@ test("the first tool event of a session the plugin joined late delivers the star
 
 test("a Copilot subagent's first tool event records the startup set its start already delivered", () => {
   const workspace = memoryWorkspace();
-  const result = runEvent(PluginEvent.afterTool, Harness.copilot, readTool(agentId), workspace, undefined, true);
+  const input = readTool(agentId);
+  const result = runEvent(PluginEvent.afterTool, Harness.copilot, input, input.tools, workspace, undefined, true);
   assert.deepEqual(result.notices, []);
   assert.ok(result.ledger.sources[SourcePath.loader] !== undefined);
+});
+
+test("a subagent whose start delivered nothing gets the startup set with its first tool", () => {
+  const input = readTool(agentId);
+  for (const [harness, event] of [
+    [Harness.claude, PluginEvent.afterTool],
+    [Harness.codex, PluginEvent.beforeTool],
+  ] as const) {
+    const workspace = memoryWorkspace();
+    const result = runEvent(event, harness, input, input.tools, workspace, undefined, true);
+    assert.deepEqual(result.notices, startSession(workspace, SessionSource.startup, undefined).notices, harness);
+  }
 });

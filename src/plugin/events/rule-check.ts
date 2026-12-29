@@ -4,12 +4,13 @@ import { candidateSources } from "../context/pattern-prefilter.ts";
 import { addSources, hasSource, listSources, SourceOrigin, sourcesWithOrigin, type Ledger } from "../ledger/ledger.ts";
 import { markChecked, needsRuleCheck, withConditions } from "../ledger/rule-checks.ts";
 import { budgetBeside } from "../notices/fit-notices.ts";
-import { readRuleIntroduction, ruleIntroduction } from "../notices/notice-text.ts";
+import { joinNotices, readRuleIntroduction, repeatedRulesNotice, ruleIntroduction } from "../notices/notice-text.ts";
 import { packSources } from "../notices/pack-sources.ts";
 import { pointOnDemand } from "./on-demand-pointers.ts";
-import { hashSources, type EventResult, type Workspace } from "./workspace.ts";
+import { hashSources, splitReadElsewhere, type EventResult, type Workspace } from "./workspace.ts";
 
-const entrypointPrefix = "_";
+/** A folder's catalogue is `_{folder}.md`, or a document that was there before: a README, an index or a references page. */
+const entrypointName = /^(?:_.*|readme|index|references)\.md$/iu;
 /** The answer when no file needs the CLI. */
 const nothingToCheck: ContextResult = { sources: [], pendingConditions: [], onDemandMatches: [] };
 /** A shell command can name many files; only the first existing ones are checked as read files. */
@@ -20,7 +21,7 @@ export const maxReadFiles = 32;
  * the applyTo check passes to the CLI. The CLI adds the startup set itself.
  */
 function isEntrypoint(path: string): boolean {
-  return (path.split("/").at(-1) ?? "").startsWith(entrypointPrefix);
+  return entrypointName.test(path.split("/").at(-1) ?? "");
 }
 
 /** The ledger with the workspace's conditioned sources, read through the CLI the first time. */
@@ -69,15 +70,18 @@ export function checkRules(workspace: Workspace, ledger: Ledger, editedFiles: re
   }
   // Sources the session already has, including startup sources listed by path, are never sent again as rules.
   const additions = result.sources.filter((source) => !hasSource(known, source.path));
+  const { known: repeated, fresh } = splitReadElsewhere(workspace, additions);
   // Pointers name sources that aren't sent as rules now, so they don't depend on how the rules pack.
   const pointers = pointOnDemand(
     known,
     result.onDemandMatches.filter((match) => !additions.some((source) => source.path === match.path)),
   );
-  const introduction = files.some((file) => edited.includes(file)) ? ruleIntroduction(additions) : readRuleIntroduction(additions);
-  const packed = packSources(introduction, additions, budgetBeside(workspace.budget, pointers.notice));
+  const introduction = files.some((file) => edited.includes(file)) ? ruleIntroduction(fresh) : readRuleIntroduction(fresh);
+  const companions = joinNotices([repeatedRulesNotice(repeated), pointers.notice]);
+  const packed = packSources(introduction, fresh, budgetBeside(workspace.budget, companions));
   // Only bodies that went out count as loaded. A rule that fit only as a path is listed, so it goes out again only when it changes or after compaction.
-  const delivered = addSources(pointers.ledger, hashSources(workspace, packed.included), SourceOrigin.rule);
+  const loaded = [...repeated.map((source) => source.path), ...packed.included];
+  const delivered = addSources(pointers.ledger, hashSources(workspace, loaded), SourceOrigin.rule);
   const withRules = listSources(delivered, hashSources(workspace, packed.listed), SourceOrigin.rule);
-  return { ledger: markChecked(withRules, answerable), notices: [packed.text, pointers.notice].filter((notice) => notice !== "") };
+  return { ledger: markChecked(withRules, answerable), notices: [packed.text, companions].filter((notice) => notice !== "") };
 }

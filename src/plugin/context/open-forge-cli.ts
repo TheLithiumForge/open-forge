@@ -1,18 +1,16 @@
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
-import { existsSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { agentsFolder } from "../workspace-path.ts";
+import { isRecord, parseJson } from "../json/json-value.ts";
+import { windowsPlatform } from "../workspace-path.ts";
 import { parseConditionedSources, type ConditionedSource } from "./applicability.ts";
 import { parseContextResult, type ContextResult } from "./context-result.ts";
 import { parseIndexPlan } from "./index-plan.ts";
 
-export const loaderPath = join(agentsFolder, "loader.md");
-
+const cliName = "open-forge";
 /** Standard detail adds each source's applyTo matches and the reason the CLI included it. */
-const contextCommand = "open-forge context --detail standard --format json --content frontmatter,body";
-const indexPlanCommand = "open-forge index --dry-run --format json";
+const contextArguments = ["context", "--detail", "standard", "--format", "json", "--content", "frontmatter,body"] as const;
+const indexPlanArguments = ["index", "--dry-run", "--format", "json"] as const;
 /** Standard detail adds each conditioned source's applyTo chain to Find's result. */
-const conditionsCommand = "open-forge find --detail standard --format json";
+const conditionsArguments = ["find", "--detail", "standard", "--format", "json"] as const;
 const forOption = "--for";
 const cliTimeoutMilliseconds = 20_000;
 /** Harnesses stop a hook after 30 seconds, so the CLI runs of one hook process share a shorter limit. */
@@ -21,26 +19,17 @@ const millisecondsPerSecond = 1000;
 const maxOutputBytes = 16 * 1024 * 1024;
 
 /**
- * Arguments reach the CLI through the shell, so the npm shim (`open-forge.cmd`
- * on Windows) resolves the same way it does for the agent. Paths from tool
- * input are agent-controlled, so each argument is double-quoted and may hold
- * only letters, digits, and the path punctuation that both `cmd.exe` and `sh`
- * read literally inside double quotes. Anything else is skipped, never escaped.
+ * On Windows, npm installs the CLI as `open-forge.cmd`, which only a shell can
+ * start. Paths from tool input are agent-controlled, so there each argument is
+ * double-quoted and may hold only letters, digits, and the punctuation that
+ * `cmd.exe` reads literally inside double quotes. Anything else is skipped,
+ * never escaped. Other systems start the CLI without a shell, so every name works.
  */
-const safeArgument = /^[\p{L}\p{M}\p{N}_./@+ ()[\]{},#'=~-]+$/u;
+const windowsArgument = /^[\p{L}\p{M}\p{N}_./@+ ()[\]{},#'=~$-]+$/u;
+const controlCharacter = /\p{Cc}/u;
 
-export function isSafeCliArgument(value: string): boolean {
-  return safeArgument.test(value);
-}
-
-/** The nearest folder at or above `directory` that holds the loader, or undefined outside a workspace. */
-export function workspaceRoot(directory: string): string | undefined {
-  const current = resolve(directory);
-  if (existsSync(join(current, loaderPath))) {
-    return current;
-  }
-  const parent = dirname(current);
-  return parent === current ? undefined : workspaceRoot(parent);
+export function isSafeCliArgument(value: string, platform: string = process.platform): boolean {
+  return platform === windowsPlatform ? windowsArgument.test(value) : !controlCharacter.test(value);
 }
 
 /** Startup context and the context for selected sources and working files. */
@@ -54,39 +43,14 @@ const startupRequest: ContextRequest = { sources: [], workingFiles: [] };
 /** cmd.exe accepts 8,191 characters on one command line. */
 const maxCommandLength = 8_000;
 
-function commandLine(request: ContextRequest): string | undefined {
+function commandLine(cliArguments: readonly string[]): string {
+  return [cliName, ...cliArguments.map((argument) => `"${argument}"`)].join(" ");
+}
+
+function requestArguments(request: ContextRequest): readonly string[] | undefined {
   const values = [...request.sources, ...request.workingFiles];
-  if (!values.every(isSafeCliArgument)) {
-    return undefined;
-  }
-  const quote = (value: string): string => `"${value}"`;
-  const sources = request.sources.map(quote);
-  const workingFiles = request.workingFiles.flatMap((file) => [forOption, quote(file)]);
-  const command = [contextCommand, ...sources, ...workingFiles].join(" ");
-  return command.length > maxCommandLength ? undefined : command;
-}
-
-/**
- * Run `open-forge context` in the workspace. The CLI exits non-zero when some
- * context stays incomplete, such as pending applyTo conditions, and still
- * prints a full result, so stdout is read regardless of the exit code.
- */
-export function readContext(directory: string, request: ContextRequest = startupRequest): ContextResult | undefined {
-  const command = commandLine(request);
-  const stdout = command === undefined ? undefined : runCli(directory, command);
-  return stdout === undefined ? undefined : parseContextResult(stdout);
-}
-
-/** Files `open-forge index` would change, from a dry run that changes nothing. */
-export function readIndexPlan(directory: string): readonly string[] | undefined {
-  const stdout = runCli(directory, indexPlanCommand);
-  return stdout === undefined ? undefined : parseIndexPlan(stdout);
-}
-
-/** Every source whose loading depends on a working file, with its `applyTo` conditions. */
-export function readConditionedSources(directory: string): readonly ConditionedSource[] | undefined {
-  const stdout = runCli(directory, conditionsCommand);
-  return stdout === undefined ? undefined : parseConditionedSources(stdout);
+  const requested = [...contextArguments, ...request.sources, ...request.workingFiles.flatMap((file) => [forOption, file])];
+  return values.every((value) => isSafeCliArgument(value)) && commandLine(requested).length <= maxCommandLength ? requested : undefined;
 }
 
 /**
@@ -100,11 +64,13 @@ export function remainingTimeout(uptimeMilliseconds: number): number | undefined
 }
 
 /**
- * The stdout of a finished CLI run. A run that couldn't start, timed out, or
- * printed more than the output limit is a failed lookup, whatever it printed.
+ * The stdout of a run in which the CLI answered, or undefined when it couldn't
+ * start, timed out, or printed no JSON. The CLI exits non-zero when some
+ * context stays incomplete and still prints a full result, so the exit code
+ * doesn't matter. A refused request is an answer too.
  */
 export function cliOutput(run: Pick<SpawnSyncReturns<string>, "error" | "stdout">): string | undefined {
-  return run.error === undefined && typeof run.stdout === "string" ? run.stdout : undefined;
+  return run.error === undefined && typeof run.stdout === "string" && isRecord(parseJson(run.stdout)) ? run.stdout : undefined;
 }
 
 /**
@@ -114,20 +80,50 @@ export function cliOutput(run: Pick<SpawnSyncReturns<string>, "error" | "stdout"
  */
 const noCurrentFolderLookup = { NoDefaultCurrentDirectoryInExePath: "1" };
 
-/** Run a fixed CLI command line in the workspace and return its stdout. */
-function runCli(directory: string, command: string): string | undefined {
-  const timeout = remainingTimeout(process.uptime() * millisecondsPerSecond);
-  if (timeout === undefined) {
-    return undefined;
-  }
-  const run = spawnSync(command, {
+function runCli(directory: string, cliArguments: readonly string[], timeout: number): string | undefined {
+  const options = {
     cwd: directory,
     encoding: "utf8",
     env: { ...process.env, ...noCurrentFolderLookup },
     maxBuffer: maxOutputBytes,
-    shell: true,
     timeout,
     windowsHide: true,
-  });
-  return cliOutput(run);
+  } as const;
+  return cliOutput(process.platform === windowsPlatform ? spawnSync(commandLine(cliArguments), { ...options, shell: true }) : spawnSync(cliName, cliArguments, options));
+}
+
+/** What the hook asks the CLI. Each answer is undefined when the CLI can't give one. */
+export type OpenForgeCli = {
+  /** `open-forge context` for the startup set, or for selected sources and working files. */
+  readonly readContext: (request?: ContextRequest) => ContextResult | undefined;
+  /** Files `open-forge index` would change, from a dry run that changes nothing. */
+  readonly readIndexPlan: () => readonly string[] | undefined;
+  /** Every source whose loading depends on a working file, with its `applyTo` conditions. */
+  readonly readConditions: () => readonly ConditionedSource[] | undefined;
+  /** Whether a run failed, so that later hooks can leave a broken CLI alone for a while. */
+  readonly failed: () => boolean;
+};
+
+/** The CLI for one workspace. After a failed run, or while `paused`, it isn't started again. */
+export function openForgeCli(directory: string, paused: boolean): OpenForgeCli {
+  let failed = false;
+  const answer = (cliArguments: readonly string[]): string | undefined => {
+    const timeout = remainingTimeout(process.uptime() * millisecondsPerSecond);
+    if (paused || failed || timeout === undefined) {
+      return undefined;
+    }
+    const stdout = runCli(directory, cliArguments, timeout);
+    failed = stdout === undefined;
+    return stdout;
+  };
+  const read = <T>(cliArguments: readonly string[] | undefined, parse: (stdout: string) => T | undefined): T | undefined => {
+    const stdout = cliArguments === undefined ? undefined : answer(cliArguments);
+    return stdout === undefined ? undefined : parse(stdout);
+  };
+  return {
+    readContext: (request = startupRequest) => read(requestArguments(request), parseContextResult),
+    readIndexPlan: () => read(indexPlanArguments, parseIndexPlan),
+    readConditions: () => read(conditionsArguments, parseConditionedSources),
+    failed: () => failed,
+  };
 }

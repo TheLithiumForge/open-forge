@@ -1,13 +1,26 @@
-import { nativelyLoadedPaths, claudeFile } from "../context/native-sources.ts";
-import { readConditionedSources, readContext, readIndexPlan, workspaceRoot } from "../context/open-forge-cli.ts";
+import { claudeFile, nativelyLoadedPaths, readsInstructionFiles } from "../context/native-sources.ts";
+import { openForgeCli, type OpenForgeCli } from "../context/open-forge-cli.ts";
 import { isWorkspaceFile, readWorkspaceFile } from "../context/source-files.ts";
+import { SessionSource } from "../events/session-start.ts";
 import type { Workspace } from "../events/workspace.ts";
 import { parseHarness, parsePluginEvent, PluginEvent, type Harness } from "../harness.ts";
 import { queueNotices, takePending, type Ledger } from "../ledger/ledger.ts";
-import { ledgerFile, ledgerFolder, loadLedger, pruneLedgers, saveLedger } from "../ledger/ledger-store.ts";
+import { ledgerFile, ledgerFolder, loadSession, pruneLedgers, saveSession } from "../ledger/ledger-store.ts";
+import {
+  emptySession,
+  isReadElsewhere,
+  isStartingWorkspace,
+  ledgerFor,
+  onlyWorkspace,
+  outsideWorkspaces,
+  withLedger,
+  workspaceKey,
+  type SessionRecord,
+} from "../ledger/session-record.ts";
 import { fitNotices } from "../notices/fit-notices.ts";
-import { joinNotices } from "../notices/notice-text.ts";
+import { elsewhereNotice, joinNotices, noticeSeparator } from "../notices/notice-text.ts";
 import { ContextBudget, deliversContext } from "./delivery.ts";
+import { eventPlaces, type EventPlace } from "./event-places.ts";
 import { parseHookInput, type HookInput } from "./hook-input.ts";
 import { renderHookOutput } from "./hook-output.ts";
 import { runEvent } from "./run-event.ts";
@@ -17,6 +30,13 @@ import { runEvent } from "./run-event.ts";
  * input from stdin and prints the harness's hook output. It never fails the
  * session: on any problem it prints no context and exits 0.
  */
+
+/**
+ * How long tool calls leave a CLI alone after it failed. Each start can cost
+ * seconds, and a long run may have only one prompt, so waiting for the next
+ * prompt would lose the rules of a whole run over one slow answer.
+ */
+const cliPauseMilliseconds = 5 * 60 * 1000;
 
 async function readStdin(): Promise<string> {
   if (process.stdin.isTTY) {
@@ -29,24 +49,32 @@ async function readStdin(): Promise<string> {
   return Buffer.concat(chunks).toString("utf8");
 }
 
-function openWorkspace(harness: Harness, directory: string, subagentType: string | undefined): Workspace {
+function openWorkspace(harness: Harness, place: EventPlace, session: SessionRecord, subagentType: string | undefined, cli: OpenForgeCli): Workspace {
+  const { directory, sourceFolders } = place.layout;
+  const instructionFiles = nativelyLoadedPaths(harness, readWorkspaceFile(directory, claudeFile));
+  const areLoaded = !place.visited && isStartingWorkspace(session, directory) && readsInstructionFiles(harness, subagentType);
   return {
     directory,
+    sourceFolders,
     budget: ContextBudget[harness],
-    natives: nativelyLoadedPaths(harness, readWorkspaceFile(directory, claudeFile), subagentType),
-    readContext: (request) => readContext(directory, request),
+    natives: areLoaded ? instructionFiles : new Set(),
+    last: areLoaded ? new Set() : instructionFiles,
+    visited: place.visited,
+    isReadElsewhere: (source) => isReadElsewhere(session, directory, source),
+    readContext: cli.readContext,
     readFile: (path) => readWorkspaceFile(directory, path),
-    readIndexPlan: () => readIndexPlan(directory),
-    readConditions: () => readConditionedSources(directory),
+    readIndexPlan: cli.readIndexPlan,
+    readConditions: cli.readConditions,
     isFile: (path) => isWorkspaceFile(directory, path),
   };
 }
 
 /**
- * Deliver pending and new notices now, or keep them for the next event that
- * delivers. Pre-compact output goes to the summarizer, so the queue stays put.
+ * Deliver pending and new notices within `budget`, or keep them for the next
+ * event that delivers. Pre-compact output goes to the summarizer, so the queue
+ * stays put.
  */
-function settle(harness: Harness, event: PluginEvent, ledger: Ledger, notices: readonly string[]): { ledger: Ledger; text: string } {
+function settle(harness: Harness, event: PluginEvent, ledger: Ledger, notices: readonly string[], budget: number): { ledger: Ledger; text: string } {
   if (event === PluginEvent.preCompact) {
     return { ledger, text: joinNotices(notices) };
   }
@@ -60,17 +88,17 @@ function settle(harness: Harness, event: PluginEvent, ledger: Ledger, notices: r
     };
   }
   const pending = takePending(ledger);
-  const fitted = fitNotices([...pending.notices, ...notices], ContextBudget[harness]);
+  const fitted = fitNotices([...pending.notices, ...notices], budget);
   return { ledger: queueNotices(pending.ledger, fitted.waiting), text: joinNotices(fitted.delivered) };
 }
 
-type LedgerFiles = { readonly read: string | undefined; readonly save: string | undefined };
+type SessionFiles = { readonly read: string | undefined; readonly save: string | undefined };
 
 /**
- * A subagent reads its parent's ledger and saves its own, keyed by its agent ID.
- * Copilot reports no agent ID when a subagent starts, so that event saves no ledger.
+ * A subagent reads its parent's record and saves its own, keyed by its agent ID.
+ * Copilot reports no agent ID when a subagent starts, so that event saves no record.
  */
-function ledgerFiles(folder: string | undefined, input: HookInput, event: PluginEvent): LedgerFiles {
+function sessionFiles(folder: string | undefined, input: HookInput, event: PluginEvent): SessionFiles {
   if (folder === undefined) {
     return { read: undefined, save: undefined };
   }
@@ -81,26 +109,67 @@ function ledgerFiles(folder: string | undefined, input: HookInput, event: Plugin
   return { read: ledgerFile(folder, input.sessionId, undefined), save: input.agentId === undefined ? undefined : own };
 }
 
+/** The session as a start leaves it: new, emptied by a clear or a compaction, or continued with everything it read. */
+function sessionAtStart(session: SessionRecord | undefined, source: string | undefined, directory: string | undefined): SessionRecord {
+  switch (source) {
+    case SessionSource.resume:
+    case SessionSource.fork:
+      return session ?? emptySession();
+    case SessionSource.clear:
+    case SessionSource.compact:
+      return onlyWorkspace(session ?? emptySession(), directory);
+    default:
+      return emptySession(directory === undefined ? outsideWorkspaces : workspaceKey(directory));
+  }
+}
+
+const toolEvents: ReadonlySet<PluginEvent> = new Set([PluginEvent.beforeTool, PluginEvent.afterTool]);
+
 function handle(harness: Harness, event: PluginEvent, stdin: string): string {
   const input = parseHookInput(stdin, process.cwd());
-  // The harness reports the agent's current folder, which a `cd` can move below the workspace root.
-  const directory = workspaceRoot(input.cwd);
-  if (directory === undefined) {
+  // The harness reports the agent's current folder, which a `cd` can move below the workspace root or into another workspace.
+  const places = eventPlaces(input);
+  const folder = ledgerFolder(process.env);
+  const files = sessionFiles(folder, input, event);
+  const loaded = files.read === undefined ? undefined : loadSession(files.read);
+  const session = event === PluginEvent.sessionStart ? sessionAtStart(loaded, input.source, places[0]?.layout.directory) : (loaded ?? emptySession());
+  if (places.length === 0 && event !== PluginEvent.sessionStart) {
     return "";
   }
-  const folder = ledgerFolder(process.env);
   if (folder !== undefined && event === PluginEvent.sessionStart) {
     pruneLedgers(folder, Date.now());
   }
-  const files = ledgerFiles(folder, input, event);
-  const ledger = files.read === undefined ? undefined : loadLedger(files.read);
-  const result = runEvent(event, harness, input, openWorkspace(harness, directory, input.subagentType), ledger, folder !== undefined);
-  const settled = settle(harness, event, result.ledger, result.notices);
-  if (files.save !== undefined) {
-    // A ledger that can't be saved costs a duplicate or missing notice later, never this delivery.
-    saveLedger(files.save, settled.ledger);
+  const paused = toolEvents.has(event) && session.cliPausedUntil > Date.now();
+  let cliPausedUntil = paused ? session.cliPausedUntil : 0;
+  // A subagent starts with an empty conversation, so nothing its parent read counts as read.
+  let current = event === PluginEvent.subagent ? emptySession(session.startedIn) : session;
+  let text = "";
+  for (const place of places) {
+    const { directory } = place.layout;
+    const cli = openForgeCli(directory, paused);
+    const result = runEvent(
+      event,
+      harness,
+      input,
+      place.tools,
+      openWorkspace(harness, place, current, input.subagentType, cli),
+      ledgerFor(session, directory),
+      folder !== undefined,
+    );
+    const start = place.elsewhere ? elsewhereNotice(directory) : "";
+    const settled = settle(harness, event, result.ledger, result.notices, ContextBudget[harness] - joinNotices([text, start]).length - 2 * noticeSeparator.length);
+    // A notice about the workspace itself already names its folder.
+    text = settled.text === "" ? text : joinNotices([text, settled.text.includes(directory) ? "" : start, settled.text]);
+    current = withLedger(current, directory, settled.ledger);
+    if (cli.failed()) {
+      cliPausedUntil = Date.now() + cliPauseMilliseconds;
+    }
   }
-  return settled.text;
+  if (files.save !== undefined) {
+    // A record that can't be saved costs a duplicate or missing notice later, never this delivery.
+    saveSession(files.save, { ...current, cliPausedUntil });
+  }
+  return text;
 }
 
 async function main(): Promise<void> {

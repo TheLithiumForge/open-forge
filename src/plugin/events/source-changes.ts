@@ -4,10 +4,6 @@ import { changedNotice, goneNotice } from "../notices/notice-text.ts";
 import type { EventResult, Workspace } from "./workspace.ts";
 
 /**
- * Compare every loaded source with the file on disk. A changed source is
- * reported once and gets its new hash. A missing source is reported and dropped.
- */
-/**
  * Keep listed sources current. A gone one is dropped. A changed rule is
  * dropped too, and the generation grows, so the next check of a matching file
  * lists or delivers its new version. A changed startup source stays listed
@@ -28,6 +24,10 @@ function refreshListed(workspace: Workspace, ledger: Ledger): Ledger {
   return { ...ledger, listed, generation: dropped ? ledger.generation + 1 : ledger.generation };
 }
 
+/**
+ * Compare every loaded source with the file on disk. A changed source is
+ * reported once and gets its new hash. A missing source is reported and dropped.
+ */
 export function checkSourceChanges(workspace: Workspace, ledger: Ledger): EventResult {
   const changed: HashedSource[] = [];
   const gone: string[] = [];

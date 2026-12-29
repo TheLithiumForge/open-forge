@@ -9,7 +9,7 @@ const Rid = "win-x64";
 test("composite checks preserve the existing leaf order", () => {
   assert.deepEqual(
     checkPlan(PipelineCommand.verify).map((step) => step.name),
-    [PipelineCommand.delivery, LeafCommand.deliveryTests, LeafCommand.packageLayout, PipelineCommand.dotnet, LeafCommand.docs],
+    [PipelineCommand.delivery, LeafCommand.deliveryTests, LeafCommand.packageLayout, LeafCommand.pluginTests, PipelineCommand.dotnet, LeafCommand.docs],
   );
   assert.deepEqual(
     checkPlan(PipelineCommand.check).map((step) => step.name),

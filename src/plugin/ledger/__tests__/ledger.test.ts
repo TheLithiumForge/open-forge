@@ -3,17 +3,19 @@ import { mkdtempSync, readdirSync, rmSync, utimesSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { csharpConditions, SourcePath, WorkingFile } from "../../__tests__/memory-workspace.ts";
+import { csharpConditions, SourcePath, WorkingFile, workspaceDirectory } from "../../__tests__/memory-workspace.ts";
 import { addSources, emptyLedger, listSources, queueNotices, SourceOrigin, takePending, updateHashes } from "../ledger.ts";
 import { recordPointers } from "../pointers.ts";
 import { markChecked, needsRuleCheck, withConditions } from "../rule-checks.ts";
-import { parseLedger } from "../ledger-file.ts";
-import { ledgerFile, ledgerFolder, ledgerMaxAgeDays, loadLedger, millisecondsPerDay, pruneLedgers, saveLedger, sessionsFolder, temporarySuffix } from "../ledger-store.ts";
+import { parseSession } from "../ledger-file.ts";
+import { ledgerFile, ledgerFolder, ledgerMaxAgeDays, loadSession, millisecondsPerDay, pruneLedgers, saveSession, sessionsFolder, temporarySuffix } from "../ledger-store.ts";
+import { emptySession, ledgerFor, onlyWorkspace, withLedger } from "../session-record.ts";
 
 const firstHash = "hash-1";
 const secondHash = "hash-2";
 const notice = "notice";
 const sessionId = "session/1";
+const worktree = "/worktrees/feature";
 
 test("adding a new source raises the generation, adding a loaded one only updates its hash", () => {
   const once = addSources(emptyLedger(), [{ path: SourcePath.memory, hash: firstHash }], SourceOrigin.read);
@@ -46,7 +48,7 @@ test("queued notices are taken once", () => {
   assert.deepEqual(takePending(taken.ledger).notices, []);
 });
 
-test("a saved ledger loads back, and an unexpected file loads as nothing", () => {
+test("a saved session loads back, and an unexpected file loads as nothing", () => {
   const folder = mkdtempSync(join(tmpdir(), "open-forge-ledger-"));
   try {
     const loaded = addSources(emptyLedger(), [{ path: SourcePath.memory, hash: firstHash }], SourceOrigin.startup);
@@ -54,11 +56,12 @@ test("a saved ledger loads back, and an unexpected file loads as nothing", () =>
     const pointed = recordPointers(listed, [{ path: SourcePath.csharpScope, files: [WorkingFile.csharp] }]);
     const ledger = withConditions(queueNotices(pointed, [notice]), csharpConditions);
     const file = ledgerFile(folder, sessionId, undefined);
-    saveLedger(file, ledger);
-    assert.deepEqual(loadLedger(file), ledger);
-    assert.equal(parseLedger({ ...ledger, schemaVersion: ledger.schemaVersion + 1 }), undefined);
-    assert.equal(parseLedger({ ...ledger, pointed: { [SourcePath.csharpScope]: [1] } }), undefined);
-    assert.equal(loadLedger(join(folder, notice)), undefined);
+    const session = withLedger(emptySession(worktree), worktree, ledger);
+    saveSession(file, session);
+    assert.deepEqual(loadSession(file), session);
+    assert.equal(parseSession({ ...session, schemaVersion: session.schemaVersion + 1 }), undefined);
+    assert.equal(parseSession({ ...session, workspaces: { [worktree]: { ...ledger, pointed: { [SourcePath.csharpScope]: [1] } } } }), undefined);
+    assert.equal(loadSession(join(folder, notice)), undefined);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
@@ -68,11 +71,11 @@ test("ledgers untouched for the maximum age are pruned", () => {
   const folder = mkdtempSync(join(tmpdir(), "open-forge-ledger-"));
   try {
     const file = ledgerFile(folder, sessionId, undefined);
-    saveLedger(file, emptyLedger());
+    saveSession(file, emptySession());
     const old = new Date(Date.now() - (ledgerMaxAgeDays + 1) * millisecondsPerDay);
     utimesSync(file, old, old);
     pruneLedgers(folder, Date.now());
-    assert.equal(loadLedger(file), undefined);
+    assert.equal(loadSession(file), undefined);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
@@ -83,8 +86,8 @@ test("a ledger that can't be saved is dropped without an error, and leaves no te
   try {
     const blocker = join(folder, notice);
     writeFileSync(blocker, "");
-    assert.equal(saveLedger(ledgerFile(join(blocker, sessionsFolder), sessionId, undefined), emptyLedger()), false);
-    assert.equal(saveLedger(ledgerFile(folder, sessionId, undefined), emptyLedger()), true);
+    assert.equal(saveSession(ledgerFile(join(blocker, sessionsFolder), sessionId, undefined), emptySession()), false);
+    assert.equal(saveSession(ledgerFile(folder, sessionId, undefined), emptySession()), true);
     assert.deepEqual(
       readdirSync(folder).filter((name) => name.endsWith(temporarySuffix)),
       [],
@@ -111,4 +114,12 @@ test("a temporary file left by a stopped save is pruned with the old ledgers", (
 test("the ledger folder comes from the first plugin data variable the harness sets", () => {
   assert.equal(ledgerFolder({}), undefined);
   assert.equal(ledgerFolder({ CLAUDE_PLUGIN_DATA: tmpdir() }), join(tmpdir(), sessionsFolder));
+});
+
+test("emptying a conversation forgets what it read in every workspace except the one that gets its context back", () => {
+  const session = [workspaceDirectory, worktree].reduce((record, directory) => withLedger(record, directory, emptyLedger()), emptySession());
+  const kept = onlyWorkspace(session, worktree);
+  assert.equal(ledgerFor(kept, workspaceDirectory), undefined);
+  assert.deepEqual(ledgerFor(kept, worktree), emptyLedger());
+  assert.deepEqual(onlyWorkspace(session, undefined).workspaces, {});
 });

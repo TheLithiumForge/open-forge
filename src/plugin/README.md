@@ -15,7 +15,8 @@ The [harness plugin guide](../docusaurus/docs/plugin/index.md) covers installing
 - **Change notices.** On each prompt, the plugin tells the agent which loaded sources changed or disappeared since it read them.
 - **Stale navigation.** After the agent edits sources, the next prompt reports any generated navigation that `open-forge index` would still change.
 - **Subagents.** A subagent gets the startup set and the paths of what the parent loaded for its task.
-- **Skills.** `install` previews and applies an Essentials install after you confirm the plan. `context` loads the rules for specific files. `remember` saves an outcome in the right Memory record.
+- **Worktrees.** When a session reaches a second worktree or another project, only the sources that differ arrive. The rest is named in one line.
+- **Skills.** `install` previews and applies the recommended Minimal install after you confirm the plan. `context` loads the rules for specific files. `remember` saves an outcome in the right Memory record.
 
 The plugin keeps a small per-session record of what it delivered in the harness's plugin data folder, and prunes records after 14 days. The [session behavior](../../.agents/memory/crystallized/documents/plugin/session-behavior.md) document defines every event, and the [architecture](../../.agents/memory/crystallized/documents/plugin/architecture.md) covers harness support and limits.
 
@@ -50,6 +51,7 @@ The [harness plugin guide](../docusaurus/docs/plugin/index.md#check-that-it-work
 
 - Every harness delivers tool-hook context with the tool's result. Rules found through a read arrive before the agent's next step. Rules found through an edit to a file the agent never read arrive just after that edit, and the notice asks the agent to check the edit against them. In one live Codex session, a low-effort agent cited the rule and still didn't fix its edit.
 - The workspace's `applyTo` conditions are read once per session, and again after the agent edits a source. A condition someone else changes mid-session applies from then on.
+- After the CLI fails, tool calls leave it alone for five minutes. Your next prompt tries it again.
 - No hook can remove context. Compaction and a clear are the only points where the plugin decides what comes back.
 
 ## Layout
@@ -58,23 +60,24 @@ The [harness plugin guide](../docusaurus/docs/plugin/index.md#check-that-it-work
 .claude-plugin/plugin.json    Claude Code manifest
 .codex-plugin/plugin.json     Codex manifest
 .github/plugin/plugin.json    GitHub Copilot manifest
+package.json                  marks the files as ES modules, whatever a package.json above them says
 hooks/                        one registration file per harness, all running hook/hook.ts
 harness.ts                    the harnesses and normalized event names
 hook/                         entry point, harness input and output, delivery table
 json/                         JSON reading shared by hook input, CLI results, and the ledger
-context/                      CLI calls, applyTo conditions, source files, natively loaded sources
-ledger/                       the per-session record and its storage
+context/                      workspace layout, CLI calls, applyTo conditions, source files, natively loaded sources
+ledger/                       the per-session record of every workspace, and its storage
 events/                       what each event does
 notices/                      notice wording and packing within each harness's limit
 skills/                       install, context, and remember
 ```
 
-Run the tests with `npm run test:plugin`.
+Run the tests with `npm run test:plugin`. Whole sessions run through the real hook with a stand-in CLI in `hook/__tests__/session-journeys.integration.test.ts`.
 
 ## Status
 
-Checked on Windows on 2026-11-22:
+Checked on Windows:
 
-- **Codex:** verified live. Sessions received the startup sources, listed the skills, and received an `applyTo` rule after an edit to a matching file. Rules on reads are simulated.
-- **Claude Code:** the validator accepts the plugin and the marketplace, and a simulated session through the real hook and CLI behaves as specified. A live session isn't verified yet.
+- **Codex:** verified live on 2026-11-22. Sessions received the startup sources, listed the skills, and received an `applyTo` rule after an edit to a matching file. Rules on reads are simulated.
+- **Claude Code:** scripted sessions with the real Claude Code 2.1.270 and 2.1.358 behaved as specified on 2026-12-29, including parallel reads, an Explore subagent and a second worktree. The plugin has been in daily use since 2026-12-25.
 - **GitHub Copilot:** the hook commands run in PowerShell and Bash, and a simulated session behaves as specified. Copilot documents no plugin folder variable for hooks, so the commands accept `PLUGIN_ROOT`, `COPILOT_PLUGIN_ROOT`, or `CLAUDE_PLUGIN_ROOT`. A live session isn't verified yet.

@@ -10,7 +10,8 @@ export type HookInput = {
   readonly cwd: string;
   /** Why the session started: startup, new, resume, fork, clear, or compact. */
   readonly source: string | undefined;
-  readonly tool: ToolCall | undefined;
+  /** The tool calls the event is about. Claude Code reports every call of one step together. */
+  readonly tools: readonly ToolCall[];
 };
 
 const unknownSession = "unknown";
@@ -24,10 +25,13 @@ function toolInput(value: unknown): JsonRecord {
   return isRecord(parsed) ? parsed : {};
 }
 
-/** Claude Code and Codex send text or `{ stdout }`, Copilot sends `{ textResultForLlm }`. */
+/** Claude Code sends text or a list of content blocks, Codex text or `{ stdout }`, and Copilot `{ textResultForLlm }`. */
 function toolResponse(value: unknown): string {
   if (typeof value === "string") {
     return value;
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap((block) => (isRecord(block) ? (stringField(block, "text") ?? []) : [])).join("\n");
   }
   return isRecord(value) ? (stringField(value, "stdout", "textResultForLlm", "text_result_for_llm") ?? "") : "";
 }
@@ -44,6 +48,12 @@ function toolCall(input: JsonRecord): ToolCall | undefined {
   };
 }
 
+/** Claude Code lists the calls of one step in `tool_calls`. The other harnesses describe one call in the input itself. */
+function toolCalls(input: JsonRecord): readonly ToolCall[] {
+  const batch = input["tool_calls"];
+  return (Array.isArray(batch) ? batch.filter(isRecord) : [input]).flatMap((call) => toolCall(call) ?? []);
+}
+
 /** Read hook input from Claude Code and Codex (snake_case) or Copilot (camelCase). */
 export function parseHookInput(stdin: string, fallbackCwd: string): HookInput {
   const parsed = parseJson(stdin);
@@ -56,6 +66,6 @@ export function parseHookInput(stdin: string, fallbackCwd: string): HookInput {
     subagentType: agentId === undefined ? undefined : stringField(input, "agent_type", "agentType"),
     cwd: stringField(input, "cwd") ?? fallbackCwd,
     source: stringField(input, "source"),
-    tool: toolCall(input),
+    tools: toolCalls(input),
   };
 }

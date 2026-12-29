@@ -11,9 +11,9 @@ The [plugin architecture](architecture.md) defines the events, the delivery tabl
 
 ## Terms
 
-- **Source:** a file returned as context by the CLI or a Markdown file under `.agents/` that the agent reads or edits. During tool calls, the plugin tracks source activity under `.agents/`. Other paths, including a root `AGENTS.md` or `CLAUDE.md`, can trigger a rule check for the file.
+- **Source:** a file returned as context by the CLI, or a Markdown file that the agent reads or edits in a source folder. Source folders are `.agents/`, the context folder that `mainRoot` names in `.agents/open-forge.json`, and each folder in `outsideRoutes`. Other paths, including a root `AGENTS.md` or `CLAUDE.md`, can trigger a rule check for the file.
 - **Startup set:** what `open-forge context` returns without arguments, in loading order.
-- **Natively loaded:** what the harness puts in context on its own. In Claude Code that's every file `CLAUDE.md` imports with a standalone `@path` line. In Codex and Copilot it's `AGENTS.md`. The plugin never delivers these.
+- **Natively loaded:** what the harness puts in context on its own, in the workspace where the session started. In Claude Code that's every file `CLAUDE.md` imports with a standalone `@path` line. In Codex and Copilot it's `AGENTS.md`. The plugin never delivers these. Claude Code's Explore and Plan agents start without `CLAUDE.md`, and no harness loads these files for a workspace the session reaches later. There the plugin delivers them too, after the other sources, so a long loader never pushes out the rules.
 - **Loaded source:** a source the ledger records as in context, with one of three origins:
   - `startup`, delivered from the startup set or already loaded by the harness
   - `read`, first recorded when the agent read or edited the source through a tool
@@ -73,11 +73,11 @@ A read of a source that's already loaded with the same content counts as a rerea
 
 ### applyTo Rules
 
-When the agent reads a file outside `.agents/`, or edits any file, the plugin asks the CLI which sources now apply:
+When the agent reads a file outside `.agents/`, or edits any file, the plugin asks the CLI which sources now apply. Claude Code reports all tool calls of one step together, so files read at the same time are checked at once and bring each rule once:
 
 1. The first check in a session reads the conditioned sources with `open-forge find --detail standard`, and the ledger keeps them. An edit to a source clears them, so the next check reads them again.
 2. For each file, the plugin looks for conditioned sources that aren't loaded yet and whose every condition could match the file. When there are none, the file is marked checked without a CLI run. The [architecture](architecture.md#cli-calls) defines this test.
-3. For the remaining files, it runs `open-forge context` with one `--for` per file. It also passes existing `read` or `rule` sources whose filenames start with `_` as selected catalogues. It skips paths that it can't pass safely to the CLI.
+3. For the remaining files, it runs `open-forge context` with one `--for` per file. It also passes existing `read` or `rule` sources that can be a folder's catalogue as selected catalogues: files whose name starts with `_`, and `README.md`, `index.md` or `references.md`. It skips paths that it can't pass safely to the CLI.
 4. Sources in the result that aren't loaded yet are the additions. They're delivered in full, packed within the budget. The notice names the working files each one applies to, from the CLI's `applicability.matchingPaths`, so one batch never labels a rule with another file's match. An addition that matched no file itself, such as a required child of a selected scope, says why the CLI included it instead.
 5. The ledger records each addition delivered in full with the `rule` origin. It records the rest as listed and marks the files checked. If a prompt finds a listed rule has changed, the ledger drops its listing so a later check can deliver it again.
 6. The on-demand matches in the same result become pointers. After the rule notice, or alone when no rule was added, a separate notice says these on-demand sources also match the files through `applyTo`, that they aren't loaded, and that the agent can read one when the change needs it. Each line names a source's path, its description, and the files it matches. A source the session has, loaded or listed, gets no pointer, and a pointer names only files that no earlier pointer named for that source. The ledger records each pointed source with its files. A pointer is never loaded or listed. The rule notice leaves room for it within the budget, and when it still doesn't fit, it waits like any other notice.
@@ -90,25 +90,36 @@ Every harness delivers tool-hook context with the tool's result. Rules found thr
 
 A file is checked once per ledger generation. Loading another source raises the generation, so a later read or edit of the same file is checked again against the larger set.
 
-A pointer alone leaves the source unloaded. When the agent reads a pointed `.agents/` Markdown file, the plugin records it with the `read` origin and advances the generation. If it is a catalogue whose filename starts with `_`, the next Context check includes it and can deliver its applicable required children. Reading an ordinary file loads that file alone.
+A pointer alone leaves the source unloaded. When the agent reads a pointed `.agents/` Markdown file, the plugin records it with the `read` origin and advances the generation. If it can be a catalogue, the next Context check includes it and can deliver its applicable required children. Reading an ordinary file loads that file alone.
 
 When Find can't report the conditions, edits are still checked through the CLI, and reads are skipped and stay unchecked, so a later edit of the same file asks the CLI. A file counts as checked only when the lookup that applies to it answered: a Find inventory that rules it out, or a Context run that completed.
 
 ### Joining a Session Late
 
-When a tool event finds no startup sources in the ledger, because the plugin was enabled mid-session or the CLI failed at session start, the plugin delivers the startup set with that event, as at a session start. The exception is a Copilot subagent's first tool event: its start already delivered the set, so the set is only recorded.
+When a tool event finds no startup sources in the ledger, because the plugin was enabled mid-session, the work reached another workspace, or the CLI failed at the start, the plugin delivers the startup set with that event, as at a session start. The exception is a Copilot subagent's first tool event: its start already delivered the set, so the set is only recorded.
+
+### Several Workspaces
+
+A session can reach more than one workspace, such as two worktrees of a project. Each has a ledger of its own.
+
+- **Which workspace counts.** An event belongs to the workspace around the agent's current folder. When a tool names a file outside it, the event belongs to that file's own workspace, because its rules are the ones that apply. A file inside the current workspace always belongs to it.
+- **Moving to a workspace.** When the agent's folder moves there, or it works outside every workspace and touches a file there, the startup set arrives as at a session start. Sources with the same path and text that the session already read in another workspace count as read here too. When that covers the whole set, one line says so. Otherwise only the sources that differ arrive.
+- **Touching a file from another workspace.** The agent keeps the startup set of the workspace it works in. A notice names the startup sources that differ in the file's workspace, without their text, and the file's `applyTo` rules arrive as usual.
+- **Rules.** An `applyTo` rule whose text the session already read in another workspace is named with the files it applies to, without its text.
+- **Paths.** Paths in notices are relative, so a notice about another workspace than the agent's says where they start.
+- **Compaction and clear.** They empty the conversation, so everything read in the other workspaces counts as unread afterward.
 
 ## Subagent Start
 
 A subagent starts with an empty conversation:
 
-- It receives the startup set, without natively loaded sources.
+- It receives the startup set, without natively loaded sources. When the CLI fails, it gets the same notice as a session start.
 - It receives the paths of the parent's `read` and `rule` sources, so it can load the same scopes when its task needs them.
 - In Claude Code it gets its own ledger, keyed by its agent ID, so its reads don't mix with the parent's.
 - In Copilot, tool events inside a subagent carry its agent ID, so they use a separate ledger too. That ledger starts at the subagent's first tool call, because Copilot reports no ID when the subagent starts.
 - Copilot's built-in `general-purpose` agent fires no `subagentStart`, so it gets neither the startup set nor the parent's paths.
 
-Codex subagents get nothing yet. Codex documents `SubagentStart` context delivery, but the plugin registers the event only after a live session confirms it.
+Codex subagents get nothing at their start yet. Codex documents `SubagentStart` context delivery, but the plugin registers the event only after a live session confirms it. When Codex names the subagent in a tool event, the startup set arrives with its first tool call.
 
 ## Releasing Sources
 
@@ -125,7 +136,7 @@ The latest prompt is the plugin's only measure of what's still in use. It's dete
 
 ## Skills
 
-- `install` previews an Essentials install, shows the plan, and applies it only after the user confirms.
+- `install` previews the recommended Minimal install, shows the plan, and applies it only after the user confirms.
 - `context` loads the context for named files, including `applyTo` rules.
 - `remember` saves an outcome in the right Memory record and refreshes generated navigation, following the workspace's own Memory rules.
 

@@ -15,7 +15,31 @@ export const compactionIntroduction =
 export const subagentIntroduction =
   "Open Forge loaded this workspace's startup context for this subagent. The sources below are already read. Follow them, and read one again only when it changes.";
 
-export const unavailableNotice = "This is an Open Forge workspace, but the open-forge CLI couldn't load its startup context. AGENTS.md describes how to load it by hand.";
+/** The work reached another workspace, such as a second worktree, whose startup sources the session has already read. */
+export function sameStartupNotice(directory: string): string {
+  return `The work reached the Open Forge workspace at ${directory}. Its startup context has the same text as the one this session already read, so it applies there too and isn't repeated.`;
+}
+
+/** The work reached another workspace, and some of its startup sources differ from what the session has read. */
+export function arrivalIntroduction(directory: string): string {
+  return `The work reached the Open Forge workspace at ${directory}. The startup sources that have the same text as the ones this session already read apply there too and aren't repeated. The sources below are different there and already read. Follow them for the files of that workspace.`;
+}
+
+/** The agent touched a file of another workspace while its own folder stayed where it was. */
+export function visitNotice(directory: string, differing: readonly string[]): string {
+  return withPaths(
+    `This file belongs to the Open Forge workspace at ${directory}. These startup sources there differ from what this session has read. Read them before you change files there:`,
+    differing,
+  );
+}
+
+/** Paths in notices are relative, so a message about a workspace the agent isn't in says where they start. */
+export function elsewhereNotice(directory: string): string {
+  return `The paths in this message start at ${directory}.`;
+}
+
+export const unavailableNotice =
+  "This is an Open Forge workspace, but the plugin couldn't load its startup context, because the open-forge CLI is missing or failed. `open-forge --version` shows which. AGENTS.md describes how to load the context by hand.";
 
 function pathList(paths: readonly string[]): string {
   return paths.map((path) => `- ${path}`).join("\n");
@@ -48,6 +72,11 @@ export function ruleIntroduction(rules: readonly ResolvedSource[]): string {
 /** Rules found through a read arrive with the read's result, before any edit. */
 export function readRuleIntroduction(rules: readonly ResolvedSource[]): string {
   return `These Open Forge sources apply to the working files named beside them through their applyTo conditions. Follow them when you change or review these files.\n${ruleLines(rules)}`;
+}
+
+/** Rules for the working files whose text the session already read in another workspace, such as a second worktree. */
+export function repeatedRulesNotice(rules: readonly ResolvedSource[]): string {
+  return rules.length === 0 ? "" : `These Open Forge sources apply too. This session already read the same text in another workspace, so it isn't repeated:\n${ruleLines(rules)}`;
 }
 
 /** An on-demand source a rule check points at, with the working files it matches. */

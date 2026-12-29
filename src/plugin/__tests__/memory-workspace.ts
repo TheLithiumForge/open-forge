@@ -3,7 +3,9 @@ import type { PendingCondition, ResolvedSource } from "../context/context-result
 import type { OnDemandMatch } from "../context/on-demand-matches.ts";
 import type { ContextRequest } from "../context/open-forge-cli.ts";
 import { candidateSources } from "../context/pattern-prefilter.ts";
+import { hashText } from "../context/source-files.ts";
 import type { Workspace } from "../events/workspace.ts";
+import { agentsFolder } from "../workspace-path.ts";
 
 /** Paths and contents shaped like a small Open Forge workspace. */
 export const SourcePath = {
@@ -65,6 +67,11 @@ export type MemoryWorkspace = Workspace & {
 
 type Options = {
   readonly natives?: readonly string[];
+  /** Sources the harness loads elsewhere but not for this agent. */
+  readonly last?: readonly string[];
+  readonly visited?: boolean;
+  /** What the session read in its other workspaces, by path. */
+  readonly readElsewhere?: ReadonlyMap<string, string>;
   readonly budget?: number;
   /** Sources the CLI adds for a request with working files, after the startup set. */
   readonly rules?: (request: ContextRequest) => readonly string[];
@@ -98,8 +105,15 @@ export function memoryWorkspace(options: Options = {}): MemoryWorkspace {
     });
   return {
     directory: workspaceDirectory,
+    sourceFolders: [agentsFolder],
     budget: options.budget ?? generousBudget,
     natives: new Set(options.natives ?? [SourcePath.agents]),
+    last: new Set(options.last),
+    visited: options.visited ?? false,
+    isReadElsewhere: ({ path, hash }) => {
+      const text = options.readElsewhere?.get(path);
+      return text !== undefined && hashText(text) === hash;
+    },
     files,
     requests,
     conditionReads,

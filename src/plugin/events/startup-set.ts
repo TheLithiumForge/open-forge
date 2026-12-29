@@ -8,7 +8,7 @@ import { hashSources, type Workspace } from "./workspace.ts";
 export type StartupSet = {
   /** Every startup source, in loading order. */
   readonly sources: readonly ContextSource[];
-  /** The startup sources the harness doesn't load by itself. */
+  /** The startup sources the harness doesn't load by itself, in the order they go out. */
   readonly deliverable: readonly ContextSource[];
   /** Required rules whose applyTo conditions wait for a working file. */
   readonly pending: readonly PendingCondition[];
@@ -20,7 +20,8 @@ export function loadStartupSet(workspace: Workspace): StartupSet | undefined {
   if (result === undefined) {
     return undefined;
   }
-  const deliverable = result.sources.filter((source) => !workspace.natives.has(source.path));
+  const missing = result.sources.filter((source) => !workspace.natives.has(source.path));
+  const deliverable = [...missing.filter((source) => !workspace.last.has(source.path)), ...missing.filter((source) => workspace.last.has(source.path))];
   return { sources: result.sources, deliverable, pending: result.pendingConditions };
 }
 

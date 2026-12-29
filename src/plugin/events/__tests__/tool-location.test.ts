@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SourcePath, WorkingFile, workspaceDirectory } from "../../__tests__/memory-workspace.ts";
 import { agentsFolder } from "../../workspace-path.ts";
-import { isSourcePath, isOutsideAgentsFolder, workspacePaths } from "../tool-location.ts";
+import { isOutsideAgentsFolder, sourcePaths, workspacePaths } from "../tool-location.ts";
 
 const root = { directory: workspaceDirectory, cwd: workspaceDirectory };
 const dottedName = "..notes.md";
@@ -20,8 +20,14 @@ test("relative tool paths start at the tool's folder and allow names beginning w
 
 test("reading a non-Markdown agent file counts as neither a source read nor a working file read", () => {
   const files = [SourcePath.directives, `${agentsFolder}open-forge.json`, SourcePath.agents];
-  assert.deepEqual(files.filter(isSourcePath), [SourcePath.directives]);
+  assert.deepEqual(sourcePaths({ sourceFolders: [agentsFolder] }, files), [SourcePath.directives]);
   assert.deepEqual(files.filter(isOutsideAgentsFolder), [SourcePath.agents]);
+});
+
+test("a document in a registered folder is a source and a working file, so rules for documents still reach it", () => {
+  const document = "docs/guide.md";
+  assert.deepEqual(sourcePaths({ sourceFolders: [agentsFolder, "docs/"] }, [document, WorkingFile.readme]), [document]);
+  assert.ok(isOutsideAgentsFolder(document));
 });
 
 test("Git Bash and WSL drive paths on Windows resolve inside the same workspace", { skip: process.platform !== "win32" }, () => {

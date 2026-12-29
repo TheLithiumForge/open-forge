@@ -63,9 +63,9 @@ test("the rule check passes only loaded entrypoints from the task, since the CLI
   assert.deepEqual(workspace.requests.at(-1)?.sources, [SourcePath.csharpScope]);
 });
 
-test("a file with characters the shell could interpret is never checked", () => {
+test("a file whose name can't be passed to the CLI is never checked", () => {
   const workspace = memoryWorkspace({ rules: rulesForCsharp });
-  assert.deepEqual(checkRules(workspace, started(workspace), [`${WorkingFile.csharp}&x`], []).notices, []);
+  assert.deepEqual(checkRules(workspace, started(workspace), [`${WorkingFile.csharp}\n`], []).notices, []);
   assert.equal(workspace.requests.length, 0);
 });
 

@@ -48,11 +48,11 @@ src/plugin/
 
 Every hook registration runs one entry point, `node hook/hook.ts <harness> <event>`. The entry point normalizes the harness's input into one event model, runs that event's behavior, and renders the result in the harness's output shape. Harness differences stay in the input and output modules and in one delivery table.
 
-The plugin needs the CLI on `PATH` and Node.js 22.18 or later, which runs the TypeScript directly.
+The plugin needs the CLI on `PATH` and Node.js 22.18 or later, which runs the TypeScript directly. Its own `package.json` marks the files as ES modules, so a `package.json` in a folder above the installed plugin can't change how Node reads them.
 
 ## CLI Calls
 
-The plugin reuses CLI results for every Open Forge fact it delivers. It runs fixed command lines and reads their JSON:
+The plugin reuses CLI results for every Open Forge fact it delivers. It runs fixed commands and reads their JSON. Windows needs a shell to start npm's `open-forge.cmd`, so there a path from a tool call may hold only characters that `cmd.exe` reads literally inside double quotes, and any other file goes unchecked. macOS and Linux start the CLI without a shell, so every file name works. On Windows the commands also run with `NoDefaultCurrentDirectoryInExePath` set, so a program in the project folder never runs in place of the CLI.
 
 | Command                                                                         | Used for                                                                              | When                                                                     |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -76,11 +76,11 @@ The plugin uses the default `visible` mode of [`open-forge context --for`](../..
 | `session-start` | `SessionStart`     | `SessionStart`     | `sessionStart`        |
 | `prompt`        | `UserPromptSubmit` | `UserPromptSubmit` | `userPromptSubmitted` |
 | `before-tool`   | not registered     | `PreToolUse`       | never registered      |
-| `after-tool`    | `PostToolUse`      | `PostToolUse`      | `postToolUse`         |
+| `after-tool`    | `PostToolBatch`    | `PostToolUse`      | `postToolUse`         |
 | `subagent`      | `SubagentStart`    | not registered     | `subagentStart`       |
 | `pre-compact`   | `PreCompact`       | not registered     | not registered        |
 
-Copilot runs a failing `preToolUse` command as a denial of the tool call, so the plugin never registers it there. Claude Code delivers `PreToolUse` context together with the tool result, so `after-tool` covers the same moment without a second registration. Claude Code reads `PreCompact` output as instructions for its compaction summary, so `pre-compact` output goes to the summarizer and never carries notices for the agent. Copilot's built-in `general-purpose` agent fires no `subagentStart`, so `subagent` never runs for it.
+Claude Code runs `PostToolBatch` once after all tool calls of one step. `PostToolUse` runs once per call, at the same time for parallel calls, so files read together would each bring the same rule. The event has no matcher, so the hook also starts after steps without file or shell tools. It ends there without a CLI run. Copilot runs a failing `preToolUse` command as a denial of the tool call, so the plugin never registers it there. Claude Code delivers `PreToolUse` context together with the tool result, so `after-tool` covers the same moment without a second registration. Claude Code reads `PreCompact` output as instructions for its compaction summary, so `pre-compact` output goes to the summarizer and never carries notices for the agent. Copilot's built-in `general-purpose` agent fires no `subagentStart`, so `subagent` never runs for it.
 
 ## Delivery
 
@@ -129,7 +129,8 @@ For sources packed into a notice, the ledger records whole bodies as loaded and 
 The ledger is the plugin's only state. It records which Open Forge sources entered the session's context and how, so later events can tell what's already loaded, what changed, and what compaction removed.
 
 - **Location:** `<plugin data>/sessions/<session id>.json`, where the plugin data folder is the harness's `PLUGIN_DATA`, `CLAUDE_PLUGIN_DATA`, or `COPILOT_PLUGIN_DATA`. Events inside a subagent use a separate ledger, `<session id>--<agent id>.json`, keyed by the agent ID that Claude Code and Copilot report. Claude Code documents its data folder as `~/.claude/plugins/data/open-forge-open-forge/` and deletes it when the plugin is uninstalled. Codex and Copilot don't document a fixed path.
-- **Content:** the prompt count, a generation number that grows whenever a source is added, and one entry per source with its origin, the prompt it arrived in, and a hash of its content at that time. Sources a notice listed only by path have their own entries, with the origin of the delivery that listed them and their hash. It also holds:
+- **Several workspaces:** the file holds one ledger per workspace the session reached, and the workspace the session started in, because only there the harness loads instruction files by itself. The [session behavior](session-behavior.md#several-workspaces) defines how they work together. It also holds the time until which a failed CLI is left alone.
+- **Content of one ledger:** the prompt count, a generation number that grows whenever a source is added, and one entry per source with its origin, the prompt it arrived in, and a hash of its content at that time. Sources a notice listed only by path have their own entries, with the origin of the delivery that listed them and their hash. It also holds:
   - pending notices
   - the working files already checked for `applyTo` rules at a given generation
   - the on-demand sources a notice pointed at, each with the working files it named, cleared by compaction and a clear
@@ -146,11 +147,12 @@ The ledger is machine-optimized state under the [tool boundary](../architecture.
 
 A hook exits successfully when it can't provide context. The fallback depends on the event and the failed operation.
 
-- Outside an Open Forge workspace, every event does nothing. The workspace is the nearest folder at or above the agent's current folder that holds the loader, so an agent that moved into a subfolder is still inside it.
+- Outside an Open Forge workspace, every event does nothing. The workspace is the nearest folder at or above the agent's current folder that holds the loader, in the context folder its settings name or in `.agents`, so an agent that moved into a subfolder is still inside it.
 - If the startup lookup fails, `session-start` tells the agent to follow `AGENTS.md` and keeps any existing ledger. A failed Context rule lookup leaves the files unchecked for a later attempt. A failed Index lookup leaves the navigation check pending for the next prompt.
 - Unreadable hook input uses the process's working directory and the session ID `unknown`.
 - The plugin reads or hashes a file only when its real path stays inside the workspace's real root, as the CLI requires. A source that now resolves through a symbolic link or junction to a place outside the workspace counts as missing, so compaction never restores it and the next prompt reports it gone.
-- A CLI result counts only when its `status` says the request was answered: `completed`, `completed-with-warnings`, or `incomplete`, exit codes 0, 2, and 3. A `failed`, `invalid-input`, `blocked`, or `cancelled` result, exit codes 1, 4, 5, and 130, is a failed lookup even when its `data` looks like an empty answer. So is a run that can't start, times out, or prints more than 16 MiB. The plugin caches nothing from a failed lookup and asks again when it next needs the answer.
+- A CLI result counts only when its `status` says the request was answered: `completed`, `completed-with-warnings`, or `incomplete`, exit codes 0, 2, and 3. A `failed`, `invalid-input`, `blocked`, or `cancelled` result, exit codes 1, 4, 5, and 130, is a failed lookup even when its `data` looks like an empty answer. So is a run that can't start, times out, or prints more than 16 MiB. The plugin caches nothing from a failed lookup.
+- After a run that couldn't start, timed out or printed no JSON, tool calls leave the CLI alone for five minutes. The next prompt or session event tries it again at once. A refused request is an answer, so it doesn't pause anything.
 
 ## Evidence
 
@@ -159,7 +161,7 @@ A hook exits successfully when it can't provide context. The fallback depends on
 - A simulated session through the real hook entry and CLI covered every event for all three harnesses: startup delivery, rules delivered once per file, change notices, the Copilot queue, compaction releasing an earlier rule, and a Copilot subagent.
 - In this repository, a simulated Claude Code `Read` of `package.json` delivered the build and delivery Map through its `applyTo` condition. The first check took 2.6 seconds, including the one Find run. Later reads that no unloaded condition could match took about 170 milliseconds without a CLI run. A Codex shell read and a Copilot `view` of the same file delivered the same rule.
 - Unit tests against a simulated CLI cover on-demand pointers. A live run in a scratch workspace used the real hook and a locally built CLI. The first read of a matching file produced one pointer. After the agent read that scope, an edit delivered its #LoadNow rule.
-- Claude Code's validator accepts the plugin and the marketplace. A live Claude Code session isn't verified.
+- On 2026-12-29, on Windows, scripted sessions ran the real Claude Code 2.1.270 and 2.1.358 with the plugin, the real CLI and a stand-in for the model. `PostToolBatch` ran once for three parallel reads, for a single call, and inside an Explore subagent with its agent ID and type, and the rule reached the model once. A second worktree with the same rules cost one line, and one with a changed rule named only that file. A version of the plugin with one record per workspace had been in daily use in Claude Code since 2026-12-25.
 - The Copilot hook commands run in Windows PowerShell 5, PowerShell 7, and Git Bash. A live Copilot session isn't verified.
 
 The [session behavior](session-behavior.md) defines what each event does. The user guide's [support comparison](../../../../../src/docusaurus/docs/plugin/support.md) presents the same harness differences for readers, and its [troubleshooting page](../../../../../src/docusaurus/docs/plugin/troubleshooting.md) turns this failure behavior and the ledger location into checks for users.

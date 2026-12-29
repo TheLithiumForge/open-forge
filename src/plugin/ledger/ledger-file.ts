@@ -1,6 +1,7 @@
 import type { ConditionedSource } from "../context/applicability.ts";
 import { isRecord, isString, type JsonRecord } from "../json/json-value.ts";
-import { ledgerSchemaVersion, SourceOrigin, type Ledger, type ListedSource, type LoadedSource } from "./ledger.ts";
+import { SourceOrigin, type Ledger, type ListedSource, type LoadedSource } from "./ledger.ts";
+import { sessionSchemaVersion, type SessionRecord } from "./session-record.ts";
 
 const origins: readonly SourceOrigin[] = Object.values(SourceOrigin);
 
@@ -54,9 +55,8 @@ function isConditions(value: unknown): value is readonly ConditionedSource[] | n
   return value === null || (Array.isArray(value) && value.every(isConditionedSource));
 }
 
-/** Read a ledger file's JSON. Anything unexpected yields undefined, and the session starts fresh. */
-export function parseLedger(value: unknown): Ledger | undefined {
-  if (!isRecord(value) || value["schemaVersion"] !== ledgerSchemaVersion) {
+function parseLedger(value: unknown): Ledger | undefined {
+  if (!isRecord(value)) {
     return undefined;
   }
   const { prompt, generation, sources, listed, pointed, checked, conditions, rereads, pending, sourcesEdited } = value;
@@ -70,5 +70,19 @@ export function parseLedger(value: unknown): Ledger | undefined {
   const parsedListed = listedSources(listed);
   return parsedSources === undefined || parsedListed === undefined
     ? undefined
-    : { schemaVersion: ledgerSchemaVersion, prompt, generation, sources: parsedSources, listed: parsedListed, pointed, checked, conditions, rereads, pending, sourcesEdited };
+    : { prompt, generation, sources: parsedSources, listed: parsedListed, pointed, checked, conditions, rereads, pending, sourcesEdited };
+}
+
+/** Read a session file's JSON. Anything unexpected yields undefined, and the session starts fresh. */
+export function parseSession(value: unknown): SessionRecord | undefined {
+  if (!isRecord(value) || value["schemaVersion"] !== sessionSchemaVersion || !isRecord(value["workspaces"])) {
+    return undefined;
+  }
+  const { startedIn, cliPausedUntil } = value;
+  if ((startedIn !== null && !isString(startedIn)) || typeof cliPausedUntil !== "number") {
+    return undefined;
+  }
+  const entries = Object.entries(value["workspaces"]).map(([directory, ledger]) => [directory, parseLedger(ledger)] as const);
+  const workspaces = entries.flatMap(([directory, ledger]) => (ledger === undefined ? [] : [[directory, ledger] as const]));
+  return workspaces.length === entries.length ? { schemaVersion: sessionSchemaVersion, startedIn, workspaces: Object.fromEntries(workspaces), cliPausedUntil } : undefined;
 }

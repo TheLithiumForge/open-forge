@@ -24,9 +24,9 @@ The [harness plugin](index.md) runs the same behavior in Claude Code, Codex, and
 | Instructions for the compaction summary  | Yes                                  | Not yet                         | Not yet                                                                           |
 | Subagents                                | Startup set and the parent's sources | Not yet                         | Startup set and the parent's sources, except the built-in `general-purpose` agent |
 | Skills                                   | Yes                                  | Yes                             | Yes                                                                               |
-| Checked in a live session                | Not yet                              | Yes                             | Not yet                                                                           |
+| Checked in the real harness              | Yes                                  | Yes                             | Not yet                                                                           |
 
-"Not yet" means the plugin doesn't register that hook for the harness, because nobody has verified how the harness handles its output. Codex restores context after compaction through the same session-start hook as a new session, which its documentation runs with source `compact`. The live Codex session covered startup context, skills, and rules on edits. Rules on reads, and every Claude Code and Copilot row, come from documentation and from simulated sessions through the real hook and CLI.
+"Not yet" means the plugin doesn't register that hook for the harness, because nobody has verified how the harness handles its output. Codex restores context after compaction through the same session-start hook as a new session, which its documentation runs with source `compact`. The live Codex session covered startup context, skills, and rules on edits. In Claude Code, scripted sessions covered startup context, rules for files read together, an Explore subagent, and a second worktree. The other rows come from documentation and from simulated sessions through the real hook and CLI.
 
 ## How each harness reads and edits files
 
@@ -35,6 +35,8 @@ The plugin learns which files the agent touched from the tool call:
 - **Claude Code:** `Read` for reads. `Edit`, `Write`, `MultiEdit`, and `NotebookEdit` for edits. Files named in `Bash` and `PowerShell` commands count as reads.
 - **Codex:** no separate read tool, so files named in shell commands count as reads. `apply_patch` edits every file its patch adds, updates, deletes, or moves.
 - **GitHub Copilot:** `view`, and `str_replace_editor` with its `view` command, for reads. `edit`, `create`, `apply_patch`, and the other `str_replace_editor` commands for edits. Files named in `bash` and `powershell` commands count as reads.
+
+Claude Code reports all tool calls of one step together. If the agent reads five TypeScript files at once, the TypeScript rule arrives once, labeled with all five.
 
 A file named in a shell command counts only when it exists in the workspace. Words with glob or variable characters, such as `src/*.cs`, are skipped. For an Open Forge source, a shell command counts as a read only when its output shows the source's whole text. Naming the source, as in `git status -- <path>`, doesn't count.
 

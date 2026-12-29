@@ -5,12 +5,14 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { loaderPath } from "../../context/open-forge-cli.ts";
+import { loaderName } from "../../context/workspace-layout.ts";
 import { Harness, PluginEvent } from "../../harness.ts";
 import { unavailableNotice } from "../../notices/notice-text.ts";
+import { agentsFolder } from "../../workspace-path.ts";
 import { hookEventName } from "../hook-output.ts";
 
 const hookEntry = join(dirname(fileURLToPath(import.meta.url)), "..", "hook.ts");
+const loaderPath = agentsFolder + loaderName;
 const subfolder = join("src", "nested");
 const sessionId = "session-1";
 const blockingFile = "not-a-folder";
@@ -46,7 +48,7 @@ test("a hook started below the workspace root still delivers, also when the ledg
     writeFileSync(join(workspace, loaderPath), "");
     mkdirSync(join(workspace, subfolder), { recursive: true });
     assert.deepEqual(JSON.parse(runHook(workspace, join(workspace, subfolder))), {
-      hookSpecificOutput: { hookEventName: hookEventName[PluginEvent.sessionStart], additionalContext: unavailableNotice },
+      hookSpecificOutput: { hookEventName: hookEventName[Harness.claude][PluginEvent.sessionStart], additionalContext: unavailableNotice },
     });
   });
 });

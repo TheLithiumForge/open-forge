@@ -8,6 +8,11 @@ const currentDirectoryPrefix = "./";
 /** Claude Code starts these built-in subagents without `CLAUDE.md`. */
 const agentsWithoutClaudeFile: ReadonlySet<string> = new Set(["Explore", "Plan"]);
 
+/** Whether the harness gives this agent the project's own instruction files. `subagentType` names the subagent, if any. */
+export function readsInstructionFiles(harness: Harness, subagentType: string | undefined): boolean {
+  return harness !== Harness.claude || subagentType === undefined || !agentsWithoutClaudeFile.has(subagentType);
+}
+
 /** Paths a `CLAUDE.md` imports with standalone `@path` lines. */
 export function claudeImports(claudeText: string): readonly string[] {
   return claudeText
@@ -18,14 +23,14 @@ export function claudeImports(claudeText: string): readonly string[] {
 }
 
 /**
- * Startup sources the harness already puts in context without the plugin.
- * Claude Code loads what `CLAUDE.md` imports, except in its Explore and Plan
- * subagents, so `subagentType` names the subagent the event is for. Codex and Copilot read `AGENTS.md`.
+ * Startup sources the harness puts in context without the plugin, in the
+ * workspace where the session starts. Claude Code loads what `CLAUDE.md`
+ * imports. Codex and Copilot read `AGENTS.md`.
  */
-export function nativelyLoadedPaths(harness: Harness, claudeText: string | undefined, subagentType?: string): ReadonlySet<string> {
+export function nativelyLoadedPaths(harness: Harness, claudeText: string | undefined): ReadonlySet<string> {
   switch (harness) {
     case Harness.claude:
-      return new Set(claudeText === undefined || (subagentType !== undefined && agentsWithoutClaudeFile.has(subagentType)) ? [] : claudeImports(claudeText));
+      return new Set(claudeText === undefined ? [] : claudeImports(claudeText));
     case Harness.codex:
     case Harness.copilot:
       return new Set([agentsFile]);

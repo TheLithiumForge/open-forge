@@ -28,11 +28,8 @@ export type ListedSource = {
   readonly hash: string;
 };
 
-export const ledgerSchemaVersion = 4;
-
-/** The plugin's record of one session. It is disposable and never a source of meaning. */
+/** What one session holds of one workspace. It is disposable and never a source of meaning. */
 export type Ledger = {
-  readonly schemaVersion: typeof ledgerSchemaVersion;
   readonly prompt: number;
   /** Grows whenever a source is added, so earlier applyTo checks can be redone. */
   readonly generation: number;
@@ -64,7 +61,6 @@ export type HashedSource = {
 
 export function emptyLedger(): Ledger {
   return {
-    schemaVersion: ledgerSchemaVersion,
     prompt: 0,
     generation: 0,
     sources: {},

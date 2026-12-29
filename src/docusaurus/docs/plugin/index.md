@@ -13,7 +13,7 @@ The plugin holds no Open Forge meaning. Everything it delivers comes from your w
 
 - The [`open-forge` CLI](../getting-started/installation.md) on the `PATH` that your harness sees. Check it with `open-forge --version`.
 - Node.js 22.18 or later on the same `PATH`. The hooks use `node` to run TypeScript directly. Check it with `node --version`.
-- An Open Forge workspace. The plugin does nothing outside a folder that has `.agents/loader.md` at or above the agent's current folder, so it's safe to leave on for every project.
+- An Open Forge workspace. The plugin looks for the loader at or above the agent's current folder, in `.agents` or in the [context folder](../getting-started/installation.md#choose-the-context-folder) you chose. Outside a workspace it does nothing, so it's safe to leave on for every project.
 
 ## Install
 
@@ -75,8 +75,9 @@ The change applies from the next session. To remove the marketplace too, run `cl
 - **Change notices.** The agent hears which sources it read have changed or been deleted since, so it doesn't keep following an old version.
 - **Stale navigation.** After the agent edits sources, the plugin reports generated `Entries` that `open-forge index` would still change.
 - **Compaction that keeps the right things.** After compaction, the startup set comes back with the sources from the latest prompt. Older sources are listed by path, so the agent can read one again if the work returns to it.
-- **Subagents.** A subagent gets the startup set and the paths of what its parent loaded.
-- **Skills.** `install` previews and applies an Essentials install after you confirm the plan. `context` loads the rules for specific files. `remember` saves an outcome in the right Memory record. The agent uses a skill when a request fits it, and you can also ask for one by its full name, such as `open-forge:install`.
+- **Subagents.** A subagent gets the startup set and the paths of what its parent loaded. Claude Code starts its Explore and Plan agents without your `CLAUDE.md`, so the plugin gives them those files too.
+- **Worktrees and other projects.** When the work moves to a second worktree, the plugin compares its rules with what the session has already read. If they're the same, you get one line. If one rule is different there, only that rule arrives.
+- **Skills.** `install` previews and applies the recommended Minimal install after you confirm the plan. `context` loads the rules for specific files. `remember` saves an outcome in the right Memory record. The agent uses a skill when a request fits it, and you can also ask for one by its full name, such as `open-forge:install`.
 
 Each harness supports these to a different degree. [What's supported where](support.md) compares them.
 
@@ -85,7 +86,8 @@ Each harness supports these to a different degree. [What's supported where](supp
 The plugin tries not to deliver anything twice:
 
 - It never delivers files the harness already loaded, such as the files your `CLAUDE.md` imports.
-- It delivers each `applyTo` rule once per session, however many matching files the agent touches.
+- It delivers each `applyTo` rule once per session, however many matching files the agent touches. Files read at the same time count together.
+- It compares text across worktrees, so a rule the session read in one worktree isn't sent again in the next.
 - It reads the workspace's `applyTo` conditions once per session. A file that no unloaded rule could match costs no CLI run.
 - It names each on-demand source by path, with its description, once per source and file until compaction or a clear. It never sends the source's text.
 - When sources don't all fit in one hook message, the rest are named by path for the agent to read. A named source isn't sent again unless it changes or compaction removes it.
