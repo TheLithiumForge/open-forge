@@ -7,19 +7,24 @@ description: The features that do the most work for particular kinds of users, s
 
 A few Open Forge features do most of the work, and which ones matter depends on how you work. E.g. on a shared codebase, Decisions keep the reason behind a change after the person who made it has moved on. Find the row that matches your situation.
 
-| If you...                                              | Look at                                                                          | Because                                                               |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Work on an existing codebase, or with other people     | [Decisions](#decisions-keep-the-why)                                             | The reason behind a change survives the person who made it            |
-| Keep docs elsewhere, in a wiki or ADRs                 | [Maps](#maps-point-dont-copy)                                                    | The agent is pointed to them without you copying anything             |
-| Write your team's docs yourself, in `docs/`            | [Your own docs](#your-own-docs-a-folder-you-keep)                                | The CLI maintains the folder, and you decide what's accepted          |
-| Share rules across several repos                       | [Libraries](#libraries-one-folder-many-repos)                                    | One shared folder is linked into place instead of copied              |
-| Have a large repository or a monorepo                  | [Scopes](#scopes-rules-only-where-they-apply)                                    | Specialized rules load only for the work that needs them              |
-| Change the shipped files to suit your team             | [Overwrite companions](#overwrite-companions-keep-your-tweaks)                   | Your changes survive every update                                     |
-| Switch between sessions, agents, or people             | [Checkpoints and Handoffs](#checkpoints-and-handoffs-resume-from-the-real-state) | Work can resume from its recorded state                               |
-| Want reviews and debugging done the same way each time | [Development workflows](#development-workflows-evidence-first)                   | The methods ask for evidence behind findings and a cause before a fix |
-| Care about user journeys                               | [Flows and Scenarios](#flows-and-scenarios-expected-versus-observed)             | What should happen stays apart from what did                          |
+| If you...                                              | Look at                                                                          | Because                                                                      |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Work on an existing codebase, or with other people     | [Decisions](#decisions-keep-the-why)                                             | The reason behind a change survives the person who made it                   |
+| Have rules that only matter for some files             | [Matching files](#matching-files-rules-that-arrive-in-time)                      | A rule loads when the work reaches its files                                 |
+| Use Claude Code, Codex or GitHub Copilot               | [Harness plugin](#harness-plugin-context-without-asking)                         | The right files arrive without the agent looking for them                    |
+| Keep explaining why some code looks odd                | [Linked code](#linked-code-the-reason-beside-it)                                 | A comment names the document with the reason, and the CLI finds broken links |
+| Want your agent to find code faster                    | [Code search](#code-search-set-up-in-one-step)                                   | One command installs a supported tool and shows what it changes first        |
+| Keep docs elsewhere, in a wiki or ADRs                 | [Maps](#maps-point-dont-copy)                                                    | The agent is pointed to them without you copying anything                    |
+| Write your team's docs yourself, in `docs/`            | [Your own docs](#your-own-docs-a-folder-you-keep)                                | The CLI maintains the folder, and you decide what's accepted                 |
+| Share rules across several repos                       | [Libraries](#libraries-one-folder-many-repos)                                    | One shared folder is linked into place instead of copied                     |
+| Have a large repository or a monorepo                  | [Scopes](#scopes-rules-only-where-they-apply)                                    | Specialized rules load only for the work that needs them                     |
+| Change the shipped files to suit your team             | [Overwrite companions](#overwrite-companions-keep-your-tweaks)                   | Your changes survive every update                                            |
+| Switch between sessions, agents, or people             | [Checkpoints and Handoffs](#checkpoints-and-handoffs-resume-from-the-real-state) | Work can resume from its recorded state                                      |
+| Want reviews and debugging done the same way each time | [Development workflows](#development-workflows-evidence-first)                   | The methods ask for evidence behind findings and a cause before a fix        |
+| Care about user journeys                               | [Flows and Scenarios](#flows-and-scenarios-expected-versus-observed)             | What should happen stays apart from what did                                 |
+| Want to try it without getting stuck                   | [Export and uninstall](#export-and-uninstall-leave-with-your-files)              | Everything you wrote stays when Open Forge goes                              |
 
-Maps, scopes and overwrite companions are part of the base Framework. Outside routes and Libraries come with the CLI. The others come from optional Extensions: Decisions and Checkpoints from [Planning](extensions/planning.md), Handoffs from [Observations and Handoffs](extensions/observations-and-handoffs.md), the workflows from [Development](extensions/development.md), and Flows and Scenarios from the [package of the same name](extensions/scenarios.md).
+Rules for matching files, Maps, scopes and overwrite companions are part of the base Framework. Linked code, code search, outside routes, Libraries, export and uninstall come with the CLI, and the harness plugin is an optional add-on to it. The others come from optional Extensions: Decisions and Checkpoints from [Planning](extensions/planning.md), Handoffs from [Observations and Handoffs](extensions/observations-and-handoffs.md), the workflows from [Development](extensions/development.md), and Flows and Scenarios from the [package of the same name](extensions/scenarios.md).
 
 ## Decisions: keep the why
 
@@ -55,6 +60,22 @@ At startup an agent sees that a Decisions category exists, because the Crystalli
 
 **How:** install [Planning](extensions/planning.md), then say "Record this as a Decision". A Decision records an accepted choice, so the Planning rules ask the agent to keep a choice you haven't accepted as a proposal until you do.
 
+## Matching files: rules that arrive in time
+
+Add `applyTo` to a rule, and it loads only when the work reaches one of its files. Your export rules stay out of the way while an agent edits your docs, and they're there before it changes the first export file. [Rules that follow your files](getting-started/rules-for-files.md) shows how to write one and check it.
+
+## Harness plugin: context without asking
+
+In Claude Code, Codex and GitHub Copilot, the optional plugin does the reading steps for the agent. The startup files come with your first message, and a rule with `applyTo` comes with the first file it matches. See [Harness plugin](plugin/index.md).
+
+## Linked code: the reason beside it
+
+A comment in your code can name the document that explains it, so the next person or agent sees why a line looks the way it does. `open-forge doctor` tells you when a link breaks, and `open-forge repair` fixes it after a move. See [Link code and docs](getting-started/link-code-and-docs.md).
+
+## Code search: set up in one step
+
+Open Forge can install a supported code search tool for your agent. It shows what the tool's own installer will change before you agree, runs it, then keeps your archived notes out of the search results. See [Developer tools](cli/tools.md).
+
 ## Maps: point, don't copy
 
 Maps are a Core category, so they're part of the base. A Map lists important sources, such as your docs folder, ADRs, API specs, or runbooks, and says when to read each one. The sources stay where they are and keep their own authority. That makes an existing project's knowledge reachable without moving or copying it. See [Maps](concepts/core-categories.md#maps).
@@ -86,6 +107,10 @@ The Development Extension adds these workflows, which run through the `use-workf
 ## Flows and Scenarios: expected versus observed
 
 The Flows and Scenarios Extension separates expectation from result. Write what should happen before anyone tries it, then record what actually happened in a separate Run Record. The demos use the same idea for their checks. See [Flows and Scenarios](extensions/scenarios.md).
+
+## Export and uninstall: leave with your files
+
+`open-forge uninstall` takes Open Forge out of a project and keeps what you wrote. `open-forge export` writes the same result to another folder, as plain Markdown if you want. See [Export or uninstall](getting-started/keep-your-documents.md).
 
 ## Also worth knowing
 

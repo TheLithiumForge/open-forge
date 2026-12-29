@@ -21,7 +21,7 @@ Install it, ask your agent to work as usual, and add only what makes the next ta
 
 ## Start using it
 
-Already have `AGENTS.md` or `CLAUDE.md`? Install adds a marked Open Forge section and keeps your existing text. It also creates the selected context files under `.agents/` by default. Save your current work before trying it. [Try it and undo a trial](getting-started/installation.md#try-it-and-undo-a-trial) explains how to use a separate clone and how to undo an install.
+Already have `AGENTS.md` or `CLAUDE.md`? Install adds a marked Open Forge section and keeps your existing text. It also creates the selected context files under `.agents/` by default. Save your current work before trying it. If it isn't for you, [uninstall](getting-started/keep-your-documents.md) takes it out again and keeps what you wrote.
 
 With Node.js 22.18 or later:
 
@@ -131,6 +131,7 @@ In Full Core, startup reads `AGENTS.md`, the loader and five entrypoints: Direct
 ## Where to go next
 
 - **New here?** Follow [Installation](getting-started/installation.md), then the [ten-minute guide](getting-started/ten-minute-guide.md). [New or existing project](getting-started/greenfield-and-brownfield.md) covers what to write down first in each case.
+- **Setting it up for your work?** [Choose your setup](getting-started/choose-your-setup.md) gives you the smallest setup for what you want your agent to do.
 - **Keeping your own docs?** Register the folder as described in [Your own docs](getting-started/your-own-docs.md), then [share it with your team](getting-started/share-with-your-team.md).
 - **Want to see it work?** Try a [demo](demos/index.md): build a small app from an idea, or add a feature to a half-built one.
 - **Wondering what's worth your attention?** The [Highlights](highlights.md) pick out the features that do the most work for particular kinds of users, starting with Decisions.
