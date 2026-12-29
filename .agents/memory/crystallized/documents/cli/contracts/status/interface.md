@@ -317,7 +317,7 @@ estimated tokens = ceiling(characters / 4)
 ```
 
 Human output uses `about` and can round the value for display. Structured
-output keeps the unrounded estimate and identifies the estimator. This estimate
+output keeps the unrounded estimate in `tokens`. This estimate
 is not a model tokenizer, billing amount, context-window guarantee, latency
 estimate, or provider-specific token count.
 

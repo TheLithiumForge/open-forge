@@ -1289,6 +1289,9 @@ Use it when `status` or another command reports `blocked`, `incomplete`, or
 `completed-with-warnings`. Diagnosis can show the next repair boundary, but it does not
 apply a proposal.
 
+Minimal JSON lists only errors and counts the warnings. Add `--detail standard` to
+list the warnings, or `--detail full` for informational findings too.
+
 Doctor gives one next action: safe Repair, eligible Index completion, a target choice, or a precise edit. It uses the same rename proof and protected-source rules as Repair. A missing generated Entries target is reported once as stale navigation. A clean Doctor prints no next step.
 
 ##### Link checks

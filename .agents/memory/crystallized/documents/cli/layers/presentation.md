@@ -216,7 +216,8 @@ native snapshot corpus and synthetic reports:
 - `debug` stdout equals `full` stdout, with diagnostics on stderr;
 - errors precede warnings, which precede infos, in text and JSON;
 - text and JSON at the same level list the same finding and effect identities in
-  the same order;
+  the same order, except that Doctor's minimal text also lists warnings that its
+  minimal JSON only counts;
 - human primary text has no legacy status/selection lines, internal omission
   labels, or retired planning headings;
 - generated text contains no JSON-style escaping outside the escaper's visible
