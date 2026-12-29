@@ -63,7 +63,9 @@ open-forge uninstall --remove-edited .agents/patterns/_patterns.md --dry-run
 
 ### A connected docs folder
 
-When you connected your docs, `open-forge index` added a short block with a `description` and `tags` to the pages that had none. Uninstall with `--strip metadata` to take it out again:
+If a README or an `index.md` of yours became the folder's list, uninstall keeps the file and takes out only the `## Entries` section that Open Forge added. If you wrote a line of your own in that section, it stays, and the result says so.
+
+When you connected your docs, `open-forge index` also added a short block with a `description` and `tags` to the pages that had none. Uninstall with `--strip metadata` to take it out again:
 
 ```sh
 open-forge uninstall --strip metadata --dry-run
@@ -96,7 +98,7 @@ Open Forge keeps a few things in your documents that only it needs. `--strip` ta
 | ------------- | --------------------------------------------------------------------------------- |
 | `metadata`    | Open Forge's keys at the top of a document, such as `description` and `applyTo`   |
 | `frontmatter` | The whole block at the top, with the keys of other tools                          |
-| `entrypoints` | The lists that Open Forge wrote for each folder, such as `_docs.md`               |
+| `entrypoints` | The lists that Open Forge wrote, such as `_docs.md` or the one in your README     |
 | `links`       | Links between documents, which become plain text. Links to websites and code stay |
 
 `--flatten docs` also moves the documents from the subfolders of `docs` into `docs` itself.

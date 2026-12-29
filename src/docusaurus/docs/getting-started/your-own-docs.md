@@ -1,43 +1,102 @@
 ---
 title: Your own docs
-description: Keep the documents your team writes in your own folders, let agents read them through the loader, and choose which ones are accepted sources.
+description: Connect the docs your team already has, so your agent finds the right page by its description and reads it in place.
 ---
 
 # Your own docs
 
-Open Forge reads the documents your team writes where they already live, so you don't have to move them into the context folder.
+Your agent can use the docs your team already has, right where they are.
 
-Agent context lives in the main root, `.agents` by default. Your documents can stay in folders such as `docs`, written by hand or with AI help. E.g. your team keeps its testing rules in `docs/testing.md`. You register `docs` as a route, the loader lists its catalogue, and a testing task reads the rules in place.
+E.g. your team keeps its testing rules in `docs/testing.md`. Connect `docs` once, and a testing task finds that page by its description and reads it in place. Nothing moves, and your team keeps writing in the same folder, by hand or with AI help.
 
-The loader asks agents to treat content as accepted only when you agree, or when a source you named for that question says so. Linking, tagging or reading a document doesn't count, and it doesn't give an agent permission to edit it. These are instructions the agent follows, so review its work as usual. [Mark accepted sources](#mark-accepted-sources) shows how to name them.
+## Include a folder
 
-## Two kinds of content
+The first install asks for a docs folder, so you can connect it right there. To connect a folder later:
 
-A workspace keeps two kinds of content apart:
+1. Include it. This adds one line to the loader and leaves your documents alone:
 
-- The main root - the context folder. It holds the loader, the Framework's rules and the agents' Memory.
-- Outside routes - folders you register, such as `docs`. They hold your team's own documents.
+   ```text
+   $ open-forge route include docs
+   Included 'docs'.
+     .agents/loader.md  replaced
+     .agents/open-forge.json  replaced
+     Catalogue: docs/README.md
+     Before: (no row)
+     After: - [Team handbook](../docs/README.md)
+     The catalogue doesn't list all of the folder's documents yet. open-forge index lists them.
+   Next: open-forge index
+   ```
 
-```text
-AGENTS.md
-.agents/           <- main root: loader, rules, Memory
-docs/              <- outside route: your own documents
-  _docs.md         <- its catalogue
-  testing.md
+2. List its pages:
+
+   ```text
+   $ open-forge index
+   Created 1 entrypoint and completed metadata in 3 files.
+     docs/api/rest.md  metadata completed, your content was kept
+     docs/setup.md  metadata completed, your content was kept
+     docs/testing.md  metadata completed, your content was kept
+     docs/api/_api.md  entrypoint created
+     docs/README.md  Added ## Entries
+   Next: open-forge doctor
+   ```
+
+3. Check the result with `git diff`, then commit it.
+
+Both commands take `--dry-run`, which shows the changes and writes nothing.
+
+The README of the folder now ends with the list that agents read:
+
+```md title="docs/README.md"
+# Team handbook
+
+Welcome. Read this first.
+
+## Entries
+
+- [Notes in ./docs/api](api/_api.md) - #Workspace
+- [Setup](setup.md) - #Workspace
+- [Testing](testing.md) - #Workspace
 ```
 
-You get documents into agent context in one of two ways:
+An agent picks a page by its description, and Index can only take that from the title. So say when to open the page. Change the block that Index added at the top, then run `open-forge index` again:
 
-| You want                                                     | Use            | What the CLI does afterwards                       |
-| ------------------------------------------------------------ | -------------- | -------------------------------------------------- |
-| One document to stay read-only input                         | File Include   | Lists it in the loader and reports it if it breaks |
-| Open Forge to maintain a safe existing folder where it lives | Folder Include | Maintains the folder's catalogue and files         |
+```md title="docs/testing.md"
+---
+description: Read before you write or change a test
+tags: [Testing]
+---
+```
 
-Folder registration is separate from the [main-root choice](installation.md#choose-the-context-folder), and it doesn't move files.
+The list then has the line `- [Read before you write or change a test](testing.md) - #Testing`.
+
+If you change your mind, `open-forge route exclude docs` disconnects the folder. It deletes no content, so the list and the blocks stay in your pages. If you want those gone too, revert the commit from step 3.
+
+## Changes to your files
+
+If the folder itself has no list, Include creates one, such as `docs/_docs.md`. After that, Index keeps your text and changes only what the lists need:
+
+| In your folder                                               | What Index does                                                                   |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| A README or an `index.md`                                    | Uses it as the folder's list and adds only `## Entries` at the end                |
+| A subfolder without a list                                   | Creates one named after the folder, such as `docs/api/_api.md`                    |
+| A page without a description                                 | Adds a short block at the top, with a description from the title and a tag        |
+| Your own lines under `## Entries`                            | Keeps them below its own                                                          |
+| A README that is alone in its folder                         | Leaves it alone until there's a page to list                                      |
+| A page it can't read, such as one with broken frontmatter    | Leaves it alone, names it and lists the rest                                      |
+| `node_modules` and whatever your `.gitignore` files name     | Leaves them out                                                                   |
+| A page that is a link, such as `docs/tool.md`                | Lists it by its file name and never writes through the link                       |
+| `tags: [Docs, getting started]` from your documentation site | Lists the page with `#Docs` and names the other tag, because a tag has no spaces |
+
+Two things are up to you later:
+
+- When you delete a page, delete its line in the list too. Doctor names the page and the list.
+- When the folder gets another list, e.g. you add `docs/_docs.md` beside the README, run `open-forge route include docs` again. The loader's line moves to it with its label, tags and conditions.
+
+If a site generator builds your docs, it might show `description` and `tags` to your readers. Choose the [scoped form](installation.md#choose-the-frontmatter-form) first, and Index writes its keys into a separate `open-forge` block. A page that already has its own `description` gets a `tags` line beside it in either form.
 
 ## Include a file
 
-The loader can list any text file in the workspace, including files outside the primary content locations. Run `route include` with the file:
+If you want only one document, include that file. It stays read-only input, and the CLI reports it if it goes missing:
 
 ```sh
 open-forge route include CONTRIBUTING.md --description "Contribution rules to follow" --tag LoadNow
@@ -49,78 +108,65 @@ That writes one line under the loader's `Entries`, which you can also write by h
 - [Contribution rules to follow](../CONTRIBUTING.md) - #LoadNow
 ```
 
-The included file follows these rules:
+These rules hold for an included file:
 
-- The line carries the description, tags and conditions, so the file needs no frontmatter. Another tool's frontmatter, such as a Cursor rule's `globs`, never decides when it loads.
+- It can be any text file in the workspace. The line has the description, tags and conditions, so the file needs no frontmatter. Another tool's frontmatter, such as a Cursor rule's `globs`, never decides when it loads.
 - A Markdown file with its own `## Entries`, such as `docs/_docs.md`, is followed as a catalogue.
-- File inclusion alone never makes the target writable. Retained authored lines keep their policy and mutual order.
-- `route include` records the files it adds under `roots` in `.agents/open-forge.json`, so `open-forge status` and `open-forge doctor` can report one whose line was removed or whose file went missing. The loader line still decides whether and how each file loads.
+- Including a file never makes it writable. Lines you wrote yourself keep their conditions and their order.
+- `route include` records the file under `roots` in `.agents/open-forge.json`, so `open-forge status` and `open-forge doctor` can report a file that is gone or lost its line. The loader's line still decides whether and how the file loads.
 - `open-forge route exclude CONTRIBUTING.md` removes the line and leaves the file alone. Deleting the line by hand has the same effect on what agents read.
-- Commands name these files by their path, such as `open-forge context ./CONTRIBUTING.md`.
-
-## Include a folder
-
-To maintain a whole folder, include the folder instead. At first installation, the install wizard can do this for one folder: it asks for a docs folder right after the context folder. For an existing installation, or another folder, preview the plan, then apply it:
-
-```sh
-open-forge route include docs --dry-run
-open-forge route include docs
-```
-
-This registers a safe existing directory under `outsideRoutes` in the settings. Include lists the folder's [catalogue](../concepts/routing.md#entrypoints) and keeps its bytes. If the folder has only `docs/README.md`, the loader points there. Run `open-forge index --dry-run` to preview its `## Entries`. If you start without a catalogue, Include creates `docs/_docs.md`. The separate `roots` list stays files only.
-
-Include never edits your documents, so the catalogue doesn't list them yet. Run `open-forge index` next:
-
-```sh
-open-forge index --dry-run
-open-forge index
-```
-
-Index adds a missing description and tags to each document, keeps your text and lists the documents. It leaves out `node_modules` and whatever your `.gitignore` files name below the folder. A page it can't read stays unchanged, and Index names it and lists the rest.
-
-A page can also be a link, such as `docs/tool/README.md` pointing to `packages/tool/README.md`. Index lists it by its file name and never writes through the link.
-
-Tags from your documentation site can stay as they are. A page with `tags: [Docs, getting started]` is listed with `#Docs`. Index names the tag it left out, because a tag has no spaces, and doesn't change the page.
-
-Registration lets the CLI find and maintain the folder's files. It grants no package ownership or permission. The Loader row still decides whether and when the branch loads. If you delete that row, the folder stays registered but unlisted, and maintaining it never adds the row back. `open-forge route exclude docs` removes the registration and its matching rows without deleting content.
-
-[Maintain a folder where it lives](../cli/flows.md#maintain-a-folder-where-it-lives) walks through registration, explicit Index and unlisted maintenance step by step.
-
-### Work inside the folder
-
-After registration, the CLI works inside the folder the same way it works in the main root. Use the actual filename in each source path. If the folder uses `README.md`, replace `./docs/_docs.md` below with `./docs/README.md`.
-
-```sh
-open-forge route create ./docs/testing.md --description "Team testing rules" --tag Testing --dry-run
-open-forge index ./docs/_docs.md --dry-run
-```
-
-Route create, init, update, move and remove, Index and Repair all work within the registration. A few rules keep that work bounded:
-
-- Index rebuilds each catalogue's line for a file or folder in the registration from that source's description, tags and `applyTo`, so keep them in its frontmatter. Your other lines under `## Entries`, such as a plain list or links that leave the folder, stay after those lines as you wrote them.
-- A folder has one catalogue. Next to `docs/_docs.md`, an `index.md`, `references.md` or `README.md` is an ordinary page.
-- If you add another catalogue later, Index tells you that the loader still names the old one. Run `open-forge route include docs` again to move the line. Its label, tags and conditions stay.
-- When you delete a page, its line stays in the folder's catalogue until you delete it. Doctor names the page and the catalogue.
-- Move stays inside one registration. The registered directory and its catalogue stay protected.
-- A required rewrite of foreign content blocks the complete Move or Remove plan.
-- Existing recognized compatibility anchors can stay in a registered tree. Source references keep the filename, such as `./docs/index.md`, and get no short IDs.
-- Folder names such as `memory` or `skills` don't get the standard category defaults. An outside `SKILL.md` stays ordinary Markdown.
-- The folder can hold scoped context, as [Scopes](../concepts/scopes.md) describes.
-
-### Status, Doctor and updates
-
-`status` reports each registered directory's availability and whether the loader lists it directly. `doctor` diagnoses the folder's structure and suggests only maintenance it can check.
-
-Install, configure, frontmatter conversion and Update keep your registrations and the rows you wrote for them, and they don't relist or restore an outside catalogue. An older CLI that doesn't know directory registrations doesn't maintain outside routes.
-
-[Outside routes](/guides/cli#outside-routes) in the CLI reference covers exact paths, unlisted folders and the safety limits.
+- Commands name the file by its path, such as `open-forge context ./CONTRIBUTING.md`.
 
 ## Mark accepted sources
 
-If you keep rules and facts in your own `docs/` folder instead of in `.agents`, include them like any other document. Then say in `AGENTS.md`, outside the marked section, which of them are accepted sources.
+An agent can read a document without relying on it. The loader asks agents to treat content as accepted only when you agree, or when a source you named for that question says so. Linking, tagging or reading a document doesn't count, and it doesn't give an agent permission to edit it. These are instructions the agent follows, so review its work as usual.
 
-You can also point agents at docs you don't want listed in the loader, such as a wiki, ADRs or API specs. A [Map](../concepts/core-categories.md#maps) says where each source lives and when to read it, and the sources keep their own authority.
+If you keep rules and facts in `docs/` instead of in `.agents`, say in `AGENTS.md`, outside the marked section, which documents are accepted sources.
 
-## Next
+You can also point agents at docs you don't want listed in the loader, such as a wiki, ADRs or API specs. A [Map](../concepts/core-categories.md#maps) says where each source lives and when to read it, and the sources stay the place to change those facts.
 
-[Share with your team](share-with-your-team.md) covers sharing a folder across repos through a Library, and sharing packages across teams through Extensions.
+## Two kinds of content
+
+A workspace keeps two kinds of content apart:
+
+- Main root - the context folder, `.agents` by default. It holds the loader, the Framework's rules and the agents' Memory.
+- Outside routes - the folders you include, such as `docs`. They hold your team's documents.
+
+```text
+AGENTS.md
+.agents/           <- main root: loader, rules, Memory
+docs/              <- outside route: your own documents
+  README.md        <- its catalogue, the list of what's inside
+  testing.md
+```
+
+Including a folder records it under `outsideRoutes` in the settings, while `roots` holds only files. The record lets the CLI find and maintain the files. It gives no package permission to write there, and it's separate from the [context folder you chose](installation.md#choose-the-context-folder).
+
+The loader's line still decides whether and when the folder loads. If you delete that line, the folder stays recorded but unlisted, and maintaining it never adds the line back.
+
+## Work inside the folder
+
+Once a folder is included, the CLI works there the same way as in the main root. Name each file with its path and filename:
+
+```sh
+open-forge route create ./docs/testing.md --description "Team testing rules" --tag Testing --dry-run
+open-forge index ./docs/README.md --dry-run
+```
+
+Route create, init, update, move and remove, Index and Repair all work inside an included folder, with these rules:
+
+- Index writes each line from the description, tags and `applyTo` in the page, so change them there.
+- A folder has one catalogue. Next to `docs/_docs.md`, an `index.md`, `references.md` or `README.md` is a normal page. [Routing](../concepts/routing.md#entrypoints) has the full order.
+- Move stays inside one included folder. The folder itself and its catalogue can't be moved or removed.
+- If a Move or Remove would need to change a file outside the folder, it stops before it writes anything.
+- A catalogue with an older name, such as `./docs/index.md`, can stay. Its references keep the filename and get no short ID.
+- Folder names such as `memory` or `skills` have no special meaning here. A `SKILL.md` in the folder is normal Markdown.
+- The folder can hold scoped context, as [Scopes](../concepts/scopes.md) describes.
+
+`open-forge status` shows whether each included folder is there and whether the loader lists it. `open-forge doctor` checks its structure and suggests only maintenance it can check.
+
+Install, configure, frontmatter conversion and Update keep your included folders and the lines you wrote for them. They don't list a folder again or restore its catalogue. An older CLI that doesn't know included folders doesn't maintain them.
+
+[Maintain a folder where it lives](../cli/flows.md#maintain-a-folder-where-it-lives) goes through these commands step by step, and [Outside routes](/guides/cli#outside-routes) in the CLI reference has the exact paths and safety limits.
+
+**Next:** [Share with your team](share-with-your-team.md) shows how several repos can use one folder through a Library, and how teams share packages through Extensions.

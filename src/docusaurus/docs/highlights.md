@@ -15,7 +15,7 @@ A few Open Forge features do most of the work, and which ones matter depends on 
 | Keep explaining why some code looks odd                | [Linked code](#linked-code-the-reason-beside-it)                                 | A comment names the document with the reason, and the CLI finds broken links |
 | Want your agent to find code faster                    | [Code search](#code-search-set-up-in-one-step)                                   | One command installs a supported tool and shows what it changes first        |
 | Keep docs elsewhere, in a wiki or ADRs                 | [Maps](#maps-point-dont-copy)                                                    | The agent is pointed to them without you copying anything                    |
-| Write your team's docs yourself, in `docs/`            | [Your own docs](#your-own-docs-a-folder-you-keep)                                | The CLI maintains the folder, and you decide what's accepted                 |
+| Write your team's docs yourself, in `docs/`            | [Your own docs](#your-own-docs-a-folder-you-keep)                                | Your agent finds them where they are, and you decide what's accepted         |
 | Share rules across several repos                       | [Libraries](#libraries-one-folder-many-repos)                                    | One shared folder is linked into place instead of copied                     |
 | Have a large repository or a monorepo                  | [Scopes](#scopes-rules-only-where-they-apply)                                    | Specialized rules load only for the work that needs them                     |
 | Change the shipped files to suit your team             | [Overwrite companions](#overwrite-companions-keep-your-tweaks)                   | Your changes survive every update                                            |
@@ -82,7 +82,7 @@ Maps are a Core category, so they're part of the base. A Map lists important sou
 
 ## Your own docs: a folder you keep
 
-Register a folder such as `docs` with `open-forge route include docs`, and it becomes an outside route. Your team writes its documents there by hand or with AI help. The CLI keeps the folder's catalogue and Entries current, and the loader still decides what loads. You say which documents are accepted sources, and the loader asks agents to rely only on those. See [Your own docs](getting-started/your-own-docs.md).
+Connect a folder such as `docs` with `open-forge route include docs`, and your agent finds each page by its description. Your team keeps writing there, by hand or with AI help. The README you already have can be the folder's list, and your text in it stays. You say which documents are accepted sources, and the loader asks agents to rely only on those. See [Your own docs](getting-started/your-own-docs.md).
 
 ## Libraries: one folder, many repos
 
