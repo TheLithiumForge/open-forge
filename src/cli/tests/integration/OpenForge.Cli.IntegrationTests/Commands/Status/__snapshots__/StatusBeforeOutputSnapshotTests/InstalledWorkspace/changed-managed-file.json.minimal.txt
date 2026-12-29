@@ -38,11 +38,11 @@
   "counts": {
     "routedFiles": 19,
     "startupFiles": 7,
-    "startupTokens": 3977,
+    "startupTokens": 3981,
     "mayLoadAgainFiles": 1,
     "mayLoadAgainTokens": 243,
-    "allTokens": 29903,
-    "startupShare": 13.29883289302076714710898572,
+    "allTokens": 31189,
+    "startupShare": 12.764013241741946343692137515,
     "rootCategories": 7,
     "entriesSectionsCurrent": 12,
     "entriesSectionsStale": 0,
@@ -70,15 +70,15 @@
       "startup": {
         "shipped": {
           "files": 7,
-          "characters": 15907,
-          "bytes": 15907,
-          "tokens": 3977
+          "characters": 15924,
+          "bytes": 15924,
+          "tokens": 3981
         },
         "current": {
           "files": 7,
-          "characters": 15907,
-          "bytes": 15907,
-          "tokens": 3977
+          "characters": 15924,
+          "bytes": 15924,
+          "tokens": 3981
         },
         "difference": {
           "files": 0,
@@ -95,11 +95,11 @@
       },
       "allRouted": {
         "files": 19,
-        "characters": 119611,
-        "bytes": 119612,
-        "tokens": 29903
+        "characters": 124756,
+        "bytes": 124757,
+        "tokens": 31189
       },
-      "startupShare": 13.29883289302076714710898572
+      "startupShare": 12.764013241741946343692137515
     },
     "extensions": [],
     "libraries": []
