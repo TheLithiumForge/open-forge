@@ -1,0 +1,5 @@
+Nothing to remove. No Open Forge installation is recorded here.
+Workspace: <workspace>
+  Info  .agents/open-forge.lock.json  Installation record is missing [uninstall.record-missing]
+         Open Forge files are still here. Delete them by hand, or restore '.agents/open-forge.lock.json' and run the command again.
+1 info.

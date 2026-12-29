@@ -1,6 +1,9 @@
+using OpenForge.Cli.Core.Commands.Export;
 using OpenForge.Cli.Core.Commands.Extension.Install;
 using OpenForge.Cli.Core.Commands.Index;
 using OpenForge.Cli.Core.Commands.Route.Remove;
+using OpenForge.Cli.Core.Commands.Uninstall;
+using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -35,6 +38,15 @@ public sealed class CliReportInvariantsTests
 
     private static readonly Regex VisibleEscapePattern = new(
         @"\\(?:n|r|t|u[0-9A-Fa-f]{4})",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    // One change of an uninstall or export plan, such as `  delete    CLAUDE.md  (nothing else was in it)`.
+    private static readonly Regex PlanLinePattern = new(
+        @"^  (?:delete|leave out) +(?<path>\S.*?)  \(",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex CountedPathsPattern = new(
+        @"^  (?:delete|leave out) +(?:(?<files>\d+) unchanged files? Open Forge installed)?(?: and )?(?:(?<folders>\d+) folders? left empty)?  \(--detail standard lists them\)$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     // This is the one code emitted by the merged packet that is named in the
@@ -733,9 +745,16 @@ public sealed class CliReportInvariantsTests
                 == CliReportVocabulary.Name(CliEffectKind.Section));
         }
 
+        var countedPaths = detail == "minimal" && command is UninstallDefinitions.CommandIdentity or ExportDefinitions.CommandIdentity
+            ? ReadCountedPaths(root, text, path) : new HashSet<string>(StringComparer.Ordinal);
         foreach (var effect in effects)
         {
             var effectPath = TextIdentity(RequiredString(effect, "path"));
+            if (countedPaths.Contains(effectPath))
+            {
+                continue;
+            }
+
             if (routeMoveCatalogueProjection && detail == "minimal")
             {
                 // The Route Move catalogue deliberately summarizes the
@@ -859,6 +878,30 @@ public sealed class CliReportInvariantsTests
             cursor = found + escapedPath.Length;
         }
     }
+
+    /// <summary>
+    /// Uninstall and export count the untouched files Open Forge installed and the folders left empty at minimal, instead
+    /// of listing them. No other change may be missing from the text, so the line has to give exactly the number of these
+    /// paths that the text leaves out. The JSON plan names every path at each detail level.
+    /// </summary>
+    private static HashSet<string> ReadCountedPaths(JsonElement root, string text, string path)
+    {
+        var lines = NormalizeLineEndings(text).Split('\n');
+        var listed = lines.Select(static line => PlanLinePattern.Match(line).Groups["path"].Value).ToHashSet(StringComparer.Ordinal);
+        var leftOut = Required(Required(root, "data"), "plan").EnumerateArray()
+            .Where(static entry => RequiredString(entry, "reason") is "framework" or "extension" or "empty-folder")
+            .Where(entry => !listed.Contains(CliText.Escape(RequiredString(entry, "path"))))
+            .ToArray();
+        var folders = leftOut.Count(static entry => RequiredString(entry, "reason") == "empty-folder");
+        var counted = lines.Select(static line => CountedPathsPattern.Match(line)).SingleOrDefault(static match => match.Success);
+        Assert.True(
+            ReadNumber(counted, "files") == leftOut.Length - folders && ReadNumber(counted, "folders") == folders,
+            $"The text counts \"{counted?.Value.Trim()}\", but leaves out {leftOut.Length - folders} files and {folders} folders in {path}.");
+        return leftOut.Select(static entry => TextIdentity(RequiredString(entry, "path"))).ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static int ReadNumber(Match? match, string name)
+        => match is not null && match.Groups[name].Success ? int.Parse(match.Groups[name].Value, CultureInfo.InvariantCulture) : 0;
 
     private static bool HeadlineRepresentsFinding(string headline, string message)
     {

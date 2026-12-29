@@ -87,7 +87,7 @@ internal static class StripResultFactory
             : $"'{path}' is a link. It stays, with everything behind it.", path);
 
     internal static StripFinding Kept(StripFindingCode code, StripKeptFile kept)
-        => Info(code, $"Kept '{kept.Path}' because {KeptBecause(kept)}.", kept.Path);
+        => Info(code, $"Kept '{kept.Path}' because {kept.Because}.", kept.Path);
 
     // The one wording for why an item stays. The finding and the report's Kept list both use it.
     internal static string KeptBecause(StripKeptFile kept)

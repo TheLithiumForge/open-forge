@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
-using OpenForge.Cli.Core.Framework.Workspace.Shared.Runtime;
 
 namespace OpenForge.Cli.Core.Commands.Stripping.Shared.Planning;
 
@@ -40,10 +39,6 @@ internal static class StripDocumentInventory
         return new StripInventory([.. files], [.. linked]);
     }
 
-    internal static bool IsSkippedDirectory(string name)
-        => string.Equals(name, WorkspaceLayoutNames.GitMetadataDirectoryName, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(name, WorkspaceRuntimePaths.DirectoryName, StringComparison.OrdinalIgnoreCase);
-
     private static void Walk(DirectoryInfo directory, string path, SortedSet<string> files, SortedSet<string> linked, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -56,7 +51,7 @@ internal static class StripDocumentInventory
             }
             else if (entry is DirectoryInfo nested)
             {
-                if (!IsSkippedDirectory(entry.Name))
+                if (!StripWorkspacePath.IsSkippedDirectory(entry.Name))
                 {
                     Walk(nested, child, files, linked, token);
                 }

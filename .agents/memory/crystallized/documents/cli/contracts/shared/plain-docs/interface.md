@@ -137,37 +137,37 @@ Text says in plain words why each change is in the plan. The `reason` and `parts
 
 `kept` lists each item the plan would normally remove or leave out and doesn't:
 
-| `reason`          | The item stays because                                                                         |
-| ----------------- | ---------------------------------------------------------------------------------------------- |
-| `differs`         | it differs from what this version installs                                                     |
-| `own-entries`     | it has a line under `Entries` that `index` wouldn't write                                      |
-| `not-compared`    | this version no longer ships it, or the source of its Extension is missing                     |
-| `unclear-section` | its Open Forge section has no clear start and end                                              |
-| `unconfirmed`     | Open Forge can't confirm it wrote the entrypoint                                               |
-| `unreadable`      | it can't be read as a text file                                                                |
-| `not-deleted`     | the folder couldn't be deleted                                                                 |
-| `recovery-data`   | the runtime folder holds recovery data                                                         |
-| `link`            | the runtime folder is a link or holds one                                                      |
+| `reason`          | The item stays because                                                     |
+| ----------------- | -------------------------------------------------------------------------- |
+| `differs`         | it differs from what this version installs                                 |
+| `own-entries`     | it has a line under `Entries` that `index` wouldn't write                  |
+| `not-compared`    | this version no longer ships it, or the source of its Extension is missing |
+| `unclear-section` | its Open Forge section has no clear start and end                          |
+| `unconfirmed`     | Open Forge can't confirm it wrote the entrypoint                           |
+| `unreadable`      | it can't be read as a text file                                            |
+| `not-deleted`     | the folder couldn't be deleted                                             |
+| `recovery-data`   | the runtime folder holds recovery data                                     |
+| `link`            | the runtime folder is a link or holds one                                  |
 
 ## Shared Errors
 
 These codes carry the command's prefix, `uninstall.` or `export.`:
 
-| Code                    | Meaning                                                                               |
-| ----------------------- | ------------------------------------------------------------------------------------- |
-| `invalid-input`         | A part, flatten folder, named edited file or other input is invalid.                  |
-| `workspace-unavailable` | The layout, or for an export a document the copy needs, cannot be read safely.        |
-| `ownership-unavailable` | The settings or the ownership lock cannot be read. The message names the file.        |
-| `library-attached`      | A Library is attached. Detach it first.                                               |
-| `target-unavailable`    | Information. An owned target can't be read or compared, so it stays.                  |
-| `edited-kept`           | Information. A managed file or section that differs from this version stays.          |
-| `document-unsupported`  | Information. A document, link or comment can't be edited safely and stays.            |
-| `flatten-collision`     | Two documents, or a document and an existing file, would share a flattened name.      |
-| `frontmatter-kept`      | Information. The opening text can't be read as YAML or edited safely and stays.       |
-| `entrypoint-kept`       | Information. The entrypoint has handwritten entries or its source is uncertain.       |
-| `links-without-target`  | Information. Links that stay lead to files or folders the plan removes.               |
-| `linked-file-skipped`   | Information. A symbolic link or junction was left unchanged.                          |
-| `interrupted`           | The run was cancelled.                                                                |
+| Code                    | Meaning                                                                          |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| `invalid-input`         | A part, flatten folder, named edited file or other input is invalid.             |
+| `workspace-unavailable` | The layout, or for an export a document the copy needs, cannot be read safely.   |
+| `ownership-unavailable` | The settings or the ownership lock cannot be read. The message names the file.   |
+| `library-attached`      | A Library is attached. Detach it first.                                          |
+| `target-unavailable`    | Information. An owned target can't be read or compared, so it stays.             |
+| `edited-kept`           | Information. A managed file or section that differs from this version stays.     |
+| `document-unsupported`  | Information. A document, link or comment can't be edited safely and stays.       |
+| `flatten-collision`     | Two documents, or a document and an existing file, would share a flattened name. |
+| `frontmatter-kept`      | Information. The opening text can't be read as YAML or edited safely and stays.  |
+| `entrypoint-kept`       | Information. The entrypoint has handwritten entries or its source is uncertain.  |
+| `links-without-target`  | Information. Links that stay lead to files or folders the plan removes.          |
+| `linked-file-skipped`   | Information. A symbolic link or junction was left unchanged.                     |
+| `interrupted`           | The run was cancelled.                                                           |
 
 Messages follow the shared families:
 

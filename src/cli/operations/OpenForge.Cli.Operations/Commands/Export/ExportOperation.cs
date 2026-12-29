@@ -4,7 +4,6 @@ using OpenForge.Cli.Core.Commands.Stripping;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
-using OpenForge.Cli.Core.Commands.Stripping.Shared.Planning;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.Core.Shell.Pipeline.Models.Operation;
@@ -127,7 +126,7 @@ internal sealed class ExportOperation(ExportFileList files)
             return $"'{destination}' holds the project. Choose a new or empty folder outside it.";
         }
 
-        if (Path.GetRelativePath(project, folder).Split(Path.DirectorySeparatorChar).Any(StripDocumentInventory.IsSkippedDirectory))
+        if (Path.GetRelativePath(project, folder).Split(Path.DirectorySeparatorChar).Any(StripWorkspacePath.IsSkippedDirectory))
         {
             return $"'{destination}' is where Git or Open Forge keeps its own data. Choose a new or empty folder, ideally outside the project.";
         }

@@ -8,6 +8,7 @@ using OpenForge.Cli.Core.Framework.Mutation.Models.Filesystem.Files;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.IntegrationTests.Commands.Uninstall;
+using OpenForge.Cli.TestSupport.Snapshots;
 
 namespace OpenForge.Cli.IntegrationTests.Commands.Stripping;
 
@@ -66,7 +67,7 @@ public sealed class StripApplicationIntegrationTests
         Assert.True(Path.Exists(result.RecoveryPath));
         Assert.Equal(plan.Entries.Single(entry => entry.Path == Note).After, Hash(workspace, Note));
         Assert.Equal(changed, workspace.Read(Other));
-        UninstallOutputSnapshotTests.MatchText(result, "stopped");
+        CommandOutputSnapshot.MatchDetailSnapshot(UninstallOutputSnapshotTests.ReadText(result, "stopped"));
 
         // The suggested command finishes what the first run left.
         var rerun = await workspace.UninstallAsync(request);

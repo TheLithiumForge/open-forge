@@ -1,7 +1,15 @@
+using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
+using OpenForge.Cli.Core.Framework.Workspace.Shared.Runtime;
+
 namespace OpenForge.Cli.Core.Commands.Stripping;
 
 internal static class StripWorkspacePath
 {
+    // Git metadata and runtime storage are never part of a plan or a copy.
+    internal static bool IsSkippedDirectory(string name)
+        => string.Equals(name, WorkspaceLayoutNames.GitMetadataDirectoryName, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(name, WorkspaceRuntimePaths.DirectoryName, StringComparison.OrdinalIgnoreCase);
+
     // Reads every component below the root, because Git for Windows lists the files inside a junction as ordinary
     // paths. The first linked component is the link to report. A missing component means Git still lists a tracked
     // file that was deleted from the work tree.
