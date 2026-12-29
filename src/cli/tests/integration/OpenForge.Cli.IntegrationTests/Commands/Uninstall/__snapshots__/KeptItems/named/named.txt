@@ -1,0 +1,18 @@
+Would remove Open Forge with 10 changes.
+Workspace: <workspace>
+  delete    4 unchanged files Open Forge installed and 1 folder left empty  (--detail standard lists them)
+  delete    .agents/directives/_directives.md  (named with --remove-edited)
+  delete    .agents/open-forge.json  (Open Forge's settings)
+  delete    .agents/open-forge.lock.json  (Open Forge's record of what it installed)
+  rewrite   AGENTS.md  (only Open Forge's section goes, your text stays)
+  delete    .open-forge-state  (Open Forge's runtime data)
+Your own files stay: 2 under .agents, 1 under docs  (--detail standard lists them)
+Kept:
+  .agents/notes/guide.md because the source of the Extension 'team-notes' is missing or no longer has it
+  CLAUDE.md because its Open Forge section has no clear start and end
+  docs/_docs.md because it has a line under Entries that Open Forge wouldn't write
+To remove a kept file anyway, name it with --remove-edited.
+Remove the Open Forge section in CLAUDE.md by hand.
+No files were changed.
+7 files deleted, 1 file rewritten, 2 folders deleted, 3 kept, 3 infos.
+Next: open-forge uninstall --remove-edited .agents/directives/_directives.md --workspace <workspace> --automatic

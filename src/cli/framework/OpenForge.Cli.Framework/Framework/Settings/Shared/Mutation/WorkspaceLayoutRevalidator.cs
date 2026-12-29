@@ -16,10 +16,21 @@ internal sealed class WorkspaceLayoutRevalidator(PhysicalPathResolver paths)
         WorkspaceLockLease lease,
         WorkspaceLayoutRead observation,
         CancellationToken cancellationToken)
+        => observation.State is WorkspaceLayoutReadState.Ready or WorkspaceLayoutReadState.Uninstalled
+            ? await ValidateUnchangedAsync(lease, observation, cancellationToken).ConfigureAwait(false)
+            : MutationValidationResult.Blocked("The planned workspace layout is not ready for mutation.");
+
+    /// <summary>
+    /// Checks only that nothing changed since the observation. Uninstall uses it directly, because its plan already
+    /// keeps or skips every host, folder and link the observation reports as a problem.
+    /// </summary>
+    internal async ValueTask<MutationValidationResult> ValidateUnchangedAsync(
+        WorkspaceLockLease lease,
+        WorkspaceLayoutRead observation,
+        CancellationToken cancellationToken)
     {
         if (cancellationToken.IsCancellationRequested) return MutationValidationResult.Cancelled();
-        if (observation.State is not (WorkspaceLayoutReadState.Ready or WorkspaceLayoutReadState.Uninstalled)
-            || observation.Layout is not { } layout)
+        if (observation.Layout is not { } layout)
             return MutationValidationResult.Blocked("The planned workspace layout is not ready for mutation.");
         if (!lease.IsHeldFor(layout.Workspace))
             return MutationValidationResult.Blocked("Layout revalidation requires the held physical-workspace lease.");

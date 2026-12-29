@@ -26,6 +26,9 @@ internal sealed record RouteInspectFileEnumeration
     internal RouteInspectMatchingFilesReason? Failure { get; }
     internal int SkippedIgnoreLines { get; }
 
+    // Folders the workspace walk passed over because they are Git repositories of their own. Git lists them itself.
+    internal ImmutableArray<string> NestedRepositories { get; init; } = [];
+
     internal static RouteInspectFileEnumeration Success(RouteInspectMatchingFilesScope scope, IEnumerable<string> paths, int skippedIgnoreLines = 0)
     {
         ArgumentNullException.ThrowIfNull(paths);

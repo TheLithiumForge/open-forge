@@ -17,7 +17,7 @@ internal static class MarkdownManagedHostReader
     internal static MarkdownManagedHostFact Read(string source, MarkdownDocument document, int parseStart)
     {
         var openings = new List<Block>();
-        var footers = new List<Block>();
+        var footers = new List<SourceSpan>();
         var legacyStarts = new List<Block>();
         var legacyEnds = new List<Block>();
 
@@ -29,10 +29,18 @@ internal static class MarkdownManagedHostReader
                 openings.Add(block);
             }
             else if (block is ParagraphBlock { Inline.FirstChild: EmphasisInline { DelimiterCount: 2 } emphasis }
-                && emphasis.NextSibling is null
                 && IsFooterText(emphasis))
             {
-                footers.Add(block);
+                if (emphasis.NextSibling is null)
+                {
+                    footers.Add(block.Span);
+                }
+                else if (openings.Count != 0 && emphasis.NextSibling is LineBreakInline { IsHard: false })
+                {
+                    // Markdown joins a line the user adds right after the section to the footer's paragraph.
+                    // The section still ends with the footer's own line, and the added line stays outside.
+                    footers.Add(emphasis.Span);
+                }
             }
             else if (block is HtmlBlock { Type: HtmlBlockType.Comment } html && html.Lines.Count == 1)
             {
@@ -59,7 +67,7 @@ internal static class MarkdownManagedHostReader
                 return MarkdownManagedHostFact.Invalid(InvalidBoundary);
             }
 
-            return CreatePresent(source, legacyStarts[0], legacyEnds[0], parseStart, isLegacy: true);
+            return CreatePresent(source, legacyStarts[0].Span, legacyEnds[0].Span, parseStart, isLegacy: true);
         }
 
         if (openings.Count == 0 && footers.Count == 0)
@@ -68,20 +76,20 @@ internal static class MarkdownManagedHostReader
         }
 
         if (openings.Count != 1 || footers.Count != 1
-            || openings[0].Span.Start >= footers[0].Span.Start)
+            || openings[0].Span.Start >= footers[0].Start)
         {
             return MarkdownManagedHostFact.Invalid(InvalidBoundary);
         }
 
         if (document.Any(block => block is HeadingBlock { Level: 1 }
             && block.Span.Start > openings[0].Span.Start
-            && block.Span.Start < footers[0].Span.Start))
+            && block.Span.Start < footers[0].Start))
         {
             return MarkdownManagedHostFact.Invalid(
                 "The managed host contains another level-1 heading before its closing boundary.");
         }
 
-        return CreatePresent(source, openings[0], footers[0], parseStart, isLegacy: false);
+        return CreatePresent(source, openings[0].Span, footers[0], parseStart, isLegacy: false);
     }
 
     private static bool IsLiteral(ContainerInline? inline, string text)
@@ -113,13 +121,13 @@ internal static class MarkdownManagedHostReader
 
     private static MarkdownManagedHostFact CreatePresent(
         string source,
-        Block opening,
-        Block closing,
+        SourceSpan opening,
+        SourceSpan closing,
         int parseStart,
         bool isLegacy)
     {
-        var start = checked(parseStart + opening.Span.Start);
-        var end = checked(parseStart + closing.Span.End + 1);
+        var start = checked(parseStart + opening.Start);
+        var end = checked(parseStart + closing.End + 1);
         if (end < source.Length && source[end] == '\r'
             && end + 1 < source.Length && source[end + 1] == '\n')
         {

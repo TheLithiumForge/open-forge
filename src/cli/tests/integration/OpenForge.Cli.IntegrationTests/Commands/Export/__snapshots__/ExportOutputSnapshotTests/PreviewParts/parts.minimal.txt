@@ -1,0 +1,13 @@
+Would write 6 files to <destination>.
+Workspace: <workspace>
+  rewrite   .agents/docs/README.md  (frontmatter removed, links turned into text)
+  leave out .agents/docs/game/_game.md  (Open Forge generated it)
+  move      .agents/docs/game/moves.md -> .agents/docs/moves.md  (frontmatter removed, links turned into text)
+  move      .agents/docs/game/rules.md -> .agents/docs/rules.md  (frontmatter removed, links turned into text)
+Your own files are in the copy: 4 under .agents  (--detail standard lists them)
+Kept:
+  .agents/docs/ui/index.md because Open Forge can't confirm it wrote the file
+Kept the opening text in '.agents/docs/intro.md' because it isn't a complete YAML mapping.
+No files were changed.
+3 files copied, 1 file rewritten, 2 files moved, 1 file left out, 1 kept, 2 infos.
+Next: open-forge export <destination> --strip frontmatter --strip entrypoints --strip links --flatten .agents/docs --workspace <workspace>

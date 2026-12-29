@@ -51,7 +51,7 @@ Use `open-forge --help` for the installed command inventory and
 | Use documents you already have                             | [route include](/guides/cli#route-include), [route exclude](/guides/cli#route-exclude)                                                                                                                                                                                                                     |
 | Learn how the framework works                              | [help concepts](/guides/cli#help)                                                                                                                                                                                                                                                                          |
 | Check and repair                                           | [index](/guides/cli#index), [doctor](/guides/cli#doctor), [repair](/guides/cli#repair), [cleanup](/guides/cli#cleanup)                                                                                                                                                                                     |
-| Install, update, or remove Framework content               | [install](/guides/cli#install), [update](/guides/cli#update), [remove](/guides/cli#remove)                                                                                                                                                                                                                 |
+| Install, update, or remove Framework content               | [install](/guides/cli#install), [update](/guides/cli#update), [uninstall](/guides/cli#uninstall), [export](/guides/cli#export), [remove](/guides/cli#remove)                                                                                                                                               |
 | Manage optional Extension packages                         | [extension list](/guides/cli#extension-list), [extension inspect](/guides/cli#extension-inspect), [extension create](/guides/cli#extension-create), [extension install](/guides/cli#extension-install), [extension update](/guides/cli#extension-update), [extension remove](/guides/cli#extension-remove) |
 | Share files through a Library                              | [library list](/guides/cli#library-list), [library inspect](/guides/cli#library-inspect), [library attach](/guides/cli#library-attach), [library sync](/guides/cli#library-sync), [library detach](/guides/cli#library-detach)                                                                             |
 | Set up developer tools                                     | [tool list](/guides/cli#tool-list), [tool install](/guides/cli#tool-install), [tool remove](/guides/cli#tool-remove)                                                                                                                                                                                       |
@@ -61,6 +61,10 @@ See [source references](/guides/cli#source-references) when selecting a target.
 To change which built-in categories you use, see [Change the installed routes](flows.md#change-the-installed-routes).
 
 Index and Repair preserve protected sources, including managed files. Doctor names the managing Update or required edit. If Git times out, follow the retry command before deciding that a missing file was deleted.
+
+## Take Open Forge back out
+
+`uninstall` takes Open Forge out of a project and keeps what you wrote. `export` writes the same result to another folder and leaves the project alone. [Export or uninstall](../getting-started/keep-your-documents.md) walks through both and says what stays.
 
 ## Everyday habits
 

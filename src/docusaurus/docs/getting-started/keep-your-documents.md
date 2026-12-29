@@ -26,6 +26,15 @@ Commit your work first, so you can compare the result and go back.
 
    ```text
    $ open-forge uninstall --dry-run
+   Would remove Open Forge with 10 changes.
+     delete    5 unchanged files Open Forge installed  (--detail standard lists them)
+     delete    .agents/open-forge.json  (Open Forge's settings)
+     delete    .agents/open-forge.lock.json  (Open Forge's record of what it installed)
+     rewrite   AGENTS.md  (only Open Forge's section goes, your text stays)
+     delete    CLAUDE.md  (nothing else was in it)
+     delete    .open-forge-state  (Open Forge's runtime data)
+   Your own files stay: 2 under .agents  (--detail standard lists them)
+   No files were changed.
    ```
 
 2. Run it. It shows the same plan and asks before it starts:
@@ -42,10 +51,10 @@ These stay in your project:
 
 - Your own files, such as rules, notes and documents.
 - Your text in `AGENTS.md` and `CLAUDE.md`. Only the marked Open Forge section goes.
-- An installed file that you edited, or a list where you added your own line under `Entries`. The result names each one and says why it stayed.
-- Lines in `.gitignore`.
+- An installed file that you edited, or a list where you added a line of your own. The result names each one and says why it stayed.
+- Open Forge's lines in `.gitignore`. They can hide private notes from Git, so delete them once you don't need them.
 
-To remove an edited file too, name it before you apply the plan:
+If you want an edited file to go too, name it before you apply the plan. Afterwards nothing is recorded any more, and you delete it by hand:
 
 ```sh
 open-forge uninstall --remove-edited .agents/patterns/_patterns.md --dry-run
@@ -57,6 +66,13 @@ Name a new folder, outside your project if you can:
 
 ```text
 $ open-forge export ../shop-copy
+Wrote 6 files to /home/you/shop-copy.
+  leave out 5 unchanged files Open Forge installed  (--detail standard lists them)
+  leave out .agents/open-forge.json  (Open Forge's settings)
+  leave out .agents/open-forge.lock.json  (Open Forge's record of what it installed)
+  rewrite   AGENTS.md  (only Open Forge's section goes, your text stays)
+  leave out CLAUDE.md  (nothing else was in it)
+Your own files are in the copy: 2 under .agents  (--detail standard lists them)
 ```
 
 The copy holds your project as it would look after uninstall. Take care, it's not a backup. Files that Git ignores, such as `.env`, aren't in it.
@@ -70,14 +86,22 @@ Open Forge keeps a few things in your documents that only it needs. `--strip` ta
 | `metadata`    | Open Forge's keys at the top of a document, such as `description` and `applyTo`     |
 | `frontmatter` | The whole block at the top, with the keys of other tools                            |
 | `entrypoints` | The lists that Open Forge wrote for each folder, such as `_docs.md`                 |
-| `links`       | Links between documents, which become plain text. Links to websites and images stay |
+| `links`       | Links between documents, which become plain text. Links to websites and code stay   |
 
 `--flatten docs` also moves the documents from the subfolders of `docs` into `docs` itself.
 
 Try it as an export first, because that never changes your project:
 
 ```sh
-open-forge export ../plain-docs --strip metadata,entrypoints --flatten docs --dry-run
+open-forge export ../plain-docs --strip metadata,entrypoints
+```
+
+A note that started with a block of `description` and `tags` is now only its text:
+
+```md title="../plain-docs/.agents/memory/crystallized/csv-format.md"
+# CSV format
+
+Exports use UTF-8 and semicolons, because our customers open them in Excel.
 ```
 
 If a part can't change something safely, it leaves it as it is, and the result says where.
@@ -86,7 +110,7 @@ If a part can't change something safely, it leaves it as it is, and the result s
 
 Uninstall stops before it changes anything in these cases:
 
-- A [Library](share-with-your-team.md#library) is attached. Detach it first with `open-forge library detach`.
+- A [Library](share-with-your-team.md#library) is attached. Detach it first with `open-forge library detach <id>`.
 - `--flatten` would give two files the same name. The result names both.
 - The settings in `.agents/open-forge.json` can't be read. Fix the file it names.
 

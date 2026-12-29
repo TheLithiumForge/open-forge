@@ -54,7 +54,14 @@ const scenes: readonly Scene[] = [
     link: "/docs/getting-started/keep-your-documents",
     linkLabel: "Export or uninstall",
     terminalTitle: "Look before you leave",
-    lines: [{ text: "open-forge uninstall --dry-run", kind: "command" }, { text: "Would remove Open Forge with 25 changes." }, { text: "No files were changed.", kind: "accent" }],
+    lines: [
+      { text: "open-forge uninstall --dry-run", kind: "command" },
+      { text: "Would remove Open Forge with 10 changes." },
+      { text: "  delete    5 unchanged files Open Forge installed", kind: "dim" },
+      { text: "  rewrite   AGENTS.md  (only Open Forge's section goes, your text stays)", kind: "dim" },
+      { text: "Your own files stay: 2 under .agents", kind: "accent" },
+      { text: "No files were changed." },
+    ],
   },
 ];
 
