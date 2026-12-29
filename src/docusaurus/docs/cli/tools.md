@@ -95,6 +95,10 @@ The report ends with a `Next:` line that says what's left for you. Until you do 
 - **CodeGraph** - run `codegraph init` in your project to build its index, then restart your coding agent.
 - **Codebase Memory** - open a new terminal, restart your coding agent and ask it to index the project.
 
+Then ask your agent something it has to look up, and check that it uses the tool:
+
+> What calls `toCsv`, and what would I have to change if it returned a stream?
+
 The index stays on your machine, so each teammate does this once too.
 
 ## Set up a teammate's machine
