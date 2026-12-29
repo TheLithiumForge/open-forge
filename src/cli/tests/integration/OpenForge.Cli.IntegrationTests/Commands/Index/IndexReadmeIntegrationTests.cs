@@ -203,7 +203,7 @@ public sealed class IndexReadmeIntegrationTests
         Directory.Delete(site.Combine("docs"), recursive: true);
     }
 
-    [Fact(DisplayName = "A deleted list comes back with the next index")]
+    [Fact(DisplayName = "A deleted list comes back with the next index, and Doctor names the list that still has a deleted page")]
     public async Task DeletedList()
     {
         using var site = InstallOperationWorkspace.Create("deleted-list");
@@ -216,6 +216,13 @@ public sealed class IndexReadmeIntegrationTests
         File.Delete(catalogue);
         await Execute(site, "index");
         Assert.Equal(listed, File.ReadAllText(catalogue));
+        await Execute(site, "doctor");
+
+        File.Delete(site.Combine("docs/page.md"));
+        var doctor = await CliHostCapture.RunAsync(["doctor"], site.PhysicalPath);
+        Assert.Contains("Next: docs/page.md is missing. Restore it or delete its line in docs/_docs.md.", doctor.Output, StringComparison.Ordinal);
+        File.WriteAllText(catalogue, listed.Replace("- [Page](page.md) - #Workspace", string.Empty, StringComparison.Ordinal));
+        await Execute(site, "index");
         await Execute(site, "doctor");
         File.Delete(catalogue);
     }

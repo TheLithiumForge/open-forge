@@ -154,8 +154,14 @@ internal static class WorkspaceIncludeDoctorInspector
         foreach (var file in includes?.Files ?? [])
         {
             if (file.Missing)
+            {
+                // Exclude only takes lines out of the loader. The list of a registered folder keeps a line until someone deletes it.
+                var list = file.Registered || file.Listed ? null
+                    : includes?.Rows.FirstOrDefault(row => row.Path == file.Path && row.ParentPath != loaderPath)?.ParentPath;
                 findings.Add(Create(loaderPath, file, DoctorDomainSupport.Error(DoctorFindingKind.WorkspaceRootMissing,
-                    "The included file is missing. Restore the file or exclude its path.", DoctorResolutionLane.ManualDecision)));
+                    $"{file.Path} is missing. Restore it or {(list is null ? "exclude its path" : $"delete its line in {list}")}.",
+                    DoctorResolutionLane.ManualDecision)));
+            }
             else if (file.Registered && file.Rejection is { } rejection)
                 findings.Add(Create(loaderPath, file, DoctorDomainSupport.Warning(DoctorFindingKind.WorkspacePathInvalid,
                     $"{rejection} Update or remove its registration.", DoctorResolutionLane.ManualDecision)));

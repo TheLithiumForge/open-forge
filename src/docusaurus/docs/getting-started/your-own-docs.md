@@ -100,6 +100,7 @@ Route create, init, update, move and remove, Index and Repair all work within th
 - Index rebuilds each catalogue's line for a file or folder in the registration from that source's description, tags and `applyTo`, so keep them in its frontmatter. Your other lines under `## Entries`, such as a plain list or links that leave the folder, stay after those lines as you wrote them.
 - A folder has one catalogue. Next to `docs/_docs.md`, an `index.md`, `references.md` or `README.md` is an ordinary page.
 - If you add another catalogue later, Index tells you that the loader still names the old one. Run `open-forge route include docs` again to move the line. Its label, tags and conditions stay.
+- When you delete a page, its line stays in the folder's catalogue until you delete it. Doctor names the page and the catalogue.
 - Move stays inside one registration. The registered directory and its catalogue stay protected.
 - A required rewrite of foreign content blocks the complete Move or Remove plan.
 - Existing recognized compatibility anchors can stay in a registered tree. Source references keep the filename, such as `./docs/index.md`, and get no short IDs.

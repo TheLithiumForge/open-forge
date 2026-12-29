@@ -50,7 +50,7 @@ public sealed class IncludedFileReportingIntegrationTests
                 Assert.Contains("Included files: 1 listed, 1 unlisted, 1 missing, 1 hand-written loader row.", run.Output, StringComparison.Ordinal);
             else
             {
-                Assert.Contains("The included file is missing.", run.Output, StringComparison.Ordinal);
+                Assert.Contains("missing.md is missing. Restore it or exclude its path.", run.Output, StringComparison.Ordinal);
                 Assert.Contains("The registered include has no loader row, so agents do not read it.", run.Output, StringComparison.Ordinal);
                 Assert.DoesNotContain("route init", run.Output, StringComparison.Ordinal);
             }

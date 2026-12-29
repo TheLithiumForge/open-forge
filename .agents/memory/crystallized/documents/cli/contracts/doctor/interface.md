@@ -235,6 +235,8 @@ with Warning severity. This includes directories, files resolving inside
 the primary content locations, unsafe paths and files that are no longer UTF-8 text. Missing and
 rejected targets need a manual decision. Unlisted registrations remain informational.
 Restore or exclude missing targets and update or remove rejected registrations.
+If only the catalogue of a registered folder lists the missing target, name that
+catalogue and tell the user to delete the line, because Exclude doesn't reach it.
 Doctor never repairs these conditions.
 
 Each domain report exposes its identity, inspected boundary, coverage,
