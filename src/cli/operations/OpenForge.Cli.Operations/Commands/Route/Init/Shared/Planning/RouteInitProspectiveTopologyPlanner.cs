@@ -73,7 +73,8 @@ internal sealed class RouteInitProspectiveTopologyPlanner
             topology.Formation,
             regions,
             metadata,
-            sharing));
+            sharing)
+        { AddMissingEntries = true });
         if (!projection.IsComplete)
         {
             var decisive = projection.Regions.First(region =>

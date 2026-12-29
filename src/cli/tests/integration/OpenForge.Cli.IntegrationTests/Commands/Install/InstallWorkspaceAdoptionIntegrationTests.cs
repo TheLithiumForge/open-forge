@@ -197,10 +197,11 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         Assert.StartsWith("# Personal rules\n\n## Entries", File.ReadAllText(workspace.Combine(path)));
     }
 
-    [Theory(DisplayName = "Missing managed Entries allow Repair diagnosis and Index restores them")]
-    [InlineData(".agents/loader.md"), InlineData(".agents/directives/_directives.md")]
+    [Theory(DisplayName = "Missing managed Entries allow Repair diagnosis, and Index or Update restores them")]
+    [InlineData(".agents/loader.md", false), InlineData(".agents/directives/_directives.md", false)]
+    [InlineData(".agents/loader.md", true), InlineData(".agents/directives/_directives.md", true)]
     [Trait("Feature", "index-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
-    public async Task MissingManagedSection(string path)
+    public async Task MissingManagedSection(string path, bool update)
     {
         using var workspace = InstallOperationWorkspace.Create("index-managed-section");
         var install = await CliHostCapture.RunAsync(["install", "--automatic"], workspace.PhysicalPath);
@@ -212,10 +213,32 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         var repair = await CliHostCapture.RunAsync(["repair", "--automatic", "--dry-run"], workspace.PhysicalPath);
         Assert.True(repair.ExitCode == 0, repair.Output + repair.Error);
         Assert.Equal(prefix, File.ReadAllText(file));
-        var index = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
-        Assert.True(index.ExitCode == 0, index.Output + index.Error);
-        Assert.Contains("Added ## Entries", index.Output);
+        string[] restore = update ? ["update", "--automatic"] : ["index"];
+        var restored = await CliHostCapture.RunAsync(restore, workspace.PhysicalPath);
+        Assert.True(restored.ExitCode == 0, restored.Output + restored.Error);
+        Assert.Equal(!update, restored.Output.Contains("Added ## Entries", StringComparison.Ordinal));
         Assert.Equal(original, File.ReadAllText(file));
+    }
+
+    [Fact(DisplayName = "A catalogue with two Entries sections is listed by what its file says, so Doctor agrees with Index")]
+    [Trait("Feature", "index-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task DoubledSectionDoesNotGoInCircles()
+    {
+        using var workspace = InstallOperationWorkspace.Create("index-doubled-section");
+        const string doubled = "docs/scope/_scope.md";
+        const string text = "# Scope\n\n## Entries\n\n## Entries\n";
+        workspace.WriteText(doubled, text);
+        workspace.WriteText("docs/note.md", "# Note\n");
+        Assert.Equal(0, (await CliHostCapture.RunAsync(["install", "--automatic"], workspace.PhysicalPath)).ExitCode);
+        Assert.Equal(0, (await CliHostCapture.RunAsync(["route", "include", "docs"], workspace.PhysicalPath)).ExitCode);
+        Assert.Equal(2, (await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath)).ExitCode);
+        Assert.Equal(text, File.ReadAllText(workspace.Combine(doubled)));
+
+        var doctor = await CliHostCapture.RunAsync(["doctor", "--format", "json"], workspace.PhysicalPath);
+        using var diagnosis = System.Text.Json.JsonDocument.Parse(doctor.Output + doctor.Error);
+        Assert.DoesNotContain(diagnosis.RootElement.GetProperty("findings").EnumerateArray(),
+            finding => finding.GetProperty("subject").GetProperty("path").GetString() == "docs/_docs.md");
+        File.Delete(workspace.Combine("docs/_docs.md"));
     }
 
     [Fact(DisplayName = "First Install saves the personal Memory catalogue beside the bundled catalogue")]

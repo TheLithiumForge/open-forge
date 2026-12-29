@@ -192,7 +192,8 @@ internal sealed class RouteCreateGeneratedNavigationPlanner
             formation,
             regionInputs,
             metadata.Values,
-            sharing.Sharing));
+            sharing.Sharing)
+        { AddMissingEntries = true });
         var changes = ImmutableArray.CreateBuilder<RouteCreateNavigationChange>(resolvedChain.Parents.Count);
         foreach (var parent in resolvedChain.Parents)
         {

@@ -73,6 +73,21 @@ public sealed class RouteCreateOutsidePlanningIntegrationTests
         Assert.Single(plan.RecoveryTargets);
     }
 
+    [Fact(DisplayName = "Create adds the missing Entries section to its catalogue and keeps the text")]
+    public async Task MissingSectionIsAdded()
+    {
+        using var fixture = new RouteCreateOutsideWorkspace(WorkspaceLayout.DefaultMainRoot, listed: false);
+        const string text = "# My notes\n\nKeep this.\n";
+        fixture.Files.ReplaceText(fixture.Anchor, text);
+        var plan = Assert.IsType<RouteCreatePlan>((await fixture.Build(RouteCreateOutsideWorkspace.Directory + "/note.md")).Plan);
+        fixture.Own(plan);
+        var applied = await new RouteCreateApplicationOperation().ExecuteAsync(plan, Token);
+        Assert.Equal(RouteCreateVerificationState.Verified, applied.Verification);
+        var catalogue = File.ReadAllText(fixture.Files.Combine(fixture.Anchor));
+        Assert.StartsWith(text + "\n## Entries\n", catalogue, StringComparison.Ordinal);
+        Assert.Contains("(note.md)", catalogue, StringComparison.Ordinal);
+    }
+
     [Theory(DisplayName = "Outside Create uses the named catalogue beside an index page")]
     [InlineData(WorkspaceLayout.DefaultMainRoot), InlineData(RouteCreateOutsideWorkspace.CustomRoot)]
     public async Task NamedCatalogueBesidePage(string mainRoot)
