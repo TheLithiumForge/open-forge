@@ -127,7 +127,8 @@ internal sealed partial class RouteUpdateMetadataEditPlanner
         {
             DocumentStart = draft.Layout.DocumentOffset + line.ValueStart,
             DocumentLength = line.ValueEnd - line.ValueStart,
-            Replacement = replacement,
+            // An empty `tags:` may end at its colon.
+            Replacement = line.RawValue.Length == 0 && draft.Layout.Source[line.ValueStart - 1] == ':' ? " " + replacement : replacement,
         });
         draft.Preview.Add(new RouteUpdatePreviewHunk
         {

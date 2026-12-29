@@ -67,6 +67,7 @@ internal enum DoctorFindingKind
     RouteUnreachable,
     RouteDetached,
     RouteMetadataRequiredMissing,
+    RouteMetadataTagUnusable,
     RouteTitleInvalid,
     RouteAxiomsInvalid,
     RouteGeneratedRegionStale,

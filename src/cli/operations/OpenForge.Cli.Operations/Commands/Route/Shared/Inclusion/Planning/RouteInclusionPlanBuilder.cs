@@ -268,7 +268,7 @@ internal sealed class RouteInclusionPlanBuilder
         catch (DecoderFallbackException) { return null; }
         var document = new MarkdownDocumentParser().Parse(text);
         var facts = new SourceAuthoredMetadataParser().Parse(document, SourceDocumentForm.Markdown);
-        return facts.State == SourceAuthoredMetadataState.Malformed ? null : facts.ObservedDescription;
+        return facts.State == SourceAuthoredMetadataState.Malformed ? null : facts.FrameworkMetadata?.ObservedDescription;
     }
 
     private static bool SameFields(RouteInclusionRequest request, MarkdownEntryRow row)

@@ -129,6 +129,10 @@ internal static class RouteDoctorInspector
     {
         var descriptor = observation.Facts.State switch
         {
+            _ when !observation.Facts.UnusableTags.IsEmpty => DoctorDomainSupport.Information(
+                DoctorFindingKind.RouteMetadataTagUnusable,
+                string.Join(", ", observation.Facts.UnusableTags.Select(tag => $"\"{tag}\""))),
+            FrameworkDocumentMetadataState.Missing when observation.Facts.HasUnusableField => null,
             FrameworkDocumentMetadataState.Complete => null,
             FrameworkDocumentMetadataState.Missing => DoctorDomainSupport.Warning(
                 DoctorFindingKind.RouteMetadataRequiredMissing,
@@ -141,9 +145,7 @@ internal static class RouteDoctorInspector
             descriptor,
             DoctorDomainSupport.Subject(DoctorSubjectKind.Route, observation.Path),
             DoctorDomainSupport.Provenance(Domain, DoctorProvenanceSource.RouteMetadata, observation.Path),
-            [new DoctorStateEvidence(observation.Facts.State == FrameworkDocumentMetadataState.Missing
-                ? DoctorObservedState.Missing
-                : DoctorObservedState.Malformed)]);
+            [new DoctorStateEvidence(observation.Facts.UnusableTags.IsEmpty ? DoctorObservedState.Missing : DoctorObservedState.Unsupported)]);
     }
 
     private static DoctorFinding? CreateGeneratedFinding(

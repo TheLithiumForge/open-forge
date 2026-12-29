@@ -68,29 +68,16 @@ internal sealed partial class RouteUpdateMetadataLayoutReader
             });
         }
 
-        if (description is not null && description.Entry.Value.Scalar is null
-            || tags is not null && tags.Entry.Value.Sequence is null)
+        if (description is not null && description.Entry.Value.Scalar is null)
         {
             return RouteUpdateMetadataLayoutRead.Unsafe(
-                "The target description and tags require supported parsed scalar forms.");
+                "The target description requires one supported parsed scalar form.");
         }
 
         if (responsibility is not null && responsibility.Entry.Value.Scalar is null)
         {
             return RouteUpdateMetadataLayoutRead.Unsafe(
                 "The target responsibility requires one supported parsed scalar form.");
-        }
-
-        var parsedTags = ImmutableArray.CreateBuilder<string>();
-        foreach (var node in tags?.Entry.Value.Sequence ?? [])
-        {
-            if (node.Scalar?.Value is not { } value)
-            {
-                return RouteUpdateMetadataLayoutRead.Unsafe(
-                    "The target tags require supported parsed scalar forms.");
-            }
-
-            parsedTags.Add(value);
         }
 
         var creation = ReadCreationBoundary(observation);
@@ -106,7 +93,7 @@ internal sealed partial class RouteUpdateMetadataLayoutReader
                 Newline = ReadNewline(observation.TargetText),
                 EmptyMapping = emptyMapping,
                 Description = description?.Entry.Value.Scalar?.Value,
-                Tags = parsedTags.ToImmutable(),
+                Tags = observation.Metadata.ObservedTags,
                 Responsibility = responsibility?.Entry.Value.Scalar?.Value,
                 DescriptionMember = description,
                 ResponsibilityMember = responsibility,

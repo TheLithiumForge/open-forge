@@ -85,9 +85,9 @@ public sealed class FrameworkMetadataCompletionIntegrationTests
         Assert.Empty(Directory.EnumerateFiles(temporary.Path, ".open-forge-stage-*", SearchOption.AllDirectories));
     }
 
-    [Theory(DisplayName = "Malformed or unsafe completion leaves real source bytes and mutation infrastructure untouched"), Trait("Boundary", "OS")]
-    [InlineData("---\ndescription: ''\n---\nBody\n", "Malformed")]
-    [InlineData("---\ntags: []\n---\nBody\n", "Malformed")]
+    [Theory(DisplayName = "Unusable, malformed or unsafe fields leave real source bytes and mutation infrastructure untouched"), Trait("Boundary", "OS")]
+    [InlineData("---\ndescription: ''\n---\nBody\n", "NoOp")]
+    [InlineData("---\ntags: [my tag]\n---\nBody\n", "NoOp")]
     [InlineData("---\ndescription: [bad\n---\nBody\n", "Malformed")]
     [InlineData("---\n? description\n: Keep\n---\nBody\n", "Unsafe")]
     public async Task RejectsWithoutEffects(string source, string state)

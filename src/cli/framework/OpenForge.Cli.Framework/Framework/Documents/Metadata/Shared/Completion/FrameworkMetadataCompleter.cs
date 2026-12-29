@@ -67,7 +67,7 @@ internal sealed class FrameworkMetadataCompleter
             before = _metadata.Read(syntax, FrameworkMetadataReadScope.RoutedSource);
             if (FrameworkMetadataCompletionValidator.ReadMalformedCause(before, syntax) is { } cause)
                 return Failed(input, FrameworkMetadataCompletionState.Malformed, cause);
-            if (before.State == FrameworkDocumentMetadataState.Complete)
+            if (before.State == FrameworkDocumentMetadataState.Complete || before.HasUnusableField)
                 return FrameworkMetadataCompletionResult.Unchanged(input.Bytes) with { Document = document };
 
             form = before.Syntax.AuthoredForm ?? input.Form;

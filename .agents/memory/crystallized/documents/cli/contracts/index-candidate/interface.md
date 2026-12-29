@@ -329,8 +329,10 @@ Index checks both locations for [file conditions](../../../framework/markdown/sy
 Equivalent `applyTo` declarations count once. Invalid or conflicting declarations
 are malformed metadata. Index never chooses between them or combines them.
 
-Index keeps supplied description and tag bytes. Only absent eligible fields are
-derived before projection. Excluded ordinary sources with missing metadata keep
+Index keeps supplied description and tag bytes. A page with [tags of another
+tool](../../technical-designs/forgiving-maintenance.md#tags-of-another-tool) is
+listed without the tags that can't be written, and Index names them. Only absent
+eligible fields are derived before projection. Excluded ordinary sources with missing metadata keep
 the fallback to observed values and its warning. Native Skill, Loader and
 overwrite forms use their own validation and never use this fallback.
 
@@ -529,6 +531,8 @@ Selection origin is `automatic-loader` or `explicit-sources`. Scope is
 
 At every level, `metadata` and `entrypoints` follow the fields below in that
 order. See [Forgiving Maintenance](#forgiving-maintenance) for their contents.
+`leftOutTags: [ { path, tags } ]` comes after them when a written row leaves out
+a tag, and is absent otherwise.
 
 | Level    | `data`                                                                                                          |
 | -------- | --------------------------------------------------------------------------------------------------------------- |

@@ -28,6 +28,20 @@ public sealed class IndexBeforeOutputSnapshotTests
         Renderers.MatchDetails(result, "missing-and-duplicate");
     }
 
+    [Fact(DisplayName = "Index names the tags it leaves out of a page's row"), Trait("Boundary", "Output")]
+    public async Task LeftOutTags()
+    {
+        using var workspace = IndexOperationWorkspace.CreateMultiTarget("index-output-tags");
+        File.WriteAllText(Path.Combine(workspace.Workspace.LexicalRoot, IndexOperationWorkspace.AlphaChildPath),
+            "---\ndescription: Alpha\ntags: my tag\n---\n");
+        File.WriteAllText(Path.Combine(workspace.Workspace.LexicalRoot, IndexOperationWorkspace.BetaChildPath),
+            "---\ndescription: Beta\ntags: [Docs, getting started, 2024]\n---\n");
+        var result = await IndexOperationFactory.Create(workspace.LockStoreRoot).ExecuteAsync(
+            workspace.MultiTargetRequest(IndexMode.Apply), TestContext.Current.CancellationToken);
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Renderers.MatchDetails(result, "left-out-tags");
+    }
+
     [Fact(DisplayName = "Index outside preview shows explicit unlisted completion without Loader membership"), Trait("Boundary", "Output")]
     public async Task OutsidePreview()
     {

@@ -1,4 +1,5 @@
 using System.Text;
+using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Shared.Entries;
 
@@ -7,15 +8,17 @@ namespace OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Completion;
 internal static class FrameworkMetadataDescriptionDeriver
 {
     internal static string Derive(string canonicalPath, MarkdownDocumentFacts document)
-    {
-        var heading = document.Headings.FirstOrDefault(heading => heading.IsTopLevel && !string.IsNullOrWhiteSpace(heading.VisibleText));
-        if (heading is { IsVisibleTextSupported: true })
-        {
-            return MarkdownEntryRowFormatter.ToOneLine(heading.VisibleText);
-        }
+        => ReadHeading(document) ?? ReadFileName(canonicalPath);
 
-        return SentenceCase(Path.GetFileNameWithoutExtension(canonicalPath));
+    /// <summary>The page's first heading. The one that opens its Entries section never names the page.</summary>
+    internal static string? ReadHeading(MarkdownDocumentFacts document)
+    {
+        var heading = document.Headings.FirstOrDefault(heading => heading.IsTopLevel && !string.IsNullOrWhiteSpace(heading.VisibleText)
+            && (heading.Level != 2 || heading.VisibleText != MarkdownEntriesSectionReader.EntriesHeadingText));
+        return heading is { IsVisibleTextSupported: true } ? MarkdownEntryRowFormatter.ToOneLine(heading.VisibleText) : null;
     }
+
+    internal static string ReadFileName(string canonicalPath) => SentenceCase(Path.GetFileNameWithoutExtension(canonicalPath));
 
     internal static string SentenceCase(string stem)
     {

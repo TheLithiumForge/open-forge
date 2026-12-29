@@ -4,6 +4,7 @@ using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Applicability.Models;
+using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Completion;
 using OpenForge.Cli.Core.Framework.Documents.Shared.Entries;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Documents.Shared.Applicability.Models;
@@ -23,6 +24,9 @@ namespace OpenForge.Cli.Core.Framework.GeneratedNavigation;
 
 internal sealed class GeneratedNavigationRegionPlanner
 {
+    // A line in the Loader needs a tag. This is the one Index gives a folder that isn't one of the known categories.
+    private const string LoaderRowTag = "Workspace";
+
     internal static string UnreadableChildCause(string path) => $"{path} needs readable frontmatter with a description and tags.";
 
     internal GeneratedNavigationRegion Plan(
@@ -304,7 +308,9 @@ internal sealed class GeneratedNavigationRegionPlanner
 
             var complete = metadata.State == SourceAuthoredMetadataState.Complete;
             var description = MarkdownEntryRowFormatter.ToOneLine((complete ? metadata.Description : metadata.ObservedDescription) ?? string.Empty);
-            if (description.Length == 0) description = child.Identity.AutomaticId;
+            if (description.Length == 0)
+                description = metadata.FrameworkMetadata?.HasUnusableField == true
+                    ? FrameworkMetadataDescriptionDeriver.ReadFileName(child.Identity.CanonicalBasePath) : child.Identity.AutomaticId;
             var applyTo = metadata.ApplyTo.Patterns;
             var tags = complete ? metadata.Tags : metadata.ObservedTags;
             if (complete && child.Base.Form == SourceDocumentForm.Skill) tags = ["Skill"];
@@ -317,6 +323,7 @@ internal sealed class GeneratedNavigationRegionPlanner
                 projected.Add(existing);
                 continue;
             }
+            if (parent.Base.Form == SourceDocumentForm.Loader && tags.Count == 0) tags = [LoaderRowTag];
 
             var label = MarkdownEntryRowFormatter.FormatLabel(description);
             var tagsSuffix = tags.Count == 0
@@ -332,6 +339,7 @@ internal sealed class GeneratedNavigationRegionPlanner
                 line: line)
             {
                 ApplyTo = applyTo,
+                UnusableTags = metadata.FrameworkMetadata?.UnusableTags ?? [],
             });
         }
 

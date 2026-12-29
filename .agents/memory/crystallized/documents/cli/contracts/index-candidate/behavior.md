@@ -162,7 +162,8 @@ each target's direct children, route identities and authored metadata before
 completing the plan. Include every eligible direct child regardless of working
 files. Index takes no `--for` input.
 
-Never treat a malformed supplied value as missing.
+Never treat a malformed supplied value as missing. A tag that can't be written
+is left out of the row by name and doesn't make the page malformed.
 
 Validate each destination and its containment before accepting the expected
 [generated lines](interface.md#generated-lines), including the empty body.

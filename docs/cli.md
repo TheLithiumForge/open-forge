@@ -1263,6 +1263,8 @@ Index also completes missing metadata and entrypoints, as [manual edits](#after-
 
 Completion leaves overwrite companions, managed authored content, and excluded or recorded private contents to their own maintenance rules. A user-owned `SKILL.md` gets its native `name` from the folder and its `description` from the heading, and other Markdown in its package gets the usual description and tags. Index does not invent a root. A page with invalid frontmatter, or one that isn't UTF-8 text, stays unchanged and isn't listed. Index names it with the edit it needs and lists the rest.
 
+Tags written for another tool don't keep a page out. A tag starts with a letter and has only letters, digits and single hyphens. A page with `tags: [Docs, getting started]` is listed with `#Docs`, and Index names the page and the tag it left out. The page isn't changed. An `applyTo` that can't be read does keep a page out, because a rule could otherwise load for the wrong files.
+
 A folder has one catalogue: `_{folder-name}.md`, or else the first of `index.md`, `_index.md`, `references.md` and `_references.md`. Any other file with one of these names is an ordinary page. A page and a folder may share a name, such as `api.md` and `api/`.
 
 #### Next step

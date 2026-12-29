@@ -27,20 +27,9 @@ internal static class FrameworkMetadataCompletionValidator
 
         foreach (var member in metadata.Syntax.Members)
         {
-            var value = member.Entry.Value;
-            if (member.Field is FrameworkMetadataField.Description or FrameworkMetadataField.Responsibility)
-            {
-                if (value.Scalar is not { } scalar || !IsString(scalar) || IsNull(scalar) || string.IsNullOrWhiteSpace(scalar.Value))
-                    return $"The supplied {member.Entry.Key.Scalar?.Value} is empty, null or not a scalar.";
-            }
-
-            if (member.Field == FrameworkMetadataField.Tags)
-            {
-                if (value.Sequence is not { Count: > 0 } tags
-                    || tags.Any(tag => tag.Scalar is not { } scalar || !IsString(scalar) || IsNull(scalar) || !FrameworkDocumentMetadataTagGrammar.IsValid(scalar.Value))
-                    || tags.Select(tag => tag.Scalar?.Value).Distinct(StringComparer.Ordinal).Count() != tags.Count)
-                    return "The supplied tags are empty, null, duplicate or invalid.";
-            }
+            if (member.Field == FrameworkMetadataField.Responsibility
+                && (member.Entry.Value.Scalar is not { } scalar || !IsString(scalar) || IsNull(scalar) || string.IsNullOrWhiteSpace(scalar.Value)))
+                return "The supplied responsibility is empty, null or not a scalar.";
         }
 
         return null;

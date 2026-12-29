@@ -14,9 +14,7 @@ public sealed class RouteMetadataParserTests
         InlineData("---\nopen-forge:\n  description: Value\n  tags: [Tag]\n", nameof(RouteSourceMetadataState.Malformed)),
         InlineData("---\nopen-forge: [\n---\n", nameof(RouteSourceMetadataState.Malformed)),
         InlineData("---\nopen-forge:\n  tags: [Tag]\n---\n", nameof(RouteSourceMetadataState.Missing)),
-        InlineData("---\nopen-forge:\n  description: Value\n  tags: []\n---\n", nameof(RouteSourceMetadataState.Missing)),
-        InlineData("---\nopen-forge:\n  description: Value\n  tags: [1Invalid]\n---\n", nameof(RouteSourceMetadataState.Malformed)),
-        InlineData("---\nopen-forge:\n  description: Value\n  tags: [Invalid--Tag]\n---\n", nameof(RouteSourceMetadataState.Malformed))]
+        InlineData("---\nopen-forge:\n  description: [Value]\n  tags: [Tag]\n---\n", nameof(RouteSourceMetadataState.Malformed))]
     [Trait("Feature", "route-inspect"), Trait("Evidence", "Unit")]
     public void OpenForgeMetadataUsesTheStrictAcceptedShape(
         string body,

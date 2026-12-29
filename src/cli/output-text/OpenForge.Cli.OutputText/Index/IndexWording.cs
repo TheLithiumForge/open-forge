@@ -37,6 +37,9 @@ internal static class IndexWording
     internal static string NotUtf8(string path, bool preview)
         => $"{path} is not UTF-8 text. It was left unchanged. Other files {(preview ? "would be" : "were")} indexed.";
     internal static string SaveAsUtf8(string path, string command) => $"Save {path} as UTF-8, then run {command}.";
+    internal static string LeftOutTags(IReadOnlyList<string> tags, bool preview)
+        => $"{(preview ? "would be listed" : "listed")} without the {(tags.Count == 1 ? "tag" : "tags")} {string.Join(", ", tags.Select(tag => $"\"{tag}\""))}";
+    internal static string TagRule() => "A tag starts with a letter and has only letters, digits and single hyphens.";
     internal static string Verify() => "Check the workspace after indexing.";
     internal static string ApplyPreview() => "Apply the checked plan.";
     // @OpenForgeText index.wording.cannot-index

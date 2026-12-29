@@ -26,6 +26,17 @@ internal sealed record FrameworkDocumentMetadataFacts
 
     internal ApplyToMetadataFacts ApplyTo { get; init; } = ApplyToMetadataFacts.Absent;
 
+    /// <summary>The tags that can't be used, as they were written, such as one with a space.</summary>
+    internal ImmutableArray<string> UnusableTags { get; init; } = [];
+
+    /// <summary>
+    /// A description or tags field is there, but not all of it can be used. The page is listed with the rest
+    /// of what it says, and it's never changed, because only its author knows what was meant.
+    /// </summary>
+    internal bool HasUnusableField => State != FrameworkDocumentMetadataState.Malformed
+        && (!UnusableTags.IsEmpty || Syntax.Members.Any(member => member.Field == FrameworkMetadataField.Tags && ObservedTags.IsEmpty
+            || member.Field == FrameworkMetadataField.Description && ObservedDescription is null));
+
     private FrameworkDocumentMetadataFacts(
         FrameworkDocumentMetadataState state,
         FrameworkDocumentMetadata? metadata,
