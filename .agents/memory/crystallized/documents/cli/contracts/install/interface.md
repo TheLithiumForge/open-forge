@@ -163,6 +163,8 @@ Framework-owned whole files.
 Install reuses a unique recognized entrypoint. On first installation, if an
 unowned entrypoint occupies the exact shipped category path, Install saves
 its authored content in the adjacent `.overwrite.md` and installs the base.
+That includes the `## Entries` section, unless every line in it is a row the
+installed list has too.
 An unowned native `SKILL.md` stays in place even at a bundled destination.
 Other payload collisions follow the [initial occupant rules](#--force).
 

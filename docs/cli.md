@@ -1703,6 +1703,7 @@ During first installation, an unowned file at a bundled category entrypoint
 path in a selected route is preserved in its adjacent overwrite companion. For example, existing
 content in `.agents/guidance/_guidance.md` moves to
 `_guidance.overwrite.md`, and the Framework base is installed at `_guidance.md`.
+Your `## Entries` section moves along unless the installed list has the same rows.
 Existing overwrite content stays last, and generated `Entries` are rebuilt in
 the base. An unowned native Skill at the bundled `SKILL.md` path stays in place.
 These preservation cases do not require `--force`.
