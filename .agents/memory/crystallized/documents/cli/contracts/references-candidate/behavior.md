@@ -374,8 +374,9 @@ physical occurrence in the requested sections. Each detail level reports per-sec
 coverage and status, source/target identity, line/column, authored destination,
 resolution and source layer. Higher detail adds fragment and destination
 coordinates, target layer and the actual scan origin in plain language. It does
-not repeat byte ranges outside JSON. JSON retains the complete typed sections,
-occurrences, coverage, and findings. `--detail` cannot change JSON.
+not repeat byte ranges outside JSON. The typed result always keeps the complete
+sections, occurrences, coverage and findings. JSON shows the
+[fields for the chosen detail level](interface.md#json-data-by-level).
 
 ## Safety And Recovery
 

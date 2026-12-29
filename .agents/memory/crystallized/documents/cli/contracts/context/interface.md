@@ -607,10 +607,10 @@ The base is emitted first. When bodies or sections include overwrite content,
 human output uses a clear boundary:
 
 ```text
+=== .agents/guidance/note.md (guidance/note) ===
 <base content>
 
-=== Overwrite ===
-
+=== .agents/guidance/note.overwrite.md (guidance/note, overwrite) ===
 <overwrite content>
 ```
 
