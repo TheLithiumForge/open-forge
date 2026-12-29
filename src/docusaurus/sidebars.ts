@@ -24,6 +24,7 @@ const sidebars: SidebarsConfig = {
         "getting-started/your-own-docs",
         "getting-started/rules-for-files",
         "getting-started/link-code-and-docs",
+        { type: "ref", id: "cli/tools", label: "Add code search" },
         "getting-started/share-with-your-team",
         "getting-started/grow-your-framework",
         "getting-started/keep-your-documents",

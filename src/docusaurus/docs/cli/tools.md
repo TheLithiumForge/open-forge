@@ -9,16 +9,28 @@ Open Forge can install a few supported developer tools for you and set them up f
 
 The project lists the tools it uses in `.agents/open-forge.json`. A teammate who clones the project runs one command to install the ones they're missing.
 
-## See what's available
+## Pick a tool
 
-```sh
-open-forge tool list
+Both tools give your agent a searchable map of your code. They differ in who gets them:
+
+|                        | CodeGraph                                                          | Codebase Memory                             |
+| ---------------------- | ------------------------------------------------------------------ | ------------------------------------------- |
+| Fits                   | One project that a team shares                                     | One person with many projects               |
+| Is set up in           | The coding agents of this project, or Claude Code if it finds none | Every coding agent on your account          |
+| Changes                | Files your team may commit, such as `.mcp.json`                    | Your account's agent settings and your PATH |
+| Installs with          | npm                                                                | Its own script                              |
+| Version                | The one Open Forge was tested with                                 | The newest                                  |
+| Sends usage statistics | Yes, anonymous. You can [turn them off](#install-a-tool)           | No                                          |
+
+`open-forge tool list` shows both with their IDs, whether this project uses them and the version on your machine:
+
+```text
+$ open-forge tool list
+Found 2 supported tools.
+Code search
+  codegraph        npm     not installed  Gives coding agents a searchable graph of the code's symbols and calls.
+  codebase-memory  script  not installed  Indexes the codebase into a knowledge graph that coding agents can query.
 ```
-
-Each row shows the tool's ID, how it installs (`npm` or `script`), whether this project uses it and the version on your machine. Today both tools are in the Code search category:
-
-- **CodeGraph** (`codegraph`) installs with npm and works per project. It adds itself to the coding agents set up in your project, or to Claude Code if it finds none.
-- **Codebase Memory** (`codebase-memory`) installs with its own script and works for your whole account. It adds itself to every coding agent it finds and adds its folder to your PATH.
 
 ## Install a tool
 
