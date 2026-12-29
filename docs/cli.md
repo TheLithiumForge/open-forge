@@ -52,7 +52,7 @@ open-forge index --dry-run
 open-forge index
 ```
 
-Index fills missing descriptions and category tags, creates missing navigation files below existing roots, and updates Entries. It keeps your content and supplied metadata. Refine the prefilled values later.
+Index fills missing descriptions and category tags, creates missing navigation files below existing roots, and updates Entries. If a line under Entries already lists the page, it uses that line's label, tags and `applyTo`. It keeps your content and supplied metadata. Refine the prefilled values later.
 
 After a rename or move, preview and apply Repair:
 
@@ -706,11 +706,11 @@ open-forge route include docs --dry-run
 open-forge route include docs
 ```
 
-Folder Include records `docs` in settings v5 `outsideRoutes`. It lists the existing catalogue and keeps its bytes. Open Forge looks for `_{folder-name}.md` first, then `index.md`, `_index.md`, `references.md` or `_references.md`. If none exists, it uses `README.md` in any letter case. Any other file with one of these names stays a normal page. With no catalogue, Include creates `docs/_docs.md`. Include never edits the folder's documents, so run `open-forge index` afterwards to list them. The result says so while a document isn't listed yet. Index leaves out `node_modules` and whatever your `.gitignore` files name below the folder. If the folder gets another list later, e.g. you add `docs/_docs.md` beside the README, Index says so, and `open-forge route include docs` moves the loader's row to it with its label, tags and conditions. A file Include, including a catalogue file, still uses `roots` and grants no folder scan or maintenance by itself.
+Folder Include records `docs` in settings v5 `outsideRoutes`. It lists the existing catalogue and keeps its bytes. Open Forge looks for `_{folder-name}.md` first, then `index.md`, `_index.md`, `references.md` or `_references.md`. If none exists, it uses `README.md` in any letter case. Any other file with one of these names stays a normal page. With no catalogue, Include creates `docs/_docs.md`. Include never edits the folder's documents, so run `open-forge index` afterwards to list them. The result says so while a document isn't listed yet. Index leaves out `node_modules` and whatever your `.gitignore` files name below the folder. It also leaves out another Git repository inside the folder, such as a submodule, and names it once. If the folder gets another list later, e.g. you add `docs/_docs.md` beside the README, Index says so, and `open-forge route include docs` moves the loader's row to it with its label, tags and conditions. A file Include, including a catalogue file, still uses `roots` and grants no folder scan or maintenance by itself.
 
 The directory must be inside the workspace without overlapping the main root, fixed `.agents` locations, another registration, Git metadata or `.open-forge-state`. Use exact case and safe ordinary paths. A physical alias never expands write authority. Outside content uses generic Workspace metadata. A folder named `skills` gains no native package meaning, and an outside `SKILL.md` is ordinary Markdown.
 
-For a README catalogue, `index` keeps your frontmatter and uses the first heading if there's no description. It adds or updates only `## Entries`, and leaves a README alone while there's nothing to list. The guide at the top of the context folder and READMEs inside native Skills stay out of this search. For example, if `docs/how-to/README.md` starts with `# Getting started`, the parent catalogue will link to `how-to/README.md` as `Getting started`. A README in an unlisted folder under the context root cannot start a new route by itself. Run `open-forge index --dry-run` to review the first update. A repeat run leaves the files unchanged.
+For a README catalogue, `index` keeps your frontmatter and uses the first heading if there's no description. If a line already lists the README, that line keeps its label, tags and `applyTo`. Index adds or updates only `## Entries`, and leaves a README alone while there's nothing to list. The guide at the top of the context folder and READMEs inside native Skills stay out of this search. For example, if `docs/how-to/README.md` starts with `# Getting started`, the parent catalogue will link to `how-to/README.md` as `Getting started`. A README in an unlisted folder under the context root cannot start a new route by itself. Run `open-forge index --dry-run` to review the first update. A repeat run leaves the files unchanged.
 
 Use exact source references with the filename, such as `./docs/_docs.md` and `./docs/testing.md`. Registration creates no short ID or alias. The spelling stays literal, while discovery and command admission depend on registration or retained inclusion.
 
@@ -733,7 +733,7 @@ open-forge index ./docs/_docs.md --dry-run
 
 Within a registration, existing recognized compatibility anchors keep their filenames. Unlisted maintenance and a stale Loader row naming a missing canonical anchor do not authorize relisting, renaming a compatibility file or restoring content implicitly. Create needs one safe existing anchor. Init owns generic missing-chain restoration.
 
-Registration supplies discovery and bounded maintenance, while Loader and catalogue rows still control loading. Removing a Loader row leaves the registration unlisted. Bare Index leaves that tree alone, and explicit Index does not relist it. Within a maintained tree, Index treats each catalogue like any entrypoint. It rebuilds the row of every routed file and folder from that source's current description, tags and `applyTo`, and keeps other rows, such as links that leave the folder, as written. Context does not activate inventory merely because it was scanned. Find discovers registered unlisted Markdown, and References uses the combined universe while excluding generated Entries from authored-link counts. Repeated authored rows retain labels, tags, conditions, aliases, mutual order and first-reaching included policy.
+Registration supplies discovery and bounded maintenance, while Loader and catalogue rows still control loading. Removing a Loader row leaves the registration unlisted. Bare Index leaves that tree alone, and explicit Index does not relist it. Within a maintained tree, Index treats each catalogue like any entrypoint. It rebuilds the row of every routed file and folder from that source's current description, tags and `applyTo`, and keeps other rows, such as links that leave the folder, as written. A page without a description or tags keeps what its row says. Context does not activate inventory merely because it was scanned. Find discovers registered unlisted Markdown, and References uses the combined universe while excluding generated Entries from authored-link counts. Repeated authored rows retain labels, tags, conditions, aliases, mutual order and first-reaching included policy.
 
 Ordinary Install, configure, frontmatter conversion and root Update preserve outside registrations, independent file includes, exact unlisted state and authored row bytes, conditions, aliases, mutual order and first-reaching policy. Stale targets remain authored, and these operations do not relist or restore outside anchors. Generated primary rows keep their own ordering, so absolute mixed-row positions can change. Registration still grants no package ownership or permission.
 
@@ -1098,7 +1098,7 @@ At least one metadata or Template operation is required. The selected Template
 contributes body content only. Its frontmatter and continuing lifecycle do not
 transfer to the destination.
 
-For a README catalogue, you can change existing Open Forge metadata. If the README has none, edit its first heading to change the description. Add frontmatter yourself if you want to manage metadata with this command.
+For a README catalogue, you can change existing Open Forge metadata. If the README has none, change its line in the list that shows it. Add frontmatter yourself if you want to manage metadata with this command.
 
 #### Next step
 
@@ -1237,7 +1237,9 @@ subtrees. This updates navigation without changing runtime loading or
 activating a Skill. Selecting a native `SKILL.md` alone still selects only its
 exposing parent.
 
-Under `## Entries`, Index writes its own rows first and keeps your other lines after them, such as a plain list or links to other places. A description becomes one line, whatever it contains. In a registered outside folder, the line of a deleted page stays until you delete it, and Doctor names the page and the catalogue.
+Under `## Entries`, Index writes its own rows first and keeps your other lines after them, such as a plain list, links to other places, to a heading or to a file that isn't Markdown. A description becomes one line, whatever it contains. In a registered outside folder, the line of a deleted page stays until you delete it, and Doctor names the page and the catalogue.
+
+If you already listed a page yourself, that line stays. For example, `- [Always test the release](release.md) - #LoadNow` for a page without metadata gives the page that description and that tag, so the rule still loads. A page with its own description and tags wins over the line. If that takes `#LoadNow`, `#KeepInMind` or an `applyTo` away, Index says so and names what to add to the page.
 
 If the loader or a catalogue has no `## Entries` section, Index adds it at the end and keeps the existing text. If it finds two sections or can't safely add one, Index warns and skips that file. It still updates the other files. Unsafe paths and files that change during the command still stop the write.
 
@@ -1245,7 +1247,7 @@ Index also completes missing metadata and entrypoints, as [manual edits](#after-
 
 Completion leaves overwrite companions, managed authored content, and excluded or recorded private contents to their own maintenance rules. A user-owned `SKILL.md` gets its native `name` from the folder and its `description` from the heading, and other Markdown in its package gets the usual description and tags. Index does not invent a root. A page with invalid frontmatter, or one that isn't UTF-8 text, stays unchanged and isn't listed. Index names it with the edit it needs and lists the rest.
 
-A page that is a link, such as `docs/tool/README.md` pointing to `packages/tool/README.md`, is listed by its file name. The file behind it can be a private note, so the list says nothing about its content, and Index never writes through the link.
+A page that is a link, such as `docs/tool/README.md` pointing to `packages/tool/README.md`, is listed by its file name. The file behind it can be a private note, so the list says nothing about its content, and Index never writes through the link. A line you wrote for it yourself stays.
 
 Tags written for another tool don't keep a page out. A tag starts with a letter and has only letters, digits and single hyphens. A page with `tags: [Docs, getting started]` is listed with `#Docs`, and Index names the page and the tag it left out. The page isn't changed. An `applyTo` that can't be read does keep a page out, because a rule could otherwise load for the wrong files.
 
@@ -1711,6 +1713,7 @@ During first installation, an unowned file at a bundled category entrypoint
 path in a selected route is preserved in its adjacent overwrite companion. For example, existing
 content in `.agents/guidance/_guidance.md` moves to
 `_guidance.overwrite.md`, and the Framework base is installed at `_guidance.md`.
+Your `## Entries` section moves along unless the installed list has the same rows.
 Existing overwrite content stays last, and generated `Entries` are rebuilt in
 the base. An unowned native Skill at the bundled `SKILL.md` path stays in place.
 These preservation cases do not require `--force`.

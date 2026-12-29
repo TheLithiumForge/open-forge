@@ -6,6 +6,7 @@ using OpenForge.Cli.Core.Framework.GeneratedNavigation.Models;
 using OpenForge.Cli.Core.Framework.OperationalContributors.Models;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
+using OpenForge.Cli.Core.Framework.Sources.Models.Loading;
 using OpenForge.Cli.Core.Framework.Sources.Models.Routing;
 using OpenForge.Cli.Core.Framework.Sources.Operational.Models.GeneratedNavigation;
 using OpenForge.Cli.Core.Framework.Sources.Operational.Models.Routes;
@@ -152,8 +153,13 @@ internal static class RouteDoctorInspector
         DoctorGeneratedNavigationTargetObservation observation)
     {
         var action = DoctorIndexAction.ForPath(observation.Path);
+        var unreadable = observation is { State: OperationalGeneratedNavigationState.Current, Content.CurrentEntries: { State: SourceGeneratedEntriesState.Unavailable } };
         var descriptor = observation.State switch
         {
+            // Index keeps a line it can't read, but nothing in that list loads until someone corrects it.
+            OperationalGeneratedNavigationState.Current when unreadable => DoctorDomainSupport.Error(
+                DoctorFindingKind.RouteGeneratedRegionMalformed,
+                observation.Content.CurrentEntries.Cause ?? "The line can't be read."),
             OperationalGeneratedNavigationState.Current or OperationalGeneratedNavigationState.NotApplicable => null,
             OperationalGeneratedNavigationState.Changed => DoctorDomainSupport.Warning(
                 DoctorFindingKind.RouteGeneratedRegionStale,
@@ -176,6 +182,7 @@ internal static class RouteDoctorInspector
             {
                 OperationalGeneratedNavigationState.Changed => DoctorObservedState.Changed,
                 OperationalGeneratedNavigationState.Missing => DoctorObservedState.Missing,
+                _ when unreadable => DoctorObservedState.Malformed,
                 _ => DoctorObservedState.Unavailable,
             })]);
     }

@@ -7,6 +7,7 @@ using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.GeneratedNavigation;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Inventory;
+using OpenForge.Cli.Core.Framework.Sources.Loading;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Reading;
 using OpenForge.Cli.Core.Framework.Sources.Selection;
@@ -95,6 +96,8 @@ internal sealed class IndexProjectionReader
         for (var index = 0; index < explicitSources.Length; index++)
         {
             var path = SourceReferenceParser.Parse(request.SourceReferences[index]).AttemptedPath;
+            if (path is not null && session.Catalogue.Repositories.FirstOrDefault(repository => path.StartsWith(repository + "/", StringComparison.Ordinal)) is { } foreign)
+                return Boundary(request, IndexFindingCode.InvalidSource, $"{foreign} is a Git repository of its own, so Index leaves {path} alone");
             if (path is not null && explicitSources[index].Source is { } resolved && resolved.Identity.CanonicalBasePath != path
                 && (SourceLogicalPath.IsOutsideSource(layout, path) || SourceLogicalPath.IsOutsideSource(layout, resolved.Identity.CanonicalBasePath)))
                 return Boundary(request, IndexFindingCode.SourceUnsafe, "The selected outside coordinate does not identify its retained source.");
@@ -105,6 +108,8 @@ internal sealed class IndexProjectionReader
             else return IndexProjectionReadResult.SelectionIncomplete(_selectionResolver.Resolve(request, formation));
         }
         var chosen = explicitSources.Select(resolution => resolution.Source).OfType<SourceLogicalSource>().ToArray();
+        if (chosen.FirstOrDefault(source => !SourceGeneratedDestinationResolver.IsMarkdown(source.Identity.CanonicalBasePath)) is { } file)
+            return Boundary(request, IndexFindingCode.InvalidSource, $"{file.Identity.CanonicalBasePath} isn't a Markdown file, so there's nothing for Index to write in it");
         if (chosen.Any(source => !SourceLogicalPath.IsPrimarySource(layout, source.Identity.CanonicalBasePath)
             && !SourceLogicalPath.IsOutsideSource(layout, source.Identity.CanonicalBasePath)))
             return Boundary(request, IndexFindingCode.SourceUnsafe, "The selected included source has no registered maintenance boundary.");
@@ -181,7 +186,11 @@ internal sealed class IndexProjectionReader
 
         var formerLists = IndexLoaderRoots.ReadFormerLists(catalogue, settings.Document).Where(list => !request.HasExplicitSources
             || chosen.Any(source => source.Identity.CanonicalBasePath.StartsWith(list.Directory + "/", StringComparison.Ordinal)));
-        selection = new(selection.Selection with { FormerLists = [.. formerLists] }, selection.Targets, []);
+        selection = new(selection.Selection with
+        {
+            FormerLists = [.. formerLists],
+            Repositories = [.. session.Catalogue.Repositories.Where(path => roots.Any(root => path.StartsWith(SourceLogicalPath.ReadParent(root) + "/", StringComparison.Ordinal)))],
+        }, selection.Targets, []);
         var context = new IndexProjectionContext
         {
             Formation = formation,

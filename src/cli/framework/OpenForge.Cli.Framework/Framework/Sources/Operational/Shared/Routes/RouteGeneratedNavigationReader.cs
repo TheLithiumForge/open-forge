@@ -81,7 +81,7 @@ internal sealed class RouteGeneratedNavigationReader
             {
                 foreach (var asset in value.Assets.Where(asset =>
                              SourceFormClassifier.TryClassify(inspection.Catalogue.Layout, inspection.Catalogue.Layout.MapPayloadPath(asset.Path), out var form)
-                             && form != SourceDocumentForm.OverwriteCompanion
+                             && GeneratedNavigationRegionPlanner.IsRegionForm(form)
                              && (settings is null || FrameworkPayloadSelection.IncludesPath(inspection.Catalogue.Layout, asset.Path, settings))))
                 {
                     var document = _markdownParser.Parse(
@@ -98,8 +98,9 @@ internal sealed class RouteGeneratedNavigationReader
             }
         }
 
+        // A page can have an Entries section of its own. Only the loader and the folders' lists are navigation.
         foreach (var source in inspection.Sources.Where(source =>
-                     source.Document is { } document
+                     GeneratedNavigationRegionPlanner.IsRegionSource(source.Source) && source.Document is { } document
                      && document.GeneratedRegion.State != MarkdownGeneratedRegionState.Absent))
         {
             paths.Add(source.Source.Identity.CanonicalBasePath);

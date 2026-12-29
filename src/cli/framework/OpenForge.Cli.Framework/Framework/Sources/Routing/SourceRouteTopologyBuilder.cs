@@ -1,4 +1,5 @@
 using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Framework.Sources.Loading;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Routing;
@@ -75,9 +76,11 @@ internal sealed class SourceRouteTopologyBuilder
         return new SourceRouteTopology(nodes, loaderRootPaths);
     }
 
+    // A list can also link another file of its folder, such as a text or a PDF. It can be read, but it's no page to maintain.
     private static bool IsTopologySource(SourceLogicalSource source)
     {
-        return source.Base.Form is not (SourceDocumentForm.Loader or SourceDocumentForm.OverwriteCompanion);
+        return source.Base.Form is not (SourceDocumentForm.Loader or SourceDocumentForm.OverwriteCompanion)
+            && SourceGeneratedDestinationResolver.IsMarkdown(source.Base.CanonicalPath);
     }
 
     private static bool IsAdmitted(

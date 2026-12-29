@@ -385,6 +385,41 @@ comments found there. Separate maintenance effects insert absent metadata,
 create missing entrypoints or rename a proven old navigation file. Missing or stale route rows inside an established body
 are replaced with the expected entries. Lines a person wrote stay after them.
 
+These lines are a person's own:
+
+- text without a link
+- a link to a web page, a heading, a file that isn't Markdown, or a place outside the folder
+- a link with a title or a heading, such as `[Steps](guide.md#steps)`
+- a link with other words after it, such as `[Release](release.md) - ask Ann first`
+- a second line for a page that already has a row
+
+A row doesn't have to look exactly like a generated one. A missing dash, commas
+between tags or a condition without backticks are read as they are meant. Only a
+condition that nobody can read, such as `../secret`, makes the list unreadable.
+Index keeps such a line, and Doctor names it.
+
+### What a line already says
+
+When Index completes a page without a description or tags, it takes them from the
+line that already lists the page: its label, its tags and its `applyTo`. The line
+then stays as it was, and what it loads still loads.
+
+A page with its own metadata wins over its line. When that takes `#LoadNow`,
+`#KeepInMind` or a condition away, one line per page says so:
+
+| Mode    | Text                                                                                              |
+| ------- | ------------------------------------------------------------------------------------------------- |
+| Preview | `<path>  its line has <what>, but the page's own metadata wins. To keep that, add <what to add>.` |
+| Applied | `<path>  its line had <what>, but the page's own metadata wins. To keep that, add <what to add>.` |
+
+### Repositories inside a registered folder
+
+A folder below a registered folder with its own `.git` folder or `.git` file
+belongs to another repository. Index lists, completes and creates nothing in it,
+and names it once: `<path>  a Git repository of its own, so its files stay as they are`.
+A person's line to a page in it stays. A registered folder that is itself a
+repository is maintained as usual, and the context folder is read as before.
+
 If the whole section is missing, append a blank separator, `## Entries` and
 the expected list at EOF. Report `Would add ## Entries` in preview and
 `Added ## Entries` after the write. If the parser can't identify one section
@@ -533,7 +568,9 @@ At every level, `metadata` and `entrypoints` follow the fields below in that
 order. See [Forgiving Maintenance](#forgiving-maintenance) for their contents.
 `leftOutTags: [ { path, tags } ]` comes after them when a written row leaves out
 a tag, and `formerLists: [ { folder, listed } ]` when the loader names an earlier
-entrypoint of a registered folder. Both are absent otherwise.
+entrypoint of a registered folder. `lostFromLines: [ { path, tags, applyTo } ]` names
+what the page's own metadata takes from its line, and `leftOutRepositories: [ path ]`
+the repositories inside registered folders. Each of them is absent when empty.
 
 | Level    | `data`                                                                                                          |
 | -------- | --------------------------------------------------------------------------------------------------------------- |

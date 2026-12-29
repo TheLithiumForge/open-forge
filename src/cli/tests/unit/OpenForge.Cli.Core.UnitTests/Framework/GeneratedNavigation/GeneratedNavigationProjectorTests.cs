@@ -112,8 +112,8 @@ public sealed class GeneratedNavigationProjectorTests
             request.Formation.Catalogue.Layout,
             parent,
             reorderedEntries,
-            region.Entries,
-            new Utf8SourceMap(reorderedText));
+            region,
+            reorderedText);
 
         Assert.Empty(reorderedComparisons);
 
@@ -124,8 +124,8 @@ public sealed class GeneratedNavigationProjectorTests
             request.Formation.Catalogue.Layout,
             parent,
             staleEntries,
-            region.Entries,
-            new Utf8SourceMap(staleText));
+            region,
+            staleText);
 
         Assert.Equal(RouteGeneratedEntryComparisonKind.ApplyTo, Assert.Single(comparisons).Kind);
     }

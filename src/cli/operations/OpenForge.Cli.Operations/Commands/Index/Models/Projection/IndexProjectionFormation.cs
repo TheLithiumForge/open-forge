@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using OpenForge.Cli.Core.Commands.Index.Models.Result;
 using OpenForge.Cli.Core.Commands.Index.Models.Selection;
+using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
+using OpenForge.Cli.Core.Framework.GeneratedNavigation;
 using OpenForge.Cli.Core.Framework.GeneratedNavigation.Models;
 using OpenForge.Cli.Core.Framework.GeneratedNavigation.Models.Formation;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
@@ -86,6 +88,9 @@ internal sealed record IndexProjectionRegionInput
         return entries.State switch
         {
             SourceGeneratedEntriesState.Complete => entries.Entries.Count,
+            // A line that can't be read counts too, so a list that stays as it is has as many entries as before.
+            SourceGeneratedEntriesState.Unavailable when document.GeneratedRegion.EntriesBlock is { Exists: true } block
+                => GeneratedNavigationListedRows.ReadLines(document, block).Count(MarkdownEntriesSectionReader.IsDeclaration),
             SourceGeneratedEntriesState.Absent or SourceGeneratedEntriesState.Unavailable => null,
             _ => throw new ArgumentOutOfRangeException(
                 nameof(document),

@@ -89,6 +89,8 @@ of the check. Where applicable, keep the physical layer and its relationship
 to the logical source. Stale generated navigation can't exclude eligible files.
 
 When comparing generated navigation, apply the recorded route-sharing policy.
+Look at the same files as Doctor: the Loader and each folder's catalogue. A page
+with an `Entries` heading of its own is an ordinary page.
 Exclude private child rows and private region targets. Still check shared
 entrypoints and measure all local context. If there's no policy, use the
 legacy comparisons. If an existing policy is unreadable or invalid, mark

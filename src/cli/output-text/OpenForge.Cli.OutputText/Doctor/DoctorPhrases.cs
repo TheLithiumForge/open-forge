@@ -166,6 +166,10 @@ internal static class DoctorPhrases
     internal static string FormatTheEntriesSectionOfCouldNotBeReadAsAList(string pathText)
         => $"The Entries section of {pathText} could not be read as a list.";
 
+    // @OpenForgeText doctor.phrase.has-a-line-under-entries-that-cannot-be-read
+    internal static string FormatHasALineUnderEntriesThatCannotBeRead(string pathText, string causeText)
+        => $"{pathText} has a line under Entries that can't be read, so nothing in that list loads by itself. {causeText}";
+
     // @OpenForgeText doctor.phrase.the-entries-section-of-is-followed-by-another-section
     internal static string FormatTheEntriesSectionOfIsFollowedByAnotherSection(string pathText)
         => $"The Entries section of {pathText} is followed by another section.";

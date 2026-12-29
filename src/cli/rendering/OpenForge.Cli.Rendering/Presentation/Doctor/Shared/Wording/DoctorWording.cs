@@ -294,6 +294,8 @@ internal static class DoctorWording
             DoctorFindingKind.RouteAxiomsInvalid => global::OpenForge.Cli.OutputText.Doctor.DoctorPhrases.FormatHasNoAxiomsSectionOrItsAxiomsSectionIsMalformed($"{path}"),
             DoctorFindingKind.RouteGeneratedRegionStale => global::OpenForge.Cli.OutputText.Doctor.DoctorPhrases.FormatTheEntriesSectionOfDoesNotMatchItsRoutedFiles($"{path}"),
             DoctorFindingKind.RouteGeneratedRegionMissing => global::OpenForge.Cli.OutputText.Shared.SharedPhrases.FormatHasNoEntriesSection($"{path}"),
+            DoctorFindingKind.RouteGeneratedRegionMalformed when finding.Subject.Kind == DoctorSubjectKind.GeneratedRegion
+                => global::OpenForge.Cli.OutputText.Doctor.DoctorPhrases.FormatHasALineUnderEntriesThatCannotBeRead(path, finding.Message),
             DoctorFindingKind.RouteGeneratedRegionMalformed => global::OpenForge.Cli.OutputText.Doctor.DoctorPhrases.FormatTheEntriesSectionOfCouldNotBeReadAsAList($"{path}"),
             DoctorFindingKind.RouteGeneratedRegionMisplaced => global::OpenForge.Cli.OutputText.Doctor.DoctorPhrases.FormatTheEntriesSectionOfIsFollowedByAnotherSection($"{path}"),
             DoctorFindingKind.RouteGeneratedRegionDuplicate => global::OpenForge.Cli.OutputText.Doctor.DoctorPhrases.FormatHasMoreThanOneEntriesSection($"{path}"),

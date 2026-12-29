@@ -349,8 +349,7 @@ internal sealed class InstallIntendedStateBuilder(PhysicalPathResolver physicalP
                     CreatedEntrypointPaths = sourcePlan.CreatedEntrypointPaths,
                     ObservedDocuments = documents,
                     ObservedBytes = documentBytes,
-                    PreservedEntrypointBytes = preservedEntrypointBytes,
-                    ExistingOverwriteBytes = existingOverwriteBytes,
+                    PreservedEntrypointPaths = preservedEntrypointBytes.Keys,
                 });
             if (adoption.Cause is { } adoptionCause)
             {
@@ -451,6 +450,13 @@ internal sealed class InstallIntendedStateBuilder(PhysicalPathResolver physicalP
             foreach (var userTarget in adoption.UserTargetBytes)
             {
                 targetBytes[userTarget.Key] = [.. userTarget.Value];
+            }
+
+            foreach (var (path, bytes) in preservedEntrypointBytes)
+            {
+                var overwritePath = SourceOverwritePath.ReadAdjacentPath(path);
+                targetBytes[overwritePath] = InstallEntrypointPreservation.Preserve(bytes, existingOverwriteBytes.GetValueOrDefault(overwritePath),
+                    projection.Regions.Where(region => region.CanonicalPath == path).SelectMany(region => region.Entries).Select(entry => entry.Line));
             }
 
             var migrationPlans = new InstallMigrationPlanAccumulator(adoption.Migrations);

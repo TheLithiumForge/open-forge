@@ -52,7 +52,7 @@ internal static class SourceGeneratedEntriesParser
 
             if (!MarkdownEntryRowParser.TryParse(line, out var row, out var cause))
             {
-                return SourceGeneratedEntriesFacts.Unavailable(cause);
+                return SourceGeneratedEntriesFacts.Unavailable($"{cause} The line is: {line}");
             }
 
             var lineStart = document.Source.IndexOf(line, searchStart, StringComparison.Ordinal);
