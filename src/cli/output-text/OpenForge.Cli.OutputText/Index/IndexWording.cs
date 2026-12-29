@@ -70,6 +70,10 @@ internal static class IndexWording
     // @OpenForgeText index.wording.is-routed-but-no-parent-lists-it-so-its-entry-has-nowhere-to-go
     internal static string TargetUnexposed(string path) => $"{path} is routed but no parent lists it, so its entry has nowhere to go.";
 
+    internal static string LoaderMissing() => "The workspace loader is missing. Install Open Forge first.";
+    internal static string LoaderMissingTitle() => "Loader is missing";
+    internal static string PreviewInstall() => "See what the installation would add.";
+
     // @OpenForgeText index.wording.could-not-be-read-so-the-routes-below-it-are-unknown
     internal static string DiscoveryIncomplete(string path) => $"{path} could not be read, so the routes below it are unknown.";
 }

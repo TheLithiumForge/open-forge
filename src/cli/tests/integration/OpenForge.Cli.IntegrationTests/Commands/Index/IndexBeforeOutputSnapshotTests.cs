@@ -3,6 +3,7 @@ using OpenForge.Cli.IntegrationTests.Commands.Shared.RoutedMaintenance;
 using OpenForge.Cli.Core.Commands.Index;
 using OpenForge.Cli.Core.Commands.Index.Models.Request;
 using OpenForge.Cli.Core.Commands.Index.Models.Result;
+using OpenForge.Cli.Core.Framework.Workspace.Models;
 using OpenForge.Cli.Core.Presentation.Index.Shared.Help;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.IntegrationTests.Commands.Shared.Snapshots;
@@ -26,6 +27,17 @@ public sealed class IndexBeforeOutputSnapshotTests
             workspace.MultiTargetRequest(IndexMode.Apply), TestContext.Current.CancellationToken);
         Assert.Equal(CliSemanticStatus.Attention, result.Status);
         Renderers.MatchDetails(result, "missing-and-duplicate");
+    }
+
+    [Fact(DisplayName = "Index in a folder without Open Forge says so and points at the installation"), Trait("Boundary", "Output")]
+    public async Task NotInstalled()
+    {
+        using var folder = TemporaryWorkspace.Create("index-output-not-installed");
+        var result = await IndexOperationFactory.Create().ExecuteAsync(
+            new IndexRequest(new CliWorkspace(folder.Path, folder.Path, CliWorkspaceSelectionMethod.CurrentDirectory), [], IndexMode.Apply), TestContext.Current.CancellationToken);
+        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
+        Assert.Empty(folder.SnapshotHashes(includeRuntime: true));
+        Renderers.MatchDetails(result, "not-installed");
     }
 
     [Fact(DisplayName = "Index names the tags it leaves out of a page's row"), Trait("Boundary", "Output")]

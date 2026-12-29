@@ -349,7 +349,7 @@
     },
     {
       "code": "index.target-unexposed",
-      "forms": ["<path> is routed but no parent lists it, so its entry has nowhere to go."]
+      "forms": ["<path> is routed but no parent lists it, so its entry has nowhere to go.", "The workspace loader is missing. Install Open Forge first."]
     },
     {
       "code": "index.discovery-incomplete",
