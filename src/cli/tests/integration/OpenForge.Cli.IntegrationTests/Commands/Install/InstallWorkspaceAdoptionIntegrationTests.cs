@@ -100,6 +100,45 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         Assert.Equal(original, File.ReadAllBytes(workspace.Combine(personal)));
     }
 
+    [Fact(DisplayName = "Install, Index and Doctor accept a context folder full of earlier pages, and one odd page never stops them")]
+    [Trait("Feature", "install-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task ExistingContextFolder()
+    {
+        using var workspace = InstallOperationWorkspace.Create("install-existing-pages", "docs");
+        const string broken = "docs/guidance/broken.md";
+        const string page = "# Page\n";
+        string[] pages = ["docs/index.md", "docs/references.md", "docs/api.md", "docs/api/index.md", "docs/api/references.md",
+            "docs/guidance/review.md", "docs/guidance/review/rules.md"];
+        foreach (var path in pages) workspace.WriteText(path, page);
+        workspace.WriteText("docs/guidance/style.md", "---\ndescription: >\n  How we [write]\n  code\ntags: [Docs]\n---\n# Style\n");
+        workspace.WriteText(broken, "---\ndescription: [\n---\n# Broken\n");
+        var original = File.ReadAllBytes(workspace.Combine(broken));
+
+        var install = await CliHostCapture.RunAsync(["install", "--automatic", "--main-root", "docs"], workspace.PhysicalPath);
+        Assert.True(install.ExitCode == 0, install.Error);
+        Assert.Contains(broken, install.Output, StringComparison.Ordinal);
+        var index = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
+        Assert.Equal(3, index.ExitCode);
+        Assert.Contains(broken, index.Output, StringComparison.Ordinal);
+        Assert.Equal(original, File.ReadAllBytes(workspace.Combine(broken)));
+        var guidance = File.ReadAllText(workspace.Combine("docs/guidance/_guidance.md"));
+        Assert.Contains("- [How we \\[write\\] code](style.md) - #Docs", guidance, StringComparison.Ordinal);
+        Assert.Contains("(review.md)", guidance, StringComparison.Ordinal);
+        Assert.Contains("(review/_review.md)", guidance, StringComparison.Ordinal);
+        Assert.DoesNotContain("(broken.md)", guidance, StringComparison.Ordinal);
+        Assert.Contains("(references.md)", File.ReadAllText(workspace.Combine("docs/api/index.md")), StringComparison.Ordinal);
+        Assert.Equal(page, File.ReadAllText(workspace.Combine("docs/index.md")));
+
+        workspace.ReplaceInstalledText(broken, page);
+        var second = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
+        Assert.True(second.ExitCode == 0, second.Output + second.Error);
+        var doctor = await CliHostCapture.RunAsync(["doctor", "--format", "json"], workspace.PhysicalPath);
+        using var diagnosis = System.Text.Json.JsonDocument.Parse(doctor.Output);
+        Assert.DoesNotContain(diagnosis.RootElement.GetProperty("findings").EnumerateArray(),
+            finding => finding.GetProperty("severity").GetString() == "error");
+        File.Delete(workspace.Combine("docs/guidance/review/_review.md"));
+    }
+
     [Theory(DisplayName = "Index and Doctor accept a folder with its own catalogue or index page")]
     [InlineData("docs", "_docs.md"), InlineData("wiki", "index.md")]
     [Trait("Feature", "route-include"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
@@ -578,28 +617,28 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Malformed native Skill metadata blocks adoption without writes"), Trait("Feature", "install-command"), Trait("Evidence", "Integration")]
-    public async Task MalformedSkillMetadataBlocksWriteFree()
+    [Fact(DisplayName = "Install leaves a Skill with broken frontmatter unchanged and names it"), Trait("Feature", "install-command"), Trait("Evidence", "Integration")]
+    public async Task MalformedSkillIsSkipped()
     {
         using var workspace = InstallOperationWorkspace.Create("install-malformed-skill-adoption");
         const string path = ".agents/skills/local-skill/SKILL.md";
-        workspace.WriteText(path, "---\nname: [broken\n---\n# Local Skill\n");
-        var before = workspace.SnapshotHashes();
+        const string text = "---\nname: [broken\n---\n# Local Skill\n";
+        workspace.WriteText(path, text);
 
         var result = await CreateOperation(workspace).ExecuteAsync(
             workspace.Request(automatic: true),
             TestContext.Current.CancellationToken);
 
         Assert.True(
-            result.Status == CliSemanticStatus.Blocked,
+            result.Status == CliSemanticStatus.Complete,
             DescribeResult(result));
-        Assert.Empty(result.Facts.Effects);
-        Assert.Equal(before, workspace.SnapshotHashes());
-        Assert.False(workspace.Exists(InstallOperationWorkspace.OwnershipPath));
+        Assert.Equal(path, Assert.Single(result.Facts.SkippedPages).Path);
+        Assert.Equal(text, await workspace.ReadTextAsync(path, TestContext.Current.CancellationToken));
+        Assert.True(workspace.Exists(InstallOperationWorkspace.OwnershipPath));
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "A competing Extension owner blocks required Skill metadata adoption"), Trait("Feature", "install-command"), Trait("Evidence", "Integration")]
+    [Fact(DisplayName = "A Skill that another Extension owns stays unchanged and never stops Install"), Trait("Feature", "install-command"), Trait("Evidence", "Integration")]
     public async Task ForeignOwnedIncompleteSkillIsPreserved()
     {
         using var workspace = InstallOperationWorkspace.Create("install-foreign-owned-skill");
@@ -610,15 +649,12 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
             "{\"schemaVersion\":1,\"extensions\":[{\"id\":\"foreign\",\"paths\":[\""
                 + skillPath
                 + "\"]}]}\n");
-        var before = workspace.SnapshotHashes();
 
         var result = await CreateOperation(workspace).ExecuteAsync(
             workspace.Request(automatic: true),
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
-        Assert.Empty(result.Facts.Effects);
-        Assert.Equal(before, workspace.SnapshotHashes());
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
         Assert.Equal("# Local Skill\n\nBody remains local.\n",
             await workspace.ReadTextAsync(skillPath, TestContext.Current.CancellationToken));
     }

@@ -31,6 +31,9 @@ internal static class InstallSetupText
     // @OpenForgeText install.setup.keptguide
     internal static string KeptGuide(string path, string command)
         => $"{path} stays as it is, and the Framework guide is left out. Run {command} for its file formats.";
+    // @OpenForgeText install.setup.skippedpage
+    internal static string SkippedPage(string cause, string command)
+        => $"Left as it is: {cause} Fix the file, then run {command}.";
     // @OpenForgeText install.setup.frontmatterquestion
     internal static string FrontmatterQuestion() => "How should Open Forge write file metadata?";
     // @OpenForgeText install.setup.rootlabel

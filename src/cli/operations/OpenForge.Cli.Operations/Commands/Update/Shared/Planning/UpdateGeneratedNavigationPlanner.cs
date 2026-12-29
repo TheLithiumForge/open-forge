@@ -1,3 +1,4 @@
+using OpenForge.Cli.Core.Commands.Shared.WorkspaceAdoption.Shared;
 using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using System.Text;
@@ -169,9 +170,8 @@ internal sealed class UpdateGeneratedNavigationPlanner(PhysicalPathResolver phys
                 projectionInputs.Add(baseSnapshot);
                 observedSnapshots.Add(source.Identity.CanonicalBasePath, baseSnapshot);
                 observedBytes.Add(source.Identity.CanonicalBasePath, baseSnapshot.Bytes.ToArray());
-                documents.Add(
-                    source.Identity.CanonicalBasePath,
-                    StrictUtf8.GetString(baseSnapshot.Bytes.AsSpan()));
+                if (WorkspaceAdoptionDocumentText.TryDecode(baseSnapshot.Bytes.AsMemory(), out var text))
+                    documents.Add(source.Identity.CanonicalBasePath, text);
                 if (source.Overwrite is not { } overwrite)
                 {
                     continue;
@@ -251,7 +251,13 @@ internal sealed class UpdateGeneratedNavigationPlanner(PhysicalPathResolver phys
                 }
 
                 var canonicalPath = source.Identity.CanonicalBasePath;
-                var document = _markdownParser.Parse(documents[canonicalPath]);
+                if (!documents.TryGetValue(canonicalPath, out var text))
+                {
+                    metadata.Add(GeneratedNavigationMetadata.Unreadable(source));
+                    continue;
+                }
+
+                var document = _markdownParser.Parse(text);
                 parsedDocuments.Add(canonicalPath, document);
                 metadata.Add(new GeneratedNavigationMetadata(
                     source,
@@ -261,6 +267,7 @@ internal sealed class UpdateGeneratedNavigationPlanner(PhysicalPathResolver phys
             var regionSources = payloadSources.Values
                 .Concat(intendedSources.Where(source => generatedHosts.Contains(source.Identity.CanonicalBasePath)
                     || sourcePlan.AdoptionSourcePaths.Contains(source.Identity.CanonicalBasePath)))
+                .Where(source => !adoptionDocuments.SkippedPaths.Contains(source.Identity.CanonicalBasePath))
                 .DistinctBy(source => source.Identity.CanonicalBasePath, StringComparer.Ordinal)
                 .Where(source => source.Base.Form == SourceDocumentForm.Loader
                     || SourceFormClassifier.IsEntrypoint(source.Base.Form))
@@ -492,7 +499,7 @@ internal sealed class UpdateGeneratedNavigationPlanner(PhysicalPathResolver phys
         SourceCatalogue catalogue)
     {
         var issue = catalogue.Issues.FirstOrDefault(value =>
-            value.Code != SourceCatalogueIssueCode.RootMissing);
+            value.Code != SourceCatalogueIssueCode.RootMissing && !value.LeavesFilesUsable);
         if (issue is null)
         {
             return null;
@@ -506,7 +513,9 @@ internal sealed class UpdateGeneratedNavigationPlanner(PhysicalPathResolver phys
                 issue.AttemptedCanonicalPath,
                 "Current authored source catalogue facts are unavailable for intended navigation projection.")
             : Blocked(
-                "Current authored source catalogue facts are unsafe or ambiguous for intended navigation projection.");
+                UpdateFindingCode.TargetUnsafe,
+                issue.AttemptedCanonicalPath,
+                "The file is a link that leads outside its folder, leads nowhere, or repeats another file.");
     }
 
     private static UpdateGeneratedNavigationBuild Blocked(string cause)

@@ -52,6 +52,9 @@ internal sealed record InstallData
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public InstallDataFrontmatter? Frontmatter { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<InstallSkippedPage>? SkippedPages { get; init; }
+
     [JsonIgnore]
     internal IReadOnlyList<InstallDataTextRow> TextRows { get; init; } = [];
 

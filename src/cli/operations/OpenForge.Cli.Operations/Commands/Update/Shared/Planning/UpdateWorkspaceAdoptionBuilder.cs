@@ -168,6 +168,7 @@ internal sealed class UpdateWorkspaceAdoptionBuilder(PhysicalPathResolver physic
         var targetBytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         var originalSnapshots = new Dictionary<string, FileStateSnapshot>(StringComparer.Ordinal);
         var migrationPlans = new UpdateMigrationPlanAccumulator();
+        var skippedPaths = new HashSet<string>(StringComparer.Ordinal);
         var sourcesByPath = sourcePlan.IntendedSources.ToDictionary(
             source => source.Identity.CanonicalBasePath,
             StringComparer.Ordinal);
@@ -236,15 +237,12 @@ internal sealed class UpdateWorkspaceAdoptionBuilder(PhysicalPathResolver physic
             }
 
             if (!observedBytes.TryGetValue(path, out var originalBytes)
-                || !observedDocuments.ContainsKey(path)
                 || !observedSnapshots.TryGetValue(path, out var originalSnapshot))
             {
                 return Failed(
                     documents,
                     $"The eligible adoption source '{path}' has no exact observed document bytes and snapshot.");
             }
-
-            originalSnapshots[path] = originalSnapshot;
 
             var plan = _documentPlanner.Plan(
                 path,
@@ -253,8 +251,13 @@ internal sealed class UpdateWorkspaceAdoptionBuilder(PhysicalPathResolver physic
                 ensureEntries: SourceFormClassifier.IsEntrypoint(source.Base.Form));
             if (plan.Cause is { } planCause)
             {
-                return Failed(documents, planCause);
+                // A category needs its catalogue. Any other page is left as it is, and Doctor names it.
+                if (sourcePlan.Topology.ReusedEntrypoints.Values.Contains(path)) return Failed(documents, planCause);
+                skippedPaths.Add(path);
+                continue;
             }
+
+            originalSnapshots[path] = originalSnapshot;
 
             var intendedBytes = plan.IntendedBytes
                 ?? throw new InvalidOperationException(
@@ -277,7 +280,8 @@ internal sealed class UpdateWorkspaceAdoptionBuilder(PhysicalPathResolver physic
             targetBytes,
             originalSnapshots,
             migrationPlans.Build(),
-            Cause: null);
+            Cause: null)
+        { SkippedPaths = skippedPaths };
     }
 
     private UpdateWorkspaceAdoptionLocalSource CreateLocalEntrypointSource(
