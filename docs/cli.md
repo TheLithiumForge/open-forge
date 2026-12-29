@@ -2693,6 +2693,8 @@ In your `codegraph.json`, Install adds a comment entry and the archive exclusion
 
 On Windows, CodeGraph's setup can't run in a network folder such as `\\server\share\project`, so Install stops before it runs anything. Map the folder to a drive letter, then run the command from that drive. If the project is in WSL, run Open Forge inside WSL instead.
 
+The tool's setup can change a file so that Open Forge has more to do than its plan said. It then leaves that file alone and tells you. Run the command again to see the new plan.
+
 #### Next step
 
 The report ends with a `Next:` line that says what's left for you. Until you do it, the tool finds nothing in your project:

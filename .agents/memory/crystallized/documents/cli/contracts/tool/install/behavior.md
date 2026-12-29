@@ -18,7 +18,7 @@ Status: Lean design decided on 17 November 2026.
 3. Show the plan and obtain consent. When the tool is installed, has no project setup and every change is in place, report that there's nothing to do and stop.
 4. Run the install command unless the tool is already installed.
 5. Run the tool's project setup, if it has one. Running it again repairs the setup.
-6. Apply Open Forge's integration changes that are missing, then add the ID to the settings `tools` list if it's missing.
+6. Plan Open Forge's changes again, because the setup may have changed the files. Apply the integration changes that are missing, then add the ID to the settings `tools` list if it's missing. Change only files that the accepted plan named, or fewer. Leave a change to another file out, name it and say to run the command again. `--yes` accepts every change this command makes.
 
 ## Bare install
 
@@ -51,3 +51,4 @@ Required cases cover:
 - A folder without Open Forge.
 - A network path on Windows, for a tool with a project setup.
 - Unchanged unrelated settings and file content.
+- A setup that changes a file so that Open Forge would have to change more than the accepted plan named.

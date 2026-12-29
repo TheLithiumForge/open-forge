@@ -41,6 +41,7 @@ internal static class ToolCommandDefinitions
         ToolFindingCode.RequirementMissing => "requirement-missing",
         ToolFindingCode.ConfirmationRequired => "confirmation-required",
         ToolFindingCode.CommandFailed => "command-failed",
+        ToolFindingCode.PlanChanged => "plan-changed",
         ToolFindingCode.TargetChangedDuringApply => "target-changed-during-apply",
         ToolFindingCode.WriteFailed => "write-failed",
         ToolFindingCode.Interrupted => "interrupted",

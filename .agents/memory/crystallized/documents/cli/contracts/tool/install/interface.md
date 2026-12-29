@@ -76,6 +76,7 @@ The [common Interface](../interface.md) defines consent and result coordinates.
 | `tool-install.requirement-missing` | Install the named package manager or runner. Nothing ran |
 | `tool-install.confirmation-required` | Run in a terminal or pass `--yes`. Nothing ran |
 | `tool-install.command-failed` | Read the failed command's exit code and output, fix the problem and run again |
+| `tool-install.plan-changed` | A file changed during the setup, and Open Forge now has a change to make that the plan didn't have. Run the command again to see it (warning) |
 | `tool-install.target-changed-during-apply` | A file changed while Open Forge was writing it. Run the command again |
 | `tool-install.write-failed` | Open Forge couldn't write its changes. The cause names the reason |
 | `tool-install.interrupted` | The command was cancelled. Nothing more ran or changed |

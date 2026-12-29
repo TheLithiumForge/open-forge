@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using OpenForge.Cli.Core.Commands.Tool.Models;
 using OpenForge.Cli.Core.Framework.Settings;
 using OpenForge.Cli.Core.Framework.Tools;
@@ -162,6 +163,43 @@ public sealed class ToolInstallOutputSnapshotTests
 
         Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), accepted.Run.ExitCode);
         AssertIntegrated(accepted.Fixture, accepted.Fixture.CodeGraph, ToolIntegrationState.Present);
+    }
+
+    [Fact(DisplayName = "A change that the accepted plan didn't have is named and not made, and --yes accepts it")]
+    public async Task ChangedPlan()
+    {
+        const string Rewritten = "{}";
+        // The person's own exclusion keeps codegraph.json out of the plan. Then the tool's setup writes the file anew.
+        static void SetupRewritesTheFile(ToolCommandFixture fixture)
+        {
+            fixture.Write(CodeGraphEntry.ConfigurationPath, new JsonObject
+            {
+                [CodeGraphEntry.ExcludeMember] = new JsonArray(JsonValue.Create(
+                    ToolIntegrationEditor.Pattern(fixture.CodeGraph.Integrations.Single(), WorkspaceSettingsDefinitions.MemoryArchivePath))),
+            }.ToJsonString());
+            fixture.Processes.OnRun = request =>
+            {
+                if (request.Command == fixture.CodeGraph.Setup!.Commands[0]) fixture.Write(CodeGraphEntry.ConfigurationPath, Rewritten);
+            };
+        }
+
+        using var asked = await ToolOutputCapture.MatchAsync(new("plan-changed", ToolCommandFixture.Install(CodeGraphEntry.Id))
+        {
+            Arrange = static fixture =>
+            {
+                SetupRewritesTheFile(fixture);
+                return Task.CompletedTask;
+            },
+            Answers = "y" + Environment.NewLine,
+        });
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Attention), asked.Run.ExitCode);
+        Assert.Equal(Rewritten, asked.Fixture.Read(CodeGraphEntry.ConfigurationPath));
+        Assert.Equal([CodeGraphEntry.Id], asked.Fixture.ConfiguredTools());
+
+        using var accepted = new ToolCommandFixture();
+        SetupRewritesTheFile(accepted);
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), (await accepted.RunAsync(ToolCommandFixture.Install(CodeGraphEntry.Id, Yes))).ExitCode);
+        AssertIntegrated(accepted, accepted.CodeGraph, ToolIntegrationState.Present);
     }
 
     [Fact(DisplayName = "Codebase Memory's plan shows its own installer for each platform and its marked block")]

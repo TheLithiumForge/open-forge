@@ -119,7 +119,7 @@ Adding and removing an ID use the settings codec's object-model edit, which keep
 
 ## Write path
 
-Planning reads each target's bytes and expectation. After the commands run, Install reads the targets again and plans its changes from those bytes.
+Planning reads each target's bytes and expectation. After the commands run, Install reads the targets again and plans its changes from those bytes. It keeps the changes to files that the accepted plan named, and reports any other change as `plan-changed` without making it. The workspace lock isn't held while the tool's commands run.
 The application acquires the workspace lock as other writing commands do, prepares one recovery bundle for its targets, revalidates each expectation and applies each change through `FileChangeApplier`.
 A changed target is `target-changed-during-apply`. A verified run deletes its recovery bundle. A failed run keeps it and reports its path.
 

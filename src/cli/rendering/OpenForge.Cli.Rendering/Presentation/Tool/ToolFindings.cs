@@ -26,6 +26,7 @@ internal static class ToolFindings
             => ToolText.PowerShellMissing(name ?? command),
         ToolFindingCode.RequirementMissing => ToolText.ProgramMissing(name ?? command, finding.Detail ?? command),
         ToolFindingCode.CommandFailed => $"{ToolText.CommandFailed(finding.Detail ?? command)} {ToolText.CommandFailedNext()}",
+        ToolFindingCode.PlanChanged => ToolText.PlanChanged(finding.Path ?? command),
         ToolFindingCode.SettingsUnavailable => ToolText.SettingsUnavailable(finding.Path ?? command, finding.Detail),
         ToolFindingCode.OpenForgeMissing => ToolText.OpenForgeMissing(),
         ToolFindingCode.NetworkFolder => ToolText.NetworkFolder(),

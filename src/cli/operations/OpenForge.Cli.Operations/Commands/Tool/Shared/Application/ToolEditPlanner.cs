@@ -14,6 +14,18 @@ namespace OpenForge.Cli.Core.Commands.Tool.Shared.Application;
 internal sealed record ToolEditPlan(IReadOnlyList<ToolFileEdit> Edits, IReadOnlyList<ToolWriteChange> Changes, ToolFinding? Conflict)
 {
     public IReadOnlyList<ToolWriteKept> Kept { get; init; } = [];
+
+    /// <summary>This plan without changes to files that <paramref name="shown"/> didn't name, and those changes.</summary>
+    internal (ToolEditPlan Agreed, IReadOnlyList<ToolWriteChange> Unseen) Compare(ToolEditPlan shown)
+    {
+        bool Seen(ToolWriteChange change) => shown.Changes.Any(item => item.Path == change.Path);
+        var agreed = this with
+        {
+            Edits = [.. Edits.Where((_, index) => Seen(Changes[index]))],
+            Changes = [.. Changes.Where(Seen)],
+        };
+        return (agreed, [.. Changes.Where(change => !Seen(change))]);
+    }
 }
 
 /// <summary>Plans Open Forge's own Tool edits from the current files. Each plan is only as fresh as the read it came from.</summary>

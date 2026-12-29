@@ -211,6 +211,10 @@ internal static class ToolText
     // @OpenForgeText tool.finding.command-failed-next
     internal static string CommandFailedNext() => "Read its output above, fix the problem it names, then run the same Open Forge command again.";
 
+    // @OpenForgeText tool.finding.plan-changed
+    internal static string PlanChanged(string path)
+        => $"{path} changed while the tool was set up, so Open Forge now has a change to make there too. It wasn't in the plan you agreed to, so nothing was written. Run the command again to see the new plan.";
+
     // @OpenForgeText tool.finding.settings-unavailable
     internal static string SettingsUnavailable(string path, string? cause) => $"{path} can't be used. {cause ?? "It couldn't be read."} Fix it, then run the command again.";
 

@@ -72,10 +72,23 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
         if (fresh.Conflict is { } later)
             return ToolResults.Create(request, CliSemanticStatus.Failed, [tool with { Changes = ToolResults.WithOutcomes(tool.Changes, 0, failed: false) }],
                 [later with { Status = CliSemanticStatus.Failed }]);
-        var applied = await files.ApplyAsync(request.Workspace, request.Kind, fresh.Edits, cancellationToken).ConfigureAwait(false);
-        progress[0] = tool = tool with { Changes = ToolResults.WithOutcomes(fresh.Changes, applied.Applied, applied.Failure is not null), Kept = fresh.Kept };
+        // The person said yes to the files in the first plan. A change to another file needs a yes of its own, so it waits
+        // for the next run. With --yes every change of this command is accepted.
+        var (agreed, unseen) = fresh.Compare(request.Yes ? fresh : plan);
+        var applied = await files.ApplyAsync(request.Workspace, request.Kind, agreed.Edits, cancellationToken).ConfigureAwait(false);
+        progress[0] = tool = tool with
+        {
+            Changes = [.. ToolResults.WithOutcomes(agreed.Changes, applied.Applied, applied.Failure is not null), .. ToolResults.WithOutcomes(unseen, 0, failed: false)],
+            Kept = fresh.Kept,
+        };
         if (applied.Failure is not { } code)
-            return ToolResults.Create(request, CliSemanticStatus.Complete, [tool]) with { Next = ToolResults.Next(entry.NextStep) };
+        {
+            var findings = unseen.Select(change => new ToolFinding(ToolFindingCode.PlanChanged, CliSemanticStatus.Attention, entry.Id) { Path = change.Path }).ToArray();
+            return ToolResults.Create(request, findings.Length == 0 ? CliSemanticStatus.Complete : CliSemanticStatus.Attention, [tool], findings) with
+            {
+                Next = ToolResults.Next(entry.NextStep),
+            };
+        }
         var status = code == ToolFindingCode.Interrupted ? CliSemanticStatus.Interrupted : CliSemanticStatus.Failed;
         return ToolResults.Create(request, status, [tool], [new(code, status, entry.Id, applied.Cause)]) with { RecoveryPath = applied.RecoveryPath };
     }

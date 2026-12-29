@@ -18,6 +18,7 @@ internal enum ToolFindingCode
     RequirementMissing,
     ConfirmationRequired,
     CommandFailed,
+    PlanChanged,
     TargetChangedDuringApply,
     WriteFailed,
     Interrupted,
