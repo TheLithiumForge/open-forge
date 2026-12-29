@@ -78,6 +78,12 @@ Missing, reversed, duplicate, mixed, or otherwise ambiguous boundaries block
 writes. A heading without its named footer never captures the user suffix or
 the end of the file.
 
+A line the user adds right after the footer, for example with
+`echo "..." >> AGENTS.md`, joins the footer's paragraph in Markdown. Readers
+still end the managed span with the footer's own line and leave the added line
+outside, unchanged. Text on the same line as the footer, or right above it,
+makes the boundary ambiguous.
+
 ## Accepted New CLI Entrypoint Filenames
 
 The new CLI recognizes these existing entrypoint filenames as

@@ -1,0 +1,17 @@
+.agents/notes/other.md changed while changes were being written. Stopped after 1 of 15 changes.
+Workspace: <workspace>
+  Error  .agents/notes/other.md  File changed while writing
+         .agents/notes/other.md changed while changes were being written. Stopped after 1 of 15 changes.
+         open-forge uninstall --strip metadata --workspace <workspace> --automatic
+Planned changes, some of them done:
+  delete    5 unchanged files Open Forge installed and 3 folders left empty  (--detail standard lists them)
+  rewrite   .agents/notes/note.md  (metadata removed)
+  rewrite   .agents/notes/other.md  (metadata removed)
+  delete    .agents/open-forge.json  (Open Forge's settings)
+  delete    .agents/open-forge.lock.json  (Open Forge's record of what it installed)
+  delete    AGENTS.md  (nothing else was in it)
+  delete    CLAUDE.md  (nothing else was in it)
+  delete    .open-forge-state  (Open Forge's runtime data)
+Your own files stay: 2 under .agents  (--detail standard lists them)
+1 errors.
+Next: open-forge uninstall --strip metadata --workspace <workspace> --automatic

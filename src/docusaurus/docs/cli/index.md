@@ -50,7 +50,7 @@ Use `open-forge --help` for the installed command inventory and
 | Use documents you already have                             | [route include](/guides/cli#route-include), [route exclude](/guides/cli#route-exclude)                                                                                                                                                                                                                     |
 | Learn how the framework works                              | [help concepts](/guides/cli#help)                                                                                                                                                                                                                                                                          |
 | Check and repair                                           | [index](/guides/cli#index), [doctor](/guides/cli#doctor), [repair](/guides/cli#repair), [cleanup](/guides/cli#cleanup)                                                                                                                                                                                     |
-| Install, update, or remove Framework content               | [install](/guides/cli#install), [update](/guides/cli#update), [remove](/guides/cli#remove)                                                                                                                                                                                                                 |
+| Install, update, or remove Framework content               | [install](/guides/cli#install), [update](/guides/cli#update), [uninstall](/guides/cli#uninstall), [export](/guides/cli#export), [remove](/guides/cli#remove)                                                                                                                                               |
 | Manage optional Extension packages                         | [extension list](/guides/cli#extension-list), [extension inspect](/guides/cli#extension-inspect), [extension create](/guides/cli#extension-create), [extension install](/guides/cli#extension-install), [extension update](/guides/cli#extension-update), [extension remove](/guides/cli#extension-remove) |
 | Share files through a Library                              | [library list](/guides/cli#library-list), [library inspect](/guides/cli#library-inspect), [library attach](/guides/cli#library-attach), [library sync](/guides/cli#library-sync), [library detach](/guides/cli#library-detach)                                                                             |
 | Set up developer tools                                     | [tool list](/guides/cli#tool-list), [tool install](/guides/cli#tool-install), [tool remove](/guides/cli#tool-remove)                                                                                                                                                                                       |
@@ -66,6 +66,27 @@ Index and Repair preserve protected sources, including managed files. Doctor nam
 Code and docs can connect through `@open-forge <path> <text>` at the start of a comment. The `@rune` marker is also recognised. Markdown uses an HTML comment. Plain paths start at the repository root, while `./` and `../` start next to the file holding the comment.
 
 References lists these links, Context checks them during requested link expansion and Doctor reports broken targets. Repair suggests moved targets. The [comment-link reference](/guides/cli#comment-links) gives the grammar, examples and repair rules.
+
+## Take Open Forge back out
+
+`uninstall` takes Open Forge out of a project and keeps what you wrote. Preview the plan, then run it:
+
+```sh
+open-forge uninstall --dry-run
+open-forge uninstall
+```
+
+It removes the files Open Forge installed, its sections in `AGENTS.md` and `CLAUDE.md`, the route files it generated and its state. Your files stay. An installed file stays too when you edited it, when you added a line under its `Entries` or when uninstall can't compare it. The result names each one with the reason, and the rest still goes. To remove a kept file anyway, name it with `--remove-edited` before you apply the plan. Git-ignore rules stay.
+
+`export <destination>` writes the same result to a new or empty folder, so you can keep using Open Forge in the project:
+
+```sh
+open-forge export ../project-copy
+```
+
+The copy holds the files Git tracks and the untracked files it doesn't ignore. It isn't a backup, because ignored files are not in it.
+
+Both commands can also turn your documents into plain Markdown. `--strip` removes `metadata`, `frontmatter`, `entrypoints` or `links`, and `--flatten docs` puts the documents in one folder. When a part can't edit something safely, it stays and the result says so. See [uninstall](/guides/cli#uninstall), [export](/guides/cli#export) and the [selection flags](/guides/cli#selection-flags).
 
 ## Everyday habits
 

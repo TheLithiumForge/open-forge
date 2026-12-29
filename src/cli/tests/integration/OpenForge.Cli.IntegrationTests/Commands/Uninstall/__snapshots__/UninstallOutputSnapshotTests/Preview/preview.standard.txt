@@ -1,0 +1,23 @@
+Would remove Open Forge with 11 changes.
+Workspace: <workspace>
+  delete    .agents/README.md  (Open Forge installed it)
+  rewrite   .agents/directives/_directives.md  (metadata removed)
+  delete    .agents/loader.md  (Open Forge installed it)
+  delete    .agents/memory/_memory.md  (Open Forge installed it)
+  delete    .agents/memory/crystallized/_crystallized.md  (Open Forge installed it)
+  rewrite   .agents/memory/crystallized/project.md  (metadata removed)
+  delete    .agents/open-forge.json  (Open Forge's settings)
+  delete    .agents/open-forge.lock.json  (Open Forge's record of what it installed)
+  rewrite   AGENTS.md  (only Open Forge's section goes, your text stays)
+  delete    CLAUDE.md  (nothing else was in it)
+  delete    .open-forge-state  (Open Forge's runtime data)
+Your own files stay:
+  .agents/memory/crystallized/project.md
+Kept:
+  .agents/directives/_directives.md because it differs from what this version installs
+Where it differs, you edited it or another version installed it.
+To remove a kept file anyway, name it with --remove-edited.
+No files were changed.
+7 files deleted, 3 files rewritten, 1 folder deleted, 1 kept, 1 infos.
+  Apply this plan.
+Next: open-forge uninstall --strip metadata --workspace <workspace> --automatic

@@ -1,0 +1,8 @@
+Wrote 3 files to <destination>.
+Workspace: <workspace>
+  rewrite   .agents/docs/README.md  (metadata removed, links updated)
+  move      .agents/docs/game/rules.md -> .agents/docs/rules.md  (metadata removed, links updated)
+Your own files are in the copy:
+  .agents/docs/README.md
+  .agents/docs/rules.md
+1 file copied, 1 file rewritten, 1 file moved.

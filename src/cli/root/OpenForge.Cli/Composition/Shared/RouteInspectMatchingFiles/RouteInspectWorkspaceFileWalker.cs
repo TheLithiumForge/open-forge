@@ -25,6 +25,7 @@ internal static class RouteInspectWorkspaceFileWalker
         var directories = new Stack<(PhysicalPathResolution Directory, ImmutableArray<RouteInspectIgnoreRule> Rules)>();
         directories.Push((physicalRoot, []));
         var paths = new List<string>();
+        var nestedRepositories = new List<string>();
         var skippedLines = 0;
         while (directories.TryPop(out var pending))
         {
@@ -104,6 +105,10 @@ internal static class RouteInspectWorkspaceFileWalker
 
                         directories.Push((physical, rules));
                     }
+                    else
+                    {
+                        nestedRepositories.Add(relative);
+                    }
                 }
                 else
                 {
@@ -114,7 +119,7 @@ internal static class RouteInspectWorkspaceFileWalker
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        var result = RouteInspectFileEnumeration.Success(scope, paths, skippedLines);
+        var result = RouteInspectFileEnumeration.Success(scope, paths, skippedLines) with { NestedRepositories = [.. nestedRepositories] };
         cancellationToken.ThrowIfCancellationRequested();
         return result;
     }

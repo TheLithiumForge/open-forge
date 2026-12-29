@@ -70,4 +70,10 @@ internal sealed record MarkdownLinkFact
     internal MarkdownTextSpan? DestinationSpan { get; }
 
     internal MarkdownLinkLabelFact Label { get; }
+
+    // The exact source between the label brackets. Strip turns a link into this text.
+    internal MarkdownTextSpan? LabelSpan { get; init; }
+
+    // A reference link's definition, from its label through its title, or through its destination when it has no title.
+    internal MarkdownTextSpan? DefinitionSpan { get; init; }
 }

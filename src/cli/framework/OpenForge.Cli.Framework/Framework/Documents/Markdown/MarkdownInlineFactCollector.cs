@@ -108,7 +108,28 @@ internal static class MarkdownInlineFactCollector
             rawDestination: link.Url ?? string.Empty,
             span: span,
             destinationSpan: destinationSpan,
-            label: MarkdownInlineTextReader.ReadLinkLabel(link)));
+            label: MarkdownInlineTextReader.ReadLinkLabel(link))
+        {
+            LabelSpan = ReadLabelSpan(link, span, bodyStart),
+            DefinitionSpan = link.Reference is { } definition ? ReadDefinitionSpan(definition, bodyStart) : null,
+        });
+    }
+
+    // Markdig keeps the span of a title it rejected and reports no title, so a definition without a title ends at its
+    // destination.
+    private static MarkdownTextSpan? ReadDefinitionSpan(LinkReferenceDefinition definition, int bodyStart)
+        => ToDocumentSpan(new SourceSpan(definition.Span.Start, definition.Title is null ? definition.UrlSpan.End : definition.Span.End), bodyStart);
+
+    private static MarkdownTextSpan? ReadLabelSpan(LinkInline link, MarkdownTextSpan span, int bodyStart)
+    {
+        if (link.FirstChild is not { } first || link.LastChild is not { } last)
+        {
+            return new MarkdownTextSpan(span.Start + 1, 0);
+        }
+
+        return first.Span.Start < 0 || last.Span.End < first.Span.Start
+            ? null
+            : ToDocumentSpan(new SourceSpan(first.Span.Start, last.Span.End), bodyStart);
     }
 
     private static void AddAutolinkFact(
