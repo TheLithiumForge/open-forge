@@ -714,7 +714,12 @@
     },
     {
       "code": "route-init.framework-alignment-blocked",
-      "forms": ["The installed Framework does not match the version this CLI ships, so the Framework scaffold cannot be used."]
+      "forms": [
+        "The Framework has no scaffold for this route. Leave out --framework to create the route without one.",
+        "This route fits more than one Framework scaffold. Leave out --framework to create the route without one.",
+        "The Framework has scaffolds only for its own context folder. Leave out --framework to create this route.",
+        "<route> is left out of this workspace. Restore it first with open-forge route init <route> --framework."
+      ]
     },
     {
       "code": "route-inspect.invalid-source-reference",

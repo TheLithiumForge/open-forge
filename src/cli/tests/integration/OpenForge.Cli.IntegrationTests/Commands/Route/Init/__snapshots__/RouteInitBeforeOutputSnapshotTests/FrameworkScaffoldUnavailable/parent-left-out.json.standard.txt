@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 3,
+  "command": "route init",
+  "status": "blocked",
+  "detail": "standard",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "current-directory"
+  },
+  "summary": {
+    "headline": "Cannot initialize .agents/memory/working/_working.md: memory is left out of this workspace. Restore it first with open-forge route init memory --framework.",
+    "kind": "blocked"
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "code": "route-init.framework-alignment-blocked",
+      "title": "Framework scaffold cannot be used",
+      "message": "memory is left out of this workspace. Restore it first with open-forge route init memory --framework.",
+      "subject": {
+        "kind": "source",
+        "path": "memory/working",
+        "id": null,
+        "location": null
+      },
+      "category": null,
+      "resolution": null,
+      "actions": []
+    }
+  ],
+  "effects": [],
+  "counts": {
+    "entrypointsCreated": 0,
+    "entrypointsPresent": 0,
+    "sectionsUpdated": 0,
+    "errors": 1
+  },
+  "limitations": [],
+  "data": {
+    "mode": "apply",
+    "target": {
+      "id": "memory/working",
+      "path": ".agents/memory/working/_working.md"
+    },
+    "scaffold": "framework",
+    "entrypoints": [],
+    "listedIn": []
+  },
+  "recovery": {
+    "path": null,
+    "disposition": "not-required"
+  },
+  "next": null
+}

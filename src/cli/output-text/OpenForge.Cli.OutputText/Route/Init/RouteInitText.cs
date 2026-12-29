@@ -128,9 +128,9 @@ internal static class RouteInitText
     internal static string TitleFrameworkUpdateIsRequired()
         => "Framework update is required";
 
-    // @OpenForgeText route.init.title.framework-alignment-is-blocked
-    internal static string TitleFrameworkAlignmentIsBlocked()
-        => "Framework alignment is blocked";
+    // @OpenForgeText route.init.title.framework-scaffold-cannot-be-used
+    internal static string TitleFrameworkScaffoldCannotBeUsed()
+        => "Framework scaffold cannot be used";
 
     // @OpenForgeText route.init.title.ownership-record-is-blocked
     internal static string TitleOwnershipRecordIsBlocked()
@@ -167,10 +167,6 @@ internal static class RouteInitText
     // @OpenForgeText route.init.message.the-installed-framework-is-older-than-the-one-this-cli-ships
     internal static string MessageTheInstalledFrameworkIsOlderThanTheOneThisCliShips()
         => "The installed Framework is older than the one this CLI ships.";
-
-    // @OpenForgeText route.init.message.the-installed-framework-does-not-match-the-version-this-cli-ships-so-the-framework-scaffold-cannot-be-used
-    internal static string MessageTheInstalledFrameworkDoesNotMatchTheVersionThisCliShipsSoTheFrameworkScaffoldCannotBeUsed()
-        => "The installed Framework does not match the version this CLI ships, so the Framework scaffold cannot be used.";
 
     // @OpenForgeText route.init.title.route-init
     internal static string TitleRouteInit()

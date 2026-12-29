@@ -1,0 +1,2 @@
+Cannot initialize directives/team: The Framework has no scaffold for this route. Leave out --framework to create the route without one.
+Workspace: <workspace>

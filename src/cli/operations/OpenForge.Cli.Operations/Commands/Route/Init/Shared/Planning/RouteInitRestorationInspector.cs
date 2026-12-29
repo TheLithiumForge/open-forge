@@ -60,8 +60,8 @@ internal sealed class RouteInitRestorationInspector
         {
             var ancestorTarget = layout.TryGetSourceRelativePath(ancestor, out var relative)
                 ? relative : SourceWorkspaceRelativePath.LiteralReferencePrefix + ancestor;
-            throw new RouteInitPlanningException(RouteInitFindingCode.LifecycleBlocked,
-                $"The ancestor '{ancestor}' is excluded. Explicitly restore it first with 'open-forge route init {ancestorTarget} --framework'.",
+            throw new RouteInitPlanningException(RouteInitFindingCode.FrameworkAlignmentBlocked,
+                $"{ancestorTarget} is left out of this workspace. Restore it first with open-forge route init {ancestorTarget} --framework.",
                 incomplete: false);
         }
 
