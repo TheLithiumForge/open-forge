@@ -725,7 +725,7 @@ text and JSON.
 
 The native renderer and the catalogue still disagree on four frozen wording points: the lifecycle-unavailable message, the generated-navigation-blocked message, the cancelled/interrupted message, and the recovery-catalogue-unavailable message. This contract records the current report shape without choosing which spelling is authoritative. **Maintainer decision remains open.**
 
-The catalogue gives `open-forge cleanup --dry-run` for recovery drafts and malformed or unsupported finals. The current renderer gives `open-forge cleanup`, which can delete recovery files. The renderer also limits the JSON list of [continuity sources](#largest-continuity-sources) to three. **Maintainer decision remains open.**
+The renderer limits the JSON list of [continuity sources](#largest-continuity-sources) to three. **Maintainer decision remains open.**
 
 ## Non-Goals
 

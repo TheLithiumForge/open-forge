@@ -1,6 +1,8 @@
+using System.Text.Json;
 using OpenForge.Cli.IntegrationTests.Commands.Extension.Install;
 using OpenForge.Cli.IntegrationTests.Commands.Shared.Snapshots;
 using OpenForge.Cli.IntegrationTests.Commands.Shared.Snapshots.Models;
+using OpenForge.Cli.IntegrationTests.Commands.Status;
 
 namespace OpenForge.Cli.IntegrationTests.Commands.Doctor;
 
@@ -22,5 +24,20 @@ public sealed class DoctorManagedFilesOutputSnapshotTests
             Arguments = ["doctor"],
             ExitCode = 2,
         });
+    }
+
+    [Theory(DisplayName = "Status and Doctor suggest previewing the removal of an unfinished recovery draft")]
+    [InlineData("status"), InlineData("doctor")]
+    [Trait("Boundary", "Host")]
+    public async Task RecoveryDraftIsPreviewedFirst(string command)
+    {
+        using var workspace = await StatusIntegrationWorkspace.CreateInstalledAsync("doctor-output-draft");
+        using var recovery = StatusRecoveryFixture.Create(workspace);
+        _ = recovery.AddDraft();
+
+        var run = await StatusIntegrationApplication.RunAsync(workspace, command, "--workspace", workspace.Path, "--format", "json");
+
+        using var document = JsonDocument.Parse(run.StandardOutput);
+        Assert.StartsWith("open-forge cleanup --dry-run", document.RootElement.GetProperty("next").GetProperty("command").GetString(), StringComparison.Ordinal);
     }
 }

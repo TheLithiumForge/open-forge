@@ -448,8 +448,9 @@ internal static class StatusWording
                 or StatusFindingCode.LibrarySourceRootUnavailable
                 => $"open-forge library inspect {owner ?? "<id>"}",
             StatusFindingCode.GeneratedNavigationChanged or StatusFindingCode.GeneratedNavigationMissing => "open-forge index",
-            StatusFindingCode.RecoveryCandidateVerified or StatusFindingCode.RecoveryDraftIncomplete
-                or StatusFindingCode.RecoveryFinalMalformed or StatusFindingCode.RecoveryFinalUnsupported => "open-forge cleanup",
+            StatusFindingCode.RecoveryCandidateVerified => "open-forge cleanup",
+            StatusFindingCode.RecoveryDraftIncomplete or StatusFindingCode.RecoveryFinalMalformed
+                or StatusFindingCode.RecoveryFinalUnsupported => "open-forge cleanup --dry-run",
             StatusFindingCode.RecoveryFinalUnavailable or StatusFindingCode.RecoveryCatalogueUnavailable
                 or StatusFindingCode.ContextInventoryIncomplete or StatusFindingCode.StartupContextUnavailable
                 or StatusFindingCode.ContinuityContextUnavailable or StatusFindingCode.RootCategoriesUnavailable
