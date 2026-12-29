@@ -97,7 +97,7 @@ internal sealed record ToolWriteTool
     public IReadOnlyList<ToolWriteKept> Kept { get; init; } = [];
 }
 
-/// <summary>One command with its plain effect and outcome. The output tail is kept only for a failed command.</summary>
+/// <summary>One command with its plain effect and outcome. The output is the tail of a failed command, or a finished command's warnings.</summary>
 internal sealed record ToolWriteStep
 {
     public required string Kind { get; init; }

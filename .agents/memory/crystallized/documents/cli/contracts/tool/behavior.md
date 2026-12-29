@@ -74,12 +74,12 @@ On Windows the workspace root is left out of the program lookup, so a file in th
 `cmd.exe` can't use a network path such as `\\server\share` as its current folder. It falls back to the Windows folder and carries on. So when the workspace root is a network path on Windows, a tool's project setup and its removal don't run. Install stops before it runs anything, and Remove leaves the uninstall commands to the person.
 In text output, each install, setup and uninstall command is named on stderr right before it starts.
 Each command has a time limit, and cancellation stops its whole process tree.
-Open Forge keeps the tail of each command's output. A failed command reports its exit code, that tail and a plain next step.
+Open Forge keeps the tail of each command's output. A failed command reports its exit code, that tail and a plain next step. A finished command reports the lines of that tail that start with `Warning:` or name a backup. For example, CodeGraph's setup replaces an agent settings file it can't read, keeps the old one as `<name>.backup` and says so only in its output.
 
 ## Setup
 
 Run the tool's own project setup unchanged. Before asking, say in plain sentences what the install and the setup change on the machine, in the person's account and in files a team may share. Name permissions, hooks, telemetry and PATH changes when the tool makes them.
-CodeGraph's setup adds CodeGraph to the coding agents set up in the project, or to Claude Code when it finds none. Open Forge passes `--location local` and leaves the target list to CodeGraph's own default. The setup writes to project files such as `.mcp.json`, `.claude/settings.json` and `AGENTS.md`. In Claude Code it also lets CodeGraph's tools run without asking and adds a `UserPromptSubmit` hook. CodeGraph sends usage statistics from this setup on, so the plan names `codegraph telemetry off`.
+CodeGraph's setup adds CodeGraph to the coding agents set up in the project, or to Claude Code when it finds none. Open Forge passes `--location local` and leaves the target list to CodeGraph's own default. The setup writes to project files such as `.mcp.json`, `.claude/settings.json` and `AGENTS.md`. In Claude Code it also lets CodeGraph's tools run without asking and adds a `UserPromptSubmit` hook. CodeGraph sends usage statistics from this setup on, so the plan says how to send none: `CODEGRAPH_TELEMETRY=0` before the setup and `codegraph telemetry off` after it.
 Codebase Memory has no separate setup. Its installer sets it up in every coding agent it finds, for the person's whole account, with instructions, skills, sub-agents and hooks. It adds its folder to PATH and installs the newest release, so the plan names the version Open Forge was tested with.
 Open Forge writes no MCP entries, hooks, permissions, instruction blocks or Skills of its own.
 

@@ -68,7 +68,7 @@ internal sealed class ToolSteps(IToolProcessHost processes)
             }
             if (result.Succeeded)
             {
-                steps.Add(item.Step with { Outcome = ToolWire.Done });
+                steps.Add(item.Step with { Outcome = ToolWire.Done, Output = Warnings(result.OutputTail) });
                 continue;
             }
             steps.Add(item.Step with { Outcome = ToolWire.Failed, ExitCode = result.ExitCode, Output = Tail(result.OutputTail) });
@@ -81,5 +81,17 @@ internal sealed class ToolSteps(IToolProcessHost processes)
     {
         var lines = output.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
         return string.Join('\n', lines.Skip(Math.Max(0, lines.Length - OutputLines)));
+    }
+
+    /// <summary>
+    /// The lines in which a finished command warns or names a backup, or null when it does neither. CodeGraph's setup
+    /// replaces a settings file it can't read and says so only there.
+    /// </summary>
+    private static string? Warnings(string output)
+    {
+        var lines = output.ReplaceLineEndings("\n").Split('\n').Select(line => line.Trim())
+            .Where(line => line.StartsWith("Warning:", StringComparison.OrdinalIgnoreCase) || line.Contains("backup", StringComparison.OrdinalIgnoreCase))
+            .TakeLast(OutputLines).ToArray();
+        return lines.Length == 0 ? null : string.Join('\n', lines);
     }
 }

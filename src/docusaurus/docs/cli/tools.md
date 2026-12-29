@@ -39,7 +39,8 @@ Open Forge will run these commands to install CodeGraph:
       It writes to project files your team may share, such as .mcp.json, .claude/settings.json and AGENTS.md
       In Claude Code, it lets CodeGraph's tools run without asking
       It also adds a Claude Code hook, a command that runs on each prompt you send and can add matching code to it
-      CodeGraph sends anonymous usage statistics, starting with this setup. Turn them off with: codegraph telemetry off
+      CodeGraph sends anonymous usage statistics, starting with this setup
+      To send none, set CODEGRAPH_TELEMETRY=0 before you install, and run codegraph telemetry off afterwards
 Then Open Forge will make these changes:
   codegraph.json           Keep archived Open Forge memory out of the graph
   .agents/open-forge.json  Add codegraph to this project's tools
@@ -48,7 +49,7 @@ Continue? [y/N]
 
 The lines under a command say what it changes. CodeGraph writes to files that teams usually commit. Once you commit them, what you accept here also reaches your teammates.
 
-If you don't want CodeGraph to send any statistics, set `CODEGRAPH_TELEMETRY=0` in your terminal before you install it, then run `codegraph telemetry off`.
+`codegraph telemetry off` only stops what CodeGraph sends later. To send nothing at all, set the variable in the same terminal first, with `export CODEGRAPH_TELEMETRY=0`, or `$env:CODEGRAPH_TELEMETRY = "0"` in PowerShell.
 
 Codebase Memory's plan looks like this on Windows:
 

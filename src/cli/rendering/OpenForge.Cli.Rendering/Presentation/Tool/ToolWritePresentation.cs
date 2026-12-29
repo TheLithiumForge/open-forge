@@ -129,8 +129,9 @@ internal static class ToolWritePresentation
         Line(builder, $"{Indent}{step.Command}{Outcome(step.Outcome, preview)}");
         if (step.Effect is { } effect) Line(builder, DetailIndent + effect);
         foreach (var note in step.Notes) Line(builder, DetailIndent + note);
-        if (step.Outcome != ToolWire.Failed) return;
-        Line(builder, DetailIndent + ToolText.Exit(step.ExitCode));
+        if (step.Outcome == ToolWire.Failed) Line(builder, DetailIndent + ToolText.Exit(step.ExitCode));
+        else if (step.Output is not null) Line(builder, DetailIndent + ToolText.Warned());
+        else return;
         foreach (var line in (step.Output ?? string.Empty).Split('\n')) Line(builder, DetailIndent + Indent + line);
     }
 

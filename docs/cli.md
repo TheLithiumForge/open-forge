@@ -2666,7 +2666,8 @@ Open Forge will run these commands to install CodeGraph:
       It writes to project files your team may share, such as .mcp.json, .claude/settings.json and AGENTS.md
       In Claude Code, it lets CodeGraph's tools run without asking
       It also adds a Claude Code hook, a command that runs on each prompt you send and can add matching code to it
-      CodeGraph sends anonymous usage statistics, starting with this setup. Turn them off with: codegraph telemetry off
+      CodeGraph sends anonymous usage statistics, starting with this setup
+      To send none, set CODEGRAPH_TELEMETRY=0 before you install, and run codegraph telemetry off afterwards
 Then Open Forge will make these changes:
   codegraph.json           Keep archived Open Forge memory out of the graph
   .agents/open-forge.json  Add codegraph to this project's tools
@@ -2674,8 +2675,6 @@ Continue? [y/N]
 ```
 
 Codebase Memory's plan has one command, its install script. The script works on your whole account. It adds instructions, skills, sub-agents and hooks to every coding agent it finds, and it adds a folder to your PATH. It installs the newest release, so the plan names the version Open Forge was tested with.
-
-If you don't want CodeGraph to send any statistics, set `CODEGRAPH_TELEMETRY=0` in your terminal before you install it, then run `codegraph telemetry off`.
 
 While Install works, it prints one line before each command, so a slow download doesn't look like a hang:
 
@@ -2688,7 +2687,7 @@ These lines go to stderr. With `--format json` they're left out, so the output s
 
 When the tool is already installed, Install keeps its version, names its update command and still runs its project setup, which repairs that setup. Without an ID, Install runs only the install commands of the listed tools that are missing. It never reruns their setup, because the project is already configured.
 
-Install checks npm, or curl and bash (Windows PowerShell on Windows) for a script, before it runs anything. When one is missing, it runs nothing and says what to install. A failed command shows its exit code and the end of its output. Install needs an Open Forge workspace, because it records the tool in `.agents/open-forge.json`.
+Install checks npm, or curl and bash (Windows PowerShell on Windows) for a script, before it runs anything. When one is missing, it runs nothing and says what to install. A failed command shows its exit code and the end of its output. A finished one shows only its warnings, such as CodeGraph's when it replaced an agent settings file it couldn't read and kept the old one as `<name>.backup`. Install needs an Open Forge workspace, because it records the tool in `.agents/open-forge.json`.
 
 In your `codegraph.json`, Install adds a comment entry and the archive exclusion to `exclude` and keeps the rest as you wrote it. If the file has comments, Install leaves it alone and tells you which line to add, because it can't keep them. CodeGraph ignores a `codegraph.json` with comments, so it's best to take them out.
 

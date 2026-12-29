@@ -35,7 +35,8 @@ Open Forge will run these commands to install CodeGraph:
       It writes to project files your team may share, such as .mcp.json, .claude/settings.json and AGENTS.md
       In Claude Code, it lets CodeGraph's tools run without asking
       It also adds a Claude Code hook, a command that runs on each prompt you send and can add matching code to it
-      CodeGraph sends anonymous usage statistics, starting with this setup. Turn them off with: codegraph telemetry off
+      CodeGraph sends anonymous usage statistics, starting with this setup
+      To send none, set CODEGRAPH_TELEMETRY=0 before you install, and run codegraph telemetry off afterwards
 Then Open Forge will make these changes:
   codegraph.json           Keep archived Open Forge memory out of the graph
   .agents/open-forge.json  Add codegraph to this project's tools
@@ -51,6 +52,7 @@ Changes that are already present aren't listed.
 
 After the run, the same lines carry their outcome.
 A failed command shows its exit code, the tail of its output and a plain next step.
+A finished command shows only the lines in which it warns or names a backup, because the rest repeats what the plan already said.
 A finished run ends with a `Next:` line that says what a person still does before the tool works, one sentence for each tool it installed or set up:
 
 ```text

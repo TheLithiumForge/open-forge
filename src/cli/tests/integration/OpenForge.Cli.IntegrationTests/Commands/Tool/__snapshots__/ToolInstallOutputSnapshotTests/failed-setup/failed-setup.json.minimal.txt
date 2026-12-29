@@ -60,7 +60,8 @@
               "It writes to project files your team may share, such as .mcp.json, .claude/settings.json and AGENTS.md",
               "In Claude Code, it lets CodeGraph's tools run without asking",
               "It also adds a Claude Code hook, a command that runs on each prompt you send and can add matching code to it",
-              "CodeGraph sends anonymous usage statistics, starting with this setup. Turn them off with: codegraph telemetry off"
+              "CodeGraph sends anonymous usage statistics, starting with this setup",
+              "To send none, set CODEGRAPH_TELEMETRY=0 before you install, and run codegraph telemetry off afterwards"
             ],
             "outcome": "failed",
             "exitCode": 7,

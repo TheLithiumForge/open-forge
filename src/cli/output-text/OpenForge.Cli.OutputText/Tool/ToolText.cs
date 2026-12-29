@@ -130,6 +130,9 @@ internal static class ToolText
         ? string.Create(CultureInfo.InvariantCulture, $"It exited with code {value}. Its last output:")
         : "It couldn't start or didn't finish in time. Its last output:";
 
+    // @OpenForgeText tool.plan.warned
+    internal static string Warned() => "It finished with a warning:";
+
     // @OpenForgeText tool.run.starting
     internal static string Running(string command) => $"Running {command}";
 

@@ -114,6 +114,26 @@ public sealed class ToolInstallOutputSnapshotTests
         Assert.Equal(result.Before, result.Fixture.Files());
     }
 
+    [Fact(DisplayName = "A warning from a finished setup command reaches the report, and the rest of its output doesn't")]
+    public async Task SetupWarning()
+    {
+        using var result = await ToolOutputCapture.MatchAsync(new("setup-warning", ToolCommandFixture.Install(CodeGraphEntry.Id, Yes))
+        {
+            Arrange = static fixture =>
+            {
+                fixture.Processes.Print(fixture.CodeGraph.Setup!.Commands[0], """
+                      Configured one agent
+                      Warning: Could not parse settings.json: synthetic parse error
+                      A backup will be created before overwriting.
+                      Done
+                    """);
+                return Task.CompletedTask;
+            },
+        });
+
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), result.Run.ExitCode);
+    }
+
     [Fact(DisplayName = "Without --yes and a terminal Install runs nothing and asks for confirmation")]
     public async Task ConfirmationRequired()
     {

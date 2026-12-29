@@ -27,6 +27,8 @@ internal sealed class ToolTestProcessHost(ToolCatalogue catalogue) : IToolProces
 
     internal void Fail(ToolCommand command) => _results[command.Text] = new() { Started = true, ExitCode = FailureExitCode, OutputTail = FailureOutput };
 
+    internal void Print(ToolCommand command, string output) => _results[command.Text] = new() { Started = true, ExitCode = 0, OutputTail = output };
+
     /// <summary>The commands that changed something, leaving out detection and requirement probes.</summary>
     internal IEnumerable<string> Effects => Commands.Where(command => !Reads.Contains(command));
 
