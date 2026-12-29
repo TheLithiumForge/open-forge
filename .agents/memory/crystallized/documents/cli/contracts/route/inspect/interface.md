@@ -601,7 +601,7 @@ text, including the exact scope labels and zero-match sentence.
 `--for` is supplied, the result also echoes normalized `workingPaths` at every
 detail level. At standard and full detail, applicable sources include
 `applicability { state, conditions: [ { source, patterns } ], matchingPaths }`.
-Keep each condition source and its patterns. For a valid conditioned source, `matchingPaths` contains every supplied path that matches the complete chain and no others. Invalid metadata keeps its finding and never reports a match. The state is `unconditioned` when a supplied path set reaches a source with no
+Keep each condition source and its patterns. For a valid conditioned source, `matchingPaths` contains every supplied path that matches the complete chain and no others, spelled as you gave it. Invalid metadata keeps its finding and never reports a match. The state is `unconditioned` when a supplied path set reaches a source with no
 effective condition, `pending` when an effective condition exists and no paths
 were supplied, `matched` when at least one supplied path satisfies the full
 chain, `unmatched` when none does, and `invalid` when metadata prevents

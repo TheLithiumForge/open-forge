@@ -1,0 +1,10 @@
+AGENTS.md
+.agents/loader.md
+.agents/directives/_directives.md
+.agents/directives/shared.md
+
+On-demand sources matching --for (not loaded):
+  .agents/directives/csharp/_csharp.md - C# rules (src/Game/Board.cs)
+  .agents/directives/csharp/design.md - C# design (src/Game/Board.cs)
+  .agents/directives/csharp/board.md - Board rules (src/Game/Board.cs)
+Load one with: open-forge context directives/csharp --for <path>

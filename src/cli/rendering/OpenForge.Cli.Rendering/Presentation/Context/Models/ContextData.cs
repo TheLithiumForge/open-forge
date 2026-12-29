@@ -13,6 +13,14 @@ internal sealed record ContextData
 
     public IReadOnlyList<string>? WorkingPaths { get; init; }
 
+    /// <summary>
+    /// Unloaded sources that match the working paths. Null when no --for path was supplied.
+    /// </summary>
+    public IReadOnlyList<ContextDataOnDemandMatch>? OnDemandMatches { get; init; }
+
+    [JsonIgnore]
+    internal string? OnDemandLoadCommand { get; init; }
+
     [JsonIgnore]
     internal IReadOnlyList<CliContentBlock> ContentBlocks { get; init; } = [];
 
@@ -111,6 +119,28 @@ internal sealed record ContextDataPendingCondition
     public required string Source { get; init; }
 
     public required IReadOnlyList<string> Patterns { get; init; }
+}
+
+internal sealed record ContextDataOnDemandMatch
+{
+    public required string Path { get; init; }
+
+    public string? Id { get; init; }
+
+    public string? Description { get; init; }
+
+    public required IReadOnlyList<string> MatchingPaths { get; init; }
+
+    public ContextDataOnDemandMatchStandard? Standard { get; init; }
+}
+
+internal sealed record ContextDataOnDemandMatchStandard
+{
+    public string? ExposedBy { get; init; }
+
+    public required IReadOnlyList<string> Tags { get; init; }
+
+    public required IReadOnlyList<ContextDataApplicabilityCondition> Conditions { get; init; }
 }
 
 internal sealed record ContextDataSourceFull

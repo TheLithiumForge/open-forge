@@ -86,7 +86,7 @@ internal static class RouteCreateText
 
     // @OpenForgeText route.create.help.metadata
     internal static string HelpMetadata()
-        => "--description <text>, ordered --tag <tag> values, repeatable --apply-to <glob> patterns, and --responsibility <text> are optional. Omitting description or tags creates the route with a warning and a next action to add them when useful. Supply --description, --responsibility, and --template at most once each. Repeat --tag for more tags. Exact duplicate tags are invalid. Each --apply-to value may hold comma-separated patterns. Patterns match from the workspace root and are case-sensitive. *.py matches root files, **/*.py any depth, and docs/** a folder. A leading ! is literal and does not exclude files.";
+        => "--description <text>, ordered --tag <tag> values, repeatable --apply-to <glob> patterns, and --responsibility <text> are optional. Omitting description or tags creates the route with a warning and a next action to add them when useful. Supply --description, --responsibility, and --template at most once each. Repeat --tag for more tags. Exact duplicate tags are invalid. Each --apply-to value may hold comma-separated patterns. Patterns match from the workspace root and are case-insensitive. *.py matches root files, **/*.py any depth, and docs/** a folder. A leading ! is literal and does not exclude files.";
 
     // @OpenForgeText route.create.help.template
     internal static string HelpTemplate()
@@ -122,7 +122,7 @@ internal static class RouteCreateText
 
     // @OpenForgeText route.create.help.details-2
     internal static string HelpGlobsAndTemplatesDetails()
-        => "Globs are case-sensitive and relative to the workspace: *.py at root, **/*.py at any depth, docs/** below docs. ! is literal. --template copies only the body of one exact routed Markdown source tagged Template, keeping explicit destination metadata and no continuing Template relationship.";
+        => "Globs are case-insensitive and relative to the workspace: *.py at root, **/*.py at any depth, docs/** below docs. ! is literal. --template copies only the body of one exact routed Markdown source tagged Template, keeping explicit destination metadata and no continuing Template relationship.";
 
     // @OpenForgeText route.create.help.details-3
     internal static string HelpBoundaryDetails()

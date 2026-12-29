@@ -17,6 +17,8 @@ internal static class ContextDefinitions
     internal const string Body = "body";
     internal const string SectionPrefix = "section:";
     internal const string All = "all";
+    internal const string Visible = "visible";
+    internal const string Workspace = "workspace";
     internal const string SourcesName = "source-reference";
     internal const string SourcesDescription = "Zero or more source IDs or exact .agents paths.";
 
@@ -44,6 +46,13 @@ internal static class ContextDefinitions
         defaultValue: [],
         valueName: "positive-depth|all");
 
+    internal static readonly CliOptionDefinition<string[]> OnDemandMatches = new(
+        name: "--on-demand-matches",
+        description: "List unloaded sources that match --for from visible Entries or the whole workspace. Default: visible.",
+        arity: CliOptionArity.ExactlyOne,
+        defaultValue: [],
+        valueName: "visible|workspace");
+
     internal static readonly CliOptionDefinition<string[]> For = new(
         name: "--for",
         description: "Workspace file path used to evaluate applyTo conditions. Repeat for additional files.",
@@ -59,6 +68,7 @@ internal static class ContextDefinitions
             ContextFindingCode.InvalidContent => new(Code: "context.invalid-content", Status: CliSemanticStatus.Invalid),
             ContextFindingCode.InvalidLinkDepth => new(Code: "context.invalid-link-depth", Status: CliSemanticStatus.Invalid),
             ContextFindingCode.InvalidWorkingPath => new(Code: "context.invalid-working-path", Status: CliSemanticStatus.Invalid),
+            ContextFindingCode.InvalidOnDemandMatches => new(Code: "context.invalid-on-demand-matches", Status: CliSemanticStatus.Invalid),
             ContextFindingCode.WorkspaceUnavailable => new(Code: "context.workspace-unavailable", Status: CliSemanticStatus.Blocked),
             ContextFindingCode.WorkspaceUnsafe => new(Code: "context.workspace-unsafe", Status: CliSemanticStatus.Blocked),
             ContextFindingCode.SourceAmbiguous => new(Code: "context.source-ambiguous", Status: CliSemanticStatus.Blocked),

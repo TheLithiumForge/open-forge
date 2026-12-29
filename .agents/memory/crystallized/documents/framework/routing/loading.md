@@ -80,7 +80,7 @@ A routed source may declare an optional `applyTo` file condition in its frontmat
 
 The condition filters the source's context. The rules above still decide when a source would load, refresh, or apply. With a condition, that happens only while a working file matches, whatever the source's tags or category. For example, a #LoadNow Directive with the condition `**/*.cs` is mandatory for work on C# files and does not load for other work.
 
-A condition never selects a source. A matching #LoadNow entry loads when its parent loads, a matching #KeepInMind entry also refreshes while a matching file remains in the task, and a matching untagged entry stays on demand. A condition never selects a hidden ancestor either. Selection stays top-down, so a matching descendant below an unselected ancestor remains unread until that ancestor is selected.
+A condition never selects a source. A matching #LoadNow entry loads when its parent loads, a matching #KeepInMind entry also refreshes while a matching file remains in the task, and a matching entry without a loading tag stays on demand. A condition never selects a hidden ancestor either. Selection stays top-down, so a matching descendant below an unselected ancestor remains unread until that ancestor is selected.
 
 Patterns in one condition are alternatives. Conditions accumulate down the selected route chain: every conditioned ancestor and the source itself must match the same working file. A missing condition at a child adds nothing. The source applies when at least one working file satisfies the whole chain.
 

@@ -426,11 +426,12 @@ Find reports `matches`, `sourcesInspected` and `sourcesCandidates`.
 With `--for`, the typed result keeps the complete set of normalized working
 paths. From `standard` detail up, JSON includes `query.workingPaths`.
 Each returned match at these levels gives its applicability state, the source
-and patterns of each condition and the paths that satisfy the whole chain.
-A source with no conditions has state `unconditioned` and `matchingPaths: []`.
-A compatible conditioned source has state `matched`. If invalid condition metadata
-prevents evaluation, Find reports incomplete coverage and doesn't count the
-source as a match. Without `--for`, Find omits applicability.
+and patterns of each condition and the paths that satisfy the whole chain,
+spelled as you gave them. A source with no conditions has state `unconditioned`
+and `matchingPaths: []`. A compatible conditioned source has state `matched`.
+If invalid condition metadata prevents evaluation, Find reports incomplete
+coverage and doesn't count the source as a match. Without `--for`, Find omits
+applicability.
 
 ### Next rules
 
@@ -762,7 +763,8 @@ Combine `--for` with source filters and predicates using AND. Before testing
 tags or headings, drop incompatible sources without changing the order.
 Sources without conditions are compatible. For a conditioned source, at least
 one path must match the entire chain. Patterns within one condition are
-alternatives. The same path must satisfy every conditioned ancestor.
+alternatives. The same path must satisfy every conditioned ancestor. Patterns
+match paths regardless of case, but paths that differ only in case stay separate.
 
 With `--for`, Find is broad discovery and Context is the filtered context pack.
 Find returns every compatible candidate, including a matching source below an

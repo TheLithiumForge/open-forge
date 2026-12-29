@@ -9,7 +9,7 @@ This topic explains the ideas. The selected workspace loader is the authority fo
 Agents read the selected loader before every task. It says what to read, how to use it and how to change what agents use.
 
 - Without the CLI, open the loader and follow its steps.
-- With the CLI, `open-forge context --for <file>`, once for each file you will work on, returns the required reads in one call. You still choose the other relevant entries yourself.
+- With the CLI, `open-forge context --for <file>`, once for each file you will work on, returns the required reads in one call and names matching on-demand entries it did not load. You still choose the other relevant entries yourself.
 
 `AGENTS.md` and `CLAUDE.md` at the workspace root point agent tools at the loader.
 
@@ -39,7 +39,7 @@ Use catalogues to find things. Don't open ordinary files just to discover more l
 An entry can end with `applies to` and one or more patterns. It then applies only when one of your working files matches it, and that same file also matches every conditioned catalogue above it.
 
 - Working files are the files you will investigate, review, create, change, rename or delete, including planned ones. A file you only read for background is not one.
-- Patterns are case-sensitive globs from the workspace root. `*.py` matches root files, `**/*.py` matches any depth and `docs/**` matches a folder's contents. A leading `!` is literal, not an exclusion.
+- Patterns are case-insensitive globs from the workspace root. `*.py` matches root files, `**/*.py` matches any depth and `docs/**` matches a folder's contents. A leading `!` is literal, not an exclusion.
 - Conditions never open a branch on their own and never grant edit permission.
 - While your working files are unknown, report conditioned required entries as pending, and resolve them before you touch a matching file.
 
@@ -55,6 +55,7 @@ An entry can end with `applies to` and one or more patterns. It then applies onl
 - **#LoadNow** means a file is read whenever its parent loads.
 - **#KeepInMind** means it is read when its parent loads and read again when a task starts or resumes, after context is restored, and before handoff or closeout.
 - Both act only through catalogues that were read, so neither opens a branch nobody selected.
+- To load a scope whenever a matching file is worked on, tag it #LoadNow and give it `applyTo`.
 - Every other tag describes content for search and selection. #Evergreen marks material that must stay in step with accepted current state. #Core, #Memory and #Extension are labels.
 
 ## Content kinds

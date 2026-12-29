@@ -74,6 +74,8 @@ public sealed class RouteInspectIgnoreRulesTests
     [InlineData("[!a-c]?.md", "z1.md", false, false)]
     [InlineData("[!!]{a,b}", "x{a,b}", false, false)]
     [InlineData("*.MD", "a.md", false, true)]
+    [InlineData("[a-c].log", "B.log", false, true)]
+    [InlineData("[a-c].log", "b.log", false, false)]
     public void Translation(string line, string path, bool directory, bool included)
     {
         var parsed = RouteInspectIgnoreRules.Parse("", [line], TestContext.Current.CancellationToken);

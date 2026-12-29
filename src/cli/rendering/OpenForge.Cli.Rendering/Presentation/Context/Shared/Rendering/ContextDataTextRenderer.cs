@@ -27,6 +27,11 @@ internal static class ContextDataTextRenderer
             data.ContentBlocks,
             style,
             data.PathsOnly).Spans);
+        if (data.OnDemandMatches is { Count: > 0 } matches)
+        {
+            AppendOnDemandMatches(spans, matches, data.OnDemandLoadCommand, style);
+        }
+
         if (data.Links is { Count: > 0 } links)
         {
             AppendLinks(spans, links, style);
@@ -39,10 +44,28 @@ internal static class ContextDataTextRenderer
         return new CliTextDocument(spans);
     }
 
-    private static void AppendLinks(
+    private static void AppendOnDemandMatches(
         List<CliTextSpan> spans,
-        IReadOnlyList<ContextDataLink> links,
+        IReadOnlyList<ContextDataOnDemandMatch> matches,
+        string? loadCommand,
         CliTextStyle style)
+    {
+        AppendSectionBreak(spans);
+        spans.Add(new CliTextSpan(CliText.Escape(ContextWording.OnDemandMatchesHeading()) + "\n"));
+        foreach (var match in matches)
+        {
+            spans.Add(new CliTextSpan(
+                $"  {style.Subject(CliText.Escape(match.Path))}"
+                + $"{CliText.Escape(ContextWording.OnDemandMatchDetail(match.Description, match.MatchingPaths))}\n"));
+        }
+
+        if (loadCommand is not null)
+        {
+            spans.Add(new CliTextSpan(CliText.Escape(ContextWording.OnDemandLoadHint(loadCommand)) + "\n"));
+        }
+    }
+
+    private static void AppendSectionBreak(List<CliTextSpan> spans)
     {
         var hasContent = spans.Any(span => span.Content.Length > 0);
         if (hasContent && spans[^1].Content[^1] is not ('\r' or '\n'))
@@ -54,7 +77,14 @@ internal static class ContextDataTextRenderer
         {
             spans.Add(new CliTextSpan("\n"));
         }
+    }
 
+    private static void AppendLinks(
+        List<CliTextSpan> spans,
+        IReadOnlyList<ContextDataLink> links,
+        CliTextStyle style)
+    {
+        AppendSectionBreak(spans);
         spans.Add(new CliTextSpan(CliText.Escape(ContextWording.LinksHeading()) + "\n"));
         foreach (var link in links)
         {

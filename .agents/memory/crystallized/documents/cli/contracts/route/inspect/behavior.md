@@ -95,7 +95,7 @@ workspace, including planned paths that do not exist. Reject a path that escapes
 the workspace. The command does not infer paths from Git, prior invocations, or
 dependencies.
 
-Collect the source condition and every applicable ancestor condition from the same route graph. A missing local condition leaves inherited conditions in force. Within one condition, any pattern can match. Test all conditions against the same path. Use the [applicability states](interface.md#structured-output) to report the chain and matching paths.
+Collect the source condition and every applicable ancestor condition from the same route graph. A missing local condition leaves inherited conditions in force. Within one condition, any pattern can match. Test all conditions against the same path. Patterns match supplied and scanned paths regardless of case, but paths that differ only in case stay separate. Use the [applicability states](interface.md#structured-output) to report the chain and matching paths.
 
 This is inspection only. It does not activate the inspected route, load
 nonmatching automatic or `#KeepInMind` children, or change authored content. A
@@ -172,7 +172,8 @@ evaluation beside the scanner. Each typed rule stores its base directory
 separately. Operations evaluates an entry's path relative to that base and
 its directory flag through the Framework matcher. It prunes a directory only
 after the final inclusion decision. Directory names are not parsed as glob
-patterns. The Framework matcher itself is unchanged.
+patterns. The fallback calls the Framework matcher with explicit case-sensitive
+casing.
 
 The ten translation rules below translate the
 [Git gitignore specification](https://git-scm.com/docs/gitignore) onto the
@@ -195,8 +196,9 @@ existing Framework matcher. `Δ` marks a documented difference from Git.
    pruning an excluded directory. Do not generate `p/**` for every rule.
    Descendants cannot reappear beneath a pruned parent.
 7. Use the Framework matcher for `*`, `?`, ordinary bracket lists and ranges,
-   and negated classes. **Δ:** Character matching remains Open Forge's
-   case-sensitive semantics, regardless of Git configuration.
+   and negated classes. **Δ:** Character matching stays case-sensitive, as in
+   Git's default, regardless of Git configuration and although `applyTo`
+   matching ignores case.
 8. Preserve recursive `**` segments, but translate terminal `/**` to
    `/**/*`. This prevents `docs/**` from excluding `docs` itself and blocking
    `!docs/keep.md`.
@@ -657,7 +659,7 @@ Implementation evidence must cover:
   normal output.
 - The ten `.gitignore` translation rules, immutable inherited rule sets,
   per-rule base directories, directory pruning after final inclusion, the
-  Framework matcher's case-sensitive behavior, skipped-line counts, and
+  case-sensitive `.gitignore` matching, skipped-line counts, and
   `files-unavailable` for unreadable or undecodable required `.gitignore` files.
 - Requested schema-3 data, every finite reason, status and exit behavior, and
   next-action priority for scan-only unavailability.

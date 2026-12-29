@@ -194,7 +194,7 @@ internal static class RouteInitText
 
     // @OpenForgeText route.init.help.metadata
     internal static string HelpMetadata()
-        => "--description <text>, --responsibility <text>, ordered repeated --tag <tag> values, and repeated --apply-to <glob> values apply only to a missing generic final target. Each --apply-to value may hold comma-separated patterns. Patterns match from the workspace root and are case-sensitive. *.py matches root files, **/*.py any depth, and docs/** a folder. A leading ! is literal and does not exclude files. Supply description and responsibility only once. Empty or duplicate tags are invalid.";
+        => "--description <text>, --responsibility <text>, ordered repeated --tag <tag> values, and repeated --apply-to <glob> values apply only to a missing generic final target. Each --apply-to value may hold comma-separated patterns. Patterns match from the workspace root and are case-insensitive. *.py matches root files, **/*.py any depth, and docs/** a folder. A leading ! is literal and does not exclude files. Supply description and responsibility only once. Empty or duplicate tags are invalid.";
 
     // @OpenForgeText route.init.help.write-policy
     internal static string HelpWritePolicy()
@@ -226,7 +226,7 @@ internal static class RouteInitText
 
     // @OpenForgeText route.init.help.details-2
     internal static string HelpMetadataDetails()
-        => "Metadata applies only to a missing generic final target. Supply description and responsibility at most once. Tags are ordered. Empty or duplicate tags are invalid. Repeated --apply-to values may contain comma-separated patterns. Globs are case-sensitive and workspace-relative: *.py at root, **/*.py at any depth, docs/** below docs. ! is literal.";
+        => "Metadata applies only to a missing generic final target. Supply description and responsibility at most once. Tags are ordered. Empty or duplicate tags are invalid. Repeated --apply-to values may contain comma-separated patterns. Globs are case-insensitive and workspace-relative: *.py at root, **/*.py at any depth, docs/** below docs. ! is literal.";
 
     // @OpenForgeText route.init.help.details-3
     internal static string HelpBoundaryDetails()

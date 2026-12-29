@@ -6,4 +6,5 @@ internal enum ContextBindingError
     Source,
     Content,
     LinkDepth,
+    OnDemandMatches,
 }

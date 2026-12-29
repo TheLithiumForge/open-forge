@@ -83,10 +83,15 @@ declarations do not become a preferred or combined value.
 patterns by splitting top-level comma expressions. A list entry remains one
 atomic pattern after trimming. `ApplyToPatternMatcher.Parse` parses each
 atomic pattern into slash-separated path segments, and
-`ApplyToPatternMatcher.IsMatch` performs ordinal, case-sensitive atomic
-matching against normalized working paths. It uses bounded dynamic programming
-over pattern and path segments for a standalone `**` and does not enumerate
-files. Framework `Sources` uses `SourceApplicabilityEvaluator` to evaluate the
+`ApplyToPatternMatcher.IsMatch` performs ordinal, case-insensitive atomic
+matching against normalized working paths. Literal characters and class
+members compare through `char.ToUpperInvariant`, the per-character form of
+`StringComparison.OrdinalIgnoreCase`, and a range also accepts a character's
+invariant uppercase or lowercase form. An overload taking
+`MatchCasing.CaseSensitive` keeps ordinal matching for the `route inspect`
+`.gitignore` fallback. Case folding adds no allocation. Matching uses bounded
+dynamic programming over pattern and path segments for a standalone `**` and
+does not enumerate files. Framework `Sources` uses `SourceApplicabilityEvaluator` to evaluate the
 ordered chain against working paths under the [working-path rules](behavior.md#working-path-applicability).
 `SourceApplicabilityResult` keeps the state, the source of each condition
 and the matching paths.
@@ -100,6 +105,16 @@ workspace-root-only results. It does not require a planned path to exist.
 Context reads each typed declaration once. It applies these facts before
 loading, so a matching `LoadNow` entry still requires a first read and
 `KeepInMind` still requires refresh. Status doesn't use this Context resolver.
+
+`ContextOnDemandMatchCollector` forms on-demand matches after link expansion,
+from the combined closure and the same normalized path set. It reads Entries
+rows through `ContextVisibleEntryReader`, the reader that closure selection
+also uses, so both agree on which child a row names and which loading tags take
+effect. It evaluates each candidate's chain with `ContextApplicabilityProjector`
+and walks rows depth-first from the Loader, expanding only loaded catalogues in
+the `visible` scope and every catalogue in the `workspace` scope, which then
+also visits routed sources no row reaches. The operation attaches the matches to
+the typed result. Selection, status and findings do not consume them.
 
 The Context operation projects shared Framework facts into Context-owned typed
 result values. Presentation consumes that result, and the registered

@@ -102,7 +102,8 @@ internal static class RouteInspectIgnoreRules
                 relative = path[prefix.Length..];
             }
 
-            if (ApplyToPatternMatcher.IsMatch(rule.Pattern, relative))
+            // .gitignore rules keep Git's default case-sensitive matching; only applyTo ignores case.
+            if (ApplyToPatternMatcher.IsMatch(rule.Pattern, relative, MatchCasing.CaseSensitive))
             {
                 included = rule.Include;
             }

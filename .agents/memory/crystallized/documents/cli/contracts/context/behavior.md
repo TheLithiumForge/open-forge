@@ -121,6 +121,10 @@ paths, defer conditioned entries that a loading tag would include. Keep each
 pending condition for the report. If malformed metadata prevents evaluation,
 use the existing metadata finding and incomplete coverage rules.
 
+After resolving the closure and any followed links, collect the
+[on-demand matches](interface.md#on-demand-matches) for the same working paths.
+Report each source once. A match never joins the closure.
+
 ## Additions Beyond Startup
 
 Before resolving sources, apply the [flag repetition rules](interface.md#operation-specific-flags).
@@ -308,6 +312,11 @@ behind those facts:
   same filtered startup and combined closures for `--additions-only`.
 - Verify pending-condition limitations and `pendingConditions` at every detail
   level, including paths-only projection, while preserving the schema-3 envelope.
+- On-demand evidence should cover `visible` and `workspace` scopes, route
+  order, chain matching on one path, case-insensitive matching that keeps the
+  supplied spelling, the exclusion of loaded sources and overwrite companions,
+  `--additions-only`, an empty `onDemandMatches` for a nonmatching path, and
+  unchanged status, findings, counts, and exit code.
 - Focused integration tests should use real temporary workspaces to cross the
   filesystem, route, Markdown, overwrite, source-identity, link, and containment
   boundaries named by the Interface Contract.

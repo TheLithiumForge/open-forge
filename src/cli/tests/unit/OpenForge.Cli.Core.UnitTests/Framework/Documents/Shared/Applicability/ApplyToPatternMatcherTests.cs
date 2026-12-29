@@ -58,11 +58,10 @@ public sealed class ApplyToPatternMatcherTests
     }
 
     [Trait("Boundary", "Processing")]
-    [Theory(DisplayName = "ApplyTo patterns match simple wildcards within one case-sensitive path segment")]
+    [Theory(DisplayName = "ApplyTo patterns match simple wildcards within one path segment")]
     [InlineData("src/*.cs", "src/Order.cs", true)]
     [InlineData("src/*.cs", "src/nested/Order.cs", false)]
     [InlineData("src/Ord?r.cs", "src/Order.cs", true)]
-    [InlineData("src/Order.cs", "src/order.cs", false)]
     [InlineData("planned/*.cs", "planned/NewFile.cs", true)]
     [InlineData("a**b", "ab", true)]
     [InlineData("a**b", "axyzb", true)]
@@ -81,6 +80,51 @@ public sealed class ApplyToPatternMatcherTests
     public void MatchesSimpleWildcards(string text, string path, bool expected)
     {
         Assert.Equal(expected, IsMatch(text, path));
+    }
+
+    [Trait("Boundary", "Processing")]
+    [Theory(DisplayName = "ApplyTo patterns match literals, wildcards and segments regardless of case")]
+    [InlineData("src/Order.cs", "src/order.cs", true)]
+    [InlineData("src/order.cs", "SRC/ORDER.CS", true)]
+    [InlineData("**/*.cs", "Src/Generated/Order.CS", true)]
+    [InlineData("Docs/**", "docs/guide/intro.md", true)]
+    [InlineData("src/Ord?r.CS", "src/oRDer.cs", true)]
+    [InlineData("{Src,Test}/*.cs", "test/Order.cs", true)]
+    [InlineData("src/Ärger.md", "src/ärger.md", true)]
+    [InlineData("src/Order.cs", "src/Orders.cs", false)]
+    [InlineData("**/*.cs", "src/Order.csx", false)]
+    [Trait("Feature", "apply-to-patterns"), Trait("Evidence", "Unit")]
+    public void MatchesRegardlessOfCase(string text, string path, bool expected)
+    {
+        Assert.Equal(expected, IsMatch(text, path));
+    }
+
+    [Trait("Boundary", "Processing")]
+    [Theory(DisplayName = "Explicit case-sensitive matching keeps ordinal literals, members and ranges")]
+    [InlineData("src/Order.cs", "src/Order.cs", true)]
+    [InlineData("src/Order.cs", "src/order.cs", false)]
+    [InlineData("**/*.cs", "src/Order.CS", false)]
+    [InlineData("[ab].cs", "A.cs", false)]
+    [InlineData("[a-c].cs", "B.cs", false)]
+    [InlineData("[!a-c].cs", "B.cs", true)]
+    [Trait("Feature", "apply-to-patterns"), Trait("Evidence", "Unit")]
+    public void CaseSensitiveMatchingStaysOrdinal(string text, string path, bool expected)
+    {
+        var pattern = Assert.IsType<ApplyToPattern>(ApplyToPatternMatcher.Parse(text).Pattern);
+
+        Assert.Equal(expected, ApplyToPatternMatcher.IsMatch(pattern, path, MatchCasing.CaseSensitive));
+    }
+
+    [Trait("Boundary", "Input")]
+    [Theory(DisplayName = "Pattern matching rejects platform-default and undefined casing values")]
+    [InlineData(MatchCasing.PlatformDefault)]
+    [InlineData((MatchCasing)99)]
+    [Trait("Feature", "apply-to-patterns"), Trait("Evidence", "Unit")]
+    public void RejectsCasingWithoutExplicitMeaning(MatchCasing casing)
+    {
+        var pattern = Assert.IsType<ApplyToPattern>(ApplyToPatternMatcher.Parse("*.cs").Pattern);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => ApplyToPatternMatcher.IsMatch(pattern, "File.cs", casing));
     }
 
     [Trait("Boundary", "Processing")]
@@ -196,13 +240,20 @@ public sealed class ApplyToPatternMatcherTests
         }
     }
 
-    [Theory(DisplayName = "Character classes match ordinal members, ranges, negation and bracket literals")]
+    [Theory(DisplayName = "Character classes match members, ranges, negation and bracket literals regardless of case")]
     [InlineData("[abc].cs", "b.cs", true)]
     [InlineData("[abc].cs", "d.cs", false)]
+    [InlineData("[abc].cs", "B.cs", true)]
+    [InlineData("[ABC].cs", "b.cs", true)]
     [InlineData("[a-c0-2].cs", "b.cs", true)]
     [InlineData("[a-c0-2].cs", "2.cs", true)]
     [InlineData("[a-c0-2].cs", "3.cs", false)]
-    [InlineData("[a-c].cs", "B.cs", false)]
+    [InlineData("[a-c].cs", "B.cs", true)]
+    [InlineData("[A-C].cs", "b.cs", true)]
+    [InlineData("[a-c].cs", "D.cs", false)]
+    [InlineData("[!a-c].cs", "B.cs", false)]
+    [InlineData("[^A-C].cs", "b.cs", false)]
+    [InlineData("[!a-c].cs", "D.cs", true)]
     [InlineData("[!a-c].cs", "d.cs", true)]
     [InlineData("[!a-c].cs", "a.cs", false)]
     [InlineData("[^a-c].cs", "d.cs", true)]

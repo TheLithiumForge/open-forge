@@ -99,6 +99,18 @@ internal sealed class ContextDataJsonConverter : JsonConverter<ContextData>
 
             writer.WriteEndArray();
         }
+
+        if (value.OnDemandMatches is { } matches)
+        {
+            writer.WriteStartArray("onDemandMatches");
+            foreach (var match in matches)
+            {
+                WriteOnDemandMatch(writer, match);
+            }
+
+            writer.WriteEndArray();
+        }
+
         if (value.Links is { } links)
         {
             writer.WriteStartArray("links");
@@ -125,30 +137,51 @@ internal sealed class ContextDataJsonConverter : JsonConverter<ContextData>
     {
         writer.WriteStartObject();
         writer.WriteString("state", applicability.State);
+        WriteConditions(writer, applicability.Conditions);
+        WriteStrings(writer, "matchingPaths", applicability.MatchingPaths);
+        writer.WriteEndObject();
+    }
+
+    private static void WriteOnDemandMatch(Utf8JsonWriter writer, ContextDataOnDemandMatch match)
+    {
+        writer.WriteStartObject();
+        writer.WriteString("path", match.Path);
+        writer.WriteString("id", match.Id);
+        writer.WriteString("description", match.Description);
+        WriteStrings(writer, "matchingPaths", match.MatchingPaths);
+        if (match.Standard is { } standard)
+        {
+            writer.WriteString("exposedBy", standard.ExposedBy);
+            WriteStrings(writer, "tags", standard.Tags);
+            WriteConditions(writer, standard.Conditions);
+        }
+
+        writer.WriteEndObject();
+    }
+
+    private static void WriteConditions(Utf8JsonWriter writer, IReadOnlyList<ContextDataApplicabilityCondition> conditions)
+    {
         writer.WriteStartArray("conditions");
-        foreach (var condition in applicability.Conditions)
+        foreach (var condition in conditions)
         {
             writer.WriteStartObject();
             writer.WriteString("source", condition.Source);
-            writer.WriteStartArray("patterns");
-            foreach (var pattern in condition.Patterns)
-            {
-                writer.WriteStringValue(pattern);
-            }
-
-            writer.WriteEndArray();
+            WriteStrings(writer, "patterns", condition.Patterns);
             writer.WriteEndObject();
         }
 
         writer.WriteEndArray();
-        writer.WriteStartArray("matchingPaths");
-        foreach (var path in applicability.MatchingPaths)
+    }
+
+    private static void WriteStrings(Utf8JsonWriter writer, string name, IReadOnlyList<string> values)
+    {
+        writer.WriteStartArray(name);
+        foreach (var value in values)
         {
-            writer.WriteStringValue(path);
+            writer.WriteStringValue(value);
         }
 
         writer.WriteEndArray();
-        writer.WriteEndObject();
     }
 
     private static void WritePart(Utf8JsonWriter writer, ContextDataPart part)

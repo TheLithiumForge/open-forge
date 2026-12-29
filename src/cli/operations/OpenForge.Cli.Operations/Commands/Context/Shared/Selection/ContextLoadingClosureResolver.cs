@@ -5,7 +5,6 @@ using OpenForge.Cli.Core.Framework.Sources.Loading;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Loading;
-using OpenForge.Cli.Core.Framework.Sources.Models.Metadata;
 using OpenForge.Cli.Core.Framework.Sources.Models.Routing;
 using OpenForge.Cli.Core.Framework.Sources.Shared.Applicability;
 using OpenForge.Cli.Core.Framework.Sources.Shared.Applicability.Models;
@@ -315,42 +314,22 @@ internal sealed class ContextLoadingClosureResolver
         }
 
         var entries = new List<VisibleEntry>();
-        foreach (var generated in parent.GeneratedEntries.Entries)
+        foreach (var visible in ContextVisibleEntryReader.Read(graph, parent))
         {
-            var targetPath = SourceGeneratedDestinationResolver.ResolveLinked(
-                graph.Catalogue.Layout, parent.CanonicalPath, parent.IsLoader, generated.Destination) ?? SourceGeneratedDestinationResolver.Resolve(
-                graph.Catalogue.Layout,
-                parent.CanonicalPath,
-                parent.IsLoader,
-                generated.Destination);
-            var target = targetPath is null ? null : graph.FindByPath(targetPath);
-            if (target is null || !IsDirectChild(graph, parent, target))
+            if (visible.MetadataUnavailable)
             {
+                AddClosureFinding(visible.Target.CanonicalPath, "A visible child source has unavailable loading metadata.");
                 continue;
             }
 
-            var loadNow = generated.HasTag("LoadNow");
-            var keepInMind = generated.HasTag("KeepInMind");
-            if (!parent.IsLoader && !target.IsLinked && (loadNow || keepInMind))
-            {
-                if (target.Metadata.State != SourceAuthoredMetadataState.Complete)
-                {
-                    AddClosureFinding(target.CanonicalPath, "A visible child source has unavailable loading metadata.");
-                    continue;
-                }
-
-                loadNow &= target.Metadata.Tags.Contains("LoadNow", StringComparer.Ordinal);
-                keepInMind &= target.Metadata.Tags.Contains("KeepInMind", StringComparer.Ordinal);
-            }
-
-            var applicability = ReadApplicability(graph, target, reportPending: loadNow || keepInMind);
-            var autoSelect = SourceLoadingClosureResolver.ShouldLoadAutomatically(loadNow || keepInMind, applicability?.State);
+            var applicability = ReadApplicability(graph, visible.Target, reportPending: visible.HasLoadingTag);
+            var autoSelect = SourceLoadingClosureResolver.ShouldLoadAutomatically(visible.HasLoadingTag, applicability?.State);
 
             entries.Add(new VisibleEntry
             {
-                Target = target,
-                LoadNow = loadNow,
-                KeepInMind = keepInMind,
+                Target = visible.Target,
+                LoadNow = visible.LoadNow,
+                KeepInMind = visible.KeepInMind,
                 AutoSelect = autoSelect,
                 Applicability = applicability,
             });
@@ -435,22 +414,6 @@ internal sealed class ContextLoadingClosureResolver
 
     private ContextApplicability? ProjectApplicability(SourceApplicabilityResult? result)
         => ContextApplicabilityProjector.Project(result, _workingPathsSupplied);
-
-    private static bool IsDirectChild(ContextGraph graph, ContextGraphSource parent, ContextGraphSource target)
-    {
-        if (target.IsLinked)
-        {
-            return target.LinkedParentPath == parent.CanonicalPath;
-        }
-
-        if (parent.IsLoader)
-        {
-            return graph.RouteFacts.Topology.LoaderRootPaths.Contains(target.CanonicalPath, StringComparer.Ordinal);
-        }
-
-        var node = graph.RouteFacts.Topology.FindByPath(parent.CanonicalPath);
-        return node is not null && node.ChildPaths.Contains(target.CanonicalPath, StringComparer.Ordinal);
-    }
 
     private void AddRootFindings(ContextGraph graph)
     {

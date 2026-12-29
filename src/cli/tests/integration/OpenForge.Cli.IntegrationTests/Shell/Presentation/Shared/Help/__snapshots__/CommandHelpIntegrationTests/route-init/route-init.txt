@@ -47,7 +47,7 @@ Details:
   Metadata: Metadata applies only to a missing generic final target. Supply
   description and responsibility at most once. Tags are ordered. Empty or
   duplicate tags are invalid. Repeated --apply-to values may contain
-  comma-separated patterns. Globs are case-sensitive and workspace-relative:
+  comma-separated patterns. Globs are case-insensitive and workspace-relative:
   *.py at root, **/*.py at any depth, docs/** below docs. ! is literal.
   Boundary: Init does not instantiate a Template, infer route meaning, rewrite
   authored content, normalize compatibility filenames, repair generated regions,

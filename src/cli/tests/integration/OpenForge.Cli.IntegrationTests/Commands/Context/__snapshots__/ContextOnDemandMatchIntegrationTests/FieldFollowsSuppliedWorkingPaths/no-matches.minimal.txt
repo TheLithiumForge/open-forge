@@ -1,0 +1,4 @@
+AGENTS.md
+.agents/loader.md
+.agents/directives/_directives.md
+.agents/directives/shared.md

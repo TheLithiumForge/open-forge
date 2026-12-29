@@ -476,15 +476,15 @@ The CLI speeds up the repetitive parts, such as finding context, keeping navigat
 
 Commands that change files offer `--dry-run`, so you see the plan before anything is written. These flags come up most often:
 
-| Flag                                   | Use it to                                                                         |
-| -------------------------------------- | --------------------------------------------------------------------------------- |
-| `--dry-run`                            | Preview a change                                                                  |
-| `--workspace <path>`                   | Choose a project without changing directories                                     |
-| `--detail standard` or `--detail full` | See more reasons and evidence                                                     |
-| `--format json`                        | Return structured output for a script or agent                                    |
-| `--automatic`                          | Skip confirmation on commands that support it, after reviewing the plan           |
-| `--for <path>`                         | Give working files to `context`, `find`, or `route inspect`. Repeat for each file |
-| `--help`                               | See the selected command's arguments and flags                                    |
+| Flag                                   | Use it to                                                                                                                                |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `--dry-run`                            | Preview a change                                                                                                                         |
+| `--workspace <path>`                   | Choose a project without changing directories                                                                                            |
+| `--detail standard` or `--detail full` | See more reasons and evidence                                                                                                            |
+| `--format json`                        | Return structured output for a script or agent                                                                                           |
+| `--automatic`                          | Skip confirmation on commands that support it, after reviewing the plan                                                                  |
+| `--for <path>`                         | Give working files to `context`, `find`, or `route inspect`. Repeat for each file. `context` also names matching sources it did not load |
+| `--help`                               | See the selected command's arguments and flags                                                                                           |
 
 `--automatic` adds no permission to overwrite or delete files. The [CLI overview](https://thelithiumforge.github.io/open-forge/docs/cli#which-command-for-which-job) shows which command does which job, and the [CLI reference](docs/cli.md) lists every flag. `open-forge help concepts` explains the whole framework in one place: what agents use, how reading works, tags, content kinds, reuse and the file formats.
 

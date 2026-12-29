@@ -274,7 +274,7 @@ public sealed class FindApplyToIntegrationTests
     }
 
     [Trait("Boundary", "Host"), Trait("Feature", "find-query"), Trait("Evidence", "Integration")]
-    [Fact(DisplayName = "Find applies file patterns case-sensitively")]
+    [Fact(DisplayName = "Find applies file patterns case-insensitively and reports the authored working path")]
     public async Task FilePatternCaseDoesNotDependOnTheHostFilesystem()
     {
         using var workspace = CreateWorkspace();
@@ -283,12 +283,21 @@ public sealed class FindApplyToIntegrationTests
             "--format", "json",
             "--detail", "full",
             "--include", CSharpRulesPath,
-            "--for", "src/Order.CS");
+            "--for", "SRC/Order.CS");
 
         Assert.Equal(0, result.ExitCode);
         Assert.Empty(result.Error);
         using var document = JsonDocument.Parse(result.Output);
-        Assert.Empty(Matches(document).EnumerateArray());
+        var selected = Assert.Single(Matches(document).EnumerateArray());
+        Assert.Equal(CSharpRulesPath, selected.GetProperty("path").GetString());
+        AssertApplicability(
+            selected,
+            "matched",
+            [
+                (RulesPath, "src/**"),
+                (CSharpRulesPath, "**/*.cs"),
+            ],
+            ["SRC/Order.CS"]);
         Assert.Equal(1, document.RootElement.GetProperty("data").GetProperty("sourceSet").GetProperty("candidates").GetInt32());
     }
 

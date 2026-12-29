@@ -396,6 +396,11 @@ open-forge context directives/backend/csharp --for src/Order.cs
   default is `frontmatter,body`.
 - `--follow-links=positive-depth|all` follows contained local Markdown links to
   the requested positive depth or through the complete reachable link set.
+- `--on-demand-matches=visible|workspace` chooses which unloaded matching
+  sources to list when `--for` is given. `visible`, the default, lists entries
+  of loaded catalogues without a loading tag. `workspace` lists every routed
+  source whose condition chain matches, including those below unselected
+  scopes. Any other value, or repeating the flag, is invalid input (exit 4).
 
 See [global options](#global-options) for shared flags.
 
@@ -440,8 +445,17 @@ dependencies. Repeat `--for` for the full working set, including planned files
 and related callers or tests. Reading a Markdown source only to obtain context
 does not add that source to the working set. A source passes the filter when at
 least one supplied working path satisfies every condition in its inherited
-chain. A condition does not select a hidden ancestor or grant or restrict edit
-permission.
+chain. Patterns match paths regardless of case, and results report each path as
+you supplied it. A condition does not select a hidden ancestor or grant or
+restrict edit permission.
+
+With `--for`, Context also reports on-demand matches: sources whose complete
+condition chain matches a working path but that it did not load. Text output
+lists them after the sources with a command to load one, and JSON reports them
+in `data.onDemandMatches`, an empty array when nothing matches. They are
+pointers, never loaded content, and they don't change the status or exit code.
+An entry with `applyTo` but without a loading tag stays on demand, so tag a
+scope `#LoadNow` when it must load for matching work.
 
 To look further than the loading rules, use Find for discovery and Context to
 load what you choose. `find --for` lists every compatible source, including
@@ -493,9 +507,9 @@ open-forge find --include=memory/crystallized/documents --content=headings
 - `--content=part[,part...]` chooses which parts of matched sources to return:
   `metadata`, `frontmatter`, `headings`, `body`, or `section:<name>`.
 - Repeat `--for <path>` to keep only sources whose declared or inherited file
-  conditions match at least one supplied working path. A source without an
-  effective condition matches every path. This is an additional filter over
-  `find` command's existing source universe. Ancestor facts are read to
+  conditions match at least one supplied working path (ignoring case). A source
+  without an effective condition matches every path. This is an additional
+  filter over `find` command's existing source universe. Ancestor facts are read to
   evaluate the condition, but ancestors are not added to the results.
 
 See [global options](#global-options) for shared flags.
@@ -689,8 +703,8 @@ applies its `.gitignore` files with the Open Forge matcher. It reports the scope
 as `workspace files filtered by .gitignore using Open Forge rules`.
 
 The walk reads only `.gitignore` files inside the workspace, and tracked files
-get no exemption. Matching is case-sensitive. The walk skips and counts lines it
-can't express. The [fallback rules](#gitignore-fallback-rules) list exactly how
+get no exemption. `.gitignore` matching is case-sensitive, unlike `applyTo`
+matching. The walk skips and counts lines it can't express. The [fallback rules](#gitignore-fallback-rules) list exactly how
 each pattern is translated.
 
 #### Next step
@@ -777,7 +791,7 @@ open-forge:
 ---
 ```
 
-When an `open-forge` mapping exists, root descriptions and tags belong to another tool. Open Forge does not merge them. `applyTo` is read at both locations, with equivalent sets counting once and conflicting sets rejected.
+When an `open-forge` mapping exists, root descriptions and tags belong to another tool. Open Forge does not merge them. `applyTo` is read at both locations. Sets that list the same patterns count once, and conflicting sets are rejected.
 
 The same precedence applies to `responsibility`. An explicit `open-forge` key
 with an invalid value never falls back to root fields. Unknown root keys are
@@ -812,8 +826,9 @@ Within a string expression, `\,` is a literal comma. A list entry is not split o
 that one atomic pattern. Empty expressions or entries, and non-string values,
 are invalid. New CLI-authored conditions use a quoted-string list in the
 workspace's chosen form. If both locations declare the field, equivalence
-compares their sets of atomic pattern texts, and conflicting sets are invalid. A brace
-shorthand is not equivalent to its expanded list. `route update` keeps an
+compares their sets of atomic pattern texts exactly as written, and conflicting sets are invalid. A brace
+shorthand is not equivalent to its expanded list, and `**/*.CS` is not equivalent
+to `**/*.cs`, even though matching ignores case. `route update` keeps an
 existing declaration at its authored location and updates equivalent root and
 scoped declarations together. For example, `applyTo: "**/*.cs"` and
 `applyTo: ["**/*.cs", "src/report,legacy.cs"]` are valid at either location.
@@ -2557,7 +2572,8 @@ ten rules:
    before pruning an excluded directory. Once a directory is pruned, nothing
    beneath it can be included again.
 7. Use Open Forge matching for `*`, `?`, bracket lists and ranges, and negated
-   character classes. Matching stays case-sensitive regardless of Git settings.
+   character classes. Unlike `applyTo` matching, this matching stays
+   case-sensitive regardless of Git settings.
 8. Keep recursive `**` segments, but translate a terminal `/**` to `/**/*`.
    That way `docs/**` excludes everything inside `docs` without excluding
    `docs` itself, so `!docs/keep.md` can still include that file.

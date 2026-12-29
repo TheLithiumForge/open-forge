@@ -59,4 +59,6 @@ internal sealed record ContextRequest
     internal IReadOnlyList<string> WorkingPaths { get; init; } = [];
 
     internal bool WorkingPathsSupplied { get; init; }
+
+    internal ContextOnDemandMatchScope OnDemandMatches { get; init; }
 }

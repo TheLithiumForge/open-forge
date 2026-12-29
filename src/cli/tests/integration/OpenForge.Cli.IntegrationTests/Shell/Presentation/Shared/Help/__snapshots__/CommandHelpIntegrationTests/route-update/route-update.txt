@@ -43,8 +43,8 @@ Details:
   the ordered list. Empty or duplicate tags are invalid. Repeated --apply-to
   replaces the whole local list. It cannot accompany --clear-apply-to. An exact
   empty responsibility removes the field. Whitespace alone is invalid.
-  Globs and Templates: Globs are case-sensitive and workspace-relative: *.py at
-  root, **/*.py at any depth, docs/** below docs. ! is literal. --template
+  Globs and Templates: Globs are case-insensitive and workspace-relative: *.py
+  at root, **/*.py at any depth, docs/** below docs. ! is literal. --template
   copies only the body of one exact routed Markdown source tagged Template into
   an empty or whitespace-only body. Authored target content is protected.
   Write boundary: Apply locks the workspace and revalidates the target and

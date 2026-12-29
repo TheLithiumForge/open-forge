@@ -13,6 +13,8 @@ internal sealed record ContextBindingInput
 
     public required IReadOnlyList<string> FollowLinksValues { get; init; }
 
+    public IReadOnlyList<string> OnDemandMatchesValues { get; init; } = [];
+
     public IReadOnlyList<string> ForValues { get; init; } = [];
 
     public IReadOnlyList<string> WorkingPaths { get; init; } = [];
@@ -26,6 +28,8 @@ internal sealed record ContextBindingInput
     public required CliOptionResultFacts FollowLinksFacts { get; init; }
 
     public CliOptionResultFacts? ForFacts { get; init; }
+
+    public CliOptionResultFacts? OnDemandMatchesFacts { get; init; }
 
     public required CliDetail? SuppliedDetail { get; init; }
 

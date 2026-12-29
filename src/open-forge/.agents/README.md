@@ -108,7 +108,7 @@ Each entry is one line:
 - The link text is the description. Write it so a reader can decide whether to open the file.
 - The path is relative to the file that holds the list. In the loader it can leave the folder, such as `../CONTRIBUTING.md`.
 - Tags come after ` - `, each with `#`. Only #LoadNow and #KeepInMind change loading. Leave them off when the file should be opened only when its description fits the task.
-- Conditions come last, as `applies to` followed by patterns in backticks, separated by a comma and a space. For a file in `.agents/`, they repeat the `applyTo` patterns in its frontmatter. For a file outside `.agents/`, the line is where they are set.
+- Conditions come last, as `applies to` followed by patterns in backticks, separated by a comma and a space. For a file in `.agents/`, they repeat the `applyTo` patterns in its frontmatter. For a file outside `.agents/`, the line is where they are set. Conditions only filter, so an entry that must load for matching files needs #LoadNow. Without a loading tag, the entry stays on demand, and `context --for` names it as an on-demand match.
 
 Keep each entry's path, description, tags and conditions current. With the CLI, preview `open-forge index --dry-run`, then run `open-forge index`. Without it, update the lines by hand.
 
@@ -166,10 +166,10 @@ New routed files in `.agents/` start with YAML frontmatter:
 
 - `description` is required. It helps readers decide whether to open the file.
 - `tags` is required. Write tag names without `#`.
-- `applyTo` is optional. It holds glob patterns, as a list or a comma-separated string, that limit when the file applies.
+- `applyTo` is optional. It holds glob patterns, as a list or a comma-separated string, that limit when the file applies. Patterns match from the workspace root and ignore case.
 - `responsibility` is optional. It says what the file defines, so an editor knows what belongs there. It adds no authority.
 
-Follow the `frontmatter` setting in `.agents/open-forge.json`. `root` puts the fields at the top level, and `scoped` puts them under `open-forge:`, as in the examples above. A missing setting means scoped. Keep all Open Forge fields together. Both forms of `applyTo` are read. Equal pattern sets count once, and different sets are invalid.
+Follow the `frontmatter` setting in `.agents/open-forge.json`. `root` puts the fields at the top level, and `scoped` puts them under `open-forge:`, as in the examples above. A missing setting means scoped. Keep all Open Forge fields together. Both forms of `applyTo` are read. Sets that list the same patterns count once, and different sets are invalid. Patterns compare as written, so `**/*.cs` and `**/*.CS` are different sets even though both match the same files.
 
 A native `SKILL.md` keeps its own metadata. A file outside `.agents/` that the loader lists needs no frontmatter, because its line carries the description, tags and conditions.
 

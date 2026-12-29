@@ -81,10 +81,28 @@ internal static class ApplyToPatternMatcher
         return null;
     }
 
+    /// <summary>
+    /// Matches an <c>applyTo</c> pattern against a working path, ignoring case as IDE glob search does.
+    /// See the case-insensitive applyTo matching Decision under <c>.agents/memory/crystallized/decisions/framework/</c>.
+    /// </summary>
     internal static bool IsMatch(ApplyToPattern pattern, string workspaceRelativePath)
+        => IsMatch(pattern, workspaceRelativePath, MatchCasing.CaseInsensitive);
+
+    /// <summary>
+    /// Matches a pattern with explicit casing. Literal characters and class members compare as
+    /// <see cref="StringComparison.OrdinalIgnoreCase"/> does when case is ignored, and a range also
+    /// matches a character whose invariant upper- or lowercase form lies inside it.
+    /// </summary>
+    internal static bool IsMatch(ApplyToPattern pattern, string workspaceRelativePath, MatchCasing casing)
     {
         ArgumentNullException.ThrowIfNull(pattern);
         ArgumentNullException.ThrowIfNull(workspaceRelativePath);
+        var ignoreCase = casing switch
+        {
+            MatchCasing.CaseInsensitive => true,
+            MatchCasing.CaseSensitive => false,
+            _ => throw new ArgumentOutOfRangeException(nameof(casing), casing, "Pattern matching requires explicit casing."),
+        };
 
         if (!TrySplitWorkspaceRelativePath(workspaceRelativePath, out var pathSegments))
         {
@@ -93,12 +111,12 @@ internal static class ApplyToPatternMatcher
 
         if (pattern.Alternatives.IsDefaultOrEmpty)
         {
-            return MatchesSegments(pattern.Segments, pathSegments);
+            return MatchesSegments(pattern.Segments, pathSegments, ignoreCase);
         }
 
         foreach (var alternative in pattern.Alternatives)
         {
-            if (MatchesSegments(alternative, pathSegments))
+            if (MatchesSegments(alternative, pathSegments, ignoreCase))
             {
                 return true;
             }
@@ -107,7 +125,7 @@ internal static class ApplyToPatternMatcher
         return false;
     }
 
-    private static bool MatchesSegments(ImmutableArray<string> patternSegments, string[] pathSegments)
+    private static bool MatchesSegments(ImmutableArray<string> patternSegments, string[] pathSegments, bool ignoreCase)
     {
         if (patternSegments.IsDefaultOrEmpty)
         {
@@ -130,7 +148,7 @@ internal static class ApplyToPatternMatcher
                 }
 
                 if (pathIndex < pathSegments.Length
-                    && MatchesSegment(patternSegment, pathSegments[pathIndex]))
+                    && MatchesSegment(patternSegment, pathSegments[pathIndex], ignoreCase))
                 {
                     matches[patternIndex, pathIndex] = matches[patternIndex + 1, pathIndex + 1];
                 }
@@ -140,7 +158,7 @@ internal static class ApplyToPatternMatcher
         return matches[0, 0];
     }
 
-    private static bool MatchesSegment(string pattern, string value)
+    private static bool MatchesSegment(string pattern, string value, bool ignoreCase)
     {
         var previous = new bool[value.Length + 1];
         previous[0] = true;
@@ -164,11 +182,11 @@ internal static class ApplyToPatternMatcher
                 else if (token == '[')
                 {
                     next[offset] = previous[offset - 1]
-                        && MatchesClass(pattern.AsSpan(index + 1, classEnd - index - 1), value[offset - 1]);
+                        && MatchesClass(pattern.AsSpan(index + 1, classEnd - index - 1), value[offset - 1], ignoreCase);
                 }
                 else
                 {
-                    next[offset] = previous[offset - 1] && (token == '?' || token == value[offset - 1]);
+                    next[offset] = previous[offset - 1] && (token == '?' || CharactersMatch(token, value[offset - 1], ignoreCase));
                 }
             }
 
@@ -179,7 +197,7 @@ internal static class ApplyToPatternMatcher
         return previous[value.Length];
     }
 
-    private static bool MatchesClass(ReadOnlySpan<char> members, char value)
+    private static bool MatchesClass(ReadOnlySpan<char> members, char value, bool ignoreCase)
     {
         if (value == '/')
         {
@@ -194,16 +212,38 @@ internal static class ApplyToPatternMatcher
             if (index + 2 < members.Length && members[index + 1] == '-'
                 && !(index == start && members[index] == '-'))
             {
-                matched |= value >= members[index] && value <= members[index + 2];
+                matched |= IsInRange(value, members[index], members[index + 2], ignoreCase);
                 index += 2;
             }
             else
             {
-                matched |= value == members[index];
+                matched |= CharactersMatch(members[index], value, ignoreCase);
             }
         }
 
         return negated != matched;
+    }
+
+    private static bool CharactersMatch(char pattern, char value, bool ignoreCase)
+        => pattern == value
+            || (ignoreCase && char.ToUpperInvariant(pattern) == char.ToUpperInvariant(value));
+
+    private static bool IsInRange(char value, char first, char last, bool ignoreCase)
+    {
+        if (value >= first && value <= last)
+        {
+            return true;
+        }
+
+        if (!ignoreCase)
+        {
+            return false;
+        }
+
+        var upper = char.ToUpperInvariant(value);
+        var lower = char.ToLowerInvariant(value);
+        return (upper >= first && upper <= last)
+            || (lower >= first && lower <= last);
     }
 
     internal static int FindClassEnd(string pattern, int start)
