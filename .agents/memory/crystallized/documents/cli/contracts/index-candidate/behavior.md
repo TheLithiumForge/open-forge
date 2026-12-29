@@ -71,8 +71,9 @@ metadata. Never create package entrypoints.
 If a maintained folder has only a README as its
 [entrypoint](../../../framework/markdown/compatibility.md#accepted-new-cli-entrypoint-filenames),
 update only `## Entries`. Keep existing frontmatter and use the first heading when
-the description is missing. An existing catalogue keeps its role, so a README
-beside it still follows the rules for a normal page.
+the description is missing. A README with no page beside it and no `## Entries`
+stays as it is until there is something to list. An existing catalogue keeps its
+role, so a README beside it still follows the rules for a normal page.
 
 If the loader names an earlier entrypoint of a registered folder, name the folder
 and that file, and advise `open-forge route include <folder>`. Index doesn't

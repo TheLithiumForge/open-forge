@@ -34,6 +34,10 @@ internal sealed class GeneratedNavigationRegionPlanner
         GeneratedNavigationRegionInput input)
     {
         var original = input.Document;
+        // A README with nothing to list stays exactly as its author wrote it.
+        if (input.Source.Base.Form == SourceDocumentForm.ReadmeEntrypoint && original?.GeneratedRegion.State == MarkdownGeneratedRegionState.Absent
+            && ReadChildren(request, input.Source, original) is { IsComplete: true } listed && listed.ReadValue().Count == 0)
+            return GeneratedNavigationRegion.Available(input.Source, [], BuildChange(original, new MarkdownTextSpan(original.Source.Length, 0), string.Empty, string.Empty));
         var append = request.AddMissingEntries && original?.GeneratedRegion.State == MarkdownGeneratedRegionState.Absent;
         if (append && original is not null)
         {

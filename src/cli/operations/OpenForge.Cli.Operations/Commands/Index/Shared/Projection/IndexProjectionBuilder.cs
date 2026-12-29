@@ -255,7 +255,7 @@ internal sealed class IndexProjectionBuilder
                 source: IndexLogicalSourceProjector.Project(
                     source: region.Source,
                     formation: assembly.Formation),
-                beforeEntryCount: countByPath[region.CanonicalPath])),
+                beforeEntryCount: countByPath[region.CanonicalPath] ?? (region.Change?.IsUnchanged == true ? 0 : null))),
             findings: DeduplicateFindings(findings));
     }
 

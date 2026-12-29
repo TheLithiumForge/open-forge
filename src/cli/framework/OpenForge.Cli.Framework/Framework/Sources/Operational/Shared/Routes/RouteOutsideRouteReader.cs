@@ -61,7 +61,7 @@ internal static class RouteOutsideRouteReader
                 Metadata = source.IncludedEntry is { } entry ? SourceAuthoredMetadataFacts.Complete(entry.Description, entry.Tags)
                     : known?.AuthoredMetadata ?? SourceAuthoredMetadataFacts.WithoutValues(SourceAuthoredMetadataState.Missing),
                 GeneratedEntries = read.Read is { State: FileReadState.Complete, Value: { } body }
-                    ? SourceGeneratedEntriesParser.Parse(reader.ParseDocument(body))
+                    ? SourceGeneratedEntriesParser.Parse(reader.ParseDocument(body), source.Base.Form)
                     : SourceGeneratedEntriesFacts.Unavailable("The retained source body is unavailable."),
                 IsLinked = source.IncludedEntry is not null,
                 LinkedApplyTo = source.IncludedEntry is { } row ? ApplyToMetadataFacts.FromEntryLine(row.ApplyTo) : ApplyToMetadataFacts.Absent,

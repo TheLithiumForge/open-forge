@@ -177,6 +177,32 @@ public sealed class IndexReadmeIntegrationTests
         }
     }
 
+    [Fact(DisplayName = "A README with nothing to list stays untouched")]
+    public async Task ReadmeWithoutPages()
+    {
+        using var site = InstallOperationWorkspace.Create("readme-without-pages");
+        const string leaf = "docs/leaf/README.md";
+        site.WriteText(leaf, Original);
+        site.WriteText("docs/page.md", "# Page\n");
+        await Execute(site, "install", "--automatic");
+        await Execute(site, "route", "include", "docs");
+        await Execute(site, "index");
+        await Execute(site, "doctor");
+        Assert.Equal(Original, File.ReadAllText(site.Combine(leaf)));
+        var inspect = await CliHostCapture.RunAsync(["route", "inspect", "./" + leaf, "--detail", "full"], site.PhysicalPath);
+        Assert.Equal(0, inspect.ExitCode);
+        Assert.DoesNotContain("canonical name", inspect.Output, StringComparison.Ordinal);
+        await Execute(site, "status");
+        await Execute(site, "route", "move", "./" + leaf, "./docs/moved/README.md");
+        await Execute(site, "route", "move", "./docs/moved/README.md", "./" + leaf);
+        site.WriteText("docs/leaf/later.md", "# Later\n");
+        await Execute(site, "index");
+        Assert.StartsWith(Original, File.ReadAllText(site.Combine(leaf)), StringComparison.Ordinal);
+        Assert.Contains("- [Later](later.md)", File.ReadAllText(site.Combine(leaf)), StringComparison.Ordinal);
+        await Execute(site, "doctor");
+        Directory.Delete(site.Combine("docs"), recursive: true);
+    }
+
     [Fact(DisplayName = "A deleted list comes back with the next index")]
     public async Task DeletedList()
     {

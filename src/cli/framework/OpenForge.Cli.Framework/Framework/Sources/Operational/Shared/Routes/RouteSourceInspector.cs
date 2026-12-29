@@ -128,7 +128,7 @@ internal sealed class RouteSourceInspector
             FrameworkMetadata = frameworkMetadata,
             GeneratedEntries = document is null
                 ? SourceGeneratedEntriesFacts.Unavailable("The source document is unavailable.")
-                : SourceGeneratedEntriesParser.Parse(document),
+                : SourceGeneratedEntriesParser.Parse(document, source.Base.Form),
             Structure = RouteSourceStructureReader.ReadStructure(
                 document,
                 source.Base.Form,

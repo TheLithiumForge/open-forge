@@ -28,7 +28,7 @@ internal static class RouteInspectGeneratedEntriesReader
         }
 
         var document = new MarkdownDocumentParser().Parse(source.Base.Body);
-        var facts = SourceGeneratedEntriesParser.Parse(document);
+        var facts = SourceGeneratedEntriesParser.Parse(document, source.Base.Form);
         if (facts.State != SourceGeneratedEntriesState.Complete)
         {
             return RouteInspectGeneratedEntries.Unavailable(

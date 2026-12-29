@@ -39,7 +39,7 @@ Every routed folder has one [**entrypoint**](../glossary.md#entrypoint). Open Fo
 
 Open Forge looks for `_{folder-name}.md` first, then `index.md`, `_index.md`, `references.md` or `_references.md`. If none exists, it uses `README.md` in any letter case. Any other file with one of these names is an ordinary page.
 
-For a README catalogue, `index` keeps your frontmatter and uses the first heading if there's no description. It adds or updates only `## Entries`. The guide at the top of the context folder and READMEs inside native Skills stay out of this search. A README alone can't start a new route under the context root. List it in the loader first.
+For a README catalogue, `index` keeps your frontmatter and uses the first heading if there's no description. It adds or updates only `## Entries`, and leaves a README alone while there's nothing to list. The guide at the top of the context folder and READMEs inside native Skills stay out of this search. A README alone can't start a new route under the context root. List it in the loader first.
 
 A new entrypoint has a predictable shape:
 

@@ -3,6 +3,7 @@ using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Filesystem.TypedReads.Models;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Loading;
+using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Models.Loading;
 using OpenForge.Cli.Core.Framework.Sources.Models.References;
@@ -43,7 +44,9 @@ internal sealed class RouteNavigationExposureReader(MarkdownDocumentParser markd
                 continue;
             }
 
-            Add(source, text, workspace.LexicalRoot, exposed, unavailable);
+            Add(source, text, workspace.LexicalRoot, exposed, unavailable,
+                hasPages: catalogue.Sources.Any(page => page != source && page.Identity.CanonicalBasePath
+                    .StartsWith(SourceLogicalPath.ReadParent(source.Identity.CanonicalBasePath) + "/", StringComparison.Ordinal)));
         }
 
         return Form(exposed, unavailable, isCancelled: false);
@@ -54,9 +57,12 @@ internal sealed class RouteNavigationExposureReader(MarkdownDocumentParser markd
         string text,
         string lexicalRoot,
         ISet<string> exposed,
-        ISet<string> unavailable)
+        ISet<string> unavailable,
+        bool hasPages)
     {
         var entries = SourceGeneratedEntriesParser.Parse(_markdownParser.Parse(text));
+        // A README with nothing to list needs no Entries section.
+        if (entries.State == SourceGeneratedEntriesState.Absent && parent.Base.Form == SourceDocumentForm.ReadmeEntrypoint && !hasPages) return;
         if (entries.State != SourceGeneratedEntriesState.Complete)
         {
             unavailable.Add(parent.Identity.CanonicalBasePath);
