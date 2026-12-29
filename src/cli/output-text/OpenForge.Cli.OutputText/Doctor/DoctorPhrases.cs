@@ -286,10 +286,6 @@ internal static class DoctorPhrases
     internal static string FormatThePackageFolderCannotBeRead(string pathText)
         => $"The package folder {pathText} cannot be read.";
 
-    // @OpenForgeText doctor.phrase.some-files-of-are-current-and-others-are-not
-    internal static string FormatSomeFilesOfAreCurrentAndOthersAreNot(string extensionIdText)
-        => $"Some files of {extensionIdText} are current and others are not.";
-
     // @OpenForgeText doctor.phrase.and-checked
     internal static string FormatAndChecked(string linksText, string cliTextPluralText, string routesCheckedText, string cliTextPluralText2)
         => $"{linksText} {cliTextPluralText} and {routesCheckedText} {cliTextPluralText2} checked.";

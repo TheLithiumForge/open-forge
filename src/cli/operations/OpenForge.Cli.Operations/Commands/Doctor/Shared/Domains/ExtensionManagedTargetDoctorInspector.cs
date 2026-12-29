@@ -16,15 +16,16 @@ internal static class ExtensionManagedTargetDoctorInspector
         ref DoctorCoverageState coverage)
     {
         var target = observation.Target;
+        var owner = target.Owners.Order(StringComparer.Ordinal).FirstOrDefault();
         var descriptor = target.State switch
         {
             OperationalTargetState.Current => null,
             OperationalTargetState.Changed => TargetFinding(
                 DoctorFindingKind.ExtensionManagedChanged,
-                "An Extension-managed target differs from its current intended payload."),
+                "An Extension-managed target differs from its current intended payload.", owner),
             OperationalTargetState.Missing => TargetFinding(
                 DoctorFindingKind.ExtensionManagedMissing,
-                "An Extension-managed target is missing."),
+                "An Extension-managed target is missing.", owner),
             OperationalTargetState.Unavailable or OperationalTargetState.Blocked => null,
             _ => throw new ArgumentOutOfRangeException(nameof(target), target.State, "The Extension target state is not defined."),
         };
@@ -32,7 +33,7 @@ internal static class ExtensionManagedTargetDoctorInspector
         {
             findings.Add(DoctorDomainSupport.Create(
                 descriptor,
-                DoctorDomainSupport.Subject(DoctorSubjectKind.ManagedFile, target.Path),
+                DoctorDomainSupport.Subject(DoctorSubjectKind.ManagedFile, target.Path, owner),
                 DoctorDomainSupport.Provenance(Domain, DoctorProvenanceSource.ExtensionLifecycle, target.Path),
                 ReadEvidence(observation)));
         }
@@ -56,9 +57,10 @@ internal static class ExtensionManagedTargetDoctorInspector
         if (state == ExtensionManagedSetState.Mixed)
         {
             findings.Add(DoctorDomainSupport.Create(
-                DoctorDomainSupport.Error(
+                DoctorDomainSupport.Warning(
                     DoctorFindingKind.ExtensionPartialLifecycle,
-                    "The trusted Extension managed set contains both current and non-current targets."),
+                    "The trusted Extension managed set contains both current and non-current targets.",
+                    DoctorResolutionLane.BlockedRepair),
                 DoctorDomainSupport.Subject(DoctorSubjectKind.Extension, path: null),
                 DoctorDomainSupport.Provenance(
                     Domain,
@@ -68,7 +70,7 @@ internal static class ExtensionManagedTargetDoctorInspector
         }
     }
 
-    private static DoctorFindingDescriptor TargetFinding(DoctorFindingKind kind, string message)
+    private static DoctorFindingDescriptor TargetFinding(DoctorFindingKind kind, string message, string? owner)
         => DoctorDomainSupport.Warning(
             kind,
             message,
@@ -77,7 +79,7 @@ internal static class ExtensionManagedTargetDoctorInspector
             {
                 Kind = DoctorNextActionKind.AcceptedOperation,
                 Operation = DoctorNextOperation.ExtensionUpdate,
-                Command = CommandLines.ExtensionUpdate,
+                Command = owner is null ? CommandLines.ExtensionUpdate : $"{CommandLines.ExtensionUpdate} {owner}",
                 Reason = "Extension update owns managed-target reconciliation.",
             });
 

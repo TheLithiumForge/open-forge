@@ -425,9 +425,9 @@ internal static class DoctorText
     internal static string TitleFrameworkFileOwnershipConflicts()
         => "Framework file ownership conflicts";
 
-    // @OpenForgeText doctor.title.framework-update-did-not-finish
-    internal static string TitleFrameworkUpdateDidNotFinish()
-        => "Framework update did not finish";
+    // @OpenForgeText doctor.title.framework-files-do-not-all-match-this-cli
+    internal static string TitleFrameworkFilesDoNotAllMatchThisCli()
+        => "Framework files do not all match this CLI";
 
     // @OpenForgeText doctor.title.framework-recovery-is-incomplete
     internal static string TitleFrameworkRecoveryIsIncomplete()
@@ -485,9 +485,9 @@ internal static class DoctorText
     internal static string TitlePackageFolderCannotBeRead()
         => "Package folder cannot be read";
 
-    // @OpenForgeText doctor.title.extension-update-did-not-finish
-    internal static string TitleExtensionUpdateDidNotFinish()
-        => "Extension update did not finish";
+    // @OpenForgeText doctor.title.extension-files-do-not-all-match-their-packages
+    internal static string TitleExtensionFilesDoNotAllMatchTheirPackages()
+        => "Extension files do not all match their packages";
 
     // @OpenForgeText doctor.title.extension-file-ownership-conflicts
     internal static string TitleExtensionFileOwnershipConflicts()
@@ -525,9 +525,13 @@ internal static class DoctorText
     internal static string MessageOpenForgeIsNotInstalledInThisWorkspace()
         => "Open Forge is not installed in this workspace.";
 
-    // @OpenForgeText doctor.message.some-framework-files-are-current-and-others-are-not-so-an-update-did-not-finish
-    internal static string MessageSomeFrameworkFilesAreCurrentAndOthersAreNotSoAnUpdateDidNotFinish()
-        => "Some Framework files are current and others are not, so an update did not finish.";
+    // @OpenForgeText doctor.message.some-framework-files-match-this-cli-and-others-do-not
+    internal static string MessageSomeFrameworkFilesMatchThisCliAndOthersDoNot()
+        => "Some Framework files match the version in this CLI and others do not.";
+
+    // @OpenForgeText doctor.message.some-extension-files-match-their-packages-and-others-do-not
+    internal static string MessageSomeExtensionFilesMatchTheirPackagesAndOthersDoNot()
+        => "Some installed Extension files match their packages and others do not.";
 
     // @OpenForgeText doctor.message.no-problems-found
     internal static string MessageNoProblemsFound()
