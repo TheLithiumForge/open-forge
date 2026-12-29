@@ -28,36 +28,57 @@ public sealed class ToolIntegrationEditorTests
         var added = ToolIntegrationEditor.Add(integration, null, Archive);
 
         Assert.Equal(ToolIntegrationState.Present, ToolIntegrationEditor.Read(integration, added, Archive).State);
-        Assert.Null(ToolIntegrationEditor.Remove(integration, added, Archive));
+        Assert.Null(ToolIntegrationEditor.Remove(integration, added, Archive).Bytes);
     }
 
-    [Fact(DisplayName = "The JSON union keeps other members and removes only its own value")]
-    public void UnionKeepsOtherMembers()
+    [Theory(DisplayName = "The JSON union changes only its own lines and keeps the file's characters, line ending, indentation and last line")]
+    [InlineData("\n", "  ", "")]
+    [InlineData("\r\n", "    ", "\r\n")]
+    [InlineData("\n", "\t", "\n")]
+    public void UnionKeepsTheFilesStyle(string newline, string indent, string end)
     {
         var integration = (ToolJsonUnion)CodeGraph.Integrations.Single();
-        var other = ToolIntegrationEditor.Pattern(integration, OtherMember);
-        var source = new JsonObject { [OtherMember] = true, [integration.Member] = new JsonArray(JsonValue.Create(other)) };
+        const string Last = "\"a+b & c's <old>/**\"";
+        var item = newline + indent + indent;
+        var source = $"{{{newline}{indent}\"{integration.Member}\": [{item}\"données/**\",{item}{Last}{newline}{indent}],{newline}{indent}\"{OtherMember}\": true{newline}}}{end}";
 
-        var added = ToolIntegrationEditor.Add(integration, Encoding.UTF8.GetBytes(source.ToJsonString()), Archive);
-        var removed = ToolIntegrationEditor.Remove(integration, added, Archive)!;
+        var added = ToolIntegrationEditor.Add(integration, Encoding.UTF8.GetBytes(source), Archive);
 
-        var result = JsonNode.Parse(removed)!.AsObject();
-        Assert.True(result[OtherMember]!.GetValue<bool>());
-        Assert.Equal([other], result[integration.Member]!.AsArray().Select(value => value!.GetValue<string>()));
+        var lines = $"{Last},{item}\"{integration.Marker}\",{item}\"{ToolIntegrationEditor.Pattern(integration, Archive)}\"";
+        Assert.Equal(source.Replace(Last, lines, StringComparison.Ordinal), Encoding.UTF8.GetString(added));
+        Assert.Equal(ToolIntegrationState.Present, ToolIntegrationEditor.Read(integration, added, Archive).State);
+        Assert.Equal(source, Encoding.UTF8.GetString(ToolIntegrationEditor.Remove(integration, added, Archive).Bytes!));
     }
 
-    [Fact(DisplayName = "The marked block keeps the rest of the file byte for byte")]
-    public void BlockKeepsOtherLines()
+    [Fact(DisplayName = "The same exclusion without Open Forge's marker is the person's own")]
+    public void UnmarkedValueIsNotOurs()
     {
-        var integration = CodebaseMemory.Integrations.Single();
-        var source = Encoding.UTF8.GetBytes(OtherMember + "\n");
+        var integration = (ToolJsonUnion)CodeGraph.Integrations.Single();
+        var source = new JsonObject { [integration.Member] = new JsonArray(JsonValue.Create(ToolIntegrationEditor.Pattern(integration, Archive))) };
 
-        var added = ToolIntegrationEditor.Add(integration, source, Archive);
-
-        Assert.Equal(source, ToolIntegrationEditor.Remove(integration, added, Archive));
+        Assert.Equal(ToolIntegrationState.Unmarked, ToolIntegrationEditor.Read(integration, Encoding.UTF8.GetBytes(source.ToJsonString()), Archive).State);
     }
 
-    [Fact(DisplayName = "Malformed JSON, a non-array member and a duplicated block are conflicts")]
+    [Theory(DisplayName = "Removing the marked block keeps every other line byte for byte, also one that someone put inside the block")]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public void BlockKeepsOtherLines(string newline)
+    {
+        var integration = (ToolMarkedBlock)CodebaseMemory.Integrations.Single();
+        var source = $"keep/{newline}";
+        var added = Encoding.UTF8.GetString(ToolIntegrationEditor.Add(integration, Encoding.UTF8.GetBytes(source), Archive));
+
+        var untouched = ToolIntegrationEditor.Remove(integration, Encoding.UTF8.GetBytes(added), Archive);
+        Assert.Equal(source, Encoding.UTF8.GetString(untouched.Bytes!));
+        Assert.False(untouched.KeptLines);
+
+        var edited = added.Replace(integration.EndMarker, $"mine/{newline}{newline}{integration.EndMarker}", StringComparison.Ordinal) + $"end/{newline}";
+        var kept = ToolIntegrationEditor.Remove(integration, Encoding.UTF8.GetBytes(edited), Archive);
+        Assert.Equal($"keep/{newline}mine/{newline}end/{newline}", Encoding.UTF8.GetString(kept.Bytes!));
+        Assert.True(kept.KeptLines);
+    }
+
+    [Fact(DisplayName = "Malformed JSON, a byte order mark, a non-array member and a duplicated block are conflicts")]
     public void Conflicts()
     {
         var union = (ToolJsonUnion)CodeGraph.Integrations.Single();
@@ -66,6 +87,7 @@ public sealed class ToolIntegrationEditorTests
         var once = ToolIntegrationEditor.Add(block, null, Archive);
 
         Assert.Equal(ToolIntegrationState.Conflict, ToolIntegrationEditor.Read(union, [(byte)'['], Archive).State);
+        Assert.Equal(ToolIntegrationState.Conflict, ToolIntegrationEditor.Read(union, [.. Encoding.UTF8.Preamble, .. "{}"u8], Archive).State);
         Assert.Equal(ToolIntegrationState.Conflict, ToolIntegrationEditor.Read(union, Encoding.UTF8.GetBytes(notArray), Archive).State);
         Assert.Equal(ToolIntegrationState.Conflict, ToolIntegrationEditor.Read(block, [.. once, .. once], Archive).State);
     }

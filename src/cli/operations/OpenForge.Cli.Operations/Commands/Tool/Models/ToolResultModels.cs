@@ -92,6 +92,9 @@ internal sealed record ToolWriteTool
     public string? UninstallDescription { get; init; }
     public IReadOnlyList<ToolWriteStep> Steps { get; init; } = [];
     public IReadOnlyList<ToolWriteChange> Changes { get; init; } = [];
+
+    /// <summary>What Open Forge left alone in the project's files, so nobody has to find out by accident.</summary>
+    public IReadOnlyList<ToolWriteKept> Kept { get; init; } = [];
 }
 
 /// <summary>One command with its plain effect and outcome. The output tail is kept only for a failed command.</summary>
@@ -115,7 +118,10 @@ internal sealed record ToolWriteChange
     public required string Outcome { get; init; }
 }
 
-/// <summary>The wire names for step kinds, change kinds and outcomes. Text and JSON share them.</summary>
+/// <summary>Something in a file that Open Forge left alone. The value is the entry a person can add or take out, if there is one.</summary>
+internal sealed record ToolWriteKept(string Path, string Reason, string? Value = null);
+
+/// <summary>The wire names for step kinds, change kinds, outcomes and reasons to leave something alone. Text and JSON share them.</summary>
 internal static class ToolWire
 {
     internal const string Install = "install";
@@ -131,6 +137,9 @@ internal static class ToolWire
     internal const string Interrupted = "interrupted";
     internal const string NotStarted = "not-started";
     internal const string NotRun = "not-run";
+    internal const string AddedLines = "added-lines";
+    internal const string Unmarked = "unmarked";
+    internal const string Comments = "comments";
 
     internal static readonly string NpmMethod = ToolDefinitions.MethodName(ToolMethod.Npm);
     internal static readonly string NpmRequirement = ToolDefinitions.RequirementName(ToolRequirement.Npm);

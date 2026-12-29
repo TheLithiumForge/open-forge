@@ -103,7 +103,7 @@ To stop using a tool in a project:
 open-forge tool remove codegraph
 ```
 
-Open Forge removes its own changes first. Then it explains what the tool's own uninstall does and asks whether to run it too. The answer defaults to no, so the tool stays installed unless you say yes.
+Open Forge removes its own changes first. It only takes out lines that carry its marker, so your own exclusions stay. Then it explains what the tool's own uninstall does and asks whether to run it too. The answer defaults to no, so the tool stays installed unless you say yes.
 
 If the tool isn't on your machine, Open Forge can't run its uninstall. CodeGraph's setup can still be in your project's files then. The report ends with an `npx` command that takes it out without installing CodeGraph.
 

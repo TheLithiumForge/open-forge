@@ -2690,6 +2690,8 @@ When the tool is already installed, Install keeps its version, names its update 
 
 Install checks npm, or curl and bash (Windows PowerShell on Windows) for a script, before it runs anything. When one is missing, it runs nothing and says what to install. A failed command shows its exit code and the end of its output. Install needs an Open Forge workspace, because it records the tool in `.agents/open-forge.json`.
 
+In your `codegraph.json`, Install adds a comment entry and the archive exclusion to `exclude` and keeps the rest as you wrote it. If the file has comments, Install leaves it alone and tells you which line to add, because it can't keep them. CodeGraph ignores a `codegraph.json` with comments, so it's best to take them out.
+
 On Windows, CodeGraph's setup can't run in a network folder such as `\\server\share\project`, so Install stops before it runs anything. Map the folder to a drive letter, then run the command from that drive. If the project is in WSL, run Open Forge inside WSL instead.
 
 #### Next step
@@ -2720,7 +2722,7 @@ open-forge tool remove codegraph
 
 #### Behavior notes
 
-Remove takes the archive exclusion out of the tool's file and the tool out of `tools`. A file left with nothing else is deleted. Then, when the tool is installed, Remove explains what the tool's own uninstall does and asks `Run it too?`. The default answer is no. Codebase Memory's uninstall removes it from every coding agent on your account, so read the description before you answer yes.
+Remove takes the archive exclusion out of the tool's file and the tool out of `tools`. A file left with nothing else is deleted. Remove only takes out lines that carry Open Forge's marker. It keeps an exclusion you wrote yourself and lines you put inside Open Forge's block in `.cbmignore`, and it says so. Then, when the tool is installed, Remove explains what the tool's own uninstall does and asks `Run it too?`. The default answer is no. Codebase Memory's uninstall removes it from every coding agent on your account, so read the description before you answer yes.
 
 When the tool isn't on your machine, Remove can't run its uninstall. CodeGraph's setup can still be in your project's files then, so the report ends with an `npx` command that takes it out without installing CodeGraph.
 

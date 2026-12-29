@@ -31,7 +31,7 @@ Each tool is one indented row with:
 
 `standard` detail adds the name, upstream URL and licence under each row.
 JSON always carries every fact for every tool: ID, name, category, purpose, method, upstream, licence, configured, integrated, installed and version.
-`integrated` says whether Open Forge's integration changes are present in this project.
+`integrated` says whether archived memory is kept out of the tool's index in this project, by Open Forge's change or by a person's own line.
 
 
 ## Findings catalogue

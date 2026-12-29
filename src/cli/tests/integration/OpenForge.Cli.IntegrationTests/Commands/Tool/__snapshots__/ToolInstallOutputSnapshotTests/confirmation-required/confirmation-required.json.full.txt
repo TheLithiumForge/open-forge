@@ -84,7 +84,8 @@
             "purpose": null,
             "outcome": "planned"
           }
-        ]
+        ],
+        "kept": []
       }
     ]
   },

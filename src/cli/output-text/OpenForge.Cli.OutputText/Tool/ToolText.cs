@@ -98,6 +98,21 @@ internal static class ToolText
     // @OpenForgeText tool.plan.changes-not-made
     internal static string ChangesNotMade() => "Open Forge didn't make these changes:";
 
+    // @OpenForgeText tool.plan.kept-lines
+    internal static string KeptLines(string path) => $"{path} keeps the other lines from Open Forge's block.";
+
+    // @OpenForgeText tool.plan.kept-unmarked
+    internal static string KeptUnmarked(string path, string value)
+        => $"{path} keeps \"{value}\", because nothing there says that Open Forge added it. Take it out yourself if you don't need it.";
+
+    // @OpenForgeText tool.plan.kept-for-comments
+    internal static string KeptForComments(string path, string value)
+        => $"{path} keeps \"{value}\", because a change would lose the file's comments. Take it out yourself if you don't need it.";
+
+    // @OpenForgeText tool.plan.not-added-for-comments
+    internal static string NotAddedForComments(string path, string value)
+        => $"{path} stays as it is, because a change would lose its comments. Add \"{value}\" to its exclude list yourself, or take the comments out and run the command again. JSON doesn't allow them.";
+
     // @OpenForgeText tool.plan.add-tool
     internal static string AddTool(string id) => $"Add {id} to this project's tools";
 

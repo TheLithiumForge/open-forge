@@ -248,6 +248,44 @@ public sealed class ToolInstallOutputSnapshotTests
         Assert.Empty(result.Fixture.ConfiguredTools());
     }
 
+    [Fact(DisplayName = "A codegraph.json with comments is never rewritten, and the report names the line to add or take out")]
+    public async Task CommentsStay()
+    {
+        static string Commented(string values) => $$"""
+            {
+              // Generated files stay out of the graph.
+              "{{CodeGraphEntry.ExcludeMember}}": [{{values}}]
+            }
+            """;
+
+        using var result = await ToolOutputCapture.MatchAsync(new("comments", ToolCommandFixture.Install(CodeGraphEntry.Id, Yes))
+        {
+            Arrange = static fixture =>
+            {
+                fixture.Write(CodeGraphEntry.ConfigurationPath, Commented("\"dist/**\""));
+                return Task.CompletedTask;
+            },
+        });
+        var fixture = result.Fixture;
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), result.Run.ExitCode);
+        Assert.Equal(Commented("\"dist/**\""), fixture.Read(CodeGraphEntry.ConfigurationPath));
+        Assert.Equal([CodeGraphEntry.Id], fixture.ConfiguredTools());
+
+        // The same holds for taking the marked entry out again.
+        var marked = Commented($"\"{CodeGraphEntry.ExcludeMarker}\", \"{ToolIntegrationEditor.Pattern(fixture.CodeGraph.Integrations.Single(), WorkspaceSettingsDefinitions.MemoryArchivePath)}\"");
+        using var removed = await ToolOutputCapture.MatchAsync(new("comments-removed", ToolCommandFixture.Remove(CodeGraphEntry.Id, Yes))
+        {
+            Arrange = async project =>
+            {
+                project.Write(CodeGraphEntry.ConfigurationPath, marked);
+                Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), (await project.RunAsync(ToolCommandFixture.Install(CodeGraphEntry.Id, Yes))).ExitCode);
+            },
+        });
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), removed.Run.ExitCode);
+        Assert.Equal(marked, removed.Fixture.Read(CodeGraphEntry.ConfigurationPath));
+        Assert.Empty(removed.Fixture.ConfiguredTools());
+    }
+
     [Fact(DisplayName = "In a Windows network folder Install stops before anything runs, because the setup would land in the Windows folder")]
     public async Task NetworkFolder()
     {

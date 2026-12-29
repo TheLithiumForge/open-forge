@@ -94,6 +94,19 @@ internal static class ToolWritePresentation
 
     private static void Changes(StringBuilder builder, ToolWriteTool tool, bool preview, bool removal)
     {
+        ChangedFiles(builder, tool, preview, removal);
+        foreach (var kept in tool.Kept) Line(builder, Kept(kept, removal));
+    }
+
+    private static string Kept(ToolWriteKept kept, bool removal) => (kept.Reason, kept.Value) switch
+    {
+        (ToolWire.Unmarked, { } value) => ToolText.KeptUnmarked(kept.Path, value),
+        (ToolWire.Comments, { } value) => removal ? ToolText.KeptForComments(kept.Path, value) : ToolText.NotAddedForComments(kept.Path, value),
+        _ => ToolText.KeptLines(kept.Path),
+    };
+
+    private static void ChangedFiles(StringBuilder builder, ToolWriteTool tool, bool preview, bool removal)
+    {
         if (tool.Changes.Count == 0) return;
         Line(builder, !preview && tool.Changes.All(change => change.Outcome == ToolWire.NotStarted)
             ? ToolText.ChangesNotMade()

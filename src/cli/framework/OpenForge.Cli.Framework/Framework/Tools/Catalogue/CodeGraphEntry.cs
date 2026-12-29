@@ -12,6 +12,8 @@ internal static class CodeGraphEntry
     internal const string Package = "@colbymchenry/codegraph";
     internal const string ConfigurationPath = "codegraph.json";
     internal const string ExcludeMember = "exclude";
+    // CodeGraph reads these entries like .gitignore lines, so one that starts with # is a comment.
+    internal const string ExcludeMarker = "# Added by Open Forge for archived memory";
     // --yes alone means --location global, so the project scope is explicit. The target stays CodeGraph's own default:
     // with --yes, install uses its detected agents and uninstall uses all of them.
     private const string Project = "--location local";
@@ -48,6 +50,6 @@ internal static class CodeGraphEntry
         {
             WithoutTool = $"CodeGraph isn't on this machine, but its own setup may still be in this project. To remove that too, run: npx {Package}@{Version} {RemoveSetup}",
         },
-        Integrations = [new ToolJsonUnion(ConfigurationPath, "Keep archived Open Forge memory out of the graph", ExcludeMember, "/**")],
+        Integrations = [new ToolJsonUnion(ConfigurationPath, "Keep archived Open Forge memory out of the graph", ExcludeMember, ExcludeMarker, "/**")],
     };
 }

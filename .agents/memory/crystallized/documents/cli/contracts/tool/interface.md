@@ -40,7 +40,7 @@ Use the existing schema-3 envelope, statuses, exits, detail levels and streams f
 The command identity is `tool <leaf>`.
 Every leaf reports `data.tools`, an array in catalogue order.
 List groups its rows by category in text and carries the category on each JSON entry.
-Install and Remove report `preview` and, for each tool, its ordered steps with their command, plain effect and outcome, and Open Forge's file changes with their path, plain purpose and outcome.
+Install and Remove report `preview` and, for each tool, its ordered steps with their command, plain effect and outcome, and Open Forge's file changes with their path, plain purpose and outcome. `kept` names what Open Forge left alone in a file.
 A failed step adds its exit code, the tail of its output and a plain next step.
 Text and JSON consume the same facts.
 

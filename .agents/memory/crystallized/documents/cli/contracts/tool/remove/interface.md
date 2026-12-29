@@ -27,7 +27,7 @@ Without a live terminal, or with `--format json`, Remove asks nothing and shows 
 
 ## Report
 
-The report lists Open Forge's changes with their outcome, then the uninstall commands with their outcome or as not run.
+The report lists Open Forge's changes with their outcome, then one line for everything it kept in a file, then the uninstall commands with their outcome or as not run. JSON lists what was kept in `kept`, with the path, the reason `unmarked`, `added-lines` or `comments`, and the value.
 When the tool isn't on this machine and it has a project setup, the report ends with a `Next:` line instead. It says that the setup may still be in the project and names a command that takes it out without installing the tool. JSON carries the same sentence in `next`.
 The [common Interface](../interface.md) defines result coordinates.
 

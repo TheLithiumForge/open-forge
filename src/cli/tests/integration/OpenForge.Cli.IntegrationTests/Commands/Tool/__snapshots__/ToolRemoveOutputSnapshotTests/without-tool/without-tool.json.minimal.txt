@@ -39,7 +39,8 @@
             "purpose": null,
             "outcome": "done"
           }
-        ]
+        ],
+        "kept": []
       }
     ]
   },

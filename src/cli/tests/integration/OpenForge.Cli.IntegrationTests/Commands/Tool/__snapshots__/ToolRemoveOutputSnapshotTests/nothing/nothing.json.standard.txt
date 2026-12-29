@@ -26,7 +26,8 @@
         "updateCommand": null,
         "uninstallDescription": "Removes CodeGraph from every coding agent in this project and uninstalls the codegraph command. Your project index stays.",
         "steps": [],
-        "changes": []
+        "changes": [],
+        "kept": []
       }
     ]
   },

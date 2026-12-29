@@ -88,8 +88,12 @@ Open Forge writes no MCP entries, hooks, permissions, instruction blocks or Skil
 V1 has one kind of integration: keeping archived Open Forge memory out of each tool's index.
 The archived path comes from the project's main root, such as `.agents/memory/archived`.
 
-- **JSON union.** Add the archive pattern to a JSON array, creating the file or member when missing. Removal deletes only that value. A file left with nothing but an empty array is deleted.
-- **Marked block.** Add a block between two fixed marker lines. Removal deletes only that block. A file left empty is deleted.
+- **JSON union.** Add two entries to a JSON array, creating the file or member when missing: a marker that says Open Forge added the next entry, and the archive pattern. The tool must ignore the marker. CodeGraph reads `exclude` like `.gitignore` lines, so an entry that starts with `#` is a comment. Removal deletes only a marker and the pattern right after it. A file left with nothing but an empty array is deleted.
+- **Marked block.** Add the archive pattern between two fixed marker lines. Removal deletes the markers and the pattern. A file left empty is deleted.
+
+Open Forge never takes out a line that it can't recognize as its own. An archive pattern without the marker is a person's own entry. It counts as integrated, Install adds nothing, and Remove keeps it. Another line inside the marked block stays too when the block goes. Remove says in one line what it kept.
+
+The rest of a file keeps its content, characters, line ending and indentation. An array written on one line can come back over several lines. A JSON file with comments is never rewritten, because that would lose them. Open Forge leaves it alone, goes on with the rest and says which entry to add or take out by hand.
 
 A malformed file, a malformed block or a value of the wrong type is a conflict. Open Forge leaves the file unchanged and says what to fix.
 Changes go through the shared write path, with expected-state checks and the `target-changed-during-apply` failure, and with the shared recovery bundle for the operation.
@@ -99,5 +103,5 @@ Adding the tool ID to the settings `tools` list uses the same path.
 
 - Nothing runs without consent. In text output, each exact command is shown before it runs, also with `--yes`.
 - Open Forge never edits PATH, never changes a tool's own settings and never installs runtimes. A tool's own installer may do these things, and the plan says so.
-- Open Forge's file edits are additive and exactly reversible.
+- Open Forge's file edits are additive, and Remove takes out only the lines that carry Open Forge's marker. A member that Install created can stay behind as an empty array, and a file that then holds nothing else is deleted, also when it existed before.
 - Open Forge keeps no records beyond the settings `tools` list.

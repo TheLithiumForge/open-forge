@@ -49,6 +49,7 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
             UpdateCommand = version is null ? null : entry.Update,
             Steps = [.. planned.Select(item => item.Step)],
             Changes = plan.Changes,
+            Kept = plan.Kept,
         };
         progress.Add(tool);
         if (version is null && await MissingAsync(entry, request, cancellationToken).ConfigureAwait(false) is { Count: > 0 } missing)
@@ -72,7 +73,7 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
             return ToolResults.Create(request, CliSemanticStatus.Failed, [tool with { Changes = ToolResults.WithOutcomes(tool.Changes, 0, failed: false) }],
                 [later with { Status = CliSemanticStatus.Failed }]);
         var applied = await files.ApplyAsync(request.Workspace, request.Kind, fresh.Edits, cancellationToken).ConfigureAwait(false);
-        progress[0] = tool = tool with { Changes = ToolResults.WithOutcomes(fresh.Changes, applied.Applied, applied.Failure is not null) };
+        progress[0] = tool = tool with { Changes = ToolResults.WithOutcomes(fresh.Changes, applied.Applied, applied.Failure is not null), Kept = fresh.Kept };
         if (applied.Failure is not { } code)
             return ToolResults.Create(request, CliSemanticStatus.Complete, [tool]) with { Next = ToolResults.Next(entry.NextStep) };
         var status = code == ToolFindingCode.Interrupted ? CliSemanticStatus.Interrupted : CliSemanticStatus.Failed;

@@ -39,13 +39,14 @@ Each entry is one typed C# record. Commands are fixed strings with a shell kind:
 | Detection    | `codegraph --version`                                                                                              |
 | Setup        | `codegraph install --yes --location local`                                                   |
 | Uninstall    | `codegraph uninstall --yes --location local --keep-cli`, then `npm uninstall -g @colbymchenry/codegraph` |
-| Integration  | JSON union of `<mainRoot>/memory/archived/**` into `codegraph.json` at `/exclude`                                 |
+| Integration  | JSON union of a marker and `<mainRoot>/memory/archived/**` into `codegraph.json` at `/exclude`                    |
 
 Evidence, checked on 17 November 2026 at tag v1.6.2. The agents, permission, hook and telemetry were checked on 29 December 2026 at the same tag:
 
 - The [README](https://github.com/colbymchenry/codegraph/blob/v1.6.2/README.md) documents `npm i -g @colbymchenry/codegraph`, `codegraph install` with `--yes`, `--location`, `--target` and `--init`, `codegraph uninstall` with `--keep-cli`, `--target` and `--yes`, `codegraph telemetry off` and `codegraph.json` with an `exclude` array.
 - The [CLI source](https://github.com/colbymchenry/codegraph/blob/v1.6.2/src/bin/codegraph.ts) defines `install --yes` as "Non-interactive: defaults to --location=global --target=auto, auto-allow on" and `uninstall --yes` as "Non-interactive: defaults to --location=global --target=all". Both prompt for `--target` and `--location` only without `--yes`.
 - So `--yes` alone runs without prompts but writes account-wide agent files. Open Forge adds only `--location local`, which keeps setup and uninstall in the project, and leaves the targets to CodeGraph's own defaults: the agents it detects on install and all of them on uninstall.
+- CodeGraph hands the `exclude` entries [to the `ignore` library as they are](https://github.com/colbymchenry/codegraph/blob/v1.6.2/src/extraction/index.ts). That library follows `.gitignore`, so it skips an entry that starts with `#`. Open Forge puts such an entry before its pattern as a marker. It has no effect in CodeGraph.
 - `install` wires up agents only. It doesn't index, place a binary or change PATH. npm puts `codegraph` in its own global bin.
 - With `--yes` the installer sets up the agents that [its registry](https://github.com/colbymchenry/codegraph/blob/v1.6.2/src/installer/targets/registry.ts) detects. In a project it detects an agent by a folder or file of that agent, such as `.claude/` or `.mcp.json` for Claude Code and `.codex/` for Codex. `AGENTS.md` and `CLAUDE.md` don't count. When it detects none, it sets up Claude Code.
 - For [Claude Code](https://github.com/colbymchenry/codegraph/blob/v1.6.2/src/installer/targets/claude.ts) it writes `.mcp.json`, `.claude/settings.json` and `.claude/CLAUDE.md`. For [Codex](https://github.com/colbymchenry/codegraph/blob/v1.6.2/src/installer/targets/codex.ts) it writes `.codex/config.toml` and the root `AGENTS.md`. Other agents have their own files. Teams normally commit these files, so the plan says that and names three of them.
@@ -102,10 +103,13 @@ The report shows the last 20 lines of a failed command's output.
 
 Integration edits are pure byte functions in the Framework:
 
-- JSON union parses with `JsonNode`, adds the string when missing and writes indented JSON. It keeps other members and their order, like the settings writer. Removal deletes the string and deletes a file left as `{"exclude": []}` with no other member.
-- Marked block finds exactly one start marker line and one end marker line. Adding appends the block at the end of the file. Removal deletes the block lines and deletes a file left empty.
+- JSON union parses with `JsonNode`, adds the marker and the pattern when the pattern is missing and writes indented JSON. It keeps other members and their order, like the settings writer. It also keeps the file's line ending, indentation, last line and readable characters, so in a normally laid out file only two lines are new. Removal deletes a marker and the pattern right after it, and deletes a file left as `{"exclude": []}` with no other member.
+- Marked block finds exactly one start marker line and one end marker line. Adding appends the block at the end of the file. Removal deletes the markers, the pattern and blank lines between them. It keeps other lines and deletes a file left empty.
 
-Malformed JSON, a non-array `exclude`, or duplicated, partial or reversed markers are conflicts.
+The markers replace a record. The settings only say that a project uses a tool, not whether Install wrote the pattern or found it there. A record of that would need a new field in the settings or the lock, and it would go stale when a person edits the file. A marker travels with the line, survives a merge and tells a reader why the line is there.
+
+Malformed JSON, a byte order mark, a non-array `exclude`, or duplicated, partial or reversed block markers are conflicts.
+The JSON writer can't keep comments, so a file with comments is left alone. This is rare, because [CodeGraph itself](https://github.com/colbymchenry/codegraph/blob/v1.6.2/src/project-config.ts) ignores a `codegraph.json` with comments.
 
 ## Settings
 

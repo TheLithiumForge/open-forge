@@ -7,8 +7,8 @@ using OpenForge.Cli.Core.Shell.Interaction.Models;
 namespace OpenForge.Cli.Core.Commands.Tool.Remove;
 
 /// <summary>
-/// Removes Open Forge's own changes for one tool without a plan question, because they are small and exactly
-/// reversible. Then it offers the tool's own uninstall, which runs only on an explicit yes.
+/// Removes Open Forge's own changes for one tool without a plan question, because it takes out only the lines that carry
+/// Open Forge's marker. Then it offers the tool's own uninstall, which runs only on an explicit yes.
 /// </summary>
 internal sealed class ToolRemoveOperation(ToolObserver observer, ToolSteps runner, ToolFileApplication files, ToolInteraction interaction)
 {
@@ -32,6 +32,7 @@ internal sealed class ToolRemoveOperation(ToolObserver observer, ToolSteps runne
                 UninstallDescription = entry.Uninstall.Description,
                 Steps = [.. uninstall.Select(item => item.Step)],
                 Changes = plan.Changes,
+                Kept = plan.Kept,
             };
             // Without the tool its own uninstall can't run here, but its setup may be in files the whole team shares.
             var next = version is null && entry.Uninstall.WithoutTool is { } withoutTool ? ToolResults.Next(withoutTool) : null;

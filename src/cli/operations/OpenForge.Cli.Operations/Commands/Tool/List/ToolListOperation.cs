@@ -41,7 +41,7 @@ internal sealed class ToolListOperation(ToolObserver observer)
                     Upstream = entry.Upstream.ToString(),
                     Licence = entry.Licence,
                     Configured = settings.Tools.Contains(entry.Id, StringComparer.Ordinal),
-                    Integrated = integrations.All(view => view.State == ToolIntegrationState.Present),
+                    Integrated = integrations.All(view => view.State is ToolIntegrationState.Present or ToolIntegrationState.Unmarked),
                     Installed = version is not null,
                     Version = string.IsNullOrEmpty(version) ? null : version,
                 });

@@ -94,6 +94,53 @@ public sealed class ToolRemoveOutputSnapshotTests
         ToolInstallOutputSnapshotTests.AssertIntegrated(fixture, fixture.CodeGraph, ToolIntegrationState.Absent);
     }
 
+    [Fact(DisplayName = "Remove keeps a line that someone put inside Open Forge's block and says so")]
+    public async Task KeepsLinesInsideTheBlock()
+    {
+        const string Mine = "my-own-folder/";
+        using var result = await ToolOutputCapture.MatchAsync(new("added-lines", ToolCommandFixture.Remove(CodebaseMemoryEntry.Id, Yes))
+        {
+            Arrange = static async fixture =>
+            {
+                await InstalledAsync(fixture, fixture.CodebaseMemory);
+                var block = (ToolMarkedBlock)fixture.CodebaseMemory.Integrations.Single();
+                fixture.Write(block.Path, fixture.Read(block.Path)!.Replace(block.EndMarker, $"{Mine}\n{block.EndMarker}", StringComparison.Ordinal));
+            },
+        });
+
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), result.Run.ExitCode);
+        Assert.Equal($"{Mine}\n", result.Fixture.Read(CodebaseMemoryEntry.IgnorePath));
+    }
+
+    [Fact(DisplayName = "Remove keeps an exclusion that a person wrote before Open Forge, whether or not the project lists the tool")]
+    public async Task KeepsThePersonsExclusion()
+    {
+        static void WriteExclusion(ToolCommandFixture fixture) => fixture.Write(CodeGraphEntry.ConfigurationPath, new JsonObject
+        {
+            [CodeGraphEntry.ExcludeMember] = new JsonArray(JsonValue.Create(
+                ToolIntegrationEditor.Pattern(fixture.CodeGraph.Integrations.Single(), WorkspaceSettingsDefinitions.MemoryArchivePath))),
+        }.ToJsonString());
+
+        using var listed = await ToolOutputCapture.MatchAsync(new("own-exclusion", ToolCommandFixture.Remove(CodeGraphEntry.Id, Yes))
+        {
+            Arrange = static async fixture =>
+            {
+                WriteExclusion(fixture);
+                await InstalledAsync(fixture, fixture.CodeGraph);
+            },
+        });
+        using var unlisted = new ToolCommandFixture();
+        WriteExclusion(unlisted);
+        var before = unlisted.Files();
+        var run = await unlisted.RunAsync(ToolCommandFixture.Remove(CodeGraphEntry.Id, Yes));
+
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), listed.Run.ExitCode);
+        Assert.Equal(listed.Before[CodeGraphEntry.ConfigurationPath], listed.Fixture.Files()[CodeGraphEntry.ConfigurationPath]);
+        Assert.Empty(listed.Fixture.ConfiguredTools());
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), run.ExitCode);
+        Assert.Equal(before, unlisted.Files());
+    }
+
     [Fact(DisplayName = "Without the tool on this machine, Remove says how to take its own setup out of the project")]
     public async Task WithoutTheTool()
     {

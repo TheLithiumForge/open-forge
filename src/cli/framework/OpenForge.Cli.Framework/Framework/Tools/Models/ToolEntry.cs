@@ -68,8 +68,11 @@ internal sealed record ToolUninstall(ImmutableArray<ToolCommand> Commands, strin
 /// <summary>Open Forge's own self-identifying change to one workspace file.</summary>
 internal abstract record ToolIntegration(string Path, string Purpose);
 
-/// <summary>Adds the archive pattern to a JSON string array, creating the file or member when missing.</summary>
-internal sealed record ToolJsonUnion(string Path, string Purpose, string Member, string PatternSuffix) : ToolIntegration(Path, Purpose);
+/// <summary>
+/// Adds the archive pattern to a JSON string array, creating the file or member when missing. The marker is an entry of its
+/// own right before the pattern, which the tool must ignore. It shows that Open Forge added the pattern.
+/// </summary>
+internal sealed record ToolJsonUnion(string Path, string Purpose, string Member, string Marker, string PatternSuffix) : ToolIntegration(Path, Purpose);
 
 /// <summary>Adds the archive pattern between two fixed marker lines.</summary>
 internal sealed record ToolMarkedBlock(string Path, string Purpose, string StartMarker, string EndMarker, string PatternPrefix, string PatternSuffix)

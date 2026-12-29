@@ -40,7 +40,8 @@
             "output": null
           }
         ],
-        "changes": []
+        "changes": [],
+        "kept": []
       }
     ]
   },
