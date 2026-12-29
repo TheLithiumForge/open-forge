@@ -78,10 +78,16 @@ internal sealed class ReferencesOperation
                 interrupted = true;
             }
             ReferencesSourceFindingMapper.AddRootIssues(findings, sourceSession.Catalogue.SelectAll().RootIssues);
-            if (request.RequestsIncoming && request.SelectorOccurrences.Count == 0 && !sourceSession.CommentScanComplete)
-                AddFinding(findings, new ReferencesFindingInput(ReferencesFindingCode.InspectionUnavailable,
-                    "The comment-source scan could not read every eligible file.")
-                { Direction = ReferencesDirection.In });
+            if (request.RequestsIncoming && request.SelectorOccurrences.Count == 0)
+            {
+                if (!sourceSession.CommentScanComplete)
+                    AddFinding(findings, new ReferencesFindingInput(ReferencesFindingCode.InspectionUnavailable,
+                        "The comment-source scan could not list every eligible file.")
+                    { Direction = ReferencesDirection.In });
+                foreach (var file in sourceSession.SkippedCommentFiles)
+                    AddFinding(findings, new ReferencesFindingInput(ReferencesFindingCode.FileSkipped, file.Cause)
+                    { Direction = ReferencesDirection.In, Path = file.Path });
+            }
         }
         catch (OperationCanceledException)
         {

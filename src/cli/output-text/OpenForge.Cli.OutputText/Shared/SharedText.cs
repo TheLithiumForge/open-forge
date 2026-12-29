@@ -398,6 +398,10 @@ internal static class SharedText
     internal static string TitleOverwriteHasNoBaseFile()
         => "Overwrite has no base file";
 
+    // @OpenForgeText shared.title.file-was-skipped
+    internal static string TitleFileWasSkipped()
+        => "File was skipped";
+
     // @OpenForgeText shared.title.broken-link
     internal static string TitleBrokenLink()
         => "Broken link";

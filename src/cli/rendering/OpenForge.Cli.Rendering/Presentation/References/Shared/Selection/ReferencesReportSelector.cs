@@ -277,6 +277,7 @@ internal static class ReferencesReportSelector
             ReferencesFindingCode.TargetUnsafe => ReferencesWording.TargetUnsafe(location),
             ReferencesFindingCode.TargetAmbiguous => ReferencesWording.TargetAmbiguous(location),
             ReferencesFindingCode.TargetUnreadable => RowStateMessage(location, global::OpenForge.Cli.OutputText.References.ReferencesText.LabelTargetCouldNotBeRead()),
+            ReferencesFindingCode.FileSkipped => finding.Cause,
             ReferencesFindingCode.OperationFailed => ReferencesWording.Failed(finding.Cause),
             ReferencesFindingCode.Interrupted => ReferencesWording.Interrupted(),
             _ => throw new ArgumentOutOfRangeException(nameof(finding), finding.Code, "The References finding code is not defined."),

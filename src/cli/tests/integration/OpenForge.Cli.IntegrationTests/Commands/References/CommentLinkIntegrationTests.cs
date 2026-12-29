@@ -106,6 +106,86 @@ public sealed class CommentLinkIntegrationTests
         Assert.Equal(CodePath, Assert.Single(result.Incoming?.Occurrences ?? []).Source.Path);
     }
 
+    [Fact(DisplayName = "A file with merge conflicts is searched once")]
+    public async Task ConflictedFiles()
+    {
+        using var repository = new RenameEvidenceGitWorkspace();
+        await repository.InitializeAsync(unborn: true);
+        repository.Write(GuidePath, "# Guide\n");
+        await CommitCodeAsync("base");
+        await repository.GitAsync("branch", "theirs");
+        await CommitCodeAsync("ours");
+        await repository.GitAsync("branch", "ours");
+        await repository.GitAsync("checkout", "--quiet", "theirs");
+        await CommitCodeAsync("theirs");
+        await repository.GitAsync("read-tree", "-m", "theirs~1", "theirs", "ours");
+
+        var result = await ReferencesOperationFactory.Create(CommentLinkFileList.ReadAsync).ExecuteAsync(
+            new(repository.Workspace, "guide", ReferencesDirection.In, []), TestContext.Current.CancellationToken);
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal(CodePath, Assert.Single(result.Incoming?.Occurrences ?? []).Source.Path);
+
+        async Task CommitCodeAsync(string version)
+        {
+            repository.Write(CodePath, $"// {SourceCommentLinkReader.OpenForgeMarker} {GuidePath} {version}\n");
+            await repository.GitAsync("add", "--all");
+            await repository.GitAsync("-c", "user.name=Fixture", "-c", "user.email=fixture@example.test", "commit", "--quiet", "-m", version);
+        }
+    }
+
+    [Fact(DisplayName = "A file that cannot be searched is named and the rest is still checked completely")]
+    public async Task SkippedFiles()
+    {
+        using var workspace = TemporaryWorkspace.Create("comment-skipped");
+        const string heldPath = "report.txt";
+        const string largePath = "data.csv";
+        var comment = $"// {SourceCommentLinkReader.OpenForgeMarker} {GuidePath} explains this choice\n";
+        workspace.WriteText(GuidePath, "# Guide\n");
+        workspace.WriteText(CodePath, comment);
+        workspace.WriteText(heldPath, comment);
+        GrowAboveLimit(workspace.CreateFile(largePath, new string(' ', 8000)));
+        GrowAboveLimit(workspace.CreateFile("model.bin"));
+        using var held = new FileStream(workspace.Combine(heldPath), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+
+        var result = await Read(workspace, "guide", ReferencesDirection.In);
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal(CodePath, Assert.Single(result.Incoming?.Occurrences ?? []).Source.Path);
+        Assert.All(result.Findings, finding => Assert.Equal(ReferencesFindingCode.FileSkipped, finding.Code));
+        Assert.Equal([largePath, heldPath], result.Findings.Select(finding => finding.Path));
+
+        // The added bytes are zeros. Only the file without text in front of them looks binary.
+        static void GrowAboveLimit(string path)
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Write);
+            stream.SetLength((SourceCommentSourceReader.MaximumMegabytes * 1024L * 1024L) + 1);
+        }
+    }
+
+    [Fact(DisplayName = "A workspace opened through a link and a linked file inside it are searched completely")]
+    public async Task LinkedPaths()
+    {
+        using var workspace = TemporaryWorkspace.Create("comment-linked");
+        const string root = "project";
+        workspace.WriteText($"{root}/{GuidePath}", "# Guide\n");
+        workspace.WriteText($"{root}/{CodePath}", $"// {SourceCommentLinkReader.OpenForgeMarker} {GuidePath} explains this choice\n");
+        Assert.True(workspace.TryCreateFileSymbolicLink($"{root}/Linked.cs", workspace.Combine(root, "src", "Order.cs"), out _));
+        Assert.True(workspace.TryCreateDirectorySymbolicLink("opened", workspace.Combine(root), out _));
+
+        var result = await ReferencesOperationFactory.Create(ListAll).ExecuteAsync(new(
+            new CliWorkspace(workspace.Combine("opened"), workspace.Combine(root), CliWorkspaceSelectionMethod.ExplicitWorkspace),
+            "guide", ReferencesDirection.In, []), TestContext.Current.CancellationToken);
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Empty(result.Findings);
+        Assert.Equal(CodePath, Assert.Single(result.Incoming?.Occurrences ?? []).Source.Path);
+
+        // Git lists a tracked link like any other file.
+        static ValueTask<IReadOnlyList<string>?> ListAll(string workspaceRoot, CancellationToken cancellationToken)
+            => ValueTask.FromResult<IReadOnlyList<string>?>([GuidePath, CodePath, "Linked.cs"]);
+    }
+
     [Fact(DisplayName = "Comment paths cannot leave the selected workspace")]
     public async Task WorkspaceEscape()
     {

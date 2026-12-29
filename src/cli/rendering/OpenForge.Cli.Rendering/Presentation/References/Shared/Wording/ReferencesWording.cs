@@ -187,6 +187,7 @@ internal static class ReferencesWording
         ReferencesFindingCode.TargetUnsafe => global::OpenForge.Cli.OutputText.References.ReferencesText.TitleLinkPointsOutsideTheWorkspace(),
         ReferencesFindingCode.TargetAmbiguous => global::OpenForge.Cli.OutputText.References.ReferencesText.TitleLinkCouldPointToMoreThanOneFile(),
         ReferencesFindingCode.TargetUnreadable => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleLinkTargetCouldNotBeRead(),
+        ReferencesFindingCode.FileSkipped => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleFileWasSkipped(),
         ReferencesFindingCode.OperationFailed => global::OpenForge.Cli.OutputText.References.ReferencesText.TitleReferencesFailed(),
         ReferencesFindingCode.Interrupted => global::OpenForge.Cli.OutputText.References.ReferencesText.TitleReferencesWasCancelled(),
         _ => throw new ArgumentOutOfRangeException(nameof(code), code, "The References finding code is not defined."),

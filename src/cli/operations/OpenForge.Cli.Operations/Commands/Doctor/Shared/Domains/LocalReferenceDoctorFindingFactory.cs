@@ -43,6 +43,13 @@ internal static class LocalReferenceDoctorFindingFactory
             : finding with { Candidates = candidates };
     }
 
+    internal static DoctorFinding CreateSkipped(SourceCommentSkippedFile file)
+        => DoctorDomainSupport.Create(
+            DoctorDomainSupport.Information(DoctorFindingKind.ReferenceFileSkipped, file.Cause),
+            DoctorDomainSupport.Subject(DoctorSubjectKind.Path, file.Path),
+            DoctorDomainSupport.Provenance(DoctorDomainKind.LocalReferences, DoctorProvenanceSource.LocalReferences),
+            [new DoctorStateEvidence(DoctorObservedState.Unavailable)]);
+
     private static DoctorObservedState ReadState(SourceLinkTargetResolution resolution)
         => resolution switch
         {
