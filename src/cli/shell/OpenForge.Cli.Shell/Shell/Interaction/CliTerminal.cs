@@ -58,6 +58,13 @@ internal sealed class CliTerminal
         return _write(content, cancellationToken);
     }
 
+    /// <summary>Writes text that asks nothing, so it also works when this terminal can't prompt.</summary>
+    internal ValueTask AnnounceAsync(ReadOnlyMemory<char> content, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return _write(content, cancellationToken);
+    }
+
     internal ValueTask<string?> ReadLineAsync(CancellationToken cancellationToken)
     {
         Validate(cancellationToken);

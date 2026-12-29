@@ -34,7 +34,7 @@ internal sealed class ContextGraphBuilder
         cancellationToken.ThrowIfCancellationRequested();
         var paths = new PhysicalPathResolver();
         var observation = await new WorkspaceLayoutReader(paths).ReadAsync(workspace, cancellationToken).ConfigureAwait(false);
-        var layout = observation.Layout ?? throw new InvalidOperationException("The workspace layout is unavailable.");
+        var layout = observation.RequireLayout();
         var session = await new SourceReadSessionReader(paths)
             .ReadIncludedAsync(layout, cancellationToken).ConfigureAwait(false);
         var catalogue = session.Catalogue;

@@ -30,7 +30,7 @@ internal sealed class FindSourceResolver(
         CancellationToken cancellationToken)
     {
         var observation = await layoutRead(workspace, cancellationToken).ConfigureAwait(false);
-        var layout = observation.Layout ?? throw new InvalidOperationException("The workspace layout is unavailable.");
+        var layout = observation.RequireLayout();
         return await _sourceSessionRead(layout, cancellationToken).ConfigureAwait(false);
     }
 

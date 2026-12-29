@@ -1,0 +1,9 @@
+Finished tool remove.
+Open Forge removed these changes:
+  .cbmignore               Keep archived Open Forge memory out of the index  (done)
+  .agents/open-forge.json  Remove codebase-memory from this project's tools  (done)
+.cbmignore keeps the other lines from Open Forge's block.
+Codebase Memory's own uninstall:
+  Removes Codebase Memory, its PATH entry and its entries from every coding agent on your account. Your indexes stay.
+It wasn't run. To uninstall, run these commands yourself:
+  codebase-memory-mcp uninstall --yes

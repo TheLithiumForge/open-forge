@@ -1,0 +1,5 @@
+tool install can't start yet.
+Workspace: <workspace>
+  Error  codegraph  Check the tool command. [tool-install.network-folder]
+         This project is in a network folder, where Windows can't run the tool's setup. Nothing was run. Map the folder to a drive letter, then run this command again from that drive.
+1 errors.

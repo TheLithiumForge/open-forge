@@ -1,0 +1,5 @@
+Finished tool remove.
+Open Forge removed these changes:
+  codegraph.json           Keep archived Open Forge memory out of the graph  (done)
+  .agents/open-forge.json  Remove codegraph from this project's tools  (done)
+Next: CodeGraph isn't on this machine, but its own setup may still be in this project. To remove that too, run: npx @colbymchenry/codegraph@1.6.2 uninstall --yes --location local --keep-cli

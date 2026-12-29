@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 3,
+  "command": "tool remove",
+  "status": "completed",
+  "detail": "minimal",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "current-directory"
+  },
+  "summary": {
+    "headline": "Finished tool remove.",
+    "kind": "done"
+  },
+  "findings": [],
+  "effects": [],
+  "counts": {},
+  "limitations": [],
+  "data": {
+    "preview": false,
+    "tools": [
+      {
+        "id": "codebase-memory",
+        "name": "Codebase Memory",
+        "installedVersion": "0.12.1",
+        "updateCommand": null,
+        "uninstallDescription": "Removes Codebase Memory, its PATH entry and its entries from every coding agent on your account. Your indexes stay.",
+        "steps": [
+          {
+            "kind": "uninstall",
+            "command": "codebase-memory-mcp uninstall --yes",
+            "effect": null,
+            "notes": [],
+            "outcome": "not-run",
+            "exitCode": null,
+            "output": null
+          }
+        ],
+        "changes": [
+          {
+            "path": ".cbmignore",
+            "kind": "integration",
+            "purpose": "Keep archived Open Forge memory out of the index",
+            "outcome": "done"
+          },
+          {
+            "path": ".agents/open-forge.json",
+            "kind": "remove-tool",
+            "purpose": null,
+            "outcome": "done"
+          }
+        ],
+        "kept": [
+          {
+            "path": ".cbmignore",
+            "reason": "added-lines",
+            "value": null
+          }
+        ]
+      }
+    ]
+  },
+  "recovery": null,
+  "next": null
+}

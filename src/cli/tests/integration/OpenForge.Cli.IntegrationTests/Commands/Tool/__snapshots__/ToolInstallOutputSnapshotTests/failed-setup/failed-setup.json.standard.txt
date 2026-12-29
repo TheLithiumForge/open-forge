@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 3,
+  "command": "tool install",
+  "status": "failed",
+  "detail": "standard",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "current-directory"
+  },
+  "summary": {
+    "headline": "tool install stopped at a failure.",
+    "kind": "failed"
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "code": "tool-install.command-failed",
+      "title": "Check the tool command.",
+      "message": "`codegraph install --yes --location local` failed. Read its output, fix the problem it names, then run the same Open Forge command again.",
+      "subject": {
+        "kind": "identifier",
+        "path": null,
+        "id": "codegraph",
+        "location": null
+      },
+      "category": null,
+      "resolution": null,
+      "actions": []
+    }
+  ],
+  "effects": [],
+  "counts": {
+    "errors": 1
+  },
+  "limitations": [],
+  "data": {
+    "preview": false,
+    "tools": [
+      {
+        "id": "codegraph",
+        "name": "CodeGraph",
+        "installedVersion": null,
+        "updateCommand": null,
+        "uninstallDescription": null,
+        "steps": [
+          {
+            "kind": "install",
+            "command": "npm i -g @colbymchenry/codegraph@1.6.2",
+            "effect": "Installs the codegraph command on this machine, for every project",
+            "notes": [],
+            "outcome": "done",
+            "exitCode": null,
+            "output": null
+          },
+          {
+            "kind": "setup",
+            "command": "codegraph install --yes --location local",
+            "effect": "Adds CodeGraph to the coding agents set up in this project, or to Claude Code if it finds none",
+            "notes": [
+              "It writes to project files your team may share, such as .mcp.json, .claude/settings.json and AGENTS.md",
+              "In Claude Code, it lets CodeGraph's tools run without asking",
+              "It also adds a Claude Code hook, a command that runs on each prompt you send and can add matching code to it",
+              "CodeGraph sends anonymous usage statistics, starting with this setup",
+              "To send none, set CODEGRAPH_TELEMETRY=0 before you install, and run codegraph telemetry off afterwards"
+            ],
+            "outcome": "failed",
+            "exitCode": 7,
+            "output": "synthetic failure line one\nsynthetic failure line two"
+          }
+        ],
+        "changes": [
+          {
+            "path": "codegraph.json",
+            "kind": "integration",
+            "purpose": "Keep archived Open Forge memory out of the graph",
+            "outcome": "not-started"
+          },
+          {
+            "path": ".agents/open-forge.json",
+            "kind": "add-tool",
+            "purpose": null,
+            "outcome": "not-started"
+          }
+        ],
+        "kept": []
+      }
+    ]
+  },
+  "recovery": null,
+  "next": null
+}

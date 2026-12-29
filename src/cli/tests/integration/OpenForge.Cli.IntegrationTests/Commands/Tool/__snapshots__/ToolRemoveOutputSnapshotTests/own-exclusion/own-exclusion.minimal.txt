@@ -1,0 +1,9 @@
+Finished tool remove.
+Open Forge removed these changes:
+  .agents/open-forge.json  Remove codegraph from this project's tools  (done)
+codegraph.json keeps ".agents/memory/archived/**", because nothing there says that Open Forge added it. Take it out yourself if you don't need it.
+CodeGraph's own uninstall:
+  Removes CodeGraph from every coding agent in this project and uninstalls the codegraph command. Your project index stays.
+It wasn't run. To uninstall, run these commands yourself:
+  codegraph uninstall --yes --location local --keep-cli
+  npm uninstall -g @colbymchenry/codegraph

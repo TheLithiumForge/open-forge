@@ -40,6 +40,7 @@ examples need no preview. Mutation examples show a preview before application.
 | Manage the Framework          | [install](#install), [update](#update), [remove](#remove)                                                                                                                                                                                |
 | Manage Extensions             | [extension list](#extension-list), [extension inspect](#extension-inspect), [extension create](#extension-create), [extension install](#extension-install), [extension update](#extension-update), [extension remove](#extension-remove) |
 | Share files through Libraries | [library list](#library-list), [library inspect](#library-inspect), [library attach](#library-attach), [library sync](#library-sync), [library detach](#library-detach)                                                                  |
+| Set up developer tools        | [tool list](#tool-list), [tool install](#tool-install), [tool remove](#tool-remove)                                                                                                                                                      |
 
 ## After you edit files by hand
 
@@ -1822,11 +1823,11 @@ are in `.agents/open-forge.json`. Framework and Extension records share the lock
 but remain independent command domains.
 
 The settings key `frontmatter` accepts `root` or `scoped`. A missing key means
-scoped, and unsupported values are invalid settings. New settings use `schemaVersion` 5. Unrelated rewrites preserve existing declarations. The optional `mainRoot` names the context folder, with absence meaning `.agents`. The default value is not inserted:
+scoped, and unsupported values are invalid settings. New settings use `schemaVersion` 6. Unrelated rewrites preserve existing declarations. Each key can be in the file only once. If a merge leaves one in twice, commands that need the settings stop and name it, so combine both values into one. The optional `mainRoot` names the context folder, with absence meaning `.agents`. The default value is not inserted:
 
 ```json
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "frontmatter": "root"
 }
 ```
@@ -1848,8 +1849,8 @@ Add `ignoreLinksFrom` or `ignoreLinksTo` to `.agents/open-forge.json`:
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/TheLithiumForge/open-forge/main/schemas/v5/open-forge.schema.json",
-  "schemaVersion": 5,
+  "$schema": "https://raw.githubusercontent.com/TheLithiumForge/open-forge/main/schemas/v6/open-forge.schema.json",
+  "schemaVersion": 6,
   "ignoreLinksFrom": [".agents/memory/archived"],
   "ignoreLinksTo": []
 }
@@ -1932,7 +1933,7 @@ need not survive. Deleting a file by hand does not infer an exclusion.
 
 ```json
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "removedCategories": ["skills"],
   "removedFiles": [".agents/patterns/_patterns.md", "AGENTS.md"],
   "removedDirectories": ["docs/obsolete"],
@@ -2618,3 +2619,137 @@ for operations that need more detail:
 The Framework stays usable when no executable is present. Plain Markdown is
 the durable interface. The CLI makes common inspection and maintenance tasks
 faster, more repeatable, and easier to review.
+
+## Developer tools
+
+Tool commands help you install supported third-party tools and set them up for a project. Each tool installs the way its own documentation says, with npm or with its own install script. Open Forge then runs the tool's own project setup and adds one small change of its own: it keeps archived Open Forge memory out of the tool's index. The project records the tools it uses in `tools` in `.agents/open-forge.json`, so a teammate can install them with one command.
+
+Open Forge never edits PATH, installs runtimes or changes a tool's settings. A tool's installer can, and the plan says so. Open Forge names every command that changes something before it runs it.
+
+| Tool            | ID                | Category    | Installs with | Updates with                 | Project setup                                                                                 |
+| --------------- | ----------------- | ----------- | ------------- | ---------------------------- | --------------------------------------------------------------------------------------------- |
+| CodeGraph       | `codegraph`       | Code search | `npm`         | `codegraph upgrade`          | Adds CodeGraph to the coding agents set up in the project, or to Claude Code if it finds none |
+| Codebase Memory | `codebase-memory` | Code search | `script`      | `codebase-memory-mcp update` | None. Its installer sets it up in every coding agent on your account                          |
+
+Open Forge doesn't update a tool that's already installed. To update one, run its command from the table. `codebase-memory-mcp update` prints the command that updates it.
+
+### `tool list`
+
+Show the supported tools by category, with each one's install method, whether this project uses it and the version installed on this machine.
+
+#### Common examples
+
+```sh
+open-forge tool list
+open-forge tool list --format json
+```
+
+#### Options
+
+Accepts the global options. `--detail standard` adds each tool's name, licence and upstream link.
+
+#### Behavior notes
+
+List runs each tool's version command and changes nothing. The `npm` and `script` tags are colored when the terminal supports color.
+
+#### Next step
+
+Run `open-forge tool install <id> --dry-run` to see what installing a tool would do.
+
+### `tool install`
+
+Install a tool and set it up for this project, or install this project's tools that are missing on this machine.
+
+#### Common examples
+
+```sh
+# Review the plan before applying it.
+open-forge tool install codegraph --dry-run
+open-forge tool install codegraph
+
+# After cloning a project, install the tools it lists.
+open-forge tool install
+```
+
+#### Options
+
+- `--yes` runs without showing the plan or asking. Open Forge still names each command when it starts. To read the plan first, use `--dry-run`.
+- `--dry-run` shows the plan and changes nothing. It only checks which versions are installed.
+
+#### Behavior notes
+
+The plan names every command and every file Open Forge changes:
+
+```text
+Open Forge will run these commands to install CodeGraph:
+  npm i -g @colbymchenry/codegraph@1.6.2
+      Installs the codegraph command on this machine, for every project
+  codegraph install --yes --location local
+      Adds CodeGraph to the coding agents set up in this project, or to Claude Code if it finds none
+      It writes to project files your team may share, such as .mcp.json, .claude/settings.json and AGENTS.md
+      In Claude Code, it lets CodeGraph's tools run without asking
+      It also adds a Claude Code hook, a command that runs on each prompt you send and can add matching code to it
+      CodeGraph sends anonymous usage statistics, starting with this setup
+      To send none, set CODEGRAPH_TELEMETRY=0 before you install, and run codegraph telemetry off afterwards
+Then Open Forge will make these changes:
+  codegraph.json           Keep archived Open Forge memory out of the graph
+  .agents/open-forge.json  Add codegraph to this project's tools
+Continue? [y/N]
+```
+
+Codebase Memory's plan has one command, its install script. The script works on your whole account. It adds instructions, skills, sub-agents and hooks to every coding agent it finds, and it adds a folder to your PATH. It installs the newest release, so the plan names the version Open Forge was tested with.
+
+While Install works, it prints one line before each command, so a slow download doesn't look like a hang:
+
+```text
+Running npm i -g @colbymchenry/codegraph@1.6.2
+Running codegraph install --yes --location local
+```
+
+These lines go to stderr. With `--format json` they're left out, so the output stays one JSON document.
+
+When the tool is already installed, Install keeps its version, names its update command and still runs its project setup, which repairs that setup. Without an ID, Install runs only the install commands of the listed tools that are missing. It never reruns their setup, because the project is already configured.
+
+Install checks npm, or curl and bash (Windows PowerShell on Windows) for a script, before it runs anything. When one is missing, it runs nothing and says what to install. A failed command shows its exit code and the end of its output. A finished one shows only its warnings, such as CodeGraph's when it replaced an agent settings file it couldn't read and kept the old one as `<name>.backup`. Install needs an Open Forge workspace, because it records the tool in `.agents/open-forge.json`.
+
+In your `codegraph.json`, Install adds a comment entry and the archive exclusion to `exclude` and keeps the rest as you wrote it. If the file has comments, Install leaves it alone and tells you which line to add, because it can't keep them. CodeGraph ignores a `codegraph.json` with comments, so it's best to take them out.
+
+On Windows, CodeGraph's setup can't run in a network folder such as `\\server\share\project`, so Install stops before it runs anything. Map the folder to a drive letter, then run the command from that drive. If the project is in WSL, run Open Forge inside WSL instead.
+
+The tool's setup can change a file so that Open Forge has more to do than its plan said. It then leaves that file alone and tells you. Run the command again to see the new plan.
+
+#### Next step
+
+The report ends with a `Next:` line that says what's left for you. Until you do it, the tool finds nothing in your project:
+
+- CodeGraph - run `codegraph init` in the project to build its index, then restart your coding agent.
+- Codebase Memory - open a new terminal, restart your coding agent and ask it to index the project.
+
+Each index stays on the machine that built it, so every teammate does this once.
+
+### `tool remove`
+
+Remove Open Forge's changes for a tool and offer the tool's own uninstall.
+
+#### Common examples
+
+```sh
+# Review the plan before applying it.
+open-forge tool remove codegraph --dry-run
+open-forge tool remove codegraph
+```
+
+#### Options
+
+- `--yes` doesn't ask. The tool stays installed and its uninstall commands are shown.
+- `--dry-run` shows what would be removed and changes nothing.
+
+#### Behavior notes
+
+Remove takes the archive exclusion out of the tool's file and the tool out of `tools`. A file left with nothing else is deleted. Remove only takes out lines that carry Open Forge's marker. It keeps an exclusion you wrote yourself and lines you put inside Open Forge's block in `.cbmignore`, and it says so. Then, when the tool is installed, Remove explains what the tool's own uninstall does and asks `Run it too?`. The default answer is no. Codebase Memory's uninstall removes it from every coding agent on your account, so read the description before you answer yes.
+
+When the tool isn't on your machine, Remove can't run its uninstall. CodeGraph's setup can still be in your project's files then, so the report ends with an `npx` command that takes it out without installing CodeGraph.
+
+#### Next step
+
+Run `open-forge tool list` to confirm the project no longer lists the tool.

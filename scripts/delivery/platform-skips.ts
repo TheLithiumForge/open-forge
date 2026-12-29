@@ -13,6 +13,8 @@ const windowsOnly = new Set([
   "This write refusal requires Windows file sharing enforcement.",
   "Mixed-case agents identity requires a case-insensitive Windows filesystem.",
   "This physical path comparison requires Windows.",
+  "This evidence requires Windows PowerShell.",
+  "This evidence requires a Windows network path.",
 ]);
 const unixOnly = new Set([
   "This copy failure uses Unix directory permissions.",
@@ -23,6 +25,7 @@ const unixOnly = new Set([
   "This evidence requires Unix directory permissions.",
   "The unavailable-read case requires Unix permissions.",
   "This read boundary uses Unix file permissions.",
+  "This evidence requires bash on Linux or macOS.",
 ]);
 
 const linuxOnly = new Set(["This evidence requires linux.", "This FIFO evidence requires linux."]);

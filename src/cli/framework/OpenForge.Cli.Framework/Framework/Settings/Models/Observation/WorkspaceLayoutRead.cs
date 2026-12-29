@@ -14,6 +14,9 @@ internal enum WorkspaceLayoutReadState
     Unavailable,
 }
 
+/// <summary>The settings can't be used, so there is no layout. The message names the file and what is wrong with it.</summary>
+internal sealed class WorkspaceLayoutException(string message) : InvalidOperationException(message);
+
 internal sealed record WorkspaceLayoutRead
 {
     internal WorkspaceLayoutRead(
@@ -57,4 +60,7 @@ internal sealed record WorkspaceLayoutRead
     internal ImmutableArray<WorkspaceLayoutIssue> Issues { get; }
     internal ImmutableArray<FileExpectation> Expectations { get; }
     internal ImmutableArray<WorkspaceOutsideRouteRead> OutsideRoutes { get; }
+
+    /// <summary>The layout for a command that can't work without one.</summary>
+    internal WorkspaceLayout RequireLayout() => Layout ?? throw new WorkspaceLayoutException(Settings.Cause ?? "The workspace layout is unavailable.");
 }
