@@ -25,9 +25,10 @@ The catalogue is typed C# data owned by the Framework. Each entry holds:
 - an ID, a name and a one-line purpose
 - a category, such as Code search. A new category needs only a new definition.
 - the upstream URL and licence
-- the install method, which is either a package-manager command or the tool's own install script, with the tested version pinned where the installer allows it
+- the install method, which is either a package-manager command or the tool's own install script, with plain sentences about what it changes
+- the tested version, pinned where the installer allows it and named in the plan where it doesn't
 - the required package manager or runner behind the install method: `npm`, or `script`
-- the tool's own project setup command, if it has one, with one plain sentence about what it does and an optional plain note
+- the tool's own project setup command, if it has one, with plain sentences about what it changes
 - a `--version` detection command
 - Open Forge's integration changes
 - one plain sentence about what the tool's own uninstall does, and its uninstall commands
@@ -72,9 +73,9 @@ Open Forge keeps the tail of each command's output. A failed command reports its
 
 ## Setup
 
-Run the tool's own project setup unchanged and say in one sentence what it does.
-CodeGraph's setup adds CodeGraph to the coding agents it finds in the project. Open Forge passes `--location local` and leaves the target list to CodeGraph's own default. With `--yes`, CodeGraph also allows its own commands in Claude Code and adds a `UserPromptSubmit` hook there, so the plan says so before asking. It keeps its default telemetry, so the plan also adds: `Turn it off with: codegraph telemetry off`.
-Codebase Memory has no separate setup. Its installer configures every coding agent it finds for the person's account and adds its folder to PATH.
+Run the tool's own project setup unchanged. Before asking, say in plain sentences what the install and the setup change on the machine, in the person's account and in files a team may share. Name permissions, hooks, telemetry and PATH changes when the tool makes them.
+CodeGraph's setup adds CodeGraph to the coding agents set up in the project, or to Claude Code when it finds none. Open Forge passes `--location local` and leaves the target list to CodeGraph's own default. The setup writes to project files such as `.mcp.json`, `.claude/settings.json` and `AGENTS.md`. In Claude Code it also lets CodeGraph's tools run without asking and adds a `UserPromptSubmit` hook. CodeGraph sends usage statistics from this setup on, so the plan names `codegraph telemetry off`.
+Codebase Memory has no separate setup. Its installer sets it up in every coding agent it finds, for the person's whole account, with instructions, skills, sub-agents and hooks. It adds its folder to PATH and installs the newest release, so the plan names the version Open Forge was tested with.
 Open Forge writes no MCP entries, hooks, permissions, instruction blocks or Skills of its own.
 
 ## Integration changes

@@ -27,13 +27,15 @@ internal static class CodeGraphEntry
         TestedVersion = Version,
         Method = ToolMethod.Npm,
         Detection = new($"{Id} --version"),
-        Install = new([new($"npm i -g {Package}@{Version}")]),
-        Setup = new([new($"{Id} install --yes {Project}")], "Adds CodeGraph to the coding agents it finds in this project")
+        Install = new([new($"npm i -g {Package}@{Version}")], "Installs the codegraph command on this machine, for every project"),
+        Setup = new([new($"{Id} install --yes {Project}")], "Adds CodeGraph to the coding agents set up in this project, or to Claude Code if it finds none")
         {
             Notes =
             [
-                "In Claude Code, it allows CodeGraph's own commands without asking and adds a hook that runs on each prompt",
-                "CodeGraph keeps its default telemetry. Turn it off with: codegraph telemetry off",
+                "It writes to project files your team may share, such as .mcp.json, .claude/settings.json and AGENTS.md",
+                "In Claude Code, it lets CodeGraph's tools run without asking",
+                "It also adds a Claude Code hook, a command that runs on each prompt you send and can add matching code to it",
+                "CodeGraph sends anonymous usage statistics, starting with this setup. Turn them off with: codegraph telemetry off",
             ],
         },
         Uninstall = new(

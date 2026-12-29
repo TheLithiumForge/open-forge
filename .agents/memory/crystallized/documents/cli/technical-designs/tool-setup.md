@@ -41,13 +41,17 @@ Each entry is one typed C# record. Commands are fixed strings with a shell kind:
 | Uninstall    | `codegraph uninstall --yes --location local --keep-cli`, then `npm uninstall -g @colbymchenry/codegraph` |
 | Integration  | JSON union of `<mainRoot>/memory/archived/**` into `codegraph.json` at `/exclude`                                 |
 
-Evidence, checked on 17 November 2026 at tag v1.6.2:
+Evidence, checked on 17 November 2026 at tag v1.6.2. The agents, permission, hook and telemetry were checked on 29 December 2026 at the same tag:
 
 - The [README](https://github.com/colbymchenry/codegraph/blob/v1.6.2/README.md) documents `npm i -g @colbymchenry/codegraph`, `codegraph install` with `--yes`, `--location`, `--target` and `--init`, `codegraph uninstall` with `--keep-cli`, `--target` and `--yes`, `codegraph telemetry off` and `codegraph.json` with an `exclude` array.
 - The [CLI source](https://github.com/colbymchenry/codegraph/blob/v1.6.2/src/bin/codegraph.ts) defines `install --yes` as "Non-interactive: defaults to --location=global --target=auto, auto-allow on" and `uninstall --yes` as "Non-interactive: defaults to --location=global --target=all". Both prompt for `--target` and `--location` only without `--yes`.
 - So `--yes` alone runs without prompts but writes account-wide agent files. Open Forge adds only `--location local`, which keeps setup and uninstall in the project, and leaves the targets to CodeGraph's own defaults: the agents it detects on install and all of them on uninstall.
 - `install` wires up agents only. It doesn't index, place a binary or change PATH. npm puts `codegraph` in its own global bin.
-- The installer asks about telemetry up front. `--yes` skips that question and keeps the default, so the plan names `codegraph telemetry off`.
+- With `--yes` the installer sets up the agents that [its registry](https://github.com/colbymchenry/codegraph/blob/v1.6.2/src/installer/targets/registry.ts) detects. In a project it detects an agent by a folder or file of that agent, such as `.claude/` or `.mcp.json` for Claude Code and `.codex/` for Codex. `AGENTS.md` and `CLAUDE.md` don't count. When it detects none, it sets up Claude Code.
+- For [Claude Code](https://github.com/colbymchenry/codegraph/blob/v1.6.2/src/installer/targets/claude.ts) it writes `.mcp.json`, `.claude/settings.json` and `.claude/CLAUDE.md`. For [Codex](https://github.com/colbymchenry/codegraph/blob/v1.6.2/src/installer/targets/codex.ts) it writes `.codex/config.toml` and the root `AGENTS.md`. Other agents have their own files. Teams normally commit these files, so the plan says that and names three of them.
+- With `--yes` it also changes two things in `.claude/settings.json`. The permission `mcp__codegraph__*` lets every CodeGraph tool run without asking. The `UserPromptSubmit` hook runs `codegraph prompt-hook`, or `codegraph.cmd prompt-hook` on Windows. The hook reads the prompt and can add matching code from the index to it. Without an index it does nothing. No other agent gets a permission or a hook.
+- Telemetry is [on by default](https://github.com/colbymchenry/codegraph/blob/v1.6.2/TELEMETRY.md). `--yes` skips the installer's question about it, and [the setup](https://github.com/colbymchenry/codegraph/blob/v1.6.2/src/installer/index.ts) sends an install event with the agent names before it ends. So the plan says that statistics start with this setup and names `codegraph telemetry off`. `CODEGRAPH_TELEMETRY=0` in the environment prevents that event too, because the process host passes the environment on.
+- `uninstall --location local --keep-cli` takes the server entry, the permission, the hook and the instruction blocks out for every agent. An emptied JSON file can stay behind as `{}`. The index stays in `.codegraph/`, where CodeGraph's own `.gitignore` keeps it out of Git.
 
 ### Codebase Memory
 
@@ -64,15 +68,16 @@ Evidence, checked on 17 November 2026 at tag v1.6.2:
 |              | Windows PowerShell: `codebase-memory-mcp uninstall --yes --dir "$env:LOCALAPPDATA\Programs\codebase-memory-mcp"` |
 | Integration  | Marked block with `/<mainRoot>/memory/archived/` in `.cbmignore`                                          |
 
-Evidence, checked on 17 November 2026 at tag v0.12.1:
+Evidence, checked on 17 November 2026 at tag v0.12.1. What the installer adds to each agent was checked on 29 December 2026 at the same tag:
 
 - The [README](https://github.com/DeusData/codebase-memory-mcp/blob/v0.12.1/README.md) documents the `curl … install.sh | bash` one-line installer and `codebase-memory-mcp uninstall`, and says `install` configures every coding agent it detects.
+- The README also lists what `install` writes for each agent in the person's account: the server entry, instructions, skills, sub-agents and hooks, where the agent supports them. In Claude Code the hooks run at session start, when a sub-agent starts, before searches and shell commands and after a file is read. The plan names all of these.
 - [`install.sh`](https://github.com/DeusData/codebase-memory-mcp/blob/v0.12.1/install.sh) downloads the latest release into `~/.local/bin` and runs `codebase-memory-mcp install -y --force --dir=…`. It accepts no version option.
 - [`install.ps1`](https://github.com/DeusData/codebase-memory-mcp/blob/v0.12.1/install.ps1) downloads the latest release into `%LOCALAPPDATA%\Programs\codebase-memory-mcp` and runs the same `install`. It reads no parameters through `iex` and doesn't prompt.
 - The README's Windows one-liner uses `scripts/setup-windows.ps1`, which prompts before it edits PATH and Claude Code settings. Open Forge runs commands without input, so it uses `install.ps1`.
 - The binary's `install` adds its folder to the user PATH on Windows and to a shell profile elsewhere, but only when it placed the binary itself. The plan says so.
 - `uninstall` removes the binary, its PATH entry and every agent entry, and keeps indexes unless `--delete-indexes` is passed. Its default folder is `~/.local/bin`, so the Windows command passes the `install.ps1` folder.
-- The installers always fetch the latest release. `CBM_DOWNLOAD_URL` could point them at a tag, but upstream documents it as a testing override, so V1 doesn't use it.
+- The installers always fetch the latest release. `CBM_DOWNLOAD_URL` could point them at a tag, but upstream documents it as a testing override, so V1 doesn't use it. The plan says that the newest release is installed and names the tested version.
 
 ## Requirements
 

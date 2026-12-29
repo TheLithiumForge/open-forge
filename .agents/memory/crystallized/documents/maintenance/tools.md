@@ -23,7 +23,7 @@ Before adding or updating an entry, check the upstream release at its tag:
 2. Use the documented install method. Pin the tested version when the installer allows it, and say so when it doesn't.
 3. Record the package manager or runner the install method needs.
 4. Check that `--version` prints a version number.
-5. Record the tool's own project setup, if any, with one plain sentence about what it does. Say when its installer changes PATH or account-wide files.
+5. Record what the install and the tool's own project setup change, in plain sentences for the plan. Look for project files a team may share, account-wide files, PATH, permissions, hooks and telemetry. Check which agents the setup picks, also when it finds none.
 6. Record the tool's own uninstall commands and one plain sentence about what they remove.
 7. Keep Open Forge's integration changes additive and self-identifying.
 8. Update the design's evidence and the user documentation in the same change.

@@ -29,16 +29,20 @@ The plan uses the active voice and this shape:
 ```text
 Open Forge will run these commands to install CodeGraph:
   npm i -g @colbymchenry/codegraph@1.6.2
+      Installs the codegraph command on this machine, for every project
   codegraph install --yes --location local
-                              Adds CodeGraph to the coding agents it finds in this project
-                              In Claude Code, it allows CodeGraph's own commands without asking and adds a hook that runs on each prompt
-                              CodeGraph keeps its default telemetry. Turn it off with: codegraph telemetry off
+      Adds CodeGraph to the coding agents set up in this project, or to Claude Code if it finds none
+      It writes to project files your team may share, such as .mcp.json, .claude/settings.json and AGENTS.md
+      In Claude Code, it lets CodeGraph's tools run without asking
+      It also adds a Claude Code hook, a command that runs on each prompt you send and can add matching code to it
+      CodeGraph sends anonymous usage statistics, starting with this setup. Turn them off with: codegraph telemetry off
 Then Open Forge will make these changes:
-  codegraph.json              Keep archived Open Forge memory out of the graph
-  .agents/open-forge.json     Add codegraph to this project's tools
+  codegraph.json           Keep archived Open Forge memory out of the graph
+  .agents/open-forge.json  Add codegraph to this project's tools
 Continue? [y/N]
 ```
 
+The indented sentences under a command say what it changes. The [common Behavior](../behavior.md#setup) says what they must name.
 When the tool is already installed, the install command is replaced by a line that names the detected version.
 Bare Install lists each missing tool with its install command.
 Changes that are already present aren't listed.

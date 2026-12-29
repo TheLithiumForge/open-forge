@@ -29,7 +29,15 @@ internal static class CodebaseMemoryEntry
             [platform == ToolPlatform.Windows
                 ? new($"irm {Raw}/install.ps1 | iex", ToolShell.PowerShell)
                 : new($"curl -fsSL {Raw}/install.sh | bash", ToolShell.Bash)],
-            "Codebase Memory's installer configures every coding agent it finds for your account and adds its folder to your PATH"),
+            "Sets up Codebase Memory in every coding agent it finds, for your whole account and not only this project")
+        {
+            Notes =
+            [
+                "In those agents it adds instructions, skills, sub-agents and hooks. A hook is a command that runs on its own while the agent works",
+                "It adds its folder to your PATH",
+                $"It installs the newest release. Open Forge was tested with {Version}",
+            ],
+        },
         Uninstall = new(
             [platform == ToolPlatform.Windows
                 // The binary's own default folder is ~/.local/bin, so Windows names the folder install.ps1 uses.

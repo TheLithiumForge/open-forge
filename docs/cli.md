@@ -2605,8 +2605,8 @@ Open Forge never edits PATH, installs runtimes or changes a tool's own settings.
 
 | Tool              | ID                | Category    | Installs with | Project setup                                         |
 | ----------------- | ----------------- | ----------- | ------------- | ----------------------------------------------------- |
-| CodeGraph         | `codegraph`       | Code search | `npm`         | Adds CodeGraph to the coding agents it finds in the project |
-| Codebase Memory   | `codebase-memory` | Code search | `script`      | Its installer configures every coding agent it finds   |
+| CodeGraph         | `codegraph`       | Code search | `npm`         | Adds CodeGraph to the coding agents set up in the project, or to Claude Code if it finds none |
+| Codebase Memory   | `codebase-memory` | Code search | `script`      | None. Its installer sets it up in every coding agent on your account |
 
 To update a tool, use its own update command or run `open-forge tool install <id>` again.
 
@@ -2660,15 +2660,22 @@ The plan names every command and every file Open Forge changes:
 ```text
 Open Forge will run these commands to install CodeGraph:
   npm i -g @colbymchenry/codegraph@1.6.2
+      Installs the codegraph command on this machine, for every project
   codegraph install --yes --location local
-      Adds CodeGraph to the coding agents it finds in this project
-      In Claude Code, it allows CodeGraph's own commands without asking and adds a hook that runs on each prompt
-      CodeGraph keeps its default telemetry. Turn it off with: codegraph telemetry off
+      Adds CodeGraph to the coding agents set up in this project, or to Claude Code if it finds none
+      It writes to project files your team may share, such as .mcp.json, .claude/settings.json and AGENTS.md
+      In Claude Code, it lets CodeGraph's tools run without asking
+      It also adds a Claude Code hook, a command that runs on each prompt you send and can add matching code to it
+      CodeGraph sends anonymous usage statistics, starting with this setup. Turn them off with: codegraph telemetry off
 Then Open Forge will make these changes:
   codegraph.json           Keep archived Open Forge memory out of the graph
   .agents/open-forge.json  Add codegraph to this project's tools
 Continue? [y/N]
 ```
+
+Codebase Memory's plan has one command, its install script. The script works on your whole account. It adds instructions, skills, sub-agents and hooks to every coding agent it finds, and it adds a folder to your PATH. It installs the newest release, so the plan names the version Open Forge was tested with.
+
+If you don't want CodeGraph to send any statistics, set `CODEGRAPH_TELEMETRY=0` in your terminal before you install it, then run `codegraph telemetry off`.
 
 When the tool is already installed, Install skips its install command and still runs its project setup, which repairs that setup. Without an ID, Install runs only the install commands of the listed tools that are missing. It never reruns their setup, because the project is already configured.
 

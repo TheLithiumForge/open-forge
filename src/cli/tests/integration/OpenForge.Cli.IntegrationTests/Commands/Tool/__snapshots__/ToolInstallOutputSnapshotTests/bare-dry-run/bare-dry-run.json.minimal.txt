@@ -28,7 +28,7 @@
           {
             "kind": "install",
             "command": "npm i -g @colbymchenry/codegraph@1.6.2",
-            "effect": null,
+            "effect": "Installs the codegraph command on this machine, for every project",
             "notes": [],
             "outcome": "planned",
             "exitCode": null,

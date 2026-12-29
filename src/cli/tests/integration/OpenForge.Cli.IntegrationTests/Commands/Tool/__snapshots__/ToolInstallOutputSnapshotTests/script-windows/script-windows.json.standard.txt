@@ -28,8 +28,12 @@
           {
             "kind": "install",
             "command": "irm https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.ps1 | iex",
-            "effect": "Codebase Memory's installer configures every coding agent it finds for your account and adds its folder to your PATH",
-            "notes": [],
+            "effect": "Sets up Codebase Memory in every coding agent it finds, for your whole account and not only this project",
+            "notes": [
+              "In those agents it adds instructions, skills, sub-agents and hooks. A hook is a command that runs on its own while the agent works",
+              "It adds its folder to your PATH",
+              "It installs the newest release. Open Forge was tested with 0.12.1"
+            ],
             "outcome": "planned",
             "exitCode": null,
             "output": null
