@@ -1,9 +1,9 @@
 using System.Collections.Immutable;
-using System.Text;
 using OpenForge.Cli.Core.Commands.Route.Inspect.Models.Operation;
 using OpenForge.Cli.Core.Commands.Route.Inspect.Models.Result;
 using OpenForge.Cli.Core.Commands.Route.Inspect.Shared.MatchingFiles;
-using OpenForge.Cli.Core.Commands.Route.Inspect.Shared.MatchingFiles.Models;
+using OpenForge.Cli.Core.Framework.Filesystem.GitIgnore;
+using OpenForge.Cli.Core.Framework.Filesystem.GitIgnore.Models;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths.Models;
 
@@ -22,7 +22,7 @@ internal static class RouteInspectWorkspaceFileWalker
             return RouteInspectFileEnumeration.Unavailable(scope, RouteInspectMatchingFilesReason.FilesUnavailable);
         }
 
-        var directories = new Stack<(PhysicalPathResolution Directory, ImmutableArray<RouteInspectIgnoreRule> Rules)>();
+        var directories = new Stack<(PhysicalPathResolution Directory, ImmutableArray<GitIgnoreRule> Rules)>();
         directories.Push((physicalRoot, []));
         var paths = new List<string>();
         var skippedLines = 0;
@@ -31,43 +31,10 @@ internal static class RouteInspectWorkspaceFileWalker
             cancellationToken.ThrowIfCancellationRequested();
             var directory = pending.Directory;
             var rules = pending.Rules;
-            var ignorePath = Path.Combine(directory.LogicalPath, ".gitignore");
-            FileAttributes? ignoreAttributes = null;
-            try
-            {
-                ignoreAttributes = File.GetAttributes(ignorePath);
-            }
-            catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
-            {
-                // This directory has no local ignore rules.
-            }
-
-            if (ignoreAttributes is { } attributes && (attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) == 0)
-            {
-                var baseDirectory = Path.GetRelativePath(root, directory.LogicalPath).Replace(Path.DirectorySeparatorChar, '/');
-                if (baseDirectory == ".")
-                {
-                    baseDirectory = string.Empty;
-                }
-
-                using var reader = new StreamReader(ignorePath, new UTF8Encoding(false, true), detectEncodingFromByteOrderMarks: false);
-                var lines = new List<string>();
-                while (reader.ReadLine() is { } line)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    if (lines.Count == 0)
-                    {
-                        line = line.TrimStart('\uFEFF');
-                    }
-
-                    lines.Add(line);
-                }
-
-                var parsed = RouteInspectIgnoreRules.Parse(baseDirectory, lines, cancellationToken);
-                rules = rules.AddRange(parsed.Rules);
-                cancellationToken.ThrowIfCancellationRequested();
-                skippedLines = checked(skippedLines + parsed.SkippedLines);
-            }
+            var baseDirectory = Path.GetRelativePath(root, directory.LogicalPath).Replace(Path.DirectorySeparatorChar, '/');
+            var parsed = GitIgnoreRules.ReadFolder(directory.LogicalPath, baseDirectory == "." ? string.Empty : baseDirectory, cancellationToken);
+            rules = rules.AddRange(parsed.Rules);
+            skippedLines = checked(skippedLines + parsed.SkippedLines);
 
             foreach (var entry in Directory.EnumerateFileSystemEntries(directory.LogicalPath))
             {
@@ -85,7 +52,7 @@ internal static class RouteInspectWorkspaceFileWalker
 
                 var relative = Path.GetRelativePath(root, entry).Replace(Path.DirectorySeparatorChar, '/');
                 var isDirectory = (entryAttributes & FileAttributes.Directory) != 0;
-                if (!RouteInspectIgnoreRules.IsIncluded(rules, relative, isDirectory, cancellationToken))
+                if (!GitIgnoreRules.IsIncluded(rules, relative, isDirectory, cancellationToken))
                 {
                     continue;
                 }

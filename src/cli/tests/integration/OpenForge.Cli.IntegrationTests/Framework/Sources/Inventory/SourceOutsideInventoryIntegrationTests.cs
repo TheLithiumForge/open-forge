@@ -111,6 +111,24 @@ public sealed class SourceOutsideInventoryIntegrationTests
         Assert.Equal(bytes, File.ReadAllBytes(temporary.Combine(runtime)));
     }
 
+    [Fact(DisplayName = "Registered inventory leaves out node_modules and what Git ignores, but keeps a chosen folder that is itself ignored")]
+    public async Task IgnoredPathsAreLeftOut()
+    {
+        using var temporary = TemporaryWorkspace.Create("outside-source-ignored");
+        const string chosen = "private";
+        var layout = Layout(temporary, CustomRoot).WithOutsideRoutes([Team, chosen]);
+        string[] kept = [Team + "/" + Note, Team + "/.vitepress/" + Note, chosen + "/" + Note];
+        string[] ignored = [Team + "/node_modules/package/" + Note, Team + "/build/" + Note, Team + "/scope/out/" + Note, Team + "/scope/draft.md"];
+        foreach (var path in kept.Concat(ignored)) temporary.CreateFile(path, [1]);
+        temporary.CreateFile(".gitignore", "/docs/team/build/\nprivate/\n"u8.ToArray());
+        temporary.CreateFile(Team + "/scope/.gitignore", "out/\ndraft.md\n"u8.ToArray());
+
+        var catalogue = await new SourceCatalogueReader().ReadAsync(new(layout, [Team, chosen]), TestContext.Current.CancellationToken);
+
+        Assert.All(kept, path => Assert.NotNull(catalogue.FindByPath(path)));
+        Assert.All(ignored, path => Assert.Null(catalogue.FindCandidateByPath(path)));
+    }
+
     [Fact(DisplayName = "Outside roots retain independent missing unavailable and unsafe root issues")]
     public async Task RootOutcomes()
     {
