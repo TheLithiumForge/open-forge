@@ -39,12 +39,17 @@ function readSettings(directory: string): { readonly mainRoot: string; readonly 
   };
 }
 
-/** The layout of a folder that holds a loader, in the context folder its settings name or in `.agents`. */
+/**
+ * The layout of a folder where Open Forge is installed: one with a settings
+ * file, or with a loader in `.agents` when it was set up by hand. An
+ * installation counts even when its loader is missing, so a project never gets
+ * the rules of another project above it.
+ */
 function layoutAt(directory: string): WorkspaceLayout | undefined {
-  const { mainRoot, outsideRoutes } = readSettings(directory);
-  if (![mainRoot, agentsFolder].some((folder) => existsSync(join(directory, folder, loaderName)))) {
+  if (![settingsPath, agentsFolder + loaderName].some((path) => existsSync(join(directory, path)))) {
     return undefined;
   }
+  const { mainRoot, outsideRoutes } = readSettings(directory);
   return { directory, sourceFolders: [...new Set([agentsFolder, mainRoot, ...outsideRoutes])] };
 }
 

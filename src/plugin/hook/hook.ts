@@ -18,6 +18,7 @@ import {
   type SessionRecord,
 } from "../ledger/session-record.ts";
 import { fitNotices } from "../notices/fit-notices.ts";
+import { messageSize } from "../notices/message-size.ts";
 import { elsewhereNotice, joinNotices, noticeSeparator } from "../notices/notice-text.ts";
 import { ContextBudget, deliversContext } from "./delivery.ts";
 import { eventPlaces, type EventPlace } from "./event-places.ts";
@@ -157,7 +158,8 @@ function handle(harness: Harness, event: PluginEvent, stdin: string): string {
       folder !== undefined,
     );
     const start = place.elsewhere ? elsewhereNotice(directory) : "";
-    const settled = settle(harness, event, result.ledger, result.notices, ContextBudget[harness] - joinNotices([text, start]).length - 2 * noticeSeparator.length);
+    const used = messageSize(joinNotices([text, start]) + noticeSeparator);
+    const settled = settle(harness, event, result.ledger, result.notices, ContextBudget[harness] - used);
     // A notice about the workspace itself already names its folder.
     text = settled.text === "" ? text : joinNotices([text, settled.text.includes(directory) ? "" : start, settled.text]);
     current = withLedger(current, directory, settled.ledger);

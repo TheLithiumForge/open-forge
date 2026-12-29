@@ -48,9 +48,9 @@ export const ruleCheckEvent = {
 } as const satisfies Record<Harness, PluginEvent>;
 
 /**
- * Characters of context each harness keeps from one hook message.
- * Claude Code keeps 10,000 characters and Copilot 10 KB for postToolUse.
- * The Codex hook file raises its limit to 8,000 tokens.
+ * Bytes of context the plugin puts into one hook message. Claude Code keeps
+ * 10,000 characters and Copilot 10 KB for postToolUse. The Codex hook file
+ * raises its limit to 8,000 tokens.
  */
 export const ContextBudget = {
   [Harness.claude]: 9_500,

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { loaderName } from "../../context/workspace-layout.ts";
+import { findWorkspace, loaderName } from "../../context/workspace-layout.ts";
 import { Harness, PluginEvent } from "../../harness.ts";
 import { unavailableNotice } from "../../notices/notice-text.ts";
 import { agentsFolder } from "../../workspace-path.ts";
@@ -63,7 +63,9 @@ test("the hook never runs a CLI that the project supplies", { skip: process.plat
   });
 });
 
-test("outside an Open Forge workspace the hook prints nothing", () => {
+const temporaryFolderIsInWorkspace = findWorkspace(tmpdir()) !== undefined;
+
+test("outside an Open Forge workspace the hook prints nothing", { skip: temporaryFolderIsInWorkspace }, () => {
   withFolder((folder) => {
     assert.equal(runHook(folder, folder), "");
   });

@@ -70,6 +70,17 @@ test("conditions are read once per session and again after the agent edits a sou
   assert.equal(workspace.conditionReads.count, 2);
 });
 
+test("a file is checked again after a rule changed, also when someone else changed it", () => {
+  const conditions = [...pythonConditions];
+  const workspace = memoryWorkspace({ rules: rulesForCsharp, conditions });
+  const before = checkRules(workspace, started(workspace), [], [WorkingFile.csharp]);
+  assert.deepEqual(before.notices, []);
+  conditions.push(...csharpConditions);
+  workspace.files.set(SourcePath.directives, `${SourcePath.directives} revised`);
+  const prompt = submitPrompt(workspace, before.ledger);
+  assert.equal(checkRules(workspace, prompt.ledger, [], [WorkingFile.csharp]).notices.length, 1);
+});
+
 test("without known conditions, edited files are still checked and reads are skipped", () => {
   const workspace = memoryWorkspace({ rules: rulesForCsharp });
   assert.deepEqual(checkRules(workspace, started(workspace), [], [WorkingFile.csharp]).notices, []);

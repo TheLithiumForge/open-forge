@@ -1,5 +1,6 @@
 import { hashText } from "../context/source-files.ts";
 import { removeSources, SourceOrigin, updateHashes, type HashedSource, type Ledger, type ListedSource } from "../ledger/ledger.ts";
+import { forgetConditions } from "../ledger/rule-checks.ts";
 import { changedNotice, goneNotice } from "../notices/notice-text.ts";
 import type { EventResult, Workspace } from "./workspace.ts";
 
@@ -26,7 +27,8 @@ function refreshListed(workspace: Workspace, ledger: Ledger): Ledger {
 
 /**
  * Compare every loaded source with the file on disk. A changed source is
- * reported once and gets its new hash. A missing source is reported and dropped.
+ * reported once and gets its new hash. A missing source is reported and
+ * dropped. Both can change which rules apply, so the conditions are read again.
  */
 export function checkSourceChanges(workspace: Workspace, ledger: Ledger): EventResult {
   const changed: HashedSource[] = [];
@@ -39,8 +41,9 @@ export function checkSourceChanges(workspace: Workspace, ledger: Ledger): EventR
       changed.push({ path, hash: hashText(text) });
     }
   }
+  const current = refreshListed(workspace, removeSources(updateHashes(ledger, changed), gone));
   return {
-    ledger: refreshListed(workspace, removeSources(updateHashes(ledger, changed), gone)),
+    ledger: changed.length + gone.length === 0 ? current : forgetConditions(current),
     notices: [changedNotice(changed.map((entry) => entry.path)), goneNotice(gone)].filter((notice) => notice !== ""),
   };
 }

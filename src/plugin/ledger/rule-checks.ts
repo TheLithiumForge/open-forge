@@ -15,7 +15,10 @@ export function withConditions(ledger: Ledger, conditions: readonly ConditionedS
   return { ...ledger, conditions };
 }
 
-/** An edited source can change any applyTo condition, so they are read again when next needed. */
+/**
+ * A changed source can change any applyTo condition, so the conditions are read
+ * again when next needed, and files checked under the old ones are checked again.
+ */
 export function forgetConditions(ledger: Ledger): Ledger {
-  return { ...ledger, conditions: null };
+  return { ...ledger, conditions: null, generation: ledger.generation + 1 };
 }

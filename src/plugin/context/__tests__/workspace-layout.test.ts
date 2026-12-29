@@ -37,9 +37,16 @@ test("the workspace is the nearest folder at or above the agent's folder that ho
 test("a context folder chosen at install and registered document folders hold sources too", () => {
   withFolder((root) => {
     addFile(root, settingsPath, JSON.stringify({ mainRoot: "docs", outsideRoutes: ["handbook/team", "../outside"] }));
-    assert.equal(findWorkspace(root), undefined);
-    addFile(root, `docs/${loaderName}`);
     assert.deepEqual(findWorkspace(root), { directory: root, sourceFolders: [agentsFolder, "docs/", "handbook/team/"] });
+  });
+});
+
+test("a project with its own context folder never falls through to the project above it", () => {
+  withFolder((root) => {
+    const inner = join(root, innerWorkspace);
+    addFile(root, agentsFolder + loaderName);
+    addFile(inner, settingsPath, JSON.stringify({ mainRoot: "docs/context" }));
+    assert.equal(findWorkspace(join(inner, "src"))?.directory, inner);
   });
 });
 

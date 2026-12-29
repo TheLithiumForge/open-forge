@@ -9,7 +9,7 @@ export type Workspace = {
   readonly directory: string;
   /** Workspace-relative folders whose Markdown files are sources. */
   readonly sourceFolders: readonly string[];
-  /** Characters of context one hook message can carry. */
+  /** Bytes of context one hook message can carry. */
   readonly budget: number;
   /** Sources the harness loaded by itself, which the plugin never delivers. */
   readonly natives: ReadonlySet<string>;

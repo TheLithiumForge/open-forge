@@ -22,7 +22,7 @@ The plugin keeps a small per-session record of what it delivered in the harness'
 
 ## Requirements
 
-- The `open-forge` CLI on your `PATH`. The [main README](../../README.md#get-started) covers installing it.
+- The `open-forge` CLI on your `PATH`, at least as new as the plugin. With 0.9.0-beta.18 or older, `applyTo` patterns mind upper and lower case, and on-demand sources aren't named. The [main README](../../README.md#get-started) covers installing it.
 - Node.js 22.18 or later, which runs the hook's TypeScript directly. The npm CLI needs the same version.
 
 ## Install
@@ -50,7 +50,7 @@ The [harness plugin guide](../docusaurus/docs/plugin/index.md#check-that-it-work
 ## Limits
 
 - Every harness delivers tool-hook context with the tool's result. Rules found through a read arrive before the agent's next step. Rules found through an edit to a file the agent never read arrive just after that edit, and the notice asks the agent to check the edit against them. In one live Codex session, a low-effort agent cited the rule and still didn't fix its edit.
-- The workspace's `applyTo` conditions are read once per session, and again after the agent edits a source. A condition someone else changes mid-session applies from then on.
+- The workspace's `applyTo` conditions are read once per session, again after the agent edits a source, and again when your next prompt finds that a source the session read has changed. If someone else changes the condition of a rule the session hasn't read yet, it applies from the next of these moments.
 - After the CLI fails, tool calls leave it alone for five minutes. Your next prompt tries it again.
 - No hook can remove context. Compaction and a clear are the only points where the plugin decides what comes back.
 

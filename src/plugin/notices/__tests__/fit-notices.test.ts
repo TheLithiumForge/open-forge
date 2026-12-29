@@ -33,6 +33,16 @@ test("a first notice that is too long by itself is cut at a line end and says so
   assert.deepEqual(fitted.waiting, [second]);
 });
 
+test("a message counts bytes, so text in other scripts stays within a harness's limit", () => {
+  const rules = "规则".repeat(20);
+  const roomForTheirCharacters = first.length + noticeSeparator.length + rules.length;
+  assert.deepEqual(fitNotices([first, rules], roomForTheirCharacters), { delivered: [first], waiting: [rules] });
+});
+
+test("a notice with almost no room left waits instead of being cut", () => {
+  assert.deepEqual(fitNotices([longList], first.length), { delivered: [], waiting: [longList] });
+});
+
 test("no notices give nothing to deliver", () => {
   assert.deepEqual(fitNotices(["", ""], budget), { delivered: [], waiting: [] });
 });

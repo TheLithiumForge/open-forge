@@ -112,11 +112,13 @@ The delivery table keeps Codex `after-tool` as `ignores` and `subagent` as `none
 
 Each harness keeps only part of a long hook message:
 
-| Harness        | Kept per hook message                                                         | Plugin budget     |
-| -------------- | ----------------------------------------------------------------------------- | ----------------- |
-| Claude Code    | 10,000 characters, with the rest saved to a file the agent isn't told to read | 9,500 characters  |
-| Codex          | 8,000 tokens, set by `additionalContextLimit` on each registration            | 30,000 characters |
-| GitHub Copilot | 10 KB for `postToolUse` context, undocumented for other events                | 9,500 characters  |
+| Harness        | Kept per hook message                                                         | Plugin budget |
+| -------------- | ----------------------------------------------------------------------------- | ------------- |
+| Claude Code    | 10,000 characters, with the rest saved to a file the agent isn't told to read | 9,500 bytes   |
+| Codex          | 8,000 tokens, set by `additionalContextLimit` on each registration            | 30,000 bytes  |
+| GitHub Copilot | 10 KB for `postToolUse` context, undocumented for other events                | 9,500 bytes   |
+
+The plugin counts UTF-8 bytes. That stays within all three limits, also for text in scripts such as Chinese, where one character takes several bytes.
 
 The plugin packs sources in loading order. Each source goes in whole while it fits. The sources that don't fit follow as an ordered list of paths for the agent to read.
 
@@ -134,7 +136,7 @@ The ledger is the plugin's only state. It records which Open Forge sources enter
   - pending notices
   - the working files already checked for `applyTo` rules at a given generation
   - the on-demand sources a notice pointed at, each with the working files it named, cleared by compaction and a clear
-  - the workspace's conditioned sources from Find, once read, cleared when the agent edits a source
+  - the workspace's conditioned sources from Find, once read, cleared when the agent edits a source or a prompt finds a loaded source changed
   - whether the agent edited a source since generated navigation was last checked
   - how many reads returned a source that was already loaded and unchanged, kept to measure duplicate reads
 - **Lifetime:** the plugin removes ledgers untouched for 14 days when a session starts. A ledger is disposable. Deleting it costs only duplicate or missing notices in that session.
@@ -147,7 +149,7 @@ The ledger is machine-optimized state under the [tool boundary](../architecture.
 
 A hook exits successfully when it can't provide context. The fallback depends on the event and the failed operation.
 
-- Outside an Open Forge workspace, every event does nothing. The workspace is the nearest folder at or above the agent's current folder that holds the loader, in the context folder its settings name or in `.agents`, so an agent that moved into a subfolder is still inside it.
+- Outside an Open Forge workspace, every event does nothing. The workspace is the nearest folder at or above the agent's current folder where Open Forge is installed: one that holds `.agents/open-forge.json`, or `.agents/loader.md` when it was set up by hand. An agent that moved into a subfolder is still inside it, and a nested project with a context folder of its own never gets the rules of the project above it.
 - If the startup lookup fails, `session-start` tells the agent to follow `AGENTS.md` and keeps any existing ledger. A failed Context rule lookup leaves the files unchecked for a later attempt. A failed Index lookup leaves the navigation check pending for the next prompt.
 - Unreadable hook input uses the process's working directory and the session ID `unknown`.
 - The plugin reads or hashes a file only when its real path stays inside the workspace's real root, as the CLI requires. A source that now resolves through a symbolic link or junction to a place outside the workspace counts as missing, so compaction never restores it and the next prompt reports it gone.
