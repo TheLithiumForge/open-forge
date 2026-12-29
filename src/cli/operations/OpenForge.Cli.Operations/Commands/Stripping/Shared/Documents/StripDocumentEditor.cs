@@ -27,10 +27,11 @@ internal sealed class StripDocumentEditor
 
     private readonly MarkdownDocumentParser _parser = new();
 
-    internal StripDocumentRewrite Edit(StripDocument document, StripRequest request, StripLinkContext links)
+    // The list is the Entries section the selection takes out of this document. Null when it takes none.
+    internal StripDocumentRewrite Edit(StripDocument document, StripRequest request, StripTextEdit? list, StripLinkContext links)
     {
         var facts = _parser.Parse(document.Source);
-        var parts = Read(document, request, links, facts).ToArray();
+        var parts = Read(document, request, list, links, facts).ToArray();
         var findings = parts.SelectMany(part => part.Findings).ToImmutableArray();
         var ordered = parts.SelectMany(part => part.Edits).OrderBy(edit => edit.Start).ThenByDescending(edit => edit.End).ToList();
         var kept = new List<StripTextEdit>();
@@ -76,6 +77,7 @@ internal sealed class StripDocumentEditor
     private static IEnumerable<StripDocumentEdits> Read(
         StripDocument document,
         StripRequest request,
+        StripTextEdit? list,
         StripLinkContext links,
         MarkdownDocumentFacts facts)
     {
@@ -89,6 +91,11 @@ internal sealed class StripDocumentEditor
             yield return StripMetadataEdits.Read(document.Path, facts);
         }
 
-        yield return StripLinkEdits.Read(links, facts);
+        if (list is not null)
+        {
+            yield return new StripDocumentEdits([list], []);
+        }
+
+        yield return StripLinkEdits.Read(links with { Removed = list }, facts);
     }
 }

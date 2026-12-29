@@ -14,7 +14,7 @@ internal static class StripPlanWording
             return StripText.BecauseNamed();
         }
 
-        return entry.Parts.IsEmpty ? Because(entry.Reason, entry.Path) : string.Join(", ", entry.Parts.Select(Because));
+        return entry.Parts.IsEmpty ? Because(entry.Reason, entry.Path) : string.Join(", ", entry.Parts.Select(part => Because(part, entry.Action)));
     }
 
     private static string? Because(StripPlanReason reason, string path)
@@ -30,12 +30,12 @@ internal static class StripPlanWording
             _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "The strip plan reason is not defined."),
         };
 
-    private static string Because(StripRewritePart part)
+    private static string Because(StripRewritePart part, StripPlanAction action)
         => part switch
         {
             StripRewritePart.Metadata => StripText.PartMetadata(),
             StripRewritePart.Frontmatter => StripText.PartFrontmatter(),
-            StripRewritePart.Entrypoints => StripText.BecauseGenerated(),
+            StripRewritePart.Entrypoints => action == StripPlanAction.Delete ? StripText.BecauseGenerated() : StripText.PartList(),
             StripRewritePart.Links => StripText.PartLinks(),
             StripRewritePart.Relink => StripText.PartRelink(),
             StripRewritePart.ManagedSection => StripText.PartManagedSection(),

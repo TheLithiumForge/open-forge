@@ -9,6 +9,7 @@ using OpenForge.Cli.Core.Commands.Stripping;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
 using OpenForge.Cli.Core.Framework.Settings;
 using OpenForge.Cli.Core.Framework.Sources.Loading;
+using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.IntegrationTests.Commands.Stripping;
 
@@ -59,7 +60,7 @@ public sealed class UninstallHarnessParityIntegrationTests
         Assert.Equal(before, workspace.SnapshotHashes());
     }
 
-    // The harness's forge requests at 6edb7de66.
+    // The harness's forge requests at 6edb7de66. Its last one names docs/_docs.md, but the README in docs is now the folder's list.
     private static async Task ForgeAsync(StripIntegrationWorkspace workspace)
     {
         string[][] requests =
@@ -68,7 +69,7 @@ public sealed class UninstallHarnessParityIntegrationTests
                 InstallDefinitions.Frontmatter.Name, WorkspaceSettingsDefinitions.FrontmatterScopedName, InstallDefinitions.Automatic.Name],
             [RouteDefinitions.RouteGroup.Name, RouteIncludeDefinitions.Command.Name, CurrentFolder + Docs,
                 RouteIncludeDefinitions.Tag.Name, SourceLoadingClosureResolver.LoadNowTag],
-            [IndexDefinitions.CommandIdentity, $"{CurrentFolder}{Docs}/_{Docs}.md"],
+            [IndexDefinitions.CommandIdentity, $"{CurrentFolder}{Docs}/{WorkspaceLayoutNames.HumanGuideFileName}"],
         ];
         foreach (var request in requests)
         {

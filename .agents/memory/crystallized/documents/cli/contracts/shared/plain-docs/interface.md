@@ -64,7 +64,7 @@ If the opening block contains a YAML mapping, the part removes all its keys, bot
 
 ### `entrypoints`
 
-Deletes entrypoints that match the generated format. An unowned file needs the [route scaffold](../../uninstall/interface.md#route-scaffolds) format or the `_<folder>.md` name with only Open Forge metadata, a title and an `Entries` list of [generated rows](../../uninstall/interface.md#rows-under-entries). Older names such as `index.md` need the full scaffold format when the file isn't managed. The file name alone doesn't identify a generated entrypoint. For example, a handwritten `index.md` stays on its own or beside `_guide.md`. Managed entrypoints already go as part of uninstall's selection, and an edited one stays unless `--remove-edited` names it. If Open Forge can't confirm the format, it keeps the file, reports `<command>.entrypoint-kept` and continues. Other parts still apply to the documents that stay. The loader `.agents/loader.md` is not an entrypoint. It goes as part of uninstall's selection. A folder left empty is removed, deepest first.
+Deletes entrypoints that match the generated format. An unowned file needs the [route scaffold](../../uninstall/interface.md#route-scaffolds) format or the `_<folder>.md` name with only Open Forge metadata, a title and an `Entries` list of [generated rows](../../uninstall/interface.md#rows-under-entries). Older names such as `index.md` need the full scaffold format when the file isn't managed. The file name alone doesn't identify a generated entrypoint. For example, a handwritten `index.md` stays on its own or beside `_guide.md`. When it or a README serves as its folder's entrypoint, only the [generated list](../../uninstall/interface.md#what-uninstall-removes) in it goes. Managed entrypoints already go as part of uninstall's selection, and an edited one stays unless `--remove-edited` names it. If Open Forge can't confirm the format, it keeps the file, reports `<command>.entrypoint-kept` and continues. Other parts still apply to the documents that stay. The loader `.agents/loader.md` is not an entrypoint. It goes as part of uninstall's selection. A folder left empty is removed, deepest first.
 
 ### `links`
 
@@ -124,7 +124,7 @@ Both commands use the shared schema-3 report with the command's own name. The JS
 
 `action` is `delete`, `rewrite`, `move` or `delete-directory`. Each command's Interface says what the actions mean for its output. `reason` says why an entry exists. The shared values are `strip` for a document the parts rewrite or, with `entrypoints`, delete, `flatten` for a moved document and `empty-folder` for a folder the plan leaves empty. [`uninstall`](../../uninstall/interface.md#results) adds the selection's values.
 
-`outcome` is the run's, the same for every entry: `planned` in a preview, `done` once every effect verified, `not-started` when the run stopped before its first effect and `unknown` when it stopped after effects started. `parts` names what changed in a rewrite or move: `metadata`, `frontmatter`, `links`, `relink` for flatten link updates, and `managed-section` for root hosts. A deleted entrypoint's `parts` is `entrypoints`.
+`outcome` is the run's, the same for every entry: `planned` in a preview, `done` once every effect verified, `not-started` when the run stopped before its first effect and `unknown` when it stopped after effects started. `parts` names what changed in a rewrite or move: `metadata`, `frontmatter`, `links`, `relink` for flatten link updates, `managed-section` for root hosts and `entrypoints` for a list that goes from the user's own file. A deleted entrypoint's `parts` is `entrypoints` too.
 
 Text output shows the plan at three levels:
 
@@ -132,7 +132,7 @@ Text output shows the plan at three levels:
 - `standard` lists every entry and each of the user's own files that stay.
 - `full` adds the SHA-256 hashes and lists the information findings. An explicit severity filter controls which findings appear.
 
-The user's own files are the ones Open Forge didn't install, below the main root, the native Skills folder and each registered outside route. Items in `kept` don't count, and a moved file counts at its new place. The line is absent when there are none.
+The user's own files are the ones Open Forge didn't install, below the main root, the native Skills folder and each registered outside route. Items in `kept` don't count, except the user's own file whose list stays. A moved file counts at its new place. The line is absent when there are none.
 
 Text says in plain words why each change is in the plan. The `reason` and `parts` names are for JSON. An export says `leave out` where uninstall says `delete`, and a folder's line says `delete` too. A file that goes only because `--remove-edited` names it says so. Counts use singular labels for one, such as `1 file moved`. A run that stopped gives no counts.
 

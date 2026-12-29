@@ -20,9 +20,19 @@ internal sealed record StripRemoval
     public bool Named { get; init; }
 }
 
+/// <summary>The Entries section that goes from a list that is the user's own file. The rest of the file stays.</summary>
+internal sealed record StripListRemoval(StripTextEdit Section)
+{
+    // It holds more than Open Forge's rows, and goes only because the request named the file.
+    public bool Named { get; init; }
+}
+
 internal sealed record StripRemovalSet
 {
     public ImmutableArray<StripRemoval> Removals { get; init; } = [];
+
+    // By document path. These edits join the ones the parts plan for the same document.
+    public IReadOnlyDictionary<string, StripListRemoval> Lists { get; init; } = ImmutableDictionary<string, StripListRemoval>.Empty;
 
     public ImmutableArray<StripKeptFile> Kept { get; init; } = [];
 

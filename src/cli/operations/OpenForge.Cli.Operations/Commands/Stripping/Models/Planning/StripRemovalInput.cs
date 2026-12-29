@@ -17,8 +17,7 @@ internal sealed record StripRemovalInput
 
     public required ImmutableArray<StripDocument> Documents { get; init; }
 
-    // The exact Entries rows that are Open Forge's own, by catalogue path.
-    public required ILookup<string, string> GeneratedRows { get; init; }
+    public required StripLists Lists { get; init; }
 
     // The files an export copies, or null when the whole workspace counts.
     public IReadOnlySet<string>? Files { get; init; }

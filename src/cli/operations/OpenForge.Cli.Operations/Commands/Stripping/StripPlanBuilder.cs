@@ -72,7 +72,8 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         }
 
         var inventory = StripDocumentInventory.Read(layout, token);
-        var (documents, unread) = await ReadDocumentsAsync(request, layout, inventory.Documents.Where(path => files is null || files.Contains(path)), token).ConfigureAwait(false);
+        var lists = await StripListReader.ReadAsync(resolver, layout, read, token).ConfigureAwait(false);
+        var (documents, unread) = await ReadDocumentsAsync(request, lists, inventory.Documents(lists).Where(path => files is null || files.Contains(path)), token).ConfigureAwait(false);
         if (unread.FirstOrDefault(finding => finding.Severity == StripFindingSeverity.Error) is { } unreadable)
         {
             return Stop(request, CliSemanticStatus.Blocked, unreadable);
@@ -84,7 +85,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             LayoutRead = read,
             Layout = layout,
             Documents = documents,
-            GeneratedRows = await StripGeneratedRows.ReadAsync(resolver, layout, read, token).ConfigureAwait(false),
+            Lists = lists,
             Files = files,
             Read = (path, readToken) => _files.ReadAsync(request.Workspace, path, readToken),
         }, token).ConfigureAwait(false);
@@ -95,15 +96,16 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
 
         var deleted = removalSet.Removals.Where(removal => removal.After is null)
             .Select(removal => removal.Path).ToHashSet(StringComparer.Ordinal);
-        // The selection already decided about a managed file, readable or not.
-        var decided = removalSet.Removals.Select(removal => removal.Path).Concat(removalSet.Kept.Select(file => file.Path)).ToHashSet(StringComparer.Ordinal);
+        // The selection already decided about a managed file, readable or not. A README it keeps the list of is still the user's own.
+        var decided = removalSet.Removals.Select(removal => removal.Path)
+            .Concat(removalSet.Kept.Where(file => !file.IsOwnFile).Select(file => file.Path)).ToHashSet(StringComparer.Ordinal);
         var documentFindings = unread.Where(finding => finding.Path is null || !decided.Contains(finding.Path)).ToList();
         // Nothing stays managed after the selection, so the edited managed files it keeps are documents like any other.
         var remaining = documents.Where(document => !deleted.Contains(document.Path)).ToArray();
 
         var flattenPlan = folder is null
             ? new StripFlattenPlan(ImmutableDictionary<string, string>.Empty, [])
-            : StripFlattenPlanner.Plan(layout, folder, remaining.Select(document => document.Path), files);
+            : StripFlattenPlanner.Plan(lists, folder, remaining.Select(document => document.Path), files);
         if (!flattenPlan.Collisions.IsEmpty)
         {
             // Every collision is its own finding, with its destination and the files that would land there.
@@ -143,7 +145,8 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         foreach (var document in remaining)
         {
             token.ThrowIfCancellationRequested();
-            var rewrite = editor.Edit(document, request, new StripLinkContext
+            var list = removalSet.Lists.GetValueOrDefault(document.Path);
+            var rewrite = editor.Edit(document, request, list?.Section, new StripLinkContext
             {
                 LexicalRoot = request.Workspace.LexicalRoot,
                 Path = document.Path,
@@ -169,7 +172,10 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             }
             else if (rewrite.Changed)
             {
-                lines.Add(PlannedLine.Rewrite(document.Path, StripPlanReason.Strip, rewrite.Parts, document.Snapshot, rewrite.Bytes));
+                // Like a scaffold, a list that index wrote goes with the installation, also without a part that asks for it.
+                var installed = read.Ownership.State != WorkspaceOwnershipReadState.Absent && rewrite.Parts is [StripRewritePart.Entrypoints];
+                var reason = installed ? StripPlanReason.Scaffold : StripPlanReason.Strip;
+                lines.Add(PlannedLine.Rewrite(document.Path, reason, rewrite.Parts, document.Snapshot, rewrite.Bytes).WithName(list is { Named: true }));
             }
         }
 
@@ -242,7 +248,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
 
     // A document the change doesn't need can't stop it or clutter its report. Without edits or moves only an entrypoint can go.
     private async ValueTask<(ImmutableArray<StripDocument> Documents, IReadOnlyList<StripFinding> Unread)> ReadDocumentsAsync(
-        StripRequest request, WorkspaceLayout layout, IEnumerable<string> paths, CancellationToken token)
+        StripRequest request, StripLists lists, IEnumerable<string> paths, CancellationToken token)
     {
         var editsDocuments = request.Flatten is not null || request.Parts.Any(part => part != StripPart.Entrypoints);
         var documents = ImmutableArray.CreateBuilder<StripDocument>();
@@ -254,7 +260,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             {
                 documents.Add(new StripDocument(path, file, source));
             }
-            else if (snapshot is not { Kind: FileExpectationKind.Missing } && (editsDocuments || StripDocumentShapes.IsEntrypoint(layout, path)))
+            else if (snapshot is not { Kind: FileExpectationKind.Missing } && (editsDocuments || lists.IsEntrypoint(path)))
             {
                 unread.Add(StripResultFactory.Unread(request.Command, path, readable: snapshot is not null));
             }

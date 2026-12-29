@@ -80,6 +80,9 @@ internal sealed record StripKeptFile(string Path, StripKeptReason Reason)
 
     public string? Extension { get; init; }
 
+    // The user's own file, such as a README. Only the list in it is at stake.
+    public bool IsOwnFile { get; init; }
+
     internal string Because => StripResultFactory.KeptBecause(this);
 }
 

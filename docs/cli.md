@@ -1931,9 +1931,11 @@ Uninstall deletes the Framework and Extension files that still match what Open
 Forge installed. It removes Open Forge's own sections in `AGENTS.md` and
 `CLAUDE.md` and keeps your text there, also a line right below the section. A
 host with nothing else left is deleted. It also deletes route scaffolds, the
-entrypoints that hold only what Open Forge writes for a route. It then removes
-`.agents/open-forge.json`, `.agents/open-forge.lock.json` and folders left
-empty. The plan's last step removes `.open-forge-state/`.
+entrypoints that hold only what Open Forge writes for a route. If a README or an
+`index.md` of yours lists its folder, the file stays, and only the list that
+Open Forge wrote into it goes. Uninstall then removes `.agents/open-forge.json`,
+`.agents/open-forge.lock.json` and folders left empty. The plan's last step
+removes `.open-forge-state/`.
 
 Files you wrote stay. An item uninstall can't judge stays too. The result names
 it with its reason, and the rest still goes. This is what uninstall keeps:
@@ -1942,7 +1944,8 @@ it with its reason, and the rest still goes. This is what uninstall keeps:
   or another version installed it.
 - A catalogue, the loader or a route scaffold with a line under `Entries` that
   `index` wouldn't write there now, such as your own note, a web link or a row
-  whose words you changed.
+  whose words you changed. In a README or an `index.md` of yours, such a line
+  keeps the list.
 - A file it can't compare: this version no longer ships it, the source of its
   Extension is missing, or a folder stands in its place.
 - A host whose Open Forge section has no clear start and end. Remove that section
@@ -2052,7 +2055,7 @@ on. A document that isn't UTF-8 text stays as it is.
 
 - `metadata` removes Open Forge frontmatter keys in either form and keeps other keys, comments and the body. When no key is left, the whole block goes with one empty line below it, so a page that had no frontmatter before is exactly as it was. Leave `metadata` out if your documentation site uses `description` or `tags`, because Open Forge can't tell your keys from its own. Tags it can't have written, such as `getting started`, always stay.
 - `frontmatter` removes the whole opening block only when the text between the two `---` lines is a YAML mapping, such as `title: Notes`. Otherwise it keeps the text and reports the file. With `metadata`, `frontmatter` wins.
-- `entrypoints` removes the entrypoints Open Forge generated. An entrypoint you edited stays unless you name it with `--remove-edited`. If Open Forge can't tell that it generated a file, it keeps the file and reports it. For example, a handwritten `index.md` stays even beside `_guide.md`.
+- `entrypoints` removes the entrypoints Open Forge generated. An entrypoint you edited stays unless you name it with `--remove-edited`. If Open Forge can't tell that it generated a file, it keeps the file and reports it. For example, a handwritten `index.md` stays even beside `_guide.md`. In a README or an `index.md` of yours, only the list Open Forge wrote goes.
 - `links` turns links to documents into their text, `Entries` lists included, and removes `@open-forge` and `@rune` comment links. A comment that holds nothing else goes completely, and your own text in a comment stays. External links, images, links to other files and code stay.
 - A `SKILL.md` keeps its normal Skill frontmatter under `metadata` and `frontmatter`. Only Open Forge's keys go.
 

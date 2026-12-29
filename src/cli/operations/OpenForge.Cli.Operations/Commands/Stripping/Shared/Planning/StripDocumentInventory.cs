@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 
@@ -6,8 +7,9 @@ namespace OpenForge.Cli.Core.Commands.Stripping.Shared.Planning;
 
 internal sealed record StripInventory(ImmutableArray<string> Files, ImmutableArray<string> Linked)
 {
-    // The parts and flatten only ever work on Markdown files.
-    internal IEnumerable<string> Documents => Files.Where(path => path.EndsWith(SourceFormClassifier.MarkdownExtension, StringComparison.Ordinal));
+    // The parts and flatten only ever work on Markdown files. A README that lists its folder can also end in .MD.
+    internal IEnumerable<string> Documents(StripLists lists)
+        => Files.Where(path => path.EndsWith(SourceFormClassifier.MarkdownExtension, StringComparison.Ordinal) || lists.Entrypoints.Contains(path));
 }
 
 /// <summary>

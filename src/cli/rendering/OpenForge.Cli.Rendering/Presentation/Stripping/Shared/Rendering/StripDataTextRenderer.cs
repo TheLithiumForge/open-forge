@@ -58,7 +58,7 @@ internal static class StripDataTextRenderer
             text.AppendLine(StripText.KeptHeading());
             foreach (var kept in data.Kept)
             {
-                text.AppendLine(StripText.KeptLine(CliText.Escape(kept.Path), CliText.Escape(kept.Because)));
+                text.AppendLine(StripText.KeptLine(CliText.Escape(kept.Path), CliText.Escape(kept.Because), kept.IsOwnFile));
             }
         }
 

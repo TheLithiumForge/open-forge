@@ -79,6 +79,7 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
         return new StripRemovalSet
         {
             Removals = [.. selection.Removals.Values],
+            Lists = selection.Lists,
             Kept = [.. selection.Kept.OrderBy(kept => kept.Path, StringComparer.Ordinal)],
             Findings = [.. selection.Findings.OrderBy(finding => finding.Path, StringComparer.Ordinal)],
             Linked = [.. selection.Linked],
@@ -179,12 +180,24 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
         var stripEntrypoints = input.Request.Includes(StripPart.Entrypoints);
         foreach (var document in input.Documents)
         {
-            if (input.LayoutRead.Ownership.Document.HasManagedPath(document.Path) || !StripDocumentShapes.IsEntrypoint(input.Layout, document.Path))
+            if (input.LayoutRead.Ownership.Document.HasManagedPath(document.Path) || !input.Lists.IsEntrypoint(document.Path))
             {
                 continue;
             }
 
+            // A README never goes, even when only the scaffold's text is left in it.
+            if (StripLists.IsReadme(document.Path))
+            {
+                SelectOwnList(input, document, selection);
+                continue;
+            }
+
             var shape = StripDocumentShapes.ReadEntrypoint(input, document);
+            if (shape == StripEntrypointShape.Uncertain && input.Lists.IsOwnFile(document.Path) && SelectOwnList(input, document, selection))
+            {
+                continue;
+            }
+
             var named = shape == StripEntrypointShape.EditedEntries && selection.IsNamed(document.Path);
             if (owned && (named || shape == StripEntrypointShape.Scaffold))
             {
@@ -199,6 +212,27 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
                 selection.KeepEntrypoint(document.Path, shape == StripEntrypointShape.EditedEntries ? StripKeptReason.OwnEntries : StripKeptReason.Unconfirmed);
             }
         }
+    }
+
+    // Index only wrote a section into the user's own file, so nothing else in it can go. False when it has no section.
+    private static bool SelectOwnList(StripRemovalInput input, StripDocument document, Selection selection)
+    {
+        if (StripDocumentShapes.ReadOwnList(input, document) is not { } list)
+        {
+            return false;
+        }
+
+        var named = selection.IsNamed(document.Path);
+        if (list.IsGenerated || named)
+        {
+            selection.Lists.Add(document.Path, new StripListRemoval(list.Edit) { Named = !list.IsGenerated });
+        }
+        else
+        {
+            selection.KeepEntrypoint(document.Path, StripKeptReason.OwnEntries, isOwnFile: true);
+        }
+
+        return true;
     }
 
     // Uninstall covers every target. An export only decides about the files it would copy.
@@ -239,6 +273,8 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
 
         internal SortedDictionary<string, StripRemoval> Removals { get; } = new(StringComparer.Ordinal);
 
+        internal SortedDictionary<string, StripListRemoval> Lists { get; } = new(StringComparer.Ordinal);
+
         internal List<StripKeptFile> Kept { get; } = [];
 
         internal List<StripFinding> Findings { get; } = [];
@@ -263,8 +299,8 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
             => Keep(new StripKeptFile(target.Path, reason) { Source = target.Reason, Extension = target.Extension },
                 reason is StripKeptReason.Differs or StripKeptReason.OwnEntries ? StripFindingCode.EditedKept : StripFindingCode.TargetUnavailable);
 
-        internal void KeepEntrypoint(string path, StripKeptReason reason)
-            => Keep(new StripKeptFile(path, reason), StripFindingCode.EntrypointKept);
+        internal void KeepEntrypoint(string path, StripKeptReason reason, bool isOwnFile = false)
+            => Keep(new StripKeptFile(path, reason) { IsOwnFile = isOwnFile }, StripFindingCode.EntrypointKept);
 
         private void Keep(StripKeptFile kept, StripFindingCode code)
         {

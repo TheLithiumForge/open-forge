@@ -65,7 +65,7 @@ internal static class StripReportSelector
                 })],
                 PlanHeading = result.Plan.IsEmpty || result.Status is CliSemanticStatus.Complete or CliSemanticStatus.Attention
                     ? null : StripText.PlannedHeading(result.Outcome == StripRunOutcome.Unknown),
-                Kept = [.. result.Kept.Select(kept => new StripDataKept(kept.Path, StripWireVocabulary.KeptReasonName(kept.Reason), kept.Because))],
+                Kept = [.. result.Kept.Select(kept => new StripDataKept(kept.Path, StripWireVocabulary.KeptReasonName(kept.Reason), kept.Because, kept.IsOwnFile))],
                 KeptHints = StripKeptHints.Read(result),
                 OwnFiles = result.OwnFiles.Sum(folder => folder.Paths.Length),
                 OwnFolders = [.. result.OwnFiles.Select(folder => new StripDataOwnFiles(folder.Folder, folder.Paths))],

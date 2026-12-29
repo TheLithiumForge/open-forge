@@ -70,7 +70,8 @@ internal sealed record StripDataPlanEntry
     public bool IsExpected { get; init; }
 }
 
-internal sealed record StripDataKept(string Path, string Reason, [property: JsonIgnore] string Because);
+// Text only: why the item stays, and whether only the list in the user's own file is meant.
+internal sealed record StripDataKept(string Path, string Reason, [property: JsonIgnore] string Because, [property: JsonIgnore] bool IsOwnFile);
 
 internal sealed record StripDataOwnFiles(string Folder, IReadOnlyList<string> Paths);
 
