@@ -15,12 +15,12 @@
   "findings": [
     {
       "severity": "info",
-      "code": "export.entrypoint-kept",
-      "title": "Entrypoint kept",
-      "message": "Kept '.agents/docs/game/index.md' because Open Forge couldn't confirm it generated the file.",
+      "code": "export.frontmatter-kept",
+      "title": "Opening text kept",
+      "message": "Kept the opening text in '.agents/docs/intro.md' because it isn't a complete YAML mapping.",
       "subject": {
         "kind": "file",
-        "path": ".agents/docs/game/index.md",
+        "path": ".agents/docs/intro.md",
         "id": null,
         "location": null
       },
@@ -33,12 +33,12 @@
     },
     {
       "severity": "info",
-      "code": "export.frontmatter-kept",
-      "title": "Opening text kept",
-      "message": "Kept the opening text in '.agents/docs/intro.md' because it isn't a complete YAML mapping.",
+      "code": "export.entrypoint-kept",
+      "title": "Entrypoint kept",
+      "message": "Kept '.agents/docs/ui/index.md' because Open Forge can't confirm it wrote the file.",
       "subject": {
         "kind": "file",
-        "path": ".agents/docs/intro.md",
+        "path": ".agents/docs/ui/index.md",
         "id": null,
         "location": null
       },
@@ -87,7 +87,7 @@
     "filesRewritten": 1,
     "filesMoved": 2,
     "filesLeftOut": 1,
-    "filesKept": 0,
+    "filesKept": 1,
     "infos": 2
   },
   "limitations": [],
@@ -150,7 +150,12 @@
         "outcome": "planned"
       }
     ],
-    "kept": [],
+    "kept": [
+      {
+        "path": ".agents/docs/ui/index.md",
+        "reason": "unconfirmed"
+      }
+    ],
     "collisions": [],
     "verified": false
   },

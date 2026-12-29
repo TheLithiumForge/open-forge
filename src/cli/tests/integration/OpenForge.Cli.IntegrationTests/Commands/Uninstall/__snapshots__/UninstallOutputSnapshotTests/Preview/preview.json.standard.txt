@@ -219,7 +219,7 @@
     "kept": [
       {
         "path": ".agents/directives/_directives.md",
-        "reason": "edited"
+        "reason": "differs"
       }
     ],
     "collisions": [],

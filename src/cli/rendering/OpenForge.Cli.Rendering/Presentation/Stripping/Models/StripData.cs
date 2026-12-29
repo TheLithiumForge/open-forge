@@ -58,6 +58,10 @@ internal sealed record StripDataPlanEntry
     // Text only: it isn't what Open Forge installed, and goes only because the request named it.
     [JsonIgnore]
     public bool Named { get; init; }
+
+    // Text only: an untouched file Open Forge installed, or a folder left empty. The default detail counts these.
+    [JsonIgnore]
+    public bool IsExpected { get; init; }
 }
 
 internal sealed record StripDataKept(string Path, string Reason, [property: JsonIgnore] string Because);

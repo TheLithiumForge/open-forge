@@ -12,19 +12,29 @@ namespace OpenForge.Cli.Core.Presentation.Stripping.Shared.Rendering;
 internal static class StripDataTextRenderer
 {
     private const string DryRunMode = "dry-run";
+    private const string DeleteDirectoryAction = "delete-directory";
 
     internal static CliTextDocument Render(StripData data, CliSelection selection, CliTextStyle style)
     {
         var text = new StringBuilder();
+        var export = data.Destination is not null;
         if (data.PlanHeading is { } heading)
         {
             text.AppendLine(heading);
         }
 
-        foreach (var entry in data.Plan)
+        // The default detail counts the untouched files Open Forge installed, so what the user has to look at stands out.
+        var listed = selection.Detail == CliDetail.Minimal ? data.Plan.Where(entry => !entry.IsExpected).ToArray() : data.Plan;
+        if (listed.Count < data.Plan.Count)
+        {
+            var folders = data.Plan.Count(entry => entry is { IsExpected: true, Action: DeleteDirectoryAction });
+            text.AppendLine(StripText.ExpectedLine(export, data.Plan.Count - listed.Count - folders, folders));
+        }
+
+        foreach (var entry in listed)
         {
             var detail = entry.Parts.Count == 0 ? entry.Reason : string.Join(", ", entry.Parts);
-            text.AppendLine(StripText.PlanLine(entry.Action, CliText.Escape(entry.Path), entry.To is null ? null : CliText.Escape(entry.To),
+            text.AppendLine(StripText.PlanLine(StripText.ActionLabel(entry.Action, export), CliText.Escape(entry.Path), entry.To is null ? null : CliText.Escape(entry.To),
                 entry.Named ? $"{detail}, {StrippingDefinitions.RemoveEditedOption}" : detail));
             if (selection.Detail >= CliDetail.Full && (entry.Before is not null || entry.After is not null))
             {

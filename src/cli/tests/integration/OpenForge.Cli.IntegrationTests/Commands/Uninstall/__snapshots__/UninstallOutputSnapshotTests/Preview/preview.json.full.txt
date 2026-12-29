@@ -16,8 +16,8 @@
     {
       "severity": "info",
       "code": "uninstall.edited-kept",
-      "title": "Edited file stays",
-      "message": "'.agents/directives/_directives.md' was edited, so it stays. Name it with --remove-edited to remove it.",
+      "title": "File that differs stays",
+      "message": "Kept '.agents/directives/_directives.md' because it differs from what this version installs.",
       "subject": {
         "kind": "file",
         "path": ".agents/directives/_directives.md",
@@ -260,7 +260,7 @@
     "kept": [
       {
         "path": ".agents/directives/_directives.md",
-        "reason": "edited"
+        "reason": "differs"
       }
     ],
     "collisions": [],

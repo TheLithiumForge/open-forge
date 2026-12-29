@@ -54,6 +54,15 @@ internal static class StripText
     internal static string CollisionsHeading() => "Collisions:";
     internal static string LinkedHeading() => "Skipped links:";
     internal static string NoFilesChanged() => "No files were changed.";
+    // In a copy nothing is deleted. The file is only left out.
+    internal static string ActionLabel(string action, bool export) => export && action == "delete" ? "leave out" : action;
+    internal static string ExpectedLine(bool export, int files, int folders)
+    {
+        var installed = files == 1 ? "1 unchanged file Open Forge installed" : $"{files} unchanged files Open Forge installed";
+        var emptied = folders == 1 ? " and 1 folder left empty" : $" and {folders} folders left empty";
+        return $"  {ActionLabel("delete", export),-16} {installed}{(folders == 0 ? string.Empty : emptied)}  (--detail standard lists them)";
+    }
+
     internal static string PlanLine(string action, string path, string? to, string detail)
         => to is null ? $"  {action,-16} {path}  ({detail})" : $"  {action,-16} {path} -> {to}  ({detail})";
     internal static string HashLine(string? before, string? after)
