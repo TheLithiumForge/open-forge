@@ -1,0 +1,10 @@
+Would record the observations-and-handoffs Extension without its files, because memory/emerging, memory/working, Templates are left out.
+Workspace: <workspace>
+  All 5 package files from observations-and-handoffs would be skipped.
+  Source: embedded catalogue (embedded)
+  .agents/open-forge.lock.json  ownership record would be updated
+To add its files, restore memory/emerging, memory/working, Templates and update the package:
+  open-forge route init memory/emerging --framework --dry-run
+  open-forge route init memory/working --framework --dry-run
+  open-forge route init templates --framework --dry-run
+  open-forge extension update observations-and-handoffs --dry-run

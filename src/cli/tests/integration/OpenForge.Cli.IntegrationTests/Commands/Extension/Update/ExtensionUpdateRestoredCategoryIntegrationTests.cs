@@ -94,6 +94,36 @@ public sealed class ExtensionUpdateRestoredCategoryIntegrationTests
         Assert.Equal(completed, workspace.Snapshot());
     }
 
+    [Fact(DisplayName = "Following the steps Extension Install prints on Minimal delivers every package file")]
+    [Trait("Feature", "extension-install"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task PrintedStepsDeliverEveryFileOnMinimal()
+    {
+        const string package = "observations-and-handoffs";
+        using var workspace = ExtensionInstallIntegrationWorkspace.Create("extension-minimal-steps");
+        Assert.Equal(0, (await workspace.RunAsync(["install", "--preset", "minimal", "--automatic"])).ExitCode);
+        await new ReadCommandOutputCapture(workspace.Path).MatchDetailsAsync(new ReadOutputScenario
+        {
+            Situation = "minimal-preview",
+            Arguments = ["extension", "install", package, "--dry-run"],
+            ExitCode = 0,
+        });
+        var installed = await workspace.RunAsync(["extension", "install", package, "--automatic"]);
+        Assert.Equal(0, installed.ExitCode);
+
+        var steps = installed.StandardOutput.Split('\n', StringSplitOptions.TrimEntries)
+            .Where(line => line.StartsWith("open-forge ", StringComparison.Ordinal)).ToArray();
+        Assert.All(steps, step => Assert.EndsWith(" --dry-run", step, StringComparison.Ordinal));
+        foreach (var step in steps)
+        {
+            string[] arguments = [.. step.Split(' ')[1..^1]];
+            var run = await workspace.RunAsync([.. arguments, .. arguments[0] == "extension" ? new[] { "--automatic" } : []]);
+            Assert.True(run.ExitCode == 0, run.StandardOutput + run.StandardError);
+        }
+
+        var inspected = await workspace.RunAsync(["extension", "inspect", package, "--format", "json"]);
+        Assert.True(inspected.ExitCode == 0, inspected.StandardOutput + inspected.StandardError);
+    }
+
     [Fact(DisplayName = "Different sources versions dependencies and damaged receipts retain the Install mismatch explanation")]
     [Trait("Feature", "extension-install"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
     public async Task MismatchedRecordsDoNotClaimUndeliveredFiles()
