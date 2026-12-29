@@ -19,7 +19,6 @@ internal sealed record RouteScaffoldDiscoveryRequest
 internal enum RouteScaffoldBoundaryKind
 {
     EntrypointAmbiguous,
-    IdentityOccupied,
     PathOccupied,
     SharedEntrypointMissing,
 }

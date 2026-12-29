@@ -80,9 +80,7 @@ internal sealed class RouteScaffoldChainDiscovery
             var outside = catalogue.Layout.TryGetMaintenanceBoundary(folder, out var selectedBoundary) && selectedBoundary.Kind == WorkspaceMaintenanceBoundaryKind.Outside;
             var path = WorkspaceRoutePath.CanonicalEntrypointPath(folder);
             var id = outside ? SourceWorkspaceRelativePath.LiteralReferencePrefix + path : SourceLogicalPath.ReadSourceCoordinate(catalogue.Layout, folder);
-            if (catalogue.FindAllById(id).Count != 0 || catalogue.FindAllCandidatesById(id).Count != 0)
-                boundaries.Add(new(RouteScaffoldBoundaryKind.IdentityOccupied, path));
-            else if (catalogue.FindCandidateByPath(path) is not null || request.OccupiedPaths.Contains(path, StringComparer.Ordinal))
+            if (catalogue.FindCandidateByPath(path) is not null || request.OccupiedPaths.Contains(path, StringComparer.Ordinal))
                 boundaries.Add(new(RouteScaffoldBoundaryKind.PathOccupied, path));
             else
                 gaps.Add(new(id, path));

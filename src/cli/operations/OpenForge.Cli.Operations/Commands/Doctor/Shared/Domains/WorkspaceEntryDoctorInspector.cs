@@ -136,10 +136,10 @@ internal static class WorkspaceEntryDoctorInspector
             SourceCatalogueIssueCode.EntrypointCompatibilityCollision => DoctorDomainSupport.Error(
                 DoctorFindingKind.WorkspaceEntryCompatibilityCollision,
                 "Canonical and compatibility entrypoint forms cannot establish one identity."),
-            SourceCatalogueIssueCode.IdentityCollision => DoctorDomainSupport.Warning(
+            // A page and a folder may share a name. Their paths still tell them apart, so nothing needs a repair.
+            SourceCatalogueIssueCode.IdentityCollision => DoctorDomainSupport.Information(
                 DoctorFindingKind.WorkspaceSourceIdCollision,
-                "Several current sources derive the same automatic identity.",
-                DoctorResolutionLane.ManualDecision),
+                "Several current sources derive the same automatic identity."),
             SourceCatalogueIssueCode.PhysicalAlias => DoctorDomainSupport.Error(
                 DoctorFindingKind.WorkspacePhysicalAlias,
                 "Distinct source paths resolve to an unsafe physical alias."),

@@ -82,7 +82,7 @@ public sealed class RouteScaffoldIntegrationTests
         Assert.Equal(Note, File.ReadAllText(temporary.Combine(".agents/memory/crystallized/platform/payments/stripe/node.md")));
     }
 
-    [Fact(DisplayName = "Real catalogue discovery preserves compatibility and blocks duplicate and occupied identities")]
+    [Fact(DisplayName = "Real catalogue discovery uses one catalogue per folder and blocks an occupied path")]
     public async Task RealIdentityBoundaries()
     {
         using var temporary = TemporaryWorkspace.Create("scaffold-identities");
@@ -93,14 +93,14 @@ public sealed class RouteScaffoldIntegrationTests
         Assert.Equal("memory/team/deep", Assert.Single(new RouteScaffoldChainDiscovery().Discover(request).Gaps).FolderId);
         WriteScaffold(temporary, "memory/team", "Team", ["Memory"], FrontmatterForm.Scoped);
         request = await ReadRequestAsync(temporary);
-        Assert.Contains(new RouteScaffoldChainDiscovery().Discover(request).Boundaries,
-            boundary => boundary.Kind == RouteScaffoldBoundaryKind.EntrypointAmbiguous);
+        Assert.False(new RouteScaffoldChainDiscovery().Discover(request).IsBlocked);
 
         temporary.CreateFile(".agents/memory/collision.md", Note);
-        temporary.CreateFile(".agents/memory/collision/deep/note.md", Note);
+        temporary.CreateFile(".agents/memory/collision/note.md", Note);
         request = await ReadRequestAsync(temporary);
-        Assert.Contains(new RouteScaffoldChainDiscovery().Discover(request).Boundaries,
-            boundary => boundary.Kind == RouteScaffoldBoundaryKind.IdentityOccupied);
+        var discovery = new RouteScaffoldChainDiscovery().Discover(request);
+        Assert.False(discovery.IsBlocked);
+        Assert.Contains(discovery.Gaps, gap => gap.CanonicalPath == ".agents/memory/collision/_collision.md");
         temporary.CreateDirectory(".agents/memory/occupied/_occupied.md");
         temporary.CreateFile(".agents/memory/occupied/note.md", Note);
         request = await ReadRequestAsync(temporary);
