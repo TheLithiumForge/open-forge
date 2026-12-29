@@ -46,7 +46,7 @@ internal sealed class RoutedMaintenancePlanner(PhysicalPathResolver paths, IRout
         var replacements = new Dictionary<string, ImmutableArray<byte>>(StringComparer.Ordinal);
         var limitations = new List<RoutedMaintenanceLimitation>();
         var listedAs = new Dictionary<string, MarkdownEntryRow>(StringComparer.Ordinal);
-        var lists = new Dictionary<string, MarkdownDocumentFacts?>(StringComparer.Ordinal);
+        var lists = new Dictionary<string, ILookup<string, MarkdownEntryRow>?>(StringComparer.Ordinal);
         var eligible = new List<SourceLogicalSource>();
         var readPaths = paths.CreateReadSession();
         var reader = new SourceDocumentReader(catalogue.Workspace, readPaths);
@@ -224,15 +224,13 @@ internal sealed class RoutedMaintenancePlanner(PhysicalPathResolver paths, IRout
             if (path is null || catalogue.FindByPath(path) is not { } list) return null;
             foreach (var layer in new[] { list.Base, list.Overwrite }.OfType<SourceLayer>())
             {
-                if (!lists.TryGetValue(layer.CanonicalPath, out var document))
+                if (!lists.TryGetValue(layer.CanonicalPath, out var rows))
                 {
                     var text = request.IntendedBytes.TryGetValue(layer.CanonicalPath, out var intended) ? Encoding.UTF8.GetString(intended.AsSpan())
                         : (await reader.ReadAsync(layer, token).ConfigureAwait(false)).Read?.Value;
-                    lists.Add(layer.CanonicalPath, document = text is null ? null : _parser.Parse(text));
+                    lists.Add(layer.CanonicalPath, rows = text is null ? null : GeneratedNavigationListedRows.Read(catalogue, list, _parser.Parse(text)));
                 }
-                if (document is not null && GeneratedNavigationListedRows.Choose(
-                        GeneratedNavigationListedRows.Read(catalogue, list, document, page.Identity.CanonicalBasePath), page) is { } row)
-                    return row;
+                if (rows is not null && GeneratedNavigationListedRows.Choose(rows[page.Identity.CanonicalBasePath], page) is { } row) return row;
             }
             return null;
         }
