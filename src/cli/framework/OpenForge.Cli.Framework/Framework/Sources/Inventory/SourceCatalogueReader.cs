@@ -132,10 +132,8 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                 .OrderBy(entry => Path.GetFileName(entry), StringComparer.Ordinal)
                 .ThenBy(entry => entry, StringComparer.Ordinal)
                 .ToArray();
-            // The named catalogue takes precedence only at a registered folder root.
-            // Without it, keep resolving legacy catalogues and reporting conflicts between them.
-            var anchor = state.Layout.OutsideRoutes.FirstOrDefault(route => route.DirectoryPath == directory.CanonicalPath)?.CataloguePath;
-            var hasAnchor = anchor is not null && entries.Any(entry => Path.GetFileName(entry) == SourceLogicalPath.ReadFileName(anchor));
+            // A folder has one catalogue. Any other file with a catalogue name is an ordinary page.
+            var catalogueName = SourceFormClassifier.ExistingCatalogue(directory.CanonicalPath, entries.Select(entry => Path.GetFileName(entry)));
             foreach (var entry in entries)
             {
                 if (cancellationToken.IsCancellationRequested)
@@ -156,7 +154,7 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                     continue;
                 }
                 var recognized = SourceFormClassifier.TryClassify(state.Layout, canonicalPath, out var form);
-                if (recognized && hasAnchor && canonicalPath != anchor && SourceFormClassifier.IsCompatibilityEntrypoint(form))
+                if (recognized && SourceFormClassifier.IsEntrypoint(form) && name != catalogueName)
                     form = SourceDocumentForm.Markdown;
                 var resolution = Resolve(state, canonicalPath);
                 if (resolution.State != PhysicalPathState.Contained)
@@ -164,7 +162,7 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                     state.AddUnsafeCandidate(
                         canonicalPath,
                         recognized ? form : null,
-                        recognized ? SourceIdentity.DeriveId(state.Layout, canonicalPath) : null,
+                        recognized ? SourceIdentity.DeriveId(state.Layout, canonicalPath, form) : null,
                         resolution.State,
                         directory.PhysicalPath,
                         resolution.Failure);
@@ -183,7 +181,7 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                     state.AddUnavailableCandidate(
                         canonicalPath,
                         recognized ? form : null,
-                        recognized ? SourceIdentity.DeriveId(state.Layout, canonicalPath) : null,
+                        recognized ? SourceIdentity.DeriveId(state.Layout, canonicalPath, form) : null,
                         directory.PhysicalPath,
                         component.Failure);
                     continue;
@@ -198,7 +196,7 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                         state.AddUnsafeCandidate(
                             canonicalPath,
                             recognized ? form : null,
-                            recognized ? SourceIdentity.DeriveId(state.Layout, canonicalPath) : null,
+                            recognized ? SourceIdentity.DeriveId(state.Layout, canonicalPath, form) : null,
                             PhysicalPathState.Cycle,
                             directory.PhysicalPath,
                             null);
@@ -220,7 +218,7 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                 state.AddContainedCandidate(
                     canonicalPath,
                     form,
-                    SourceIdentity.DeriveId(state.Layout, canonicalPath),
+                    SourceIdentity.DeriveId(state.Layout, canonicalPath, form),
                     resolvedPhysicalPath,
                     directory.PhysicalPath);
             }

@@ -19,7 +19,7 @@ public sealed class SourceOutsideInventoryIntegrationTests
     private const string CustomRoot = "context/forge";
     private const string Note = "note" + SourceFormClassifier.MarkdownExtension;
 
-    [Theory(DisplayName = "Registered inventory keeps root index pages, nested catalogue forms and exact identities without reading bodies")]
+    [Theory(DisplayName = "Registered inventory uses one catalogue per folder and keeps exact identities without reading bodies")]
     [InlineData(WorkspaceLayout.DefaultMainRoot)]
     [InlineData(CustomRoot)]
     public async Task OutsideFormsAndPairing(string mainRoot)
@@ -32,8 +32,8 @@ public sealed class SourceOutsideInventoryIntegrationTests
             (WorkspaceRoutePath.CanonicalEntrypointPath(Nested), SourceDocumentForm.CanonicalEntrypoint),
             (Team + "/" + SourceFormClassifier.IndexFileName, SourceDocumentForm.Markdown),
             (Team + "/" + SourceFormClassifier.UnderscoreIndexFileName, SourceDocumentForm.Markdown),
-            (Nested + "/" + SourceFormClassifier.ReferencesFileName, SourceDocumentForm.ReferencesEntrypoint),
-            (Nested + "/" + SourceFormClassifier.UnderscoreReferencesFileName, SourceDocumentForm.UnderscoreReferencesEntrypoint),
+            (Nested + "/" + SourceFormClassifier.ReferencesFileName, SourceDocumentForm.Markdown),
+            (Nested + "/" + SourceFormClassifier.UnderscoreReferencesFileName, SourceDocumentForm.Markdown),
             (Team + "/" + Note, SourceDocumentForm.Markdown),
             (Team + "/" + SourceFormClassifier.NativeSkillFileName, SourceDocumentForm.Markdown),
             (Team + "/" + WorkspaceLayoutNames.LoaderFileName, SourceDocumentForm.Markdown),

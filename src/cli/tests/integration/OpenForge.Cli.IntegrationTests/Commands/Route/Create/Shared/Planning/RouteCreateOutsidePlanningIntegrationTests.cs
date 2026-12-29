@@ -93,22 +93,16 @@ public sealed class RouteCreateOutsidePlanningIntegrationTests
         Assert.Equal(original, File.ReadAllBytes(fixture.Files.Combine(page)));
     }
 
-    [Theory(DisplayName = "Outside Create requires its existing anchor and reports ambiguity before effects")]
-    [InlineData(WorkspaceLayout.DefaultMainRoot, false), InlineData(RouteCreateOutsideWorkspace.CustomRoot, false)]
-    [InlineData(WorkspaceLayout.DefaultMainRoot, true), InlineData(RouteCreateOutsideWorkspace.CustomRoot, true)]
-    public async Task RequiredAnchor(string mainRoot, bool ambiguous)
+    [Theory(DisplayName = "Outside Create requires its existing anchor before effects")]
+    [InlineData(WorkspaceLayout.DefaultMainRoot), InlineData(RouteCreateOutsideWorkspace.CustomRoot)]
+    public async Task RequiredAnchor(string mainRoot)
     {
         using var fixture = new RouteCreateOutsideWorkspace(mainRoot, listed: false);
         File.Delete(fixture.Files.Combine(fixture.Anchor));
-        if (ambiguous)
-        {
-            fixture.Files.WriteText(RouteCreateOutsideWorkspace.Directory + "/" + SourceFormClassifier.IndexFileName, RouteCreateOutsideWorkspace.Document());
-            fixture.Files.WriteText(RouteCreateOutsideWorkspace.Directory + "/" + SourceFormClassifier.ReferencesFileName, RouteCreateOutsideWorkspace.Document());
-        }
         var before = fixture.Files.SnapshotHashes();
         var build = await fixture.Build(RouteCreateOutsideWorkspace.Directory + "/scope/note" + SourceFormClassifier.MarkdownExtension);
         Assert.Null(build.Plan);
-        Assert.Contains(build.Formation.Findings, finding => finding.Code == (ambiguous ? RouteCreateFindingCode.RouteAmbiguous : RouteCreateFindingCode.ParentMissing));
+        Assert.Contains(build.Formation.Findings, finding => finding.Code == RouteCreateFindingCode.ParentMissing);
         Assert.Empty(build.Formation.Effects);
         Assert.Equal(before, fixture.Files.SnapshotHashes());
     }

@@ -100,22 +100,18 @@ public sealed class RouteCreateOutsideCompatibilityIntegrationTests
     }
 
     [Theory]
-    [InlineData(WorkspaceLayout.DefaultMainRoot, false), InlineData(CustomRoot, false)]
-    [InlineData(WorkspaceLayout.DefaultMainRoot, true), InlineData(CustomRoot, true)]
-    public async Task MissingAndAmbiguousRootsRemainEffectFree(string mainRoot, bool ambiguous)
+    [InlineData(WorkspaceLayout.DefaultMainRoot), InlineData(CustomRoot)]
+    public async Task MissingRootRemainsEffectFree(string mainRoot)
     {
-        using var fixture = new Fixture(mainRoot, ambiguous ? SourceFormClassifier.IndexFileName : null, listed: false);
-        if (ambiguous)
-            fixture.Files.CreateFile(Directory + "/" + SourceFormClassifier.UnderscoreIndexFileName, RootDocument());
-        else
-            fixture.Files.CreateFile(WorkspaceRoutePath.CanonicalEntrypointPath(Directory + "/scope"), RootDocument());
+        using var fixture = new Fixture(mainRoot, fileName: null, listed: false);
+        fixture.Files.CreateFile(WorkspaceRoutePath.CanonicalEntrypointPath(Directory + "/scope"), RootDocument());
         var before = fixture.Files.SnapshotHashes(includeRuntime: true);
 
         var build = await new RouteCreatePlanBuilder().BuildAsync(fixture.Request(RouteCreateMode.Apply), Token);
 
         Assert.Null(build.Plan);
         Assert.Contains(build.Formation.Findings,
-            finding => finding.Code == (ambiguous ? RouteCreateFindingCode.RouteAmbiguous : RouteCreateFindingCode.ParentMissing));
+            finding => finding.Code == RouteCreateFindingCode.ParentMissing);
         Assert.Empty(build.Formation.Effects);
         Assert.False(File.Exists(fixture.Files.Combine(Canonical)));
         Assert.Equal(before, fixture.Files.SnapshotHashes(includeRuntime: true));

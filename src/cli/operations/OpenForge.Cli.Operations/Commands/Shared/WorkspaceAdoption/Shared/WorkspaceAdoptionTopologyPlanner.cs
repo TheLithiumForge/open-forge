@@ -318,7 +318,7 @@ internal static class WorkspaceAdoptionTopologyPlanner
         {
             var path = source.Identity.CanonicalBasePath;
             if (!PortableWorkspacePath.TryNormalize(path, out var normalizedPath)
-                || !SourceFormClassifier.TryClassify(roots, path, out var form))
+                || !SourceFormClassifier.TryClassify(roots, path, out _))
             {
                 continue;
             }
@@ -329,7 +329,7 @@ internal static class WorkspaceAdoptionTopologyPlanner
                 PortableWorkspacePath.CreatePortableKey(normalizedPath),
                 directory,
                 ReadPortableKey(directory),
-                form);
+                source.Base.Form);
             factsByPath.TryAdd(fact.PathKey, fact);
         }
 
