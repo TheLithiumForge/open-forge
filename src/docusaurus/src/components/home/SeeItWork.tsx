@@ -43,6 +43,7 @@ const scenes: readonly Scene[] = [
     lines: [
       { text: "open-forge route include docs", kind: "command" },
       { text: "Included 'docs'." },
+      { text: "Next: open-forge index", kind: "dim" },
       { text: "open-forge index", kind: "command" },
       { text: "Created 1 entrypoint and completed metadata in 3 files." },
       { text: "  docs/_docs.md  0 -> 3 entries", kind: "accent" },

@@ -53,12 +53,23 @@ These stay in your project:
 - Your text in `AGENTS.md` and `CLAUDE.md`. Only the marked Open Forge section goes.
 - An installed file that you edited, or a list where you added a line of your own. The result names each one and says why it stayed.
 - Open Forge's lines in `.gitignore`. They can hide private notes from Git, so delete them once you don't need them.
+- Lines for a code-search tool, for example in `codegraph.json`. Run `open-forge tool remove codegraph` before you uninstall, or delete them by hand.
 
 If you want an edited file to go too, name it before you apply the plan. Afterwards nothing is recorded any more, and you delete it by hand:
 
 ```sh
 open-forge uninstall --remove-edited .agents/patterns/_patterns.md --dry-run
 ```
+
+### A connected docs folder
+
+When you connected your docs, `open-forge index` added a short block with a `description` and `tags` to the pages that had none. Uninstall with `--strip metadata` to take it out again:
+
+```sh
+open-forge uninstall --strip metadata --dry-run
+```
+
+A page that started without such a block is then exactly as it was before. If your pages had one from the beginning, read [Plain files](#plain-files) first.
 
 ## Export
 
@@ -103,6 +114,8 @@ A note that started with a block of `description` and `tags` is now only its tex
 
 Exports use UTF-8 and semicolons, because our customers open them in Excel.
 ```
+
+If your documentation site uses `description` or `tags` itself, leave out `metadata`. Open Forge can't tell your keys from its own. Tags it can't have written, such as `getting started`, always stay.
 
 If a part can't change something safely, it leaves it as it is, and the result says where.
 
