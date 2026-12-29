@@ -31,7 +31,7 @@ internal sealed partial class RouteInspectLoadingFactsBuilder
         var generated = RouteInspectGeneratedEntriesReader.Read(parent);
         if (_graph.HasRowPolicy(parent.CanonicalPath) && parent.Base.ReadState == FileReadState.Complete && parent.Base.Body is { } body)
         {
-            var parsed = SourceGeneratedEntriesParser.Parse(new MarkdownDocumentParser().Parse(body));
+            var parsed = SourceGeneratedEntriesParser.Parse(new MarkdownDocumentParser().Parse(body), parent.Base.Form);
             generated = parsed.State == SourceGeneratedEntriesState.Complete
                 ? RouteInspectGeneratedEntries.Available(parsed.Entries.Select(entry => new RouteInspectGeneratedEntry(
                     entry.Destination, entry.Tags.Select(tag => $"#{tag}"))))

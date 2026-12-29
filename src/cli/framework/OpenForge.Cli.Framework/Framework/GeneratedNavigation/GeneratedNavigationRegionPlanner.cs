@@ -34,6 +34,10 @@ internal sealed class GeneratedNavigationRegionPlanner
         GeneratedNavigationRegionInput input)
     {
         var original = input.Document;
+        // A README with nothing to list stays exactly as its author wrote it.
+        if (input.Source.Base.Form == SourceDocumentForm.ReadmeEntrypoint && original?.GeneratedRegion.State == MarkdownGeneratedRegionState.Absent
+            && ReadChildren(request, input.Source, original) is { IsComplete: true } listed && listed.ReadValue().Count == 0)
+            return GeneratedNavigationRegion.Available(input.Source, [], BuildChange(original, new MarkdownTextSpan(original.Source.Length, 0), string.Empty, string.Empty));
         var append = request.AddMissingEntries && original?.GeneratedRegion.State == MarkdownGeneratedRegionState.Absent;
         if (append && original is not null)
         {
@@ -283,7 +287,9 @@ internal sealed class GeneratedNavigationRegionPlanner
                     "Direct routed children produce a duplicate generated navigation destination.");
             }
 
-            var metadata = request.FindMetadata(child);
+            var metadata = request.Formation.Catalogue.ShowsOnlyName(child)
+                ? SourceAuthoredMetadataFacts.Complete(FrameworkMetadataDescriptionDeriver.ReadFileName(child.Identity.CanonicalBasePath), [])
+                : request.FindMetadata(child);
             if (metadata is null || metadata.State == SourceAuthoredMetadataState.NotApplicable)
             {
                 return GeneratedNavigationProjectionStage<IReadOnlyList<GeneratedNavigationEntry>>.Unavailable(
@@ -309,7 +315,7 @@ internal sealed class GeneratedNavigationRegionPlanner
             var complete = metadata.State == SourceAuthoredMetadataState.Complete;
             var description = MarkdownEntryRowFormatter.ToOneLine((complete ? metadata.Description : metadata.ObservedDescription) ?? string.Empty);
             if (description.Length == 0)
-                description = metadata.FrameworkMetadata?.HasUnusableField == true
+                description = metadata.FrameworkMetadata?.HasUnusableField == true || request.Formation.Catalogue.IsLinked(child)
                     ? FrameworkMetadataDescriptionDeriver.ReadFileName(child.Identity.CanonicalBasePath) : child.Identity.AutomaticId;
             var applyTo = metadata.ApplyTo.Patterns;
             var tags = complete ? metadata.Tags : metadata.ObservedTags;
@@ -317,7 +323,8 @@ internal sealed class GeneratedNavigationRegionPlanner
 
             // An existing primary Loader row needs tags. A protected catalogue without
             // metadata cannot supply them, so keep its last valid declaration.
-            if (request.AddMissingEntries && parent.Base.Form == SourceDocumentForm.Loader && tags.Count == 0
+            if ((request.AddMissingEntries || child.Base.Form == SourceDocumentForm.ReadmeEntrypoint)
+                && parent.Base.Form == SourceDocumentForm.Loader && tags.Count == 0
                 && ReadListedEntry(document, child, destination) is { Tags.Count: > 0 } existing)
             {
                 projected.Add(existing);
@@ -548,7 +555,7 @@ internal sealed class GeneratedNavigationRegionPlanner
         foreach (var line in rows)
         {
             if (MarkdownEntryRowParser.TryParse(line, out var row, out _)
-                && string.Equals(SourceLoaderDestinationParser.Parse(roots, row.Destination).CanonicalPath, edit.Path, StringComparison.Ordinal))
+                && edit.Covers(SourceLoaderDestinationParser.Parse(roots, row.Destination).CanonicalPath))
             {
                 if (!replaced && edit.Row is { } replacement) result.Add(replacement);
                 replaced = true;

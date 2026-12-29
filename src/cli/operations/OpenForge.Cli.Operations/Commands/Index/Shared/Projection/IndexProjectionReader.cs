@@ -180,6 +180,9 @@ internal sealed class IndexProjectionReader
             selection = new(selection.Selection, targets.DistinctBy(source => source.Identity.CanonicalBasePath).OrderBy(source => source.Identity.CanonicalBasePath, StringComparer.Ordinal), []);
         }
 
+        var formerLists = IndexLoaderRoots.ReadFormerLists(catalogue, settings.Document).Where(list => !request.HasExplicitSources
+            || chosen.Any(source => source.Identity.CanonicalBasePath.StartsWith(list.Directory + "/", StringComparison.Ordinal)));
+        selection = new(selection.Selection with { FormerLists = [.. formerLists] }, selection.Targets, []);
         var context = new IndexProjectionContext
         {
             Formation = formation,

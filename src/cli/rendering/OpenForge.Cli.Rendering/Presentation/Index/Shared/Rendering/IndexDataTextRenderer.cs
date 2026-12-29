@@ -53,6 +53,9 @@ internal static class IndexDataTextRenderer
                     .Append(CliText.Escape(global::OpenForge.Cli.OutputText.Index.IndexWording.LeftOutTags(item.Tags, preview))).Append('\n');
             builder.Append("  ").Append(global::OpenForge.Cli.OutputText.Index.IndexWording.TagRule()).Append('\n');
         }
+        foreach (var list in data.FormerLists ?? [])
+            builder.Append($"  {style.Subject(CliText.Escape(list.Folder))}  ")
+                .Append(CliText.Escape(global::OpenForge.Cli.OutputText.Index.IndexWording.FormerList(list.Listed))).Append('\n');
         if (data.NothingWritten && data.CurrentCount > 0)
             builder.Append("  ").Append(IndexWording.OtherCurrent(data.CurrentCount)).Append('\n');
         else if (selection.Detail >= CliDetail.Standard && selection.Detail < CliDetail.Full && data.CurrentCount > 0)

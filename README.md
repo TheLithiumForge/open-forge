@@ -156,7 +156,7 @@ Startup rules + relevant links
 Work, keep useful outcomes
 ```
 
-Each context folder has an `entrypoint`, a short Markdown file named `_{folder-name}.md` that lists what's inside under `Entries`. Startup reads the loader and the entrypoints tagged to load, plus the files their tags or rules require. The rest opens when a task needs it. Reading an entrypoint doesn't open the files it lists.
+Each context folder has an `entrypoint`, a short Markdown file that lists what's inside under `Entries`. Open Forge names a new one `_{folder-name}.md` and can use the `index.md` or `README.md` you already have. Startup reads the loader and the entrypoints tagged to load, plus the files their tags or rules require. The rest opens when a task needs it. Reading an entrypoint doesn't open the files it lists.
 
 Scopes keep specialized context with the work it applies to. Put frontend conventions in a frontend scope and database rules in a database scope. A task selects the branches it needs, and a task that spans both follows both on purpose. There's no fixed limit on how many scopes you add or how deep they go. Active context follows the selected routes and their links, so adding knowledge doesn't mean every task reads more of it.
 
@@ -201,7 +201,9 @@ open-forge route include docs
 
 At first installation, the install wizard offers the same thing for one folder right after the context-folder question. Press Enter to skip it.
 
-This registers an outside route and lists its catalogue, `docs/_docs.md`. The command creates the catalogue only when it's missing. From then on, the CLI works inside the folder the same way it works in the main root:
+This registers an outside route and lists its catalogue. For example, if `docs/README.md` is the only catalogue, Open Forge uses it as it is. Run `open-forge index --dry-run` to see which links it will add under `## Entries`. Index takes the description from the first heading if needed and leaves the frontmatter alone.
+
+If the folder has no catalogue, Include creates `docs/_docs.md`. You can then preview a new rule and the links in that catalogue.
 
 ```sh
 open-forge route create ./docs/testing.md --description "Team testing rules" --tag Testing --dry-run

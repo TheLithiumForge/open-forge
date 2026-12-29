@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 
@@ -34,7 +35,9 @@ internal sealed record IndexLogicalSource
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         if (!SourceLogicalPath.IsCanonicalSource(path)
-            || !string.Equals(SourceIdentity.DeriveId(layout, path), id, StringComparison.Ordinal))
+            || !(string.Equals(SourceIdentity.DeriveId(layout, path), id, StringComparison.Ordinal)
+                || SourceFormClassifier.IsReadme(SourceLogicalPath.ReadFileName(path))
+                && SourceIdentity.DeriveId(layout, path, SourceDocumentForm.ReadmeEntrypoint) == id))
         {
             throw new ArgumentException(
                 "An Index logical source requires its canonical source path and derived source ID.",
@@ -63,6 +66,9 @@ internal sealed record IndexLogicalSource
 
     internal IndexLogicalSourceScope Scope { get; }
 }
+
+/// <summary>A registered folder that the loader still lists through a file that isn't its list any more.</summary>
+internal sealed record IndexFormerList(string Directory, string Path);
 
 internal sealed record IndexSelection
 {
@@ -96,6 +102,8 @@ internal sealed record IndexSelection
     internal IndexSelectionScope Scope { get; }
 
     internal IReadOnlyList<IndexLogicalSource> Sources { get; }
+
+    internal IReadOnlyList<IndexFormerList> FormerLists { get; init; } = [];
 
     internal static IndexSelection NotEstablished(IndexSelectionOrigin origin)
         => new(origin, IndexSelectionScope.NotEstablished, []);

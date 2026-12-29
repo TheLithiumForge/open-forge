@@ -71,7 +71,8 @@ internal static class RouteSourceStructureReader
         SourceDocumentForm form,
         Utf8SourceMap? locations)
     {
-        if (!SourceFormClassifier.IsEntrypoint(form))
+        // A README can start with a logo or an HTML title. It works as it is.
+        if (!SourceFormClassifier.IsEntrypoint(form) || form == SourceDocumentForm.ReadmeEntrypoint)
         {
             return RouteTitleObservation.NotApplicable();
         }

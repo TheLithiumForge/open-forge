@@ -94,6 +94,8 @@ internal sealed class RoutedMaintenancePlanner(PhysicalPathResolver paths, IRout
             if (original.Value is not null) documents[source.Identity.CanonicalBasePath] = documents[original.Key];
         }
 
+        var linked = request.SelectedSources.Where(source => _policy.IsListedLink(catalogue, source, policy)
+            && request.SelectedSourcePaths?.Contains(source.Identity.CanonicalBasePath, StringComparer.Ordinal) != false);
         var malformedEntrypoints = limitations.Where(item => item.Malformed && catalogue.FindByPath(item.Path) is { } source
             && SourceFormClassifier.IsEntrypoint(source.Base.Form)).Select(item => SourceLogicalPath.ReadParent(item.Path)).ToArray();
         eligible.RemoveAll(source => malformedEntrypoints.Any(folder => source.Identity.CanonicalBasePath.StartsWith(folder + "/", StringComparison.Ordinal)));
@@ -104,7 +106,7 @@ internal sealed class RoutedMaintenancePlanner(PhysicalPathResolver paths, IRout
         {
             Catalogue = catalogue,
             RecognizedRootPaths = request.RootPaths,
-            EligibleSources = [.. eligible],
+            EligibleSources = [.. eligible, .. linked],
             Settings = policy.Settings,
             Sharing = new SourceSharing(policy.Ownership.Framework?.GitIgnoredRoutes ?? []),
         });

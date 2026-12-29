@@ -51,6 +51,8 @@ public sealed class IndexCompletionIntegrationTests
         {
             [GuidanceDirectory + "/billing/_billing.md"] = "---\nopen-forge:\n  description: Billing\n  tags: [Guidance]\n---\n\n# Billing\n\n## Axioms\n\n- Keep exact rules.\n\n## Entries\n",
             [GuidanceDirectory + "/billing/rounding.md"] = "---\nopen-forge:\n  description: Rounding\n  tags: [Guidance]\n---\n\n# Rounding\n\nKeep amounts.\n",
+            // A README beside the old list must not take its place.
+            [GuidanceDirectory + "/billing/README.md"] = "# About billing\n",
         });
         var evidence = new RoutedMaintenanceRenameEvidenceAdapter(new(new PhysicalPathResolver(), new GitRenameEvidenceReader("git", fixture.Configure, timeProvider: new RenameEvidenceClock()).ReadAsync));
         var operation = IndexOperationFactory.Create(renameEvidence: evidence);

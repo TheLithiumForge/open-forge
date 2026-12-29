@@ -116,7 +116,7 @@ internal sealed class RouteSourceInspector
         else
         {
             authoredMetadata = _sourceMetadataParser.Parse(document, source.Base.Form);
-            frameworkMetadata = _frameworkMetadataParser.Parse(document, FrameworkMetadataReadScope.ScopedOnly);
+            frameworkMetadata = authoredMetadata.FrameworkMetadata ?? _frameworkMetadataParser.Parse(document, FrameworkMetadataReadScope.ScopedOnly);
         }
 
         return new RouteSourceObservation
@@ -128,7 +128,7 @@ internal sealed class RouteSourceInspector
             FrameworkMetadata = frameworkMetadata,
             GeneratedEntries = document is null
                 ? SourceGeneratedEntriesFacts.Unavailable("The source document is unavailable.")
-                : SourceGeneratedEntriesParser.Parse(document),
+                : SourceGeneratedEntriesParser.Parse(document, source.Base.Form),
             Structure = RouteSourceStructureReader.ReadStructure(
                 document,
                 source.Base.Form,

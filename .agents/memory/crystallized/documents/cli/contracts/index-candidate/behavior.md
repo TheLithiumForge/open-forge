@@ -68,6 +68,17 @@ changes or restoration. In eligible user-owned Skill packages, complete missing
 root `name` and `description` in `SKILL.md` and missing ordinary Markdown
 metadata. Never create package entrypoints.
 
+If a maintained folder has only a README as its
+[entrypoint](../../../framework/markdown/compatibility.md#accepted-new-cli-entrypoint-filenames),
+update only `## Entries`. Keep existing frontmatter and use the first heading when
+the description is missing. A README with no page beside it and no `## Entries`
+stays as it is until there is something to list. An existing catalogue keeps its
+role, so a README beside it still follows the rules for a normal page.
+
+If the loader names an earlier entrypoint of a registered folder, name the folder
+and that file, and advise `open-forge route include <folder>`. Index doesn't
+change the row, because loader rows outside the main root are hand-written.
+
 For a readable malformed ordinary source, follow the
 [skip rule](../../technical-designs/forgiving-maintenance.md#malformed-input).
 Omit its row and leave its bytes and dependent work untouched. For a malformed
@@ -79,7 +90,8 @@ separate checks.
 Within a registered outside directory, use generic `Workspace` defaults. Keep
 permission to read metadata and maintain bounded `Entries` separate from
 permission to complete fields. Neither file-only inclusion nor an authored
-link leaving the tree allows maintenance.
+link leaving the tree allows maintenance. The row of a page that is itself a link
+only has the link's file name. The file behind it isn't read.
 
 ## Route Sharing
 

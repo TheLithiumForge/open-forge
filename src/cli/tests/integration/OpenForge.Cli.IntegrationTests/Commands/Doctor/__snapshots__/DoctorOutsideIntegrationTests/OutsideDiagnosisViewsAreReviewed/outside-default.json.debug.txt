@@ -17,7 +17,7 @@
       "severity": "error",
       "code": "workspace.root-missing",
       "title": "Root route is missing",
-      "message": "The included file is missing. Restore the file or exclude its path.",
+      "message": "docs/team/_team.md is missing. Restore it or exclude its path.",
       "subject": {
         "kind": "file",
         "path": "docs/team/_team.md",

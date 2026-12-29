@@ -98,8 +98,8 @@ internal sealed class ExtensionInstallTopologyBuilder
             .ToDictionary(
                 source => source.Identity.CanonicalBasePath,
                 StringComparer.Ordinal);
-        var intendedSources = catalogue.Sources
-            .Where(source => !packageSources.ContainsKey(source.Identity.CanonicalBasePath))
+        var intendedSources = SourceFolderCatalogue.Beside(layout, packageSources.Values, catalogue.Sources
+                .Where(source => !packageSources.ContainsKey(source.Identity.CanonicalBasePath)))
             .Concat(packageSources.Values)
             .OrderBy(source => source.Identity.CanonicalBasePath, StringComparer.Ordinal)
             .ToArray();

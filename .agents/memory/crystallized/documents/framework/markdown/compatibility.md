@@ -93,6 +93,7 @@ compatibility input:
 - `_index.md`
 - `references.md`
 - `_references.md`
+- `README.md` in any letter case, only when none of the other names applies
 
 Canonical authoring still uses `_{folder-name}.md`. The CLI creates only that
 canonical filename for a new entrypoint.
@@ -102,12 +103,15 @@ is canonical inside a folder named `index` and a compatibility name elsewhere.
 The same rule applies to `_references.md` inside a folder named `references`.
 
 A folder has one entrypoint. The canonical name wins. Without it, the first
-existing name in the order above wins. Every other file with one of these names
-is an ordinary page with its own source ID, and the entrypoint lists it. At the
-top of the main root such a file is a page too, because the Loader stands for that
-folder. For the folder's entrypoint, the new CLI:
+existing name in the order above wins, and a README comes last. Every other file
+with one of these names is an ordinary page with its own source ID, and the
+entrypoint lists it. At the top of the main root such a file is a page too,
+because the Loader stands for that folder. READMEs inside native Skills and
+READMEs outside maintained routes stay pages. A README can start a primary route
+only if the loader lists it. An outside route gets its scope from the registered
+directory. For the folder's entrypoint, the new CLI:
 
-- Treats its automatic source ID as the containing folder ID.
+- Uses the folder ID in the primary tree and the exact `./` file path in an outside route.
 - Reads and validates it as that folder's entrypoint.
 - Preserves its filename during indexing and bounded route updates.
 - Uses its actual relative path when generated navigation must point to it.

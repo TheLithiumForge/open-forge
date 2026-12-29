@@ -729,9 +729,11 @@ open-forge route include docs --dry-run
 open-forge route include docs
 ```
 
-Folder Include records `docs` in settings v5 `outsideRoutes` and lists its canonical `docs/_docs.md` catalogue. It creates that catalogue only when missing and preserves an existing one byte-for-byte. Include never edits the folder's documents, so run `open-forge index` afterwards to list them. The result says so while a document isn't listed yet. If the folder already has an `index.md` or `references.md` page, Include keeps it. Index lists it in `docs/_docs.md` like any other page. Index leaves out `node_modules` and whatever your `.gitignore` files name below the folder. A file Include, including a catalogue file, still uses `roots` and grants no folder scan or maintenance by itself.
+Folder Include records `docs` in settings v5 `outsideRoutes`. It lists the existing catalogue and keeps its bytes. Open Forge looks for `_{folder-name}.md` first, then `index.md`, `_index.md`, `references.md` or `_references.md`. If none exists, it uses `README.md` in any letter case. Any other file with one of these names stays a normal page. With no catalogue, Include creates `docs/_docs.md`. Include never edits the folder's documents, so run `open-forge index` afterwards to list them. The result says so while a document isn't listed yet. Index leaves out `node_modules` and whatever your `.gitignore` files name below the folder. If the folder gets another list later, e.g. you add `docs/_docs.md` beside the README, Index says so, and `open-forge route include docs` moves the loader's row to it with its label, tags and conditions. A file Include, including a catalogue file, still uses `roots` and grants no folder scan or maintenance by itself.
 
 The directory must be inside the workspace without overlapping the main root, fixed `.agents` locations, another registration, Git metadata or `.open-forge-state`. Use exact case and safe ordinary paths. A physical alias never expands write authority. Outside content uses generic Workspace metadata. A folder named `skills` gains no native package meaning, and an outside `SKILL.md` is ordinary Markdown.
+
+For a README catalogue, `index` keeps your frontmatter and uses the first heading if there's no description. It adds or updates only `## Entries`, and leaves a README alone while there's nothing to list. The guide at the top of the context folder and READMEs inside native Skills stay out of this search. For example, if `docs/how-to/README.md` starts with `# Getting started`, the parent catalogue will link to `how-to/README.md` as `Getting started`. A README in an unlisted folder under the context root cannot start a new route by itself. Run `open-forge index --dry-run` to review the first update. A repeat run leaves the files unchanged.
 
 Use exact source references with the filename, such as `./docs/_docs.md` and `./docs/testing.md`. Registration creates no short ID or alias. The spelling stays literal, while discovery and command admission depend on registration or retained inclusion.
 
@@ -1120,6 +1122,8 @@ At least one metadata or Template operation is required. The selected Template
 contributes body content only. Its frontmatter and continuing lifecycle do not
 transfer to the destination.
 
+For a README catalogue, you can change existing Open Forge metadata. If the README has none, edit its first heading to change the description. Add frontmatter yourself if you want to manage metadata with this command.
+
 #### Next step
 
 Check the new metadata with [`route inspect`](#route-inspect) and applicable Context requests.
@@ -1151,6 +1155,7 @@ See [global options](#global-options) for shared flags.
 #### Behavior notes
 
 `route move` moves one routed source or category to an exact destination path.
+When you move a category with a README catalogue, the filename keeps its spelling and letter case.
 Select a category by its entrypoint path. The destination's parent route must
 already exist, so run `route init` first when it doesn't. Review the
 destination's scope and inherited rules when choosing the new location.
@@ -1191,6 +1196,7 @@ See [global options](#global-options) for shared flags.
 `route remove` removes one eligible routed source or complete category, releases
 its file ownership and records the removal choice. Supported links that point
 at the removed file are detached: each keeps its visible text as plain text.
+If a category contains a README catalogue, move the README out first. To stop maintaining an outside folder and keep all its files, use [`route exclude`](#route-exclude).
 The root [`remove`](#remove) command also handles ordinary
 files, directories, packages and Libraries.
 
@@ -1255,17 +1261,19 @@ subtrees. This updates navigation without changing runtime loading or
 activating a Skill. Selecting a native `SKILL.md` alone still selects only its
 exposing parent.
 
-Under `## Entries`, Index writes its own rows first and keeps your other lines after them, such as a plain list or links to other places. A description becomes one line, whatever it contains.
+Under `## Entries`, Index writes its own rows first and keeps your other lines after them, such as a plain list or links to other places. A description becomes one line, whatever it contains. In a registered outside folder, the line of a deleted page stays until you delete it, and Doctor names the page and the catalogue.
 
 If the loader or a catalogue has no `## Entries` section, Index adds it at the end and keeps the existing text. If it finds two sections or can't safely add one, Index warns and skips that file. It still updates the other files. Unsafe paths and files that change during the command still stop the write.
 
-Index also completes missing metadata and entrypoints, as [manual edits](#after-you-edit-files-by-hand) describes. A leaf selection includes its missing chain and exposing parent.
+Index also completes missing metadata and entrypoints, as [manual edits](#after-you-edit-files-by-hand) describes. For a [README catalogue](#outside-routes), it keeps the frontmatter as written and updates only `## Entries`. A leaf selection includes its missing chain and exposing parent.
 
 Completion leaves overwrite companions, managed authored content, and excluded or recorded private contents to their own maintenance rules. A user-owned `SKILL.md` gets its native `name` from the folder and its `description` from the heading, and other Markdown in its package gets the usual description and tags. Index does not invent a root. A page with invalid frontmatter, or one that isn't UTF-8 text, stays unchanged and isn't listed. Index names it with the edit it needs and lists the rest.
 
+A page that is a link, such as `docs/tool/README.md` pointing to `packages/tool/README.md`, is listed by its file name. The file behind it can be a private note, so the list says nothing about its content, and Index never writes through the link.
+
 Tags written for another tool don't keep a page out. A tag starts with a letter and has only letters, digits and single hyphens. A page with `tags: [Docs, getting started]` is listed with `#Docs`, and Index names the page and the tag it left out. The page isn't changed. An `applyTo` that can't be read does keep a page out, because a rule could otherwise load for the wrong files.
 
-A folder has one catalogue: `_{folder-name}.md`, or else the first of `index.md`, `_index.md`, `references.md` and `_references.md`. Any other file with one of these names is an ordinary page. A page and a folder may share a name, such as `api.md` and `api/`.
+A folder has one catalogue: `_{folder-name}.md`, or else the first of `index.md`, `_index.md`, `references.md` and `_references.md`, or else `README.md`. Any other file with one of these names is an ordinary page. A page and a folder may share a name, such as `api.md` and `api/`.
 
 #### Next step
 

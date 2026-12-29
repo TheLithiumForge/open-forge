@@ -2,11 +2,11 @@
 Workspace: <workspace>
 Workspace
   Error  missing.md  Root route is missing
-         The included file is missing. Restore the file or exclude its path.
+         missing.md is missing. Restore it or exclude its path.
 Links
   Warning  .agents/loader.md:11:3  Broken link
          missing.md is missing and no replacement was found.
          Update or remove this link in .agents/loader.md at line 11, column 3.
   3 links and 1 route checked.
   To list the info findings: open-forge doctor --detail full
-Next: Review the route boundary in missing.md before continuing.
+Next: missing.md is missing. Restore it or exclude its path.

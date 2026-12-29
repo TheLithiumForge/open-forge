@@ -44,7 +44,11 @@ internal static class RouteDoctorFactReader
         RouteSourceInspection inspection)
     {
         return inspection.Sources
-            .Where(source => !IsValidNativeSkill(source) && !IsHumanGuide(inspection.Catalogue.Layout, source.Source.Identity.CanonicalBasePath))
+            .Where(source => !IsValidNativeSkill(source) && !IsHumanGuide(inspection.Catalogue.Layout, source.Source.Identity.CanonicalBasePath)
+                && !(source.Source.Base.Form == SourceDocumentForm.ReadmeEntrypoint
+                    && source.AuthoredMetadata.State == SourceAuthoredMetadataState.Complete)
+                && !(inspection.Catalogue.IsLinked(source.Source)
+                    && source.FrameworkMetadata.State == FrameworkDocumentMetadataState.Missing))
             .Select(source => new RouteMetadataObservation(
                 source.Source.Identity.CanonicalBasePath,
                 source.FrameworkMetadata))

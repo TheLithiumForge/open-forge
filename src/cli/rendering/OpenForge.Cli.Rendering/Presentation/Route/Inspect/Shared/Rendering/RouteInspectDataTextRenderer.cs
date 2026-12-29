@@ -138,7 +138,7 @@ internal static class RouteInspectDataTextRenderer
         StringBuilder builder,
         Commands.Route.Inspect.Models.Resolution.RouteInspectIdentity identity)
     {
-        if (identity.Form == Commands.Route.Inspect.Models.Resolution.RouteInspectSourceForm.CompatibilityEntrypoint)
+        if (identity.HasOlderName)
         {
             var name = RouteInspectWording.EntryPointName(identity.CanonicalWorkspaceRelativePath);
             var folder = RouteInspectWording.EntryPointFolder(identity.CanonicalWorkspaceRelativePath);

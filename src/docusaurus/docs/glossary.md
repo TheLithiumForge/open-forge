@@ -21,7 +21,7 @@ Example: The loader exposes Directives and Memory.
 
 ### Entrypoint
 
-The Markdown index that makes a folder routable. Its usual name is `_{folder-name}.md`. `index.md`, `_index.md`, `references.md`, and `_references.md` are compatibility names.
+The Markdown file that lists a folder's context. Open Forge creates `_{folder-name}.md` for a new catalogue. It also recognizes [existing catalogues](concepts/routing.md#entrypoints), including `README.md` in any letter case.
 
 Example: `directives/frontend/_frontend.md` lists frontend rules.
 
@@ -45,7 +45,7 @@ Example: `directives` is a root route when the loader lists it.
 
 ### Include
 
-File Include lists a document where it lives without moving it, adding frontmatter or granting maintenance by itself. Folder Include registers a safe existing outside directory as a maintained route and lists its canonical catalogue, creating only that missing catalogue.
+File Include lists a document where it lives without moving it, adding frontmatter or granting maintenance by itself. Folder Include registers a safe existing outside directory as a maintained route and lists its existing catalogue. If the folder needs a catalogue, Open Forge creates one.
 
 Example: `open-forge route include CONTRIBUTING.md --description "Contribution rules" --tag LoadNow`.
 
@@ -53,7 +53,7 @@ Example: `open-forge route include CONTRIBUTING.md --description "Contribution r
 
 A directory in the workspace, separate from the main root, that the CLI finds and maintains because you registered it. Loader rows still decide what loads. See [Your own docs](getting-started/your-own-docs.md) and [outside routes](/guides/cli#outside-routes).
 
-Example: Registering `docs` lists its catalogue, `./docs/_docs.md`.
+Example: Registering `docs` lists its catalogue, such as `./docs/_docs.md` or `./docs/README.md`.
 
 ### Scope
 

@@ -33,7 +33,7 @@ internal static class InstallIgnoreSection
                     throw new InvalidDataException("The Install Git-ignore section requires a shared entrypoint after each contents pattern.");
                 var entrypoint = lines[index][2..];
                 if (SourceLogicalPath.ReadParent(entrypoint) != Directory(layout, id)
-                    || !SourceFormClassifier.TryClassify(new SourceContentRoots(layout), entrypoint, out var form) || !SourceFormClassifier.IsEntrypoint(form))
+                    || !SourceIdentity.IsRecognizedEntrypointPath(new SourceContentRoots(layout), entrypoint))
                     throw new InvalidDataException("The Install Git-ignore section contains an unsupported shared entrypoint.");
             }
             routes.Add(id);

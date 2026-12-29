@@ -2,7 +2,7 @@
 Workspace: <workspace>
 Workspace
   Error  docs/team/_team.md  Root route is missing
-         The included file is missing. Restore the file or exclude its path.
+         docs/team/_team.md is missing. Restore it or exclude its path.
   Warning  docs/team  Registered outside directory is missing
          The registered outside directory docs/team is missing. Review its settings registration.
          Review docs/team and its outside-route settings registration by hand.

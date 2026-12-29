@@ -30,7 +30,7 @@ internal static class RouteInclusionTargetResolver
         var directory = observations.Single(read => read.Descriptor.DirectoryPath == target.Path);
         if (directory.State != WorkspaceOutsideRouteReadState.Available)
             throw Invalid(request, directory.Issues.FirstOrDefault()?.Cause ?? "Choose an accessible ordinary directory without aliases or reserved overlaps.");
-        return target with { DirectoryRead = directory, Expectations = [.. reader.Expectations] };
+        return target with { CataloguePath = directory.Descriptor.CataloguePath, DirectoryRead = directory, Expectations = [.. reader.Expectations] };
     }
 
     internal static RouteInclusionTarget Resolve(WorkspaceLayout layout, RouteInclusionRequest request)
@@ -93,7 +93,8 @@ internal static class RouteInclusionTargetResolver
         {
             Path = path,
             Kind = RouteInclusionTargetKind.Folder,
-            CataloguePath = WorkspaceRoutePath.CanonicalEntrypointPath(path),
+            CataloguePath = layout.OutsideRoutes.FirstOrDefault(route => route.DirectoryPath == path)?.CataloguePath
+                ?? WorkspaceRoutePath.CanonicalEntrypointPath(path),
         };
     }
 

@@ -39,7 +39,9 @@ internal static class DoctorNextActionSelector
 
     private static CliNextAction ManualBoundary(DoctorFinding finding)
     {
-        var sentence = global::OpenForge.Cli.OutputText.Doctor.DoctorMaintenanceText.ReviewBoundary(finding.Subject.Path ?? finding.Subject.Identifier ?? "the reported file");
+        // The message about an included file already says what to do.
+        var sentence = finding.IsIncludedFile ? finding.Message
+            : global::OpenForge.Cli.OutputText.Doctor.DoctorMaintenanceText.ReviewBoundary(finding.Subject.Path ?? finding.Subject.Identifier ?? "the reported file");
         return new(sentence, sentence) { Kind = CliNextActionKind.Sentence };
     }
 }

@@ -11,4 +11,5 @@ internal enum SourceDocumentForm
     Skill,
     Markdown,
     OverwriteCompanion,
+    ReadmeEntrypoint,
 }

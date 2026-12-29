@@ -107,9 +107,9 @@ internal sealed class ExtensionUpdateTopologyBuilder
             .Where(pair => ExtensionDestinationPolicy.IsImplicit(input.Layout, pair.Key) && SourceFormClassifier.TryClassify(input.Layout, pair.Key, out _))
             .Select(pair => CreatePackageSource(input.Layout, pair.Key))
             .ToDictionary(source => source.Identity.CanonicalBasePath, StringComparer.Ordinal);
-        var intendedSources = catalogue.Sources
-            .Where(source => !input.RetiredPaths.Contains(source.Identity.CanonicalBasePath)
-                && !packageSources.ContainsKey(source.Identity.CanonicalBasePath))
+        var intendedSources = SourceFolderCatalogue.Beside(input.Layout, packageSources.Values, catalogue.Sources
+                .Where(source => !input.RetiredPaths.Contains(source.Identity.CanonicalBasePath)
+                    && !packageSources.ContainsKey(source.Identity.CanonicalBasePath)))
             .Concat(packageSources.Values)
             .OrderBy(source => source.Identity.CanonicalBasePath, StringComparer.Ordinal)
             .ToArray();
