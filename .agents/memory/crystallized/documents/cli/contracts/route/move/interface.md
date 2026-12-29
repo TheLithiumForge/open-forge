@@ -13,7 +13,7 @@ Use the [Route rules](../_route.md#shared-rules) for [source selection](../_rout
 
 ## Workspace Layout
 
-Route Move moves eligible sources within the selected layout. Exact outside source and destination paths must belong to the same available registration. Its directory and every recognized root entrypoint are protected. An unlisted registration retains bounded maintenance without relisting. Short IDs keep their primary mapping, and native restrictions remain unchanged. Outside `SKILL.md` is ordinary Markdown. The command does not relocate the main root.
+Route Move moves eligible sources within the selected layout. Exact outside source and destination paths must belong to the same available registration. Its directory and its entrypoint are protected. Another file with an entrypoint name beside it is an ordinary page. An unlisted registration retains bounded maintenance without relisting. Short IDs keep their primary mapping, and native restrictions remain unchanged. Outside `SKILL.md` is ordinary Markdown. The command does not relocate the main root.
 
 Move is one operation. The Framework defines routing, physical identity, overwrites and Markdown compatibility. Index defines generated navigation.
 

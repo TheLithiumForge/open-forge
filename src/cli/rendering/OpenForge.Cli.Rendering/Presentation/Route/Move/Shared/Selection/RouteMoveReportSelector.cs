@@ -412,7 +412,8 @@ internal static class RouteMoveReportSelector
             RouteMoveFindingCode.SourceNotFound => CliFindingWording.UnknownSource(result.Source.Requested),
             RouteMoveFindingCode.InvalidSubject => RouteMoveWording.InvalidSubject(
                 result.Source.Requested,
-                IsOverwrite(target)),
+                IsOverwrite(target),
+                finding.Cause),
             RouteMoveFindingCode.InvalidDestination => RouteMoveWording.InvalidDestination(
                 result.Destination.Requested,
                 result.Subject.Kind == RouteMoveSubjectKind.Category,
