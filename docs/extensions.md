@@ -234,7 +234,7 @@ Native Skill packages retain their own `SKILL.md` metadata and resources. Suppor
 
 ### Files used by other tools
 
-Managed installation writes a file outside the primary content locations, such as an agent definition consumed by another tool, only when `allowInstallPaths` in `.agents/open-forge.json` admits its path. A [path grant](https://thelithiumforge.github.io/open-forge/docs/glossary#path-grant) is a workspace-relative file or directory path, and every Extension and Library shares it. Eligible destinations below the selected main root and `.agents/skills` need no grant. Implicit admission uses exact case, and fixed controls remain protected.
+Managed installation writes a file outside the primary content locations, such as an agent definition consumed by another tool, only with your permission. Either `allowInstallPaths` in `.agents/open-forge.json` admits its path, or you choose `Allow once` for this run. A [path grant](https://thelithiumforge.github.io/open-forge/docs/glossary#path-grant) is a workspace-relative file or directory path, and every Extension and Library shares it. Eligible destinations below the selected main root and `.agents/skills` need no grant. Implicit admission uses exact case, and fixed controls remain protected.
 
 When a grant is missing, an interactive apply asks once for the complete missing set, and [permission prompts](cli.md#permission-prompts) explains the choices. Dry runs, JSON output, redirected input, and `--automatic` never ask. They report the missing grant instead. To grant a path without a prompt, add `--allow-path <path>` to `extension install`, `update`, or `remove`. A dry run writes nothing, even with `--allow-path`.
 

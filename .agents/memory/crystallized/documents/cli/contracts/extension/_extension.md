@@ -132,13 +132,10 @@ operation, including ownership release, until you approve the exact paths
 again. Selection, force and prune questions are separate. None grants
 permission.
 
-After safe planning, apply any explicit grant before checking permissions.
-If the edit fails, report it and stop before content changes. The edit remains
-if later content work fails. After safe
-preflight, ask an eligible human once for all missing grants. JSON, automatic,
-redirected and dry-run requests never ask. An explicit grant persists even in
-non-interactive runs. Dry runs write nothing. Follow [Workspace Permissions Behavior](../shared/workspace-permissions/behavior.md)
-for settings checks, recovery and the order of writes. With `Allow once`,
+After safe preflight, ask an eligible human once for all missing grants. JSON,
+automatic, redirected and dry-run requests never ask. If saving a grant fails, report it and stop before
+content changes. Follow [Workspace Permissions Behavior](../shared/workspace-permissions/behavior.md#order-of-checks-and-writes)
+for the order of checks and writes, settings checks and recovery. With `Allow once`,
 Remove still saves its exclusion. Restoring settings is manual. Repair never restores a grant automatically.
 
 ### Permission Findings
