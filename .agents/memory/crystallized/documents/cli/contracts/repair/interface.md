@@ -94,6 +94,9 @@ still points to the old destination, Repair defers that destination's navigation
 until the last link is resolved. The stale row can identify the remaining
 choices. See [maintenance checks](behavior.md#forgiving-maintenance).
 
+A missing `## Entries` section alone does not block diagnosis. Repair can add it
+in an affected route. Run `open-forge index` to rebuild other missing sections.
+
 Each listed candidate's complete relink command also appears at every detail in its structured finding's existing `actions` array, including the explicit workspace. JSON agents can execute these actions when Next says to choose a target. Human output keeps one command beneath each candidate label.
 
 | Result                          | Exact human text                                                                                                                                                                                                                         |

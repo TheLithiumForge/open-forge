@@ -36,6 +36,8 @@ internal static class IndexDataTextRenderer
                 IndexRegionOutcome.AlreadyCurrent => IndexWording.CurrentRow(),
                 IndexRegionOutcome.NotStarted => IndexWording.NotStarted(),
                 IndexRegionOutcome.NotEstablished or IndexRegionOutcome.Unknown => IndexWording.Unknown(),
+                IndexRegionOutcome.Applied or IndexRegionOutcome.Verified or IndexRegionOutcome.NotRequested when region.AddedSection =>
+                    global::OpenForge.Cli.OutputText.Index.IndexWording.AddedSection(preview),
                 IndexRegionOutcome.Applied or IndexRegionOutcome.Verified or IndexRegionOutcome.NotRequested => IndexWording.EntryCounts(region.Before, region.After),
                 _ => throw new ArgumentOutOfRangeException(nameof(data)),
             },

@@ -261,9 +261,9 @@ internal sealed class RouteInitPlanningInspector
         RouteInitTargetFacts target,
         RouteInitCurrentCatalogueFacts current)
     {
-        var issue = current.Catalogue.Issues.FirstOrDefault(candidate =>
-            candidate.Code != SourceCatalogueIssueCode.RootMissing
-            || request.Scaffold == RouteInitScaffold.Framework);
+        // A page and a folder may share a name, because every path stays clear.
+        var issue = current.Catalogue.Issues.FirstOrDefault(candidate => candidate.Code != SourceCatalogueIssueCode.IdentityCollision
+            && (candidate.Code != SourceCatalogueIssueCode.RootMissing || request.Scaffold == RouteInitScaffold.Framework));
         if (issue is null)
         {
             return null;
@@ -378,6 +378,14 @@ internal sealed class RouteInitPlanningInspector
                     "A required Route Init source has an unsafe physical boundary.",
                     Incomplete: false,
                     current.Target);
+            }
+
+            // Another page in the folder keeps the row it has, so its text isn't needed.
+            if (read.Verification.State == SourceLayerVerificationState.Verified
+                && read.Read?.State == OpenForge.Cli.Core.Framework.Filesystem.TypedReads.Models.FileReadState.InvalidEncoding
+                && read.Layer.Form == SourceDocumentForm.Markdown)
+            {
+                continue;
             }
 
             if (read.Verification.State != SourceLayerVerificationState.Verified

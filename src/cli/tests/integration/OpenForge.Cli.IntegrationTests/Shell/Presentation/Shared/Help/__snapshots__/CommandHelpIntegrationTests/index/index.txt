@@ -29,10 +29,10 @@ Global options: --workspace, --format, --detail, --detail-filter, --help,
 
 Details:
   Scope: An entrypoint selects its subtree and direct exposing parent. A routed
-  leaf selects its direct exposing parent and any missing chain. Index inserts
-  absent metadata, completes navigation files, and updates unique ## Entries
-  sections, removing retired generated guard comments. It keeps supplied fields
-  and authored content.
+  leaf selects its direct exposing parent and any missing chain. Index adds a
+  missing ## Entries section at the end of the loader or catalogue. It updates a
+  single section and removes retired guard comments. If the section is
+  ambiguous, Index warns, leaves that file alone and continues with the others.
 
 Automation:
   --format json: one minified schema-3 JSON result on stdout for every status.

@@ -1,10 +1,10 @@
-using OpenForge.Cli.Core.Commands.Route.Inspect.Shared.MatchingFiles;
-using OpenForge.Cli.Core.Commands.Route.Inspect.Shared.MatchingFiles.Models;
+using OpenForge.Cli.Core.Framework.Filesystem.GitIgnore;
+using OpenForge.Cli.Core.Framework.Filesystem.GitIgnore.Models;
 
-namespace OpenForge.Cli.Core.UnitTests.Commands.Route.Inspect.Shared.MatchingFiles;
+namespace OpenForge.Cli.Core.UnitTests.Framework.Filesystem.GitIgnore;
 
 [Trait("Feature", "route-inspect"), Trait("Evidence", "Unit"), Trait("Boundary", "Processing")]
-public sealed class RouteInspectIgnoreRulesTests
+public sealed class GitIgnoreRulesTests
 {
     [Theory(DisplayName = "Ignore parsing stops on cancellation between lines and after the final line")]
     [InlineData(false), InlineData(true)]
@@ -12,7 +12,7 @@ public sealed class RouteInspectIgnoreRulesTests
     {
         using var cancellation = new CancellationTokenSource();
         var reached = false;
-        Assert.Throws<OperationCanceledException>(() => RouteInspectIgnoreRules.Parse("", Lines(), cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() => GitIgnoreRules.Parse("", Lines(), cancellation.Token));
         Assert.True(reached);
 
         IEnumerable<string> Lines()
@@ -33,12 +33,12 @@ public sealed class RouteInspectIgnoreRulesTests
     public void EvaluationCancellation(bool afterLastRule)
     {
         using var cancellation = new CancellationTokenSource();
-        var parsed = RouteInspectIgnoreRules.Parse("", ["*.log", "!keep.log"], cancellation.Token);
+        var parsed = GitIgnoreRules.Parse("", ["*.log", "!keep.log"], cancellation.Token);
         var reached = false;
-        Assert.Throws<OperationCanceledException>(() => RouteInspectIgnoreRules.IsIncluded(Rules(), "keep.log", false, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() => GitIgnoreRules.IsIncluded(Rules(), "keep.log", false, cancellation.Token));
         Assert.True(reached);
 
-        IEnumerable<RouteInspectIgnoreRule> Rules()
+        IEnumerable<GitIgnoreRule> Rules()
         {
             yield return parsed.Rules[0];
             reached = true;
@@ -78,29 +78,29 @@ public sealed class RouteInspectIgnoreRulesTests
     [InlineData("[a-c].log", "b.log", false, false)]
     public void Translation(string line, string path, bool directory, bool included)
     {
-        var parsed = RouteInspectIgnoreRules.Parse("", [line], TestContext.Current.CancellationToken);
+        var parsed = GitIgnoreRules.Parse("", [line], TestContext.Current.CancellationToken);
         Assert.Equal(0, parsed.SkippedLines);
         Assert.Single(parsed.Rules);
-        Assert.Equal(included, RouteInspectIgnoreRules.IsIncluded(parsed.Rules, path, directory, TestContext.Current.CancellationToken));
+        Assert.Equal(included, GitIgnoreRules.IsIncluded(parsed.Rules, path, directory, TestContext.Current.CancellationToken));
     }
 
     [Fact(DisplayName = "Fallback ignore rules use literal base directories and last matching ancestor or local rule")]
     public void Precedence()
     {
         var token = TestContext.Current.CancellationToken;
-        var parent = RouteInspectIgnoreRules.Parse("", ["docs/**", "!docs/keep.md"], token);
-        Assert.True(RouteInspectIgnoreRules.IsIncluded(parent.Rules, "docs", true, token));
-        Assert.True(RouteInspectIgnoreRules.IsIncluded(parent.Rules, "docs/keep.md", false, token));
-        Assert.False(RouteInspectIgnoreRules.IsIncluded(parent.Rules, "docs/drop.md", false, token));
-        var local = RouteInspectIgnoreRules.Parse("docs", ["!drop.md", "keep.md"], token);
+        var parent = GitIgnoreRules.Parse("", ["docs/**", "!docs/keep.md"], token);
+        Assert.True(GitIgnoreRules.IsIncluded(parent.Rules, "docs", true, token));
+        Assert.True(GitIgnoreRules.IsIncluded(parent.Rules, "docs/keep.md", false, token));
+        Assert.False(GitIgnoreRules.IsIncluded(parent.Rules, "docs/drop.md", false, token));
+        var local = GitIgnoreRules.Parse("docs", ["!drop.md", "keep.md"], token);
         var combined = parent.Rules.AddRange(local.Rules);
-        Assert.True(RouteInspectIgnoreRules.IsIncluded(combined, "docs/drop.md", false, token));
-        Assert.False(RouteInspectIgnoreRules.IsIncluded(combined, "docs/keep.md", false, token));
-        var literal = RouteInspectIgnoreRules.Parse("[docs]", ["*.md"], token);
-        Assert.False(RouteInspectIgnoreRules.IsIncluded(literal.Rules, "[docs]/a.md", false, token));
-        Assert.True(RouteInspectIgnoreRules.IsIncluded(literal.Rules, "d/a.md", false, token));
-        var restoredDirectory = RouteInspectIgnoreRules.Parse("", ["docs/", "!docs/"], token);
-        Assert.True(RouteInspectIgnoreRules.IsIncluded(restoredDirectory.Rules, "docs", true, token));
+        Assert.True(GitIgnoreRules.IsIncluded(combined, "docs/drop.md", false, token));
+        Assert.False(GitIgnoreRules.IsIncluded(combined, "docs/keep.md", false, token));
+        var literal = GitIgnoreRules.Parse("[docs]", ["*.md"], token);
+        Assert.False(GitIgnoreRules.IsIncluded(literal.Rules, "[docs]/a.md", false, token));
+        Assert.True(GitIgnoreRules.IsIncluded(literal.Rules, "d/a.md", false, token));
+        var restoredDirectory = GitIgnoreRules.Parse("", ["docs/", "!docs/"], token);
+        Assert.True(GitIgnoreRules.IsIncluded(restoredDirectory.Rules, "docs", true, token));
     }
 
     [Theory(DisplayName = "Unsupported fallback ignore lines are counted without reinterpretation")]
@@ -109,9 +109,9 @@ public sealed class RouteInspectIgnoreRulesTests
     [InlineData("[unfinished"), InlineData("../outside"), InlineData("!")]
     public void Unsupported(string line)
     {
-        var parsed = RouteInspectIgnoreRules.Parse("", ["", "#comment", "   ", line], TestContext.Current.CancellationToken);
+        var parsed = GitIgnoreRules.Parse("", ["", "#comment", "   ", line], TestContext.Current.CancellationToken);
         Assert.Equal(1, parsed.SkippedLines);
         Assert.Empty(parsed.Rules);
-        Assert.True(RouteInspectIgnoreRules.IsIncluded(parsed.Rules, "anything.md", false, TestContext.Current.CancellationToken));
+        Assert.True(GitIgnoreRules.IsIncluded(parsed.Rules, "anything.md", false, TestContext.Current.CancellationToken));
     }
 }

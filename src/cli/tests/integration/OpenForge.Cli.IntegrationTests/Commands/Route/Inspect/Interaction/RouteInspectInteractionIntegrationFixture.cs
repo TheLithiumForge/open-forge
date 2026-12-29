@@ -58,8 +58,7 @@ internal static class RouteInspectInteractionIntegrationFixture
             allowInteractiveSourceSelection);
     }
 
-    internal static RouteInspectProfileIntegrationWorkspace CreateCollisionWorkspace(
-        bool ambiguousRoute = false)
+    internal static RouteInspectProfileIntegrationWorkspace CreateCollisionWorkspace()
     {
         var workspace = RouteInspectProfileIntegrationWorkspace.Create();
         workspace.WriteLoader(
@@ -75,15 +74,6 @@ internal static class RouteInspectInteractionIntegrationFixture
                 RouteInspectProfileIntegrationWorkspace.Entry("Collision entrypoint", "collision/_collision.md", "Route"),
             ],
         });
-        if (ambiguousRoute)
-        {
-            workspace.WriteEntrypoint(new RouteInspectProfileIntegrationEntrypoint
-            {
-                RelativePath = ".agents/root/index.md",
-                Description = "Duplicate root",
-                Tags = ["Route"],
-            });
-        }
 
         workspace.WriteRoutedMarkdown(
             FirstCandidate,

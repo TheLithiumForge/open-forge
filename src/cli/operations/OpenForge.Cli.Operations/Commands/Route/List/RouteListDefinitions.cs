@@ -192,9 +192,8 @@ internal static class RouteListDefinitions
             RouteListFindingCode.LoaderMalformed => status == CliSemanticStatus.Blocked,
             RouteListFindingCode.MetadataMissing
                 or RouteListFindingCode.MetadataMalformed => status == CliSemanticStatus.Attention,
-            RouteListFindingCode.AuthoredForm => status == CliSemanticStatus.Attention,
-            RouteListFindingCode.IdentityCollision =>
-                status is CliSemanticStatus.Attention or CliSemanticStatus.Blocked,
+            RouteListFindingCode.AuthoredForm
+                or RouteListFindingCode.IdentityCollision => status == CliSemanticStatus.Attention,
             RouteListFindingCode.ReadUnavailable =>
                 status is CliSemanticStatus.Incomplete or CliSemanticStatus.Failed,
             RouteListFindingCode.OperationFailed => status == CliSemanticStatus.Failed,

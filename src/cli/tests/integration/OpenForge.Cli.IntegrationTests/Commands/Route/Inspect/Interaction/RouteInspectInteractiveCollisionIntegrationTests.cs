@@ -117,29 +117,6 @@ public sealed class RouteInspectInteractiveCollisionIntegrationTests
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Route Inspect interactive source selection does not repair an ambiguous route"), Trait("Feature", "route-inspect"), Trait("Evidence", "Integration")]
-    public async Task InteractiveSourceChoiceRetainsAmbiguousRouteBlock()
-    {
-        using var workspace = CreateCollisionWorkspace(ambiguousRoute: true);
-
-        var run = await RunOperationAsync(
-            workspace,
-            CollisionId,
-            "1\nremaining",
-            allowInteractiveSourceSelection: true,
-            canPrompt: true);
-
-        Assert.Equal(CliSemanticStatus.Blocked, run.Result.Status);
-        Assert.Equal(RouteInspectSelectionMethod.Interactive, run.Result.Selection.SelectionMethod);
-        Assert.Equal(FirstCandidate, Assert.IsType<RouteInspectIdentity>(run.Result.Identity).CanonicalWorkspaceRelativePath);
-        Assert.Contains(
-            run.Result.Conditions,
-            condition => condition.Code == RouteInspectConditionCode.AmbiguousRoute);
-        Assert.Equal(ExpectedPrompt(), run.Prompt);
-        Assert.Equal("remaining", run.RemainingInput);
-    }
-
-    [Trait("Boundary", "OS")]
     [Fact(DisplayName = "Route Inspect never calls an available interactive session for an unambiguous source"), Trait("Feature", "route-inspect"), Trait("Evidence", "Integration")]
     public async Task UniqueSourceNeverPromptsOrConsumesInput()
     {

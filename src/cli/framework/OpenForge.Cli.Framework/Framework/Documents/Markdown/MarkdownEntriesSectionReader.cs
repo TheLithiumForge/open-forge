@@ -2,6 +2,7 @@ using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
+using OpenForge.Cli.Core.Framework.Documents.Shared.Entries;
 
 namespace OpenForge.Cli.Core.Framework.Documents.Markdown;
 
@@ -9,6 +10,92 @@ internal static class MarkdownEntriesSectionReader
 {
     internal const string EntriesHeadingText = "Entries";
     internal const string EmptyEntry = "- none - No entries - #Empty";
+
+    internal static string ReadPreferredNewline(string source)
+    {
+        for (var index = 0; index < source.Length; index++)
+        {
+            if (source[index] == '\r')
+            {
+                return index + 1 < source.Length && source[index + 1] == '\n' ? "\r\n" : "\r";
+            }
+
+            if (source[index] == '\n')
+            {
+                return "\n";
+            }
+        }
+
+        return "\n";
+    }
+
+    internal static string AppendEntriesSection(string source)
+    {
+        var newline = ReadTrailingNewline(source) ?? ReadPreferredNewline(source);
+        var trailingBreaks = CountTrailingLineBreaks(source);
+        string separator;
+        if (source.Length == 0 || trailingBreaks >= 2)
+        {
+            separator = string.Empty;
+        }
+        else if (trailingBreaks == 1)
+        {
+            separator = newline;
+        }
+        else
+        {
+            separator = newline + newline;
+        }
+
+        return string.Concat(
+            source,
+            separator,
+            "## " + EntriesHeadingText,
+            newline,
+            newline,
+            EmptyEntry,
+            newline);
+    }
+
+    private static string? ReadTrailingNewline(string source)
+    {
+        if (source.EndsWith("\r\n", StringComparison.Ordinal))
+        {
+            return "\r\n";
+        }
+
+        if (source.EndsWith('\n'))
+        {
+            return "\n";
+        }
+
+        return source.EndsWith('\r') ? "\r" : null;
+    }
+
+    private static int CountTrailingLineBreaks(string source)
+    {
+        var count = 0;
+        var index = source.Length;
+        while (index > 0)
+        {
+            if (source[index - 1] == '\n')
+            {
+                index -= index > 1 && source[index - 2] == '\r' ? 2 : 1;
+                count++;
+            }
+            else if (source[index - 1] == '\r')
+            {
+                index--;
+                count++;
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        return count;
+    }
 
     internal static MarkdownGeneratedRegionFact Parse(
         string source,
@@ -141,6 +228,13 @@ internal static class MarkdownEntriesSectionReader
             return true;
         }
 
+        // An item that goes on below its first line is a person's own.
+        var itemEnd = Math.Min(itemStart + item.Span.Length, source.Length);
+        if (itemEnd > lineEnd && !source.AsSpan(lineEnd, itemEnd - lineEnd).IsWhiteSpace())
+        {
+            return false;
+        }
+
         foreach (var block in item)
         {
             if (block is not ParagraphBlock paragraph)
@@ -233,6 +327,14 @@ internal static class MarkdownEntriesSectionReader
             ? position + 2
             : position + 1;
     }
+
+    /// <summary>
+    /// Tells whether a line of the list declares something to Open Forge. Blank lines, retired guards and a person's own
+    /// text do not.
+    /// </summary>
+    internal static bool IsDeclaration(string line)
+        => line == EmptyEntry
+            || !string.IsNullOrWhiteSpace(line) && !IsRetiredGuard(line) && !MarkdownEntryRowParser.IsOwnText(line);
 
     // Migration input only: these comments never establish a section boundary.
     // Index removes the obsolete text while retaining its line-ending separator.

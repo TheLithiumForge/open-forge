@@ -60,4 +60,25 @@ public sealed class ExtensionInstallIncrementalToolkitIntegrationTests
             Assert.False(Directory.Exists(workspace.Combine(".agents/templates")));
         }
     }
+
+    [Fact(DisplayName = "A page and a folder with the same name do not stop an Extension, and a page in another encoding is named")]
+    [Trait("Boundary", "Host"), Trait("Feature", "extension-install"), Trait("Evidence", "Integration")]
+    public async Task EarlierPagesDoNotStopAnExtension()
+    {
+        using var workspace = ExtensionInstallIntegrationWorkspace.Create("extension-install-earlier-pages");
+        Assert.Equal(0, (await workspace.RunAsync(["install", "--automatic"])).ExitCode);
+        Directory.CreateDirectory(workspace.Combine(".agents/guidance/api"));
+        foreach (var path in new[] { ".agents/guidance/api.md", ".agents/guidance/api/index.md" }) workspace.CreateOccupant(path, "# Api\n");
+        foreach (var verb in new[] { "install", "update", "remove" })
+        {
+            var result = await workspace.RunAsync(["extension", verb, "planning", "--automatic"]);
+            Assert.True(result.ExitCode is 0 or 2, result.StandardOutput + result.StandardError);
+        }
+
+        const string latin = ".agents/guidance/latin.md";
+        workspace.CreateOccupant(latin, string.Empty);
+        File.WriteAllBytes(workspace.Combine(latin), [(byte)'#', (byte)' ', 0xE9, (byte)'\n']);
+        var refused = await workspace.RunAsync(["extension", "install", "collaboration", "--automatic"]);
+        Assert.Contains(latin, refused.StandardError, StringComparison.Ordinal);
+    }
 }

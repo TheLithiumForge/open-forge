@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using OpenForge.Cli.Core.Commands.Shared.WorkspaceAdoption.Models;
 using OpenForge.Cli.Core.Framework.Mutation.Models.Filesystem.Files;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
@@ -19,7 +20,10 @@ internal sealed record UpdateWorkspaceAdoptionDocumentBuild(
     IReadOnlyDictionary<string, byte[]> TargetBytes,
     IReadOnlyDictionary<string, FileStateSnapshot> OriginalSnapshots,
     IReadOnlyList<UpdateMigrationPlan> Migrations,
-    string? Cause);
+    string? Cause)
+{
+    internal IReadOnlySet<string> SkippedPaths { get; init; } = ImmutableHashSet<string>.Empty;
+}
 
 internal sealed record UpdateWorkspaceAdoptionLocalSource(
     SourceLogicalSource? Source,

@@ -72,7 +72,7 @@ public sealed class IndexProjectionBuilderTests
             Selection = compatibleSelection,
             Regions = [IndexProjectionRegionInput.FromDocument(
                 compatibleRoot,
-                new MarkdownDocumentParser().Parse(OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale")))],
+                new MarkdownDocumentParser().Parse(OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry)))],
             Metadata = [new GeneratedNavigationMetadata(
                 alpha,
                 SourceAuthoredMetadataFacts.Complete("Alpha", ["Docs"]))],
@@ -163,7 +163,7 @@ public sealed class IndexProjectionBuilderTests
             Selection = selection,
             Regions = [IndexProjectionRegionInput.FromDocument(
                 root,
-                new MarkdownDocumentParser().Parse(OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale")))],
+                new MarkdownDocumentParser().Parse(OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry)))],
             Metadata =
             [
                 new GeneratedNavigationMetadata(
@@ -197,7 +197,6 @@ public sealed class IndexProjectionBuilderTests
     [InlineData(GeneratedNavigationRegionUnavailableReason.TopologyUnsafe, IndexFindingCode.TargetUnsafe)]
     [InlineData(GeneratedNavigationRegionUnavailableReason.MetadataUnavailable, IndexFindingCode.MetadataIncomplete)]
     [InlineData(GeneratedNavigationRegionUnavailableReason.MetadataInvalid, IndexFindingCode.MetadataUnsafe)]
-    [InlineData(GeneratedNavigationRegionUnavailableReason.MetadataUnrepresentable, IndexFindingCode.MetadataUnsafe)]
     [InlineData(GeneratedNavigationRegionUnavailableReason.DestinationUnsafe, IndexFindingCode.TargetUnsafe)]
     [InlineData(GeneratedNavigationRegionUnavailableReason.DestinationConflict, IndexFindingCode.TargetUnsafe)]
     [InlineData(GeneratedNavigationRegionUnavailableReason.ProjectionUnavailable, IndexFindingCode.ProjectionIncomplete)]
@@ -233,7 +232,7 @@ public sealed class IndexProjectionBuilderTests
             parser.Parse(OpenForgeDocumentSeed.GeneratedEntries("- none - No entries - #Empty")));
         var unparseable = IndexProjectionRegionInput.FromDocument(
             source,
-            parser.Parse(OpenForgeDocumentSeed.GeneratedEntries("- stale generated body")));
+            parser.Parse(OpenForgeDocumentSeed.GeneratedEntries("- [Broken row](stale.md) #Old")));
         var missing = IndexProjectionRegionInput.FromDocument(
             source,
             parser.Parse("# Root\n"));
@@ -290,8 +289,8 @@ public sealed class IndexProjectionBuilderTests
     [Trait("Feature", "index-command"), Trait("Evidence", "Unit")]
     [InlineData(FileReadState.Complete, null, null)]
     [InlineData(FileReadState.Missing, IndexFindingCode.TargetChanged, IndexFindingCode.TargetChanged)]
-    [InlineData(FileReadState.InvalidEncoding, IndexFindingCode.TargetUnsafe, IndexFindingCode.MetadataUnsafe)]
-    [InlineData(FileReadState.InvalidSyntax, IndexFindingCode.TargetUnsafe, IndexFindingCode.MetadataUnsafe)]
+    [InlineData(FileReadState.InvalidEncoding, IndexFindingCode.MetadataSkipped, IndexFindingCode.MetadataSkipped)]
+    [InlineData(FileReadState.InvalidSyntax, IndexFindingCode.MetadataSkipped, IndexFindingCode.MetadataSkipped)]
     [InlineData(FileReadState.AccessDenied, IndexFindingCode.ProjectionIncomplete, IndexFindingCode.MetadataIncomplete)]
     [InlineData(FileReadState.InputOutputFailure, IndexFindingCode.ProjectionIncomplete, IndexFindingCode.MetadataIncomplete)]
     [InlineData(FileReadState.Cancelled, IndexFindingCode.Interrupted, IndexFindingCode.Interrupted)]
@@ -320,7 +319,7 @@ public sealed class IndexProjectionBuilderTests
         var formation = Formation([child, root]);
         var selection = Selection(formation, root);
         var document = new MarkdownDocumentParser().Parse(
-            OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"));
+            OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry));
         var assembly = new IndexProjectionAssembly
         {
             Formation = formation,
@@ -346,7 +345,7 @@ public sealed class IndexProjectionBuilderTests
                 formation: formation),
             projectedRegion.Source);
         Assert.Equal(IndexLogicalSourceScope.Detached, projectedRegion.Source.Scope);
-        Assert.Null(projectedRegion.BeforeEntryCount);
+        Assert.Equal(1, projectedRegion.BeforeEntryCount);
         Assert.Equal(1, projectedRegion.ExpectedEntryCount);
         Assert.Equal("- [Child](child.md) - #Docs", Assert.Single(region.Entries).Line);
         Assert.Throws<ArgumentException>(() => new IndexProjectionFormation(
@@ -368,69 +367,6 @@ public sealed class IndexProjectionBuilderTests
     }
 
     [Trait("Boundary", "Processing")]
-    [Fact(DisplayName = "Index projection converts only typed ordinary malformed metadata beside an independent update")]
-    [Trait("Feature", "index-command"), Trait("Evidence", "Unit")]
-    public void TypedOrdinaryMalformedMetadataBecomesSkippedOnlyWithAnIndependentUpdate()
-    {
-        var safeRoot = Source(RootPath, SourceDocumentForm.CanonicalEntrypoint);
-        var safeChild = Source(".agents/root/safe.md", SourceDocumentForm.Markdown);
-        var skippedRoot = Source(".agents/skipped/_skipped.md", SourceDocumentForm.CanonicalEntrypoint);
-        var skippedChild = Source(".agents/skipped/bad.md", SourceDocumentForm.Markdown);
-        var formation = Formation([safeChild, safeRoot, skippedChild, skippedRoot]);
-        var selection = Selection(formation, safeRoot, skippedRoot);
-        var metadataFinding = new IndexFinding(
-            IndexFindingCode.MetadataUnsafe,
-            sourceOccurrence: null,
-            source: IndexLogicalSourceProjector.Project(skippedChild, formation),
-            cause: "The authored metadata is invalid.",
-            candidates: [])
-        {
-            Details = new IndexFindingDetails
-            {
-                ParentPath = skippedRoot.Identity.CanonicalBasePath,
-                MetadataProblem = IndexMetadataProblem.Invalid,
-            },
-        };
-        var parser = new MarkdownDocumentParser();
-
-        var result = new IndexProjectionBuilder().Form(new IndexProjectionAssembly
-        {
-            Formation = formation,
-            Selection = selection,
-            Regions =
-            [
-                IndexProjectionRegionInput.FromDocument(
-                    safeRoot,
-                    parser.Parse(OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))),
-                IndexProjectionRegionInput.FromDocument(
-                    skippedRoot,
-                    parser.Parse(OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))),
-            ],
-            Metadata =
-            [
-                new GeneratedNavigationMetadata(
-                    safeChild,
-                    SourceAuthoredMetadataFacts.Complete("Safe", ["Docs"])),
-                new GeneratedNavigationMetadata(
-                    skippedChild,
-                    SourceAuthoredMetadataFacts.WithoutValues(SourceAuthoredMetadataState.Malformed)),
-            ],
-            Readiness = new IndexProjectionReadiness(IndexTestData.Layout(), [], []),
-            MetadataFindings = [metadataFinding],
-        });
-
-        Assert.False(result.IsComplete);
-        Assert.True(result.IsExecutable);
-        Assert.Equal(IndexFindingCode.MetadataSkipped, Assert.Single(result.Findings).Code);
-        Assert.Equal(
-            GeneratedNavigationRegionState.Available,
-            result.Projection.Regions.Single(region => region.CanonicalPath == RootPath).State);
-        Assert.Equal(
-            GeneratedNavigationRegionState.Unavailable,
-            result.Projection.Regions.Single(region => region.CanonicalPath == skippedRoot.Identity.CanonicalBasePath).State);
-    }
-
-    [Trait("Boundary", "Processing")]
     [Fact(DisplayName = "Index projected closure targets retain shared rooted source facts")]
     [Trait("Feature", "index-command"), Trait("Evidence", "Unit")]
     public void RootedProjectedRegionRetainsSharedLogicalSourceProjection()
@@ -445,7 +381,7 @@ public sealed class IndexProjectionBuilderTests
             Selection = Selection(formation, root),
             Regions = [IndexProjectionRegionInput.FromDocument(
                 root,
-                new MarkdownDocumentParser().Parse(OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale")))],
+                new MarkdownDocumentParser().Parse(OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry)))],
             Metadata = [new GeneratedNavigationMetadata(
                 child,
                 SourceAuthoredMetadataFacts.Complete("Child", ["Docs"]))],

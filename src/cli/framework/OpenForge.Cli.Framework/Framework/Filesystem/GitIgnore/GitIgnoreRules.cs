@@ -1,16 +1,42 @@
 using System.Collections.Immutable;
 using System.Text;
-using OpenForge.Cli.Core.Commands.Route.Inspect.Shared.MatchingFiles.Models;
 using OpenForge.Cli.Core.Framework.Documents.Shared.Applicability;
+using OpenForge.Cli.Core.Framework.Filesystem.GitIgnore.Models;
 
-namespace OpenForge.Cli.Core.Commands.Route.Inspect.Shared.MatchingFiles;
+namespace OpenForge.Cli.Core.Framework.Filesystem.GitIgnore;
 
-internal static class RouteInspectIgnoreRules
+internal static class GitIgnoreRules
 {
-    internal static RouteInspectIgnoreParseResult Parse(string baseDirectory, IEnumerable<string> lines, CancellationToken cancellationToken = default)
+    private const string FileName = ".gitignore";
+
+    /// <summary>Reads the rules of the <c>.gitignore</c> file directly in one folder. A missing or linked file has none.</summary>
+    internal static GitIgnoreParseResult ReadFolder(string physicalFolder, string baseDirectory, CancellationToken cancellationToken = default)
+    {
+        var path = Path.Combine(physicalFolder, FileName);
+        try
+        {
+            if ((File.GetAttributes(path) & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0) return new([], 0);
+        }
+        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return new([], 0);
+        }
+
+        using var reader = new StreamReader(path, new UTF8Encoding(false, true), detectEncodingFromByteOrderMarks: false);
+        var lines = new List<string>();
+        while (reader.ReadLine() is { } line)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            lines.Add(lines.Count == 0 ? line.TrimStart('\uFEFF') : line);
+        }
+
+        return Parse(baseDirectory, lines, cancellationToken);
+    }
+
+    internal static GitIgnoreParseResult Parse(string baseDirectory, IEnumerable<string> lines, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var rules = ImmutableArray.CreateBuilder<RouteInspectIgnoreRule>();
+        var rules = ImmutableArray.CreateBuilder<GitIgnoreRule>();
         var skipped = 0;
         foreach (var original in lines)
         {
@@ -73,12 +99,12 @@ internal static class RouteInspectIgnoreRules
             rules.Add(new(baseDirectory, pattern, include, directoryOnly));
         }
 
-        var result = new RouteInspectIgnoreParseResult(rules.ToImmutable(), skipped);
+        var result = new GitIgnoreParseResult(rules.ToImmutable(), skipped);
         cancellationToken.ThrowIfCancellationRequested();
         return result;
     }
 
-    internal static bool IsIncluded(IEnumerable<RouteInspectIgnoreRule> rules, string path, bool isDirectory, CancellationToken cancellationToken = default)
+    internal static bool IsIncluded(IEnumerable<GitIgnoreRule> rules, string path, bool isDirectory, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var included = true;

@@ -4,6 +4,24 @@ namespace OpenForge.Cli.Core.Framework.Documents.Shared.Entries;
 
 internal static class MarkdownEntryRowFormatter
 {
+    /// <summary>
+    /// Writes any description as the label of one row, with its brackets escaped.
+    /// <see cref="MarkdownEntryRowParser"/> reads the same one-line text back.
+    /// </summary>
+    internal static string FormatLabel(string description)
+        => ToOneLine(description)
+            .Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("[", "\\[", StringComparison.Ordinal)
+            .Replace("]", "\\]", StringComparison.Ordinal);
+
+    /// <summary>Joins the words of a description with single spaces, so line breaks and tabs disappear.</summary>
+    internal static string ToOneLine(string description)
+    {
+        ArgumentNullException.ThrowIfNull(description);
+        var printable = string.Concat(description.Select(character => char.IsControl(character) ? ' ' : character));
+        return string.Join(' ', printable.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+    }
+
     internal static string FormatApplyToSuffix(IEnumerable<ApplyToPattern> patterns)
     {
         ArgumentNullException.ThrowIfNull(patterns);

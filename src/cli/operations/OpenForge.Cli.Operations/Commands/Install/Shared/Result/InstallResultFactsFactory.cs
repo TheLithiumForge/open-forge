@@ -230,6 +230,7 @@ internal static class InstallResultFactsFactory
             Source = evidence.Payload is { } payload
                 ? new InstallSource(payload.InventoryFingerprint, payload.Assets.Length)
                 : null,
+            SkippedPages = evidence.IntendedState?.SkippedPages ?? [],
             Classification = Classification(managementState),
             Footprint = evidence.IntendedState is { } intended
                 ? new InstallFootprint(

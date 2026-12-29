@@ -218,7 +218,7 @@ internal sealed class RouteMoveIntegrationWorkspace : IDisposable
             case "orphan-overwrite":
                 DeleteFile(LeafPath);
                 return;
-            case "ambiguous-route":
+            case "page-beside-catalogue":
                 WriteText(".agents/guidance/index.md", Entrypoint("Guidance compatibility", "- none - No entries - #Empty"));
                 return;
             case "identity-collision":

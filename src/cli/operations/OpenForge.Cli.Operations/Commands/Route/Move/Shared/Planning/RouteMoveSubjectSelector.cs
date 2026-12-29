@@ -189,7 +189,9 @@ internal sealed partial class RouteMoveSubjectSelector(
                     RouteMoveFindingCode.InvalidSubject,
                     CliSemanticStatus.Invalid,
                     source.Identity.CanonicalBasePath,
-                    "Route Move accepts routed ordinary Markdown leaves and recognized entrypoint categories only."));
+                    source.Base.Form == SourceDocumentForm.Loader
+                        ? "The Loader cannot be moved."
+                        : "Route Move accepts routed ordinary Markdown leaves and recognized entrypoint categories only."));
         }
 
         return new RouteMoveSubjectDiscoveryResult(

@@ -121,26 +121,12 @@ public sealed class RouteCreatePlanningIntegrationTests
     }
 
     [Trait("Boundary", "OS")]
-    [Theory(DisplayName = "Route Create planning blocks missing or ambiguous parents before effects"), Trait("Feature", "route-create"), Trait("Evidence", "IntegrationBehavior")]
-    [InlineData(false, (int)RouteCreateFindingCode.ParentMissing)]
-    [InlineData(true, (int)RouteCreateFindingCode.RouteAmbiguous)]
-    public async Task PlanningBlocksMissingOrAmbiguousParents(
-        bool seedAmbiguousParent,
-        int expectedFindingValue)
+    [Fact(DisplayName = "Route Create planning blocks a missing parent before effects"), Trait("Feature", "route-create"), Trait("Evidence", "IntegrationBehavior")]
+    public async Task PlanningBlocksMissingParent()
     {
-        using var workspace = RouteCreateIntegrationWorkspace.Create(
-            seedAmbiguousParent
-                ? "route-create-parent-ambiguous"
-                : "route-create-parent-missing");
+        using var workspace = RouteCreateIntegrationWorkspace.Create("route-create-parent-missing");
         workspace.SeedBase();
-        if (seedAmbiguousParent)
-        {
-            workspace.SeedAmbiguousParent();
-        }
-        else
-        {
-            workspace.RemoveParent();
-        }
+        workspace.RemoveParent();
 
         var before = workspace.SnapshotHashes();
         var build = await new RouteCreatePlanBuilder().BuildAsync(
@@ -150,7 +136,7 @@ public sealed class RouteCreatePlanningIntegrationTests
         Assert.Null(build.Plan);
         Assert.Contains(
             build.Formation.Findings,
-            finding => finding.Code == (RouteCreateFindingCode)expectedFindingValue);
+            finding => finding.Code == RouteCreateFindingCode.ParentMissing);
         Assert.Equal(before, workspace.SnapshotHashes());
     }
 

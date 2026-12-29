@@ -13,7 +13,7 @@ Use the [Route rules](../_route.md#shared-rules) for [source selection](../_rout
 
 ## Workspace Layout
 
-Route Remove accepts eligible content in the selected layout and exact eligible descendants of an available outside registration. Unlisted registrations and recognized compatibility anchors retain bounded maintenance without relisting. Outside identities keep their exact `./path` form, and outside `SKILL.md` is ordinary Markdown. Protect every registered directory, containing ancestor and canonical or recognized root entrypoint, including absent targets and entrypoints selected through overwrites. Category exclusions retain actual directory coordinates.
+Route Remove accepts eligible content in the selected layout and exact eligible descendants of an available outside registration. Unlisted registrations and recognized compatibility anchors retain bounded maintenance without relisting. Outside identities keep their exact `./path` form, and outside `SKILL.md` is ordinary Markdown. Protect every registered directory, containing ancestor and the folder's entrypoint, including an absent canonical one and an entrypoint selected through its overwrite. Another file with an entrypoint name beside it is an ordinary page. While the folder has no entrypoint, protect every recognized name, because it may have been the entrypoint. Category exclusions retain actual directory coordinates.
 
 ## Link scope
 

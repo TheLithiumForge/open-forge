@@ -167,7 +167,7 @@ public sealed class DiagnosisOwnershipIntegrationTests
                 tags: ["Docs"],
                 body: $"\n{OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
                 {
-                    Entries = "- stale",
+                    Entries = OpenForgeDocumentSeed.StaleEntry,
                     Prefix = "# Docs",
                 })}"));
         workspace.WriteText(

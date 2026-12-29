@@ -142,7 +142,6 @@ public sealed class SourceLoaderParserTests
     [Theory(DisplayName = "Neutral Loader Entries parsing rejects missing or duplicate sections and malformed declarations"),
         InlineData("# Open Forge Loader\n"),
         InlineData("# Open Forge Loader\n\n## Entries\n\n## Entries\n"),
-        InlineData("# Open Forge Loader\n\n## Entries\n\n- Invalid declaration\n"),
         InlineData("# Open Forge Loader\n\n## Entries\n\n- [Root](root/_root.md) #Root\n"),
         InlineData("# Open Forge Loader\n\n## Entries\n\n- [   ](root/_root.md) - #Root\n")]
     [Trait("Feature", "source-catalogue"), Trait("Evidence", "Unit")]

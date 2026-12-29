@@ -398,12 +398,10 @@ concrete destination. Automatic generated-navigation effects then add:
 
 Apply the [Route navigation rules](../_route.md#generated-navigation) to these changes.
 
-If existing children lack metadata needed for the intended generated region, the
-complete initialization cannot finish before writes. When the child identities
-and authority are safe but the required metadata coverage is unavailable, the
-result is `incomplete`. An unsafe or ambiguous child boundary remains `blocked`.
-The command does not omit existing children or invent fallback metadata to make
-creation succeed.
+An existing child without metadata is listed by its source ID until Index
+completes it. A child whose metadata can't be read keeps the row it has and never
+stops the initialization. An unsafe or ambiguous child boundary remains `blocked`.
+Init never changes an existing child.
 
 ## Planning And Effects
 

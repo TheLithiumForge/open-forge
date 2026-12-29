@@ -29,7 +29,7 @@ public sealed class WorkspaceRuntimeAbsenceTests
         const string catalogue = SourceLogicalPath.AgentsRoot + "/" + RootDirectory + "/" + CatalogueFile;
         workspace.CreateFile(catalogue, OpenForgeDocumentSeed.Metadata("Root", ["Docs"], OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
         {
-            Entries = scenario == NoOpScenario ? $"- [Child]({ChildFile}) - #Docs" : "- stale",
+            Entries = scenario == NoOpScenario ? $"- [Child]({ChildFile}) - #Docs" : OpenForgeDocumentSeed.StaleEntry,
             Prefix = "# Root",
         })));
         workspace.CreateFile(SourceLogicalPath.AgentsRoot + "/" + RootDirectory + "/" + ChildFile, OpenForgeDocumentSeed.Metadata("Child", ["Docs"], "# Child\n"));

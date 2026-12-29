@@ -68,7 +68,7 @@ internal sealed class RemoveNavigationPlanner
             return new RemoveNavigationPlanningOutcome.Available(RemoveNavigationPlan.Empty);
         }
 
-        if (catalogue.Issues.Count != 0)
+        if (catalogue.Issues.Any(issue => !issue.LeavesFilesUsable))
         {
             return new RemoveNavigationPlanningOutcome.Unavailable(
                 $"The {layout.MainRoot} source catalogue contains unresolved candidates, so generated navigation cannot be projected safely.");

@@ -119,7 +119,7 @@ public sealed class GeneratedNavigationSkillProjectionTests
         Assert.Equal(GeneratedNavigationRegionState.Unavailable, region.State);
         Assert.Empty(region.Entries);
         Assert.Null(region.Change);
-        Assert.Contains("requires complete authored", region.Cause, StringComparison.Ordinal);
+        Assert.Contains(metadataState == "absent" ? "requires complete authored" : skill.Identity.CanonicalBasePath, region.Cause, StringComparison.Ordinal);
     }
 
     private static GeneratedNavigationProjectionRequest Request(
@@ -131,7 +131,8 @@ public sealed class GeneratedNavigationSkillProjectionTests
         return new GeneratedNavigationProjectionRequest(
             formation: GeneratedNavigationTestData.Formation(topology, sources),
             regions: regions,
-            metadata: metadata);
+            metadata: metadata)
+        { RequireReadableMetadata = true };
     }
 
     private static SourceRouteNode Node(

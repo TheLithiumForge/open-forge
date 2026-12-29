@@ -83,7 +83,8 @@ internal sealed partial class RouteMoveNavigationPlanner(
                 document.Region.Source,
                 _markdownParser.Parse(document.Text))),
             metadata,
-            sharing.Sharing);
+            sharing.Sharing)
+        { AddMissingEntries = true };
         var regions = ProjectRegions(documents, projectionRequest);
         var unavailable = regions.FirstOrDefault(region =>
             region.Projection.State != GeneratedNavigationRegionState.Available);

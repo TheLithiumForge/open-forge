@@ -10,7 +10,7 @@ using OpenForge.Cli.Core.Framework.Sources.Reading;
 
 namespace OpenForge.Cli.Core.Framework.Sources.Routing;
 
-internal sealed class SourceRouteFactsResolver
+internal sealed class SourceRouteFactsResolver(bool reportMissingEntriesSeparately = false)
 {
     internal async ValueTask<SourceRouteFacts> ResolveAsync(
         SourceRouteFactsRequest request,
@@ -102,7 +102,7 @@ internal sealed class SourceRouteFactsResolver
 
                 var loaderContents = read.Read?.Value
                     ?? throw new InvalidOperationException("A complete Loader read requires a value.");
-                var parsed = SourceLoaderEntriesParser.Parse(catalogue.Layout, loaderContents);
+                var parsed = SourceLoaderEntriesParser.Parse(new SourceContentRoots(catalogue.Layout), loaderContents, reportMissingEntriesSeparately);
                 if (parsed.State == SourceLoaderEntriesParseState.Malformed)
                 {
                     var parseCause = parsed.Cause

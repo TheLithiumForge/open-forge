@@ -269,30 +269,21 @@ public sealed class RouteListSelectionResolverIntegrationTests
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Route-list selection blocks a structurally ambiguous route")]
+    [Fact(DisplayName = "Route-list selection resolves a catalogue beside a page with another catalogue name")]
     [Trait("Feature", "route-list"), Trait("Evidence", "Integration")]
-    public async Task AmbiguousRouteIsBlocked()
+    public async Task CatalogueBesideAnotherCatalogueNameResolves()
     {
         using var workspace = RouteListSelectionIntegrationWorkspace.Create();
         workspace.WriteLoader("- [Root](root/_root.md) - #Root");
         workspace.Write(".agents/root/_root.md", "root");
-        workspace.Write(".agents/ambiguous/_ambiguous.md", "ambiguous");
-        workspace.Write(".agents/ambiguous/index.md", "ambiguous compatibility entrypoint");
-        var source = workspace.Source(
-            "ambiguous",
-            ".agents/ambiguous/_ambiguous.md",
-            RouteListSourceKind.Entrypoint,
-            isRouteAmbiguous: true);
+        workspace.Write(".agents/topic/_topic.md", "topic");
+        workspace.Write(".agents/topic/index.md", "page");
 
-        var result = await ResolveAsync(
-            workspace,
-            ".agents/ambiguous/_ambiguous.md");
+        var result = await ResolveAsync(workspace, ".agents/topic/_topic.md");
 
-        Assert.Equal(RouteListSelectionResolutionState.Blocked, result.State);
-        Assert.Equal(source.CanonicalPath, result.Selection.AttemptedPath);
-        Assert.Null(result.Selection.ResolvedId);
-        Assert.Empty(result.SelectedSources);
-        Assert.Equal(RouteListFindingCode.RouteAmbiguous, Assert.Single(result.Issues).Code);
+        Assert.Equal(RouteListSelectionResolutionState.Resolved, result.State);
+        Assert.Equal("topic", result.Selection.ResolvedId);
+        Assert.Empty(result.Issues);
     }
 
     [Trait("Boundary", "OS")]

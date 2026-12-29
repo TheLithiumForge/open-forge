@@ -62,12 +62,12 @@
     "changes": [
       {
         "path": ".agents/alpha/_alpha.md",
-        "before": null,
+        "before": 1,
         "after": 1
       },
       {
         "path": ".agents/beta/_beta.md",
-        "before": null,
+        "before": 1,
         "after": 1
       }
     ],

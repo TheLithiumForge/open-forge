@@ -58,5 +58,9 @@
     "path": null,
     "disposition": "not-required"
   },
-  "next": null
+  "next": {
+    "kind": "command",
+    "command": "open-forge route include 'project/team notes' --workspace <workspace>",
+    "reason": "Apply the checked plan."
+  }
 }

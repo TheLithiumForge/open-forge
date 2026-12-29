@@ -77,10 +77,10 @@ public sealed class InstallRouteSharingIntegrationTests
         Assert.Equal(before, workspace.SnapshotHashes());
     }
 
-    [Fact(DisplayName = "A second recognized host does not bypass shared-entrypoint ambiguity")]
-    public async Task AmbiguousSharedEntrypointBlocksIndex()
+    [Fact(DisplayName = "An older catalogue name in a private folder is a private page, not a second catalogue")]
+    public async Task OlderNameBesideASharedCatalogueStaysPrivate()
     {
-        using var workspace = InstallOperationWorkspace.Create("index-sharing-ambiguous");
+        using var workspace = InstallOperationWorkspace.Create("index-sharing-older-name");
         Assert.Equal(CliSemanticStatus.Complete, (await Install(workspace, configure: false)).Status);
         const string extra = ".agents/memory/working/index.md";
         File.WriteAllText(workspace.Combine(extra), OpenForgeDocumentSeed.Metadata("Conflicting host", ["Memory"], "# Working\n\n## Entries\n"));
@@ -88,7 +88,7 @@ public sealed class InstallRouteSharingIntegrationTests
         {
             var before = workspace.SnapshotHashes();
             var result = await IndexOperationFactory.Create(workspace.LockStoreRoot).ExecuteAsync(new(workspace.Workspace, [], IndexMode.Apply), TestContext.Current.CancellationToken);
-            Assert.Equal(CliSemanticStatus.Blocked, result.Status);
+            Assert.Equal(CliSemanticStatus.Complete, result.Status);
             Assert.Equal(before, workspace.SnapshotHashes());
         }
         finally { File.Delete(workspace.Combine(extra)); }
@@ -206,7 +206,7 @@ public sealed class InstallRouteSharingIntegrationTests
     {
         using var workspace = InstallOperationWorkspace.Create("install-sharing-compatible");
         const string compatible = ".agents/memory/working/index.md";
-        workspace.WriteText(compatible, OpenForgeDocumentSeed.Metadata("Team working rules", ["Memory"], "# Working\n\n## Axioms\n\n- Team rule.\n\n## Entries\n\n- stale\n"));
+        workspace.WriteText(compatible, OpenForgeDocumentSeed.Metadata("Team working rules", ["Memory"], "# Working\n\n## Axioms\n\n- Team rule.\n\n## Entries\n\n- [Stale](stale.md) - #Old\n"));
         workspace.WriteText(PrivateNote, OpenForgeDocumentSeed.Metadata("Private note", ["Private"], "# Note\n"));
         var result = await Install(workspace, configure: true);
         Assert.Equal(CliSemanticStatus.Complete, result.Status);

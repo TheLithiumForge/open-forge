@@ -10,6 +10,7 @@ using OpenForge.Cli.Core.Framework.Ownership.Models.Document;
 using OpenForge.Cli.Core.Framework.Settings;
 using OpenForge.Cli.Core.Framework.Settings.Models.Document;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Framework.Sources.Inventory;
 using OpenForge.Cli.Core.Framework.Workspace.Models;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Framework.Recovery.Shared.Identity;
@@ -39,9 +40,9 @@ internal static class RemovePathSafety
         var basis = SourceOverwritePath.HasSuffix(path) ? SourceOverwritePath.ReadBasePath(path) : path;
         return layout.OutsideRoutes.Any(route => route.DirectoryPath.Equals(basis, StringComparison.OrdinalIgnoreCase)
             || route.DirectoryPath.StartsWith(basis + "/", StringComparison.OrdinalIgnoreCase)
+            || basis.Equals(route.CataloguePath, StringComparison.OrdinalIgnoreCase)
             || SourceLogicalPath.ReadParent(basis).Equals(route.DirectoryPath, StringComparison.OrdinalIgnoreCase)
-                && (SourceIdentity.IsRecognizedEntrypointPath(layout, basis)
-                    || SourceIdentity.IsRecognizedEntrypointPath(layout, basis.ToLowerInvariant())));
+                && SourceFolderCatalogue.IsOrWas(layout, route.DirectoryPath, basis, StringComparison.OrdinalIgnoreCase));
     }
 
     internal static bool ContainsGitMetadataSegment(string path)

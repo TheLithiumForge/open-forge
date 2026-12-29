@@ -180,17 +180,28 @@ internal sealed class IndexProjectionReader
             selection = new(selection.Selection, targets.DistinctBy(source => source.Identity.CanonicalBasePath).OrderBy(source => source.Identity.CanonicalBasePath, StringComparer.Ordinal), []);
         }
 
-        var projection = await _projectionBuilder.BuildAsync(
-                new IndexProjectionContext
-                {
-                    Formation = formation,
-                    Selection = selection,
-                    Reader = session.DocumentReader,
-                    Maintenance = intent,
-                    Policy = policy,
-                },
-                cancellationToken)
-            .ConfigureAwait(false);
+        var context = new IndexProjectionContext
+        {
+            Formation = formation,
+            Selection = selection,
+            Reader = session.DocumentReader,
+            Maintenance = intent,
+            Policy = policy,
+        };
+        var projection = await _projectionBuilder.BuildAsync(context, cancellationToken).ConfigureAwait(false);
+        var skipped = projection.Findings.Where(finding => finding.Code == IndexFindingCode.GeneratedRegionUnsafe)
+            .Select(finding => finding.Source?.Path).ToHashSet(StringComparer.Ordinal);
+        if (skipped.Count > 0)
+        {
+            // Index leaves these files alone, so their parent lists them by what they say on disk.
+            intent = intent with
+            {
+                Documents = intent.Documents.Where(item => !skipped.Contains(item.Key)).ToImmutableDictionary(StringComparer.Ordinal),
+                Metadata = [.. intent.Metadata.Where(item => !skipped.Contains(item.Path))],
+                Replacements = intent.Replacements.Where(item => !skipped.Contains(item.Key)).ToDictionary(),
+            };
+            projection = await _projectionBuilder.BuildAsync(context with { Maintenance = intent }, cancellationToken).ConfigureAwait(false);
+        }
         return IndexProjectionReadResult.Projected(projection with
         {
             LayoutRead = layoutRead,

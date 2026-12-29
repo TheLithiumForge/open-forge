@@ -56,5 +56,5 @@ internal static class IndexPhrases
 
     // @OpenForgeText index.phrase.skipped-because-authored-metadata-is-malformed
     internal static string FormatSkippedBecauseAuthoredMetadataIsMalformed(string pathText)
-        => $"Skipped {pathText} because its authored frontmatter metadata is malformed; other safe Entries sections may be updated.";
+        => $"Skipped {pathText} because its frontmatter is missing or invalid. Other Entries sections can still be updated.";
 }

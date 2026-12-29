@@ -58,8 +58,7 @@ internal sealed class RouteListSelectionIntegrationWorkspace : IDisposable
         string canonicalPath,
         RouteListSourceKind kind = RouteListSourceKind.RoutedLeaf,
         string? physicalRelativePath = null,
-        string? overwritePath = null,
-        bool isRouteAmbiguous = false)
+        string? overwritePath = null)
     {
         var physicalPath = _temporary.Combine(physicalRelativePath ?? canonicalPath);
         var form = ReadForm(canonicalPath, kind);
@@ -101,7 +100,7 @@ new SourceLogicalIdentity(SourceIdentity.DeriveId(DefaultWorkspaceLayout, baseDo
             metadata,
             sourceKind,
             overwrite,
-            isRouteAmbiguous);
+            isRouteAmbiguous: false);
         if (!string.Equals(id, source.Id, StringComparison.Ordinal))
         {
             throw new ArgumentException("The source ID must match its canonical path identity.", nameof(id));

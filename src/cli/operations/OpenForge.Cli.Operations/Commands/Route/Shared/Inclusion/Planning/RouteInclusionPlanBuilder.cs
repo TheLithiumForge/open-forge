@@ -17,8 +17,11 @@ using OpenForge.Cli.Core.Framework.Settings.Shared.Mutation;
 using OpenForge.Cli.Core.Framework.Settings.Shared.Observation;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Inventory;
+using OpenForge.Cli.Core.Framework.Sources.Loading;
 using OpenForge.Cli.Core.Framework.Sources.Metadata;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
+using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
+using OpenForge.Cli.Core.Framework.Sources.Models.Metadata;
 using OpenForge.Cli.Core.Framework.Sources.Routing;
 using OpenForge.Cli.Core.Framework.Sources.Models.Routing;
 using OpenForge.Cli.Core.Framework.Sources.Shared.Destinations;
@@ -86,6 +89,9 @@ internal sealed class RouteInclusionPlanBuilder
         }).ToArray();
         if (include && matching.Length > 1)
             throw RouteInclusionTargetResolver.Invalid(request, "Several loader rows list this target. Exclude it, then include it again with the intended metadata.");
+        var targetSnapshot = target.DirectoryRead?.CatalogueSnapshot;
+        if (include && !folder)
+            targetSnapshot = await RouteInclusionTargetResolver.ReadAsync(request.Workspace, path, token).ConfigureAwait(false);
         var before = matching.Length == 0 ? null : string.Join("\n", matching);
         string? after = null;
         if (include && external)
@@ -93,8 +99,13 @@ internal sealed class RouteInclusionPlanBuilder
             MarkdownEntryRow? existing = null;
             if (matching.Length > 0) MarkdownEntryRowParser.TryParse(matching[0], out existing, out _);
             var rowRequest = request;
-            if (folder && existing is null && request.Description is null)
-                rowRequest = request with { Description = RouteInclusionFolderPlanner.Document(target, layoutRead).Metadata.Description };
+            if (existing is null && request.Description is null)
+            {
+                var description = ReadDescription(path, targetSnapshot);
+                if (description is null && folder)
+                    description = RouteInclusionFolderPlanner.Document(target, layoutRead).Metadata.Description;
+                rowRequest = request with { Description = description };
+            }
             after = MergeRow(layout, rowRequest, path, existing);
             if (existing is not null && SameFields(request, existing)) after = matching[0];
         }
@@ -117,13 +128,9 @@ internal sealed class RouteInclusionPlanBuilder
         observations.Add(settingsSnapshot);
         PlannedFileChange? catalogueChange = null;
         if (include && folder)
-        {
             catalogueChange = RouteInclusionFolderPlanner.PlanCatalogue(target, layoutRead, intendedLayout);
-            observations.Add(target.DirectoryRead?.CatalogueSnapshot
-                ?? throw new IOException("Folder inclusion requires its initial catalogue snapshot."));
-        }
-        else if (include)
-            observations.Add(await RouteInclusionTargetResolver.ReadAsync(request.Workspace, path, token).ConfigureAwait(false));
+        if (include)
+            observations.Add(targetSnapshot ?? throw new IOException("Include requires its initial target snapshot."));
         var intendedLoader = loader.Bytes;
         if (!(include && external && matching.Length > 0 && after == matching[0])
             && (include || matching.Length > 0))
@@ -204,6 +211,8 @@ internal sealed class RouteInclusionPlanBuilder
             After = after,
             RegisteredBefore = registered,
             RegisteredAfter = external && include,
+            HasUnlistedDocuments = include && folder && await HasUnlistedDocumentsAsync(intendedLayout, target,
+                catalogueChange?.IntendedBytes ?? targetSnapshot?.Bytes ?? [], token).ConfigureAwait(false),
             NoOp = noOp,
             Verified = noOp,
             Recovery = noOp ? RouteInclusionRecoveryState.NotRequired : RouteInclusionRecoveryState.NotCreated,
@@ -226,6 +235,23 @@ internal sealed class RouteInclusionPlanBuilder
         });
     }
 
+    // Include leaves the folder's documents alone, so listing them is a separate step.
+    private static async ValueTask<bool> HasUnlistedDocumentsAsync(
+        WorkspaceLayout layout, RouteInclusionTarget target, ImmutableArray<byte> catalogue, CancellationToken token)
+    {
+        var folder = await new SourceCatalogueReader().ReadAsync(new SourceCatalogueRequest(layout, [target.Path]), token).ConfigureAwait(false);
+        var text = Encoding.UTF8.GetString(catalogue.AsSpan());
+        var listed = SourceGeneratedEntriesParser.Parse(new MarkdownDocumentParser().Parse(text)).Entries
+            .Select(entry => SourceGeneratedDestinationResolver.Resolve(layout, target.LoaderPath, isLoader: false, entry.Destination))
+            .OfType<string>().Select(DirectChild).ToHashSet(StringComparer.Ordinal);
+        return folder.Sources.Select(source => source.Identity.CanonicalBasePath)
+            .Where(path => path != target.LoaderPath)
+            .Any(path => !listed.Contains(DirectChild(path)));
+
+        string DirectChild(string path)
+            => path.StartsWith(target.Path + "/", StringComparison.Ordinal) ? path[(target.Path.Length + 1)..].Split('/')[0] : path;
+    }
+
     private static RouteInclusionEffectKind EffectKind(PlannedFileChange change, FileStateSnapshot loader, FileStateSnapshot settings)
     {
         if (change.LogicalPath == loader.LogicalPath) return RouteInclusionEffectKind.LoaderEntries;
@@ -233,24 +259,33 @@ internal sealed class RouteInclusionPlanBuilder
         return RouteInclusionEffectKind.Catalogue;
     }
 
+    private static string? ReadDescription(string path, FileStateSnapshot? snapshot)
+    {
+        if (snapshot?.Kind != FileExpectationKind.File || !path.EndsWith(SourceFormClassifier.MarkdownExtension, StringComparison.OrdinalIgnoreCase))
+            return null;
+        string text;
+        try { text = StrictUtf8.GetString(snapshot.Bytes.AsSpan()); }
+        catch (DecoderFallbackException) { return null; }
+        var document = new MarkdownDocumentParser().Parse(text);
+        var facts = new SourceAuthoredMetadataParser().Parse(document, SourceDocumentForm.Markdown);
+        return facts.State == SourceAuthoredMetadataState.Malformed ? null : facts.ObservedDescription;
+    }
+
     private static bool SameFields(RouteInclusionRequest request, MarkdownEntryRow row)
-        => (request.Description is null || EncodeDescription(request.Description) == row.Description)
+        => (request.Description is null || MarkdownEntryRowFormatter.ToOneLine(request.Description) == row.Description)
             && (request.Tags is null || request.Tags.Value.SequenceEqual(row.Tags))
             && (request.ApplyTo is null || request.ApplyTo.Value.Select(pattern => pattern.Text).SequenceEqual(row.ApplyTo.Select(pattern => pattern.Text)));
 
     private static string MergeRow(WorkspaceLayout layout, RouteInclusionRequest request, string path, MarkdownEntryRow? existing)
     {
-        if (request.Description is null && existing is null)
-            throw RouteInclusionTargetResolver.Invalid(request, "Supply --description for a new loader row.");
-        var description = request.Description is { } supplied ? EncodeDescription(supplied) : existing?.Description;
+        var description = request.Description ?? existing?.Description
+            ?? throw RouteInclusionTargetResolver.Invalid(request, "Supply --description for a new loader row.");
         var tags = request.Tags is { } suppliedTags ? suppliedTags.ToArray() : existing?.Tags ?? [];
         var patterns = request.ApplyTo is { } suppliedPatterns ? suppliedPatterns.ToArray() : existing?.ApplyTo ?? [];
         var destination = SourceDestinationEncoder.EncodePath(Path.GetRelativePath(
             Path.GetFullPath(layout.MainRoot, request.Workspace.LexicalRoot),
             Path.GetFullPath(path, request.Workspace.LexicalRoot)).Replace('\\', '/'));
         var suffix = tags.Count == 0 ? string.Empty : $" - {string.Join(' ', tags.Select(tag => $"#{tag}"))}";
-        return $"- [{description}]({destination}){suffix}{MarkdownEntryRowFormatter.FormatApplyToSuffix(patterns)}";
+        return $"- [{MarkdownEntryRowFormatter.FormatLabel(description)}]({destination}){suffix}{MarkdownEntryRowFormatter.FormatApplyToSuffix(patterns)}";
     }
-
-    private static string EncodeDescription(string value) => value.Replace("\\", "\\\\", StringComparison.Ordinal);
 }

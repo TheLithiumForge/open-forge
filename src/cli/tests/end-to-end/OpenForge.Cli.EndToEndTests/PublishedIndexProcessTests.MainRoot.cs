@@ -30,7 +30,7 @@ public sealed partial class PublishedIndexProcessTests
     private const string ReferenceDescription = "Workshop references";
     private const string NestedDescription = "Nested procedures";
     private const string FixtureTag = "Docs";
-    private const string StaleEntries = "- stale";
+    private const string StaleEntries = OpenForgeDocumentSeed.StaleEntry;
     private const string NoteBody = "# Release checklist\r\n\r\nKeep the authored body.\r\n";
     private const string NativeBody = "# Workshop\r\n\r\nNative instructions stay exact.\r\n";
     private const string NativeRelativeRoot = "../../" + PublishedTokens.Layout.NativeSkillsPath;

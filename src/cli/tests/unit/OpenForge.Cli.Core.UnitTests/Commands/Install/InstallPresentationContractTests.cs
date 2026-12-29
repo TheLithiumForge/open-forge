@@ -35,7 +35,7 @@ public sealed class InstallPresentationContractTests
     public void NativeDataPreservesPropertyOrderAndNullableBoundaries()
     {
         AssertProperties<InstallData>(
-            nameof(InstallData.Layout), nameof(InstallData.Mode), nameof(InstallData.Force), nameof(InstallData.Automatic), nameof(InstallData.Classification), nameof(InstallData.Footprint), nameof(InstallData.LockPath), nameof(InstallData.Effects), nameof(InstallData.Source), nameof(InstallData.Lifecycle), nameof(InstallData.Verification), nameof(InstallData.Migrations), nameof(InstallData.Configuration), nameof(InstallData.Frontmatter));
+            nameof(InstallData.Layout), nameof(InstallData.Mode), nameof(InstallData.Force), nameof(InstallData.Automatic), nameof(InstallData.Classification), nameof(InstallData.Footprint), nameof(InstallData.LockPath), nameof(InstallData.Effects), nameof(InstallData.Source), nameof(InstallData.Lifecycle), nameof(InstallData.Verification), nameof(InstallData.Migrations), nameof(InstallData.Configuration), nameof(InstallData.Frontmatter), nameof(InstallData.SkippedPages));
         AssertProperties<InstallDataFootprint>("Files", "Directories", "Sections");
         AssertProperties<InstallDataSource>("InventoryFingerprint", "AssetCount");
         AssertProperties<InstallDataEffect>("Path", "Kind", "Action", "SourceAssetPath", "Outcome", "Residual");

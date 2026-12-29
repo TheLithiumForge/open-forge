@@ -34,13 +34,12 @@ public sealed class GeneratedNavigationFormationIntegrationTests
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Generated navigation formation keeps missing-Loader root ambiguity and missing-intermediate trees detached")]
+    [Fact(DisplayName = "Generated navigation formation keeps missing-Loader and missing-intermediate trees detached")]
     [Trait("Feature", "generated-navigation"), Trait("Evidence", "Integration")]
     public async Task MissingLoaderAndIntermediateDoNotInventTopology()
     {
         using var workspace = SourceIntegrationWorkspace.Create("generated-navigation-formation-detached");
         workspace.Write(".agents/root/_root.md", "# Root canonical\n");
-        workspace.Write(".agents/root/index.md", "# Root compatibility\n");
         workspace.Write(".agents/root/deep/leaf/_leaf.md", "# Detached leaf\n");
         var before = workspace.SnapshotHashes();
 
@@ -51,20 +50,14 @@ public sealed class GeneratedNavigationFormationIntegrationTests
         var detached = formation.Topology.FindByPath(".agents/root/deep/leaf/_leaf.md");
         Assert.NotNull(detached);
         Assert.Equal(SourceRouteParentState.None, detached.ParentState);
-        var ambiguity = Assert.Single(
-            formation.Ambiguities,
-            value => value.Kind == GeneratedNavigationFormationAmbiguityKind.RootEntrypoint);
-        Assert.Equal(".agents/root", ambiguity.Subject);
-        Assert.Equal(
-            [".agents/root/_root.md", ".agents/root/index.md"],
-            ambiguity.Candidates.Select(candidate => candidate.CanonicalPath));
+        Assert.Empty(formation.Ambiguities);
         Assert.Equal(before, workspace.SnapshotHashes());
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Generated navigation formation blocks multiple real recognized entrypoints for one Loader root folder")]
+    [Fact(DisplayName = "Generated navigation formation uses one catalogue for a Loader root folder and lists the other name as a page")]
     [Trait("Feature", "generated-navigation"), Trait("Evidence", "Integration")]
-    public async Task RealRootEntrypointAmbiguityAdmitsNoLoaderRoot()
+    public async Task OneCatalogueForALoaderRootFolder()
     {
         using var workspace = SourceIntegrationWorkspace.Create("generated-navigation-formation-root-ambiguity");
         workspace.Write(SourceLogicalPath.LoaderPath, "Loader body is irrelevant\n");
@@ -74,14 +67,10 @@ public sealed class GeneratedNavigationFormationIntegrationTests
 
         var formation = await ReadFormationAsync(workspace);
 
-        var ambiguity = Assert.Single(
-            formation.Ambiguities,
-            value => value.Kind == GeneratedNavigationFormationAmbiguityKind.RootEntrypoint);
-        Assert.Equal(".agents/root", ambiguity.Subject);
-        Assert.Equal(
-            [".agents/root/_root.md", ".agents/root/index.md"],
-            ambiguity.Candidates.Select(candidate => candidate.CanonicalPath));
-        Assert.Empty(formation.Topology.LoaderRootPaths);
+        Assert.Empty(formation.Ambiguities);
+        Assert.Equal([".agents/root/_root.md"], formation.Topology.LoaderRootPaths);
+        Assert.Equal([".agents/root/index.md"], formation.Topology.FindByPath(".agents/root/_root.md")?.ChildPaths);
+        Assert.Equal("root/index", formation.FindSource(".agents/root/index.md")?.Identity.AutomaticId);
         Assert.Equal(before, workspace.SnapshotHashes());
     }
 

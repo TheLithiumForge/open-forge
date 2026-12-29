@@ -63,7 +63,7 @@ public sealed class InstallOutsideRouteSetupIntegrationTests
     public async Task NotAsked(bool preview, bool automatic, bool installed)
     {
         using var workspace = InstallOperationWorkspace.Create(nameof(NotAsked));
-        if (installed) workspace.WriteText(WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.LoaderFileName, "# Authored loader\n");
+        if (installed) workspace.WriteText(WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.LoaderFileName, "# Open Forge Loader\n");
         var questions = new List<Question>();
         var interaction = Interaction(questions, DocsFolder) with
         {

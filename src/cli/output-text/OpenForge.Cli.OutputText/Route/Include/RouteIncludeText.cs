@@ -11,7 +11,8 @@ internal static class RouteIncludeText
     internal static string HelpBehavior() => """
         List an existing text file where it lives. The loader row controls when it loads.
         Include a folder outside the main root to register a maintained route.
-        Its canonical catalogue is created only when missing. An existing catalogue stays exact.
+        Include never edits the folder's documents. Run open-forge index afterwards to list them.
+        Include keeps an existing catalogue or creates _<folder>.md. Other pages such as index.md stay in place.
         An omitted field keeps its current value. An identical request changes nothing.
         Preview with --dry-run. Otherwise apply after checks, without a prompt.
         Existing target files keep their bytes.
@@ -27,8 +28,8 @@ internal static class RouteIncludeText
         Change that catalogue's frontmatter to change its description, tags or conditions.
         """;
     internal static string HelpMetadata() => """
-        Supply --description for a new file row outside .agents.
-        A new folder row defaults to the generic scaffold description.
+        A new row uses --description or the description in the Markdown file or folder catalogue.
+        If neither gives a description, folders use a default and files need --description.
         Metadata options change only the loader row, never the catalogue.
         Repeat --tag in the order to keep, with or without #. No tags means on demand.
         Repeat --apply-to for conditions using workspace-relative globs.
@@ -45,5 +46,6 @@ internal static class RouteIncludeText
     internal static string Before(string row) => $"Before: {row}";
     internal static string After(string row) => $"After: {row}";
     internal static string NoRow() => "(no row)";
+    internal static string UnlistedDocuments() => "The catalogue doesn't list all of the folder's documents yet. open-forge index lists them.";
     internal static string DryRun() => "No files were changed.";
 }

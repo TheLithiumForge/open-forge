@@ -74,10 +74,14 @@ internal static class RouteMoveWording
     internal static string InvalidSource(string reference)
         => global::OpenForge.Cli.OutputText.Route.Move.RouteMoveWording.InvalidSource(reference);
 
-    internal static string InvalidSubject(string reference, bool overwrite)
-        => overwrite
-            ? global::OpenForge.Cli.OutputText.Route.Move.RouteMovePhrases.FormatIsAnOverwriteFileMoveItsBaseFile($"{reference}")
-            : global::OpenForge.Cli.OutputText.Route.Move.RouteMovePhrases.FormatIsTheLoaderAndCannotBeMoved($"{reference}");
+    internal static string InvalidSubject(string reference, bool overwrite, string cause)
+    {
+        if (overwrite)
+            return global::OpenForge.Cli.OutputText.Route.Move.RouteMovePhrases.FormatIsAnOverwriteFileMoveItsBaseFile(reference);
+        return cause.Contains("Loader", StringComparison.Ordinal)
+            ? global::OpenForge.Cli.OutputText.Route.Move.RouteMovePhrases.FormatIsTheLoaderAndCannotBeMoved(reference)
+            : cause;
+    }
 
     internal static string InvalidDestination(string target, bool category, string? customMainRoot)
     {

@@ -3,6 +3,7 @@ using System.Text;
 using OpenForge.Cli.Core.Commands.Extension.Remove.Models.Planning;
 using OpenForge.Cli.Core.Commands.Extension.Remove.Models.Result;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
+using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
 using OpenForge.Cli.Core.Framework.GeneratedNavigation;
 using OpenForge.Cli.Core.Framework.GeneratedNavigation.Models;
 using OpenForge.Cli.Core.Framework.Mutation.Models.Filesystem.Files;
@@ -49,10 +50,10 @@ internal sealed class ExtensionRemoveTopologyBuilder
             throw new OperationCanceledException(cancellationToken);
         }
 
-        if (catalogue.Issues.Count > 0)
+        if (catalogue.Issues.FirstOrDefault(issue => !issue.LeavesFilesUsable) is { } boundary)
         {
             throw new InvalidDataException(
-                catalogue.Issues[0].Failure?.DirectCause
+                boundary.Failure?.DirectCause
                     ?? "Current authored source catalogue facts are unsafe or unavailable.");
         }
 
@@ -94,7 +95,7 @@ internal sealed class ExtensionRemoveTopologyBuilder
             cancellationToken.ThrowIfCancellationRequested();
             var bytes = await File.ReadAllBytesAsync(source.Base.PhysicalPath, cancellationToken)
                 .ConfigureAwait(false);
-            documents.Add(source.Identity.CanonicalBasePath, StrictUtf8.GetString(bytes));
+            documents.Add(source.Identity.CanonicalBasePath, SourceText.Read(source.Identity.CanonicalBasePath, bytes));
             snapshots.Add(
                 source.Identity.CanonicalBasePath,
                 FileStateSnapshot.File(
@@ -121,6 +122,8 @@ internal sealed class ExtensionRemoveTopologyBuilder
                 Source = source,
                 Document = _markdownParser.Parse(documents[source.Identity.CanonicalBasePath]),
             })
+            // A catalogue without the section lists nothing, so there is nothing to remove from it.
+            .Where(value => value.Document.GeneratedRegion.State != MarkdownGeneratedRegionState.Absent)
             .Select(value => new GeneratedNavigationRegionInput(value.Source, value.Document))
             .ToArray();
         var projection = _projector.Project(new GeneratedNavigationProjectionRequest(

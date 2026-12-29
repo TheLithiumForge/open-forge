@@ -69,18 +69,26 @@ public sealed class RouteScaffoldChainTests
         Assert.Contains(result.Boundaries, boundary => boundary.Kind == RouteScaffoldBoundaryKind.SharedEntrypointMissing);
     }
 
-    [Theory(DisplayName = "Scaffold discovery blocks duplicate entrypoints and occupied route identities")]
-    [InlineData(".agents/guidance/team/index.md", ".agents/guidance/team/_team.md", (int)RouteScaffoldBoundaryKind.EntrypointAmbiguous)]
-    [InlineData(".agents/guidance/team.md", ".agents/guidance/_guidance.md", (int)RouteScaffoldBoundaryKind.IdentityOccupied)]
-    public void UnsafeIdentityBlocks(string first, string second, int expected)
+    [Fact(DisplayName = "Scaffold discovery blocks duplicate entrypoints")]
+    public void DuplicateEntrypointsBlock()
     {
         var request = Request(
-            [".agents/guidance/_guidance.md", first, second],
+            [".agents/guidance/_guidance.md", ".agents/guidance/team/index.md", ".agents/guidance/team/_team.md"],
             [".agents/guidance/team/deep/note.md"]);
         var result = new RouteScaffoldChainDiscovery().Discover(request);
 
         Assert.True(result.IsBlocked);
-        Assert.Contains(result.Boundaries, boundary => boundary.Kind == (RouteScaffoldBoundaryKind)expected);
+        Assert.Contains(result.Boundaries, boundary => boundary.Kind == RouteScaffoldBoundaryKind.EntrypointAmbiguous);
+    }
+
+    [Fact(DisplayName = "A page and a folder with the same name do not stop the folder's catalogue")]
+    public void PageAndFolderShareAName()
+    {
+        var request = Request([".agents/guidance/_guidance.md", ".agents/guidance/team.md"], [".agents/guidance/team/note.md"]);
+        var result = new RouteScaffoldChainDiscovery().Discover(request);
+
+        Assert.False(result.IsBlocked);
+        Assert.Equal(".agents/guidance/team/_team.md", Assert.Single(result.Gaps).CanonicalPath);
     }
 
     [Fact(DisplayName = "Scaffold discovery never invents a root or scaffolds resources overwrites and removed categories")]

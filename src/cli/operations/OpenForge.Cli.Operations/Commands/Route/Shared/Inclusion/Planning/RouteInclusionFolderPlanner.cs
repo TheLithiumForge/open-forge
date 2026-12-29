@@ -24,7 +24,6 @@ internal static class RouteInclusionFolderPlanner
     {
         var snapshot = target.DirectoryRead?.CatalogueSnapshot
             ?? throw new IOException("Folder inclusion requires its initial canonical catalogue observation.");
-        RequireUnambiguousEntrypoint(target);
         if (snapshot.Kind != FileExpectationKind.Missing) return null;
         var protection = ReferenceProtectionReader.Read(layoutRead);
         if (protection.Policy is not { } policy)
@@ -34,19 +33,8 @@ internal static class RouteInclusionFolderPlanner
             || policy.Ownership.Framework?.Regions.Any(region => region.Path == path) == true
             || policy.Ownership.Extensions.Any(owner => owner.Regions.Any(region => region.Path == path)))
             throw new IOException("The missing catalogue is protected. Restore it through its owning operation before including this folder.");
+        // The final line break keeps the new file identical to what Index writes.
         var bytes = new RouteScaffoldComposer().Compose(Document(target, layoutRead));
-        return PlannedFileChange.Create(snapshot.Expectation, bytes.AsSpan());
-    }
-
-    private static void RequireUnambiguousEntrypoint(RouteInclusionTarget target)
-    {
-        var directory = target.DirectoryRead?.PhysicalDirectory
-            ?? throw new IOException("Folder inclusion requires its observed physical directory.");
-        var competing = Directory.EnumerateFiles(directory)
-            .Where(path => Path.GetFileName(path) != SourceLogicalPath.ReadFileName(target.LoaderPath))
-            .Where(path => SourceFormClassifier.IsCompatibilityFileName(Path.GetFileName(path)))
-            .Order(StringComparer.Ordinal).FirstOrDefault();
-        if (competing is not null)
-            throw new IOException($"The folder has a competing catalogue '{Path.GetFileName(competing)}'. Resolve its entrypoints before including it with the canonical catalogue '{target.LoaderPath}'.");
+        return PlannedFileChange.Create(snapshot.Expectation, [.. bytes, (byte)'\n']);
     }
 }

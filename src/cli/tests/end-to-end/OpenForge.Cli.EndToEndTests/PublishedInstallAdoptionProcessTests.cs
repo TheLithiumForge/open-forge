@@ -223,7 +223,7 @@ public sealed class PublishedInstallAdoptionProcessTests
     [Fact]
     [Trait("Feature", Feature)]
     [Trait("Evidence", "EndToEnd")]
-    public async Task MalformedSkillDescriptionBlocksAtExactPathWithoutEffects()
+    public async Task MalformedSkillStaysAsItIsWhileInstallGoesOn()
     {
         using var workspace = PublishedJourneyWorkspace.Create("task70-malformed-skill");
         const string skillPath = ".agents/skills/bad-native/SKILL.md";
@@ -235,28 +235,28 @@ public sealed class PublishedInstallAdoptionProcessTests
         var beforeDryRunDataHome = SnapshotDataHome(workspace);
         var dryRun = await workspace.RunAsync(
             "install", "--automatic", "--dry-run", "--format", "json", "--detail", "full");
-        using (var document = AssertBlockedJson(dryRun, "install", skillPath))
+        using (var document = AssertCompletedJson(dryRun, "install"))
         {
-            Assert.Empty(document.RootElement.GetProperty("effects").EnumerateArray());
+            AssertSkippedPage(document, skillPath);
         }
 
         Assert.Equal(beforeDryRunWorkspace, workspace.SnapshotState());
         Assert.Equal(beforeDryRunDataHome, SnapshotDataHome(workspace));
 
-        var beforeApplyWorkspace = workspace.SnapshotState();
-        var beforeApplyDataHome = SnapshotDataHome(workspace);
         var apply = await workspace.RunAsync(
             "install", "--automatic", "--format", "json", "--detail", "full");
-        using (var document = AssertBlockedJson(apply, "install", skillPath))
+        using (var document = AssertCompletedJson(apply, "install"))
         {
-            Assert.Empty(document.RootElement.GetProperty("effects").EnumerateArray());
+            AssertSkippedPage(document, skillPath);
         }
 
-        Assert.Equal(beforeApplyWorkspace, workspace.SnapshotState());
-        Assert.Equal(beforeApplyDataHome, SnapshotDataHome(workspace));
         Assert.Equal(StrictUtf8.GetBytes(malformedSkill), File.ReadAllBytes(workspace.Combine(skillPath)));
-        Assert.False(File.Exists(workspace.Combine(OwnershipPath)));
+        AssertFrameworkDoesNotOwn(workspace, skillPath);
     }
+
+    private static void AssertSkippedPage(JsonDocument document, string path)
+        => Assert.Equal(path, Assert.Single(document.RootElement.GetProperty("data").GetProperty("skippedPages").EnumerateArray())
+            .GetProperty("path").GetString());
 
     private static byte[] MinimalSkillBytes(string fixtureCase)
     {
@@ -352,18 +352,6 @@ public sealed class PublishedInstallAdoptionProcessTests
             .ThenBy(finding => finding.Path, StringComparer.Ordinal)
             .ToArray();
         Assert.Equal(orderedExpected, actualFindings);
-        return document;
-    }
-
-    private static JsonDocument AssertBlockedJson(ProcessRunResult result, string command, string affectedPath)
-    {
-        Assert.Equal(5, result.ExitCode);
-        Assert.NotEmpty(result.StandardOutput);
-        Assert.Empty(result.StandardError);
-        Assert.Contains(affectedPath, result.StandardOutput, StringComparison.Ordinal);
-        var document = JsonDocument.Parse(result.StandardOutput);
-        Assert.Equal(command, document.RootElement.GetProperty("command").GetString());
-        Assert.Equal("blocked", document.RootElement.GetProperty("status").GetString());
         return document;
     }
 

@@ -413,7 +413,7 @@ public sealed class UpdateOperationIntegrationTests
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Update real workspace malformed generated boundary blocks without repair"), Trait("Feature", "update"), Trait("Evidence", "Integration")]
+    [Fact(DisplayName = "Update blocks a malformed generated boundary and writes a missing one back"), Trait("Feature", "update"), Trait("Evidence", "Integration")]
     public async Task MalformedGeneratedBoundaryBlocksWithoutRepair()
     {
         using var workspace = UpdateIntegrationWorkspace.Create("update-operation-generated-boundary");
@@ -434,17 +434,13 @@ public sealed class UpdateOperationIntegrationTests
         using var absent = UpdateIntegrationWorkspace.Create("update-operation-generated-boundary-absent");
         await absent.EstablishTrustedFrameworkAsync(TestContext.Current.CancellationToken);
         absent.RemoveGeneratedBoundary();
-        var absentBefore = absent.SnapshotHashes();
 
         var absentResult = await absent.ExecuteAsync(
             absent.Request(force: true, prune: true));
 
-        Assert.Equal(CliSemanticStatus.Blocked, absentResult.Status);
-        Assert.Equal(
-            [UpdateFindingCode.GeneratedRegionUnsafe],
-            absentResult.Findings.Select(finding => finding.Code));
-        Assert.Empty(absentResult.Effects);
-        Assert.Equal(absentBefore, absent.SnapshotHashes());
+        Assert.Equal(CliSemanticStatus.Complete, absentResult.Status);
+        Assert.Contains(absentResult.Effects, effect => effect.Path == UpdateIntegrationWorkspace.GeneratedPath);
+        Assert.Contains("\n## Entries\n", absent.ReadText(UpdateIntegrationWorkspace.GeneratedPath), StringComparison.Ordinal);
 
         using var invalidUtf8 = UpdateIntegrationWorkspace.Create("update-operation-generated-boundary-utf8");
         await invalidUtf8.EstablishTrustedFrameworkAsync(TestContext.Current.CancellationToken);

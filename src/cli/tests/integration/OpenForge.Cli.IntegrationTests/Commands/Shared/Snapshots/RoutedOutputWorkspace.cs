@@ -25,9 +25,6 @@ internal sealed class RoutedOutputWorkspace : IDisposable
     internal void CollidingGuideId()
         => _workspace.WriteText(".agents/docs/guide/_guide.md", OpenForgeDocumentSeed.Metadata(
             description: "Guide category", tags: ["Docs"], body: "# Guide category\n\n## Entries\n\n- none - No entries - #Empty\n"));
-    internal void AmbiguousRoot()
-        => _workspace.WriteText(".agents/docs/index.md", OpenForgeDocumentSeed.Metadata(
-            description: "Compatibility documents", tags: ["Docs"], body: "# Documents\n\n## Entries\n\n- none - No entries - #Empty\n"));
     internal void Write(string path, string text) => _workspace.WriteText(path, text);
     internal void Replace(string path, string text) => _workspace.ReplaceText(path, text);
     internal void ReplaceBytes(string path, byte[] bytes) => _workspace.ReplaceBytes(path, bytes);

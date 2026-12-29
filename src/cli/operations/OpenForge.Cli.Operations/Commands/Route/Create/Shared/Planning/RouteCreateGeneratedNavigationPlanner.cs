@@ -10,6 +10,7 @@ using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Models;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths.Models;
+using OpenForge.Cli.Core.Framework.Filesystem.TypedReads.Models;
 using OpenForge.Cli.Core.Framework.GeneratedNavigation;
 using OpenForge.Cli.Core.Framework.GeneratedNavigation.Models;
 using OpenForge.Cli.Core.Framework.GeneratedNavigation.Models.Formation;
@@ -191,7 +192,8 @@ internal sealed class RouteCreateGeneratedNavigationPlanner
             formation,
             regionInputs,
             metadata.Values,
-            sharing.Sharing));
+            sharing.Sharing)
+        { AddMissingEntries = true });
         var changes = ImmutableArray.CreateBuilder<RouteCreateNavigationChange>(resolvedChain.Parents.Count);
         foreach (var parent in resolvedChain.Parents)
         {
@@ -572,6 +574,12 @@ internal sealed class RouteCreateGeneratedNavigationPlanner
                 {
                     var read = await reader.ReadAsync(child.Base, cancellationToken)
                         .ConfigureAwait(false);
+                    if (read.Read?.State == FileReadState.InvalidEncoding)
+                    {
+                        values[child.Identity.CanonicalBasePath] = GeneratedNavigationMetadata.Unreadable(child);
+                        continue;
+                    }
+
                     if (!TryReadText(
                             read,
                             child.Identity.CanonicalBasePath,
@@ -726,7 +734,7 @@ internal sealed class RouteCreateGeneratedNavigationPlanner
         text = string.Empty;
         finding = null;
         if (read.Verification.State == SourceLayerVerificationState.Verified
-            && read.Read?.State == Framework.Filesystem.TypedReads.Models.FileReadState.Complete
+            && read.Read?.State == FileReadState.Complete
             && read.Read.Value is { } value)
         {
             text = value;
@@ -777,7 +785,6 @@ internal sealed class RouteCreateGeneratedNavigationPlanner
         var code = region.UnavailableReason switch
         {
             GeneratedNavigationRegionUnavailableReason.MetadataInvalid
-                or GeneratedNavigationRegionUnavailableReason.MetadataUnrepresentable
                 or GeneratedNavigationRegionUnavailableReason.TopologyUnsafe
                 or GeneratedNavigationRegionUnavailableReason.DestinationUnsafe
                 or GeneratedNavigationRegionUnavailableReason.DestinationConflict

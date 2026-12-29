@@ -1,7 +1,7 @@
 Included 'project/team notes'.
 Workspace: <workspace>
   project/team notes/_team notes.md  created
-    After: ---\nopen-forge:\n  description: Notes in ./project/team notes\n  tags: [Workspace]\n---\n\n# Team notes\n\nNotes in ./project/team notes.\n\n## Axioms\n\n- inherited - No local axioms; loaded ancestor axioms remain active.\n\n## Entries\n\n- none - No entries - #Empty
+    After: ---\nopen-forge:\n  description: Notes in ./project/team notes\n  tags: [Workspace]\n---\n\n# Team notes\n\nNotes in ./project/team notes.\n\n## Axioms\n\n- inherited - No local axioms; loaded ancestor axioms remain active.\n\n## Entries\n\n- none - No entries - #Empty\n
   .agents/loader.md  replaced
     Before: # Open Forge Loader\n\n## Entries\n\n- none - No entries - #Empty
     After: # Open Forge Loader\n\n## Entries\n\n- [Notes in ./project/team notes](../project/team%20notes/_team%20notes.md)\n
@@ -11,3 +11,6 @@ Workspace: <workspace>
   Catalogue: project/team notes/_team notes.md
   Before: (no row)
   After: - [Notes in ./project/team notes](../project/team%20notes/_team%20notes.md)
+  The catalogue doesn't list all of the folder's documents yet. open-forge index lists them.
+  List the folder's documents in its catalogue.
+Next: open-forge index --workspace <workspace>

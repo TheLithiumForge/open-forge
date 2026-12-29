@@ -37,6 +37,7 @@ internal sealed record IndexDataSource(string Id, string Path);
 internal sealed record IndexDataSelection(string Origin, string Scope, IReadOnlyList<IndexDataSource> Sources);
 internal sealed record IndexDataRegion(string Path, string Action, string Outcome)
 {
+    [JsonIgnore] public bool AddedSection { get; init; }
     [JsonIgnore] public int? Before { get; init; }
     [JsonIgnore] public int? After { get; init; }
     [JsonIgnore] public IndexRegionOutcome ResultOutcome { get; init; }

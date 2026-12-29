@@ -52,12 +52,15 @@ internal static class RouteDoctorInspector
             coverage = DoctorDomainSupport.Combine(coverage, DoctorCoverageState.Incomplete);
         }
 
+        var unreadable = view.Sources.Where(source => !source.IsReadable).Select(source => source.Source.Identity.CanonicalBasePath).ToArray();
         var limitations = unavailable
             ? new[]
             {
                 DoctorDomainSupport.Limitation(
                     coverage,
-                    "At least one route or its Entries section could not be checked."),
+                    unreadable.Length > 0
+                        ? $"{string.Join(", ", unreadable)} could not be read as UTF-8 text."
+                        : "At least one route or its Entries section could not be checked."),
             }
             : [];
         return new DoctorDomainReport

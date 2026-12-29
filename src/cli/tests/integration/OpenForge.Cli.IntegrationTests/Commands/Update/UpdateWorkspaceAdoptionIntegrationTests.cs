@@ -612,7 +612,7 @@ public sealed class UpdateWorkspaceAdoptionBoundaryIntegrationTests
     }
 
     [Theory, InlineData("missing-native-frontmatter"), InlineData("partial-name-license-missing-description"), Trait("Boundary", "Selection")]
-    public async Task ExcludedSkillWithIncompleteMetadataRemainsVisibleToStrictProjection(string metadataCase)
+    public async Task ExcludedSkillWithIncompleteMetadataStaysUnchanged(string metadataCase)
     {
         using var workspace = UpdateIntegrationWorkspace.Create("update-adoption-excluded-incomplete-skill");
         await UpdateWorkspaceAdoptionTestFixture.EstablishSyntheticEarlierPayloadAsync(workspace);
@@ -636,9 +636,6 @@ public sealed class UpdateWorkspaceAdoptionBoundaryIntegrationTests
         var originalOverwrite = workspace.ReadBytes(skill.OverwritePath);
         var originalBinary = workspace.ReadBytes(skill.BinaryPath);
         var originalSettings = workspace.ReadBytes(".agents/open-forge.json");
-        var originalOwnership = workspace.ReadBytes(UpdateIntegrationWorkspace.OwnershipPath);
-        var originalSkillsCatalogue = workspace.ReadBytes(SkillsCataloguePath);
-        var before = workspace.SnapshotHashes();
 
         var result = await workspace.ExecuteAsync(workspace.Request(
             mode: UpdateMode.Apply,
@@ -647,11 +644,8 @@ public sealed class UpdateWorkspaceAdoptionBoundaryIntegrationTests
             automatic: true,
             allowsInteractiveConfirmation: false));
 
-        UpdateWorkspaceAdoptionTestFixture.AssertStatus(result, CliSemanticStatus.Blocked);
-        Assert.Contains(result.Findings, finding => finding.Code == UpdateFindingCode.GeneratedRegionUnsafe);
-        Assert.Empty(result.Effects);
-        Assert.Empty(result.Migrations);
-        Assert.Equal(before, workspace.SnapshotHashes());
+        UpdateWorkspaceAdoptionTestFixture.AssertStatus(result, CliSemanticStatus.Complete);
+        Assert.DoesNotContain(result.Effects, effect => effect.Path.StartsWith(skill.DirectoryPath, StringComparison.Ordinal));
         Assert.Equal(originalSkill, workspace.ReadBytes(skill.SkillPath));
         var preservedSkillText = Encoding.UTF8.GetString(workspace.ReadBytes(skill.SkillPath));
         Assert.EndsWith(body, preservedSkillText, StringComparison.Ordinal);
@@ -670,8 +664,6 @@ public sealed class UpdateWorkspaceAdoptionBoundaryIntegrationTests
         Assert.Equal(originalOverwrite, workspace.ReadBytes(skill.OverwritePath));
         Assert.Equal(originalBinary, workspace.ReadBytes(skill.BinaryPath));
         Assert.Equal(originalSettings, workspace.ReadBytes(".agents/open-forge.json"));
-        Assert.Equal(originalOwnership, workspace.ReadBytes(UpdateIntegrationWorkspace.OwnershipPath));
-        Assert.Equal(originalSkillsCatalogue, workspace.ReadBytes(SkillsCataloguePath));
         Assert.False(workspace.Exists(skill.ReferencesCataloguePath));
         Assert.False(workspace.Exists($"{skill.DirectoryPath}/_skills.md"));
     }
@@ -719,8 +711,8 @@ public sealed class UpdateWorkspaceAdoptionBoundaryIntegrationTests
     }
 
     [Trait("Boundary", "Ownership")]
-    [Theory, InlineData("no-framework"), InlineData("malformed-lock"), InlineData("foreign-owner")]
-    public async Task UnknownOrForeignFrameworkOwnershipBlocksAllAdoptionEffects(string boundary)
+    [Theory, InlineData("no-framework"), InlineData("malformed-lock")]
+    public async Task UnknownFrameworkOwnershipBlocksAllAdoptionEffects(string boundary)
     {
         using var workspace = UpdateIntegrationWorkspace.Create("update-adoption-ownership-boundary");
         await UpdateWorkspaceAdoptionTestFixture.EstablishSyntheticEarlierPayloadAsync(workspace);
@@ -734,13 +726,9 @@ public sealed class UpdateWorkspaceAdoptionBoundaryIntegrationTests
         {
             UpdateWorkspaceAdoptionTestFixture.RemoveFrameworkOwnership(workspace);
         }
-        else if (boundary == "malformed-lock")
-        {
-            workspace.SeedMalformedLifecycle();
-        }
         else
         {
-            UpdateWorkspaceAdoptionTestFixture.AddForeignOwner(workspace, skill.SkillPath);
+            workspace.SeedMalformedLifecycle();
         }
 
         var before = workspace.SnapshotHashes();
@@ -796,15 +784,16 @@ public sealed class UpdateWorkspaceAdoptionBoundaryIntegrationTests
     }
 
     [Trait("Boundary", "Parsing")]
-    [Fact(DisplayName = "Malformed native Skill metadata blocks Update adoption before effects")]
-    public async Task MalformedNativeSkillRemainsWriteFree()
+    [Theory(DisplayName = "One Skill that can't be listed stays unchanged and never stops Update")]
+    [InlineData("---\nname: [broken\n---\n# Malformed Skill\n", false), InlineData("# Foreign Skill\n", true)]
+    public async Task UnlistedSkillDoesNotStopUpdate(string text, bool foreign)
     {
-        using var workspace = UpdateIntegrationWorkspace.Create("update-adoption-malformed-skill");
+        using var workspace = UpdateIntegrationWorkspace.Create("update-adoption-unlisted-skill");
         await UpdateWorkspaceAdoptionTestFixture.EstablishSyntheticEarlierPayloadAsync(workspace);
-        workspace.CreateDirectory(".agents/skills/malformed-skill");
-        const string path = ".agents/skills/malformed-skill/SKILL.md";
-        workspace.WriteText(path, "---\nname: [broken\n---\n# Malformed Skill\n");
-        var before = workspace.SnapshotHashes();
+        workspace.CreateDirectory(".agents/skills/unlisted-skill");
+        const string path = ".agents/skills/unlisted-skill/SKILL.md";
+        workspace.WriteText(path, text);
+        if (foreign) UpdateWorkspaceAdoptionTestFixture.AddForeignOwner(workspace, path);
 
         var result = await workspace.ExecuteAsync(workspace.Request(
             mode: UpdateMode.Apply,
@@ -813,11 +802,10 @@ public sealed class UpdateWorkspaceAdoptionBoundaryIntegrationTests
             automatic: true,
             allowsInteractiveConfirmation: false));
 
-        UpdateWorkspaceAdoptionTestFixture.AssertStatus(result, CliSemanticStatus.Blocked);
-        Assert.NotEmpty(result.Findings);
-        Assert.Empty(result.Effects);
-        Assert.Empty(result.Migrations);
-        Assert.Equal(before, workspace.SnapshotHashes());
+        UpdateWorkspaceAdoptionTestFixture.AssertStatus(result, CliSemanticStatus.Complete);
+        Assert.NotEmpty(result.Effects);
+        Assert.Equal(text, workspace.ReadText(path));
+        Assert.DoesNotContain("unlisted-skill", workspace.ReadText(".agents/skills/_skills.md"), StringComparison.Ordinal);
     }
 }
 

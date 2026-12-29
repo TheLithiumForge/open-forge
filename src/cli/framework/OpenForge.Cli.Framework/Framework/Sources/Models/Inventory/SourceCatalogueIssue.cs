@@ -77,6 +77,12 @@ internal sealed class SourceCatalogueIssue
 
     internal SourceCatalogueIssueCode Code { get; }
 
+    /// <summary>
+    /// Whether every file is still found by its path. Two sources can share an automatic ID, and a companion can wait
+    /// for its base, without stopping work on the files themselves.
+    /// </summary>
+    internal bool LeavesFilesUsable => Code is SourceCatalogueIssueCode.IdentityCollision or SourceCatalogueIssueCode.OrphanOverwrite;
+
     internal string AttemptedCanonicalPath { get; }
 
     internal IReadOnlyList<string> RelatedPaths { get; }

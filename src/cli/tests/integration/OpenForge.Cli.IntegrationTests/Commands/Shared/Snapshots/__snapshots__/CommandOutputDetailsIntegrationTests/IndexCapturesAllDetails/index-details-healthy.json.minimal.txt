@@ -38,7 +38,7 @@
     "changes": [
       {
         "path": ".agents/root/_root.md",
-        "before": null,
+        "before": 1,
         "after": 1
       }
     ],

@@ -38,50 +38,10 @@ internal static class WorkspaceAdoptionDocumentText
     }
 
     internal static string ReadPreferredNewline(string source)
-    {
-        for (var index = 0; index < source.Length; index++)
-        {
-            if (source[index] == '\r')
-            {
-                return index + 1 < source.Length && source[index + 1] == '\n' ? "\r\n" : "\r";
-            }
-
-            if (source[index] == '\n')
-            {
-                return "\n";
-            }
-        }
-
-        return "\n";
-    }
+        => MarkdownEntriesSectionReader.ReadPreferredNewline(source);
 
     internal static string AppendEntriesSection(string source)
-    {
-        var newline = ReadTrailingNewline(source) ?? ReadPreferredNewline(source);
-        var trailingBreaks = CountTrailingLineBreaks(source);
-        string separator;
-        if (source.Length == 0 || trailingBreaks >= 2)
-        {
-            separator = string.Empty;
-        }
-        else if (trailingBreaks == 1)
-        {
-            separator = newline;
-        }
-        else
-        {
-            separator = newline + newline;
-        }
-
-        return string.Concat(
-            source,
-            separator,
-            "## Entries",
-            newline,
-            newline,
-            MarkdownEntriesSectionReader.EmptyEntry,
-            newline);
-    }
+        => MarkdownEntriesSectionReader.AppendEntriesSection(source);
 
     internal static string QuoteYamlScalar(string value)
     {
@@ -305,46 +265,6 @@ internal static class WorkspaceAdoptionDocumentText
             && value[0] == '{'
             && value[^1] == '}'
             && value[1..^1].IsWhiteSpace();
-    }
-
-    private static string? ReadTrailingNewline(string source)
-    {
-        if (source.EndsWith("\r\n", StringComparison.Ordinal))
-        {
-            return "\r\n";
-        }
-
-        if (source.EndsWith('\n'))
-        {
-            return "\n";
-        }
-
-        return source.EndsWith('\r') ? "\r" : null;
-    }
-
-    private static int CountTrailingLineBreaks(string source)
-    {
-        var count = 0;
-        var index = source.Length;
-        while (index > 0)
-        {
-            if (source[index - 1] == '\n')
-            {
-                index -= index > 1 && source[index - 2] == '\r' ? 2 : 1;
-                count++;
-            }
-            else if (source[index - 1] == '\r')
-            {
-                index--;
-                count++;
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        return count;
     }
 
     private static bool TryReadTrailingLineEnding(ReadOnlySpan<char> source, out string newline)

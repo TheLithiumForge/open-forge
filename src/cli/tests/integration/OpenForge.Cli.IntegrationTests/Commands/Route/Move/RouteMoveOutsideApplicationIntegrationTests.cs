@@ -42,6 +42,18 @@ public sealed class RouteMoveOutsideApplicationIntegrationTests
         Assert.Equal(RouteMoveFindingCode.SourceNotFound, Assert.Single(repeated.Findings).Code);
     }
 
+    [Fact(DisplayName = "An index page beside the outside catalogue moves like any other page")]
+    public async Task PageBesideCatalogue()
+    {
+        using var workspace = new RouteMoveOutsideWorkspace(custom: false);
+        const string page = RouteMoveOutsideWorkspace.Root + "/" + SourceFormClassifier.IndexFileName;
+        workspace.Write(page, RouteMoveOutsideWorkspace.Markdown("# Index\n"));
+        workspace.Write(workspace.Anchor, RouteMoveOutsideWorkspace.Catalogue("- [Index](index.md) - #Docs\n- [Left](left/_left.md) - #Docs\n- [Right](right/_right.md) - #Docs"));
+        var preview = await RouteMoveOperationFactory.Create(workspace.LockStore.StoreRoot).ExecuteAsync(
+            workspace.Request(page, RouteMoveOutsideWorkspace.Root + "/home.md"), TestContext.Current.CancellationToken);
+        Complete(preview);
+    }
+
     [Theory(DisplayName = "Outside descendant categories retain opaque resources and recognized entrypoint forms")]
     [InlineData(false, false), InlineData(true, false), InlineData(false, true), InlineData(true, true)]
     public async Task Category(bool custom, bool compatibility)

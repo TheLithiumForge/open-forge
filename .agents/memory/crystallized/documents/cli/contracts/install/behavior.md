@@ -104,6 +104,18 @@ Ordinary first setup selection retains the existing safe initial-establishment
 and bounded adoption rules below, using the prospective selected settings.
 It also retains their ownership publication for safely installed replacements
 and preserved canonical bases. Settings and ignore files remain authored inputs.
+For preset checks and initial adoption, `InstallLayoutPlanner` uses the loader
+snapshots and managed host pointers from the same layout read. Recorded
+Framework, Extension or Library ownership, a managed pointer to a loader or a
+loader whose first top-level H1 reads `Open Forge Loader`
+counts as an existing installation. Keep the shared layout checks in that case.
+
+Without that evidence, first Install can use an occupied folder. Ignore only
+the missing or conflicting loader issues from that read. Keep the file and
+directory checks, including the original expectations for both loader paths.
+Save the personal loader at the chosen destination with all its text and lists
+in its companion. A personal loader outside that destination stays in place.
+
 Loader absence alone does not establish initial-adoption eligibility when a
 Framework receipt already identifies an established installation. Explicit
 `--configure` uses additive preservation with the narrow frontmatter conversion
@@ -235,8 +247,13 @@ only the missing compatible metadata and entrypoints needed for routing.
 Apply the ownership checks before choosing candidates. Check known claims
 under each manager's lifecycle rules. Ownership never expands the candidate set.
 Before any write, block a competing claim, payload collision outside the allowed
-exceptions, ambiguous entrypoint, malformed metadata, conflicting input or
-unsafe physical path with a precise finding.
+exceptions, conflicting input or unsafe physical path with a precise finding.
+Leave a candidate page that can't be used unchanged, and go on with the rest. This
+covers malformed metadata, text that isn't UTF-8 and an ambiguous `Entries` section.
+Name each such page with its reason and the next step, `open-forge index`. An existing
+catalogue that a selected category has to reuse still blocks when it can't be read.
+Two sources with the same automatic ID, or a companion without its base, never
+block, because every path stays clear.
 
 The candidate set is limited to existing Markdown sources and missing
 entrypoints in the selected standard route subtree that are required for
@@ -261,8 +278,8 @@ not adopted or normalized. Outside junction targets are never followed.
 The prospective metadata edit adds only missing compatible required fields.
 It preserves existing valid fields, unknown YAML members, body bytes, encoding,
 newline style, field order, overwrite companions, binary content and user ownership. It
-does not fill optional fields that remain allowed to be absent. Malformed,
-ambiguous, conflicting, or unsafe inputs block the complete preflight with a
+does not fill optional fields that remain allowed to be absent. Conflicting or
+unsafe inputs block the complete preflight with a
 finding tied to the affected path or field.
 
 For a missing required description, take the first usable value.
@@ -446,8 +463,8 @@ invoke a hidden `index` operation or change shared Index acceptance.
 For an existing section, only the body of one unique top-level `## Entries`
 section may change. A missing section may be added only by a planned
 `entries-section-added` action on an eligible route source with an unambiguous
-insertion point. A duplicate or ambiguous heading boundary blocks before any
-write. Existing headings and all bytes outside a changed body remain unchanged.
+insertion point. A person's catalogue with a duplicate or ambiguous heading stays
+unchanged and is named. Existing headings and all bytes outside a changed body remain unchanged.
 Retired guard comments inside a rewritten body are removed by the shared
 generated-navigation projection.
 

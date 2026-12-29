@@ -318,16 +318,15 @@ public sealed class RouteUpdateApplicationIntegrationTests
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Route Update blocks a Template-only entrypoint whose intended body has no generated region"),
+    [Fact(DisplayName = "Route Update adds the Entries section that a Template leaves out"),
      Trait("Feature", "route-update"), Trait("Evidence", "IntegrationSafety")]
-    public async Task TemplateOnlyEntrypointRequiresValidIntendedRepresentation()
+    public async Task TemplateWithoutEntriesGetsTheSection()
     {
         const string path = ".agents/memory/project-alpha/overview/_overview.md";
         using var workspace = RouteUpdateIntegrationWorkspace.Create(
-            "route-update-template-entrypoint-invalid");
+            "route-update-template-entrypoint-section");
         workspace.SeedEmptyEntrypointTarget(path);
         workspace.SeedEntrypointTemplate(includeGeneratedRegion: false);
-        var before = workspace.SnapshotHashes();
 
         var result = await workspace.ExecuteAsync(
             workspace.Request(
@@ -336,12 +335,8 @@ public sealed class RouteUpdateApplicationIntegrationTests
                 templateReference: RouteUpdateIntegrationWorkspace.TemplateId),
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
-        Assert.Contains(
-            result.Findings,
-            finding => finding.Code == RouteUpdateFindingCode.GeneratedRegionUnsafe);
-        Assert.Empty(result.Effects);
-        Assert.Equal(before, workspace.SnapshotHashes());
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Contains("- [Child](child.md) - #Child", workspace.ReadText(path), StringComparison.Ordinal);
     }
 
     [Trait("Boundary", "OS")]
