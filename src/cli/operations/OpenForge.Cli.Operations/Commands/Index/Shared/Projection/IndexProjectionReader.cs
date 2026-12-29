@@ -7,6 +7,7 @@ using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.GeneratedNavigation;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Inventory;
+using OpenForge.Cli.Core.Framework.Sources.Loading;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Reading;
 using OpenForge.Cli.Core.Framework.Sources.Selection;
@@ -105,6 +106,8 @@ internal sealed class IndexProjectionReader
             else return IndexProjectionReadResult.SelectionIncomplete(_selectionResolver.Resolve(request, formation));
         }
         var chosen = explicitSources.Select(resolution => resolution.Source).OfType<SourceLogicalSource>().ToArray();
+        if (chosen.FirstOrDefault(source => !SourceGeneratedDestinationResolver.IsMarkdown(source.Identity.CanonicalBasePath)) is { } file)
+            return Boundary(request, IndexFindingCode.InvalidSource, $"{file.Identity.CanonicalBasePath} isn't a Markdown file, so there's nothing for Index to write in it");
         if (chosen.Any(source => !SourceLogicalPath.IsPrimarySource(layout, source.Identity.CanonicalBasePath)
             && !SourceLogicalPath.IsOutsideSource(layout, source.Identity.CanonicalBasePath)))
             return Boundary(request, IndexFindingCode.SourceUnsafe, "The selected included source has no registered maintenance boundary.");

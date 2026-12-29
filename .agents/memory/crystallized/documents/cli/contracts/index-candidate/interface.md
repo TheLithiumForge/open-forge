@@ -388,7 +388,7 @@ are replaced with the expected entries. Lines a person wrote stay after them.
 These lines are a person's own:
 
 - text without a link
-- a link to a web page, a heading, or a place outside the folder
+- a link to a web page, a heading, a file that isn't Markdown, or a place outside the folder
 - a link with a title or a heading, such as `[Steps](guide.md#steps)`
 - a link with other words after it, such as `[Release](release.md) - ask Ann first`
 - a second line for a page that already has a row

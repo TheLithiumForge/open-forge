@@ -21,15 +21,17 @@ public sealed class IndexOwnListIntegrationTests
         string[] own =
         [
             "- [How to set up](setup.md)",
+            "- [Test plan](test-plan.txt) - #LoadNow",
             "- [Ship](release.md) - ask in #releases first",
             "- Nurse on call is Ann.",
         ];
         site.WriteText(List, "# Local rules\n\n## Entries\n\n" + string.Join('\n', [.. rows, .. own]) + "\n");
         foreach (var page in new[] { "release", "rules", "setup" }) site.WriteText($"docs/{page}.md", $"# Page {page}\n\nMARKER {page}\n");
+        site.WriteText("docs/test-plan.txt", "MARKER plan\n");
         await Execute(site, "install", "--automatic");
         await Execute(site, "route", "include", "docs");
         var before = await Loaded();
-        Assert.Equal(["release", "rules"], before);
+        Assert.Equal(["plan", "release", "rules"], before);
 
         await Execute(site, "route", "create", "./docs/new.md", "--description", "New", "--tag", "Docs");
         Assert.All(rows.Concat(own), line => Assert.Contains(line, Lines()));
@@ -91,6 +93,26 @@ public sealed class IndexOwnListIntegrationTests
         Assert.DoesNotContain("its line", await Execute(site, "index"), StringComparison.Ordinal);
     }
 
+    [Fact(DisplayName = "A text file or a PDF in the list stops no command, and the folder's pages are listed beside it")]
+    public async Task LinkedFilesStayInTheList()
+    {
+        using var site = InstallOperationWorkspace.Create("own-list-files");
+        const string files = "- [Test plan](test-plan.txt) - #LoadNow\n- [Manual](manual.pdf)\n";
+        site.WriteText(List, "# Docs\n\n## Entries\n\n" + files);
+        site.WriteText("docs/test-plan.txt", "MARKER plan\n");
+        site.WriteText("docs/manual.pdf", "%PDF\0");
+        site.WriteText("docs/page.md", "# Page\n");
+        foreach (var arguments in new string[][]
+        {
+            ["install", "--automatic"], ["route", "include", "docs"], ["index"], ["index", "./docs/page.md"],
+            ["doctor"], ["status"], ["route", "list"], ["repair", "--automatic"],
+        }) await Execute(site, arguments);
+        Assert.EndsWith("- [Page](page.md) - #Workspace\n" + files, File.ReadAllText(site.Combine(List)), StringComparison.Ordinal);
+        Assert.Contains("MARKER plan", await Execute(site, "context", "./" + List), StringComparison.Ordinal);
+        var direct = await CliHostCapture.RunAsync(["index", "./docs/test-plan.txt"], site.PhysicalPath);
+        Assert.Contains("docs/test-plan.txt isn't a Markdown file, so there's nothing for Index to write in it", direct.Output + direct.Error, StringComparison.Ordinal);
+    }
+
     [Fact(DisplayName = "Index keeps a line whose condition nobody can read, and Doctor names it")]
     public async Task UnreadableConditionIsNamed()
     {
@@ -120,10 +142,12 @@ public sealed class IndexOwnListIntegrationTests
             "- [Steps](guide.md#steps)",
             "- [Today](guide.md \"Monday\")",
             "- [Mail us](mailto:team@example.invalid)",
+            "- [Plan](plan.txt)",
             "- [Spaces](<my page.md>)",
         ];
         site.WriteText(folder + "/guide.md", "# Guide\n\n## Steps\n");
         site.WriteText(folder + "/my page.md", "# Mine\n");
+        site.WriteText(folder + "/plan.txt", "plan\n");
         if (list == List) site.WriteText(list, "# Docs\n\n## Entries\n\n");
         await Execute(site, "install", "--automatic");
         if (list == List) await Execute(site, "route", "include", "docs");
@@ -135,7 +159,7 @@ public sealed class IndexOwnListIntegrationTests
         Assert.Contains("Nothing to do.", await Execute(site, "index"), StringComparison.Ordinal);
         Assert.All(own, line => Assert.Contains(line, File.ReadAllLines(site.Combine(list))));
 
-        File.Delete(site.Combine(folder + "/guide.md"));
+        File.Delete(site.Combine(folder + "/plan.txt"));
         var doctor = await CliHostCapture.RunAsync(["doctor"], site.PhysicalPath);
         Assert.Contains("Broken link", doctor.Output, StringComparison.Ordinal);
         Assert.DoesNotContain("Entry has no file", doctor.Output, StringComparison.Ordinal);

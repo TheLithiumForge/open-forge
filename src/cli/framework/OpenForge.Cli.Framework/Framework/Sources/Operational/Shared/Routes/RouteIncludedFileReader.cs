@@ -28,6 +28,8 @@ namespace OpenForge.Cli.Core.Framework.Sources.Operational.Shared.Routes;
 // This reader stays local to operational reporting until the included-source reader is shared.
 internal sealed class RouteIncludedFileReader(WorkspaceLayout layout)
 {
+    private const string NotText = "The included file is not readable UTF-8 text.";
+
     private readonly CliWorkspace workspace = layout.Workspace;
     private readonly PhysicalPathResolver _resolver = new();
     private readonly Dictionary<string, RouteIncludedFileObservation> _files = new(StringComparer.Ordinal);
@@ -107,7 +109,8 @@ internal sealed class RouteIncludedFileReader(WorkspaceLayout layout)
         var (source, physicalPath) = await ReadFileAsync(path, cancellationToken).ConfigureAwait(false);
         if (source is null || physicalPath is null)
         {
-            _totalComplete = false;
+            // A picture or a PDF has no text to count. That only matters when it should load by itself.
+            if (active || _files[path] is not { FileExists: true, Rejection: NotText }) _totalComplete = false;
             _startupComplete &= !active;
             return;
         }
@@ -153,7 +156,7 @@ internal sealed class RouteIncludedFileReader(WorkspaceLayout layout)
             cancellationToken.ThrowIfCancellationRequested();
             text = read.Value;
             if (text is null || text.Contains('\0'))
-                rejection = "The included file is not readable UTF-8 text.";
+                rejection = NotText;
         }
         _files[path] = new RouteIncludedFileObservation(
             Path: path,
