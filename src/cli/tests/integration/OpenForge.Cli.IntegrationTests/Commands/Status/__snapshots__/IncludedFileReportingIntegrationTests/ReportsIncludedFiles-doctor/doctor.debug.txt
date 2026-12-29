@@ -2,7 +2,7 @@
 Workspace: <workspace>
 Workspace
   Error  missing.md  Root route is missing [workspace.root-missing]
-         The included file is missing. Restore the file or exclude its path.
+         missing.md is missing. Restore it or exclude its path.
          fix by hand
          authored value: missing.md
          read from .agents/open-forge.json
@@ -36,4 +36,4 @@ Workspace
          read from .agents/open-forge.json
   3 links and 1 route checked.
   2 must be fixed by hand.
-Next: Review the route boundary in missing.md before continuing.
+Next: missing.md is missing. Restore it or exclude its path.

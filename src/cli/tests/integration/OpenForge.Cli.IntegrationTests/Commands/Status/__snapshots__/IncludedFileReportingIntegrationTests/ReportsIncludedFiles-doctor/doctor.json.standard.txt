@@ -17,7 +17,7 @@
       "severity": "error",
       "code": "workspace.root-missing",
       "title": "Root route is missing",
-      "message": "The included file is missing. Restore the file or exclude its path.",
+      "message": "missing.md is missing. Restore it or exclude its path.",
       "subject": {
         "kind": "file",
         "path": "missing.md",
@@ -137,7 +137,7 @@
   "recovery": null,
   "next": {
     "kind": "sentence",
-    "command": "Review the route boundary in missing.md before continuing.",
-    "reason": "Review the route boundary in missing.md before continuing."
+    "command": "missing.md is missing. Restore it or exclude its path.",
+    "reason": "missing.md is missing. Restore it or exclude its path."
   }
 }

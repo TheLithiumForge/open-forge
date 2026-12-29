@@ -99,6 +99,9 @@ internal sealed class IndexProjectionBuilder
                     continue;
                 }
 
+                // Such a link gives its row a file name and nothing else, so the file behind it isn't even read.
+                if (context.Formation.Catalogue.ShowsOnlyName(child)) continue;
+
                 if (context.Maintenance?.Limitations.Any(item => item.Path == child.Identity.CanonicalBasePath && item.Malformed) == true)
                 {
                     metadata.Add(child.Identity.CanonicalBasePath, GeneratedNavigationMetadata.Unreadable(child));
@@ -129,7 +132,8 @@ internal sealed class IndexProjectionBuilder
                 var documentFacts = childDocument.ReadDocument();
                 var metadataFacts = _metadataParser.Parse(documentFacts, child.Base.Form);
                 metadata.Add(child.Identity.CanonicalBasePath, new GeneratedNavigationMetadata(child, metadataFacts));
-                if (metadataFacts.State != SourceAuthoredMetadataState.Complete && metadataFacts.FrameworkMetadata?.HasUnusableField != true)
+                if (metadataFacts.State != SourceAuthoredMetadataState.Complete && metadataFacts.FrameworkMetadata?.HasUnusableField != true
+                    && !(metadataFacts.State == SourceAuthoredMetadataState.Missing && context.Formation.Catalogue.IsLinked(child)))
                 {
                     var unclosed = documentFacts.Frontmatter.State == MarkdownFrontmatterState.Unavailable;
                     var missing = metadataFacts.State is SourceAuthoredMetadataState.Missing or SourceAuthoredMetadataState.NotApplicable;
@@ -251,7 +255,7 @@ internal sealed class IndexProjectionBuilder
                 source: IndexLogicalSourceProjector.Project(
                     source: region.Source,
                     formation: assembly.Formation),
-                beforeEntryCount: countByPath[region.CanonicalPath])),
+                beforeEntryCount: countByPath[region.CanonicalPath] ?? (region.Change?.IsUnchanged == true ? 0 : null))),
             findings: DeduplicateFindings(findings));
     }
 

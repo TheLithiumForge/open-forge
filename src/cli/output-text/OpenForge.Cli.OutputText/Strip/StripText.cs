@@ -3,7 +3,7 @@ namespace OpenForge.Cli.OutputText.Strip;
 // Wording the plain-docs plan shares between uninstall and export.
 internal static class StripText
 {
-    internal static string HelpParts() => "metadata removes Open Forge frontmatter keys and keeps other keys, comments and the body. Leave it out if your documentation site uses description or tags. frontmatter removes the whole block only if it contains a YAML mapping. It wins over metadata. A SKILL.md keeps its Skill keys under both. entrypoints removes the entrypoints Open Forge generated. A name like index.md alone isn't enough, and one you edited stays. links turns links to documents into their text and removes @open-forge and @rune comment links. Other text in the same comment stays. External links, images, links to other files and code stay. Source code is never read. A part leaves what it can't edit safely and reports it.";
+    internal static string HelpParts() => "metadata removes Open Forge frontmatter keys and keeps other keys, comments and the body. Leave it out if your documentation site uses description or tags. frontmatter removes the whole block only if it contains a YAML mapping. It wins over metadata. A SKILL.md keeps its Skill keys under both. entrypoints removes the entrypoints Open Forge generated. One you edited stays. A README or index.md of yours stays too, and only Open Forge's list in it goes. links turns links to documents into their text and removes @open-forge and @rune comment links. Other text in the same comment stays. External links, images, links to other files and code stay. Source code is never read. A part leaves what it can't edit safely and reports it.";
     internal static string HelpFlatten() => "Use it on a category, subcategory or custom route. SKILL.md files stay where they are, and so do entrypoints that are not deleted. Kept links follow the documents that moved. A link to a file that is gone stays, and the result counts such links. A name two files would share stops the run before any write.";
     internal static string LabelFilesDeleted(decimal count) => count == 1 ? "file deleted" : "files deleted";
     internal static string LabelFilesRewritten(decimal count) => count == 1 ? "file rewritten" : "files rewritten";
@@ -50,7 +50,10 @@ internal static class StripText
     internal static string KeptDiffers() => "Where it differs, you edited it or another version installed it.";
     internal static string KeptRemove() => "To remove a kept file anyway, name it with --remove-edited.";
     internal static string KeptLeaveOut() => "To leave a kept file out of the copy, name it with --remove-edited.";
+    internal static string KeptRemoveList() => "To remove a kept list anyway, name its file with --remove-edited. The rest of the file stays.";
+    internal static string KeptLeaveOutList() => "To leave a kept list out of the copy, name its file with --remove-edited. The rest of the file stays.";
     internal static string KeptAfterUninstall() => "Open Forge no longer tracks the files it kept. Delete the ones you don't need by hand.";
+    internal static string KeptList(string path) => $"Delete the list in {path} by hand if you don't need it.";
     internal static string KeptSection(string host) => $"Remove the Open Forge section in {host} by hand.";
     internal static string KeptRecovery(string folder) => $"When you no longer need the recovery data, run open-forge cleanup and delete {folder} by hand.";
     internal static string KeptFolder() => "Close the terminal or program that has the folder open, then delete it by hand.";
@@ -99,6 +102,7 @@ internal static class StripText
     internal static string PartLinks() => "links turned into text";
     internal static string PartRelink() => "links updated";
     internal static string PartManagedSection() => "only Open Forge's section goes, your text stays";
+    internal static string PartList() => "only Open Forge's list goes, your text stays";
     internal static string PlanLine(string action, string path, string? to, string? because)
     {
         var target = to is null ? string.Empty : $" -> {to}";
@@ -108,6 +112,6 @@ internal static class StripText
 
     internal static string HashLine(string? before, string? after)
         => $"      before {before ?? "-"}  after {after ?? "-"}";
-    internal static string KeptLine(string path, string because) => $"  {path} because {because}";
+    internal static string KeptLine(string path, string because, bool list) => $"  {(list ? "the list in " : string.Empty)}{path} because {because}";
     internal static string CollisionLine(string path, string sources) => $"  {path} <- {sources}";
 }

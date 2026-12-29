@@ -208,8 +208,7 @@ internal sealed class InstallWorkspaceAdoptionBuilder(
 
         foreach (var path in topology.EligibleSourcePaths
                      .Where(path => !payloadSourcePaths.Contains(path))
-                     .Where(path => SourceFormClassifier.TryClassify(layout, path, out var form)
-                         && SourceFormClassifier.IsEntrypoint(form)))
+                     .Where(path => catalogue.FindByPath(path) is { } source && SourceFormClassifier.IsEntrypoint(source.Base.Form)))
         {
             userOwnedPaths.Add(path);
         }

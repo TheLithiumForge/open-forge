@@ -132,6 +132,7 @@ internal sealed class WorkspaceAdoptionDocumentPlanner
             or SourceDocumentForm.IndexEntrypoint
             or SourceDocumentForm.UnderscoreIndexEntrypoint
             or SourceDocumentForm.ReferencesEntrypoint
+            or SourceDocumentForm.ReadmeEntrypoint
             or SourceDocumentForm.UnderscoreReferencesEntrypoint;
 
     private string ResolveMalformedMetadataField(

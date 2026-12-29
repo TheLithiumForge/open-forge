@@ -13,7 +13,7 @@ public sealed class SourceModelContractTests
     public void CrossTopicEnumsRemainFiniteAndOrdered()
     {
         Assert.Equal(
-            ["Loader", "CanonicalEntrypoint", "IndexEntrypoint", "UnderscoreIndexEntrypoint", "ReferencesEntrypoint", "UnderscoreReferencesEntrypoint", "Skill", "Markdown", "OverwriteCompanion"],
+            ["Loader", "CanonicalEntrypoint", "IndexEntrypoint", "UnderscoreIndexEntrypoint", "ReferencesEntrypoint", "UnderscoreReferencesEntrypoint", "Skill", "Markdown", "OverwriteCompanion", "ReadmeEntrypoint"],
             Enum.GetNames<SourceDocumentForm>());
         Assert.Equal(["Base", "Overwrite"], Enum.GetNames<SourceLayerKind>());
         Assert.Equal(["Verified", "Missing", "Unsafe", "Unavailable", "Changed", "Cancelled"], Enum.GetNames<SourceLayerVerificationState>());

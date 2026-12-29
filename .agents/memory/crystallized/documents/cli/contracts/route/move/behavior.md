@@ -13,7 +13,7 @@ Use the [Route rules](../_route.md#shared-rules) for [subject selection](../_rou
 
 ## Workspace Layout
 
-Map IDs through the selected layout while preserving literal operands. Keep existing primary and native selection rules. For an exact outside selection, retain the combined catalogue, included rows and one layout observation. Prove the selected available registration and required unique parent chain independently of Loader membership. Source and destination maintenance directory and anchor coordinates must match ordinally. Protect the registered directory and its canonical or recognized compatibility root entrypoints. Revalidate retained physical coordinates, inputs and layout under the lease and before effects.
+Map IDs through the selected layout while preserving literal operands. Keep existing primary and native selection rules. For an exact outside selection, retain the combined catalogue, included rows and one layout observation. Prove the selected available registration and required unique parent chain independently of Loader membership. Source and destination maintenance directory and anchor coordinates must match ordinally. Protect the registered directory and its root entrypoint. When you move a descendant category with a README catalogue, keep the filename, including its case. Scan README files even when the extension uses uppercase letters so the parent links only to the new location. Revalidate retained physical coordinates, inputs and layout under the lease and before effects.
 
 ## Ignored links
 

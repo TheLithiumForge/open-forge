@@ -193,6 +193,29 @@ public sealed class RouteMoveApplicationIntegrationTests
     }
 
     [Trait("Boundary", "Host")]
+    [Theory(DisplayName = "A folder moves with its catalogue wherever the new name sorts, and a README keeps its spelling"),
+     InlineData("README.md", "readme.md", "README.md", "page.md"),
+     InlineData("_old.md", "_zoo.md", "_zoo.md", "_page.md"),
+     Trait("Feature", "route-move"), Trait("Evidence", "Integration")]
+    public async Task CatalogueCanSortDifferently(string name, string requested, string expected, string sibling)
+    {
+        using var workspace = RouteMoveIntegrationWorkspace.Create("move-catalogue-order");
+        const string guidance = ".agents/guidance";
+        workspace.WriteText($"{guidance}/old/{name}", "---\ndescription: Old\ntags: [Docs]\n---\n# Old\n\n## Entries\n\n- none - No entries - #Empty\n");
+        workspace.WriteText($"{guidance}/old/{sibling}", "---\ndescription: Page\ntags: [Docs]\n---\n# Page\n");
+        Assert.Equal(0, (await CliHostCapture.RunAsync(["index"], workspace.Workspace.LexicalRoot)).ExitCode);
+        string[] move = ["route", "move", $"./{guidance}/old/{name}", $"./{guidance}/zoo/{requested}"];
+        foreach (var arguments in new string[][] { [.. move, "--dry-run"], move })
+        {
+            var result = await CliHostCapture.RunAsync(arguments, workspace.Workspace.LexicalRoot);
+            Assert.True(result.ExitCode == 0, result.Output + result.Error);
+        }
+        Assert.Equal(new[] { expected, sibling }.Order(StringComparer.Ordinal),
+            Directory.GetFiles(workspace.Absolute($"{guidance}/zoo")).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        Directory.Delete(workspace.Absolute($"{guidance}/zoo"), recursive: true);
+    }
+
+    [Trait("Boundary", "Host")]
     [Theory(DisplayName = "Move says in plain words why it can't move the loader or a Skill"),
      InlineData("loader.md", "is the Loader and cannot be moved."),
      InlineData("skills/tidy/SKILL.md", "can't be moved with route move. It moves listed pages and folders that have a catalogue."),

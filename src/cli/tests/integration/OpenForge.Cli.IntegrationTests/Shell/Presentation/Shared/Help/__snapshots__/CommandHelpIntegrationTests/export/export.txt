@@ -43,12 +43,12 @@ Details:
   comments and the body. Leave it out if your documentation site uses
   description or tags. frontmatter removes the whole block only if it contains a
   YAML mapping. It wins over metadata. A SKILL.md keeps its Skill keys under
-  both. entrypoints removes the entrypoints Open Forge generated. A name like
-  index.md alone isn't enough, and one you edited stays. links turns links to
-  documents into their text and removes @open-forge and @rune comment links.
-  Other text in the same comment stays. External links, images, links to other
-  files and code stay. Source code is never read. A part leaves what it can't
-  edit safely and reports it.
+  both. entrypoints removes the entrypoints Open Forge generated. One you edited
+  stays. A README or index.md of yours stays too, and only Open Forge's list in
+  it goes. links turns links to documents into their text and removes
+  @open-forge and @rune comment links. Other text in the same comment stays.
+  External links, images, links to other files and code stay. Source code is
+  never read. A part leaves what it can't edit safely and reports it.
   Flatten: Use it on a category, subcategory or custom route. SKILL.md files
   stay where they are, and so do entrypoints that are not deleted. Kept links
   follow the documents that moved. A link to a file that is gone stays, and the

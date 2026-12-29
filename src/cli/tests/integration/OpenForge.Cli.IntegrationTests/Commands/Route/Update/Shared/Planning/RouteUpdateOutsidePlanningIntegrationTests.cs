@@ -57,6 +57,7 @@ public sealed class RouteUpdateOutsidePlanningIntegrationTests
     [InlineData(RouteUpdateOutsideWorkspace.CustomRoot, SourceFormClassifier.UnderscoreIndexFileName)]
     [InlineData(WorkspaceLayout.DefaultMainRoot, SourceFormClassifier.ReferencesFileName)]
     [InlineData(RouteUpdateOutsideWorkspace.CustomRoot, SourceFormClassifier.UnderscoreReferencesFileName)]
+    [InlineData(WorkspaceLayout.DefaultMainRoot, WorkspaceLayoutNames.HumanGuideFileName)]
     public async Task RegisteredAnchorsKeepActualNames(string root, string? compatibilityFile)
     {
         using var workspace = new RouteUpdateOutsideWorkspace(root);

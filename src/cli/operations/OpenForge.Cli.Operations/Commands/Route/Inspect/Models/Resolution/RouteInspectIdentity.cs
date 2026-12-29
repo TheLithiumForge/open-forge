@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using OpenForge.Cli.Core.Framework.Sources.Identity;
 
 namespace OpenForge.Cli.Core.Commands.Route.Inspect.Models.Resolution;
 
@@ -81,6 +82,10 @@ internal sealed class RouteInspectIdentity
     internal RouteInspectSourceKind Kind { get; }
 
     internal RouteInspectSourceForm Form { get; }
+
+    /// <summary>An older catalogue name such as `index.md`. A README keeps its name, so nothing suggests another one.</summary>
+    internal bool HasOlderName => Form == RouteInspectSourceForm.CompatibilityEntrypoint
+        && !SourceFormClassifier.IsReadme(SourceLogicalPath.ReadFileName(CanonicalWorkspaceRelativePath));
 
     internal RouteInspectRouteState RouteState { get; }
 

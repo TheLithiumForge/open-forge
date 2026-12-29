@@ -2,19 +2,21 @@ using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
 using OpenForge.Cli.Core.Framework.Documents.Shared.Entries;
+using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Loading;
 
 namespace OpenForge.Cli.Core.Framework.Sources.Loading;
 
 internal static class SourceGeneratedEntriesParser
 {
-    internal static SourceGeneratedEntriesFacts Parse(MarkdownDocumentFacts document)
+    internal static SourceGeneratedEntriesFacts Parse(MarkdownDocumentFacts document, SourceDocumentForm? form = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         var region = document.GeneratedRegion;
         if (region.State == MarkdownGeneratedRegionState.Absent)
         {
-            return SourceGeneratedEntriesFacts.Absent;
+            // A README gets the section with its first row. Until then it lists nothing.
+            return form == SourceDocumentForm.ReadmeEntrypoint ? SourceGeneratedEntriesFacts.Complete([]) : SourceGeneratedEntriesFacts.Absent;
         }
 
         if (region.State != MarkdownGeneratedRegionState.Complete || region.EntriesBlock?.Span is not { } span)

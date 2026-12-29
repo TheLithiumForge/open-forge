@@ -67,7 +67,7 @@ open-forge route include docs --dry-run
 open-forge route include docs
 ```
 
-This registers a safe existing directory in settings v5 `outsideRoutes` and lists its catalogue, `docs/_docs.md`. The command creates the catalogue only when it's missing, and keeps an existing one byte for byte. The separate `roots` list stays files only.
+This registers a safe existing directory under `outsideRoutes` in the settings. Include lists the folder's [catalogue](../concepts/routing.md#entrypoints) and keeps its bytes. If the folder has only `docs/README.md`, the loader points there. Run `open-forge index --dry-run` to preview its `## Entries`. If you start without a catalogue, Include creates `docs/_docs.md`. The separate `roots` list stays files only.
 
 Include never edits your documents, so the catalogue doesn't list them yet. Run `open-forge index` next:
 
@@ -78,6 +78,8 @@ open-forge index
 
 Index adds a missing description and tags to each document, keeps your text and lists the documents. It leaves out `node_modules` and whatever your `.gitignore` files name below the folder. A page it can't read stays unchanged, and Index names it and lists the rest.
 
+A page can also be a link, such as `docs/tool/README.md` pointing to `packages/tool/README.md`. Index lists it by its file name and never writes through the link.
+
 Tags from your documentation site can stay as they are. A page with `tags: [Docs, getting started]` is listed with `#Docs`. Index names the tag it left out, because a tag has no spaces, and doesn't change the page.
 
 Registration lets the CLI find and maintain the folder's files. It grants no package ownership or permission. The Loader row still decides whether and when the branch loads. If you delete that row, the folder stays registered but unlisted, and maintaining it never adds the row back. `open-forge route exclude docs` removes the registration and its matching rows without deleting content.
@@ -86,7 +88,7 @@ Registration lets the CLI find and maintain the folder's files. It grants no pac
 
 ### Work inside the folder
 
-After registration, the CLI works inside the folder the same way it works in the main root. Use exact source paths with the filename:
+After registration, the CLI works inside the folder the same way it works in the main root. Use the actual filename in each source path. If the folder uses `README.md`, replace `./docs/_docs.md` below with `./docs/README.md`.
 
 ```sh
 open-forge route create ./docs/testing.md --description "Team testing rules" --tag Testing --dry-run
@@ -96,7 +98,9 @@ open-forge index ./docs/_docs.md --dry-run
 Route create, init, update, move and remove, Index and Repair all work within the registration. A few rules keep that work bounded:
 
 - Index rebuilds each catalogue's line for a file or folder in the registration from that source's description, tags and `applyTo`, so keep them in its frontmatter. Your other lines under `## Entries`, such as a plain list or links that leave the folder, stay after those lines as you wrote them.
-- A folder has one catalogue. Next to `docs/_docs.md`, an `index.md` or `references.md` is an ordinary page.
+- A folder has one catalogue. Next to `docs/_docs.md`, an `index.md`, `references.md` or `README.md` is an ordinary page.
+- If you add another catalogue later, Index tells you that the loader still names the old one. Run `open-forge route include docs` again to move the line. Its label, tags and conditions stay.
+- When you delete a page, its line stays in the folder's catalogue until you delete it. Doctor names the page and the catalogue.
 - Move stays inside one registration. The registered directory and its catalogue stay protected.
 - A required rewrite of foreign content blocks the complete Move or Remove plan.
 - Existing recognized compatibility anchors can stay in a registered tree. Source references keep the filename, such as `./docs/index.md`, and get no short IDs.
@@ -107,7 +111,7 @@ Route create, init, update, move and remove, Index and Repair all work within th
 
 `status` reports each registered directory's availability and whether the loader lists it directly. `doctor` diagnoses the folder's structure and suggests only maintenance it can check.
 
-Install, configure, frontmatter conversion and Update keep your registrations and the rows you wrote for them, and they don't relist or restore an outside catalogue. Directory registrations need settings v5 support, so an older CLI doesn't maintain outside routes.
+Install, configure, frontmatter conversion and Update keep your registrations and the rows you wrote for them, and they don't relist or restore an outside catalogue. An older CLI that doesn't know directory registrations doesn't maintain outside routes.
 
 [Outside routes](/guides/cli#outside-routes) in the CLI reference covers exact paths, unlisted folders and the safety limits.
 

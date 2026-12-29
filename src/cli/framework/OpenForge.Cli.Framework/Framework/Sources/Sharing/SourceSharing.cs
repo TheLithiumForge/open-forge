@@ -40,8 +40,7 @@ internal sealed class SourceSharing
     {
         foreach (var route in _routes)
         {
-            if (!SourceFormClassifier.TryClassify(catalogue.Layout, route.Entrypoint, out var form)
-                || !SourceFormClassifier.IsEntrypoint(form)) return route.Entrypoint;
+            if (!SourceIdentity.IsRecognizedEntrypointPath(catalogue.Layout, route.Entrypoint)) return route.Entrypoint;
             var candidates = catalogue.Candidates.Where(candidate => candidate.Form is { } candidateForm
                 && SourceFormClassifier.IsEntrypoint(candidateForm)
                 && SourceLogicalPath.ReadParent(candidate.CanonicalPath) == route.Directory).ToArray();
@@ -53,8 +52,7 @@ internal sealed class SourceSharing
 
     internal void ValidateMembership(SourceCatalogue catalogue)
     {
-        if (_routes.Any(route => !SourceFormClassifier.TryClassify(catalogue.Layout, route.Entrypoint, out var form)
-            || !SourceFormClassifier.IsEntrypoint(form)))
+        if (_routes.Any(route => !SourceIdentity.IsRecognizedEntrypointPath(catalogue.Layout, route.Entrypoint)))
             throw new ArgumentException("Sharing routes must belong to the catalogue layout.", nameof(catalogue));
     }
 
@@ -71,8 +69,10 @@ internal sealed class SourceSharing
                         IncludedEntry = source.IncludedEntry,
                         IsIncludedCatalogue = source.IsIncludedCatalogue,
                     } : source),
-            catalogue.Issues.Where(issue => Includes(issue.AttemptedCanonicalPath)
-                || issue.RelatedPaths.Any(Includes)), catalogue.IsCancelled, catalogue.Aliases, catalogue.IncludedRows);
+            // Without its private file, a link to it is no second path to the same page.
+            catalogue.Issues.Where(issue => issue.Code == SourceCatalogueIssueCode.PhysicalAlias
+                ? Includes(issue.AttemptedCanonicalPath) && issue.RelatedPaths.All(Includes)
+                : Includes(issue.AttemptedCanonicalPath) || issue.RelatedPaths.Any(Includes)), catalogue.IsCancelled, catalogue.Aliases, catalogue.IncludedRows);
     }
 
     private static bool IsCanonicalPath(string path)

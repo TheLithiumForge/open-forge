@@ -191,7 +191,9 @@ internal sealed record IndexResult : ICliCommandResult
         if ((status == CliSemanticStatus.Complete || optionalOnly)
             && formation.Mode == IndexMode.Apply)
         {
-            var expectedRecovery = updates.Length == 0 && formation.Metadata.Count == 0
+            // A list that is only created replaces nothing, so there is nothing to recover.
+            var replaces = updates.Any(region => formation.Deletions.Count > 0 || formation.Entrypoints.All(created => created.Path != region.Source.Path));
+            var expectedRecovery = !replaces && formation.Metadata.Count == 0
                 ? IndexRecoveryState.NotRequired
                 : IndexRecoveryState.Removed;
             if (updates.Any(region => region.Outcome != IndexRegionOutcome.Verified)

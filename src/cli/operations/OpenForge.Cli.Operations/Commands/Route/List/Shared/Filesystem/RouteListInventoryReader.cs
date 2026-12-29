@@ -2,6 +2,7 @@ using OpenForge.Cli.Core.Commands.Route.Shared.Models.Source;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Filesystem.TypedReads.Models;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Models.Reading;
@@ -102,7 +103,7 @@ internal sealed class RouteListInventoryReader
                 source.Source.CanonicalPath,
                 source.Source.Metadata,
                 findings);
-            if (source.Source.Metadata.IsCompatibilityEntrypoint
+            if (source.Source.Base.Form != SourceDocumentForm.ReadmeEntrypoint && source.Source.Metadata.IsCompatibilityEntrypoint
                 && source.Source.Metadata.State == RouteSourceMetadataState.Complete)
             {
                 findings.Add(RouteListFilesystemFindingPolicy.CompatibilityEntrypoint(

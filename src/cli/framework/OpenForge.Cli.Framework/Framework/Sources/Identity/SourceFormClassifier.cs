@@ -56,6 +56,13 @@ internal static class SourceFormClassifier
             return true;
         }
 
+        // Its name doesn't say whether a README is its folder's catalogue. The catalogue reader decides that.
+        if (IsReadme(fileName))
+        {
+            form = SourceDocumentForm.Markdown;
+            return true;
+        }
+
         if (!fileName.EndsWith(MarkdownExtension, StringComparison.Ordinal))
         {
             return false;
@@ -80,14 +87,15 @@ internal static class SourceFormClassifier
     }
 
     internal static bool Matches(WorkspaceLayout layout, string canonicalPath, SourceDocumentForm form)
-        => TryClassify(layout, canonicalPath, out var classified) && Matches(classified, form);
+        => TryClassify(layout, canonicalPath, out var classified) && Matches(canonicalPath, classified, form);
 
     internal static bool Matches(SourceContentRoots roots, string canonicalPath, SourceDocumentForm form)
-        => TryClassify(roots, canonicalPath, out var classified) && Matches(classified, form);
+        => TryClassify(roots, canonicalPath, out var classified) && Matches(canonicalPath, classified, form);
 
-    // Next to the folder's catalogue, an older catalogue name is an ordinary page.
-    private static bool Matches(SourceDocumentForm classified, SourceDocumentForm form)
-        => classified == form || form == SourceDocumentForm.Markdown && IsCompatibilityEntrypoint(classified);
+    // Next to the folder's catalogue, an older catalogue name is an ordinary page. A README can be either.
+    private static bool Matches(string canonicalPath, SourceDocumentForm classified, SourceDocumentForm form)
+        => classified == form || form == SourceDocumentForm.Markdown && IsCompatibilityEntrypoint(classified)
+            || form == SourceDocumentForm.ReadmeEntrypoint && IsReadme(SourceLogicalPath.ReadFileName(canonicalPath));
 
     internal static bool IsEntryDocument(WorkspaceLayout layout, [NotNullWhen(true)] string? canonicalPath)
         => IsEntryDocument(new SourceContentRoots(layout), canonicalPath);
@@ -104,7 +112,8 @@ internal static class SourceFormClassifier
             or SourceDocumentForm.IndexEntrypoint
             or SourceDocumentForm.UnderscoreIndexEntrypoint
             or SourceDocumentForm.ReferencesEntrypoint
-            or SourceDocumentForm.UnderscoreReferencesEntrypoint;
+            or SourceDocumentForm.UnderscoreReferencesEntrypoint
+            or SourceDocumentForm.ReadmeEntrypoint;
     }
 
     internal static bool IsCompatibilityEntrypoint(SourceDocumentForm form)
@@ -112,17 +121,22 @@ internal static class SourceFormClassifier
         return form is SourceDocumentForm.IndexEntrypoint
             or SourceDocumentForm.UnderscoreIndexEntrypoint
             or SourceDocumentForm.ReferencesEntrypoint
-            or SourceDocumentForm.UnderscoreReferencesEntrypoint;
+            or SourceDocumentForm.UnderscoreReferencesEntrypoint
+            or SourceDocumentForm.ReadmeEntrypoint;
     }
+
+    internal static bool IsReadme(string fileName)
+        => fileName.Equals(WorkspaceLayoutNames.HumanGuideFileName, StringComparison.OrdinalIgnoreCase);
 
     internal static bool IsCompatibilityFileName(string fileName) => CompatibilityFileNames.Contains(fileName, StringComparer.Ordinal);
 
-    /// <summary>The file that is the folder's catalogue: <c>_name.md</c>, or else the first of the older names.</summary>
+    /// <summary>The file that is the folder's catalogue: <c>_name.md</c>, or else the first of the older names, or else a README.</summary>
     internal static string? ExistingCatalogue(string directory, IEnumerable<string> fileNames)
     {
         var names = fileNames.ToHashSet(StringComparer.Ordinal);
         var canonical = CanonicalEntrypointFileName(SourceLogicalPath.ReadFileName(directory));
-        return names.Contains(canonical) ? canonical : CompatibilityFileNames.FirstOrDefault(names.Contains);
+        return names.Contains(canonical) ? canonical
+            : CompatibilityFileNames.FirstOrDefault(names.Contains) ?? names.Where(IsReadme).Order(StringComparer.Ordinal).FirstOrDefault();
     }
 
     internal static string CanonicalEntrypointFileName(string directoryName)
@@ -132,7 +146,8 @@ internal static class SourceFormClassifier
     {
         return SourceLogicalPath.IsCanonicalSource(path)
             && SourceLogicalPath.ReadParent(path) is { } parent && parent != "."
-            && ReadEntrypointForm(SourceLogicalPath.ReadFileName(path), parent) is not null;
+            && (IsReadme(SourceLogicalPath.ReadFileName(path))
+                || ReadEntrypointForm(SourceLogicalPath.ReadFileName(path), parent) is not null);
     }
 
     private static SourceDocumentForm? ReadEntrypointForm(string fileName, string parent)

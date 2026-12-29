@@ -134,7 +134,21 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                 .ThenBy(entry => entry, StringComparer.Ordinal)
                 .ToArray();
             // A folder has one catalogue. Any other file with a catalogue name is an ordinary page.
-            var catalogueName = SourceFormClassifier.ExistingCatalogue(directory.CanonicalPath, entries.Select(entry => Path.GetFileName(entry)));
+            var catalogueName = SourceFolderCatalogue.Choose(directory.CanonicalPath, entries);
+            var inSkill = directory.InSkill || (entries.Any(entry => Path.GetFileName(entry) == SourceFormClassifier.NativeSkillFileName)
+                && SourceFormClassifier.TryClassify(state.Layout, directory.CanonicalPath + "/" + SourceFormClassifier.NativeSkillFileName, out var skill)
+                && skill == SourceDocumentForm.Skill);
+            var readme = catalogueName is not null && SourceFormClassifier.IsReadme(catalogueName) ? SourceLogicalPath.Combine(directory.CanonicalPath, catalogueName) : null;
+            var listed = readme is not null && state.Layout.ListedReadmes.Contains(readme);
+            // A stray README must not turn an unlisted folder into a new route.
+            var maintained = directory.InRoute || state.Layout.OutsideRoutes.Any(route => route.DirectoryPath == directory.CanonicalPath)
+                || directory.CanonicalPath != state.Layout.MainRoot && catalogueName is not null && (readme is null || listed);
+            // In the context folder, another `_name.md` is the folder's list from before the folder was renamed. It holds the
+            // folder's rules, so Index renames it and the README stays a page.
+            if (readme is not null && !listed && !SourceLogicalPath.IsOutsideSource(state.Layout, readme)
+                && entries.Any(entry => Path.GetFileName(entry) is ['_', ..] name && SourceFormClassifier.TryClassify(state.Layout,
+                    SourceLogicalPath.Combine(directory.CanonicalPath, name), out var page) && page == SourceDocumentForm.Markdown))
+                catalogueName = null;
             var ignored = directory.Ignored?.Enter(directory.PhysicalPath, directory.CanonicalPath, cancellationToken);
             foreach (var entry in entries)
             {
@@ -162,6 +176,8 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                 var recognized = SourceFormClassifier.TryClassify(state.Layout, canonicalPath, out var form);
                 if (recognized && SourceFormClassifier.IsEntrypoint(form) && name != catalogueName)
                     form = SourceDocumentForm.Markdown;
+                else if (name == catalogueName && SourceFormClassifier.IsReadme(name) && maintained && !inSkill)
+                    form = SourceDocumentForm.ReadmeEntrypoint;
                 var resolution = Resolve(state, canonicalPath);
                 if (resolution.State != PhysicalPathState.Contained)
                 {
@@ -213,7 +229,7 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                         canonicalPath,
                         resolvedPhysicalPath,
                         directory.AncestorPhysicalPaths.Append(resolvedPhysicalPath).ToArray(),
-                        ignored));
+                        ignored, inSkill, maintained));
                     continue;
                 }
 
@@ -271,7 +287,9 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
         string CanonicalPath,
         string PhysicalPath,
         IReadOnlyList<string> AncestorPhysicalPaths,
-        SourceIgnoredPaths? Ignored);
+        SourceIgnoredPaths? Ignored,
+        bool InSkill = false,
+        bool InRoute = false);
 
     private sealed class ReadState
     {

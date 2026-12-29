@@ -65,9 +65,12 @@ internal sealed class RouteInclusionPlanBuilder
         var intendedLayout = layout;
         if (folder)
         {
-            var directories = layout.OutsideRoutes.Select(route => route.DirectoryPath);
-            intendedLayout = layout.WithOutsideRoutes(include && !registered
-                ? directories.Append(target.Path) : directories.Where(directory => include || directory != target.Path));
+            var routes = layout.OutsideRoutes.AsEnumerable();
+            if (include && !registered)
+                routes = routes.Append(target.DirectoryRead?.Descriptor ?? throw new IOException("Folder inclusion requires a checked directory."));
+            else if (!include)
+                routes = routes.Where(route => route.DirectoryPath != target.Path);
+            intendedLayout = layout.WithObservedOutsideRoutes(routes);
         }
         var external = !layout.IsImplicitContentDestination(path);
         var loader = await RouteInclusionTargetResolver.ReadAsync(request.Workspace, layout.LoaderPath, token).ConfigureAwait(false);
@@ -82,32 +85,36 @@ internal sealed class RouteInclusionPlanBuilder
             return Stop(CliSemanticStatus.Blocked, RouteInclusionFindingCode.WorkspaceUnsafe, parsed.Cause ?? "Repair the loader's Entries section, then retry.");
         var rows = source[block.Span.Start..block.Span.End].Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n')
             .Where(line => MarkdownEntryRowParser.TryParse(line, out _, out _)).ToArray();
-        var matching = rows.Where(line =>
-        {
-            MarkdownEntryRowParser.TryParse(line, out var row, out _);
-            return row is not null && SourceLoaderDestinationParser.Parse(layout, row.Destination).CanonicalPath == path;
-        }).ToArray();
+        string? Listed(string line) => MarkdownEntryRowParser.TryParse(line, out var row, out _)
+            ? SourceLoaderDestinationParser.Parse(layout, row.Destination).CanonicalPath : null;
+        var matching = rows.Where(line => Listed(line) == path).ToArray();
+        // A folder can get another list, for example a README beside which someone adds `_docs.md`. The row moves along.
+        // A file that was included on its own keeps its row.
+        var formerPaths = !folder ? [] : rows.Select(Listed).OfType<string>().Where(listed => listed != path
+            && SourceLogicalPath.ReadParent(listed) == target.Path && SourceFormClassifier.IsEntrypointPath(listed)
+            && !layoutRead.Settings.Document.Roots.Contains(listed, StringComparer.Ordinal)).ToHashSet(StringComparer.Ordinal);
+        var former = rows.Where(line => Listed(line) is { } listed && formerPaths.Contains(listed)).ToArray();
         if (include && matching.Length > 1)
             throw RouteInclusionTargetResolver.Invalid(request, "Several loader rows list this target. Exclude it, then include it again with the intended metadata.");
         var targetSnapshot = target.DirectoryRead?.CatalogueSnapshot;
         if (include && !folder)
             targetSnapshot = await RouteInclusionTargetResolver.ReadAsync(request.Workspace, path, token).ConfigureAwait(false);
-        var before = matching.Length == 0 ? null : string.Join("\n", matching);
+        var before = matching.Length + former.Length == 0 ? null : string.Join("\n", matching.Concat(former));
         string? after = null;
         if (include && external)
         {
             MarkdownEntryRow? existing = null;
-            if (matching.Length > 0) MarkdownEntryRowParser.TryParse(matching[0], out existing, out _);
+            if (matching.Concat(former).FirstOrDefault() is { } current) MarkdownEntryRowParser.TryParse(current, out existing, out _);
             var rowRequest = request;
             if (existing is null && request.Description is null)
             {
-                var description = ReadDescription(path, targetSnapshot);
+                var description = ReadDescription(path, targetSnapshot, folder);
                 if (description is null && folder)
                     description = RouteInclusionFolderPlanner.Document(target, layoutRead).Metadata.Description;
                 rowRequest = request with { Description = description };
             }
             after = MergeRow(layout, rowRequest, path, existing);
-            if (existing is not null && SameFields(request, existing)) after = matching[0];
+            if (existing is not null && matching.Length > 0 && SameFields(request, existing)) after = matching[0];
         }
         var settings = external ? layoutRead.Settings.ForEdit() : layoutRead.Settings;
         if (settings.State is not (WorkspaceSettingsReadState.Absent or WorkspaceSettingsReadState.Complete)
@@ -132,8 +139,8 @@ internal sealed class RouteInclusionPlanBuilder
         if (include)
             observations.Add(targetSnapshot ?? throw new IOException("Include requires its initial target snapshot."));
         var intendedLoader = loader.Bytes;
-        if (!(include && external && matching.Length > 0 && after == matching[0])
-            && (include || matching.Length > 0))
+        if (!(include && external && matching.Length > 0 && former.Length == 0 && after == matching[0])
+            && (include || matching.Length + former.Length > 0))
         {
             var catalogue = await new SourceCatalogueReader().ReadAsync(new SourceCatalogueRequest(layout, layout.SourceRoots), token).ConfigureAwait(false);
             var formation = new GeneratedNavigationFormationBuilder().Build(catalogue);
@@ -156,7 +163,7 @@ internal sealed class RouteInclusionPlanBuilder
                 PreserveLoaderMembership = true,
                 TurnedOnLoaderRoots = LoaderMembership.ReadTurnedOn(formation.Topology.LoaderRootPaths, _ => true, include && !external ? [path] : []),
                 TurnedOffLoaderRoots = !include && !external ? new HashSet<string>([path], StringComparer.Ordinal) : new HashSet<string>(StringComparer.Ordinal),
-                LoaderEdit = external ? new GeneratedNavigationLoaderEdit(path, after) : null,
+                LoaderEdit = external ? new GeneratedNavigationLoaderEdit(path, after) { FormerPaths = formerPaths } : null,
             };
             var region = new GeneratedNavigationProjector().Project(projection).Regions.Single();
             if (region.Change is not { } change)
@@ -259,7 +266,7 @@ internal sealed class RouteInclusionPlanBuilder
         return RouteInclusionEffectKind.Catalogue;
     }
 
-    private static string? ReadDescription(string path, FileStateSnapshot? snapshot)
+    private static string? ReadDescription(string path, FileStateSnapshot? snapshot, bool folder)
     {
         if (snapshot?.Kind != FileExpectationKind.File || !path.EndsWith(SourceFormClassifier.MarkdownExtension, StringComparison.OrdinalIgnoreCase))
             return null;
@@ -267,8 +274,10 @@ internal sealed class RouteInclusionPlanBuilder
         try { text = StrictUtf8.GetString(snapshot.Bytes.AsSpan()); }
         catch (DecoderFallbackException) { return null; }
         var document = new MarkdownDocumentParser().Parse(text);
-        var facts = new SourceAuthoredMetadataParser().Parse(document, SourceDocumentForm.Markdown);
-        return facts.State == SourceAuthoredMetadataState.Malformed ? null : facts.FrameworkMetadata?.ObservedDescription;
+        var readme = folder && SourceFormClassifier.IsReadme(SourceLogicalPath.ReadFileName(path));
+        var facts = new SourceAuthoredMetadataParser().Parse(document, readme ? SourceDocumentForm.ReadmeEntrypoint : SourceDocumentForm.Markdown);
+        if (facts.State == SourceAuthoredMetadataState.Malformed) return null;
+        return readme ? facts.Description : facts.FrameworkMetadata?.ObservedDescription;
     }
 
     private static bool SameFields(RouteInclusionRequest request, MarkdownEntryRow row)

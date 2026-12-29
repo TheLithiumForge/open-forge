@@ -332,6 +332,7 @@ internal sealed partial class RouteMoveSubjectSelector(
             SourceDocumentForm.IndexEntrypoint
                 or SourceDocumentForm.UnderscoreIndexEntrypoint
                 or SourceDocumentForm.ReferencesEntrypoint
+                or SourceDocumentForm.ReadmeEntrypoint
                 or SourceDocumentForm.UnderscoreReferencesEntrypoint =>
                 RouteMoveSourceForm.CompatibilityEntrypoint,
             _ => default,
@@ -341,6 +342,7 @@ internal sealed partial class RouteMoveSubjectSelector(
             or SourceDocumentForm.IndexEntrypoint
             or SourceDocumentForm.UnderscoreIndexEntrypoint
             or SourceDocumentForm.ReferencesEntrypoint
+            or SourceDocumentForm.ReadmeEntrypoint
             or SourceDocumentForm.UnderscoreReferencesEntrypoint;
     }
 }

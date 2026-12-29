@@ -1,6 +1,6 @@
 1 error, 3 warnings and 3 info findings.
   Error  docs/team/_team.md  Root route is missing
-         The included file is missing. Restore the file or exclude its path.
+         docs/team/_team.md is missing. Restore it or exclude its path.
   Warning  .agents/loader.md  Route Axioms are invalid
          .agents/loader.md has no Axioms section, or its Axioms section is malformed.
          Fix it by hand.

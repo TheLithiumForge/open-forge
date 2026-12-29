@@ -1,7 +1,9 @@
 using System.Text;
 using OpenForge.Cli.Core.Commands.Index;
+using OpenForge.Cli.Core.Commands.Shared.RouteScaffolding;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
+using OpenForge.Cli.Core.Commands.Uninstall;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.IntegrationTests.Commands.Stripping;
 
@@ -15,6 +17,8 @@ public sealed class UninstallDocumentationSiteIntegrationTests
     private const string Edited = Docs + "/guide.md";
     private const string Tagged = Docs + "/api.md";
     private const string OwnLine = "\nWritten while Open Forge was installed.\n";
+    private const string Readme = Docs + "/README.md";
+    private const string Handbook = "# Handbook\r\n\r\nWelcome.\r\n";
 
     private static readonly Dictionary<string, string> Pages = new(StringComparer.Ordinal)
     {
@@ -24,14 +28,21 @@ public sealed class UninstallDocumentationSiteIntegrationTests
         [Docs + "/mark.md"] = "\uFEFF# Mark\n\nStarts with a byte order mark.\n",
         [Docs + "/intro.md"] = "---\ntitle: Intro\nsidebar_position: 1\n---\n\n# Intro\n",
         [Docs + "/setup/install.md"] = "# Install",
+        [Docs + "/teams/README.md"] = "# Teams\n\nWho does what.\n\n## Contact\n\nAsk Mia.\n",
+        [Docs + "/teams/design.md"] = "# Design\n",
         [Tagged] = "---\ntitle: API\ntags:\n  - release notes\n  - API v2\n---\n\n# API\n",
     };
 
-    [Fact(DisplayName = "Uninstall with strip metadata gives the pages of a documentation site back as the user wrote them"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
-    public async Task PagesComeBackAsWritten()
+    [Theory(DisplayName = "Uninstall with strip metadata gives the pages of a documentation site back as the user wrote them, whichever page lists the folder"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    [InlineData(null)]
+    [InlineData(Readme)]
+    [InlineData(Docs + "/index.md")]
+    public async Task PagesComeBackAsWritten(string? list)
     {
         using var workspace = StripIntegrationWorkspace.Create("uninstall-documentation-site");
-        foreach (var (path, text) in Pages)
+        var pages = new Dictionary<string, string>(Pages, StringComparer.Ordinal);
+        if (list is not null) pages.Add(list, Handbook);
+        foreach (var (path, text) in pages)
         {
             workspace.Write(path, text);
         }
@@ -39,16 +50,48 @@ public sealed class UninstallDocumentationSiteIntegrationTests
         await workspace.InstallAsync();
         await workspace.IncludeAsync(Docs);
         Assert.Equal(CliSemanticStatus.Complete, (await workspace.RunAsync([IndexDefinitions.CommandIdentity])).Status);
-        Assert.Equal([Tagged], Pages.Keys.Where(path => workspace.ReadBytes(path).SequenceEqual(Encoding.UTF8.GetBytes(Pages[path]))));
+        Assert.Equal([Tagged], pages.Keys.Where(path => workspace.ReadBytes(path).SequenceEqual(Encoding.UTF8.GetBytes(pages[path]))));
         workspace.Write(Edited, workspace.Read(Edited) + OwnLine);
 
         var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Metadata]));
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
-        var expected = new Dictionary<string, string>(Pages, StringComparer.Ordinal) { [Edited] = Pages[Edited] + OwnLine };
+        var expected = new Dictionary<string, string>(pages, StringComparer.Ordinal) { [Edited] = pages[Edited] + OwnLine };
         Assert.All(expected, page => Assert.Equal(Encoding.UTF8.GetBytes(page.Value), workspace.ReadBytes(page.Key)));
         Assert.Equal(expected.Keys.Order(StringComparer.Ordinal), Directory.GetFiles(workspace.Combine(Docs), "*", SearchOption.AllDirectories)
             .Select(file => Path.GetRelativePath(workspace.Path, file).Replace(Path.DirectorySeparatorChar, '/')).Order(StringComparer.Ordinal));
         Assert.Equal((StripFindingCode.TagsKept, Tagged), (Assert.Single(result.Findings).Code, result.Findings[0].Path));
+    }
+
+    [Fact(DisplayName = "A README always stays. Its list stays too once the user added a line, unless they name the file"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    public async Task ReadmeKeepsAListWithAnOwnLine()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("uninstall-readme-list");
+        const string Setup = Docs + "/setup/README.md";
+        const string Renamed = Docs + "/old/README.md";
+        workspace.Write(Readme, Handbook);
+        workspace.Write(Setup, "# Setup\n");
+        workspace.Write(Docs + "/setup/install.md", "# Install\n");
+        workspace.Write(Docs + "/guides/release.md", "# Release\n");
+        workspace.Write(Renamed, $"---\ndescription: Old\ntags: [Docs]\n---\n# Old\n\n{RouteScaffoldComposer.AxiomsHeading}\n\n{RouteScaffoldComposer.InheritedAxiomsMarker}\n\n## Entries\n");
+        await workspace.InstallAsync();
+        await workspace.IncludeAsync(Docs);
+        Assert.Equal(CliSemanticStatus.Complete, (await workspace.RunAsync([IndexDefinitions.CommandIdentity])).Status);
+        var edited = workspace.Read(Readme) + "- Ask Mia before you publish.\r\n";
+        workspace.Write(Readme, edited);
+
+        var named = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Metadata], flatten: Docs) with { RemoveEdited = [Readme] });
+        Assert.Equal((CliSemanticStatus.Complete, Handbook), (named.Status, workspace.ReadExport(Readme)));
+        Assert.Equal([Readme, Docs + "/install.md", Renamed, Docs + "/release.md", Setup], workspace.ExportFiles());
+
+        var (completion, output, _) = await workspace.RunWithOutputAsync([UninstallDefinitions.CommandIdentity, UninstallDefinitions.Automatic.Name]);
+        Assert.Equal(CliSemanticStatus.Complete, completion.Status);
+        Assert.Contains($"  rewrite   {Setup}  (only Open Forge's list goes, your text stays)", output, StringComparison.Ordinal);
+        Assert.Contains($"  the list in {Readme} because it has a line under Entries that Open Forge wouldn't write", output, StringComparison.Ordinal);
+        Assert.Contains($"Delete the list in {Readme} by hand if you don't need it.", output, StringComparison.Ordinal);
+        Assert.Contains($"1 link leads to a file or folder that uninstall removes: 1 in '{Readme}'.", output, StringComparison.Ordinal);
+        Assert.Equal((edited, "# Setup\n"), (workspace.Read(Readme), workspace.Read(Setup)));
+        Assert.True(workspace.Exists(Renamed));
+        Assert.False(workspace.Exists(Docs + "/guides/_guides.md"));
     }
 }

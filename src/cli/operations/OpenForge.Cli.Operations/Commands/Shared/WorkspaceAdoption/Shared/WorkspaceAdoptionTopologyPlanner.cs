@@ -89,7 +89,9 @@ internal static class WorkspaceAdoptionTopologyPlanner
             .ToArray();
         var activeExistingEntryPoints = activeExisting
             .Where(fact => SourceFormClassifier.IsEntrypoint(fact.Form)
-                && !IsNativeSkillRoot(fact, skillDirectories))
+                && !IsNativeSkillRoot(fact, skillDirectories)
+                && !(fact.Form == SourceDocumentForm.ReadmeEntrypoint
+                    && skillDirectories.Any(skill => fact.DirectoryKey.StartsWith(skill.Key + "/", StringComparison.Ordinal))))
             .ToArray();
         var activePayloadEntryPoints = activePayload
             .Where(fact => SourceFormClassifier.IsEntrypoint(fact.Form)

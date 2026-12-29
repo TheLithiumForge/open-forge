@@ -15,7 +15,7 @@ internal static class StripKeptHints
     {
         var hints = new List<string>();
         var applied = result is { Kind: StripCommandKind.Uninstall, Outcome: StripRunOutcome.Done };
-        if (applied && result.Kept.Any(kept => kept.Source != StripPlanReason.RootHost
+        if (applied && result.Kept.Any(kept => kept.Source != StripPlanReason.RootHost && !kept.IsOwnFile
             && kept.Reason is StripKeptReason.Differs or StripKeptReason.OwnEntries or StripKeptReason.NotCompared or StripKeptReason.Unconfirmed or StripKeptReason.Unreadable))
         {
             hints.Add(StripText.KeptAfterUninstall());
@@ -30,15 +30,21 @@ internal static class StripKeptHints
                 hints.Add(StripText.KeptDiffers());
             }
 
-            if (result.Kept.Any(kept => kept.Reason is StripKeptReason.Differs or StripKeptReason.OwnEntries or StripKeptReason.NotCompared))
+            if (result.Kept.Any(kept => !kept.IsOwnFile && kept.Reason is StripKeptReason.Differs or StripKeptReason.OwnEntries or StripKeptReason.NotCompared))
             {
                 hints.Add(export ? StripText.KeptLeaveOut() : StripText.KeptRemove());
+            }
+
+            if (result.Kept.Any(kept => kept.IsOwnFile))
+            {
+                hints.Add(export ? StripText.KeptLeaveOutList() : StripText.KeptRemoveList());
             }
         }
 
         hints.AddRange(result.Kept
             .Where(kept => kept.Reason == StripKeptReason.UnclearSection || applied && kept.Source == StripPlanReason.RootHost)
             .Select(kept => StripText.KeptSection(kept.Path)));
+        hints.AddRange(result.Kept.Where(kept => applied && kept.IsOwnFile).Select(kept => StripText.KeptList(kept.Path)));
         if (result.Kept.Any(kept => kept.Reason == StripKeptReason.NotDeleted))
         {
             hints.Add(StripText.KeptFolder());

@@ -154,6 +154,24 @@ internal sealed class SourceCatalogue
 
     internal IReadOnlyDictionary<string, string> Aliases { get; }
 
+    /// <summary>The page itself is a link, in a folder that is no link. It's listed like any other page, but never changed.</summary>
+    internal bool IsLinked(SourceLogicalSource source)
+    {
+        var place = SourceLogicalPath.ToLexicalPath(Workspace.PhysicalRoot, source.Base.CanonicalPath);
+        return !PhysicalIdentityTracker.PathComparer.Equals(source.Base.PhysicalPath, place)
+            && PhysicalIdentityTracker.PathComparer.Equals(FindCandidateByPath(source.Base.CanonicalPath)?.PhysicalParentPath, Path.GetDirectoryName(place));
+    }
+
+    /// <summary>
+    /// The file behind a link can be a private note, so a list only shows the link's own file name. A file that is linked into
+    /// the context folder from elsewhere in the workspace keeps its description and tags. A Library works that way.
+    /// </summary>
+    internal bool ShowsOnlyName(SourceLogicalSource source)
+        => !PhysicalIdentityTracker.PathComparer.Equals(source.Base.PhysicalPath, SourceLogicalPath.ToLexicalPath(Workspace.PhysicalRoot, source.Base.CanonicalPath))
+            && (SourceLogicalPath.IsOutsideSource(Layout, source.Base.CanonicalPath)
+                || Layout.InventoryRoots.Any(root => PhysicalContainment.Contains(
+                    SourceLogicalPath.ToLexicalPath(Workspace.PhysicalRoot, root), source.Base.PhysicalPath)));
+
     internal IReadOnlyList<(SourceLogicalSource Source, SourceLayer Layer)> FindLayersByPhysicalPath(string physicalPath)
         => _layersByPhysicalPath.TryGetValue(physicalPath, out var layers) ? layers : [];
 

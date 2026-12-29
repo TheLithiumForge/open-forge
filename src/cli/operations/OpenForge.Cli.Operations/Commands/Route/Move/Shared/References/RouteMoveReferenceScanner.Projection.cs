@@ -179,7 +179,9 @@ internal sealed partial class RouteMoveReferenceScanner
                 },
                 ExpectedTarget = new RouteMoveReferenceTarget
                 {
-                    Id = SourceIdentity.DeriveId(input.Request.Destination.Inventory.Subject.Catalogue.Layout, replacement.NewTarget),
+                    Id = SourceIdentity.DeriveMovedId(input.Request.Destination.Inventory.Subject.Catalogue.Layout,
+                        input.Request.Destination.Inventory.Subject.Catalogue.FindByPath(replacement.OldTarget)?.Identity.AutomaticId,
+                        replacement.OldTarget, replacement.NewTarget),
                     Path = replacement.NewTarget,
                 },
             })];

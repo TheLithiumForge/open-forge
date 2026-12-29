@@ -5,6 +5,7 @@ using OpenForge.Cli.Core.Framework.Ownership;
 using OpenForge.Cli.Core.Framework.Settings.Shared.Planning;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
+using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Sharing;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 
@@ -32,7 +33,7 @@ internal sealed class RoutedMetadataCompletionPolicy
         if (protection != RoutedMetadataEligibility.Eligible) return protection;
         if (file.IsGeneratedFile || file.HasManagedAuthoredRegions) return RoutedMetadataEligibility.GeneratedContent;
         if (file.LoaderRootEntrypointPath is not { } root
-            || !SourceFormClassifier.TryClassify(context.Layout, root, out var rootForm) || !SourceFormClassifier.IsEntrypoint(rootForm)
+            || !SourceIdentity.IsRecognizedEntrypointPath(context.Layout, root)
             || !RoutedMetadataDefaults.IsAncestor(path, SourceLogicalPath.ReadParent(root)))
             return RoutedMetadataEligibility.OutsideRoot;
         if (context.Layout.TryGetMaintenanceBoundary(path, out var boundary) && boundary.Kind == WorkspaceMaintenanceBoundaryKind.Outside)
@@ -49,6 +50,11 @@ internal sealed class RoutedMetadataCompletionPolicy
             return RoutedMetadataEligibility.UnsupportedForm;
         return ReferenceProtection(path, context);
     }
+
+    /// <summary>A page behind a link is never changed, but it's listed, so its folder needs a catalogue like any other.</summary>
+    internal bool IsListedLink(SourceCatalogue catalogue, SourceLogicalSource source, RoutedMetadataPolicyContext context)
+        => source.Base.Form == SourceDocumentForm.Markdown && catalogue.IsLinked(source)
+            && Protection(source.Identity.CanonicalBasePath, context) is RoutedMetadataEligibility.Eligible or RoutedMetadataEligibility.LibraryProjection;
 
     internal RoutedMetadataEligibility ReferenceProtection(string path, RoutedMetadataPolicyContext context)
     {
@@ -77,7 +83,9 @@ internal sealed class RoutedMetadataCompletionPolicy
         {
             completion = _skills.Complete(input);
         }
-        else if (eligibility == RoutedMetadataEligibility.Eligible)
+        else if (eligibility == RoutedMetadataEligibility.Eligible
+            && !(SourceFormClassifier.IsReadme(SourceLogicalPath.ReadFileName(input.File.CanonicalPath))
+                && input.File.RouteEntrypointPaths.Contains(input.File.CanonicalPath, StringComparer.Ordinal)))
         {
             completion = _completer.Complete(new()
             {

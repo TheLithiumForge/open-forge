@@ -128,13 +128,17 @@ Each entry is one line:
 - The link text is the description. Write it so a reader can decide whether to open the file.
 - The path is relative to the file that holds the list. In the loader it can leave the folder, such as `../../CONTRIBUTING.md`.
 - Tags come after ` - `, each with `#`. Only #LoadNow and #KeepInMind change loading. Leave them off when the file should be opened only when its description fits the task.
-- Conditions come last, as `applies to` followed by patterns in backticks, separated by a comma and a space. For a file in the content folders (`docs/context/` and `.agents/skills/`), they repeat the `applyTo` patterns in its frontmatter. For a file outside the content folders (`docs/context/` and `.agents/skills/`), the line is where they are set.
+- Conditions come last, as `applies to` followed by patterns in backticks, separated by a comma and a space. For a file in the content folders (`docs/context/` and `.agents/skills/`), they repeat the `applyTo` patterns in its frontmatter. For a file outside the content folders (`docs/context/` and `.agents/skills/`), the line is where they are set. Conditions only filter, so an entry that must load for matching files needs #LoadNow. Without a loading tag, the entry stays on demand, and `context --for` names it as an on-demand match.
 
 Keep each entry's path, description, tags and conditions current. With the CLI, preview `open-forge index --dry-run`, then run `open-forge index`. Without it, update the lines by hand.
 
 ### Catalogues
 
-A catalogue lists a folder's context under its own `## Entries`. A folder has one, named `_{folder-name}.md`. The older names `index.md`, `_index.md`, `references.md` and `_references.md` also work.
+A catalogue lists a folder's context under its own `## Entries`. Open Forge looks for `_{folder-name}.md` first, then `index.md`, `_index.md`, `references.md` or `_references.md`. If none exists, it uses `README.md` in any letter case. If another catalogue exists, the README stays a normal page.
+
+For a README catalogue, `index` keeps your frontmatter and uses the first heading if there's no description. It adds or updates only `## Entries`. The guide at the top of the context folder and READMEs inside native Skills stay out of this search.
+
+New catalogues use `_{folder-name}.md`.
 
 ```markdown
 ---
@@ -186,10 +190,10 @@ New routed files in the content folders (`docs/context/` and `.agents/skills/`) 
 
 - `description` is required. It helps readers decide whether to open the file.
 - `tags` is required. Write tag names without `#`.
-- `applyTo` is optional. It holds glob patterns, as a list or a comma-separated string, that limit when the file applies.
+- `applyTo` is optional. It holds glob patterns, as a list or a comma-separated string, that limit when the file applies. Patterns match from the workspace root and ignore case.
 - `responsibility` is optional. It says what the file defines, so an editor knows what belongs there. It adds no authority.
 
-Follow the `frontmatter` setting in `.agents/open-forge.json`. `root` puts the fields at the top level, and `scoped` puts them under `open-forge:`, as in the examples above. A missing setting means scoped. Keep all Open Forge fields together. Both forms of `applyTo` are read. Equal pattern sets count once, and different sets are invalid.
+Follow the `frontmatter` setting in `.agents/open-forge.json`. `root` puts the fields at the top level, and `scoped` puts them under `open-forge:`, as in the examples above. A missing setting means scoped. Keep all Open Forge fields together. Both forms of `applyTo` are read. Sets that list the same patterns count once, and different sets are invalid. Patterns compare as written, so `**/*.cs` and `**/*.CS` are different sets even though both match the same files.
 
 A native `SKILL.md` keeps its own metadata. A file outside the content folders (`docs/context/` and `.agents/skills/`) that the loader lists needs no frontmatter, because its line carries the description, tags and conditions.
 
@@ -231,7 +235,7 @@ First installation can select the context folder with `install --main-root <fold
 
 Before you write workspace files or metadata, read the file formats in `docs/context/README.md`, or run `open-forge help concepts` if that page was deleted.
 
-Folder `route include` registers a maintained outside directory in settings v5. File Include stays read-only by itself. Use exact `./...` source references with filenames outside primary content, and do not infer loading, ownership or package permission from registration. Read [outside-route maintenance](references/routes.md#outside-routes) before editing that content. Older CLIs do not maintain directory registrations, and unknown-property preservation is not downgrade compatibility.
+Folder `route include` registers a maintained outside directory in the settings. File Include stays read-only by itself. Use exact `./...` source references with filenames outside primary content, and do not infer loading, ownership or package permission from registration. Read [outside-route maintenance](references/routes.md#outside-routes) before editing that content. Older CLIs do not maintain directory registrations, and unknown-property preservation is not downgrade compatibility.
 
 You may create or move user-owned Markdown files directly inside routed folders. Preview and run `open-forge index` to fill missing metadata, create missing entrypoints, and refresh Entries instead of writing those by hand. After renames or moves, preview and run `open-forge repair --automatic` to repair proven links and affected navigation. When Git retains the old file's committed content, Index and Repair work in either order. Without Git, run Repair first while old Entries still record the file's metadata. Index and Repair preserve protected content, including managed files. Follow Doctor's next step for remaining choices, edits or a Git timeout retry. Read [route maintenance](references/routes.md) for the boundaries.
 
@@ -258,16 +262,16 @@ open-forge context --for src/Order.cs --for web/order.ts
 
 Supply all known working files, including planned files. Reading a source for context does not make it a working file. Omit `--for` while files are unknown, but resolve pending `applyTo` conditions before relying on those rules. Each applicable source needs one supplied path that matches its complete inherited condition chain. A path filter does not select an unexposed scope or grant edit permission.
 
-Select relevant scopes from returned descriptions and batch their source IDs. After startup is loaded, use `context <selected-source> --additions-only` to omit that startup set. Read returned instructions and obey explicit required-read links too. The CLI follows loading tags, not prose instructions.
+Select relevant scopes from returned descriptions and from the on-demand matches the result lists, and batch their source IDs. After startup is loaded, use `context <selected-source> --additions-only` to omit that startup set. Read returned instructions and obey explicit required-read links too. The CLI follows loading tags, not prose instructions.
 
 ## Read Details When Needed
 
 - [Reading and discovery](references/discovery.md): context, tags, headings, direct references, route inspection, and health checks. Find candidates, inspect their relationships, then load only the relevant chain or bounded linked context.
 - [Route maintenance](references/routes.md): create, update, move, remove, index, repair, and cleanup. Read before changing routes or generated navigation.
-- [Framework and packages](references/packages.md): install setup, update, removal, uninstall and export, all Extension commands, and all Library commands. Read for an authorized lifecycle task.
+- [Framework and packages](references/packages.md): install setup, update, removal, uninstall and export, all Extension and Library commands, and the Tool commands for supported tools such as CodeGraph. Read for an authorized lifecycle task.
 - [Shared options and results](references/common.md): global flags, source syntax, worktrees and sandboxes, previews, unattended execution, permission boundaries, and exit codes. Read before an unfamiliar command or when interpreting a result.
 
-Preview each mutation with `--dry-run` and inspect its plan before applying. Run installation or package changes only when requested. `--automatic`, `--force`, and `--allow-path` add no human authorization. Check semantic status and exit code. Writing commands keep locks and new recovery bundles in the workspace's fixed `.open-forge-state/` folder. Uninstall removes that folder as its last step. Read the worktree and sandbox rules in [shared options and results](references/common.md#worktrees-and-sandboxes) before diagnosing a lock failure. Resolve an in-scope suggested next step or report the boundary when a command is incomplete or blocked. Do not force the same effect through manual edits.
+Preview each mutation with `--dry-run` and inspect its plan before applying. Run installation or package changes only when requested. `--automatic`, `--yes`, `--force`, and `--allow-path` add no human authorization. Check semantic status and exit code. Writing commands keep locks and new recovery bundles in the workspace's fixed `.open-forge-state/` folder. Uninstall removes that folder as its last step. Read the worktree and sandbox rules in [shared options and results](references/common.md#worktrees-and-sandboxes) before diagnosing a lock failure. Resolve an in-scope suggested next step or report the boundary when a command is incomplete or blocked. Do not force the same effect through manual edits.
 
 .agents/skills/open-forge-cli/references/common.md
 ---
@@ -296,7 +300,7 @@ A source reference is an exact source ID, such as `memory/crystallized`, or an e
 
 The context folder is chosen at first installation with `install --main-root <folder>`. The default is `--main-root .agents`. Native Skills stay in `.agents/skills/`, settings in `.agents/open-forge.json`, and ownership in `.agents/open-forge.lock.json`. See [Install](packages.md#install) for setup and relocation limits.
 
-Outside folders are registered separately in settings v5 `outsideRoutes`. They do not join primary path mapping or implicit package permission. Exact references retain filename and extension, but discovery and result operand identity depend on registration or retained inclusion. See [outside routes](routes.md#outside-routes).
+Outside folders are registered separately under `outsideRoutes` in the settings. They do not join primary path mapping or implicit package permission. Exact references retain filename and extension, but discovery and result operand identity depend on registration or retained inclusion. See [outside routes](routes.md#outside-routes).
 
 ## Comment links
 
@@ -419,14 +423,17 @@ Load startup context or selected sources with their required route context. No o
 
 Both root and scoped frontmatter are read. An `open-forge` mapping supplies ordinary Open Forge metadata without merging root fields.
 
-| Flag                                   | Meaning                                                                                                                                                     |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--for <path>`                         | Evaluate `applyTo` against a workspace-relative working file. Repeat for the complete set, including planned files                                          |
-| `--additions-only`                     | Omit the startup closure. Requires an explicit source. Does not track every file read earlier                                                               |
-| `--content <part[,part...]>`           | Select `metadata`, `paths`, `frontmatter`, `headings`, `body`, or `section:<heading>`. Supply one value. Escape commas and backslashes within section names |
-| `--follow-links <positive-depth\|all>` | Follow contained local Markdown links breadth-first to a positive depth or all reachable links. Reports broken edges and never fetches external URLs        |
+| Flag                                       | Meaning                                                                                                                                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--for <path>`                             | Evaluate `applyTo` against a workspace-relative working file. Repeat for the complete set, including planned files                                                                         |
+| `--additions-only`                         | Omit the startup closure. Requires an explicit source. Does not track every file read earlier                                                                                              |
+| `--content <part[,part...]>`               | Select `metadata`, `paths`, `frontmatter`, `headings`, `body`, or `section:<heading>`. Supply one value. Escape commas and backslashes within section names                                |
+| `--follow-links <positive-depth\|all>`     | Follow contained local Markdown links breadth-first to a positive depth or all reachable links. Reports broken edges and never fetches external URLs                                       |
+| `--on-demand-matches <visible\|workspace>` | With `--for`, list unloaded matching sources. `visible`, the default, lists entries of loaded catalogues without a loading tag. `workspace` lists every match, below unselected scopes too |
 
 Select the scope, then apply file conditions. One supplied path must satisfy all conditions inherited along that source's route. `--for` alone does not select a hidden scope. Reading a Markdown source for context does not make its path a working file or grant edit permission.
+
+With `--for`, the result also names on-demand matches: sources whose complete condition chain matches but that did not load. They are pointers, so select one with `context <source> --for <path>` before relying on it. JSON reports them in `data.onDemandMatches`.
 
 Without known working files, exposed conditioned `#LoadNow` and `#KeepInMind` sources remain pending and return `incomplete` (exit 3). Other conditioned sources stay on demand. Resolve pending conditions before relying on those rules.
 
@@ -563,7 +570,9 @@ offer file replacements for it.
 
 ## Outside routes
 
-Folder Include registers a safe existing workspace directory in settings v5 `outsideRoutes`, lists its canonical catalogue and creates that catalogue only when missing. Pages such as `index.md` stay in place. Include never edits the folder's documents, so run `open-forge index` afterwards to list them. Index leaves out `node_modules` and what `.gitignore` files name below the folder. File Include, including a catalogue file, stays file-only in `roots`. The two registrations can coexist. Neither adds loading authority, package ownership or an implicit Extension or Library grant.
+Folder Include registers a safe existing workspace directory under `outsideRoutes` in the settings and lists its catalogue without editing it. Open Forge looks for `_{folder-name}.md` first, then `index.md`, `_index.md`, `references.md` or `_references.md`. If none exists, it uses `README.md` in any letter case. Any other file with one of these names stays a normal page. If the folder has no catalogue, Include creates `_{folder-name}.md`. If the folder gets another catalogue later, run Include again. The row moves to it with its label, tags and conditions. Include never edits the folder's documents, so run `open-forge index` afterwards to list them. Index leaves out `node_modules` and what `.gitignore` files name below the folder. It lists a page that is a link by its file name only, because the file behind it can be private. File Include, including a catalogue file, stays file-only in `roots`. The two registrations can coexist. Neither adds loading authority, package ownership or an implicit Extension or Library grant.
+
+For a README catalogue, `index` keeps your frontmatter and uses the first heading if there's no description. It adds or updates only `## Entries`, and leaves a README alone while there's nothing to list. The guide at the top of the context folder and READMEs inside native Skills stay out of this search.
 
 Use exact source references with filenames, such as `./docs/team/_team.md`. Registration supplies inventory, not Loader membership. Bare Index maintains listed roots. Explicit Index and affected Repair can maintain an unlisted registration without relisting it. Create requires one safe existing recognized anchor. Generic Init can restore its missing chain and stops at the registration. Update edits eligible existing content. Existing compatibility anchors keep their actual filenames, including with a stale canonical Loader row.
 
@@ -585,7 +594,7 @@ An `entrypoint` is the Markdown file that makes a folder routable. Use Route Ini
 
 Supply description, responsibility, and Template values at most once.
 
-`applyTo` globs match from the workspace root and are case-sensitive. `*.py` matches root files, `**/*.py` any depth, and `docs/**` a folder. A leading `!` is literal, not an exclusion. These conditions affect loading, not edit permission. [Discovery](discovery.md#context-source-reference) explains how `--for` evaluates them.
+`applyTo` globs match from the workspace root and are case-insensitive. `*.py` matches root files, `**/*.py` any depth, and `docs/**` a folder. A leading `!` is literal, not an exclusion. These conditions affect loading, not edit permission. [Discovery](discovery.md#context-source-reference) explains how `--for` evaluates them.
 
 New metadata and quoted-string condition lists use the workspace's frontmatter form. Existing declarations may sit under `open-forge:` or at the frontmatter root, as a string or list. Both locations must declare equivalent pattern sets when present. List entries are atomic patterns. String expressions split at top-level commas, with `[,]` for a literal comma. Update preserves existing metadata locations. A source without Open Forge metadata receives the workspace's form.
 
@@ -908,7 +917,7 @@ Removal retains eligible removed bytes in recovery data. Use [Cleanup](routes.md
 
 ## `uninstall`
 
-Remove Open Forge from the workspace. Uninstall deletes the Framework and Extension files that still match what Open Forge installed, its sections in `AGENTS.md` and `CLAUDE.md`, route scaffolds, settings, the lock and folders left empty. Its last step removes `.open-forge-state/`. User files stay. `data.ownFiles` counts the ones in the folders Open Forge works in.
+Remove Open Forge from the workspace. Uninstall deletes the Framework and Extension files that still match what Open Forge installed, its sections in `AGENTS.md` and `CLAUDE.md`, route scaffolds, settings, the lock and folders left empty. Its last step removes `.open-forge-state/`. User files stay. `data.ownFiles` counts the ones in the folders Open Forge works in. When a README or an `index.md` of the user's lists its folder, only the list Open Forge wrote into it goes.
 
 An item uninstall can't judge stays too, and the rest still goes. The result lists each one under `Kept:` (`data.kept` in JSON) with its reason: it differs from what this version installs, it has a line under `Entries` that `index` wouldn't write, it can't be compared or read, or it can't be deleted. Name one with `--remove-edited` only when the user agreed to lose its edits, and before applying, because afterwards nothing is recorded. Don't run `update` to make kept files match. It replaces the user's edits.
 
@@ -931,7 +940,7 @@ Write a copy of the project as it would look after `uninstall` to a new or empty
 | `--remove-edited <path>` | Remove a file or section the result lists as kept. Repeat as needed                        |
 | `--dry-run`              | Show the plan. `--detail standard` lists every file, `--detail full` adds SHA-256 hashes   |
 
-Repeat `--strip` or use commas. `metadata` removes only Open Forge keys. `frontmatter` removes the whole block only when it holds a YAML mapping and wins over `metadata`. A `SKILL.md` keeps its normal Skill keys under both. `entrypoints` removes the entrypoints Open Forge generated and keeps an edited one unless it is named. A name like `index.md` alone isn't enough. `links` removes every link between documents, `Entries` lists and `@open-forge` or `@rune` comment links included, and keeps other text in the same comment, external links, images, links to other files and code. Source code is never read. Parts run as `frontmatter` or `metadata`, then `entrypoints`, then `links`, then flatten. `--flatten` is for categories, subcategories and custom routes, keeps `SKILL.md` files and entrypoints that are not deleted in place and stops on a name collision before any write. Kept links follow the moved documents. The result counts links whose target is gone.
+Repeat `--strip` or use commas. `metadata` removes only Open Forge keys. Leave it out when the project's documentation site uses `description` or `tags`. `frontmatter` removes the whole block only when it holds a YAML mapping and wins over `metadata`. A `SKILL.md` keeps its normal Skill keys under both. `entrypoints` removes the entrypoints Open Forge generated and keeps an edited one unless it is named. A README or an `index.md` of the user's always stays, and only the list Open Forge wrote into it goes. `links` removes every link between documents, `Entries` lists and `@open-forge` or `@rune` comment links included, and keeps other text in the same comment, external links, images, links to other files and code. Source code is never read. Parts run as `frontmatter` or `metadata`, then `entrypoints`, then `links`, then flatten. `--flatten` is for categories, subcategories and custom routes, keeps `SKILL.md` files and entrypoints that are not deleted in place and stops on a name collision before any write. Kept links follow the moved documents. The result counts links whose target is gone.
 
 When a part can't edit something safely, such as broken YAML, an unclosed comment or a file that isn't UTF-8, it stays as it is, the result reports it and the command goes on. Both commands report the first symbolic link or junction on a path and skip everything reached through it.
 
@@ -1087,6 +1096,14 @@ Remove registration and projected links, preserving source files. Accepts `--dry
 Individual-link Remove cleans up its owned ignore rule within its removal plan. Other Libraries' rules survive. An explicitly removed ignore file stays removed. Library operations never follow links to change source targets.
 
 For result handling or permission questions, use [shared options and results](common.md). For reference repair or retained recovery data, use [route maintenance](routes.md).
+
+## Tools
+
+`tool list` shows the supported tools by category, with each one's install method (`npm` or `script`), whether the project uses it and the installed version. `tool install <id>` installs a missing tool with its documented command, runs the tool's own project setup, keeps archived memory out of its index and adds the ID to `tools` in `.agents/open-forge.json`. Bare `tool install` installs only the project's listed tools that are missing on this machine. `tool remove <id>` undoes Open Forge's changes, then asks whether to run the tool's own uninstall. The answer defaults to no.
+
+Install shows its plan and asks. It accepts `--yes`, which runs without showing the plan, and `--dry-run`. Run it only when the user asks, and show them the `--dry-run` plan first. A tool's own installer can change account-wide agent settings, PATH and project files that the team shares. When a package manager or runner is missing, report the command's plain instruction instead of installing one.
+
+After a finished install, do what the report's `Next:` line says. CodeGraph finds nothing until `codegraph init` has built the project's index. Install leaves an installed tool at its version. To update one, use `codegraph upgrade`, or `codebase-memory-mcp update`, which prints the command to run.
 
 ## Workspace Runtime And Recovery
 

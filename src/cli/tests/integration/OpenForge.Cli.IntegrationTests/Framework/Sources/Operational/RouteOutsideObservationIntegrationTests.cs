@@ -48,7 +48,7 @@ public sealed class RouteOutsideObservationIntegrationTests
         var observed = await Create(paths).ReadOutsideAsync(retained, TestContext.Current.CancellationToken);
         Assert.Same(retained, observed.LayoutRead);
         var route = Assert.Single(observed.Routes);
-        Assert.Equal(WorkspaceOutsideRouteReadState.Available, route.Directory.State);
+        Assert.Equal(situation == "unknown-index" ? WorkspaceOutsideRouteReadState.Unavailable : WorkspaceOutsideRouteReadState.Available, route.Directory.State);
         Assert.Contains(route.Rows, row => row.ParentPath == fixture.Layout.LoaderPath && row.Path == target);
         if (situation == "unknown-index") Assert.Null(route.Listed);
         else Assert.Equal(actual, route.Listed);
@@ -286,7 +286,8 @@ public sealed class RouteOutsideObservationIntegrationTests
         var available = await Create(paths).ReadOutsideAsync(retained, TestContext.Current.CancellationToken);
         var route = Assert.Single(available.Routes);
         Assert.Equal(WorkspaceOutsideRouteReadState.Available, route.Directory.State);
-        Assert.Equal(NoFollowLeafState.Missing, route.Directory.CatalogueObservation!.State);
+        Assert.Equal(NoFollowLeafState.OrdinaryFile, route.Directory.CatalogueObservation!.State);
+        Assert.Equal(fixture.Anchor, route.Directory.Descriptor.CataloguePath);
         Assert.Equal([fixture.Anchor], route.EntrypointPaths);
         var unknown = new WorkspaceLayoutRead(retained.State, retained.Settings, retained.Ownership, retained.Layout,
             retained.Issues, retained.Expectations, [retained.OutsideRoutes[0] with { State = WorkspaceOutsideRouteReadState.Unavailable }]);

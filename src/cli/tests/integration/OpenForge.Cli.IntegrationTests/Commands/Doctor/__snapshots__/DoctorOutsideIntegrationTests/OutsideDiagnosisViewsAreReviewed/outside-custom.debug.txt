@@ -2,7 +2,7 @@
 Workspace: <workspace>
 Workspace
   Error  docs/team/_team.md  Root route is missing [workspace.root-missing]
-         The included file is missing. Restore the file or exclude its path.
+         docs/team/_team.md is missing. Restore it or exclude its path.
          fix by hand
          authored value: docs/team/_team.md
          read from knowledge/main/loader.md

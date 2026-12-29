@@ -68,7 +68,7 @@ internal sealed class ContextGraphBuilder
                 : _metadataParser.Parse(baseDocument, source.Base.Form);
             var generated = baseDocument is null
                 ? SourceGeneratedEntriesFacts.Unavailable("The source document is unavailable.")
-                : SourceGeneratedEntriesParser.Parse(baseDocument);
+                : SourceGeneratedEntriesParser.Parse(baseDocument, source.Base.Form);
             var route = routeFacts.RouteFacts.SingleOrDefault(fact => ReferenceEquals(fact.Identity, source.Identity));
             var included = source.IncludedEntry;
             // Retain the included loading and presentation policy on the merged logical source.

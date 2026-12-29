@@ -24,6 +24,9 @@ internal sealed record StripLinkContext
 
     // Whether the plan removes the file or folder at a canonical path.
     public required Func<string, bool> IsGone { get; init; }
+
+    // Another part takes this text out, together with the links in it.
+    public StripTextEdit? Removed { get; init; }
 }
 
 /// <summary>
@@ -53,6 +56,11 @@ internal static class StripLinkEdits
         var markers = links.Where(link => link.IsComment).Select(link => link.Span.Start).ToHashSet();
         foreach (var link in links)
         {
+            if (context.Removed is { } removed && link.Span.Start >= removed.Start && link.Span.End <= removed.End)
+            {
+                continue;
+            }
+
             if (link.IsComment)
             {
                 if (context.StripLinks)

@@ -138,11 +138,12 @@ internal static class RemoveTargetResolver
 
         if (observed.State == NoFollowLeafState.OrdinaryFile)
         {
-            if (isPathSelection && SourceIdentity.IsRecognizedEntrypointPath(layout, target))
+            var source = catalogue.FindByPath(target);
+            if (isPathSelection && (source is null
+                ? SourceIdentity.IsRecognizedEntrypointPath(layout, target) : SourceFormClassifier.IsEntrypoint(source.Base.Form)))
             {
                 return new RemoveTargetResolution(RemoveKind.Path, target, null, IsEntrypointFile: true);
             }
-            var source = catalogue.FindByPath(target);
             var routedMarkdown = source?.Base.Form == SourceDocumentForm.Markdown;
             return routedMarkdown || !isPathSelection
                 ? RoutePath(target)

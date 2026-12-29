@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
@@ -15,8 +16,9 @@ internal sealed record StripFlattenPlan(ImmutableDictionary<string, string> Move
 internal static class StripFlattenPlanner
 {
     // The documents are the ones that stay after the selection and the entrypoints part.
-    internal static StripFlattenPlan Plan(WorkspaceLayout layout, string folder, IEnumerable<string> documents, IReadOnlySet<string>? files)
+    internal static StripFlattenPlan Plan(StripLists lists, string folder, IEnumerable<string> documents, IReadOnlySet<string>? files)
     {
+        var layout = lists.Layout;
         var prefix = folder + "/";
         var moves = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var document in documents)
@@ -27,7 +29,7 @@ internal static class StripFlattenPlanner
             }
 
             var relative = document[prefix.Length..];
-            if (!relative.Contains('/') || StaysInPlace(layout, document))
+            if (!relative.Contains('/') || StaysInPlace(lists, document))
             {
                 continue;
             }
@@ -52,8 +54,8 @@ internal static class StripFlattenPlanner
         return new StripFlattenPlan(moves.ToImmutableDictionary(StringComparer.Ordinal), collisions);
     }
 
-    private static bool StaysInPlace(WorkspaceLayout layout, string document)
-        => StripDocumentShapes.IsEntrypoint(layout, document) || SourceFormClassifier.Matches(layout, document, SourceDocumentForm.Skill);
+    private static bool StaysInPlace(StripLists lists, string document)
+        => lists.IsEntrypoint(document) || SourceFormClassifier.Matches(lists.Layout, document, SourceDocumentForm.Skill);
 
     private static IEnumerable<string> ReadDirectFiles(WorkspaceLayout layout, string folder)
     {

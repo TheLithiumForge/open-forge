@@ -79,7 +79,7 @@ internal sealed class RouteScaffoldChainDiscovery
                 continue;
             var outside = catalogue.Layout.TryGetMaintenanceBoundary(folder, out var selectedBoundary) && selectedBoundary.Kind == WorkspaceMaintenanceBoundaryKind.Outside;
             var path = WorkspaceRoutePath.CanonicalEntrypointPath(folder);
-            var id = outside ? SourceWorkspaceRelativePath.LiteralReferencePrefix + path : SourceLogicalPath.ReadSourceCoordinate(catalogue.Layout, folder);
+            var id = outside ? SourceWorkspaceRelativePath.LiteralReferencePrefix + folder : SourceLogicalPath.ReadSourceCoordinate(catalogue.Layout, folder);
             if (catalogue.FindCandidateByPath(path) is not null || request.OccupiedPaths.Contains(path, StringComparer.Ordinal))
                 boundaries.Add(new(RouteScaffoldBoundaryKind.PathOccupied, path));
             else
@@ -98,7 +98,7 @@ internal sealed class RouteScaffoldChainDiscovery
 
     private static bool IsSelectedRoot(string path, SourceCatalogue catalogue)
     {
-        if (!SourceFormClassifier.TryClassify(catalogue.Layout, path, out var form) || !SourceFormClassifier.IsEntrypoint(form)) return false;
+        if (!SourceIdentity.IsRecognizedEntrypointPath(catalogue.Layout, path)) return false;
         var folder = SourceLogicalPath.ReadParent(path);
         if (catalogue.Layout.TryGetMaintenanceBoundary(path, out var boundary) && boundary.Kind == WorkspaceMaintenanceBoundaryKind.Outside)
             return folder == boundary.DirectoryPath && (path == boundary.AnchorPath

@@ -81,6 +81,8 @@ public sealed class SourceIdentityTests
         InlineData(".agents/root/_index.md", true),
         InlineData(".agents/root/references.md", true),
         InlineData(".agents/root/_references.md", true),
+        InlineData(".agents/root/ReAdMe.MD", true),
+        InlineData(".agents/README.md", false),
         InlineData(".agents/root/SKILL.md", false),
         InlineData(".agents/root/leaf.md", false),
         InlineData(".agents/loader.md", false)]

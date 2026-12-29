@@ -26,6 +26,9 @@ internal enum StripManagedSectionState
 
 internal sealed record StripManagedSectionRemoval(StripManagedSectionState State, ImmutableArray<byte> Bytes);
 
+/// <summary>The Entries section of a list that is the user's own file.</summary>
+internal sealed record StripListSection(StripTextEdit Edit, bool IsGenerated);
+
 internal enum StripEntrypointShape
 {
     Uncertain,
@@ -42,9 +45,6 @@ internal static class StripDocumentShapes
     private const string LevelOneHeadingPrefix = "# ";
     private const char DefinitionTerminator = '.';
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
-
-    internal static bool IsEntrypoint(WorkspaceLayout layout, string path)
-        => SourceFormClassifier.TryClassify(layout, path, out var form) && SourceFormClassifier.IsEntrypoint(form);
 
     internal static StripEntrypointShape ReadEntrypoint(StripRemovalInput input, StripDocument document)
     {
@@ -64,15 +64,12 @@ internal static class StripDocumentShapes
         }
 
         var source = document.Source;
-        if (facts.GeneratedRegion is not { State: MarkdownGeneratedRegionState.Complete, RegionSpan: { } section, ContentSpan: { } content, EntriesBlock: { } block })
+        if (facts.GeneratedRegion is not { State: MarkdownGeneratedRegionState.Complete, RegionSpan: { } section, EntriesBlock: { } block })
         {
             return StripEntrypointShape.Uncertain;
         }
 
-        // The Markdown list span includes adjacent handwritten bullets. Check each row before setting the list aside.
-        var generated = StripSourceLines.IsBlank(source, content.Start, block.Span.Start)
-            && StripSourceLines.IsBlank(source, block.Span.End, content.End)
-            && HasOnlyGeneratedEntries(input, document.Path, facts);
+        var generated = HasOnlyGeneratedSection(input, document.Path, facts);
         source = string.Concat(source.AsSpan(0, section.Start), source.AsSpan(section.End));
         var lines = source[bodyStart..]
             .Split('\n')
@@ -103,6 +100,40 @@ internal static class StripDocumentShapes
     }
 
     /// <summary>
+    /// The section to take out of a list that is the user's own file, such as a README. Null without exactly one section.
+    /// </summary>
+    internal static StripListSection? ReadOwnList(StripRemovalInput input, StripDocument document)
+    {
+        var facts = new MarkdownDocumentParser().Parse(document.Source);
+        if (facts.GeneratedRegion is not { State: MarkdownGeneratedRegionState.Complete, RegionSpan: { } section })
+        {
+            return null;
+        }
+
+        // Index puts one empty line between the text and a section it adds at the end. Further ones are the user's.
+        var source = document.Source;
+        var (start, end) = (section.Start, section.End);
+        if (StripSourceLines.IsBlank(source, end, source.Length))
+        {
+            end = source.Length;
+            var previous = StripSourceLines.LineStart(source, Math.Max(start - 1, 0));
+            if (StripSourceLines.IsBlank(source, previous, start))
+            {
+                start = previous;
+            }
+        }
+
+        return new StripListSection(new StripTextEdit(start, end, string.Empty, StripRewritePart.Entrypoints), HasOnlyGeneratedSection(input, document.Path, facts));
+    }
+
+    // The Markdown list span includes adjacent handwritten bullets, so each row in it is checked too.
+    private static bool HasOnlyGeneratedSection(StripRemovalInput input, string path, MarkdownDocumentFacts facts)
+        => facts.GeneratedRegion is { ContentSpan: { } content, EntriesBlock.Span: { } block }
+            && StripSourceLines.IsBlank(facts.Source, content.Start, block.Start)
+            && StripSourceLines.IsBlank(facts.Source, block.End, content.End)
+            && HasOnlyGeneratedEntries(input, path, facts);
+
+    /// <summary>
     /// Whether the Entries list holds nothing but Open Forge's own rows. The user can write the same form, also for a
     /// document in the same folder, so only an exact row counts. A document without the section has none to lose.
     /// </summary>
@@ -117,7 +148,7 @@ internal static class StripDocumentShapes
         var rows = entries.Entries
             .Where(entry => path == input.Layout.LoaderPath && IsRegistered(input, entry.Destination))
             .Select(entry => facts.Source[entry.Span.Start..entry.Span.End])
-            .Concat(input.GeneratedRows[path])
+            .Concat(input.Lists.GeneratedRows[path])
             .Append(MarkdownEntriesSectionReader.EmptyEntry)
             .ToHashSet(StringComparer.Ordinal);
 

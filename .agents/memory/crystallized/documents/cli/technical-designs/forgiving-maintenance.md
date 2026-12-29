@@ -74,6 +74,8 @@ The Framework metadata completion API inserts absent fields using parsed source 
 
 ## Metadata Completion in Index
 
+For a README catalogue, skip metadata insertion. Read the existing description, tags and conditions. If the description is absent, use the first heading outside the Entries heading. With no usable heading, use `Readme`. This keeps the label stable when Index appends `## Entries`. Doctor and Repair use the same metadata.
+
 ### Eligible files
 
 Complete readable ordinary routed Markdown and user-owned recognized entrypoints below existing Loader-recognized root routes. Include files reached through the prospective completed chain. Apply existing explicit-source selection boundaries. A leaf selection includes the missing chain to that leaf and the exposing parent, without selecting unrelated roots. Unregistered detached maintenance retains its existing behavior and receives no automatic chain or metadata completion.
@@ -90,6 +92,10 @@ Index and Repair keep readonly metadata acquisition and bounded Entries maintena
 | Generated files or managed authored regions                                                 | Completion must not manufacture user metadata in a manager's output                                                        |
 | Excluded files, directories, categories or private contents in `framework.gitIgnoredRoutes` | Removal and sharing intent remain effective. The shared entrypoint may still receive its ordinary generated Entries update |
 | Filesystem links, reparse leaves, unsafe aliases and Library projections                    | Ordinary writes may not follow a separately owned leaf                                                                     |
+
+A page that is itself a link, in a folder that is no link, is listed like any other page, and its folder gets a catalogue when it has none. Index never completes it, never warns about its metadata and never writes through the link, because the file behind it belongs to another place. This includes the links that a Library makes. A folder that is a link authorizes no snapshot and no new chain.
+
+The file behind a link can be a private note, and a catalogue is shared. In a registered folder, the row of a link therefore only has the link's file name, and the file isn't read. The same holds in the context folder when the file lies in the context folder or in a registered folder, where private and removed routes live. A file that is linked into the context folder from elsewhere in the workspace keeps its own description and tags, as a Library's pages do, and gets its file name when it has no description.
 
 Use existing settings exclusion and route-sharing evaluators. Do not add a global Gitignore interpretation to Index. The existing recorded private-route policy excludes those contents even without Git. A generally Git-ignored file outside that policy retains today's eligibility. Rename evidence never reads ignored private candidates. No-Git operation keeps ordinary Index available.
 
@@ -178,7 +184,7 @@ An `applyTo` that can't be read still keeps the page out. Listing it without its
 
 Find gaps only below an existing recognized root route in the selected closure. Each qualifying folder lies on a path to at least one eligible routed Markdown source. Empty folders and folders with only resources receive no entrypoint. Never create a root, Loader, removed category, excluded path or entrypoint inside a native Skill package. A missing recorded shared entrypoint remains a restoration boundary rather than permission to recreate it.
 
-A selected outside boundary can instead restore its missing canonical anchor from the registered descriptor when its ordinary directory is available. Its chain stops at that directory and never creates an ancestor above it. At a registered root, pages next to the named catalogue follow the [entrypoint rules](generated-navigation.md). If the named catalogue is absent, the older names still count as entrypoints. Outside gaps retain full literal source IDs, including catalogue filenames. `WorkspaceRoutePath` owns canonical path construction. Proposed outside entrypoints receive protection and physical containment checks before composition, and formation never adds an outside Loader row.
+A selected outside boundary can instead restore its missing canonical anchor from the registered descriptor when its ordinary directory is available. Its chain stops at that directory and never creates an ancestor above it. At a registered root, pages next to the named catalogue follow the [entrypoint rules](generated-navigation.md). If the named catalogue is absent, the older names still count as entrypoints. Outside gaps name their folder as a literal path, such as `./docs/api`. `WorkspaceRoutePath` owns canonical path construction. Proposed outside entrypoints receive protection and physical containment checks before composition, and formation never adds an outside Loader row.
 
 Preserve one existing canonical or compatibility entrypoint. Two recognized entrypoints or an occupied proposed identity block the selected plan. Derive the missing canonical path as `_{folder-name}.md`. Use the folder's sentence-case name as title and `Notes in <folder-id>` as description. Tags use the table above, except that a new Directives entrypoint uses `[Directive]` without `LoadNow`. A child scope remains on demand under the existing Directive rules. Omit responsibility and applicability. Reuse Route Init's scaffold composer with these explicit metadata facts:
 

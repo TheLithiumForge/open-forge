@@ -137,7 +137,7 @@ internal sealed record RouteMoveResult : ICliCommandResult
             formation.Subject.Layers,
             layer => layer.SourcePath,
             "subject layer source paths");
-        ValidateUniqueOrdered(
+        ValidateUnique(
             formation.Subject.Layers,
             layer => layer.DestinationPath,
             "subject layer destination paths");
@@ -152,7 +152,8 @@ internal sealed record RouteMoveResult : ICliCommandResult
             formation.Subject.Items,
             item => item.SourcePath,
             "subject item source paths");
-        ValidateUniqueOrdered(
+        // A folder's catalogue can sort differently under its new name, so destinations only have to be distinct.
+        ValidateUnique(
             formation.Subject.Items,
             item => item.DestinationPath,
             "subject item destination paths");
@@ -284,6 +285,14 @@ internal sealed record RouteMoveResult : ICliCommandResult
                 .Any(outOfOrder => outOfOrder))
         {
             throw new ArgumentException($"Route Move {name} must be unique and ordered.");
+        }
+    }
+
+    private static void ValidateUnique<T>(ImmutableArray<T> values, Func<T, string> key, string name)
+    {
+        if (values.Select(key).Distinct(StringComparer.Ordinal).Count() != values.Length)
+        {
+            throw new ArgumentException($"Route Move {name} must be unique.");
         }
     }
 

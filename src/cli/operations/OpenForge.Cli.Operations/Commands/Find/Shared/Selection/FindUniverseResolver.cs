@@ -344,6 +344,7 @@ internal sealed class FindUniverseResolver
             SourceDocumentForm.Loader => FindSourceKind.Loader,
             SourceDocumentForm.CanonicalEntrypoint => FindSourceKind.Entrypoint,
             SourceDocumentForm.IndexEntrypoint => FindSourceKind.Entrypoint,
+            SourceDocumentForm.ReadmeEntrypoint => FindSourceKind.Entrypoint,
             SourceDocumentForm.UnderscoreIndexEntrypoint => FindSourceKind.Entrypoint,
             SourceDocumentForm.ReferencesEntrypoint => FindSourceKind.Entrypoint,
             SourceDocumentForm.UnderscoreReferencesEntrypoint => FindSourceKind.Entrypoint,
