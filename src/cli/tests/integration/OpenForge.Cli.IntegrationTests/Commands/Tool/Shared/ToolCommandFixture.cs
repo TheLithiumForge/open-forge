@@ -30,13 +30,19 @@ internal sealed class ToolCommandFixture : IDisposable
     private readonly WorkspaceLockTestStore _locks = WorkspaceLockTestStore.Create("tool-command-locks");
     private StringWriter? _prompts;
 
-    internal ToolCommandFixture(ToolPlatform platform = ToolPlatform.Unix, bool openForge = true)
+    /// <param name="platform">The platform whose catalogue commands the CLI shows and runs.</param>
+    /// <param name="openForge">Whether the project has Open Forge's folder.</param>
+    /// <param name="networkFolder">
+    /// Whether the project's path starts with two backslashes, as \\server\share does. It is a device path to the same
+    /// local folder, which cmd.exe refuses in the same way, so the test needs no share. Windows only.
+    /// </param>
+    internal ToolCommandFixture(ToolPlatform platform = ToolPlatform.Unix, bool openForge = true, bool networkFolder = false)
     {
         Platform = platform;
         Catalogue = ToolCatalogue.Create(platform);
         Processes = new ToolTestProcessHost(Catalogue);
         // The CLI creates and deletes files of its own, so the fixture owns the whole folder and deletes it recursively.
-        Path = Directory.CreateDirectory(System.IO.Path.Combine(_root.FullName, ProjectFolder)).FullName;
+        Path = Directory.CreateDirectory(System.IO.Path.Combine(networkFolder ? @"\\?\" + _root.FullName : _root.FullName, ProjectFolder)).FullName;
         if (openForge) Directory.CreateDirectory(Native(WorkspaceSettingsDefinitions.DirectoryName));
         _ = _locks.Track(new CliWorkspace(Path, Path, CliWorkspaceSelectionMethod.CurrentDirectory));
     }

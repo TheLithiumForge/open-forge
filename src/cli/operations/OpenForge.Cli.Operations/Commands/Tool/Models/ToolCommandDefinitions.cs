@@ -36,6 +36,7 @@ internal static class ToolCommandDefinitions
         ToolFindingCode.UnknownTool => "unknown-tool",
         ToolFindingCode.SettingsUnavailable => "settings-unavailable",
         ToolFindingCode.OpenForgeMissing => "open-forge-missing",
+        ToolFindingCode.NetworkFolder => "network-folder",
         ToolFindingCode.IntegrationConflict => "integration-conflict",
         ToolFindingCode.RequirementMissing => "requirement-missing",
         ToolFindingCode.ConfirmationRequired => "confirmation-required",

@@ -45,7 +45,8 @@ internal sealed class ToolRemoveOperation(ToolObserver observer, ToolSteps runne
                 var status = code == ToolFindingCode.Interrupted ? CliSemanticStatus.Interrupted : CliSemanticStatus.Failed;
                 return ToolResults.Create(request, status, [tool], [new(code, status, entry.Id, applied.Cause)]) with { RecoveryPath = applied.RecoveryPath };
             }
-            var reply = uninstall.Count == 0 ? CliPromptReply<bool>.Answered(false)
+            // Where the setup can't run, its removal would miss the project too, so the person gets the commands instead.
+            var reply = uninstall.Count == 0 || !observer.CanSetUp(entry, request.Workspace) ? CliPromptReply<bool>.Answered(false)
                 : await ConfirmUninstallAsync(request, tool, cancellationToken).ConfigureAwait(false);
             if (reply.State == CliPromptState.Cancelled) return ToolResults.Interrupted(request, [tool]);
             if (reply.State != CliPromptState.Answered || !reply.Value)

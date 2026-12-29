@@ -199,6 +199,10 @@ internal static class ToolText
     // @OpenForgeText tool.finding.open-forge-missing
     internal static string OpenForgeMissing() => "This folder doesn't use Open Forge yet. Run open-forge install first, then run this command again.";
 
+    // @OpenForgeText tool.finding.network-folder
+    internal static string NetworkFolder()
+        => "This project is in a network folder, where Windows can't run the tool's setup. Nothing was run. Map the folder to a drive letter, then run this command again from that drive.";
+
     // @OpenForgeText tool.finding.integration-conflict
     internal static string IntegrationConflict(string path, string? cause) => $"{path} can't be changed safely. {cause ?? "It couldn't be read."} Fix it, then run the command again.";
 

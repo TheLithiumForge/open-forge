@@ -1,6 +1,10 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using OpenForge.Cli.Core.Commands.Tool.Models;
+using OpenForge.Cli.Core.Framework.Settings;
+using OpenForge.Cli.Core.Framework.Settings.Shared.Serialization;
+using OpenForge.Cli.Core.Framework.Tools;
 using OpenForge.Cli.Core.Framework.Tools.Catalogue;
 using OpenForge.Cli.Core.Framework.Tools.Models;
 using OpenForge.Cli.Core.Framework.Tools.Shared.Integration;
@@ -110,6 +114,24 @@ public sealed class ToolRemoveOutputSnapshotTests
         var other = await result.Fixture.RunAsync(ToolCommandFixture.Remove(CodebaseMemoryEntry.Id, [Yes, .. ToolCommandFixture.Json]));
         using var report = JsonDocument.Parse(other.Output);
         Assert.Equal(JsonValueKind.Null, report.RootElement.GetProperty(CliJsonFields.Next).ValueKind);
+    }
+
+    [Fact(DisplayName = "In a Windows network folder Remove undoes Open Forge's changes and doesn't offer the tool's uninstall")]
+    public async Task NetworkFolder()
+    {
+        if (!OperatingSystem.IsWindows()) Assert.Skip("This evidence requires a Windows network path.");
+
+        using var fixture = new ToolCommandFixture(ToolPlatform.Windows, networkFolder: true);
+        fixture.Write(WorkspaceSettingsDefinitions.RelativePath,
+            Encoding.UTF8.GetString(WorkspaceSettingsCodec.AddTool(ReadOnlyMemory<byte>.Empty, CodeGraphEntry.Id)!));
+        fixture.Processes.Installed(fixture.CodeGraph);
+
+        var run = await fixture.RunAsync(ToolCommandFixture.Remove(CodeGraphEntry.Id), "2" + Environment.NewLine);
+
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), run.ExitCode);
+        Assert.Empty(fixture.ConfiguredTools());
+        Assert.Empty(run.Prompts);
+        Assert.Empty(fixture.Processes.Effects);
     }
 
     [Fact(DisplayName = "Remove reports nothing to do for a tool that isn't set up or installed")]

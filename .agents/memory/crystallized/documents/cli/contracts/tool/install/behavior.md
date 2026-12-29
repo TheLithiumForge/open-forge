@@ -13,7 +13,7 @@ Status: Lean design decided on 17 November 2026.
 
 ## Named install
 
-1. Read the settings, detect the tool and read its integration files. Stop on a conflict. Stop when the folder has no Open Forge `.agents` folder, because the tools list has nowhere to go, and say to run `open-forge install` first.
+1. On Windows, stop when the tool has a project setup and the workspace root is a [network path](../behavior.md#commands). Say to map the folder to a drive letter. Then read the settings, detect the tool and read its integration files. Stop on a conflict. Stop when the folder has no Open Forge `.agents` folder, because the tools list has nowhere to go, and say to run `open-forge install` first.
 2. Check the tool's package manager or runner unless the tool is already installed. Stop if it's missing.
 3. Show the plan and obtain consent. When the tool is installed, has no project setup and every change is in place, report that there's nothing to do and stop.
 4. Run the install command unless the tool is already installed.
@@ -28,7 +28,7 @@ Status: Lean design decided on 17 November 2026.
 4. Show the plan and obtain consent.
 5. Run each missing tool's install command in catalogue order.
 
-Bare Install never runs project setup or changes files. The project configuration already exists.
+Bare Install never runs project setup or changes files. The project configuration already exists. So it also works when the workspace root is a network path.
 
 ## Results
 
@@ -49,4 +49,5 @@ Required cases cover:
 - Bare install with nothing configured, nothing missing and one missing tool.
 - A named install with nothing to run or change.
 - A folder without Open Forge.
+- A network path on Windows, for a tool with a project setup.
 - Unchanged unrelated settings and file content.

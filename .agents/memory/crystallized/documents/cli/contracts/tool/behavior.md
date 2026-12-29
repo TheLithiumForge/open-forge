@@ -71,6 +71,7 @@ PowerShell commands run through `powershell -NoProfile -NonInteractive`.
 A download piped into `bash` runs through `bash` with `pipefail`, so a failed download fails the command.
 Commands run in the workspace root with the person's own environment and no input.
 On Windows the workspace root is left out of the program lookup, so a file in the project never runs in place of a tool or a package manager.
+`cmd.exe` can't use a network path such as `\\server\share` as its current folder. It falls back to the Windows folder and carries on. So when the workspace root is a network path on Windows, a tool's project setup and its removal don't run. Install stops before it runs anything, and Remove leaves the uninstall commands to the person.
 In text output, each install, setup and uninstall command is named on stderr right before it starts.
 Each command has a time limit, and cancellation stops its whole process tree.
 Open Forge keeps the tail of each command's output. A failed command reports its exit code, that tail and a plain next step.

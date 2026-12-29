@@ -14,6 +14,7 @@ const windowsOnly = new Set([
   "Mixed-case agents identity requires a case-insensitive Windows filesystem.",
   "This physical path comparison requires Windows.",
   "This evidence requires Windows PowerShell.",
+  "This evidence requires a Windows network path.",
 ]);
 const unixOnly = new Set([
   "This copy failure uses Unix directory permissions.",

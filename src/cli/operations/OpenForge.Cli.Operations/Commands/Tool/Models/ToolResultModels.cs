@@ -13,6 +13,7 @@ internal enum ToolFindingCode
     UnknownTool,
     SettingsUnavailable,
     OpenForgeMissing,
+    NetworkFolder,
     IntegrationConflict,
     RequirementMissing,
     ConfirmationRequired,

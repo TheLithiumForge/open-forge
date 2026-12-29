@@ -248,6 +248,21 @@ public sealed class ToolInstallOutputSnapshotTests
         Assert.Empty(result.Fixture.ConfiguredTools());
     }
 
+    [Fact(DisplayName = "In a Windows network folder Install stops before anything runs, because the setup would land in the Windows folder")]
+    public async Task NetworkFolder()
+    {
+        if (!OperatingSystem.IsWindows()) Assert.Skip("This evidence requires a Windows network path.");
+
+        using var result = await ToolOutputCapture.MatchAsync(new("network-folder", ToolCommandFixture.Install(CodeGraphEntry.Id, Yes))
+        {
+            Create = static () => new ToolCommandFixture(ToolPlatform.Windows, networkFolder: true),
+        });
+
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Blocked), result.Run.ExitCode);
+        Assert.Equal(result.Before, result.Fixture.Files());
+        Assert.Empty(result.Fixture.Processes.Commands);
+    }
+
     [Fact(DisplayName = "A folder without Open Forge blocks Install before anything runs")]
     public async Task WithoutOpenForge()
     {

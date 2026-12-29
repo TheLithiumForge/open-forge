@@ -28,6 +28,7 @@ internal static class ToolFindings
         ToolFindingCode.CommandFailed => $"{ToolText.CommandFailed(finding.Detail ?? command)} {ToolText.CommandFailedNext()}",
         ToolFindingCode.SettingsUnavailable => ToolText.SettingsUnavailable(finding.Path ?? command, finding.Detail),
         ToolFindingCode.OpenForgeMissing => ToolText.OpenForgeMissing(),
+        ToolFindingCode.NetworkFolder => ToolText.NetworkFolder(),
         ToolFindingCode.IntegrationConflict => ToolText.IntegrationConflict(finding.Path ?? command, finding.Detail),
         ToolFindingCode.TargetChangedDuringApply => ToolText.TargetChanged(),
         ToolFindingCode.WriteFailed => ToolText.WriteFailed(finding.Detail),

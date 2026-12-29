@@ -2690,6 +2690,8 @@ When the tool is already installed, Install keeps its version, names its update 
 
 Install checks npm, or curl and bash (Windows PowerShell on Windows) for a script, before it runs anything. When one is missing, it runs nothing and says what to install. A failed command shows its exit code and the end of its output. Install needs an Open Forge workspace, because it records the tool in `.agents/open-forge.json`.
 
+On Windows, CodeGraph's setup can't run in a network folder such as `\\server\share\project`, so Install stops before it runs anything. Map the folder to a drive letter, then run the command from that drive. If the project is in WSL, run Open Forge inside WSL instead.
+
 #### Next step
 
 The report ends with a `Next:` line that says what's left for you. Until you do it, the tool finds nothing in your project:

@@ -34,6 +34,8 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
     private async ValueTask<ToolWriteResult> InstallAsync(
         ToolWriteRequest request, ToolEntry entry, List<ToolWriteTool> progress, CancellationToken cancellationToken)
     {
+        if (!observer.CanSetUp(entry, request.Workspace))
+            return ToolResults.Stop(request, new(ToolFindingCode.NetworkFolder, CliSemanticStatus.Blocked, entry.Id));
         var plan = await ToolEditPlanner.PlanAsync(entry, request.Workspace, removal: false, cancellationToken).ConfigureAwait(false);
         if (plan.Conflict is { } conflict) return ToolResults.Stop(request, conflict);
         var version = await observer.DetectAsync(entry, request.Workspace, cancellationToken).ConfigureAwait(false);

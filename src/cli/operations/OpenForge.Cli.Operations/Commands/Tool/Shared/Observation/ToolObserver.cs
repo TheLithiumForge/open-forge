@@ -53,6 +53,13 @@ internal sealed class ToolObserver(ToolCatalogue catalogue, IToolProcessHost pro
         return views.ToImmutable();
     }
 
+    /// <summary>
+    /// Whether the tool's project setup, and so its removal, can run in this project. cmd.exe can't use a network folder
+    /// as its current folder and falls back to the Windows folder, so the setup would land there instead.
+    /// </summary>
+    internal bool CanSetUp(ToolEntry entry, CliWorkspace workspace)
+        => entry.Setup is null || Catalogue.Platform != ToolPlatform.Windows || !workspace.LexicalRoot.StartsWith(@"\\", StringComparison.Ordinal);
+
     /// <summary>The installed version, an empty string for an installed tool that printed no version, or null when it isn't installed.</summary>
     internal async ValueTask<string?> DetectAsync(ToolEntry entry, CliWorkspace workspace, CancellationToken cancellationToken)
     {

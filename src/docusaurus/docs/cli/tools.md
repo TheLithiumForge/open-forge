@@ -78,6 +78,8 @@ If the tool is already installed, Open Forge keeps its version, shows its update
 
 Install works in a folder where Open Forge is installed, because it records the tool in `.agents/open-forge.json`. Run `open-forge install` first in a new project.
 
+On Windows, CodeGraph's setup can't run in a network folder such as `\\server\share\project`. Map the folder to a drive letter and run the command from that drive. If the project is in WSL, run Open Forge inside WSL.
+
 ## Set up a teammate's machine
 
 After cloning a project that already lists its tools, run:

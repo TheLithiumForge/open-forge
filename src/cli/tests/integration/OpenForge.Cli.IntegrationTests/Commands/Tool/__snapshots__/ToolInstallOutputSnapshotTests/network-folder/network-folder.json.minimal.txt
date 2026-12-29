@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 3,
+  "command": "tool install",
+  "status": "blocked",
+  "detail": "minimal",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "current-directory"
+  },
+  "summary": {
+    "headline": "tool install can't start yet.",
+    "kind": "blocked"
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "code": "tool-install.network-folder",
+      "title": "Check the tool command.",
+      "message": "This project is in a network folder, where Windows can't run the tool's setup. Nothing was run. Map the folder to a drive letter, then run this command again from that drive.",
+      "subject": {
+        "kind": "identifier",
+        "path": null,
+        "id": "codegraph",
+        "location": null
+      },
+      "category": null,
+      "actions": []
+    }
+  ],
+  "effects": [],
+  "counts": {
+    "errors": 1
+  },
+  "limitations": [],
+  "data": {
+    "preview": false,
+    "tools": []
+  },
+  "recovery": null,
+  "next": null
+}
