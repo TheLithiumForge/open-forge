@@ -46,6 +46,7 @@ internal static class RouteGeneratedNavigationProjection
             new GeneratedNavigationProjectionRequest(formation, regions, metadata, sharing)
             {
                 PreserveLoaderMembership = true,
+                RequireReadableMetadata = true,
             });
     }
 
@@ -68,7 +69,6 @@ internal static class RouteGeneratedNavigationProjection
                 or GeneratedNavigationRegionUnavailableReason.TopologyUnavailable
                 or GeneratedNavigationRegionUnavailableReason.MetadataUnavailable
                 or GeneratedNavigationRegionUnavailableReason.MetadataInvalid
-                or GeneratedNavigationRegionUnavailableReason.MetadataUnrepresentable
                 or GeneratedNavigationRegionUnavailableReason.ProjectionUnavailable =>
                 OperationalGeneratedNavigationState.Unavailable,
             _ => throw new ArgumentOutOfRangeException(

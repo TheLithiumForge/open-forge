@@ -80,15 +80,17 @@ internal sealed class FrameworkDocumentMetadataParser
 
         if (!FrameworkDocumentMetadataValueReader.TryRead(
                 selected,
+                facts.Source,
                 out var metadata,
                 out var tagSpans,
                 out var observedDescription,
                 out var observedTags,
+                out var unusableTags,
                 out var malformed))
         {
             return malformed
                 ? Malformed(observedDescription) with { ApplyTo = applyTo, Syntax = syntax }
-                : Missing(observedDescription, observedTags) with { ApplyTo = applyTo, Syntax = syntax };
+                : Missing(observedDescription, observedTags) with { ApplyTo = applyTo, Syntax = syntax, UnusableTags = [.. unusableTags] };
         }
 
         var authoredMetadata = metadata
@@ -99,7 +101,7 @@ internal sealed class FrameworkDocumentMetadataParser
             authoredMetadata.Tags,
             authoredMetadata.Responsibility,
             applyTo.Patterns);
-        return FrameworkDocumentMetadataFacts.Complete(completeMetadata, tagSpans) with { ApplyTo = applyTo, Syntax = syntax };
+        return FrameworkDocumentMetadataFacts.Complete(completeMetadata, tagSpans) with { ApplyTo = applyTo, Syntax = syntax, UnusableTags = [.. unusableTags] };
     }
 
     private static FrameworkDocumentMetadataSyntax ReadSyntax(

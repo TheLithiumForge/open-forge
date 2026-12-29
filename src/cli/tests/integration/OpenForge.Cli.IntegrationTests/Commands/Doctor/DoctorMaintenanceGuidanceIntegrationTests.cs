@@ -163,10 +163,9 @@ public sealed class DoctorMaintenanceGuidanceIntegrationTests
         Assert.DoesNotContain(clean.RootElement.GetProperty("findings").EnumerateArray(), IsHealthFinding);
     }
 
-    [Theory(DisplayName = "Doctor treats supplied duplicate null and empty fields as malformed rather than completable")]
+    [Theory(DisplayName = "Doctor treats a duplicate field and a description that isn't text as malformed rather than completable")]
     [InlineData("description: One\ndescription: Two\ntags: [Guidance]\n")]
-    [InlineData("description: null\ntags: [Guidance]\n")]
-    [InlineData("description: Supplied\ntags: []\n")]
+    [InlineData("description: [wrong]\ntags: [Guidance]\n")]
     public async Task SuppliedMalformedFields(string fields)
     {
         using var workspace = await Seed();

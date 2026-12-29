@@ -13,32 +13,22 @@ public sealed class IndexApplicationIntegrationTests
 {
     [Trait("Boundary", "Host")]
     [Fact, Trait("Feature", "index-command"), Trait("Evidence", "Integration")]
-    public async Task UnclosedChildMetadataNamesTheActualLeafAndDoesNotMutate()
+    public async Task UnclosedChildMetadataNamesTheActualLeafAndLeavesItUnchanged()
     {
         using var workspace = IndexOperationWorkspace.Create("index-unclosed-child");
-        workspace.ReplaceChildBytes(System.Text.Encoding.UTF8.GetBytes("---\nopen-forge:\n  description: Child\n"));
-        var before = workspace.SnapshotHashes();
-        var text = await CliHostCapture.RunAsync(["index", IndexOperationWorkspace.RootPath], workspace.Workspace.LexicalRoot);
-        Assert.Equal(5, text.ExitCode);
-        Assert.Equal(string.Empty, text.Output);
-        Assert.Equal(("Cannot rebuild the Entries section of .agents/root/_root.md.\n"
-            + $"Workspace: {workspace.Workspace.LexicalRoot}\n"
-            + "  Error  .agents/root/child.md:1:1  Frontmatter is invalid\n"
-            + "         The frontmatter block is not closed.\n"
-            + "Next: open-forge doctor\n").ReplaceLineEndings(Environment.NewLine), text.Error);
+        const string child = "---\nopen-forge:\n  description: Child\n";
+        workspace.ReplaceChildBytes(System.Text.Encoding.UTF8.GetBytes(child));
         var structured = await CliHostCapture.RunAsync(
             ["index", IndexOperationWorkspace.RootPath, "--format", "json", "--detail", "full"], workspace.Workspace.LexicalRoot);
-        Assert.Equal(5, structured.ExitCode);
+        Assert.Equal(3, structured.ExitCode);
         Assert.Equal(string.Empty, structured.Error);
         using var json = JsonDocument.Parse(structured.Output);
         var finding = Assert.Single(json.RootElement.GetProperty("findings").EnumerateArray());
-        Assert.Equal("index.metadata-unsafe", finding.GetProperty("code").GetString());
+        Assert.Equal("index.metadata-skipped", finding.GetProperty("code").GetString());
         Assert.Equal(".agents/root/child.md", finding.GetProperty("subject").GetProperty("path").GetString());
         Assert.Equal(1, finding.GetProperty("subject").GetProperty("location").GetProperty("line").GetInt32());
         Assert.Equal(1, finding.GetProperty("subject").GetProperty("location").GetProperty("column").GetInt32());
-        Assert.Empty(json.RootElement.GetProperty("effects").EnumerateArray());
-        Assert.Equal(before, workspace.SnapshotHashes());
-        AssertNoPersistentState(workspace.Workspace);
+        Assert.Equal(child, File.ReadAllText(Path.Combine(workspace.Workspace.PhysicalRoot, IndexOperationWorkspace.ChildPath)));
         Assert.Equal(0, await workspace.ReadRecoveryCandidateCountAsync(TestContext.Current.CancellationToken));
     }
 
@@ -127,7 +117,7 @@ public sealed class IndexApplicationIntegrationTests
             "--- .agents/root/_root.md  (Entries section)",
             result.Output,
             StringComparison.Ordinal);
-        Assert.Contains("- stale", result.Output, StringComparison.Ordinal);
+        Assert.Contains(OpenForgeDocumentSeed.StaleEntry, result.Output, StringComparison.Ordinal);
         Assert.Contains($"+ {IndexOperationWorkspace.ExpectedEntry}", result.Output, StringComparison.Ordinal);
         Assert.Contains("No files were changed.", result.Output, StringComparison.Ordinal);
         Assert.Equal(before, workspace.SnapshotHashes());
@@ -260,7 +250,7 @@ public sealed class IndexApplicationIntegrationTests
         using var workspace = IndexOperationWorkspace.Create("index-guard-migration");
         const string prefix = "# Root 😀\n\nAuthored prefix.\n\n## Entries";
         const string suffix = "## Notes\n\nAuthored suffix.\n";
-        const string legacy = "\n\n<!-- open-forge:generated-index:start -->\n\n- stale\n\n<!-- open-forge:generated-index:end -->\n\n";
+        const string legacy = "\n\n<!-- open-forge:generated-index:start -->\n\n- [Stale](stale.md) - #Old\n\n<!-- open-forge:generated-index:end -->\n\n";
         var before = (prefix + legacy + suffix).Replace("\n", lineEnding, StringComparison.Ordinal);
         workspace.ReplaceRootText(before);
         var first = await CliHostCapture.RunAsync(["index", IndexOperationWorkspace.RootPath, "--format", "json"], workspace.Workspace.LexicalRoot);

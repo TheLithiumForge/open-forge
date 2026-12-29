@@ -51,7 +51,7 @@ public sealed class IndexOperationIntegrationTests
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Index appends missing Entries and refuses undecodable targets"),
+    [Fact(DisplayName = "Index appends missing Entries and leaves a catalogue that is not UTF-8 alone"),
      Trait("Feature", "index-command"), Trait("Evidence", "Integration")]
     public async Task MissingEntriesAndInvalidEncoding()
     {
@@ -76,8 +76,8 @@ public sealed class IndexOperationIntegrationTests
             unsafeTarget.Request(IndexMode.Apply),
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(CliSemanticStatus.Blocked, unsafeResult.Status);
-        Assert.Equal(IndexFindingCode.TargetUnsafe, Assert.Single(unsafeResult.Findings).Code);
+        Assert.Equal(CliSemanticStatus.Incomplete, unsafeResult.Status);
+        Assert.Equal(IndexFindingCode.MetadataSkipped, Assert.Single(unsafeResult.Findings).Code);
         Assert.Equal(IndexRecoveryState.NotRequired, unsafeResult.Recovery.State);
         Assert.Equal(unsafeBefore, unsafeTarget.SnapshotHashes());
     }
@@ -264,9 +264,6 @@ public sealed class IndexOperationIntegrationTests
         File.WriteAllBytes(
             Path.Combine(workspace.Workspace.PhysicalRoot, IndexOperationWorkspace.BetaChildPath),
             Encoding.UTF8.GetBytes("---\nopen-forge:\n  description: Beta Child\n"));
-        var betaBefore = await workspace.ReadTargetAsync(
-            IndexOperationWorkspace.BetaPath,
-            TestContext.Current.CancellationToken);
 
         var result = await IndexOperationFactory.Create(workspace.LockStoreRoot).ExecuteAsync(
             workspace.MultiTargetRequest(IndexMode.Apply),
@@ -285,8 +282,8 @@ public sealed class IndexOperationIntegrationTests
             region => AssertRegion(
                 region,
                 IndexOperationWorkspace.BetaPath,
-                IndexRegionAction.NotEstablished,
-                IndexRegionOutcome.NotEstablished));
+                IndexRegionAction.Update,
+                IndexRegionOutcome.Verified));
         Assert.Equal(
             OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
             {
@@ -296,11 +293,12 @@ public sealed class IndexOperationIntegrationTests
             await workspace.ReadTargetAsync(
                 IndexOperationWorkspace.AlphaPath,
                 TestContext.Current.CancellationToken));
-        Assert.Equal(
-            betaBefore,
+        Assert.DoesNotContain(
+            "- [",
             await workspace.ReadTargetAsync(
                 IndexOperationWorkspace.BetaPath,
-                TestContext.Current.CancellationToken));
+                TestContext.Current.CancellationToken),
+            StringComparison.Ordinal);
     }
 
     [Trait("Boundary", "OS")]

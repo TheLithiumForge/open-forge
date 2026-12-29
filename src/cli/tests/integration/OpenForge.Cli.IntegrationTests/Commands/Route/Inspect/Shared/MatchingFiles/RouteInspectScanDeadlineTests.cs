@@ -1,3 +1,4 @@
+using OpenForge.Cli.Core.Framework.Filesystem.GitIgnore;
 using OpenForge.Cli.Core.Commands.Route.Inspect.Models.Operation;
 using OpenForge.Cli.Core.Commands.Route.Inspect.Models.Result;
 using OpenForge.Cli.Core.Commands.Route.Inspect.Shared.MatchingFiles;
@@ -73,12 +74,12 @@ public sealed class RouteInspectScanDeadlineTests
         {
             if (evaluating)
             {
-                var rules = RouteInspectIgnoreRules.Parse("", ["*.log", "!keep.log"], token);
-                RouteInspectIgnoreRules.IsIncluded(Interrupt(rules.Rules), "keep.log", false, token);
+                var rules = GitIgnoreRules.Parse("", ["*.log", "!keep.log"], token);
+                GitIgnoreRules.IsIncluded(Interrupt(rules.Rules), "keep.log", false, token);
             }
             else
             {
-                RouteInspectIgnoreRules.Parse("", Interrupt(new[] { "*.log", "!keep.log" }), token);
+                GitIgnoreRules.Parse("", Interrupt(new[] { "*.log", "!keep.log" }), token);
             }
 
             throw new InvalidOperationException("Ignore work must stop before returning an inventory.");

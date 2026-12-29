@@ -46,7 +46,7 @@ public sealed partial class RouteIncludePlanningTests
             var created = plan.Changes[0];
             Assert.Equal(PlannedFileChangeKind.Create, created.Kind);
             Assert.Equal(RoutedMetadataDefaults.Tags(RoutedMetadataCategory.Workspace), scaffold.Metadata.Tags);
-            Assert.Equal(new RouteScaffoldComposer().Compose(scaffold), created.IntendedBytes);
+            Assert.Equal([.. new RouteScaffoldComposer().Compose(scaffold), (byte)'\n'], created.IntendedBytes);
         }
         Assert.False(build.Outcome.RegisteredBefore);
         Assert.True(build.Outcome.RegisteredAfter);

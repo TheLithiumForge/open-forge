@@ -104,7 +104,7 @@ public sealed class IndexCompletionIntegrationTests
         using var created = new CreatedFiles(workspace, GuidanceDirectory + "/invoices/_invoices.md");
         Seed(workspace);
         const string oldPath = GuidanceDirectory + "/invoices/_billing.md";
-        const string complete = "---\ndescription: Billing rules\ntags: [Guidance]\n---\n\n# Billing\n\n## Axioms\n\n- Keep rounding rules.\n\n## Entries\n\n- stale\n\n## Authored\n\nKeep exact.\n";
+        const string complete = "---\ndescription: Billing rules\ntags: [Guidance]\n---\n\n# Billing\n\n## Axioms\n\n- Keep rounding rules.\n\n## Entries\n\n- [Stale](stale.md) - #Old\n\n## Authored\n\nKeep exact.\n";
         var old = partial ? complete.Replace("tags: [Guidance]\n", "", StringComparison.Ordinal) : complete;
         workspace.CreateFile(oldPath, old);
         workspace.CreateFile(GuidanceDirectory + "/invoices/note.md", "# Note\n");
@@ -149,7 +149,7 @@ public sealed class IndexCompletionIntegrationTests
         using var workspace = TemporaryWorkspace.Create("index-completion-coalesce");
         Seed(workspace);
         var root = GuidanceEntrypoint;
-        const string authored = "---\ndescription: Authored words # keep comment\ncustom: kept\n---\n\n# Guidance\n\n## Entries\n\n- stale\n\n## Authored\n\nKeep my body.\n";
+        const string authored = "---\ndescription: Authored words # keep comment\ncustom: kept\n---\n\n# Guidance\n\n## Entries\n\n- [Stale](stale.md) - #Old\n\n## Authored\n\nKeep my body.\n";
         workspace.ReplaceText(root, authored);
         workspace.CreateFile(GuidanceDirectory + "/note.md", "# Note\nKeep this note.\n");
         var request = new IndexRequest(new(workspace.Path, workspace.Path, CliWorkspaceSelectionMethod.ExplicitWorkspace), [], IndexMode.Apply);
@@ -184,10 +184,10 @@ public sealed class IndexCompletionIntegrationTests
     {
         using var workspace = TemporaryWorkspace.Create("index-completion-bad-entrypoint");
         Seed(workspace);
-        const string bad = "---\ntags: 42\n---\n\n# Guidance\n\n## Entries\n\n- stale\n";
+        const string bad = "---\ndescription: [wrong]\n---\n\n# Guidance\n\n## Entries\n\n- [Stale](stale.md) - #Old\n";
         workspace.ReplaceText(GuidanceEntrypoint, bad);
         workspace.CreateFile(GuidanceDirectory + "/team/note.md", "# Dependent\nKeep untouched.\n");
-        workspace.CreateFile(MapsEntrypoint, "---\ndescription: Maps\ntags: [Map]\n---\n\n# Maps\n\n## Entries\n\n- stale\n");
+        workspace.CreateFile(MapsEntrypoint, "---\ndescription: Maps\ntags: [Map]\n---\n\n# Maps\n\n## Entries\n\n- [Stale](stale.md) - #Old\n");
         workspace.CreateFile(MapsDirectory + "/note.md", "# Independent\n");
         var result = await CliHostCapture.RunAsync(["index", "--format", "json"], workspace.Path);
         Assert.Equal(3, result.ExitCode);

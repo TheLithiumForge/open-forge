@@ -437,7 +437,7 @@ internal static class IndexMutationMapper
             .Where(finding => finding.Code is IndexFindingCode.MetadataOptional or IndexFindingCode.MetadataSkipped or IndexFindingCode.GeneratedRegionUnsafe)
             .ToArray();
         var freshFindings = fresh.Findings
-            .Where(finding => finding.Code is IndexFindingCode.MetadataOptional or IndexFindingCode.MetadataUnsafe or IndexFindingCode.MetadataSkipped or IndexFindingCode.GeneratedRegionUnsafe)
+            .Where(finding => finding.Code is IndexFindingCode.MetadataOptional or IndexFindingCode.MetadataSkipped or IndexFindingCode.GeneratedRegionUnsafe)
             .ToArray();
         if (original.Findings.Count != originalFindings.Length
             || fresh.Findings.Count != freshFindings.Length
@@ -455,7 +455,7 @@ internal static class IndexMutationMapper
             for (var index = 0; index < freshFindings.Length; index++)
             {
                 if (matched[index]
-                    || !SameFreshCode(originalFinding.Code, freshFindings[index].Code)
+                    || originalFinding.Code != freshFindings[index].Code
                     || !SameFreshIdentity(originalFinding, freshFindings[index]))
                 {
                     continue;
@@ -477,13 +477,6 @@ internal static class IndexMutationMapper
 
         return null;
     }
-
-    private static bool SameFreshCode(
-        IndexFindingCode original,
-        IndexFindingCode fresh)
-        => original is IndexFindingCode.MetadataOptional or IndexFindingCode.GeneratedRegionUnsafe
-            ? fresh == original
-            : fresh is IndexFindingCode.MetadataUnsafe or IndexFindingCode.MetadataSkipped;
 
     private static bool SameFreshIdentity(
         IndexFinding expected,

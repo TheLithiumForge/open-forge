@@ -111,7 +111,7 @@ internal sealed class RouteSourceInspector
         {
             frameworkMetadata = _frameworkMetadataParser.Parse(document, FrameworkMetadataReadScope.RoutedSource);
             authoredMetadata = SourceAuthoredMetadataParser.ProjectOpenForge(
-                SourceOpenForgeMetadataParser.Project(frameworkMetadata));
+                SourceOpenForgeMetadataParser.Project(frameworkMetadata), document);
         }
         else
         {

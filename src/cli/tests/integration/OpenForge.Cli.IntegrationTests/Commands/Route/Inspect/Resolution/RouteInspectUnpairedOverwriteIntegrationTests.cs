@@ -16,8 +16,8 @@ public sealed class RouteInspectUnpairedOverwriteIntegrationTests
     public async Task CollidingIdsCannotInventOverwriteAmbiguity()
     {
         using var workspace = RouteInspectResolutionIntegrationWorkspace.Create();
-        string[] basePaths = [".agents/root/leaf/_leaf.md", ".agents/root/leaf/_index.md"];
-        const string overwritePath = ".agents/root/leaf.overwrite.md";
+        string[] basePaths = [".agents/root/leaf.md", ".agents/root/leaf/index.md"];
+        const string overwritePath = ".agents/root/leaf/_leaf.overwrite.md";
         foreach (var path in basePaths)
         {
             workspace.Write(path, RouteInspectResolutionIntegrationWorkspace.OpenForgeMetadata("Leaf", "Leaf"));
@@ -29,7 +29,7 @@ public sealed class RouteInspectUnpairedOverwriteIntegrationTests
         var selection = catalogue.SelectAll();
         Assert.Equal(2, selection.Sources.Count(source => source.Identity.AutomaticId == "root/leaf"));
         Assert.All(selection.Sources, source => Assert.Null(source.Overwrite));
-        Assert.Contains(selection.Issues, issue => issue.Code == SourceCatalogueIssueCode.EntrypointCompatibilityCollision);
+        Assert.Contains(selection.Issues, issue => issue.Code == SourceCatalogueIssueCode.IdentityCollision);
 
         var result = await RouteInspectSourceProjectionBuilder.ReadAsync(
             selection,

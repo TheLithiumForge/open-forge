@@ -1,8 +1,8 @@
 Would update the Entries section in 1 of 1 file.
 Workspace: <workspace>
-  .agents/root/_root.md  unknown -> 1 entries
+  .agents/root/_root.md  1 -> 1 entries
 --- .agents/root/_root.md  (Entries section)
-- - stale
+- - [Stale](stale.md) - #Old
 + - [Child](child.md) - #Docs
 Selection: .agents/root/_root.md
 No recovery bundle was needed.

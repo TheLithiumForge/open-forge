@@ -7,6 +7,9 @@ namespace OpenForge.Cli.TestSupport;
 /// </summary>
 public static class OpenForgeDocumentSeed
 {
+    /// <summary>A generated row whose page is gone, so the next projection replaces it.</summary>
+    public const string StaleEntry = "- [Stale](stale.md) - #Old";
+
     private const string EntriesHeading = "## Entries";
     private const string DefaultSkillBody = "# Skill\n\n";
     private const string SkillEntrypointTitle = "Skills";

@@ -172,6 +172,8 @@ internal sealed record InstallIntendedState
 
     public IReadOnlyList<InstallMigrationPlan> Migrations { get; init; } = [];
 
+    public IReadOnlyList<InstallSkippedPage> SkippedPages { get; init; } = [];
+
     public IReadOnlySet<string> PreservedEntrypointPaths { get; init; }
         = ImmutableHashSet<string>.Empty.WithComparer(StringComparer.Ordinal);
 

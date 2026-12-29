@@ -17,6 +17,8 @@ internal sealed record IndexData
     // Task 79 additions come after the existing members so the frozen order only grows at the end.
     public IReadOnlyList<IndexDataMetadata> Metadata { get; init; } = [];
     public IReadOnlyList<IndexDataEntrypoint> Entrypoints { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<IndexDataLeftOutTags>? LeftOutTags { get; init; }
     [JsonIgnore] internal IReadOnlyList<IndexDataRegion> TextRegions { get; init; } = [];
     [JsonIgnore] internal IndexRecovery Recovery { get; init; } = IndexRecovery.NotRequired;
     [JsonIgnore] public bool NothingWritten { get; init; }
@@ -33,6 +35,7 @@ internal sealed record IndexDataChange(string Path, int? Before, int? After)
 internal sealed record IndexDataPath(string Path);
 internal sealed record IndexDataMetadata(string Path, IReadOnlyList<string> Fields, string? Description, IReadOnlyList<string>? Tags, string Outcome);
 internal sealed record IndexDataEntrypoint(string Path, string Outcome);
+internal sealed record IndexDataLeftOutTags(string Path, IReadOnlyList<string> Tags);
 internal sealed record IndexDataSource(string Id, string Path);
 internal sealed record IndexDataSelection(string Origin, string Scope, IReadOnlyList<IndexDataSource> Sources);
 internal sealed record IndexDataRegion(string Path, string Action, string Outcome)

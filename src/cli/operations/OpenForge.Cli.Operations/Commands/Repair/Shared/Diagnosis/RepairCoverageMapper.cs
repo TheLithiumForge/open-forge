@@ -96,6 +96,7 @@ internal static class RepairCoverageMapper
                 or DoctorFindingKind.RouteUnreachable
                 or DoctorFindingKind.RouteDetached
                 or DoctorFindingKind.RouteMetadataRequiredMissing
+                or DoctorFindingKind.RouteMetadataTagUnusable
                 or DoctorFindingKind.RouteTitleInvalid
                 or DoctorFindingKind.RouteAxiomsInvalid
                 or DoctorFindingKind.RouteGeneratedRegionStale

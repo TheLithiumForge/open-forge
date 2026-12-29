@@ -1,3 +1,4 @@
+using OpenForge.Cli.Core.Commands.Shared.WorkspaceAdoption.Shared;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Commands.Shared.WorkspaceAdoption.Models.Result;
 using OpenForge.Cli.Core.Framework.Settings.Shared.Observation;
@@ -259,9 +260,8 @@ internal sealed class InstallIntendedStateBuilder(PhysicalPathResolver physicalP
                 documentBytes.Add(
                     source.Identity.CanonicalBasePath,
                     baseRead.Bytes.ToArray());
-                documents.Add(
-                    source.Identity.CanonicalBasePath,
-                    StrictUtf8.GetString(baseRead.Bytes.Span));
+                if (WorkspaceAdoptionDocumentText.TryDecode(baseRead.Bytes, out var text))
+                    documents.Add(source.Identity.CanonicalBasePath, text);
                 if (source.Overwrite is not { } overwrite)
                 {
                     continue;
@@ -315,6 +315,9 @@ internal sealed class InstallIntendedStateBuilder(PhysicalPathResolver physicalP
                 {
                     return baseBoundary;
                 }
+
+                if (!WorkspaceAdoptionDocumentText.TryDecode(baseRead.Bytes, out _))
+                    return Blocked($"{path} is not UTF-8 text. Save it as UTF-8, then run Install again.", InstallFindingCode.TargetUnsafe);
 
                 projectionInputs.Add(baseRead.Observation
                     ?? throw new InvalidOperationException("A preserved entrypoint requires its exact observation."));
@@ -393,7 +396,13 @@ internal sealed class InstallIntendedStateBuilder(PhysicalPathResolver physicalP
                 }
 
                 var canonicalPath = source.Identity.CanonicalBasePath;
-                var document = _markdownParser.Parse(documents[canonicalPath]);
+                if (!documents.TryGetValue(canonicalPath, out var text))
+                {
+                    metadata.Add(GeneratedNavigationMetadata.Unreadable(source));
+                    continue;
+                }
+
+                var document = _markdownParser.Parse(text);
                 parsedDocuments.Add(canonicalPath, document);
                 metadata.Add(new GeneratedNavigationMetadata(
                     source,
@@ -508,6 +517,7 @@ internal sealed class InstallIntendedStateBuilder(PhysicalPathResolver physicalP
                 Configuration = configurationPlan,
                 TargetBytes = targetBytes,
                 UserOwnedPaths = adoption.UserOwnedPaths,
+                SkippedPages = adoption.SkippedPages,
                 PreservedEntrypointPaths = preservedEntrypointBytes.Keys.ToHashSet(StringComparer.Ordinal),
                 Migrations = migrationPlans.Build(),
                 AdoptionOwnershipExpectation = adoptionOwnershipExpectation,
@@ -724,7 +734,7 @@ internal sealed class InstallIntendedStateBuilder(PhysicalPathResolver physicalP
         SourceCatalogue catalogue)
     {
         var issue = catalogue.Issues.FirstOrDefault(value =>
-            value.Code != SourceCatalogueIssueCode.RootMissing);
+            value.Code != SourceCatalogueIssueCode.RootMissing && !value.LeavesFilesUsable);
         if (issue is null)
         {
             return null;
@@ -735,9 +745,9 @@ internal sealed class InstallIntendedStateBuilder(PhysicalPathResolver physicalP
             or SourceCatalogueIssueCode.CandidateUnavailable
             or SourceCatalogueIssueCode.IdentityUnavailable
             ? Incomplete(
-                "Current authored source catalogue facts are unavailable for intended navigation projection.")
+                $"{issue.AttemptedCanonicalPath} could not be read.")
             : Blocked(
-                "Current authored source catalogue facts are unsafe or ambiguous for intended navigation projection.");
+                $"{issue.AttemptedCanonicalPath} is a link that leads outside its folder, leads nowhere, or repeats another file.");
     }
 
     private static InstallIntendedStateBuild Blocked(

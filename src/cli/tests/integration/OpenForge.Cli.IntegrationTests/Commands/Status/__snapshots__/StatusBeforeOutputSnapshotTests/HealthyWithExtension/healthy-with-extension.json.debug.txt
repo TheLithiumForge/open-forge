@@ -20,8 +20,8 @@
     "startupTokens": 4148,
     "mayLoadAgainFiles": 1,
     "mayLoadAgainTokens": 315,
-    "allTokens": 46392,
-    "startupShare": 8.941196758061734781858941197,
+    "allTokens": 46301,
+    "startupShare": 8.958721416808401501039388785,
     "rootCategories": 7,
     "entriesSectionsCurrent": 26,
     "entriesSectionsStale": 0,
@@ -73,11 +73,11 @@
       },
       "allRouted": {
         "files": 59,
-        "characters": 185567,
-        "bytes": 185568,
-        "tokens": 46392
+        "characters": 185204,
+        "bytes": 185205,
+        "tokens": 46301
       },
-      "startupShare": 8.941196758061734781858941197,
+      "startupShare": 8.958721416808401501039388785,
       "mayLoadAgainSources": [
         {
           "sourceId": "memory/emerging",

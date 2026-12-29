@@ -3,6 +3,7 @@ using OpenForge.Cli.Core.Commands.Shared.WorkspaceAdoption.Models.Result;
 using System.Text;
 using OpenForge.Cli.Core.Commands.Install.Models.Planning;
 using OpenForge.Cli.Core.Commands.Install.Models.Request;
+using OpenForge.Cli.Core.Commands.Install.Models.Result;
 using OpenForge.Cli.Core.Commands.Shared.WorkspaceAdoption.Models;
 using OpenForge.Cli.Core.Commands.Shared.WorkspaceAdoption.Shared;
 using OpenForge.Cli.Core.Framework.Distribution.Models;
@@ -195,6 +196,7 @@ internal sealed class InstallWorkspaceAdoptionBuilder(
         var userTargetBytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         var userOwnedPaths = new HashSet<string>(StringComparer.Ordinal);
         var migrations = new InstallMigrationPlanAccumulator();
+        var skippedPages = new List<InstallSkippedPage>();
 
         var reusedHostPaths = topology.ReusedEntrypoints.Values
             .Where(path => !payloadSourcePaths.Contains(path))
@@ -241,8 +243,7 @@ internal sealed class InstallWorkspaceAdoptionBuilder(
                 continue;
             }
 
-            if (!observedBytes.TryGetValue(path, out var originalBytes)
-                || !observedDocuments.ContainsKey(path))
+            if (!observedBytes.TryGetValue(path, out var originalBytes))
             {
                 return Failed(
                     documents,
@@ -257,7 +258,11 @@ internal sealed class InstallWorkspaceAdoptionBuilder(
                 ensureEntries: SourceFormClassifier.IsEntrypoint(source.Base.Form));
             if (plan.Cause is { } cause)
             {
-                return Failed(documents, userOwnedPaths, cause);
+                // A category needs its catalogue. Any other page is left as it is and named.
+                if (reusedHostPaths.Contains(path)) return Failed(documents, userOwnedPaths, cause);
+                skippedPages.Add(new InstallSkippedPage(path, cause));
+                userOwnedPaths.Remove(path);
+                continue;
             }
 
             var intendedBytes = plan.IntendedBytes
@@ -321,6 +326,7 @@ internal sealed class InstallWorkspaceAdoptionBuilder(
             UserTargetBytes = userTargetBytes,
             UserOwnedPaths = userOwnedPaths,
             Migrations = migrations.Build(),
+            SkippedPages = skippedPages,
             Cause = null,
         };
     }

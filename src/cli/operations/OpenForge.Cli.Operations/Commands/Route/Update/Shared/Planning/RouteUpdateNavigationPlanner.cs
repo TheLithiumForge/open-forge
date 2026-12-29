@@ -188,7 +188,8 @@ internal sealed partial class RouteUpdateNavigationPlanner
                 formation,
                 regionInputs,
                 metadata.Values,
-                sharing.Sharing));
+                sharing.Sharing)
+            { AddMissingEntries = true });
         var plans = ImmutableArray.CreateBuilder<RouteUpdateGeneratedRegionPlan>();
         foreach (var (source, isTarget) in regionSources)
         {

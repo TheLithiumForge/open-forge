@@ -87,23 +87,25 @@ public sealed class RouteInitOutsideSafetyIntegrationTests
         Assert.Equal(after, workspace.Files.SnapshotHashes(includeRuntime: true));
     }
 
-    [Theory(DisplayName = "Primary Init maps shared automatic-ID entrypoint collisions to typed ambiguity without effects")]
+    [Theory(DisplayName = "Primary Init lists a new route in the folder's catalogue and leaves another catalogue name alone")]
     [InlineData(WorkspaceLayout.DefaultMainRoot, true), InlineData(WorkspaceLayout.DefaultMainRoot, false)]
     [InlineData(RouteInitOutsideWorkspace.CustomRoot, true), InlineData(RouteInitOutsideWorkspace.CustomRoot, false)]
-    public async Task PrimaryCatalogueEntrypointCollisionsRemainBlocked(string root, bool canonical)
+    public async Task OneCataloguePerFolder(string root, bool canonical)
     {
         using var workspace = PrimaryWorkspace(root);
         var directory = root + "/ordinary";
-        workspace.Files.WriteText(canonical
-            ? WorkspaceRoutePath.CanonicalEntrypointPath(directory)
-            : directory + "/" + SourceFormClassifier.ReferencesFileName, RouteInitOutsideWorkspace.Document());
-        workspace.Files.WriteText(directory + "/" + SourceFormClassifier.IndexFileName, RouteInitOutsideWorkspace.Document());
-        var before = workspace.Files.SnapshotHashes(includeRuntime: true);
+        var index = directory + "/" + SourceFormClassifier.IndexFileName;
+        var catalogue = canonical ? WorkspaceRoutePath.CanonicalEntrypointPath(directory) : index;
+        var page = canonical ? index : directory + "/" + SourceFormClassifier.ReferencesFileName;
+        workspace.Files.WriteText(catalogue, RouteInitOutsideWorkspace.Document());
+        workspace.Files.WriteText(page, RouteInitOutsideWorkspace.Document());
+        var before = File.ReadAllText(workspace.Files.Combine(page));
+
         var result = await workspace.Execute(workspace.Request(WorkspaceRoutePath.CanonicalEntrypointPath(directory + "/child")));
-        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
-        Assert.Contains(result.Findings, finding => finding.Code == RouteInitFindingCode.RouteAmbiguous);
-        Assert.Empty(result.Effects);
-        Assert.Equal(before, workspace.Files.SnapshotHashes(includeRuntime: true));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Contains("(child/_child.md)", File.ReadAllText(workspace.Files.Combine(catalogue)), StringComparison.Ordinal);
+        Assert.Equal(before, File.ReadAllText(workspace.Files.Combine(page)));
     }
 
     private static RouteInitOutsideWorkspace PrimaryWorkspace(string root)
@@ -143,17 +145,18 @@ public sealed class RouteInitOutsideSafetyIntegrationTests
         Assert.Equal(before, workspace.Files.SnapshotHashes(includeRuntime: true));
     }
 
-    [Theory(DisplayName = "Outside Init refuses incomplete direct-child metadata without completing authored fields")]
+    [Theory(DisplayName = "Outside Init lists a page without metadata and leaves the page unchanged")]
     [InlineData(WorkspaceLayout.DefaultMainRoot), InlineData(RouteInitOutsideWorkspace.CustomRoot)]
-    public async Task MissingReadonlyMetadataRemainsAnIncompleteBoundary(string root)
+    public async Task PlainPageIsListed(string root)
     {
         using var workspace = new RouteInitOutsideWorkspace(root);
-        workspace.Files.WriteText(RouteInitOutsideWorkspace.Directory + "/plain" + SourceFormClassifier.MarkdownExtension, "# Unfinished authored note\r\n");
-        var before = workspace.Files.SnapshotHashes(includeRuntime: true);
+        const string plain = "# Unfinished authored note\r\n";
+        var path = RouteInitOutsideWorkspace.Directory + "/plain" + SourceFormClassifier.MarkdownExtension;
+        workspace.Files.WriteText(path, plain);
         var result = await workspace.Execute(workspace.Request(workspace.Anchor));
-        Assert.Equal(CliSemanticStatus.Incomplete, result.Status);
-        Assert.Contains(result.Findings, finding => finding.Code == RouteInitFindingCode.MetadataIncomplete);
-        Assert.Equal(before, workspace.Files.SnapshotHashes(includeRuntime: true));
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Contains("(plain.md)", File.ReadAllText(workspace.Files.Combine(workspace.Anchor)), StringComparison.Ordinal);
+        Assert.Equal(plain, File.ReadAllText(workspace.Files.Combine(path)));
     }
 
     [Theory(DisplayName = "Outside Init refuses an in-workspace physical transition into another registered boundary")]
@@ -212,18 +215,17 @@ public sealed class RouteInitOutsideSafetyIntegrationTests
         Assert.Equal(original, File.ReadAllBytes(workspace.Files.Combine(page)));
     }
 
-    [Theory(DisplayName = "Outside Init refuses two older catalogue names without a named catalogue")]
+    [Theory(DisplayName = "Outside Init uses the first of two older catalogue names")]
     [InlineData(WorkspaceLayout.DefaultMainRoot), InlineData(RouteInitOutsideWorkspace.CustomRoot)]
-    public async Task CompetingEntrypointsAreAmbiguous(string root)
+    public async Task FirstOlderNameIsTheCatalogue(string root)
     {
         using var workspace = new RouteInitOutsideWorkspace(root);
         workspace.Files.WriteText(RouteInitOutsideWorkspace.Directory + "/" + SourceFormClassifier.ReferencesFileName, RouteInitOutsideWorkspace.Document());
         workspace.Files.WriteText(RouteInitOutsideWorkspace.Directory + "/" + SourceFormClassifier.IndexFileName, RouteInitOutsideWorkspace.Document());
-        var before = workspace.Files.SnapshotHashes(includeRuntime: true);
         var result = await workspace.Execute(workspace.Request(WorkspaceRoutePath.CanonicalEntrypointPath(RouteInitOutsideWorkspace.NestedDirectory)));
-        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
-        Assert.Contains(result.Findings, finding => finding.Code == RouteInitFindingCode.RouteAmbiguous);
-        Assert.Equal(before, workspace.Files.SnapshotHashes(includeRuntime: true));
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Contains(result.Effects, effect => effect.Path == RouteInitOutsideWorkspace.Directory + "/" + SourceFormClassifier.IndexFileName);
+        Assert.DoesNotContain(result.Effects, effect => effect.Path == RouteInitOutsideWorkspace.Directory + "/" + SourceFormClassifier.ReferencesFileName);
     }
 
     [Theory(DisplayName = "Outside Init refuses Framework scaffolding and missing registered directories before effects")]

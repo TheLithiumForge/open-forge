@@ -53,13 +53,13 @@ internal sealed class WorkspaceAdoptionDocumentPlanner
         if (!WorkspaceAdoptionDocumentText.TryDecode(originalBytes, out var source)
             || source.Contains('\0'))
         {
-            return Blocked(canonicalPath, "field 'encoding' is not supported strict UTF-8.");
+            return Blocked(canonicalPath, "it is not UTF-8 text.");
         }
 
         var markdown = _markdownParser.Parse(source);
         if (markdown.Frontmatter.State == MarkdownFrontmatterState.Unavailable)
         {
-            return Blocked(canonicalPath, "field 'frontmatter' has no safe closing boundary.");
+            return Blocked(canonicalPath, "its frontmatter is not closed.");
         }
 
         if (form == SourceDocumentForm.Skill)

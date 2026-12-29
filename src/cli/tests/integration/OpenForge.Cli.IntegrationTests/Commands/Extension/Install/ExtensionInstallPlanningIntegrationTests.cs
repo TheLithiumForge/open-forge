@@ -508,7 +508,7 @@ public sealed class ExtensionInstallPlanningIntegrationTests
             finding.GetProperty("code").GetString() == "extension-install.metadata-projection-skipped"
             && finding.GetProperty("subject").GetProperty("path").GetString() == notePath
             && finding.GetProperty("message").GetString()
-                == "Every direct routed child requires complete authored source metadata.");
+                == $"{notePath} needs readable frontmatter with a description and tags.");
         Assert.Equal(
             source.ReadPayloadBytes("toolkit", ".agents/guidance/toolkit.md"),
             File.ReadAllBytes(workspace.Combine(".agents/guidance/toolkit.md")));
@@ -526,7 +526,7 @@ public sealed class ExtensionInstallPlanningIntegrationTests
             finding.GetProperty("code").GetString() == "extension-install.metadata-projection-skipped"
             && finding.GetProperty("subject").GetProperty("path").GetString() == notePath
             && finding.GetProperty("message").GetString()
-                == "Every direct routed child requires complete authored source metadata.");
+                == $"{notePath} needs readable frontmatter with a description and tags.");
         Assert.Equal(afterFirst, workspace.Snapshot());
         Assert.Equal(noteBytes, File.ReadAllBytes(workspace.Combine(notePath)));
         Assert.Equal(frameworkBefore, workspace.ReadFrameworkOwnership().GetRawText());

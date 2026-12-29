@@ -285,6 +285,10 @@ internal static class DoctorText
     internal static string TitleRequiredRouteMetadataIsMissing()
         => "Required route metadata is missing";
 
+    // @OpenForgeText doctor.title.tag-is-left-out
+    internal static string TitleTagIsLeftOut()
+        => "Tag is left out";
+
     // @OpenForgeText doctor.title.route-title-is-invalid
     internal static string TitleRouteTitleIsInvalid()
         => "Route title is invalid";

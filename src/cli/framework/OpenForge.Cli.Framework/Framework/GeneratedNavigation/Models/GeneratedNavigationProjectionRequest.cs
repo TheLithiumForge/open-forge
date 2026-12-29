@@ -90,6 +90,12 @@ internal sealed class GeneratedNavigationProjectionRequest
     internal bool AddMissingEntries { get; init; }
 
     /// <summary>
+    /// When true, one direct child without readable metadata makes its parent's list unavailable. Status, Doctor and
+    /// Extensions set it, because they report that child themselves. Otherwise the child keeps the row it has.
+    /// </summary>
+    internal bool RequireReadableMetadata { get; init; }
+
+    /// <summary>
     /// When true, the Loader's generated Entries keep only the roots its current Entries already list,
     /// so a root the user removed stays removed. Maintenance and read-only freshness checks set it.
     /// Operations that install a new root leave it false so the new root is added.

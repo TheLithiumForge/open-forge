@@ -22,7 +22,6 @@ internal enum GeneratedNavigationRegionUnavailableReason
     TopologyUnsafe,
     MetadataUnavailable,
     MetadataInvalid,
-    MetadataUnrepresentable,
     DestinationUnsafe,
     DestinationConflict,
     ProjectionUnavailable,

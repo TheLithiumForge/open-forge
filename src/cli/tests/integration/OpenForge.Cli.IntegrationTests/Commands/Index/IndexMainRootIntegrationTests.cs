@@ -46,7 +46,7 @@ public sealed class IndexMainRootIntegrationTests
     private const string Description = "Workspace notes";
     private const string PrivateDescription = "Private notes";
     private const string Tag = "Docs";
-    private const string Stale = "- stale";
+    private const string Stale = OpenForgeDocumentSeed.StaleEntry;
     private const string Body = "# Authored note\r\n\r\nKeep these bytes.\r\n";
     private const string Owner = "fixture";
 

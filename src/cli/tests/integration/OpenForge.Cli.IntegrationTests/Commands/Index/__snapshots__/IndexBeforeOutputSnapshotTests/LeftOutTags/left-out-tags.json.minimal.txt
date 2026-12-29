@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 3,
+  "command": "index",
+  "status": "completed",
+  "detail": "minimal",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "explicit-workspace"
+  },
+  "summary": {
+    "headline": "Updated the Entries section in 2 of 2 files.",
+    "kind": "done"
+  },
+  "findings": [],
+  "effects": [
+    {
+      "path": ".agents/alpha/_alpha.md",
+      "kind": "section",
+      "action": "rewritten",
+      "outcome": "done",
+      "reason": null,
+      "owner": null
+    },
+    {
+      "path": ".agents/beta/_beta.md",
+      "kind": "section",
+      "action": "rewritten",
+      "outcome": "done",
+      "reason": null,
+      "owner": null
+    }
+  ],
+  "counts": {
+    "filesChecked": 2,
+    "filesUpdated": 2,
+    "filesCurrent": 0,
+    "metadataCompleted": 0,
+    "entrypointsCreated": 0,
+    "filesSkipped": 0,
+    "navigationFilesRenamed": 0
+  },
+  "limitations": [],
+  "data": {
+    "mode": "apply",
+    "changes": [
+      {
+        "path": ".agents/alpha/_alpha.md",
+        "before": 1,
+        "after": 1
+      },
+      {
+        "path": ".agents/beta/_beta.md",
+        "before": 1,
+        "after": 1
+      }
+    ],
+    "metadata": [],
+    "entrypoints": [],
+    "leftOutTags": [
+      {
+        "path": ".agents/alpha/child.md",
+        "tags": [
+          "my tag"
+        ]
+      },
+      {
+        "path": ".agents/beta/child.md",
+        "tags": [
+          "getting started",
+          "2024"
+        ]
+      }
+    ]
+  },
+  "recovery": {
+    "path": null,
+    "disposition": "removed"
+  },
+  "next": {
+    "kind": "command",
+    "command": "open-forge doctor --workspace <workspace>",
+    "reason": "Check the workspace after indexing."
+  }
+}

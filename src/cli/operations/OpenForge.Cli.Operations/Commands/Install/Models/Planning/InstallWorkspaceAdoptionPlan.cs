@@ -1,3 +1,4 @@
+using OpenForge.Cli.Core.Commands.Install.Models.Result;
 using OpenForge.Cli.Core.Commands.Shared.WorkspaceAdoption.Models;
 using OpenForge.Cli.Core.Framework.Distribution.Models;
 using OpenForge.Cli.Core.Framework.Distribution.Shared.Sources;
@@ -74,6 +75,8 @@ internal sealed record InstallWorkspaceAdoptionDocumentPlan
     public required IReadOnlySet<string> UserOwnedPaths { get; init; }
 
     public required IReadOnlyList<InstallMigrationPlan> Migrations { get; init; }
+
+    public IReadOnlyList<InstallSkippedPage> SkippedPages { get; init; } = [];
 
     public required string? Cause { get; init; }
 }

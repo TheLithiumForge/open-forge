@@ -107,7 +107,7 @@ public sealed class GenericRouteInitMutationIntegrationTests
                 + "Authored bytes after the generated region.\n\n"
                 + "## Entries\n\n"
                 + "\n"
-                + "- stale - Stale entry - #Old\n\n"
+                + "- [Stale entry](stale.md) - #Old\n\n"
                 );
         var before = workspace.ReadText(".agents/memory/_memory.md");
 
@@ -127,7 +127,7 @@ public sealed class GenericRouteInitMutationIntegrationTests
         Assert.Contains("Authored bytes before the generated region.", after, StringComparison.Ordinal);
         Assert.Contains("Authored bytes after the generated region.", after, StringComparison.Ordinal);
         Assert.Contains("project/_project.md", after, StringComparison.Ordinal);
-        Assert.DoesNotContain("- stale - Stale entry - #Old", after, StringComparison.Ordinal);
+        Assert.DoesNotContain("- [Stale entry](stale.md) - #Old", after, StringComparison.Ordinal);
         Assert.NotEqual(before, after);
     }
 
@@ -141,7 +141,7 @@ public sealed class GenericRouteInitMutationIntegrationTests
             OpenForgeDocumentSeed.Metadata(
                 "Memory",
                 ["Memory"],
-                $"\n{OpenForgeDocumentSeed.GeneratedEntries("- stale - Stale entry - #Old")}"));
+                $"\n{OpenForgeDocumentSeed.GeneratedEntries("- [Stale entry](stale.md) - #Old")}"));
         var operation = RouteInitOperationFactory.Create(workspace.LockStoreRoot);
         var build = await operation.PlanBuilder.BuildAsync(
             workspace.Request("memory/project"),

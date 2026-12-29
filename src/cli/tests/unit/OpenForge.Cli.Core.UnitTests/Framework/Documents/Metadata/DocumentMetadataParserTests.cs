@@ -273,13 +273,9 @@ public sealed class DocumentMetadataParserTests
     [Trait("Boundary", "Input")]
     [Theory(DisplayName = "Framework metadata fails closed for ambiguous or malformed authored values")]
     [InlineData("---\nopen-forge: [\n---\n")]
-    [InlineData("---\nopen-forge:\n  description: &value Value\n  tags: [*value]\n---\n")]
     [InlineData("---\nopen-forge:\n  description: First\n  description: Second\n  tags: [Tag]\n---\n")]
     [InlineData("---\nopen-forge:\n  description: [Value]\n  tags: [Tag]\n---\n")]
-    [InlineData("---\nopen-forge:\n  description: Value\n  tags: scalar\n---\n")]
-    [InlineData("---\nopen-forge:\n  description: Value\n  tags: [[Tag]]\n---\n")]
     [InlineData("---\nopen-forge:\n  description: Value\n  tags: [Tag]\n  responsibility: [owner]\n---\n")]
-    [InlineData("---\nopen-forge:\n  description: Value\n  tags: [1Invalid]\n---\n")]
     [Trait("Feature", "framework-document-metadata"), Trait("Evidence", "Unit")]
     public void MalformedOrAmbiguousValuesHaveNoImplicitMeaning(string source)
     {
@@ -294,7 +290,7 @@ public sealed class DocumentMetadataParserTests
     [Trait("Boundary", "Input")]
     [Theory(DisplayName = "Framework metadata preserves a safe description when required values are missing or malformed")]
     [InlineData("---\nopen-forge:\n  description: Value\n---\n", nameof(FrameworkDocumentMetadataState.Missing), "Value")]
-    [InlineData("---\nopen-forge:\n  description: Value\n  tags: [1Invalid]\n---\n", nameof(FrameworkDocumentMetadataState.Malformed), "Value")]
+    [InlineData("---\nopen-forge:\n  description: Value\n  tags: [1Invalid]\n---\n", nameof(FrameworkDocumentMetadataState.Missing), "Value")]
     [InlineData("# Body\n", nameof(FrameworkDocumentMetadataState.Missing), null)]
     [Trait("Feature", "framework-document-metadata"), Trait("Evidence", "Unit")]
     public void PreservesObservedDescriptionWithoutRelaxingMetadataState(
@@ -308,6 +304,28 @@ public sealed class DocumentMetadataParserTests
         Assert.Equal(expectedObservedDescription, facts.ObservedDescription);
         Assert.Null(facts.Metadata);
         Assert.Empty(facts.ObservedTags);
+    }
+
+    [Theory(DisplayName = "Tags of another tool are read where they can be and named where they can't")]
+    [InlineData("[Docs]", "Docs", "")]
+    [InlineData("Docs", "Docs", "")]
+    [InlineData("[Docs, Docs]", "Docs", "")]
+    [InlineData("[getting started]", "", "getting started")]
+    [InlineData("[Docs, getting started, 2024]", "Docs", "getting started|2024")]
+    [InlineData("my tag", "", "my tag")]
+    [InlineData("[{label: x}, *other]", "", "{label: x}|*other")]
+    [InlineData("[]", "", "")]
+    [InlineData("null", "", "")]
+    [InlineData("", "", "")]
+    [Trait("Boundary", "Input"), Trait("Feature", "framework-document-metadata"), Trait("Evidence", "Unit")]
+    public void UnusableTagsAreNamed(string tags, string usable, string unusable)
+    {
+        var facts = Parse($"---\nother: &other X\ndescription: Example\ntags: {tags}\n---\n");
+
+        Assert.Equal(usable, string.Join('|', facts.ObservedTags));
+        Assert.Equal(unusable, string.Join('|', facts.UnusableTags));
+        Assert.Equal(usable.Length == 0 || unusable.Length > 0, facts.HasUnusableField);
+        Assert.Equal(usable.Length == 0 ? FrameworkDocumentMetadataState.Missing : FrameworkDocumentMetadataState.Complete, facts.State);
     }
 
     [Trait("Boundary", "Processing")]
@@ -339,8 +357,8 @@ public sealed class DocumentMetadataParserTests
     [InlineData("description: Example\ntags: []\n", (int)FrameworkDocumentMetadataState.Missing)]
     [InlineData("description: Example\ntags: [Docs]\nresponsibility: ''\n", (int)FrameworkDocumentMetadataState.Missing)]
     [InlineData("description: [Wrong]\ntags: [Docs]\n", (int)FrameworkDocumentMetadataState.Malformed)]
-    [InlineData("description: Example\ntags: [Invalid--Tag]\n", (int)FrameworkDocumentMetadataState.Malformed)]
-    [InlineData("description: Example\ntags: {wrong: Docs}\n", (int)FrameworkDocumentMetadataState.Malformed)]
+    [InlineData("description: Example\ntags: [Invalid--Tag]\n", (int)FrameworkDocumentMetadataState.Missing)]
+    [InlineData("description: Example\ntags: {wrong: Docs}\n", (int)FrameworkDocumentMetadataState.Missing)]
     [InlineData("description: Example\ntags: [Docs]\nresponsibility: [Wrong]\n", (int)FrameworkDocumentMetadataState.Malformed)]
     [InlineData("description: &text Example\ntags: [Docs]\nresponsibility: *text\n", (int)FrameworkDocumentMetadataState.Malformed)]
     [Trait("Boundary", "Input"), Trait("Feature", "framework-document-metadata"), Trait("Evidence", "Unit")]

@@ -48,7 +48,7 @@ public sealed class GeneratedNavigationProjectorTests
         var request = Request(
             topology,
             [loader, root],
-            [Region(loader, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))],
+            [Region(loader, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
             [Metadata(root, "Root", ["Root", "Guide"])]);
 
         var projection = new GeneratedNavigationProjector().Project(request);
@@ -88,7 +88,7 @@ public sealed class GeneratedNavigationProjectorTests
         var request = Request(
             topology,
             [parent, child],
-            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))],
+            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
             [Metadata(child, "Child", ["Docs"], patterns)]);
 
         var region = Assert.Single(new GeneratedNavigationProjector().Project(request).Regions);
@@ -160,7 +160,7 @@ public sealed class GeneratedNavigationProjectorTests
         var request = Request(
             topology,
             [parent, child],
-            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))],
+            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
             [new GeneratedNavigationMetadata(child, facts)]);
 
         Assert.Equal(SourceAuthoredMetadataState.Complete, facts.State);
@@ -195,7 +195,7 @@ public sealed class GeneratedNavigationProjectorTests
         var request = Request(
             topology,
             [root],
-            [Region(root, OpenForgeDocumentSeed.GeneratedEntries(entries: "- old"))],
+            [Region(root, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
             []);
 
         var region = Assert.Single(new GeneratedNavigationProjector().Project(request).Regions);
@@ -226,7 +226,7 @@ public sealed class GeneratedNavigationProjectorTests
         var request = Request(
             topology,
             [parent, child],
-            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))],
+            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
             [Metadata(child, "Café", ["Docs"])]);
 
         var region = Assert.Single(new GeneratedNavigationProjector().Project(request).Regions);
@@ -269,7 +269,7 @@ DefaultWorkspaceLayout, parent.Identity.CanonicalBasePath,
         var request = Request(
             topology,
             [parent, child],
-            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))],
+            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
             [Metadata(child, "Parentheses", ["Docs"])]);
 
         var region = Assert.Single(new GeneratedNavigationProjector().Project(request).Regions);
@@ -308,7 +308,7 @@ DefaultWorkspaceLayout, parent.Identity.CanonicalBasePath,
         var request = Request(
             topology,
             [loader, child],
-            [Region(loader, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))],
+            [Region(loader, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
             [Metadata(child, "Root", ["Root"])]);
 
         var region = Assert.Single(new GeneratedNavigationProjector().Project(request).Regions);
@@ -349,7 +349,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
         var request = Request(
             topology,
             [parent, child],
-            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))],
+            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
             [Metadata(child, description, ["Docs"])]);
 
         var region = Assert.Single(new GeneratedNavigationProjector().Project(request).Regions);
@@ -396,7 +396,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
         var request = Request(
             topology,
             [parent, secondAlias, other, firstAlias],
-            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))],
+            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
             [
                 Metadata(secondAlias, "Alias Z", ["Two"]),
                 Metadata(other, "Other", ["Three"]),
@@ -442,7 +442,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
         var request = Request(
             topology,
             [parent, child],
-            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))],
+            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
             []);
 
         var region = Assert.Single(new GeneratedNavigationProjector().Project(request).Regions);
@@ -473,7 +473,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
         var request = Request(
             topology,
             [parent, child],
-            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))],
+            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
             [MissingMetadata(child)]);
 
         var region = Assert.Single(new GeneratedNavigationProjector().Project(request).Regions);
@@ -505,7 +505,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
         var request = Request(
             topology,
             [parent, child],
-            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))],
+            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
             [MissingMetadata(child, observedDescription: "Child description")]);
 
         var region = Assert.Single(new GeneratedNavigationProjector().Project(request).Regions);
@@ -539,7 +539,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
         var request = Request(
             topology,
             [parent, child],
-            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))],
+            [Region(parent, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
             [MissingMetadata(child, observedTags: ["Docs", "Guide"])]);
 
         var region = Assert.Single(new GeneratedNavigationProjector().Project(request).Regions);
@@ -583,10 +583,10 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
             [
                 Region(
                     secondTarget,
-                    OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale")),
+                    OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry)),
                 Region(
                     firstTarget,
-                    OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale")),
+                    OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry)),
             ],
             [Metadata(child, "Child", ["Child"])]);
 
@@ -676,7 +676,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
             []);
         var source = OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
         {
-            Entries = "- stale",
+            Entries = OpenForgeDocumentSeed.StaleEntry,
             LineEnding = "\r\n",
             Prefix = "# Root 😀\r\nnotes",
         });
@@ -729,7 +729,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
             []);
         var source = OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
         {
-            Entries = "- stale",
+            Entries = OpenForgeDocumentSeed.StaleEntry,
             LineEnding = lineEnding,
             Prefix = $"# Root 😀{lineEnding}notes",
         });
@@ -825,7 +825,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
     {
         var ordinary = Source(".agents/ordinary.md", "ordinary");
         var emptyTopology = new SourceRouteTopology([], []);
-        var validDocument = OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale");
+        var validDocument = OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry);
         Assert.Equal(
             GeneratedNavigationRegionUnavailableReason.RegionSourceUnsupported,
             ReadUnavailableReason(Request(
@@ -880,7 +880,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
                 [root],
                 [Region(root, OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
                 {
-                    Entries = "- stale",
+                    Entries = OpenForgeDocumentSeed.StaleEntry,
                     LineEnding = "\r",
                 }))],
                 [])));
@@ -923,7 +923,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
         {
             "unsupported-source" => Region(
                 Source(".agents/ordinary.md", "ordinary"),
-                OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale")),
+                OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry)),
             "unavailable-document" => new GeneratedNavigationRegionInput(root, expectedCause),
             "missing-entries" => Region(root, "# Root\n"),
             "invalid-entries" => Region(root, "# Root\n\n## Entries\n\n## Entries\n\nstale\n"),
@@ -932,7 +932,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
                 root,
                 OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
                 {
-                    Entries = "- stale",
+                    Entries = OpenForgeDocumentSeed.StaleEntry,
                     LineEnding = "\r",
                 })),
             _ => throw new ArgumentOutOfRangeException(nameof(scenario), scenario, "The document failure scenario is not defined."),
@@ -964,7 +964,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
                 root,
                 OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
                 {
-                    Entries = "- stale",
+                    Entries = OpenForgeDocumentSeed.StaleEntry,
                     LineEnding = "\r",
                 })));
         Assert.Equal(
@@ -973,7 +973,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
 
         var valid = planner.Plan(
             request,
-            Region(root, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale")));
+            Region(root, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry)));
         Assert.Equal(GeneratedNavigationRegionUnavailableReason.TopologyUnavailable, valid.UnavailableReason);
     }
 
@@ -995,7 +995,7 @@ DefaultWorkspaceLayout, OpenForgeDocumentSeed.GeneratedEntries(entries: entry.Li
             []);
         var source = OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
         {
-            Entries = "- stale",
+            Entries = OpenForgeDocumentSeed.StaleEntry,
             LineEnding = "\r\n",
             Prefix = "# Root 😀\r\nauthored before",
         }) + "\r\n## Notes\r\nauthored after\r\n";
@@ -1034,7 +1034,7 @@ DefaultWorkspaceLayout, Region(parent, reparsedDocument),
     public void MetadataAndDestinationRejectionsAssignTypedReasons()
     {
         var root = Source(RootPath, "root", SourceDocumentForm.CanonicalEntrypoint);
-        var validDocument = OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale");
+        var validDocument = OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry);
         var child = Source(".agents/root/child.md", "root/child");
         var routedTopology = new SourceRouteTopology(
             [
@@ -1042,22 +1042,6 @@ DefaultWorkspaceLayout, Region(parent, reparsedDocument),
                 Node(child, SourceRouteParentState.Resolved, [root.Identity.CanonicalBasePath], []),
             ],
             []);
-        Assert.Equal(
-            GeneratedNavigationRegionUnavailableReason.MetadataInvalid,
-            ReadUnavailableReason(Request(
-                routedTopology,
-                [root, child],
-                [Region(root, validDocument)],
-                [new GeneratedNavigationMetadata(
-                    child,
-                    SourceAuthoredMetadataFacts.WithoutValues(SourceAuthoredMetadataState.Malformed))])));
-        Assert.Equal(
-            GeneratedNavigationRegionUnavailableReason.MetadataUnrepresentable,
-            ReadUnavailableReason(Request(
-                routedTopology,
-                [root, child],
-                [Region(root, validDocument)],
-                [Metadata(child, "[Unsafe]", ["Docs"])])));
 
         var unsafeDestination = Source(".agents/root/unsafe\ud800.md", "root/unsafe");
         var unsafeDestinationTopology = new SourceRouteTopology(
@@ -1076,7 +1060,7 @@ DefaultWorkspaceLayout, Region(parent, reparsedDocument),
     }
 
     [Trait("Boundary", "Output")]
-    [Fact(DisplayName = "Generated navigation blocks complete child metadata with invalid applyTo")]
+    [Fact(DisplayName = "Generated navigation never lists a page without its unreadable applyTo condition")]
     [Trait("Feature", "generated-navigation"), Trait("Evidence", "Unit")]
     public void InvalidApplyToCannotBeErasedFromGeneratedEntries()
     {
@@ -1102,19 +1086,50 @@ DefaultWorkspaceLayout, Region(parent, reparsedDocument),
         var region = Assert.Single(new GeneratedNavigationProjector().Project(Request(
             topology,
             [root, child],
-            [Region(root, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))],
+            [Region(root, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
             [new GeneratedNavigationMetadata(child, facts)])).Regions);
 
-        Assert.Equal(GeneratedNavigationRegionState.Unavailable, region.State);
-        Assert.Equal(GeneratedNavigationRegionUnavailableReason.MetadataInvalid, region.UnavailableReason);
+        Assert.Equal(GeneratedNavigationRegionState.Available, region.State);
         Assert.Empty(region.Entries);
-        Assert.Null(region.Change);
     }
 
     [Trait("Boundary", "Output")]
-    [Fact(DisplayName = "Generated navigation rejects an unsafe observed partial description")]
+    [Fact(DisplayName = "One page with unreadable metadata keeps its row and never stops its siblings")]
     [Trait("Feature", "generated-navigation"), Trait("Evidence", "Unit")]
-    public void UnsafeObservedPartialDescriptionIsUnavailable()
+    public void UnreadablePageKeepsItsRow()
+    {
+        var root = Source(RootPath, "root", SourceDocumentForm.CanonicalEntrypoint);
+        var bad = Source(".agents/root/bad.md", "root/bad");
+        var child = Source(".agents/root/child.md", "root/child");
+        var topology = new SourceRouteTopology(
+            [
+                Node(root, SourceRouteParentState.None, [], [bad.Identity.CanonicalBasePath, child.Identity.CanonicalBasePath]),
+                Node(bad, SourceRouteParentState.Resolved, [root.Identity.CanonicalBasePath], []),
+                Node(child, SourceRouteParentState.Resolved, [root.Identity.CanonicalBasePath], []),
+            ],
+            []);
+
+        Assert.Equal(["- [Child](child.md) - #Docs"], Lines(OpenForgeDocumentSeed.StaleEntry));
+        Assert.Equal(["- [Bad](bad.md) - #Docs", "- [Child](child.md) - #Docs"], Lines("- [Bad](bad.md) - #Docs"));
+
+        IEnumerable<string> Lines(string entries)
+            => Assert.Single(new GeneratedNavigationProjector().Project(Request(
+                topology,
+                [root, bad, child],
+                [Region(root, OpenForgeDocumentSeed.GeneratedEntries(entries: entries))],
+                [new GeneratedNavigationMetadata(bad, SourceAuthoredMetadataFacts.WithoutValues(SourceAuthoredMetadataState.Malformed)),
+                    Metadata(child, "Child", ["Docs"])])).Regions).Entries.Select(entry => entry.Line);
+    }
+
+    [Trait("Boundary", "Output")]
+    [Theory(DisplayName = "Generated navigation writes any description as one line that reads back the same")]
+    [InlineData("How we ship\n  to production\n", "How we ship to production", "How we ship to production")]
+    [InlineData("Tab\tand \u0001 control", "Tab and control", "Tab and control")]
+    [InlineData("[1.2.0] Changes", "[1.2.0] Changes", "\\[1.2.0\\] Changes")]
+    [InlineData("See [x](y) in C:\\temp\\", "See [x](y) in C:\\temp\\", "See \\[x\\](y) in C:\\\\temp\\\\")]
+    [InlineData("\u0001", "root/child", "root/child")]
+    [Trait("Feature", "generated-navigation"), Trait("Evidence", "Unit")]
+    public void AnyDescriptionBecomesOneSafeLine(string authored, string description, string label)
     {
         var root = Source(
             ".agents/root/_root.md",
@@ -1131,13 +1146,52 @@ DefaultWorkspaceLayout, Region(parent, reparsedDocument),
         var region = Assert.Single(new GeneratedNavigationProjector().Project(Request(
             topology,
             [root, child],
-            [Region(root, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"))],
-            [MissingMetadata(child, observedDescription: "[Unsafe]")])).Regions);
+            [Region(root, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry))],
+            [Metadata(child, authored, ["Docs"])])).Regions);
 
-        Assert.Equal(GeneratedNavigationRegionState.Unavailable, region.State);
-        Assert.Equal(GeneratedNavigationRegionUnavailableReason.MetadataUnrepresentable, region.UnavailableReason);
-        Assert.Empty(region.Entries);
-        Assert.Null(region.Change);
+        var entry = Assert.Single(region.Entries);
+        Assert.Equal($"- [{label}](child.md) - #Docs", entry.Line);
+        Assert.Equal(description, entry.Description);
+        Assert.True(MarkdownEntryRowParser.TryParse(entry.Line, out var row, out _));
+        Assert.Equal(description, row.Description);
+        Assert.Equal("child.md", row.Destination);
+    }
+
+    [Trait("Boundary", "Output")]
+    [Theory(DisplayName = "Generated navigation keeps every line a person wrote, after the generated rows")]
+    [InlineData("- Monday: called\n- Tuesday: shipped", "- Monday: called\n- Tuesday: shipped\n")]
+    [InlineData("- [Old](child.md) - #Old\n- Ask Ana first\n- [Gone](gone.md) - #Old", "- Ask Ana first\n")]
+    [InlineData("- [Wiki](https://wiki.example/x) our wiki\n- [Diagram](diagram.png)\n- [Source](../../src/a.md)",
+        "- [Wiki](https://wiki.example/x) our wiki\n- [Diagram](diagram.png)\n- [Source](../../src/a.md)\n")]
+    [InlineData("- [Child](child.md): read this first", "- [Child](child.md): read this first\n")]
+    [InlineData("- [Child](child.md) #Old", "")]
+    [InlineData("- [Team](../team/_team.md) #Old", "- [Team](../team/_team.md) #Old\n")]
+    [InlineData("- Groups\n  - [Child](child.md)", "- Groups\n  - [Child](child.md)\n")]
+    [InlineData("- [Child](child.md)\n  - more about it\n- Other", "\n- [Child](child.md)\n  - more about it\n- Other\n")]
+    [Trait("Feature", "generated-navigation"), Trait("Evidence", "Unit")]
+    public void OwnLinesStayAfterTheGeneratedRows(string entries, string kept)
+    {
+        var root = Source(RootPath, "root", SourceDocumentForm.CanonicalEntrypoint);
+        var child = Source(".agents/root/child.md", "root/child");
+        var topology = new SourceRouteTopology(
+            [
+                Node(root, SourceRouteParentState.None, [], [child.Identity.CanonicalBasePath]),
+                Node(child, SourceRouteParentState.Resolved, [root.Identity.CanonicalBasePath], []),
+            ],
+            []);
+
+        var first = Project(OpenForgeDocumentSeed.GeneratedEntries(entries: entries));
+        var expected = OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
+        {
+            Entries = "- [Child](child.md) - #Docs\n" + kept,
+            IncludeFinalLineEnding = false,
+        });
+        Assert.Equal(expected, Encoding.UTF8.GetString(first.ExpectedDocumentBytes.AsSpan()));
+        Assert.False(Project(expected).RequiresUpdate);
+
+        GeneratedNavigationBoundedChange Project(string source)
+            => Assert.IsType<GeneratedNavigationBoundedChange>(Assert.Single(new GeneratedNavigationProjector().Project(Request(
+                topology, [root, child], [Region(root, source)], [Metadata(child, "Child", ["Docs"])])).Regions).Change);
     }
 
     private static GeneratedNavigationProjectionRequest Request(

@@ -45,15 +45,7 @@ internal static class SourceIdentity
 
         if (form == SourceDocumentForm.Skill || SourceFormClassifier.IsEntrypoint(form))
         {
-            return directorySegments.Length == 0
-                ? null
-                : string.Join('/', directorySegments);
-        }
-
-        if ((fileName == SourceFormClassifier.NativeSkillFileName || SourceFormClassifier.IsCompatibilityFileName(fileName))
-            && directorySegments.Length == 0)
-        {
-            return null;
+            return string.Join('/', directorySegments);
         }
 
         if (fileName.EndsWith(SourceFormClassifier.MarkdownExtension, StringComparison.OrdinalIgnoreCase))

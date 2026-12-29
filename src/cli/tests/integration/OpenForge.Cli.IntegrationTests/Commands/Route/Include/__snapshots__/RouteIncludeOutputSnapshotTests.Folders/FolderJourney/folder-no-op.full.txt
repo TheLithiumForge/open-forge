@@ -3,3 +3,6 @@ Workspace: <workspace>
   Catalogue: project/team notes/_team notes.md
   Before: - [Notes in ./project/team notes](../project/team%20notes/_team%20notes.md)
   After: - [Notes in ./project/team notes](../project/team%20notes/_team%20notes.md)
+  The catalogue doesn't list all of the folder's documents yet. open-forge index lists them.
+  List the folder's documents in its catalogue.
+Next: open-forge index --workspace <workspace>

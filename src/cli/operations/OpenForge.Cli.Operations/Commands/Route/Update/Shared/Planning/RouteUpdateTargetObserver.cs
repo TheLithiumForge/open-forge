@@ -84,6 +84,14 @@ internal sealed class RouteUpdateTargetObserver(
         var metadata = yaml is null
             ? _metadataParser.Parse(markdown, FrameworkMetadataReadScope.RoutedSource)
             : _metadataParser.Read(yaml, FrameworkMetadataReadScope.RoutedSource);
+        // A page that has no usable tag or description yet needs it in the same update.
+        var needed = new List<string>();
+        if (metadata.ObservedDescription is null && !operation.Patch.Description.Requested) needed.Add("--description");
+        if (metadata.ObservedTags.IsEmpty && !operation.Patch.Tags.Requested) needed.Add("--tag");
+        if (metadata.HasUnusableField && needed.Count > 0)
+            return Stop(selection, RouteUpdateFindingCode.InvalidPatch,
+                $"Add {string.Join(" and ", needed)} to this command. The page has no usable value there yet.");
+
         WorkspaceSettingsRead? settings = null;
         if (metadata.Syntax.AuthoredForm is null)
         {

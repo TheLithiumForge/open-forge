@@ -19,7 +19,7 @@ public sealed class SourceOutsideInventoryIntegrationTests
     private const string CustomRoot = "context/forge";
     private const string Note = "note" + SourceFormClassifier.MarkdownExtension;
 
-    [Theory(DisplayName = "Registered inventory keeps root index pages, nested catalogue forms and exact identities without reading bodies")]
+    [Theory(DisplayName = "Registered inventory uses one catalogue per folder and keeps exact identities without reading bodies")]
     [InlineData(WorkspaceLayout.DefaultMainRoot)]
     [InlineData(CustomRoot)]
     public async Task OutsideFormsAndPairing(string mainRoot)
@@ -32,8 +32,8 @@ public sealed class SourceOutsideInventoryIntegrationTests
             (WorkspaceRoutePath.CanonicalEntrypointPath(Nested), SourceDocumentForm.CanonicalEntrypoint),
             (Team + "/" + SourceFormClassifier.IndexFileName, SourceDocumentForm.Markdown),
             (Team + "/" + SourceFormClassifier.UnderscoreIndexFileName, SourceDocumentForm.Markdown),
-            (Nested + "/" + SourceFormClassifier.ReferencesFileName, SourceDocumentForm.ReferencesEntrypoint),
-            (Nested + "/" + SourceFormClassifier.UnderscoreReferencesFileName, SourceDocumentForm.UnderscoreReferencesEntrypoint),
+            (Nested + "/" + SourceFormClassifier.ReferencesFileName, SourceDocumentForm.Markdown),
+            (Nested + "/" + SourceFormClassifier.UnderscoreReferencesFileName, SourceDocumentForm.Markdown),
             (Team + "/" + Note, SourceDocumentForm.Markdown),
             (Team + "/" + SourceFormClassifier.NativeSkillFileName, SourceDocumentForm.Markdown),
             (Team + "/" + WorkspaceLayoutNames.LoaderFileName, SourceDocumentForm.Markdown),
@@ -109,6 +109,24 @@ public sealed class SourceOutsideInventoryIntegrationTests
         Assert.Equal(bytes, File.ReadAllBytes(safePhysical));
         Assert.Equal(bytes, File.ReadAllBytes(externalPhysical));
         Assert.Equal(bytes, File.ReadAllBytes(temporary.Combine(runtime)));
+    }
+
+    [Fact(DisplayName = "Registered inventory leaves out node_modules and what Git ignores, but keeps a chosen folder that is itself ignored")]
+    public async Task IgnoredPathsAreLeftOut()
+    {
+        using var temporary = TemporaryWorkspace.Create("outside-source-ignored");
+        const string chosen = "private";
+        var layout = Layout(temporary, CustomRoot).WithOutsideRoutes([Team, chosen]);
+        string[] kept = [Team + "/" + Note, Team + "/.vitepress/" + Note, chosen + "/" + Note];
+        string[] ignored = [Team + "/node_modules/package/" + Note, Team + "/build/" + Note, Team + "/scope/out/" + Note, Team + "/scope/draft.md"];
+        foreach (var path in kept.Concat(ignored)) temporary.CreateFile(path, [1]);
+        temporary.CreateFile(".gitignore", "/docs/team/build/\nprivate/\n"u8.ToArray());
+        temporary.CreateFile(Team + "/scope/.gitignore", "out/\ndraft.md\n"u8.ToArray());
+
+        var catalogue = await new SourceCatalogueReader().ReadAsync(new(layout, [Team, chosen]), TestContext.Current.CancellationToken);
+
+        Assert.All(kept, path => Assert.NotNull(catalogue.FindByPath(path)));
+        Assert.All(ignored, path => Assert.Null(catalogue.FindCandidateByPath(path)));
     }
 
     [Fact(DisplayName = "Outside roots retain independent missing unavailable and unsafe root issues")]

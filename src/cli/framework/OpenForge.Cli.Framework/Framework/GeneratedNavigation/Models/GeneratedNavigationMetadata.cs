@@ -13,6 +13,10 @@ internal sealed record GeneratedNavigationMetadata
         Facts = facts;
     }
 
+    /// <summary>The facts of a page that can't be read. It keeps the row it has, and never stops its siblings.</summary>
+    internal static GeneratedNavigationMetadata Unreadable(SourceLogicalSource source)
+        => new(source, SourceAuthoredMetadataFacts.WithoutValues(SourceAuthoredMetadataState.Malformed));
+
     internal SourceLogicalSource Source { get; }
 
     internal SourceAuthoredMetadataFacts Facts { get; }

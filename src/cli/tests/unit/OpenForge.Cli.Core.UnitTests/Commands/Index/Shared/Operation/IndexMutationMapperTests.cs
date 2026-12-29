@@ -508,13 +508,13 @@ public sealed class IndexMutationMapperTests
     [Trait("Boundary", "Processing")]
     [Fact(DisplayName = "Index fresh verification permits only the same skipped metadata boundary")]
     [Trait("Feature", "index-command"), Trait("Evidence", "Unit")]
-    public void FreshProjectionMatchesSkippedMetadataAsCurrentUnsafeFacts()
+    public void FreshProjectionMatchesTheSameSkippedMetadata()
     {
         var original = Plan(
             IndexMode.Apply,
             PartialProjection(IndexFindingCode.MetadataSkipped, BeforeBody, ExpectedBody));
         var fresh = IndexProjectionReadResult.Projected(
-            PartialProjection(IndexFindingCode.MetadataUnsafe, ExpectedBody, ExpectedBody));
+            PartialProjection(IndexFindingCode.MetadataSkipped, ExpectedBody, ExpectedBody));
 
         var mapping = IndexMutationMapper.ReadFreshVerification(new IndexFreshVerificationInput
         {

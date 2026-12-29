@@ -62,7 +62,7 @@ public sealed class DoctorOutsideIntegrationTests
     public static IEnumerable<object[]> Cases()
     {
         foreach (var root in new[] { WorkspaceLayout.DefaultMainRoot, "knowledge/main" })
-            foreach (var situation in new[] { "listed", "unlisted", "missing-directory", "missing-anchor", "compatibility", "stale-compatibility", "ambiguous", "unknown-listing" })
+            foreach (var situation in new[] { "listed", "unlisted", "missing-directory", "missing-anchor", "compatibility", "stale-compatibility", "two-older-names", "unknown-listing" })
                 yield return [root, situation];
     }
 
@@ -106,16 +106,10 @@ public sealed class DoctorOutsideIntegrationTests
             var init = await CliHostCapture.RunAsync(["route", "init", operand, "--dry-run", "--format", "json"], files.Path);
             Assert.Equal(0, init.ExitCode);
         }
-        else if (situation == "ambiguous")
-        {
-            Assert.Contains(DoctorOutsideRouteState.AmbiguousAnchor, states);
-            Assert.DoesNotContain(DoctorOutsideRouteState.MissingAnchor, states);
-            Assert.All(findings, finding => Assert.Null(finding.OutsideRoute!.InitTarget));
-        }
-        else if (situation is "compatibility" or "stale-compatibility")
+        else if (situation is "compatibility" or "stale-compatibility" or "two-older-names")
         {
             Assert.DoesNotContain(DoctorOutsideRouteState.MissingAnchor, states);
-            Assert.Contains(Directory + "/index.md", directory.EntrypointPaths);
+            Assert.Equal([Directory + "/index.md"], directory.EntrypointPaths);
             Assert.All(findings, finding => Assert.Null(finding.OutsideRoute!.InitTarget));
             Assert.True(directory.Listed);
         }
@@ -312,10 +306,10 @@ public sealed class DoctorOutsideIntegrationTests
         {
             var contentDirectory = situation == "unsafe" ? "docs/real" : Directory;
             files.WriteText(contentDirectory + "/ordinary.md", OpenForgeDocumentSeed.Metadata(LeafDescription, [LeafTag], "# Leaf\n\nUntouched bytes.\n"));
-            if (situation != "missing-anchor") files.WriteText(situation is "compatibility" or "stale-compatibility" or "unlisted-compatibility" or "ambiguous" ? contentDirectory + "/index.md" : contentDirectory + "/_team.md",
+            if (situation != "missing-anchor") files.WriteText(situation is "compatibility" or "stale-compatibility" or "unlisted-compatibility" or "two-older-names" ? contentDirectory + "/index.md" : contentDirectory + "/_team.md",
                 OpenForgeDocumentSeed.Metadata("Independent anchor", ["Body"], OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
                 { Prefix = "# Team", Entries = $"- [{LeafDescription}](ordinary.md) - #{LeafTag}\n", LineEnding = "\n" })));
-            if (situation == "ambiguous") files.WriteText(Directory + "/references.md", "# Independent competing anchor\n");
+            if (situation == "two-older-names") files.WriteText(Directory + "/references.md", "# Independent page\n");
             if (situation == "unsafe") files.CreateDirectorySymbolicLink(Directory, files.Combine(contentDirectory));
         }
         if (situation == "unknown-listing") files.ReplaceBytes(root + "/loader.md", [0xff, 0xfe, 0xff]);

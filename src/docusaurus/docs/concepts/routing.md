@@ -37,7 +37,7 @@ A root route exists only because the loader lists it. A folder called `patterns/
 
 Every routed folder has one [**entrypoint**](../glossary.md#entrypoint). Open Forge names a new entrypoint after the folder. E.g. it creates `directives/_directives.md`, `memory/working/_working.md` and `directives/frontend/_frontend.md`.
 
-Open Forge looks for `_{folder-name}.md` first, then `index.md`, `_index.md`, `references.md` or `_references.md`. If none exists, it uses `README.md` in any letter case. If another catalogue exists, the README stays a normal page.
+Open Forge looks for `_{folder-name}.md` first, then `index.md`, `_index.md`, `references.md` or `_references.md`. If none exists, it uses `README.md` in any letter case. Any other file with one of these names is an ordinary page.
 
 For a README catalogue, `index` keeps your frontmatter and uses the first heading if there's no description. It adds or updates only `## Entries`. The guide at the top of the context folder and READMEs inside native Skills stay out of this search. A README alone can't start a new route under the context root. List it in the loader first.
 
@@ -94,7 +94,7 @@ An entrypoint with no children has a placeholder line so the section is never am
 - none - No entries - #Empty
 ```
 
-`open-forge index` rebuilds `Entries` from the files' frontmatter. Without the CLI, update the list by hand whenever a file's path, description, or tags change.
+`open-forge index` rebuilds these lines from the files' frontmatter and keeps any other line you wrote under `Entries` after them. Without the CLI, update the list by hand whenever a file's path, description, or tags change.
 
 ## Documents outside the context folder
 

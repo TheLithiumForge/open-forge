@@ -100,6 +100,138 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         Assert.Equal(original, File.ReadAllBytes(workspace.Combine(personal)));
     }
 
+    [Fact(DisplayName = "Install, Index and Doctor accept a context folder full of earlier pages, and one odd page never stops them")]
+    [Trait("Feature", "install-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task ExistingContextFolder()
+    {
+        using var workspace = InstallOperationWorkspace.Create("install-existing-pages", "docs");
+        const string broken = "docs/guidance/broken.md";
+        const string page = "# Page\n";
+        string[] pages = ["docs/index.md", "docs/references.md", "docs/api.md", "docs/api/index.md", "docs/api/references.md",
+            "docs/guidance/review.md", "docs/guidance/review/rules.md"];
+        foreach (var path in pages) workspace.WriteText(path, page);
+        workspace.WriteText("docs/guidance/style.md", "---\ndescription: >\n  How we [write]\n  code\ntags: [Docs]\n---\n# Style\n");
+        workspace.WriteText(broken, "---\ndescription: [\n---\n# Broken\n");
+        var original = File.ReadAllBytes(workspace.Combine(broken));
+
+        var install = await CliHostCapture.RunAsync(["install", "--automatic", "--main-root", "docs"], workspace.PhysicalPath);
+        Assert.True(install.ExitCode == 0, install.Error);
+        Assert.Contains(broken, install.Output, StringComparison.Ordinal);
+        var index = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
+        Assert.Equal(3, index.ExitCode);
+        Assert.Contains(broken, index.Output, StringComparison.Ordinal);
+        Assert.Equal(original, File.ReadAllBytes(workspace.Combine(broken)));
+        var guidance = File.ReadAllText(workspace.Combine("docs/guidance/_guidance.md"));
+        Assert.Contains("- [How we \\[write\\] code](style.md) - #Docs", guidance, StringComparison.Ordinal);
+        Assert.Contains("(review.md)", guidance, StringComparison.Ordinal);
+        Assert.Contains("(review/_review.md)", guidance, StringComparison.Ordinal);
+        Assert.DoesNotContain("(broken.md)", guidance, StringComparison.Ordinal);
+        Assert.Contains("(references.md)", File.ReadAllText(workspace.Combine("docs/api/index.md")), StringComparison.Ordinal);
+        Assert.Equal(page, File.ReadAllText(workspace.Combine("docs/index.md")));
+
+        workspace.ReplaceInstalledText(broken, page);
+        var second = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
+        Assert.True(second.ExitCode == 0, second.Output + second.Error);
+        var doctor = await CliHostCapture.RunAsync(["doctor", "--format", "json"], workspace.PhysicalPath);
+        using var diagnosis = System.Text.Json.JsonDocument.Parse(doctor.Output);
+        Assert.DoesNotContain(diagnosis.RootElement.GetProperty("findings").EnumerateArray(),
+            finding => finding.GetProperty("severity").GetString() == "error");
+        File.Delete(workspace.Combine("docs/guidance/review/_review.md"));
+    }
+
+    [Fact(DisplayName = "Pages with the tags of a documentation site are listed without them, named and never changed")]
+    [Trait("Feature", "route-include"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task PagesWithOtherTagsAreListed()
+    {
+        using var workspace = InstallOperationWorkspace.Create("include-other-tags");
+        const string condition = "docs/condition.md";
+        var pages = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["docs/start.md"] = "---\ntitle: Start\ntags: [getting started, Docs]\n---\n# Getting started\n",
+            ["docs/first-steps.md"] = "---\ntitle: First steps\ntags: my tag\n---\nNo heading here.\n",
+            ["docs/empty.md"] = "---\ndescription: Mine\ntags: []\n---\n",
+            [condition] = "---\ndescription: Conditional\ntags: [getting started]\napplyTo: ''\n---\n",
+        };
+        foreach (var (path, text) in pages) workspace.WriteText(path, text);
+        foreach (var arguments in new string[][] { ["install", "--automatic"], ["route", "include", "docs"] })
+            Assert.Equal(0, (await CliHostCapture.RunAsync(arguments, workspace.PhysicalPath)).ExitCode);
+
+        var index = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
+        Assert.Equal(3, index.ExitCode);
+        Assert.Contains("docs/start.md  listed without the tag \"getting started\"", index.Output, StringComparison.Ordinal);
+        Assert.Contains("docs/first-steps.md  listed without the tag \"my tag\"", index.Output, StringComparison.Ordinal);
+        var catalogue = File.ReadAllText(workspace.Combine("docs/_docs.md"));
+        Assert.Contains("- [Mine](empty.md)\n- [First steps](first-steps.md)\n- [Getting started](start.md) - #Docs", catalogue.ReplaceLineEndings("\n"), StringComparison.Ordinal);
+        Assert.DoesNotContain("(condition.md)", catalogue, StringComparison.Ordinal);
+        Assert.All(pages, page => Assert.Equal(page.Value, File.ReadAllText(workspace.Combine(page.Key))));
+
+        workspace.ReplaceInstalledText(condition, "# Condition\n");
+        var second = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
+        Assert.True(second.ExitCode == 0, second.Output + second.Error);
+        Assert.DoesNotContain("listed without", second.Output, StringComparison.Ordinal);
+        var doctor = await CliHostCapture.RunAsync(["doctor", "--detail", "full"], workspace.PhysicalPath);
+        Assert.True(doctor.ExitCode == 0, doctor.Output + doctor.Error);
+        Assert.Contains("Tag is left out", doctor.Output, StringComparison.Ordinal);
+        var refused = await CliHostCapture.RunAsync(["route", "update", "./docs/first-steps.md", "--description", "First"], workspace.PhysicalPath);
+        Assert.Contains("Add --tag to this command.", refused.Output + refused.Error, StringComparison.Ordinal);
+        var update = await CliHostCapture.RunAsync(["route", "update", "./docs/first-steps.md", "--description", "First", "--tag", "Start"], workspace.PhysicalPath);
+        Assert.True(update.ExitCode == 0, update.Output + update.Error);
+        Assert.Contains("- [First](first-steps.md) - #Start", File.ReadAllText(workspace.Combine("docs/_docs.md")), StringComparison.Ordinal);
+        File.Delete(workspace.Combine("docs/_docs.md"));
+    }
+
+    [Fact(DisplayName = "A page and a folder with the same name are an ordinary layout for every command that looks at the workspace")]
+    [Trait("Feature", "install-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task PageAndFolderShareAName()
+    {
+        using var workspace = InstallOperationWorkspace.Create("page-and-folder-share-a-name");
+        foreach (var path in new[] { ".agents/guidance/api.md", ".agents/guidance/api/index.md" }) workspace.WriteText(path, "# Api\n");
+        foreach (var arguments in new string[][]
+        {
+            ["install", "--automatic"], ["index"], ["status"], ["doctor"], ["repair", "--automatic", "--dry-run"],
+        })
+        {
+            var result = await CliHostCapture.RunAsync(arguments, workspace.PhysicalPath);
+            Assert.True(result.ExitCode == 0, string.Join(' ', arguments) + "\n" + result.Output + result.Error);
+        }
+        var list = await CliHostCapture.RunAsync(["route", "list", "guidance"], workspace.PhysicalPath);
+        Assert.Equal(2, list.ExitCode);
+    }
+
+    [Fact(DisplayName = "Odd pages beside it do not stop the commands that work on a folder after Install")]
+    [Trait("Feature", "install-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task OddPagesDoNotStopLaterCommands()
+    {
+        using var workspace = InstallOperationWorkspace.Create("odd-pages-beside");
+        string[] pages = ["note.md", "plain.md", "broken.md", "latin.md", "api.md", "api/index.md"];
+        byte[] latin = [(byte)'#', (byte)' ', 0xE9, (byte)'\n'];
+        foreach (var folder in new[] { ".agents/guidance/", "docs/" })
+        {
+            foreach (var page in pages) workspace.WriteText(folder + page, "# Page\n");
+            File.WriteAllText(workspace.Combine(folder + "note.md"), "---\ndescription: Note\ntags: [Docs]\n---\n# Note\n");
+            File.WriteAllText(workspace.Combine(folder + "broken.md"), "---\ndescription: [\n---\n# Broken\n");
+            File.WriteAllBytes(workspace.Combine(folder + "latin.md"), latin);
+        }
+        foreach (var arguments in new string[][]
+        {
+            ["install", "--automatic"],
+            ["route", "include", "docs"],
+            ["route", "create", "./docs/new.md", "--description", "New", "--tag", "Docs", "--dry-run"],
+            ["route", "init", "./docs/api/deep/_deep.md", "--description", "Deep", "--tag", "Docs", "--dry-run"],
+            ["route", "update", "./docs/note.md", "--description", "Changed", "--dry-run"],
+            ["route", "create", ".agents/guidance/new.md", "--description", "New", "--tag", "Docs", "--dry-run"],
+            ["route", "init", "guidance/api/deep", "--description", "Deep", "--tag", "Docs", "--dry-run"],
+            ["route", "update", "guidance/note", "--description", "Changed", "--dry-run"],
+            ["install", "--configure", "--preset", "custom", "--route", "templates=git-ignore", "--automatic", "--dry-run"],
+        })
+        {
+            var result = await CliHostCapture.RunAsync(arguments, workspace.PhysicalPath);
+            Assert.True(result.ExitCode == 0, string.Join(' ', arguments) + "\n" + result.Output + result.Error);
+        }
+        Assert.Equal(latin, File.ReadAllBytes(workspace.Combine("docs/latin.md")));
+        File.Delete(workspace.Combine("docs/_docs.md"));
+    }
+
     [Theory(DisplayName = "Index and Doctor keep the existing folder catalogue")]
     [InlineData("docs", "_docs.md"), InlineData("wiki", "index.md"), InlineData("notes", "README.md")]
     [Trait("Feature", "route-include"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
@@ -110,20 +242,25 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         var catalogue = folder + "/_" + folder + ".md";
         const string original = "---\r\ndescription: My page\r\ntags: [Docs]\r\n---\r\n# Personal notes";
         workspace.WriteText(page, original);
+        workspace.WriteText(folder + "/setup.md", "# Setup\n");
         var install = await CliHostCapture.RunAsync(["install", "--automatic"], workspace.PhysicalPath);
         Assert.Equal(0, install.ExitCode);
         var include = await CliHostCapture.RunAsync(["route", "include", "./" + folder], workspace.PhysicalPath);
         Assert.Equal(0, include.ExitCode);
+        Assert.Contains("Next: open-forge index", include.Output, StringComparison.Ordinal);
         Assert.Equal(original, File.ReadAllText(workspace.Combine(page)));
         var index = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
         Assert.True(index.ExitCode == 0, index.Output + index.Error);
         var text = File.ReadAllText(workspace.Combine(page));
         Assert.StartsWith(original, text);
+        Assert.Contains("- [Setup](setup.md)", text, StringComparison.Ordinal);
         Assert.Equal(MarkdownGeneratedRegionState.Complete, new MarkdownDocumentParser().Parse(text).GeneratedRegion.State);
         if (page != catalogue) Assert.False(File.Exists(workspace.Combine(catalogue)));
         var stable = workspace.SnapshotHashes();
         var again = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
         Assert.Equal(0, again.ExitCode);
+        var listed = await CliHostCapture.RunAsync(["route", "include", "./" + folder], workspace.PhysicalPath);
+        Assert.DoesNotContain("Next:", listed.Output, StringComparison.Ordinal);
         var doctor = await CliHostCapture.RunAsync(["doctor"], workspace.PhysicalPath);
         Assert.True(doctor.ExitCode == 0, doctor.Output + doctor.Error);
         Assert.Equal(stable, workspace.SnapshotHashes());
@@ -147,10 +284,11 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         Assert.StartsWith("# Personal rules\n\n## Entries", File.ReadAllText(workspace.Combine(path)));
     }
 
-    [Theory(DisplayName = "Missing managed Entries allow Repair diagnosis and Index restores them")]
-    [InlineData(".agents/loader.md"), InlineData(".agents/directives/_directives.md")]
+    [Theory(DisplayName = "Missing managed Entries allow Repair diagnosis, and Index or Update restores them")]
+    [InlineData(".agents/loader.md", false), InlineData(".agents/directives/_directives.md", false)]
+    [InlineData(".agents/loader.md", true), InlineData(".agents/directives/_directives.md", true)]
     [Trait("Feature", "index-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
-    public async Task MissingManagedSection(string path)
+    public async Task MissingManagedSection(string path, bool update)
     {
         using var workspace = InstallOperationWorkspace.Create("index-managed-section");
         var install = await CliHostCapture.RunAsync(["install", "--automatic"], workspace.PhysicalPath);
@@ -162,10 +300,32 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         var repair = await CliHostCapture.RunAsync(["repair", "--automatic", "--dry-run"], workspace.PhysicalPath);
         Assert.True(repair.ExitCode == 0, repair.Output + repair.Error);
         Assert.Equal(prefix, File.ReadAllText(file));
-        var index = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
-        Assert.True(index.ExitCode == 0, index.Output + index.Error);
-        Assert.Contains("Added ## Entries", index.Output);
+        string[] restore = update ? ["update", "--automatic"] : ["index"];
+        var restored = await CliHostCapture.RunAsync(restore, workspace.PhysicalPath);
+        Assert.True(restored.ExitCode == 0, restored.Output + restored.Error);
+        Assert.Equal(!update, restored.Output.Contains("Added ## Entries", StringComparison.Ordinal));
         Assert.Equal(original, File.ReadAllText(file));
+    }
+
+    [Fact(DisplayName = "A catalogue with two Entries sections is listed by what its file says, so Doctor agrees with Index")]
+    [Trait("Feature", "index-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task DoubledSectionDoesNotGoInCircles()
+    {
+        using var workspace = InstallOperationWorkspace.Create("index-doubled-section");
+        const string doubled = "docs/scope/_scope.md";
+        const string text = "# Scope\n\n## Entries\n\n## Entries\n";
+        workspace.WriteText(doubled, text);
+        workspace.WriteText("docs/note.md", "# Note\n");
+        Assert.Equal(0, (await CliHostCapture.RunAsync(["install", "--automatic"], workspace.PhysicalPath)).ExitCode);
+        Assert.Equal(0, (await CliHostCapture.RunAsync(["route", "include", "docs"], workspace.PhysicalPath)).ExitCode);
+        Assert.Equal(2, (await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath)).ExitCode);
+        Assert.Equal(text, File.ReadAllText(workspace.Combine(doubled)));
+
+        var doctor = await CliHostCapture.RunAsync(["doctor", "--format", "json"], workspace.PhysicalPath);
+        using var diagnosis = System.Text.Json.JsonDocument.Parse(doctor.Output + doctor.Error);
+        Assert.DoesNotContain(diagnosis.RootElement.GetProperty("findings").EnumerateArray(),
+            finding => finding.GetProperty("subject").GetProperty("path").GetString() == "docs/_docs.md");
+        File.Delete(workspace.Combine("docs/_docs.md"));
     }
 
     [Fact(DisplayName = "First Install saves the personal Memory catalogue beside the bundled catalogue")]
@@ -570,28 +730,28 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Malformed native Skill metadata blocks adoption without writes"), Trait("Feature", "install-command"), Trait("Evidence", "Integration")]
-    public async Task MalformedSkillMetadataBlocksWriteFree()
+    [Fact(DisplayName = "Install leaves a Skill with broken frontmatter unchanged and names it"), Trait("Feature", "install-command"), Trait("Evidence", "Integration")]
+    public async Task MalformedSkillIsSkipped()
     {
         using var workspace = InstallOperationWorkspace.Create("install-malformed-skill-adoption");
         const string path = ".agents/skills/local-skill/SKILL.md";
-        workspace.WriteText(path, "---\nname: [broken\n---\n# Local Skill\n");
-        var before = workspace.SnapshotHashes();
+        const string text = "---\nname: [broken\n---\n# Local Skill\n";
+        workspace.WriteText(path, text);
 
         var result = await CreateOperation(workspace).ExecuteAsync(
             workspace.Request(automatic: true),
             TestContext.Current.CancellationToken);
 
         Assert.True(
-            result.Status == CliSemanticStatus.Blocked,
+            result.Status == CliSemanticStatus.Complete,
             DescribeResult(result));
-        Assert.Empty(result.Facts.Effects);
-        Assert.Equal(before, workspace.SnapshotHashes());
-        Assert.False(workspace.Exists(InstallOperationWorkspace.OwnershipPath));
+        Assert.Equal(path, Assert.Single(result.Facts.SkippedPages).Path);
+        Assert.Equal(text, await workspace.ReadTextAsync(path, TestContext.Current.CancellationToken));
+        Assert.True(workspace.Exists(InstallOperationWorkspace.OwnershipPath));
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "A competing Extension owner blocks required Skill metadata adoption"), Trait("Feature", "install-command"), Trait("Evidence", "Integration")]
+    [Fact(DisplayName = "A Skill that another Extension owns stays unchanged and never stops Install"), Trait("Feature", "install-command"), Trait("Evidence", "Integration")]
     public async Task ForeignOwnedIncompleteSkillIsPreserved()
     {
         using var workspace = InstallOperationWorkspace.Create("install-foreign-owned-skill");
@@ -602,15 +762,12 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
             "{\"schemaVersion\":1,\"extensions\":[{\"id\":\"foreign\",\"paths\":[\""
                 + skillPath
                 + "\"]}]}\n");
-        var before = workspace.SnapshotHashes();
 
         var result = await CreateOperation(workspace).ExecuteAsync(
             workspace.Request(automatic: true),
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
-        Assert.Empty(result.Facts.Effects);
-        Assert.Equal(before, workspace.SnapshotHashes());
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
         Assert.Equal("# Local Skill\n\nBody remains local.\n",
             await workspace.ReadTextAsync(skillPath, TestContext.Current.CancellationToken));
     }

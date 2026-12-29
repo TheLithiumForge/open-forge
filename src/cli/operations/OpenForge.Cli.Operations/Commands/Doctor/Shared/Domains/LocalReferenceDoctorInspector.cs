@@ -113,22 +113,6 @@ internal static class LocalReferenceDoctorInspector
             yield return LocalReferenceDoctorFindingFactory.Create(observation, folderDescriptor);
             yield break;
         }
-        if (observation.Facts.Finding?.Code == SourceLinkDestinationFindingCode.IdentityCollision)
-        {
-            yield return LocalReferenceDoctorFindingFactory.Create(
-                observation,
-                DoctorDomainSupport.Error(
-                    DoctorFindingKind.ReferenceTargetAlias,
-                    observation.Facts.Finding.Cause),
-                observedState: DoctorObservedState.Blocked,
-                additionalEvidence: observation.Facts.Finding.Candidates
-                    .Select(candidate => (DoctorEvidence)new DoctorAuthoredValueEvidence(
-                        candidate.Path,
-                        Location: null))
-                    .ToArray());
-            yield break;
-        }
-
         var renames = maintenance?.Renames;
         if (target.Resolution == SourceLinkTargetResolution.Missing && renames?.Facts.Git.Availability == RenameGitAvailability.TimedOut)
             yield break;

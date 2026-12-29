@@ -11,6 +11,7 @@ internal static class RouteIncludeText
     internal static string HelpBehavior() => """
         List an existing text file where it lives. The loader row controls when it loads.
         Include a folder outside the main root to register a maintained route.
+        Include never edits the folder's documents. Run open-forge index afterwards to list them.
         Include reuses _<folder>.md, then index.md or references.md, then README.md in any letter case. Otherwise it creates _<folder>.md.
         An omitted field keeps its current value. An identical request changes nothing.
         Preview with --dry-run. Otherwise apply after checks, without a prompt.
@@ -45,5 +46,6 @@ internal static class RouteIncludeText
     internal static string Before(string row) => $"Before: {row}";
     internal static string After(string row) => $"After: {row}";
     internal static string NoRow() => "(no row)";
+    internal static string UnlistedDocuments() => "The catalogue doesn't list all of the folder's documents yet. open-forge index lists them.";
     internal static string DryRun() => "No files were changed.";
 }

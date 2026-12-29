@@ -181,23 +181,20 @@ public sealed class RouteListTopologyIntegrationTests
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Route list real duplicate entrypoints block the ambiguous branch and retain its safe parent"), Trait("Feature", "route-list"), Trait("Evidence", "Integration")]
-    public async Task DuplicateEntrypointsBlockAmbiguousBranch()
+    [Fact(DisplayName = "Route list shows a second catalogue name in a folder as a page of its catalogue"), Trait("Feature", "route-list"), Trait("Evidence", "Integration")]
+    public async Task SecondCatalogueNameIsAPage()
     {
         using var workspace = RouteListFilesystemIntegrationWorkspace.Create();
         WriteLoader(workspace, "- [Root](root/_root.md) - #Root");
         WriteRoute(workspace, ".agents/root/_root.md", "Root route", "Root");
-        WriteRoute(workspace, ".agents/root/ambiguous/_ambiguous.md", "Canonical child", "Child");
-        WriteRoute(workspace, ".agents/root/ambiguous/index.md", "Compatibility child", "Child");
+        WriteRoute(workspace, ".agents/root/topic/_topic.md", "Canonical child", "Child");
+        WriteRoute(workspace, ".agents/root/topic/index.md", "Page beside the catalogue", "Child");
 
         var result = await RunAsync(workspace, "root", RouteListDepth.All);
 
-        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
-        Assert.Equal(["root"], result.Rows.Select(row => row.Id));
-        Assert.Null(result.Rows[0].DirectChildCount);
-        Assert.Contains(result.Findings, finding => finding.Code == RouteListFindingCode.RouteAmbiguous);
-        Assert.Contains(result.Findings, finding => finding.Code == RouteListFindingCode.AuthoredForm);
-        Assert.Equal(RouteListCoverageState.Blocked, result.Coverage.State);
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal(["root", "root/topic", "root/topic/index"], result.Rows.Select(row => row.Id));
+        Assert.Empty(result.Findings);
     }
 
     [Trait("Boundary", "OS")]

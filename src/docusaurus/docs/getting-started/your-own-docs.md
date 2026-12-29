@@ -69,6 +69,17 @@ open-forge route include docs
 
 This registers a safe existing directory in settings v5 `outsideRoutes`. Include lists the folder's [catalogue](../concepts/routing.md#entrypoints) and keeps its bytes. If the folder has only `docs/README.md`, the loader points there. Run `open-forge index --dry-run` to preview its `## Entries`. If you start without a catalogue, Include creates `docs/_docs.md`. The separate `roots` list stays files only.
 
+Include never edits your documents, so the catalogue doesn't list them yet. Run `open-forge index` next:
+
+```sh
+open-forge index --dry-run
+open-forge index
+```
+
+Index adds a missing description and tags to each document, keeps your text and lists the documents. It leaves out `node_modules` and whatever your `.gitignore` files name below the folder. A page it can't read stays unchanged, and Index names it and lists the rest.
+
+Tags from your documentation site can stay as they are. A page with `tags: [Docs, getting started]` is listed with `#Docs`. Index names the tag it left out, because a tag has no spaces, and doesn't change the page.
+
 Registration lets the CLI find and maintain the folder's files. It grants no package ownership or permission. The Loader row still decides whether and when the branch loads. If you delete that row, the folder stays registered but unlisted, and maintaining it never adds the row back. `open-forge route exclude docs` removes the registration and its matching rows without deleting content.
 
 [Maintain a folder where it lives](../cli/flows.md#maintain-a-folder-where-it-lives) walks through registration, explicit Index and unlisted maintenance step by step.
@@ -84,8 +95,9 @@ open-forge index ./docs/_docs.md --dry-run
 
 Route create, init, update, move and remove, Index and Repair all work within the registration. A few rules keep that work bounded:
 
-- Index rebuilds each catalogue's line for a file or folder in the registration from that source's description, tags and `applyTo`, so keep them in its frontmatter. Links that leave the folder stay as you wrote them.
-- Move stays inside one registration. The registered directory and its root entrypoints stay protected.
+- Index rebuilds each catalogue's line for a file or folder in the registration from that source's description, tags and `applyTo`, so keep them in its frontmatter. Your other lines under `## Entries`, such as a plain list or links that leave the folder, stay after those lines as you wrote them.
+- A folder has one catalogue. Next to `docs/_docs.md`, an `index.md`, `references.md` or `README.md` is an ordinary page.
+- Move stays inside one registration. The registered directory and its catalogue stay protected.
 - A required rewrite of foreign content blocks the complete Move or Remove plan.
 - Existing recognized compatibility anchors can stay in a registered tree. Source references keep the filename, such as `./docs/index.md`, and get no short IDs.
 - Folder names such as `memory` or `skills` don't get the standard category defaults. An outside `SKILL.md` stays ordinary Markdown.

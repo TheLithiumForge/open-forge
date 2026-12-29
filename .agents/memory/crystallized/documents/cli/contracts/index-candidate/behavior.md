@@ -78,7 +78,8 @@ For a readable malformed ordinary source, follow the
 [skip rule](../../technical-designs/forgiving-maintenance.md#malformed-input).
 Omit its row and leave its bytes and dependent work untouched. For a malformed
 entrypoint, this includes its own generated region. Keep independent siblings
-and branches in the plan. Native metadata and unavailable or unsafe inputs keep their
+and branches in the plan. A page that is not UTF-8 text and a native Skill without
+valid metadata are skipped the same way. Unavailable or unsafe inputs keep their
 separate checks.
 
 Within a registered outside directory, use generic `Workspace` defaults. Keep
@@ -97,7 +98,9 @@ from reads for projection and never write the omitted files.
 An absent lock or absent records mean no privacy policy. An unreadable or invalid
 existing lock blocks Index without effects. Validate recognized paths and records
 and recheck the exact lock under the workspace lease before writing. Index
-doesn't interpret general Gitignore rules. Other local readers, including
+doesn't interpret general Gitignore rules for the context folder. Below a registered
+outside folder it leaves out what those rules name, as the
+[maintenance design](../../technical-designs/forgiving-maintenance.md) describes. Other local readers, including
 Context, Find and References, still see private content.
 [Install configuration](../install/behavior.md#configuration-planning)
 sets up or restores the record.
@@ -164,13 +167,15 @@ each target's direct children, route identities and authored metadata before
 completing the plan. Include every eligible direct child regardless of working
 files. Index takes no `--for` input.
 
-Never treat a malformed supplied value as missing.
+Never treat a malformed supplied value as missing. A tag that can't be written
+is left out of the row by name and doesn't make the page malformed.
 
 Validate each destination and its containment before accepting the expected
 [generated lines](interface.md#generated-lines), including the empty body.
 Compare those bytes with the current body only after the shared Markdown
 parser finds a unique [generated region](interface.md#generated-regions).
-Once replacement is safe, malformed body contents can be replaced.
+Once replacement is safe, replace the route rows, put them first and keep every
+[line a person wrote](../../../framework/markdown/routes.md#generated-regions) after them.
 Preserve all outside bytes except separately planned absent fields. See
 [Markdown and byte handling](technical-design.md#markdown-yaml-and-byte-boundaries)
 for parsing, compatibility, encoding and line endings.
@@ -189,7 +194,8 @@ unavailable region as `not-established`. If only malformed ordinary sources
 need attention, return `incomplete` without effects.
 
 For a readable file with an ambiguous section, record one
-`GeneratedRegionUnsafe` warning and omit all edits to that file. Preview warns
+`GeneratedRegionUnsafe` warning and omit all edits to that file. Its parent lists
+the file by what it says on disk. Preview warns
 once for each skipped file and shows the safe edits.
 
 Planning classifies each selected region as `update` when its current bounded

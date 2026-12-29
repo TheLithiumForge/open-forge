@@ -86,7 +86,7 @@ internal sealed class ExtensionInstallTopologyBuilder
             catalogue,
             packagePaths,
             cancellationToken).ConfigureAwait(false);
-        if (catalogue.Issues.Any(issue => issue.Code != SourceCatalogueIssueCode.RootMissing
+        if (catalogue.Issues.Any(issue => issue.Code != SourceCatalogueIssueCode.RootMissing && !issue.LeavesFilesUsable
             && !IsExactOverlayIssue(issue, eligibleOverlayPaths)))
         {
             throw new InvalidDataException(
@@ -120,7 +120,7 @@ internal sealed class ExtensionInstallTopologyBuilder
                 ? packaged
                 : await File.ReadAllBytesAsync(source.Base.PhysicalPath, cancellationToken)
                     .ConfigureAwait(false);
-            documents.Add(path, StrictUtf8.GetString(bytes));
+            documents.Add(path, SourceText.Read(path, bytes));
         }
 
         var metadata = intendedSources
@@ -163,6 +163,7 @@ internal sealed class ExtensionInstallTopologyBuilder
             metadata,
             sharing.Sharing)
         {
+            RequireReadableMetadata = true,
             PreserveLoaderMembership = true,
             TurnedOnLoaderRoots = LoaderMembership.ReadTurnedOn(
                 formation.Topology.LoaderRootPaths,
@@ -244,7 +245,7 @@ internal sealed class ExtensionInstallTopologyBuilder
             ).Order(StringComparer.Ordinal)
                 .Select(path => new ExtensionInstallFinding(
                     ExtensionInstallFindingCode.MetadataProjectionSkipped,
-                    value.Region.Cause ?? "The authored source metadata is malformed.",
+                    GeneratedNavigationRegionPlanner.UnreadableChildCause(path),
                     path)))
             .Concat(excludedHostPaths.Order(StringComparer.Ordinal)
                 .Select(path => new ExtensionInstallFinding(

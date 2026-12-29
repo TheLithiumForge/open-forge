@@ -144,7 +144,7 @@ public sealed class RouteMoveOutsideSafetyIntegrationTests
             switch (change)
             {
                 case 0: cancellation.Cancel(); break;
-                case 1: workspace.Write(RouteMoveOutsideWorkspace.Root + "/" + SourceFormClassifier.IndexFileName, RouteMoveOutsideWorkspace.Catalogue(string.Empty)); break;
+                case 1: File.Delete(workspace.Absolute(workspace.Anchor)); break;
                 case 2:
                     File.WriteAllBytes(workspace.Absolute(WorkspaceOwnershipDefinitions.RelativePath), WorkspaceOwnershipCodec.Write(
                         WorkspaceOwnershipDocument.Empty with { Framework = new(new("changed", null), [RouteMoveOutsideWorkspace.Leaf], []) }));

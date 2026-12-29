@@ -92,7 +92,7 @@ public sealed class PublishedDoctorGeneratedNavigationProcessTests
                 tags: ["Extension", "Workflow", "Planning"],
                 body: OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
                 {
-                    Entries = "- stale",
+                    Entries = OpenForgeDocumentSeed.StaleEntry,
                     Prefix = "# Detached planning recipes",
                 })),
             TestContext.Current.CancellationToken);
@@ -103,7 +103,7 @@ public sealed class PublishedDoctorGeneratedNavigationProcessTests
             "beta-probe.md",
             File.ReadAllText(cataloguePath),
             StringComparison.Ordinal);
-        Assert.Contains("- stale", File.ReadAllText(cataloguePath), StringComparison.Ordinal);
+        Assert.Contains(OpenForgeDocumentSeed.StaleEntry, File.ReadAllText(cataloguePath), StringComparison.Ordinal);
         Assert.Equal(workflowSkillBytes, File.ReadAllBytes(workflowSkillPath));
         Assert.Equal(recipeBytes, File.ReadAllBytes(recipePath));
 
@@ -115,20 +115,18 @@ public sealed class PublishedDoctorGeneratedNavigationProcessTests
             var root = document.RootElement;
             Assert.Equal("completed-with-warnings", root.GetProperty("status").GetString());
             var routeFindings = Findings(document, "routes-metadata-overwrites-generated-navigation");
-            Assert.True(
-                routeFindings.Length == 1,
-                $"Expected one detached-catalogue route finding, got: {string.Join(Environment.NewLine, routeFindings.Select(finding => finding.GetRawText()))}");
-
-            var staleRegion = Assert.Single(
-                routeFindings,
-                finding => Kind(finding) == "route.generated-region-stale");
             var expectedIndexCommand = $"open-forge index {DetachedPlanningCataloguePath}";
 
-            Assert.Equal("targeted-operation", staleRegion.GetProperty("resolution").GetString());
+            // Doctor names the list, the missing page and the row without a file. One Index command settles all three.
             Assert.Equal(
-                DetachedPlanningCataloguePath,
-                staleRegion.GetProperty("subject").GetProperty("path").GetString());
-            AssertTargetedIndexAction(staleRegion, expectedIndexCommand);
+                ["route.generated-entry-extra", "route.generated-entry-missing", "route.generated-region-stale"],
+                routeFindings.Select(Kind).Order(StringComparer.Ordinal));
+            Assert.All(routeFindings, finding =>
+            {
+                Assert.Equal("targeted-operation", finding.GetProperty("resolution").GetString());
+                Assert.Equal(DetachedPlanningCataloguePath, finding.GetProperty("subject").GetProperty("path").GetString());
+                AssertTargetedIndexAction(finding, expectedIndexCommand);
+            });
 
             var next = root.GetProperty("next");
             Assert.Equal("command", next.GetProperty("kind").GetString());

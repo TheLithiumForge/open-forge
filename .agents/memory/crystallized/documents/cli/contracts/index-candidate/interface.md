@@ -66,6 +66,8 @@ eligible `Entries` update even when Index can't complete its metadata.
 | Malformed source                    | `<path> has invalid frontmatter. It was left unchanged. Other files were indexed.`                                                                          |
 | Malformed preview                   | `<path> has invalid frontmatter. It was left unchanged. Other files would be indexed.`                                                                      |
 | Malformed next                      | `Fix the frontmatter in <path>, then run open-forge index.`                                                                                                 |
+| Source is not UTF-8                 | `<path> is not UTF-8 text. It was left unchanged. Other files were indexed.`, with `would be indexed` in a preview                                          |
+| Not UTF-8 next                      | `Save <path> as UTF-8, then run open-forge index.`                                                                                                          |
 
 List every created path and every `Entries` change. Report zero completion counts
 accurately. Navigation-only and verified no-op headlines keep their usual text.
@@ -81,8 +83,8 @@ at exit 3, even when no other file needs a change. See
 
 A readable file with an ambiguous `Entries` section gets one
 `index.generated-region-unsafe` warning. Count it once in `filesSkipped`. If this
-is the only issue, return `completed-with-warnings` and exit 2. Unreadable files,
-unsafe paths and native package errors still stop the plan.
+is the only issue, return `completed-with-warnings` and exit 2. Unreadable files
+and unsafe paths still stop the plan.
 
 The [wire inventory](../../technical-designs/forgiving-maintenance.md#safety-and-wire-inventory)
 defines the additive schema-3 arrays and counts, including how renames affect
@@ -195,8 +197,8 @@ the workspace.
 
 For primary content when that Loader is present, each intended root is one structurally valid,
 physically unique recognized entrypoint that directly represents one
-primary category folder in the selected layout. More than one recognized entrypoint representing the
-same root folder is ambiguous and blocks the request. The operand-free form
+primary category folder in the selected layout. A folder has
+[one entrypoint](../../../framework/markdown/compatibility.md#accepted-new-cli-entrypoint-filenames). The operand-free form
 selects the Loader's generated region and every entrypoint region reachable from
 those intended roots through the current routed topology.
 
@@ -314,8 +316,9 @@ contains one canonical generated entry per current direct routed child, after
 safe topology and metadata facts are evaluated, with entries sorted by
 canonical containing-file-relative destination using ordinal comparison.
 
-Ambiguous entrypoints, proven incompatible aliases, or two children that cannot
-retain distinct safe route identities block the complete selected plan.
+Proven incompatible aliases, or two children that cannot
+retain distinct safe destinations, block the complete selected plan. A page and a
+folder may share a name, because their paths differ.
 
 Ordinary indexed Markdown and entrypoints contribute their authored
 `description`, tags, and optional `applyTo` patterns. A recognized native
@@ -326,8 +329,10 @@ Index checks both locations for [file conditions](../../../framework/markdown/sy
 Equivalent `applyTo` declarations count once. Invalid or conflicting declarations
 are malformed metadata. Index never chooses between them or combines them.
 
-Index keeps supplied description and tag bytes. Only absent eligible fields are
-derived before projection. Excluded ordinary sources with missing metadata keep
+Index keeps supplied description and tag bytes. A page with [tags of another
+tool](../../technical-designs/forgiving-maintenance.md#tags-of-another-tool) is
+listed without the tags that can't be written, and Index names them. Only absent
+eligible fields are derived before projection. Excluded ordinary sources with missing metadata keep
 the fallback to observed values and its warning. Native Skill, Loader and
 overwrite forms use their own validation and never use this fallback.
 
@@ -377,8 +382,8 @@ define where the body ends, which headings count and how to read old guards.
 
 Each generated-region effect replaces only that body, including retired guard
 comments found there. Separate maintenance effects insert absent metadata,
-create missing entrypoints or rename a proven old navigation file. Missing, stale or malformed entry lines inside an established body
-may be replaced with the expected entries.
+create missing entrypoints or rename a proven old navigation file. Missing or stale route rows inside an established body
+are replaced with the expected entries. Lines a person wrote stay after them.
 
 If the whole section is missing, append a blank separator, `## Entries` and
 the expected list at EOF. Report `Would add ## Entries` in preview and
@@ -526,6 +531,8 @@ Selection origin is `automatic-loader` or `explicit-sources`. Scope is
 
 At every level, `metadata` and `entrypoints` follow the fields below in that
 order. See [Forgiving Maintenance](#forgiving-maintenance) for their contents.
+`leftOutTags: [ { path, tags } ]` comes after them when a written row leaves out
+a tag, and is absent otherwise.
 
 | Level    | `data`                                                                                                          |
 | -------- | --------------------------------------------------------------------------------------------------------------- |

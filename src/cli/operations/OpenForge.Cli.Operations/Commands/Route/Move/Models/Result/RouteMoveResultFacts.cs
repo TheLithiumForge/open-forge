@@ -15,6 +15,8 @@ internal sealed record RouteMoveSource
     public string? Path { get; init; }
 
     public RouteMoveSourceForm? Form { get; init; }
+
+    internal bool IsLoader { get; init; }
 }
 
 internal sealed record RouteMoveDestination

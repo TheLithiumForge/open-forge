@@ -1,21 +1,24 @@
 using System.Text;
+using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
+using OpenForge.Cli.Core.Framework.Documents.Shared.Entries;
 
 namespace OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Completion;
 
 internal static class FrameworkMetadataDescriptionDeriver
 {
-    internal static string Derive(string canonicalPath, MarkdownDocumentFacts document, bool skipEntries = false)
+    internal static string Derive(string canonicalPath, MarkdownDocumentFacts document)
+        => ReadHeading(document) ?? ReadFileName(canonicalPath);
+
+    /// <summary>The page's first heading. The one that opens its Entries section never names the page.</summary>
+    internal static string? ReadHeading(MarkdownDocumentFacts document)
     {
         var heading = document.Headings.FirstOrDefault(heading => heading.IsTopLevel && !string.IsNullOrWhiteSpace(heading.VisibleText)
-            && (!skipEntries || heading.Level != 2 || heading.VisibleText != "Entries"));
-        if (heading is { IsVisibleTextSupported: true })
-        {
-            return CollapseWhitespace(heading.VisibleText);
-        }
-
-        return SentenceCase(Path.GetFileNameWithoutExtension(canonicalPath));
+            && (heading.Level != 2 || heading.VisibleText != MarkdownEntriesSectionReader.EntriesHeadingText));
+        return heading is { IsVisibleTextSupported: true } ? MarkdownEntryRowFormatter.ToOneLine(heading.VisibleText) : null;
     }
+
+    internal static string ReadFileName(string canonicalPath) => SentenceCase(Path.GetFileNameWithoutExtension(canonicalPath));
 
     internal static string SentenceCase(string stem)
     {
@@ -39,13 +42,10 @@ internal static class FrameworkMetadataDescriptionDeriver
             words.Append(char.ToLowerInvariant(character));
         }
 
-        var text = CollapseWhitespace(words.ToString());
+        var text = MarkdownEntryRowFormatter.ToOneLine(words.ToString());
         if (!text.Any(char.IsLetterOrDigit)) return "Note";
         var firstLetter = text.TakeWhile(character => !char.IsLetter(character)).Count();
         if (firstLetter == text.Length) return text;
         return text[..firstLetter] + char.ToUpperInvariant(text[firstLetter]) + text[(firstLetter + 1)..];
     }
-
-    private static string CollapseWhitespace(string text)
-        => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 }

@@ -19,7 +19,7 @@ internal static class InstallSetupText
     // @OpenForgeText install.setup.outsideroute
     internal static string OutsideRoute(string folder) => $"Your docs folder: {folder}, registered as an outside route after the Framework files";
     // @OpenForgeText install.setup.outsiderouteregistered
-    internal static string OutsideRouteRegistered(string folder, string catalogue) => $"Registered {folder} as an outside route. Its catalogue is {catalogue}.";
+    internal static string OutsideRouteRegistered(string folder, string catalogue) => $"Registered {folder} as an outside route. Its catalogue is {catalogue}. Run open-forge index to list its documents.";
     // @OpenForgeText install.setup.outsiderouteknown
     internal static string OutsideRouteKnown(string folder) => $"{folder} was already registered as an outside route.";
     // @OpenForgeText install.setup.outsideroutefailed
@@ -31,6 +31,12 @@ internal static class InstallSetupText
     // @OpenForgeText install.setup.keptguide
     internal static string KeptGuide(string path, string command)
         => $"{path} stays as it is, and the Framework guide is left out. Run {command} for its file formats.";
+    // @OpenForgeText install.setup.savedloader
+    internal static string SavedLoader(string path)
+        => $"{path} keeps your earlier loader text. Agents read it at startup together with the new loader.";
+    // @OpenForgeText install.setup.skippedpage
+    internal static string SkippedPage(string cause, string command)
+        => $"Left as it is: {cause} Fix the file, then run {command}.";
     // @OpenForgeText install.setup.frontmatterquestion
     internal static string FrontmatterQuestion() => "How should Open Forge write file metadata?";
     // @OpenForgeText install.setup.rootlabel

@@ -7,7 +7,7 @@ namespace OpenForge.Cli.Core.UnitTests.Framework.Sources.Identity;
 
 public sealed class SourceFormClassifierTests
 {
-    [Fact(DisplayName = "A README is the last choice and never resolves a clash between older names")]
+    [Fact(DisplayName = "A README is a folder's catalogue only when no other catalogue name is there")]
     [Trait("Boundary", "Processing"), Trait("Feature", "source-catalogue"), Trait("Evidence", "Unit")]
     public void ExistingCatalogueUsesFolderPrecedence()
     {
@@ -18,7 +18,8 @@ public sealed class SourceFormClassifierTests
         Assert.Equal(named, SourceFormClassifier.ExistingCatalogue(folder, [readme, SourceFormClassifier.IndexFileName, named]));
         Assert.Equal(SourceFormClassifier.ReferencesFileName,
             SourceFormClassifier.ExistingCatalogue(folder, [readme, SourceFormClassifier.ReferencesFileName]));
-        Assert.Null(SourceFormClassifier.ExistingCatalogue(folder, [readme, SourceFormClassifier.IndexFileName, SourceFormClassifier.ReferencesFileName]));
+        Assert.Equal(SourceFormClassifier.IndexFileName,
+            SourceFormClassifier.ExistingCatalogue(folder, [readme, SourceFormClassifier.ReferencesFileName, SourceFormClassifier.IndexFileName]));
         Assert.False(SourceFormClassifier.TryClassify(DefaultWorkspaceLayout, "wiki/" + readme, out _));
     }
 
