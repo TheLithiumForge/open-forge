@@ -96,7 +96,7 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
     private async ValueTask<ToolWriteResult> InstallMissingAsync(
         ToolWriteRequest request, List<ToolWriteTool> tools, CancellationToken cancellationToken)
     {
-        var settings = await ToolObserver.ReadSettingsAsync(request.Workspace, cancellationToken).ConfigureAwait(false);
+        var settings = await ToolObserver.ReadSettingsAsync(request.Workspace, edit: false, cancellationToken).ConfigureAwait(false);
         if (!settings.Usable)
             return ToolResults.Stop(request, new(ToolFindingCode.SettingsUnavailable, CliSemanticStatus.Blocked, Detail: settings.Read.Cause)
             {

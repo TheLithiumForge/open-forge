@@ -31,7 +31,7 @@ internal sealed class RouteRemoveCategoryInventoryReader(
     {
         ArgumentNullException.ThrowIfNull(subject);
         var ownership = layoutRead.Ownership;
-        var settings = layoutRead.Settings;
+        var settings = layoutRead.Settings.ForEdit();
         if (RouteRemovePersistencePlanner.ValidateObservedState(subject, ownership, settings) is { } persistenceFinding)
         {
             return Stop(

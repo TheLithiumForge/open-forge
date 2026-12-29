@@ -22,7 +22,7 @@ Status: Lean design decided on 17 November 2026.
 
 ## Bare install
 
-1. Read the settings `tools` list and detect each configured tool.
+1. Read the settings `tools` list and detect each configured tool. Stop when the list is in the file twice, because neither one is complete.
 2. If none are configured, or all are installed, report that and run nothing.
 3. Check every missing tool's package manager or runner. If any is missing, run nothing and list what to install.
 4. Show the plan and obtain consent.

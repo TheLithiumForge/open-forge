@@ -98,7 +98,7 @@ internal sealed class RouteInclusionPlanBuilder
             after = MergeRow(layout, rowRequest, path, existing);
             if (existing is not null && SameFields(request, existing)) after = matching[0];
         }
-        var settings = layoutRead.Settings;
+        var settings = external ? layoutRead.Settings.ForEdit() : layoutRead.Settings;
         if (settings.State is not (WorkspaceSettingsReadState.Absent or WorkspaceSettingsReadState.Complete)
             || settings.Snapshot is not { } settingsSnapshot)
             return Stop(CliSemanticStatus.Blocked, RouteInclusionFindingCode.WorkspaceUnsafe, settings.Cause ?? "Repair the workspace settings, then retry.");

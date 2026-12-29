@@ -28,11 +28,16 @@ internal sealed class ToolObserver(ToolCatalogue catalogue, IToolProcessHost pro
 {
     internal ToolCatalogue Catalogue { get; } = catalogue;
 
-    internal static async ValueTask<ToolSettingsView> ReadSettingsAsync(CliWorkspace workspace, CancellationToken cancellationToken)
+    /// <summary>
+    /// The settings with a tools list to rely on. When a merge left that list in the file twice, neither of them is complete.
+    /// An edit rewrites the whole file, so any other repeated name stops it too.
+    /// </summary>
+    internal static async ValueTask<ToolSettingsView> ReadSettingsAsync(CliWorkspace workspace, bool edit, CancellationToken cancellationToken)
     {
         var read = await WorkspaceSettingsReader.ReadAsync(new PhysicalPathResolver(), workspace, cancellationToken).ConfigureAwait(false);
         var archive = WorkspaceLayout.Create(workspace, read.Document.MainRoot).MapPayloadPath(WorkspaceSettingsDefinitions.MemoryArchivePath);
-        return new(read, archive);
+        var unusable = edit || read.Document.RepeatedNames.Contains(WorkspaceSettingsDefinitions.ToolsProperty);
+        return new(unusable ? read.ForEdit() : read, archive);
     }
 
     internal static async ValueTask<ImmutableArray<ToolIntegrationView>> ReadIntegrationsAsync(

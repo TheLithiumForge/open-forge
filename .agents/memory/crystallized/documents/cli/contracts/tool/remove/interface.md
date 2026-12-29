@@ -38,7 +38,7 @@ The [common Interface](../interface.md) defines result coordinates.
 | --- | --- |
 | `tool-remove.invalid-input` | Correct the named operand or option |
 | `tool-remove.unknown-tool` | Use an ID from `tool list` |
-| `tool-remove.settings-unavailable` | Fix `.agents/open-forge.json`, which can't be read or parsed |
+| `tool-remove.settings-unavailable` | Fix `.agents/open-forge.json`. It can't be read or parsed, or it contains a setting twice |
 | `tool-remove.integration-conflict` | Fix the named tool file. Open Forge left it unchanged |
 | `tool-remove.command-failed` | Read the failed command's exit code and output, fix the problem and run again |
 | `tool-remove.target-changed-during-apply` | A file changed while Open Forge was writing it. Run the command again |

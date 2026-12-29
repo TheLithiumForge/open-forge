@@ -141,7 +141,7 @@ internal sealed class ExtensionRemovePlanner
                 blocker.DependencyId);
         }
 
-        var settings = layoutRead.Settings;
+        var settings = layoutRead.Settings.ForEdit();
         if (settings.State is WorkspaceSettingsReadState.Invalid or WorkspaceSettingsReadState.Unavailable)
         {
             return Stop(

@@ -2,6 +2,7 @@ using System.Text.Json;
 using OpenForge.Cli.Core.Commands.Library.Attach;
 using OpenForge.Cli.Core.Commands.Library.Models.Request;
 using OpenForge.Cli.Core.Commands.Library.Shared.Permissions;
+using OpenForge.Cli.Core.Framework.Settings;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.IntegrationTests.Commands.Library.Shared.Mutation;
 using OpenForge.Cli.IntegrationTests.Commands.Library.Shared.Permissions;
@@ -52,6 +53,28 @@ public sealed class LibraryAttachPermissionLifecycleIntegrationTests
         {
             Assert.Equal("""{"allowInstallPaths":[]}""", File.ReadAllText(workspace.Absolute(PermissionPath)));
         }
+    }
+
+    [Trait("Boundary", "OS")]
+    [Fact(DisplayName = "The answer Always stops at a setting that is in the file twice, because recording the grant would lose a value")]
+    public async Task AlwaysStopsAtRepeatedSetting()
+    {
+        const string Settings = """{"tools":["codegraph"],"tools":["codebase-memory"]}""";
+        using var workspace = new LibraryMutationWorkspace();
+        workspace.Source("docs/a.md");
+        LibraryMutationApplicationData.FrameworkFile(workspace);
+        workspace.Write(PermissionPath, Settings);
+        using var input = new StringReader("always\n");
+        using var output = new StringWriter();
+        var permission = new LibraryPermissionOperation(LibraryPermissionTestPrompt.Create(input, output, canPrompt: true));
+
+        var result = await new LibraryAttachOperation(permission, LibraryPermissionTestPrompt.AttachConfirmation()).ExecuteAsync(
+            workspace.Attach(LibraryMode.Apply) with { AllowPrompt = true, Automatic = false }, TestContext.Current.CancellationToken);
+
+        Assert.Equal(WorkspaceSettingsDefinitions.RepeatedCause(WorkspaceSettingsDefinitions.ToolsProperty), Assert.Single(result.Result.Findings).Cause);
+        Assert.Equal(Settings, File.ReadAllText(workspace.Absolute(PermissionPath)));
+        Assert.Null(new FileInfo(workspace.Absolute("docs/a.md")).LinkTarget);
+        Assert.False(File.Exists(workspace.Absolute(LibraryMutationWorkspace.RecordPath)));
     }
 
     [Trait("Boundary", "OS")]

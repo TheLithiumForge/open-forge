@@ -71,7 +71,7 @@ internal sealed class RemovePathPlanner
         }
 
         var layoutRead = await new WorkspaceLayoutReader(_resolver).ReadAsync(request.Workspace, cancellationToken).ConfigureAwait(false);
-        var settings = layoutRead.Settings;
+        var settings = layoutRead.Settings.ForEdit();
         if (settings.State is not (WorkspaceSettingsReadState.Absent or WorkspaceSettingsReadState.Complete))
         {
             return Block(request, RemoveFindingCode.SettingsUnavailable, CliSemanticStatus.Blocked,

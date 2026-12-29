@@ -115,7 +115,7 @@ The JSON writer can't keep comments, so a file with comments is left alone. This
 ## Settings
 
 Settings schema v6 adds `tools`, an array of unique tool IDs. Earlier schemas don't define it, and every older key keeps its meaning.
-Two branches that each add a tool can conflict in this list. When a merge leaves the key in the file twice, the [shared settings reader](../contracts/shared/workspace-permissions/interface.md#authored-settings) refuses the file and names the key.
+Two branches that each add a tool can conflict in this list. When a merge leaves the list in the file twice, every Tool command stops and names it, because neither list is complete. The rule for all settings is in [Authored settings](../contracts/shared/workspace-permissions/interface.md#authored-settings).
 Adding and removing an ID use the settings codec's object-model edit, which keeps unknown keys and their order.
 
 ## Write path

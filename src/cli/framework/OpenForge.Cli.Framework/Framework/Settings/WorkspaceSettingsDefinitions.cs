@@ -52,6 +52,8 @@ internal static class WorkspaceSettingsDefinitions
     internal const string RootsProperty = "roots";
     internal const string OutsideRoutesProperty = "outsideRoutes";
     internal const string ToolsProperty = "tools";
+
+    internal static string RepeatedCause(string name) => $"{FileName} contains \"{name}\" more than once. Combine them into one.";
     internal const string GitMetadataDirectoryName = WorkspaceLayoutNames.GitMetadataDirectoryName;
 
     internal static string ReadFrontmatterName(FrontmatterForm form)

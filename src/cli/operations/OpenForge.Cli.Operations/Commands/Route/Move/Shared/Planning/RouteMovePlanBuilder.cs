@@ -1,8 +1,11 @@
 using OpenForge.Cli.Core.Commands.Route.Move.Models.Planning;
 using OpenForge.Cli.Core.Commands.Route.Move.Models.Request;
+using OpenForge.Cli.Core.Commands.Route.Move.Models.Result;
 using OpenForge.Cli.Core.Commands.Route.Shared.Models.References;
 using OpenForge.Cli.Core.Commands.Route.Move.Shared.References;
+using OpenForge.Cli.Core.Framework.Settings;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Shell.Definitions;
 
 namespace OpenForge.Cli.Core.Commands.Route.Move.Shared.Planning;
 
@@ -74,6 +77,13 @@ internal sealed class RouteMovePlanBuilder
         var subject = destination.Inventory.Subject;
         var settings = subject.LayoutRead.Settings;
         destination = destination with { Inventory = destination.Inventory with { Settings = settings } };
+        if (RouteMoveLinkScopePlanner.Build(destination).Problem is { } problem)
+        {
+            return new RouteMovePlanBuild(plan: null, RouteMoveBoundary.Stop(
+                RouteMoveBoundary.Start(subject.Request), RouteMoveFindingCode.InvalidInput, CliSemanticStatus.Invalid,
+                WorkspaceSettingsDefinitions.RelativePath, problem));
+        }
+
         var references = await _referencePlanner.BuildAsync(
             new RouteMoveReferencePlanningRequest
             {

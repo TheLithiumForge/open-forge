@@ -27,7 +27,7 @@ internal static class RouteMoveEffectPlanner
             .OrderByDescending(deletion => PathDepth(deletion.LogicalPath))
             .ThenBy(deletion => deletion.LogicalPath, StringComparer.Ordinal)];
         var files = BuildFileChanges(destination, references, navigation, out var documents);
-        if (RouteMoveLinkScopePlanner.Build(destination) is { } settingsChange) files = files.Add(settingsChange);
+        if (RouteMoveLinkScopePlanner.Build(destination).Change is { } settingsChange) files = files.Add(settingsChange);
         return new RouteMovePlanProjectionInput
         {
             Destination = destination,
