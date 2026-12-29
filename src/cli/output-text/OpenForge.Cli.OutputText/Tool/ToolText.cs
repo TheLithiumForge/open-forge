@@ -11,10 +11,10 @@ internal static class ToolText
     internal static string GroupExamples() => "open-forge tool list\nopen-forge tool install codegraph --dry-run\nopen-forge tool install";
 
     // @OpenForgeText tool.help.group-behavior
-    internal static string GroupBehavior() => """
+    internal static string GroupBehavior(IEnumerable<string> updateCommands) => $"""
         List shows the supported tools, how each one installs and whether this project uses it.
         Install runs the tool's own install and setup commands, then adds Open Forge's small changes. It shows every command and asks first.
-        To update a tool, use its own update command or install it again.
+        To update a tool, run its own update command: {string.Join(" or ", updateCommands)}.
         """;
 
     // @OpenForgeText tool.help.list-syntax
@@ -36,12 +36,12 @@ internal static class ToolText
     internal static string InstallExamples() => "open-forge tool install codegraph\nopen-forge tool install codegraph --dry-run\nopen-forge tool install";
 
     // @OpenForgeText tool.help.install-behavior
-    internal static string InstallBehavior() => """
+    internal static string InstallBehavior(IEnumerable<string> updateCommands) => $"""
         With an ID, installs the tool when it's missing, runs its own project setup and adds Open Forge's changes.
         Without an ID, installs the tools this project uses that are missing on this machine. Use it after cloning a project.
         Shows the exact commands and changes, then asks. Names each command again when it starts.
         Checks npm or the install script's runner first and says what to install when one is missing.
-        To update a tool, use its own update command or install it again.
+        An installed tool stays at its version. To update it, run its own update command: {string.Join(" or ", updateCommands)}.
         """;
 
     // @OpenForgeText tool.help.remove-syntax
@@ -80,8 +80,11 @@ internal static class ToolText
     };
 
     // @OpenForgeText tool.plan.already-installed
-    internal static string AlreadyInstalled(string name, string? version)
-        => string.IsNullOrEmpty(version) ? $"{name} is already installed." : $"{name} {version} is already installed.";
+    internal static string AlreadyInstalled(string name, string? version, string updateCommand)
+    {
+        var installed = string.IsNullOrEmpty(version) ? name : $"{name} {version}";
+        return $"{installed} is already installed. To update it, run {updateCommand}.";
+    }
 
     // @OpenForgeText tool.plan.changes-heading
     internal static string ChangesHeading(bool preview, bool removal) => (preview, removal) switch

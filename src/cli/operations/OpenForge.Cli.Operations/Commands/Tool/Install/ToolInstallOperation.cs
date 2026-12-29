@@ -44,6 +44,7 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
             Id = entry.Id,
             Name = entry.Name,
             InstalledVersion = version,
+            UpdateCommand = version is null ? null : entry.Update,
             Steps = [.. planned.Select(item => item.Step)],
             Changes = plan.Changes,
         };
@@ -91,7 +92,14 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
         {
             var version = await observer.DetectAsync(entry, request.Workspace, cancellationToken).ConfigureAwait(false);
             var steps = ToolSteps.Plan(ToolWire.Install, entry.Install, version is null ? ToolWire.Planned : ToolWire.Skipped).ToList();
-            tools.Add(new() { Id = entry.Id, Name = entry.Name, InstalledVersion = version, Steps = [.. steps.Select(item => item.Step)] });
+            tools.Add(new()
+            {
+                Id = entry.Id,
+                Name = entry.Name,
+                InstalledVersion = version,
+                UpdateCommand = version is null ? null : entry.Update,
+                Steps = [.. steps.Select(item => item.Step)],
+            });
             if (version is not null) continue;
             planned.Add((entry, steps));
             findings.AddRange(await MissingAsync(entry, request, cancellationToken).ConfigureAwait(false));

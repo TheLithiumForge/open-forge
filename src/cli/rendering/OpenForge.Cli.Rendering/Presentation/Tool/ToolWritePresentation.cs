@@ -72,7 +72,7 @@ internal static class ToolWritePresentation
             if (removal) Changes(builder, tool, preview, removal);
             else
             {
-                if (tool.InstalledVersion is { } version) Line(builder, ToolText.AlreadyInstalled(tool.Name, version));
+                if (tool.UpdateCommand is { } update) Line(builder, ToolText.AlreadyInstalled(tool.Name, tool.InstalledVersion, update));
                 var run = tool.Steps.Where(step => step.Outcome != ToolWire.Skipped).ToArray();
                 if (run.Length != 0)
                 {

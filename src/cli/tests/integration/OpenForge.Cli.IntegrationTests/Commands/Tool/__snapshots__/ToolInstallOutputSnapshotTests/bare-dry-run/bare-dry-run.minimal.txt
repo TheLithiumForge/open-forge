@@ -1,5 +1,5 @@
 Previewed tool install. Nothing was run or changed.
-CodeGraph 1.6.2 is already installed.
+CodeGraph 1.6.2 is already installed. To update it, run codegraph upgrade.
 Open Forge will run these commands to install Codebase Memory:
   curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash
       Sets up Codebase Memory in every coding agent it finds, for your whole account and not only this project

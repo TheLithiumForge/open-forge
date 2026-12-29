@@ -74,7 +74,7 @@ Until you do this, the tool finds nothing in your project. The index stays on yo
 
 If npm isn't installed, Open Forge stops before running anything and tells you to install Node.js, which includes npm. For a script install it checks for curl and bash, or for Windows PowerShell on Windows.
 
-If the tool is already installed, Open Forge skips its install command, shows the installed version and still runs the tool's setup, which repairs it. If a command fails, Open Forge stops, shows the command's exit code and the end of its output, and leaves its own changes unmade.
+If the tool is already installed, Open Forge keeps its version, shows its update command and still runs the tool's setup, which repairs it. If a command fails, Open Forge stops, shows the command's exit code and the end of its output, and leaves its own changes unmade.
 
 Install works in a folder where Open Forge is installed, because it records the tool in `.agents/open-forge.json`. Run `open-forge install` first in a new project.
 
@@ -90,7 +90,10 @@ This installs only the listed tools that are missing on your machine. The projec
 
 ## Update or remove a tool
 
-To update a tool, use its own update command or run `open-forge tool install <id>` again.
+Open Forge doesn't update a tool that's already installed. Use the tool's command instead:
+
+- **CodeGraph** - `codegraph upgrade`.
+- **Codebase Memory** - `codebase-memory-mcp update`, which prints the command to run.
 
 To stop using a tool in a project:
 

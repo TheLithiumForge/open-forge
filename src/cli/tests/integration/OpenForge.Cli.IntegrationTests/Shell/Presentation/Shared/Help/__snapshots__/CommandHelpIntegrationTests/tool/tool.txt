@@ -13,7 +13,8 @@ Behavior:
   uses it.
   Install runs the tool's own install and setup commands, then adds Open Forge's
   small changes. It shows every command and asks first.
-  To update a tool, use its own update command or install it again.
+  To update a tool, run its own update command: codegraph upgrade or
+  codebase-memory-mcp update.
 
 Commands:
   list          List supported tools, their install method and their state.

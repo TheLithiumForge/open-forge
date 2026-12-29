@@ -2603,12 +2603,12 @@ Tool commands help you install supported third-party tools and set them up for a
 
 Open Forge never edits PATH, installs runtimes or changes a tool's settings. A tool's installer can, and the plan says so. Open Forge names every command before it runs it.
 
-| Tool              | ID                | Category    | Installs with | Project setup                                         |
-| ----------------- | ----------------- | ----------- | ------------- | ----------------------------------------------------- |
-| CodeGraph         | `codegraph`       | Code search | `npm`         | Adds CodeGraph to the coding agents set up in the project, or to Claude Code if it finds none |
-| Codebase Memory   | `codebase-memory` | Code search | `script`      | None. Its installer sets it up in every coding agent on your account |
+| Tool              | ID                | Category    | Installs with | Updates with                 | Project setup                                         |
+| ----------------- | ----------------- | ----------- | ------------- | ---------------------------- | ----------------------------------------------------- |
+| CodeGraph         | `codegraph`       | Code search | `npm`         | `codegraph upgrade`          | Adds CodeGraph to the coding agents set up in the project, or to Claude Code if it finds none |
+| Codebase Memory   | `codebase-memory` | Code search | `script`      | `codebase-memory-mcp update` | None. Its installer sets it up in every coding agent on your account |
 
-To update a tool, use its own update command or run `open-forge tool install <id>` again.
+Open Forge doesn't update a tool that's already installed. To update one, run its command from the table. `codebase-memory-mcp update` prints the command that updates it.
 
 ### `tool list`
 
@@ -2686,7 +2686,7 @@ Running codegraph install --yes --location local
 
 These lines go to stderr. With `--format json` they're left out, so the output stays one JSON document.
 
-When the tool is already installed, Install skips its install command and still runs its project setup, which repairs that setup. Without an ID, Install runs only the install commands of the listed tools that are missing. It never reruns their setup, because the project is already configured.
+When the tool is already installed, Install keeps its version, names its update command and still runs its project setup, which repairs that setup. Without an ID, Install runs only the install commands of the listed tools that are missing. It never reruns their setup, because the project is already configured.
 
 Install checks npm, or curl and bash (Windows PowerShell on Windows) for a script, before it runs anything. When one is missing, it runs nothing and says what to install. A failed command shows its exit code and the end of its output. Install needs an Open Forge workspace, because it records the tool in `.agents/open-forge.json`.
 

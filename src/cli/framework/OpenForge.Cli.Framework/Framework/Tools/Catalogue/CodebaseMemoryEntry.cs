@@ -38,6 +38,8 @@ internal static class CodebaseMemoryEntry
                 $"It installs the newest release. Open Forge was tested with {Version}",
             ],
         },
+        // It prints the command to run, because updates go through the install script.
+        Update = $"{Command} update",
         // The new PATH reaches only new terminals, and agents read their settings when they start.
         NextStep = "Open a new terminal, restart your coding agent and ask it to index this project with Codebase Memory.",
         Uninstall = new(

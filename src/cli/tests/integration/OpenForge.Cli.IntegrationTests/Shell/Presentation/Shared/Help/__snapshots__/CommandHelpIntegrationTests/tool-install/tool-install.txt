@@ -18,7 +18,8 @@ Behavior:
   it starts.
   Checks npm or the install script's runner first and says what to install when
   one is missing.
-  To update a tool, use its own update command or install it again.
+  An installed tool stays at its version. To update it, run its own update
+  command: codegraph upgrade or codebase-memory-mcp update.
 
 Arguments:
   <id>  The tool ID from open-forge tool list. Leave it out to install this

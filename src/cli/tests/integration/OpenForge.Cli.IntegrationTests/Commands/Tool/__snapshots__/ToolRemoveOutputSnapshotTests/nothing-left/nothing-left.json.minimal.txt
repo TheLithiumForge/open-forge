@@ -23,6 +23,7 @@
         "id": "codegraph",
         "name": "CodeGraph",
         "installedVersion": "1.6.2",
+        "updateCommand": null,
         "uninstallDescription": "Removes CodeGraph from every coding agent in this project and uninstalls the codegraph command. Your project index stays.",
         "steps": [
           {

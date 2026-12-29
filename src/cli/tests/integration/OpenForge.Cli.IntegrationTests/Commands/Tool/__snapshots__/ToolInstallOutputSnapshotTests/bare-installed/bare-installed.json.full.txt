@@ -23,6 +23,7 @@
         "id": "codegraph",
         "name": "CodeGraph",
         "installedVersion": null,
+        "updateCommand": null,
         "uninstallDescription": null,
         "steps": [
           {
@@ -41,6 +42,7 @@
         "id": "codebase-memory",
         "name": "Codebase Memory",
         "installedVersion": null,
+        "updateCommand": null,
         "uninstallDescription": null,
         "steps": [
           {

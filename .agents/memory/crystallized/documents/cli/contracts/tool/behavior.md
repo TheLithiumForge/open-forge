@@ -31,6 +31,7 @@ The catalogue is typed C# data owned by the Framework. Each entry holds:
 - the tool's own project setup command, if it has one, with plain sentences about what it changes
 - a `--version` detection command
 - Open Forge's integration changes
+- the tool's own update command, which Open Forge only names
 - one plain sentence about what a person still does after a finished install, such as building the tool's index
 - one plain sentence about what the tool's own uninstall does, and its uninstall commands
 - for a tool with a project setup, one plain sentence that names a command to take that setup out on a machine without the tool

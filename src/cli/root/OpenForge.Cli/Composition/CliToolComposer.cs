@@ -26,16 +26,17 @@ internal static class CliToolComposer
         var observer = new ToolObserver(catalogue, processes);
         var runner = new ToolSteps(processes);
         var files = new ToolFileApplication(inputs.LockStoreRoot);
+        var updateCommands = catalogue.Entries.Select(entry => entry.Update).ToArray();
         var group = ToolBinding.CreateGroup();
         var list = ToolBinding.CreateListSymbols(group);
         var install = ToolBinding.CreateWriteSymbols(group, ToolCommandKind.Install);
         var remove = ToolBinding.CreateWriteSymbols(group, ToolCommandKind.Remove);
         return new()
         {
-            Branch = new CliRootBranch(group, ToolHelp.Group()),
+            Branch = new CliRootBranch(group, ToolHelp.Group(updateCommands)),
             ListBinding = CliReportBinding.Close(ToolBinding.CreateListBinding(list, ToolHelp.List(),
                 (request, token) => new ToolListOperation(observer).ExecuteAsync(request, token)), ToolListPresentation.Rendering),
-            InstallBinding = CliReportBinding.Close(ToolBinding.CreateWriteBinding(install, catalogue, ToolHelp.Install(),
+            InstallBinding = CliReportBinding.Close(ToolBinding.CreateWriteBinding(install, catalogue, ToolHelp.Install(updateCommands),
                 (request, token) => new ToolInstallOperation(observer, runner, files, ToolInteractionPresentation.Create(interaction.Prompts))
                     .ExecuteAsync(request, token)), ToolWritePresentation.Rendering),
             RemoveBinding = CliReportBinding.Close(ToolBinding.CreateWriteBinding(remove, catalogue, ToolHelp.Remove(),

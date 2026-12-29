@@ -20,7 +20,7 @@ The commands appear in this order:
 - `remove <id>` - undo Open Forge's changes for one tool, then offer the tool's own uninstall.
 
 The bare group shows help.
-There is no `inspect`, `status` or `update`. Updating means running the tool's own update or installing it again.
+There is no `inspect`, `status` or `update`. A tool is updated with its own update command, `codegraph upgrade` or `codebase-memory-mcp update`. Install never updates a tool that is already there.
 
 The [Interface](interface.md) defines inputs, consent and reports.
 The [Behavior](behavior.md) defines the catalogue, detection, commands and Open Forge's changes.

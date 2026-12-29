@@ -84,6 +84,9 @@ internal sealed record ToolWriteTool
     /// <summary>The version detected before the run, or null when the tool wasn't installed.</summary>
     public string? InstalledVersion { get; init; }
 
+    /// <summary>The tool's own update command, when Install found the tool and left it at its version.</summary>
+    public string? UpdateCommand { get; init; }
+
     /// <summary>The tool's own uninstall description, shown only by Remove.</summary>
     public string? UninstallDescription { get; init; }
     public IReadOnlyList<ToolWriteStep> Steps { get; init; } = [];

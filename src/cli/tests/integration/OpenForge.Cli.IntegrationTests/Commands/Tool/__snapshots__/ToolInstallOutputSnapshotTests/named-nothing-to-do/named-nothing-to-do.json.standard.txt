@@ -23,6 +23,7 @@
         "id": "codebase-memory",
         "name": "Codebase Memory",
         "installedVersion": "0.12.1",
+        "updateCommand": "codebase-memory-mcp update",
         "uninstallDescription": null,
         "steps": [
           {

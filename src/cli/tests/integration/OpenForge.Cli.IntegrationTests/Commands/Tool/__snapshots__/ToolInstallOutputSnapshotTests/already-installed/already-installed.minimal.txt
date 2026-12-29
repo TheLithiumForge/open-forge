@@ -1,5 +1,5 @@
 Finished tool install.
-CodeGraph 1.6.2 is already installed.
+CodeGraph 1.6.2 is already installed. To update it, run codegraph upgrade.
 Open Forge ran these commands for CodeGraph:
   codegraph install --yes --location local  (done)
       Adds CodeGraph to the coding agents set up in this project, or to Claude Code if it finds none

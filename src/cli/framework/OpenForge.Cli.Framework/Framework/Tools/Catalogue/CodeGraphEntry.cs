@@ -39,6 +39,7 @@ internal static class CodeGraphEntry
                 "CodeGraph sends anonymous usage statistics, starting with this setup. Turn them off with: codegraph telemetry off",
             ],
         },
+        Update = $"{Id} upgrade",
         // CodeGraph's setup connects agents but doesn't index, and its own hint is in output the report leaves out.
         NextStep = $"Run {Id} init in this project to build CodeGraph's index, then restart your coding agent.",
         Uninstall = new(

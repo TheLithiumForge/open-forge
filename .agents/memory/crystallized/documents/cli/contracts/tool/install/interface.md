@@ -20,7 +20,7 @@ open-forge tool install [<id>] [--yes] [--dry-run] [global flags]
 With an ID, Install installs that tool when it's missing, runs its project setup and adds Open Forge's changes.
 Without an ID, Install installs the project's configured tools that are missing on this machine.
 The help purpose is "Install a tool and set it up for this project, or install this project's missing tools."
-Help says that updating means running the tool's own update or installing it again.
+Help says that an installed tool stays at its version and names each tool's own update command.
 
 ## Plan
 
@@ -43,7 +43,7 @@ Continue? [y/N]
 ```
 
 The indented sentences under a command say what it changes. The [common Behavior](../behavior.md#setup) says what they must name.
-When the tool is already installed, the install command is replaced by a line that names the detected version.
+When the tool is already installed, the install command is replaced by a line that names the detected version and the tool's own update command.
 Bare Install lists each missing tool with its install command.
 Changes that are already present aren't listed.
 

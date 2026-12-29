@@ -23,6 +23,7 @@
         "id": "codebase-memory",
         "name": "Codebase Memory",
         "installedVersion": null,
+        "updateCommand": null,
         "uninstallDescription": null,
         "steps": [
           {

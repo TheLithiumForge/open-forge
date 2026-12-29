@@ -19,6 +19,9 @@ internal sealed record ToolEntry
     public required ToolStep Install { get; init; }
     public ToolStep? Setup { get; init; }
 
+    /// <summary>The tool's own update command. Install leaves a tool it finds at its version, so it only names this.</summary>
+    public required string Update { get; init; }
+
     /// <summary>What a person still does after a finished install before the tool works, as one plain sentence.</summary>
     public required string NextStep { get; init; }
     public required ToolUninstall Uninstall { get; init; }

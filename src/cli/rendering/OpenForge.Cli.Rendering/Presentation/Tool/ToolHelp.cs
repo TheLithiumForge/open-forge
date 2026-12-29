@@ -8,12 +8,14 @@ namespace OpenForge.Cli.Core.Presentation.Tool;
 
 internal static class ToolHelp
 {
-    internal static CliHelpContent Group() => Create(ToolText.GroupSyntax(), ToolText.GroupExamples(), ToolText.GroupBehavior(), leaf: null);
+    /// <summary>The composition passes the catalogue's update commands, so help names every supported tool's.</summary>
+    internal static CliHelpContent Group(IEnumerable<string> updateCommands)
+        => Create(ToolText.GroupSyntax(), ToolText.GroupExamples(), ToolText.GroupBehavior(updateCommands), leaf: null);
 
     internal static CliHelpContent List() => Create(ToolText.ListSyntax(), ToolText.ListExamples(), ToolText.ListBehavior(), ToolCommandDefinitions.ListName);
 
-    internal static CliHelpContent Install()
-        => Create(ToolText.InstallSyntax(), ToolText.InstallExamples(), ToolText.InstallBehavior(), ToolCommandDefinitions.InstallName);
+    internal static CliHelpContent Install(IEnumerable<string> updateCommands)
+        => Create(ToolText.InstallSyntax(), ToolText.InstallExamples(), ToolText.InstallBehavior(updateCommands), ToolCommandDefinitions.InstallName);
 
     internal static CliHelpContent Remove()
         => Create(ToolText.RemoveSyntax(), ToolText.RemoveExamples(), ToolText.RemoveBehavior(), ToolCommandDefinitions.RemoveName);
