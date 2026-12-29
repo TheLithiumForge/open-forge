@@ -183,6 +183,18 @@ public sealed class WorkspaceSettingsCodecTests
     }
 
     [Trait("Boundary", "Input")]
+    [Theory(DisplayName = "A key written twice is reported with a cause, whether or not the reader knows it")]
+    [InlineData("""{"tools":["codegraph"],"tools":["codebase-memory"]}""")]
+    [InlineData("""{"futureKey":1,"futureKey":2}""")]
+    public void RejectsRepeatedKeys(string json)
+    {
+        var result = WorkspaceSettingsCodec.Read(Encoding.UTF8.GetBytes(json));
+
+        Assert.Null(result.Document);
+        Assert.False(string.IsNullOrWhiteSpace(result.Cause));
+    }
+
+    [Trait("Boundary", "Input")]
     [Theory(DisplayName = "A malformed value is reported with a cause rather than skipped")]
     [InlineData("null")]
     [InlineData("[]")]

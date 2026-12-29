@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 3,
+  "command": "tool install",
+  "status": "blocked",
+  "detail": "minimal",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "current-directory"
+  },
+  "summary": {
+    "headline": "tool install can't start yet.",
+    "kind": "blocked"
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "code": "tool-install.settings-unavailable",
+      "title": "Check the tool command.",
+      "message": ".agents/open-forge.json can't be used. open-forge.json contains \"tools\" more than once. Combine them into one. Fix it, then run the command again.",
+      "subject": {
+        "kind": "file",
+        "path": ".agents/open-forge.json",
+        "id": null,
+        "location": null
+      },
+      "category": null,
+      "actions": []
+    }
+  ],
+  "effects": [],
+  "counts": {
+    "errors": 1
+  },
+  "limitations": [],
+  "data": {
+    "preview": false,
+    "tools": []
+  },
+  "recovery": null,
+  "next": null
+}

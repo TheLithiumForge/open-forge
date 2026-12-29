@@ -21,7 +21,9 @@ namespace OpenForge.Cli.Core.Framework.Settings.Shared.Serialization;
 /// make a newer file unusable by an older CLI for no safety gained. Only the
 /// keys Open Forge acts on are validated, and a key whose value has the wrong
 /// shape is reported rather than skipped, because that is a mistake a person
-/// wants told.
+/// wants told. A key written twice is reported too, whatever its name. A merge
+/// can leave both lists of a conflict in the file, and picking one of them would
+/// drop the other without a word.
 /// </summary>
 internal static partial class WorkspaceSettingsCodec
 {
@@ -44,6 +46,12 @@ internal static partial class WorkspaceSettingsCodec
             if (root.ValueKind != JsonValueKind.Object)
             {
                 return Invalid($"{WorkspaceSettingsDefinitions.FileName} must contain a JSON object.");
+            }
+
+            var repeated = root.EnumerateObject().GroupBy(property => property.Name, StringComparer.Ordinal).FirstOrDefault(group => group.Skip(1).Any());
+            if (repeated is not null)
+            {
+                return Invalid($"{WorkspaceSettingsDefinitions.FileName} contains \"{repeated.Key}\" more than once. Combine them into one.");
             }
 
             var mainRoot = ReadDeclaredMainRoot(root);

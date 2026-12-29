@@ -306,6 +306,25 @@ public sealed class ToolInstallOutputSnapshotTests
         Assert.Empty(result.Fixture.ConfiguredTools());
     }
 
+    [Fact(DisplayName = "A setting that a merge left in the file twice blocks Install, and the report names it")]
+    public async Task RepeatedSetting()
+    {
+        const string Tools = WorkspaceSettingsDefinitions.ToolsProperty;
+        using var result = await ToolOutputCapture.MatchAsync(new("repeated-setting", ToolCommandFixture.Install(CodeGraphEntry.Id, Yes))
+        {
+            Arrange = static fixture =>
+            {
+                fixture.Write(WorkspaceSettingsDefinitions.RelativePath,
+                    $$"""{"{{Tools}}": ["{{CodeGraphEntry.Id}}"], "{{Tools}}": ["{{CodebaseMemoryEntry.Id}}"]}""");
+                return Task.CompletedTask;
+            },
+        });
+
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Blocked), result.Run.ExitCode);
+        Assert.Equal(result.Before, result.Fixture.Files());
+        Assert.Empty(result.Fixture.Processes.Effects);
+    }
+
     [Fact(DisplayName = "A codegraph.json with comments is never rewritten, and the report names the line to add or take out")]
     public async Task CommentsStay()
     {

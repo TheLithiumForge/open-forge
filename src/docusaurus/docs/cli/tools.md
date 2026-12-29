@@ -91,6 +91,8 @@ open-forge tool install
 
 This installs only the listed tools that are missing on your machine. The project is already set up, so it doesn't rerun any tool's setup.
 
+If two branches each add a tool, the `tools` list in `.agents/open-forge.json` can end up in the file twice after a merge. Open Forge then stops and says so. Combine both lists into one.
+
 ## Update or remove a tool
 
 Open Forge doesn't update a tool that's already installed. Use the tool's command instead:
