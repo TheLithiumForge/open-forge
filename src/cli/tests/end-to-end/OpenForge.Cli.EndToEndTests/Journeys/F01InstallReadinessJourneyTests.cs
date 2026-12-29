@@ -408,9 +408,7 @@ public sealed class F01InstallReadinessJourneyTests
             Convert.ToHexStringLower(SHA256.HashData(expectedGuidanceBytes)),
             Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(occupiedPath))).ToLowerInvariant());
         Assert.NotEqual(occupant, File.ReadAllText(occupiedPath));
-        var preserved = File.ReadAllText(workspace.Combine(".agents/guidance/_guidance.overwrite.md"));
-        Assert.Contains("# Distinctive occupied guidance", preserved, StringComparison.Ordinal);
-        Assert.DoesNotContain("occupied-entry.md", preserved, StringComparison.Ordinal);
+        Assert.Equal(occupant, File.ReadAllText(workspace.Combine(".agents/guidance/_guidance.overwrite.md")));
         Assert.Equal(readmeBytes, File.ReadAllBytes(workspace.Combine(ReadmePath)));
         Assert.Equal(unrelatedBytes, File.ReadAllBytes(workspace.Combine("notes/unrelated.txt")));
         workspace.LockStore.AssertPersistentZeroByteLock(workspace.Path);
