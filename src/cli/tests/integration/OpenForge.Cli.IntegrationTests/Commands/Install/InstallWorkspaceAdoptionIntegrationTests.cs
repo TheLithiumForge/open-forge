@@ -243,6 +243,7 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         const string original = "---\r\ndescription: My page\r\ntags: [Docs]\r\n---\r\n# Personal notes";
         workspace.WriteText(page, original);
         workspace.WriteText(folder + "/setup.md", "# Setup\n");
+        workspace.WriteText(folder + "/api/rest.md", "# Rest\n");
         var install = await CliHostCapture.RunAsync(["install", "--automatic"], workspace.PhysicalPath);
         Assert.Equal(0, install.ExitCode);
         var include = await CliHostCapture.RunAsync(["route", "include", "./" + folder], workspace.PhysicalPath);
@@ -254,6 +255,7 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         var text = File.ReadAllText(workspace.Combine(page));
         Assert.StartsWith(original, text);
         Assert.Contains("- [Setup](setup.md)", text, StringComparison.Ordinal);
+        Assert.Contains($"- [Notes in ./{folder}/api](api/_api.md)", text, StringComparison.Ordinal);
         Assert.Equal(MarkdownGeneratedRegionState.Complete, new MarkdownDocumentParser().Parse(text).GeneratedRegion.State);
         if (page != catalogue) Assert.False(File.Exists(workspace.Combine(catalogue)));
         var stable = workspace.SnapshotHashes();
@@ -264,6 +266,7 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         var doctor = await CliHostCapture.RunAsync(["doctor"], workspace.PhysicalPath);
         Assert.True(doctor.ExitCode == 0, doctor.Output + doctor.Error);
         Assert.Equal(stable, workspace.SnapshotHashes());
+        File.Delete(workspace.Combine(folder + "/api/_api.md"));
     }
 
     [Fact(DisplayName = "A managed catalogue without metadata keeps its last valid Loader declaration")]

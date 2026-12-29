@@ -42,7 +42,7 @@ public sealed class RouteScaffoldOutsideTests
         Assert.Empty(discovery.Boundaries);
         var expected = new[] { Route, Route + "/nested", Route + "/nested/deep" }.Select(WorkspaceRoutePath.CanonicalEntrypointPath).ToArray();
         Assert.Equal(expected, discovery.Gaps.Select(gap => gap.CanonicalPath));
-        Assert.Equal(expected.Select(path => SourceWorkspaceRelativePath.LiteralReferencePrefix + path), discovery.Gaps.Select(gap => gap.FolderId));
+        Assert.Equal(expected.Select(path => SourceWorkspaceRelativePath.LiteralReferencePrefix + SourceLogicalPath.ReadParent(path)), discovery.Gaps.Select(gap => gap.FolderId));
         Assert.Equal(expected[0], RouteScaffoldSourceBuilder.CanonicalPath(layout, SourceWorkspaceRelativePath.LiteralReferencePrefix + Route));
         Assert.Empty(new RouteScaffoldChainDiscovery().Discover(request with { RecognizedRootPaths = [] }).Gaps);
         Assert.Empty(new RouteScaffoldChainDiscovery().Discover(request with
