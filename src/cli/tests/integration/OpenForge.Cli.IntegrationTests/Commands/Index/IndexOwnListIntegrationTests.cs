@@ -192,6 +192,22 @@ public sealed class IndexOwnListIntegrationTests
         Assert.Contains("docs/library is a Git repository of its own, so Index leaves docs/library/README.md alone", direct.Output + direct.Error, StringComparison.Ordinal);
     }
 
+    [Theory(DisplayName = "A page with an Entries section of its own is no list, for Status either")]
+    [InlineData("docs", "docs/README.md"), InlineData(".agents", "docs/guide.md")]
+    public async Task PageWithItsOwnEntries(string mainRoot, string page)
+    {
+        using var site = InstallOperationWorkspace.Create("own-entries-section", mainRoot);
+        const string text = "# Handbook\n\n## Entries\n\n- Own notes for later\n";
+        site.WriteText(page, text);
+        await Execute(site, "install", "--automatic", "--main-root", mainRoot);
+        if (mainRoot != "docs") await Execute(site, "route", "include", "docs");
+        await Execute(site, "index");
+        await Execute(site, "status");
+        await Execute(site, "doctor");
+        Assert.EndsWith(text, File.ReadAllText(site.Combine(page)), StringComparison.Ordinal);
+        if (mainRoot != "docs") File.Delete(site.Combine(List));
+    }
+
     private static async Task<string> Execute(InstallOperationWorkspace site, params string[] arguments)
     {
         var result = await CliHostCapture.RunAsync(arguments, site.PhysicalPath);

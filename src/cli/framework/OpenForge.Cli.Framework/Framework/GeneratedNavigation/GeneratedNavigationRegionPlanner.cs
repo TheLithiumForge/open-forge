@@ -205,11 +205,9 @@ internal sealed class GeneratedNavigationRegionPlanner
             .ToArray();
     }
 
-    internal static bool IsRegionSource(SourceLogicalSource source)
-    {
-        return source.Base.Form == SourceDocumentForm.Loader
-            || SourceFormClassifier.IsEntrypoint(source.Base.Form);
-    }
+    internal static bool IsRegionSource(SourceLogicalSource source) => IsRegionForm(source.Base.Form);
+
+    internal static bool IsRegionForm(SourceDocumentForm form) => form == SourceDocumentForm.Loader || SourceFormClassifier.IsEntrypoint(form);
 
     private static GeneratedNavigationProjectionStage<IReadOnlyList<SourceLogicalSource>> ReadChildren(
         GeneratedNavigationProjectionRequest request,
