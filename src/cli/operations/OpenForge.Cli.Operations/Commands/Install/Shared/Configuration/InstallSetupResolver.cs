@@ -28,7 +28,7 @@ internal sealed class InstallSetupResolver(PhysicalPathResolver paths, InstallSe
             : await new InstallLayoutPlanner(paths).ReadAsync(request, token).ConfigureAwait(false);
         if (selection?.Boundary is { } layoutBoundary) return Stopped(layoutBoundary.Code, layoutBoundary.Cause);
         var layoutRead = selection?.Observation ?? await new WorkspaceLayoutReader(paths).ReadAsync(request.Workspace, token).ConfigureAwait(false);
-        var settings = layoutRead.Settings;
+        var settings = layoutRead.Settings.ForEdit();
         if (layoutRead.Layout is not { } layout)
             return Stopped(settings.State == WorkspaceSettingsReadState.Invalid ? InstallFindingCode.InvalidInput : InstallFindingCode.LifecycleUnavailable,
                 settings.Cause ?? "Workspace layout is unavailable for setup selection.");

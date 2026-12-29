@@ -8,14 +8,14 @@ import { reportFailure, run } from "./process.ts";
 import { readOptions } from "./options.ts";
 import { repositoryRoot } from "./repository.ts";
 import { committedVersion } from "./version.ts";
-import { deliveryDirectory, hostRuntime, nativeDirectory } from "./layout.ts";
+import { deliveryDirectory, hostRuntime, nativeDirectory, ThirdPartyNotices } from "./layout.ts";
 import { hashArtifact } from "./manifest.ts";
 import { removeOutputs, resetOutput } from "./output.ts";
 import { packNpmPackages } from "./npm/pack-packages.ts";
 import { testInstalledNative } from "./npm/__tests__/installed-native.ts";
 import { runStage } from "./stage.ts";
 import { recordWrapper } from "./npm/wrapper-artifact.ts";
-import { hostWheel } from "./pypi/wheel.ts";
+import { hostWheel, sourceLicenses } from "./pypi/wheel.ts";
 import { pythonVersion } from "./pypi/version.ts";
 import { smokeAliases } from "./aliases/smoke.ts";
 
@@ -36,8 +36,9 @@ export function pack(root: string, rid: SupportedRuntime, skipTests = false, tar
   copyFileSync(join(root, native), join(portable, platform.nativeFileName));
   chmodSync(join(portable, platform.nativeFileName), 0o755);
   copyFileSync(join(root, "LICENSE"), join(portable, "LICENSE"));
+  copyFileSync(join(root, ThirdPartyNotices), join(portable, ThirdPartyNotices));
   const archive = `open-forge-${manifest.version}-${rid}.tar.gz`;
-  run("tar", ["-czf", join(output, archive), "-C", portable, platform.nativeFileName, "LICENSE"], root);
+  run("tar", ["-czf", join(output, archive), "-C", portable, platform.nativeFileName, "LICENSE", ThirdPartyNotices], root);
   const packages = runStage("Create npm tarballs", () =>
     packNpmPackages({
       repositoryRoot: root,
@@ -50,7 +51,7 @@ export function pack(root: string, rid: SupportedRuntime, skipTests = false, tar
       compiledLauncher: join(directory, "build/launcher"),
     }),
   );
-  const wheel = hostWheel(manifest.version, rid, readFileSync(packages.stagedNative), readFileSync(join(root, "LICENSE")));
+  const wheel = hostWheel(manifest.version, rid, readFileSync(packages.stagedNative), sourceLicenses(root));
   writeFileSync(join(output, wheel.name), wheel.bytes);
   if (!skipTests)
     runStage("Test installed npm package", () =>

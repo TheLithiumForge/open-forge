@@ -23,6 +23,9 @@ internal static class DoctorText
     // @OpenForgeText doctor.title.settings-version-unknown
     internal static string TitleSettingsVersionUnknown() => "Workspace settings version is not recognized";
 
+    // @OpenForgeText doctor.title.setting-repeated
+    internal static string TitleSettingRepeated() => "Workspace setting is in the file more than once";
+
     // @OpenForgeText doctor.title.link-ignore-path-missing
     internal static string TitleLinkIgnorePathMissing() => "Ignored link path is missing";
 

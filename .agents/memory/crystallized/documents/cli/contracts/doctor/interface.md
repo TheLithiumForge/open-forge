@@ -314,6 +314,13 @@ An unrecognized settings version produces one informational
 It has no action and doesn't reduce coverage or raise the status. Doctor
 still uses the keys it understands, including link exclusions.
 
+A setting that is in the file more than once produces one
+`workspace.setting-repeated` warning for each name. Its title is
+`Workspace setting is in the file more than once`. Its exact explanation is
+`open-forge.json contains "<name>" more than once. Combine them into one.`
+It doesn't reduce coverage. Doctor uses the last value, as [every reading command
+does](../shared/workspace-permissions/interface.md#authored-settings).
+
 Doctor checks [comment links](../shared/source-references/interface.md#comment-links)
 in eligible workspace files. Missing paths and fragments keep their existing
 finding kinds. Git file moves, heading changes, section content matches and
@@ -362,6 +369,7 @@ trigger findings or gate diagnosis.
 | `workspace.path-invalid`                  | A discovered or referenced path is malformed for its declared source kind.                                                                                                      | `blocked-repair`; correct the path or retain the finding as manual evidence.                                |
 | `workspace.link-ignore-path-missing`      | An authored link-scope entry names a path that no longer exists.                                                                                                                | `manual-decision`; remove or update the entry in `.agents/open-forge.json`.                                 |
 | `workspace.settings-version-unknown`      | Authored settings declare an unrecognized schema version.                                                                                                                       | `informational`; continue with understood settings keys, without an action or elevated status.              |
+| `workspace.setting-repeated`              | A setting is in the settings file more than once, as a merge can leave it.                                                                                                      | `manual-decision`; combine its values in `.agents/open-forge.json`.                                         |
 | `workspace.path-containment`              | A path leaves the selected workspace or cannot prove containment.                                                                                                               | `blocked-repair`; no outside path is selected.                                                              |
 | `workspace.physical-alias`                | Distinct path spellings or physical identities alias one another in a way that makes source identity unsafe.                                                                    | `blocked-repair`; resolve the physical identity ambiguity.                                                  |
 | `workspace.frontmatter-malformed`         | Frontmatter cannot be parsed for the required source; affected source coverage is `incomplete` when safe facts remain and `blocked` when a safe boundary cannot be established. | `manual-decision`; correct authored metadata without inventing a value.                                     |

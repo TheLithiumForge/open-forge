@@ -136,7 +136,7 @@ internal sealed class ExtensionRemoveOperation(
         {
             var cause = failure == ExtensionPermissionFailure.Interrupted
                 ? "Extension remove was cancelled. Nothing was changed."
-                : "The requested Extension destinations require shared permission in .agents/open-forge.json; use --allow-path <path> to record a grant.";
+                : permission.Observation?.Cause ?? "The requested Extension destinations require shared permission in .agents/open-forge.json; use --allow-path <path> to record a grant.";
             return ExtensionRemoveResultFactory.PlanBoundary(plan, build.Result, ExtensionRemoveDefinitions.ReadPermissionFinding(failure),
                 cause) with
             { Permissions = permission.Result };

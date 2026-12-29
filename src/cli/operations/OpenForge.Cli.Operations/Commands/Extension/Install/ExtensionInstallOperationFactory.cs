@@ -191,7 +191,7 @@ internal sealed class ExtensionInstallOperation(
         {
             var cause = failure == ExtensionPermissionFailure.Interrupted
                 ? "Extension install was cancelled. Nothing was changed."
-                : "The requested Extension destinations require shared permission in .agents/open-forge.json; use --allow-path <path> to record a grant.";
+                : permission.Observation?.Cause ?? "The requested Extension destinations require shared permission in .agents/open-forge.json; use --allow-path <path> to record a grant.";
             return ExtensionInstallResultFactory.PlanBoundary(plan,
                 new(ExtensionInstallDefinitions.ReadPermissionFinding(failure), cause), permission.Result);
         }

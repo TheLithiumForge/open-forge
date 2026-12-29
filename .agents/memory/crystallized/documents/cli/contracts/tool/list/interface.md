@@ -38,7 +38,7 @@ JSON always carries every fact for every tool: ID, name, category, purpose, meth
 
 | Code | Meaning |
 | --- | --- |
-| `tool-list.settings-unavailable` | Fix `.agents/open-forge.json`, which can't be read or parsed (warning) |
+| `tool-list.settings-unavailable` | Fix `.agents/open-forge.json`. It can't be read or parsed, or it contains `tools` twice (warning) |
 | `tool-list.integration-conflict` | Fix the named tool file. Open Forge left it unchanged (warning) |
 | `tool-list.invalid-input` | Correct the named operand or option |
 | `tool-list.interrupted` | The command was cancelled. Nothing more ran or changed |

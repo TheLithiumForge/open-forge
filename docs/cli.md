@@ -1834,7 +1834,7 @@ are in `.agents/open-forge.json`. Framework and Extension records share the lock
 but remain independent command domains.
 
 The settings key `frontmatter` accepts `root` or `scoped`. A missing key means
-scoped, and unsupported values are invalid settings. New settings use `schemaVersion` 6. Unrelated rewrites preserve existing declarations. Each key can be in the file only once. If a merge leaves one in twice, commands that need the settings stop and name it, so combine both values into one. The optional `mainRoot` names the context folder, with absence meaning `.agents`. The default value is not inserted:
+scoped, and unsupported values are invalid settings. New settings use `schemaVersion` 6. Unrelated rewrites preserve existing declarations. If a merge leaves a key in the file twice, Open Forge reads the last value. Commands that would rewrite the file stop and name the key, because they would lose one of the values. `open-forge doctor` names it too. The optional `mainRoot` names the context folder, with absence meaning `.agents`. The default value is not inserted:
 
 ```json
 {

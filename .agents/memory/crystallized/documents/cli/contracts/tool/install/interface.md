@@ -69,7 +69,7 @@ The [common Interface](../interface.md) defines consent and result coordinates.
 | --- | --- |
 | `tool-install.invalid-input` | Correct the named operand or option |
 | `tool-install.unknown-tool` | Use an ID from `tool list` |
-| `tool-install.settings-unavailable` | Fix `.agents/open-forge.json`, which can't be read or parsed |
+| `tool-install.settings-unavailable` | Fix `.agents/open-forge.json`. It can't be read or parsed, or it contains a setting twice |
 | `tool-install.open-forge-missing` | Run `open-forge install` first. Install records the tool in `.agents/open-forge.json` |
 | `tool-install.network-folder` | Map the network folder to a drive letter and run the command from there. Nothing ran |
 | `tool-install.integration-conflict` | Fix the named tool file. Open Forge left it unchanged |
