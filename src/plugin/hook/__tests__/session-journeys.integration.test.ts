@@ -145,11 +145,20 @@ journey("a file touched in another workspace brings its rules, without that work
   assert.ok(visit.includes(api) && visit.includes("- .agents/directives/team.md"), visit);
 });
 
-journey("a session that starts outside the project is told about the loader too, because the harness didn't load it", (session) => {
+journey("a session that starts beside the project gets the loader too, after the rules, because the harness didn't load it", (session) => {
   const shop = session.workspace("shop");
-  assert.equal(session.start(session.folder), "");
+  const beside = join(session.folder, "beside");
+  assert.equal(session.start(beside), "");
+  const arrival = session.read(beside, join(shop, "src/a.ts"));
+  assert.ok(arrival.includes(teamRule) && arrival.indexOf(teamRule) < arrival.indexOf("# Loader"), arrival);
+});
+
+journey("a session that starts above the project doesn't get the loader twice, because Claude Code loads it when it opens a file there", (session) => {
+  const shop = session.workspace("shop");
+  session.start(session.folder);
   const arrival = session.read(session.folder, join(shop, "src/a.ts"));
-  assert.ok(arrival.indexOf(teamRule) < arrival.indexOf("# Loader"), arrival);
+  assert.equal(count(arrival, teamRule), 1);
+  assert.equal(count(arrival, "# Loader"), 0);
 });
 
 journey("an Explore agent gets the rules even when AGENTS.md and the loader fill a message", (session) => {

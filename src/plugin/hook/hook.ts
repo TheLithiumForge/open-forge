@@ -2,24 +2,16 @@ import { claudeFile, nativelyLoadedPaths, readsInstructionFiles } from "../conte
 import { openForgeCli, type OpenForgeCli } from "../context/open-forge-cli.ts";
 import { isWorkspaceFile, readWorkspaceFile } from "../context/source-files.ts";
 import { SessionSource } from "../events/session-start.ts";
+import { toolFile } from "../events/tool-paths.ts";
 import type { Workspace } from "../events/workspace.ts";
-import { parseHarness, parsePluginEvent, PluginEvent, type Harness } from "../harness.ts";
+import { Harness, parseHarness, parsePluginEvent, PluginEvent } from "../harness.ts";
 import { queueNotices, takePending, type Ledger } from "../ledger/ledger.ts";
 import { ledgerFile, ledgerFolder, loadSession, pruneLedgers, saveSession } from "../ledger/ledger-store.ts";
-import {
-  emptySession,
-  isReadElsewhere,
-  isStartingWorkspace,
-  ledgerFor,
-  onlyWorkspace,
-  outsideWorkspaces,
-  withLedger,
-  workspaceKey,
-  type SessionRecord,
-} from "../ledger/session-record.ts";
+import { emptySession, isReadElsewhere, ledgerFor, onlyWorkspace, withLedger, type SessionRecord } from "../ledger/session-record.ts";
 import { fitNotices } from "../notices/fit-notices.ts";
 import { messageSize } from "../notices/message-size.ts";
 import { elsewhereNotice, joinNotices, noticeSeparator } from "../notices/notice-text.ts";
+import { isAtOrBelow } from "../workspace-path.ts";
 import { ContextBudget, deliversContext } from "./delivery.ts";
 import { eventPlaces, type EventPlace } from "./event-places.ts";
 import { parseHookInput, type HookInput } from "./hook-input.ts";
@@ -50,10 +42,25 @@ async function readStdin(): Promise<string> {
   return Buffer.concat(chunks).toString("utf8");
 }
 
+/**
+ * Whether the harness gave the agent this workspace's own instruction files. It
+ * loads them in the workspace where the session starts. Claude Code also loads
+ * those of a project below that folder once a file tool opens something there.
+ */
+function hasInstructionFiles(harness: Harness, { layout, visited, tools }: EventPlace, { startedIn }: SessionRecord, subagentType: string | undefined): boolean {
+  if (visited || !readsInstructionFiles(harness, subagentType)) {
+    return false;
+  }
+  if (startedIn === null || isAtOrBelow(startedIn, layout.directory)) {
+    return true;
+  }
+  return harness === Harness.claude && isAtOrBelow(layout.directory, startedIn) && tools.some((tool) => toolFile(tool) !== undefined);
+}
+
 function openWorkspace(harness: Harness, place: EventPlace, session: SessionRecord, subagentType: string | undefined, cli: OpenForgeCli): Workspace {
   const { directory, sourceFolders } = place.layout;
   const instructionFiles = nativelyLoadedPaths(harness, readWorkspaceFile(directory, claudeFile));
-  const areLoaded = !place.visited && isStartingWorkspace(session, directory) && readsInstructionFiles(harness, subagentType);
+  const areLoaded = hasInstructionFiles(harness, place, session, subagentType);
   return {
     directory,
     sourceFolders,
@@ -111,7 +118,7 @@ function sessionFiles(folder: string | undefined, input: HookInput, event: Plugi
 }
 
 /** The session as a start leaves it: new, emptied by a clear or a compaction, or continued with everything it read. */
-function sessionAtStart(session: SessionRecord | undefined, source: string | undefined, directory: string | undefined): SessionRecord {
+function sessionAtStart(session: SessionRecord | undefined, { source, cwd }: HookInput, directory: string | undefined): SessionRecord {
   switch (source) {
     case SessionSource.resume:
     case SessionSource.fork:
@@ -120,7 +127,7 @@ function sessionAtStart(session: SessionRecord | undefined, source: string | und
     case SessionSource.compact:
       return onlyWorkspace(session ?? emptySession(), directory);
     default:
-      return emptySession(directory === undefined ? outsideWorkspaces : workspaceKey(directory));
+      return emptySession(cwd);
   }
 }
 
@@ -133,7 +140,7 @@ function handle(harness: Harness, event: PluginEvent, stdin: string): string {
   const folder = ledgerFolder(process.env);
   const files = sessionFiles(folder, input, event);
   const loaded = files.read === undefined ? undefined : loadSession(files.read);
-  const session = event === PluginEvent.sessionStart ? sessionAtStart(loaded, input.source, places[0]?.layout.directory) : (loaded ?? emptySession());
+  const session = event === PluginEvent.sessionStart ? sessionAtStart(loaded, input, places[0]?.layout.directory) : (loaded ?? emptySession());
   if (places.length === 0 && event !== PluginEvent.sessionStart) {
     return "";
   }

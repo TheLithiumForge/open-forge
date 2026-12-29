@@ -2,8 +2,6 @@ import { windowsPlatform } from "../workspace-path.ts";
 import type { HashedSource, Ledger } from "./ledger.ts";
 
 export const sessionSchemaVersion = 5;
-/** `startedIn` for a session that started in a folder outside every workspace. */
-export const outsideWorkspaces = "";
 
 /**
  * The plugin's record of one session. A session can work in several
@@ -12,7 +10,7 @@ export const outsideWorkspaces = "";
  */
 export type SessionRecord = {
   readonly schemaVersion: typeof sessionSchemaVersion;
-  /** The workspace the session started in, or null when the plugin didn't see the start. */
+  /** The folder the session started in, or null when the plugin didn't see the start. */
   readonly startedIn: string | null;
   readonly workspaces: Readonly<Record<string, Ledger>>;
   /** The time until which tool calls leave a failed CLI alone, or zero while it works. */
@@ -41,11 +39,6 @@ export function onlyWorkspace(session: SessionRecord, directory: string | undefi
   const ledger = directory === undefined ? undefined : ledgerFor(session, directory);
   const emptied = { ...session, workspaces: {} };
   return directory === undefined || ledger === undefined ? emptied : withLedger(emptied, directory, ledger);
-}
-
-/** Whether the harness loaded this workspace's own instruction files. It does so only where the session started. */
-export function isStartingWorkspace(session: SessionRecord, directory: string): boolean {
-  return session.startedIn === null || session.startedIn === workspaceKey(directory);
 }
 
 /**
