@@ -130,7 +130,8 @@ internal sealed class DoctorMaintenanceReader(RenameEvidenceReader renames, Func
             if (states[index] is { } state) eligibility[path] = state;
             if (malformed[index] is { } cause) malformedMetadata[path] = cause;
         }
-        var eligible = routes.Sources.Where((source, index) => policyAvailable && states[index] == RoutedMetadataEligibility.Eligible).ToArray();
+        var eligible = routes.Sources.Where((source, index) => policyAvailable
+            && (states[index] == RoutedMetadataEligibility.Eligible || _metadata.IsListedLink(catalogue, source.Source, context))).ToArray();
         var discovery = new RouteScaffoldChainDiscovery().Discover(new()
         {
             Catalogue = catalogue,

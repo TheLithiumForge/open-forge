@@ -85,7 +85,8 @@ separate checks.
 Within a registered outside directory, use generic `Workspace` defaults. Keep
 permission to read metadata and maintain bounded `Entries` separate from
 permission to complete fields. Neither file-only inclusion nor an authored
-link leaving the tree allows maintenance.
+link leaving the tree allows maintenance. A page that is itself a link is read
+for its row only, so the file behind it can be anywhere in the workspace.
 
 ## Route Sharing
 

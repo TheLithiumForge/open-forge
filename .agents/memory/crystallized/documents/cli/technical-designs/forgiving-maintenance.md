@@ -93,6 +93,8 @@ Index and Repair keep readonly metadata acquisition and bounded Entries maintena
 | Excluded files, directories, categories or private contents in `framework.gitIgnoredRoutes` | Removal and sharing intent remain effective. The shared entrypoint may still receive its ordinary generated Entries update |
 | Filesystem links, reparse leaves, unsafe aliases and Library projections                    | Ordinary writes may not follow a separately owned leaf                                                                     |
 
+A page that is itself a link, in a folder that is no link, is listed like any other page. Its row uses its description, or else its first heading or its file name, and its folder gets a catalogue when it has none. Index never completes it, never warns about its metadata and never writes through the link, because the file behind it belongs to another place. This includes the links that a Library makes. A folder that is a link authorizes no snapshot and no new chain.
+
 Use existing settings exclusion and route-sharing evaluators. Do not add a global Gitignore interpretation to Index. The existing recorded private-route policy excludes those contents even without Git. A generally Git-ignored file outside that policy retains today's eligibility. Rename evidence never reads ignored private candidates. No-Git operation keeps ordinary Index available.
 
 ### Derivation

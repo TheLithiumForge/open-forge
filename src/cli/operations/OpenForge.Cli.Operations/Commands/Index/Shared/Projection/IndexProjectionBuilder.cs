@@ -129,7 +129,8 @@ internal sealed class IndexProjectionBuilder
                 var documentFacts = childDocument.ReadDocument();
                 var metadataFacts = _metadataParser.Parse(documentFacts, child.Base.Form);
                 metadata.Add(child.Identity.CanonicalBasePath, new GeneratedNavigationMetadata(child, metadataFacts));
-                if (metadataFacts.State != SourceAuthoredMetadataState.Complete && metadataFacts.FrameworkMetadata?.HasUnusableField != true)
+                if (metadataFacts.State != SourceAuthoredMetadataState.Complete && metadataFacts.FrameworkMetadata?.HasUnusableField != true
+                    && !(metadataFacts.State == SourceAuthoredMetadataState.Missing && context.Formation.Catalogue.IsLinked(child)))
                 {
                     var unclosed = documentFacts.Frontmatter.State == MarkdownFrontmatterState.Unavailable;
                     var missing = metadataFacts.State is SourceAuthoredMetadataState.Missing or SourceAuthoredMetadataState.NotApplicable;
@@ -370,7 +371,8 @@ internal sealed class IndexProjectionBuilder
             try
             {
                 var snapshot = await new SourceDocumentSnapshotReader().ReadAsync(context.Reader.Workspace, verification, cancellationToken).ConfigureAwait(false);
-                readExpectations.Add(snapshot.Expectation);
+                // A page behind a link gives its row a name and nothing else, so a later change to it doesn't stop the run.
+                if (!context.Formation.Catalogue.IsLinked(source)) readExpectations.Add(snapshot.Expectation);
                 return IndexProjectionDocumentAcquisition.Complete(_markdownParser.Parse(Encoding.UTF8.GetString(snapshot.Bytes.AsSpan())));
             }
             catch (DecoderFallbackException)

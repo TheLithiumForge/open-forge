@@ -177,6 +177,70 @@ public sealed class IndexReadmeIntegrationTests
         }
     }
 
+    [Theory(DisplayName = "A README that is a link is listed by its title and never written through")]
+    [InlineData("docs", ""), InlineData(WorkspaceLayout.DefaultMainRoot, "/patterns")]
+    public async Task LinkedReadme(string root, string category)
+    {
+        using var site = InstallOperationWorkspace.Create("readme-link");
+        const string package = "packages/tool/README.md";
+        var folder = root + category + "/tool";
+        site.WriteText(package, Original);
+        site.WriteText(root + category + "/own.md", "# Own page\n");
+        site.CreateDirectory(folder);
+        var link = site.Combine(folder + "/README.md");
+        File.CreateSymbolicLink(link, Path.GetRelativePath(site.Combine(folder), site.Combine(package)));
+        await Execute(site, "install", "--automatic");
+        if (category.Length == 0) await Execute(site, "route", "include", root);
+        await Execute(site, "index");
+        var catalogue = WorkspaceRoutePath.CanonicalEntrypointPath(folder);
+        Assert.Contains("- [Team notes](README.md)", File.ReadAllText(site.Combine(catalogue)), StringComparison.Ordinal);
+        Assert.Contains("(own.md)", File.ReadAllText(site.Combine(WorkspaceRoutePath.CanonicalEntrypointPath(root + category))), StringComparison.Ordinal);
+        Assert.Equal(Original, File.ReadAllText(site.Combine(package)));
+        Assert.NotNull(new FileInfo(link).LinkTarget);
+        var indexed = site.SnapshotHashes();
+        await Execute(site, "index");
+        await Execute(site, "doctor");
+        Assert.Equal(indexed, site.SnapshotHashes());
+        File.Delete(link);
+        File.Delete(site.Combine(catalogue));
+        if (category.Length == 0) File.Delete(site.Combine(WorkspaceRoutePath.CanonicalEntrypointPath(root)));
+    }
+
+    [Theory(DisplayName = "A Library brings its READMEs along, into the context folder and into a registered folder")]
+    [InlineData(WorkspaceLayout.DefaultMainRoot + "/patterns/shared"), InlineData("docs/shared")]
+    public async Task LibraryWithReadmes(string destination)
+    {
+        using var site = InstallOperationWorkspace.Create("readme-library");
+        const string source = "vendor/shared";
+        string[] names = ["README.md", "tips/README.md", "tips/one.md"];
+        foreach (var name in names) site.WriteText($"{source}/{name}", $"# Title of {name}\n");
+        site.WriteText("docs/README.md", Original);
+        await Execute(site, "install", "--automatic");
+        await Execute(site, "route", "include", "docs");
+        await Execute(site, "library", "attach", "shared", source, "--to", destination, "--allow-path", "docs", "--automatic");
+        await Execute(site, "index");
+        await Execute(site, "library", "inspect", "shared");
+        await Execute(site, "library", "sync", "shared", "--automatic");
+        await Execute(site, "doctor");
+        foreach (var name in names)
+        {
+            Assert.NotNull(new FileInfo(site.Combine($"{destination}/{name}")).LinkTarget);
+            Assert.Equal($"# Title of {name}\n", File.ReadAllText(site.Combine($"{source}/{name}")));
+        }
+        Assert.Contains("- [Title of README.md](README.md)", File.ReadAllText(site.Combine(destination + "/_shared.md")), StringComparison.Ordinal);
+        await Execute(site, "library", "detach", "shared", "--automatic");
+        Assert.All(names, name => Assert.False(File.Exists(site.Combine($"{destination}/{name}"))));
+        Assert.All(names, name => Assert.Equal($"# Title of {name}\n", File.ReadAllText(site.Combine($"{source}/{name}"))));
+        Directory.Delete(site.Combine(destination), recursive: true);
+    }
+
+    private static async Task Execute(InstallOperationWorkspace site, params string[] arguments)
+    {
+        var result = await CliHostCapture.RunAsync(arguments, site.PhysicalPath);
+        Assert.True(result.ExitCode == 0, string.Join(' ', arguments) + "\n" + result.Error + result.Output);
+        if (arguments[0] == "doctor") Assert.Contains("No problems found.", result.Output, StringComparison.Ordinal);
+    }
+
     private static (string Destination, string Description) SingleRow(RouteInclusionWorkspace site, string path)
     {
         var document = new MarkdownDocumentParser().Parse(site.Read(path));

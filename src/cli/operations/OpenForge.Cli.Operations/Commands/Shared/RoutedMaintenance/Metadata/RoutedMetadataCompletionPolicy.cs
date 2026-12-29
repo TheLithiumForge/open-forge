@@ -5,6 +5,7 @@ using OpenForge.Cli.Core.Framework.Ownership;
 using OpenForge.Cli.Core.Framework.Settings.Shared.Planning;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
+using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Sharing;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 
@@ -49,6 +50,11 @@ internal sealed class RoutedMetadataCompletionPolicy
             return RoutedMetadataEligibility.UnsupportedForm;
         return ReferenceProtection(path, context);
     }
+
+    /// <summary>A page behind a link is never changed, but it's listed, so its folder needs a catalogue like any other.</summary>
+    internal bool IsListedLink(SourceCatalogue catalogue, SourceLogicalSource source, RoutedMetadataPolicyContext context)
+        => source.Base.Form == SourceDocumentForm.Markdown && catalogue.IsLinked(source)
+            && Protection(source.Identity.CanonicalBasePath, context) is RoutedMetadataEligibility.Eligible or RoutedMetadataEligibility.LibraryProjection;
 
     internal RoutedMetadataEligibility ReferenceProtection(string path, RoutedMetadataPolicyContext context)
     {

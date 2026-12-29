@@ -309,8 +309,8 @@ internal sealed class GeneratedNavigationRegionPlanner
             var complete = metadata.State == SourceAuthoredMetadataState.Complete;
             var description = MarkdownEntryRowFormatter.ToOneLine((complete ? metadata.Description : metadata.ObservedDescription) ?? string.Empty);
             if (description.Length == 0)
-                description = metadata.FrameworkMetadata?.HasUnusableField == true
-                    ? FrameworkMetadataDescriptionDeriver.ReadFileName(child.Identity.CanonicalBasePath) : child.Identity.AutomaticId;
+                description = metadata.FrameworkMetadata?.HasUnusableField == true || request.Formation.Catalogue.IsLinked(child)
+                    ? metadata.Title ?? FrameworkMetadataDescriptionDeriver.ReadFileName(child.Identity.CanonicalBasePath) : child.Identity.AutomaticId;
             var applyTo = metadata.ApplyTo.Patterns;
             var tags = complete ? metadata.Tags : metadata.ObservedTags;
             if (complete && child.Base.Form == SourceDocumentForm.Skill) tags = ["Skill"];
