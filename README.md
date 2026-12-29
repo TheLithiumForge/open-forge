@@ -48,7 +48,7 @@ You can use Open Forge without the CLI, because you can edit the files yourself.
 Your context stays in plain files you can take with you:
 
 - Markdown - the Framework is Markdown in your repository, with no database and no runtime.
-- Any agent tool - it works with every tool that reads `AGENTS.md` or `CLAUDE.md`, with nothing specific to one vendor.
+- Any agent tool - it works with every tool that reads `AGENTS.md` or `CLAUDE.md`. For Claude Code, Codex and GitHub Copilot, an optional [plugin](https://thelithiumforge.github.io/open-forge/docs/plugin) brings the right files without the agent looking for them.
 - [Export](docs/cli.md#export) - `export <folder>` writes a clean copy of the project, and the project itself doesn't change. It can also turn your documents into plain Markdown.
 - [Uninstall](docs/cli.md#uninstall) - `uninstall` removes what Open Forge installed. Files you wrote stay, and so do installed files you edited.
 - [MIT license](#license) - you can use, change and share Open Forge, including in commercial work.
