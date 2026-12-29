@@ -20,6 +20,9 @@ internal sealed record StripRemovalInput
     // The exact Entries rows that are Open Forge's own, by catalogue path.
     public required ILookup<string, string> GeneratedRows { get; init; }
 
+    // The files an export copies, or null when the whole workspace counts.
+    public IReadOnlySet<string>? Files { get; init; }
+
     // Reads one canonical workspace path as an exact snapshot, or null when it cannot be read safely.
     public required Func<string, CancellationToken, ValueTask<FileStateSnapshot?>> Read { get; init; }
 }

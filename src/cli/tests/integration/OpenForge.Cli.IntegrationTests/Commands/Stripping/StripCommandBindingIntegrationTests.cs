@@ -3,6 +3,7 @@ using OpenForge.Cli.Core.Commands.Stripping;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
 using OpenForge.Cli.Core.Commands.Uninstall;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
+using OpenForge.Cli.Core.Framework.Workspace.Shared.Runtime;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.Hosting;
 using OpenForge.Cli.IntegrationTests.Commands.Shared.Snapshots;
@@ -71,16 +72,19 @@ public sealed class StripCommandBindingIntegrationTests
         Assert.Equal(before, workspace.SnapshotHashes());
     }
 
-    // The project folder itself, a folder that holds it and a file are never destinations.
-    [Theory(DisplayName = "Export refuses the project, a folder that holds it and a file as its destination"), Trait("Feature", "export"), Trait("Evidence", "Integration")]
+    // The project folder itself, a folder that holds it, a file and the folders of Git and Open Forge are never destinations.
+    [Theory(DisplayName = "Export refuses the project, a folder that holds it, a file and the data folders of Git and Open Forge as its destination"), Trait("Feature", "export"), Trait("Evidence", "Integration")]
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
     public async Task ExportRefusesDestination(int refused)
     {
         using var workspace = StripIntegrationWorkspace.Create("export-destination-refused");
         workspace.Write(Moved, Document);
-        string[] destinations = [workspace.Path, Path.GetDirectoryName(workspace.Path)!, workspace.Combine(Moved)];
+        string[] destinations = [workspace.Path, Path.GetDirectoryName(workspace.Path)!, workspace.Combine(Moved),
+            workspace.Combine(WorkspaceLayoutNames.GitMetadataDirectoryName + "/copy"), workspace.Combine(WorkspaceRuntimePaths.DirectoryName + "/copy")];
         var before = workspace.SnapshotHashes();
 
         var completion = await workspace.RunAsync([ExportDefinitions.CommandIdentity, destinations[refused]]);

@@ -43,7 +43,7 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
         foreach (var target in await ReadTargetsAsync(input.LayoutRead, cancellationToken).ConfigureAwait(false))
         {
             var named = selection.IsNamed(target.Path);
-            if (!selection.SkipsLink(target.Path))
+            if (!selection.SkipsLink(target.Path) && IsCopied(input, target.Path))
             {
                 await SelectAsync(input, target, named, selection, cancellationToken).ConfigureAwait(false);
             }
@@ -63,7 +63,7 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
 
         foreach (var path in owned ? [SettingsPath, OwnershipPath] : Array.Empty<string>())
         {
-            if (selection.SkipsLink(path)) continue;
+            if (selection.SkipsLink(path) || !IsCopied(input, path)) continue;
             var snapshot = await input.Read(path, cancellationToken).ConfigureAwait(false);
             if (snapshot is null)
             {
@@ -200,6 +200,9 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
             }
         }
     }
+
+    // Uninstall covers every target. An export only decides about the files it would copy.
+    private static bool IsCopied(StripRemovalInput input, string path) => input.Files is null || input.Files.Contains(path);
 
     private static string SettingsPath => WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.SettingsFileName;
 

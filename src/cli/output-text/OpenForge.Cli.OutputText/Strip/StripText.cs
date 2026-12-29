@@ -22,6 +22,7 @@ internal static class StripText
         "entrypoint-kept" => "Entrypoint kept",
         "flatten-collision" => "Flattened names collide",
         "linked-file-skipped" => "Link left unchanged",
+        "nested-repository-skipped" => "Repository left out",
         "target-changed" => "File changed after the preview",
         "target-changed-during-apply" => "File changed while writing",
         "confirmation-required" => "Confirmation is required",

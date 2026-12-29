@@ -4,6 +4,7 @@ using OpenForge.Cli.Core.Commands.Stripping;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
+using OpenForge.Cli.Core.Commands.Stripping.Shared.Planning;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.Core.Shell.Pipeline.Models.Operation;
@@ -30,16 +31,11 @@ internal sealed class ExportOperation(ExportFileList files)
             { Destination = destination };
         }
 
-        var built = await new StripPlanBuilder(_resolver).BuildAsync(request, token).ConfigureAwait(false);
-        if (built.Plan is not { } plan)
-        {
-            return (built.Stopped ?? throw new InvalidOperationException("A stopped plan needs its result.")) with { Destination = destination };
-        }
-
-        ExportCopy? listed;
+        // The copy's files come first, so a file Git ignores can't shape or stop the plan.
+        ExportSelection? listed;
         try
         {
-            listed = await ExportCopyPlanner.PlanAsync(plan, root, destination, files, token).ConfigureAwait(false);
+            listed = await ExportCopyPlanner.SelectAsync(root, destination, files, token).ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -48,21 +44,30 @@ internal sealed class ExportOperation(ExportFileList files)
             { Destination = destination };
         }
 
-        if (listed is not { } copy)
+        if (listed is not { } selection)
         {
             return StripResultFactory.Stop(request, CliSemanticStatus.Blocked,
                 StripResultFactory.Error(StripFindingCode.WorkspaceUnavailable, "The project's files cannot be listed.")) with
             { Destination = destination };
         }
 
+        var built = await new StripPlanBuilder(_resolver).BuildAsync(request, token, selection.Files).ConfigureAwait(false);
+        if (built.Plan is not { } plan)
+        {
+            return (built.Stopped ?? throw new InvalidOperationException("A stopped plan needs its result.")) with { Destination = destination };
+        }
+
+        var copy = ExportCopyPlanner.Plan(plan, selection);
         var linkedDocuments = plan.Findings.Where(finding => finding.Code == StripFindingCode.LinkedFileSkipped).Select(finding => finding.Path).ToHashSet(StringComparer.Ordinal);
         var result = StripResultFactory.Preview(plan) with
         {
             Plan = copy.Entries,
             Destination = destination,
             Copied = copy.Files.Count(file => file.Bytes is null),
-            Findings = [.. plan.Findings, .. copy.Linked.Where(path => !linkedDocuments.Contains(path))
-                .Select(path => StripResultFactory.SkippedLink(request.Command, path))],
+            Findings = [.. plan.Findings,
+                .. selection.Linked.Where(path => !linkedDocuments.Contains(path)).Select(path => StripResultFactory.SkippedLink(request.Command, path)),
+                .. selection.Repositories.Select(path => StripResultFactory.Info(StripFindingCode.NestedRepositorySkipped,
+                    $"'{path}' is a Git repository of its own and was left out of the copy.", path))],
             Verified = false,
             Next = null,
         };
@@ -120,6 +125,11 @@ internal sealed class ExportOperation(ExportFileList files)
         if (string.Equals(folder, project, comparison) || project.StartsWith(folder + Path.DirectorySeparatorChar, comparison))
         {
             return $"'{destination}' holds the project. Choose a new or empty folder outside it.";
+        }
+
+        if (Path.GetRelativePath(project, folder).Split(Path.DirectorySeparatorChar).Any(StripDocumentInventory.IsSkippedDirectory))
+        {
+            return $"'{destination}' is where Git or Open Forge keeps its own data. Choose a new or empty folder, ideally outside the project.";
         }
 
         return Directory.Exists(destination) && Directory.EnumerateFileSystemEntries(destination).Any()

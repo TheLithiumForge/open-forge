@@ -21,7 +21,8 @@ internal static class WorkspaceFileList
     }
 
     // Export: the same list, except that a Git work tree needs Git's own list. The walk misses Git's exclude files, so
-    // when Git metadata is at or above the root and Git cannot list the files, export has no list.
+    // when Git metadata is at or above the root and Git cannot list the files, export has no list. Git also lists a
+    // nested repository as one folder, so the walk adds the ones it passed over.
     internal static ValueTask<IReadOnlyList<string>?> ReadForExportAsync(string workspaceRoot, CancellationToken cancellationToken)
         => ReadForExportAsync(new RouteInspectGitFileEnumerator(), workspaceRoot, cancellationToken);
 
@@ -34,7 +35,7 @@ internal static class WorkspaceFileList
             return null;
         }
 
-        return files.Paths;
+        return [.. files.Paths, .. files.NestedRepositories];
     }
 
     private static bool HasGitMetadata(string workspaceRoot)

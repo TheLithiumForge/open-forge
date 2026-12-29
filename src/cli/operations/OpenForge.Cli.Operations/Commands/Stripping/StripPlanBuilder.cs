@@ -31,7 +31,8 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
 
     private readonly StripFileReader _files = new(resolver);
 
-    internal async ValueTask<StripPlanBuild> BuildAsync(StripRequest request, CancellationToken token)
+    // The files are the ones an export copies. Nothing outside them can shape or stop the plan. Null plans the whole workspace.
+    internal async ValueTask<StripPlanBuild> BuildAsync(StripRequest request, CancellationToken token, IReadOnlySet<string>? files = null)
     {
         var read = await new WorkspaceLayoutReader(resolver).ReadAsync(request.Workspace, token).ConfigureAwait(false);
         if (read.Layout is not { } layout)
@@ -71,7 +72,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         }
 
         var inventory = StripDocumentInventory.Read(layout, token);
-        var (documents, unread) = await ReadDocumentsAsync(request, layout, inventory.Documents, token).ConfigureAwait(false);
+        var (documents, unread) = await ReadDocumentsAsync(request, layout, inventory.Documents.Where(path => files is null || files.Contains(path)), token).ConfigureAwait(false);
         if (unread.FirstOrDefault(finding => finding.Severity == StripFindingSeverity.Error) is { } unreadable)
         {
             return Stop(request, CliSemanticStatus.Blocked, unreadable);
@@ -84,6 +85,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             Layout = layout,
             Documents = documents,
             GeneratedRows = await StripGeneratedRows.ReadAsync(resolver, layout, read, token).ConfigureAwait(false),
+            Files = files,
             Read = (path, readToken) => _files.ReadAsync(request.Workspace, path, readToken),
         }, token).ConfigureAwait(false);
         if (removalSet.Stop is { } stop)
@@ -101,7 +103,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
 
         var flattenPlan = folder is null
             ? new StripFlattenPlan(ImmutableDictionary<string, string>.Empty, [])
-            : StripFlattenPlanner.Plan(layout, folder, remaining.Select(document => document.Path));
+            : StripFlattenPlanner.Plan(layout, folder, remaining.Select(document => document.Path), files);
         if (!flattenPlan.Collisions.IsEmpty)
         {
             // Every collision is its own finding, with its destination and the files that would land there.

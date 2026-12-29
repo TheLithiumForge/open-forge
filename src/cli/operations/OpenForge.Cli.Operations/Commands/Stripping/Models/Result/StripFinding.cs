@@ -13,6 +13,7 @@ internal enum StripFindingCode
     EntrypointKept,
     FlattenCollision,
     LinkedFileSkipped,
+    NestedRepositorySkipped,
     TargetChanged,
     TargetChangedDuringApply,
     WorkspaceLockUnavailable,

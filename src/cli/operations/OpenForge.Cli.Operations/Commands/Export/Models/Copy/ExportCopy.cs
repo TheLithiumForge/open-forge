@@ -12,5 +12,8 @@ internal delegate ValueTask<IReadOnlyList<string>?> ExportFileList(string root, 
 /// <summary>One file in the copy. Null bytes copy the project file byte for byte.</summary>
 internal sealed record ExportFile(string Source, string Target, ImmutableArray<byte>? Bytes);
 
+/// <summary>The project files the copy starts from, and what was listed but can't be copied as a file.</summary>
+internal sealed record ExportSelection(ImmutableSortedSet<string> Files, ImmutableSortedSet<string> Linked, ImmutableSortedSet<string> Repositories);
+
 /// <summary>Everything export writes, and the plan entries that change the copy.</summary>
-internal sealed record ExportCopy(ImmutableArray<ExportFile> Files, ImmutableArray<StripPlanEntry> Entries, ImmutableArray<string> Linked);
+internal sealed record ExportCopy(ImmutableArray<ExportFile> Files, ImmutableArray<StripPlanEntry> Entries);

@@ -15,7 +15,7 @@ internal sealed record StripFlattenPlan(ImmutableDictionary<string, string> Move
 internal static class StripFlattenPlanner
 {
     // The documents are the ones that stay after the selection and the entrypoints part.
-    internal static StripFlattenPlan Plan(WorkspaceLayout layout, string folder, IEnumerable<string> documents)
+    internal static StripFlattenPlan Plan(WorkspaceLayout layout, string folder, IEnumerable<string> documents, IReadOnlySet<string>? files)
     {
         var prefix = folder + "/";
         var moves = new SortedDictionary<string, string>(StringComparer.Ordinal);
@@ -36,8 +36,9 @@ internal static class StripFlattenPlanner
         }
 
         // A file the plan removes still occupies its name, because one plan cannot both create and delete a path.
+        // An export has only the files it copies in the way.
         var occupied = ReadDirectFiles(layout, folder)
-            .Where(path => !moves.ContainsKey(path))
+            .Where(path => !moves.ContainsKey(path) && (files is null || files.Contains(path)))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var collisions = moves
             .GroupBy(move => move.Value, StringComparer.OrdinalIgnoreCase)

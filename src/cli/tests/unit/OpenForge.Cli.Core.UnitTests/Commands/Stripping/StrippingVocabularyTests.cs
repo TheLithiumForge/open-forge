@@ -116,6 +116,7 @@ public sealed class StrippingVocabularyTests
             [StripFindingCode.EntrypointKept] = "entrypoint-kept",
             [StripFindingCode.FlattenCollision] = "flatten-collision",
             [StripFindingCode.LinkedFileSkipped] = "linked-file-skipped",
+            [StripFindingCode.NestedRepositorySkipped] = "nested-repository-skipped",
             [StripFindingCode.TargetChanged] = "target-changed",
             [StripFindingCode.TargetChangedDuringApply] = "target-changed-during-apply",
             [StripFindingCode.WorkspaceLockUnavailable] = "workspace-lock-unavailable",
