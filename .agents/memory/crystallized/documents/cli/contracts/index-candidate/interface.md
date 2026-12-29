@@ -402,7 +402,8 @@ Index keeps such a line, and Doctor names it.
 
 When Index completes a page without a description or tags, it takes them from the
 line that already lists the page: its label, its tags and its `applyTo`. The line
-then stays as it was, and what it loads still loads.
+then stays as it was, and what it loads still loads. Index never writes metadata
+into a README or through a link, so there the line itself keeps saying it.
 
 A page with its own metadata wins over its line. When that takes `#LoadNow`,
 `#KeepInMind` or a condition away, one line per page says so:

@@ -288,9 +288,8 @@ internal sealed class GeneratedNavigationRegionPlanner
                     "Direct routed children produce a duplicate generated navigation destination.");
             }
 
-            var metadata = request.Formation.Catalogue.ShowsOnlyName(child)
-                ? SourceAuthoredMetadataFacts.Complete(FrameworkMetadataDescriptionDeriver.ReadFileName(child.Identity.CanonicalBasePath), [])
-                : request.FindMetadata(child);
+            var showsOnlyName = request.Formation.Catalogue.ShowsOnlyName(child);
+            var metadata = showsOnlyName ? SourceAuthoredMetadataFacts.WithoutValues(SourceAuthoredMetadataState.Missing) : request.FindMetadata(child);
             if (metadata is null || metadata.State == SourceAuthoredMetadataState.NotApplicable)
             {
                 return GeneratedNavigationProjectionStage<IReadOnlyList<GeneratedNavigationEntry>>.Unavailable(
@@ -320,17 +319,18 @@ internal sealed class GeneratedNavigationRegionPlanner
             var description = MarkdownEntryRowFormatter.ToOneLine((metadata.IsDescriptionDerived ? null : metadata.ObservedDescription)
                 ?? listed?.Description ?? metadata.Description ?? string.Empty);
             if (description.Length == 0)
-                description = metadata.FrameworkMetadata?.HasUnusableField == true || request.Formation.Catalogue.IsLinked(child)
+                description = metadata.FrameworkMetadata?.HasUnusableField == true || showsOnlyName || request.Formation.Catalogue.IsLinked(child)
                     ? FrameworkMetadataDescriptionDeriver.ReadFileName(child.Identity.CanonicalBasePath) : child.Identity.AutomaticId;
-            var applyTo = complete || listed is null || metadata.ApplyTo.State != ApplyToMetadataState.Absent ? metadata.ApplyTo.Patterns : listed.ApplyTo;
+            // Index never writes metadata into a README, so its line keeps saying what the README doesn't.
+            var open = !complete || child.Base.Form == SourceDocumentForm.ReadmeEntrypoint && metadata.FrameworkMetadata?.HasUnusableField != true;
+            var applyTo = !open || listed is null || metadata.ApplyTo.State != ApplyToMetadataState.Absent ? metadata.ApplyTo.Patterns : listed.ApplyTo;
             var tags = complete ? metadata.Tags : metadata.ObservedTags;
-            if (!complete && tags.Count == 0 && listed is not null) tags = listed.Tags;
+            if (open && tags.Count == 0 && listed is not null) tags = listed.Tags;
             if (complete && child.Base.Form == SourceDocumentForm.Skill) tags = ["Skill"];
 
             // An existing primary Loader row needs tags. A protected catalogue without
             // usable tags cannot supply them, so keep its last valid declaration.
-            if ((request.AddMissingEntries || child.Base.Form == SourceDocumentForm.ReadmeEntrypoint)
-                && parent.Base.Form == SourceDocumentForm.Loader && tags.Count == 0 && listed is { Tags.Count: > 0 })
+            if (request.AddMissingEntries && parent.Base.Form == SourceDocumentForm.Loader && tags.Count == 0 && listed is { Tags.Count: > 0 })
             {
                 projected.Add(FormEntry(child, destination, listed.Description, listed.Tags, listed.ApplyTo));
                 continue;

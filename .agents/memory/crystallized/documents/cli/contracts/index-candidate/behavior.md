@@ -91,7 +91,8 @@ Within a registered outside directory, use generic `Workspace` defaults. Keep
 permission to read metadata and maintain bounded `Entries` separate from
 permission to complete fields. Neither file-only inclusion nor an authored
 link leaving the tree allows maintenance. The row of a page that is itself a link
-only has the link's file name. The file behind it isn't read.
+only has the link's file name, unless a line already lists it. That line stays. The
+file behind the link isn't read.
 
 ## Route Sharing
 

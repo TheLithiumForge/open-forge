@@ -76,7 +76,7 @@ The Framework metadata completion API inserts absent fields using parsed source 
 
 ## Metadata Completion in Index
 
-For a README catalogue, skip metadata insertion. Read the existing description, tags and conditions. If the description is absent, use the first heading outside the Entries heading. With no usable heading, use `Readme`. This keeps the label stable when Index appends `## Entries`. Doctor and Repair use the same metadata.
+For a README catalogue, skip metadata insertion. Read the existing description, tags and conditions. If the description is absent, use the first heading outside the Entries heading. With no usable heading, use `Readme`. This keeps the label stable when Index appends `## Entries`. If a line already lists the README, what the README doesn't say itself comes from that line, every time, because the README can't take it over. Doctor and Repair use the same metadata.
 
 ### Eligible files
 
@@ -97,7 +97,7 @@ Index and Repair keep readonly metadata acquisition and bounded Entries maintena
 
 A page that is itself a link, in a folder that is no link, is listed like any other page, and its folder gets a catalogue when it has none. Index never completes it, never warns about its metadata and never writes through the link, because the file behind it belongs to another place. This includes the links that a Library makes. A folder that is a link authorizes no snapshot and no new chain.
 
-The file behind a link can be a private note, and a catalogue is shared. In a registered folder, the row of a link therefore only has the link's file name, and the file isn't read. The same holds in the context folder when the file lies in the context folder or in a registered folder, where private and removed routes live. A file that is linked into the context folder from elsewhere in the workspace keeps its own description and tags, as a Library's pages do, and gets its file name when it has no description.
+The file behind a link can be a private note, and a catalogue is shared. In a registered folder, the row of a link therefore only has the link's file name, and the file isn't read. A line that already lists the link stays as it is. The same holds in the context folder when the file lies in the context folder or in a registered folder, where private and removed routes live. A file that is linked into the context folder from elsewhere in the workspace keeps its own description and tags, as a Library's pages do, and gets its file name when it has no description.
 
 Use existing settings exclusion and route-sharing evaluators. Do not add a global Gitignore interpretation to Index. The existing recorded private-route policy excludes those contents even without Git. A generally Git-ignored file outside that policy retains today's eligibility. Rename evidence never reads ignored private candidates. No-Git operation keeps ordinary Index available.
 

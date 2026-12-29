@@ -55,6 +55,7 @@ internal sealed class SourceAuthoredMetadataParser
         {
             ApplyTo = facts.ApplyTo,
             FrameworkMetadata = facts.FrameworkMetadata,
+            IsDescriptionDerived = facts.ObservedDescription is null,
         };
     }
 
