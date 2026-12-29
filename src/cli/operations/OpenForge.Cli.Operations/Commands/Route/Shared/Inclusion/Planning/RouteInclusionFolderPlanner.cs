@@ -33,7 +33,8 @@ internal static class RouteInclusionFolderPlanner
             || policy.Ownership.Framework?.Regions.Any(region => region.Path == path) == true
             || policy.Ownership.Extensions.Any(owner => owner.Regions.Any(region => region.Path == path)))
             throw new IOException("The missing catalogue is protected. Restore it through its owning operation before including this folder.");
+        // The final line break keeps the new file identical to what Index writes.
         var bytes = new RouteScaffoldComposer().Compose(Document(target, layoutRead));
-        return PlannedFileChange.Create(snapshot.Expectation, bytes.AsSpan());
+        return PlannedFileChange.Create(snapshot.Expectation, [.. bytes, (byte)'\n']);
     }
 }

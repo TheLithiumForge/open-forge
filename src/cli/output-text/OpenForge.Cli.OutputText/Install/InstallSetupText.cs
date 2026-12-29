@@ -19,7 +19,7 @@ internal static class InstallSetupText
     // @OpenForgeText install.setup.outsideroute
     internal static string OutsideRoute(string folder) => $"Your docs folder: {folder}, registered as an outside route after the Framework files";
     // @OpenForgeText install.setup.outsiderouteregistered
-    internal static string OutsideRouteRegistered(string folder, string catalogue) => $"Registered {folder} as an outside route. Its catalogue is {catalogue}.";
+    internal static string OutsideRouteRegistered(string folder, string catalogue) => $"Registered {folder} as an outside route. Its catalogue is {catalogue}. Run open-forge index to list its documents.";
     // @OpenForgeText install.setup.outsiderouteknown
     internal static string OutsideRouteKnown(string folder) => $"{folder} was already registered as an outside route.";
     // @OpenForgeText install.setup.outsideroutefailed

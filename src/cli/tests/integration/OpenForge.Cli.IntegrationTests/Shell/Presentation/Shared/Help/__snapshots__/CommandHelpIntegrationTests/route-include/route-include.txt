@@ -12,6 +12,8 @@ Behavior:
   List an existing text file where it lives. The loader row controls when it
   loads.
   Include a folder outside the main root to register a maintained route.
+  Include never edits the folder's documents. Run open-forge index afterwards to
+  list them.
   Include keeps an existing catalogue or creates _<folder>.md. Other pages such
   as index.md stay in place.
   An omitted field keeps its current value. An identical request changes

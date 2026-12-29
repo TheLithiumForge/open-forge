@@ -33,5 +33,9 @@
     "path": null,
     "disposition": "not-required"
   },
-  "next": null
+  "next": {
+    "kind": "command",
+    "command": "open-forge index --workspace <workspace>",
+    "reason": "List the folder's documents in its catalogue."
+  }
 }

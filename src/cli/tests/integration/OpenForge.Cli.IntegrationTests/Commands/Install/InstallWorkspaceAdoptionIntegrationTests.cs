@@ -153,6 +153,7 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         Assert.Equal(0, install.ExitCode);
         var include = await CliHostCapture.RunAsync(["route", "include", "./" + folder], workspace.PhysicalPath);
         Assert.Equal(0, include.ExitCode);
+        Assert.Equal(page != catalogue, include.Output.Contains("Next: open-forge index", StringComparison.Ordinal));
         Assert.Equal(original, File.ReadAllText(workspace.Combine(page)));
         var index = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
         Assert.True(index.ExitCode == 0, index.Output + index.Error);
@@ -170,6 +171,8 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         var stable = workspace.SnapshotHashes();
         var again = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
         Assert.Equal(0, again.ExitCode);
+        var listed = await CliHostCapture.RunAsync(["route", "include", "./" + folder], workspace.PhysicalPath);
+        Assert.DoesNotContain("Next:", listed.Output, StringComparison.Ordinal);
         var doctor = await CliHostCapture.RunAsync(["doctor"], workspace.PhysicalPath);
         Assert.True(doctor.ExitCode == 0, doctor.Output + doctor.Error);
         Assert.Equal(stable, workspace.SnapshotHashes());

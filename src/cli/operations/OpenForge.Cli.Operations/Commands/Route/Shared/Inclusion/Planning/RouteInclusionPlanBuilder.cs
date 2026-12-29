@@ -17,6 +17,7 @@ using OpenForge.Cli.Core.Framework.Settings.Shared.Mutation;
 using OpenForge.Cli.Core.Framework.Settings.Shared.Observation;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Inventory;
+using OpenForge.Cli.Core.Framework.Sources.Loading;
 using OpenForge.Cli.Core.Framework.Sources.Metadata;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
@@ -210,6 +211,8 @@ internal sealed class RouteInclusionPlanBuilder
             After = after,
             RegisteredBefore = registered,
             RegisteredAfter = external && include,
+            HasUnlistedDocuments = include && folder && await HasUnlistedDocumentsAsync(intendedLayout, target,
+                catalogueChange?.IntendedBytes ?? targetSnapshot?.Bytes ?? [], token).ConfigureAwait(false),
             NoOp = noOp,
             Verified = noOp,
             Recovery = noOp ? RouteInclusionRecoveryState.NotRequired : RouteInclusionRecoveryState.NotCreated,
@@ -230,6 +233,23 @@ internal sealed class RouteInclusionPlanBuilder
             RecoveryTargets = recovery.ToImmutable(),
             Observations = observations.DistinctBy(item => item.LogicalPath, StringComparer.Ordinal).ToImmutableArray(),
         });
+    }
+
+    // Include leaves the folder's documents alone, so listing them is a separate step.
+    private static async ValueTask<bool> HasUnlistedDocumentsAsync(
+        WorkspaceLayout layout, RouteInclusionTarget target, ImmutableArray<byte> catalogue, CancellationToken token)
+    {
+        var folder = await new SourceCatalogueReader().ReadAsync(new SourceCatalogueRequest(layout, [target.Path]), token).ConfigureAwait(false);
+        var text = Encoding.UTF8.GetString(catalogue.AsSpan());
+        var listed = SourceGeneratedEntriesParser.Parse(new MarkdownDocumentParser().Parse(text)).Entries
+            .Select(entry => SourceGeneratedDestinationResolver.Resolve(layout, target.LoaderPath, isLoader: false, entry.Destination))
+            .OfType<string>().Select(DirectChild).ToHashSet(StringComparer.Ordinal);
+        return folder.Sources.Select(source => source.Identity.CanonicalBasePath)
+            .Where(path => path != target.LoaderPath)
+            .Any(path => !listed.Contains(DirectChild(path)));
+
+        string DirectChild(string path)
+            => path.StartsWith(target.Path + "/", StringComparison.Ordinal) ? path[(target.Path.Length + 1)..].Split('/')[0] : path;
     }
 
     private static RouteInclusionEffectKind EffectKind(PlannedFileChange change, FileStateSnapshot loader, FileStateSnapshot settings)

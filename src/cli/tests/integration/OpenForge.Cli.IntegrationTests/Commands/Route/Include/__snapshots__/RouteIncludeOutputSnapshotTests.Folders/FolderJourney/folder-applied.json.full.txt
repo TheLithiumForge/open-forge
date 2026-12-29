@@ -22,7 +22,7 @@
       "reason": null,
       "owner": null,
       "before": null,
-      "after": "---\nopen-forge:\n  description: Notes in ./project/team notes\n  tags: [Workspace]\n---\n\n# Team notes\n\nNotes in ./project/team notes.\n\n## Axioms\n\n- inherited - No local axioms; loaded ancestor axioms remain active.\n\n## Entries\n\n- none - No entries - #Empty"
+      "after": "---\nopen-forge:\n  description: Notes in ./project/team notes\n  tags: [Workspace]\n---\n\n# Team notes\n\nNotes in ./project/team notes.\n\n## Axioms\n\n- inherited - No local axioms; loaded ancestor axioms remain active.\n\n## Entries\n\n- none - No entries - #Empty\n"
     },
     {
       "path": ".agents/loader.md",
@@ -64,5 +64,9 @@
     "path": null,
     "disposition": "removed"
   },
-  "next": null
+  "next": {
+    "kind": "command",
+    "command": "open-forge index --workspace <workspace>",
+    "reason": "List the folder's documents in its catalogue."
+  }
 }
