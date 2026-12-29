@@ -37,7 +37,7 @@ public sealed partial class RouteIncludePlanningTests
     {
         using var workspace = RouteInclusionFolderFixture.Create(false, true);
         var path = folder ? RouteInclusionFolderFixture.Catalogue : GuidePath;
-        var description = supplied ? GuideDescription : "Bad [label]";
+        var description = supplied ? GuideDescription : " ";
         workspace.Files.ReplaceText(path, $"---\ndescription: '{description}'\n---\n# Page\n");
         var request = RouteInclusionFolderFixture.Request(workspace) with
         {

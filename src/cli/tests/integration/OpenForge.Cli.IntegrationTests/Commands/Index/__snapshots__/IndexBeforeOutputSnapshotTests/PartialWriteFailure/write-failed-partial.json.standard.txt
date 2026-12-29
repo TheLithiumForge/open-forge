@@ -63,19 +63,19 @@
     "changes": [
       {
         "path": ".agents/alpha/_alpha.md",
-        "before": null,
+        "before": 1,
         "after": 1,
         "diff": [
-          "- - stale\n",
+          "- - [Stale](stale.md) - #Old\n",
           "+ - [Alpha Child](child.md) - #Alpha\n"
         ]
       },
       {
         "path": ".agents/beta/_beta.md",
-        "before": null,
+        "before": 1,
         "after": 1,
         "diff": [
-          "- - stale\n",
+          "- - [Stale](stale.md) - #Old\n",
           "+ - [Beta Child](child.md) - #Beta\n"
         ]
       }

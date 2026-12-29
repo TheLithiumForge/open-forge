@@ -131,7 +131,8 @@ public sealed class GeneratedNavigationSkillProjectionTests
         return new GeneratedNavigationProjectionRequest(
             formation: GeneratedNavigationTestData.Formation(topology, sources),
             regions: regions,
-            metadata: metadata);
+            metadata: metadata)
+        { RequireReadableMetadata = true };
     }
 
     private static SourceRouteNode Node(

@@ -30,7 +30,7 @@ public sealed class IndexProjectionIntegrationTests
     public async Task RealProjectionUsesBaseMetadataAndPreservesWorkspaceBytes()
     {
         using var workspace = TemporaryWorkspace.Create("index-projection-base");
-        workspace.WriteText(RootPath, OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale"));
+        workspace.WriteText(RootPath, OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry));
         workspace.WriteText(
             ".agents/root/child.md",
             OpenForgeDocumentSeed.Metadata("Base child", ["Docs"], "# Child\n"));
@@ -49,7 +49,7 @@ public sealed class IndexProjectionIntegrationTests
         var projectedRegion = Assert.Single(result.Regions);
         Assert.Equal(GeneratedNavigationRegionState.Available, region.State);
         Assert.Same(region, projectedRegion.Region);
-        Assert.Null(projectedRegion.BeforeEntryCount);
+        Assert.Equal(1, projectedRegion.BeforeEntryCount);
         Assert.Equal(1, projectedRegion.ExpectedEntryCount);
         Assert.Equal("- [Base child](child.md) - #Docs", Assert.Single(region.Entries).Line);
         Assert.DoesNotContain("Overwrite", region.ExpectedBody, StringComparison.Ordinal);
@@ -111,14 +111,17 @@ public sealed class IndexProjectionIntegrationTests
             invalidContext,
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(IndexFindingCode.MetadataUnsafe, Assert.Single(invalid.Findings).Code);
+        var unreadable = Assert.Single(invalid.Findings);
+        Assert.Equal(IndexFindingCode.MetadataSkipped, unreadable.Code);
+        Assert.Equal(IndexMetadataProblem.NotUtf8, unreadable.Details?.MetadataProblem);
+        Assert.True(invalid.IsExecutable);
         Assert.Equal(before, invalidWorkspace.SnapshotHashes());
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Index projection independently skips readable malformed native Skill but refuses malformed-only")]
+    [Fact(DisplayName = "Index projection skips a readable malformed native Skill, also when it is the only page")]
     [Trait("Feature", "index-command"), Trait("Evidence", "Integration")]
-    public async Task ReadableMalformedNativeSkillRequiresAnIndependentUpdate()
+    public async Task ReadableMalformedNativeSkillIsSkipped()
     {
         using var independentWorkspace = TemporaryWorkspace.Create("index-projection-native-skill-independent");
         WriteTarget(
@@ -165,7 +168,8 @@ public sealed class IndexProjectionIntegrationTests
             beta =>
             {
                 Assert.Equal(".agents/beta/_beta.md", beta.Source.Path);
-                Assert.Equal(GeneratedNavigationRegionState.Unavailable, beta.Region.State);
+                Assert.Equal(GeneratedNavigationRegionState.Available, beta.Region.State);
+                Assert.Empty(beta.Region.Entries);
             });
         Assert.Equal(independentBefore, independentWorkspace.SnapshotHashes());
 
@@ -174,26 +178,26 @@ public sealed class IndexProjectionIntegrationTests
         var missing = await new IndexProjectionBuilder().BuildAsync(
             await CreateContextAsync(independentWorkspace, ".agents/alpha/_alpha.md", ".agents/beta/_beta.md"),
             TestContext.Current.CancellationToken);
-        Assert.False(missing.IsExecutable);
-        Assert.Contains(missing.Findings, finding => finding.Code == IndexFindingCode.MetadataIncomplete);
+        Assert.True(missing.IsExecutable);
+        Assert.Contains(missing.Findings, finding => finding.Code == IndexFindingCode.MetadataSkipped);
         Assert.Equal(missingBefore, independentWorkspace.SnapshotHashes());
 
-        using var strictWorkspace = TemporaryWorkspace.Create("index-projection-native-skill-strict");
-        strictWorkspace.WriteText(
+        using var onlyWorkspace = TemporaryWorkspace.Create("index-projection-native-skill-only");
+        onlyWorkspace.WriteText(
             RootPath,
             OpenForgeDocumentSeed.GeneratedEntries(entries: "stale"));
-        strictWorkspace.WriteText(
+        onlyWorkspace.WriteText(
             ".agents/root/native/SKILL.md",
             "---\nname: root-native\ndescription: [\n---\n# Native\n");
-        var strictBefore = strictWorkspace.SnapshotHashes();
-        var strict = await new IndexProjectionBuilder().BuildAsync(
-            await CreateContextAsync(strictWorkspace),
+        var onlyBefore = onlyWorkspace.SnapshotHashes();
+        var only = await new IndexProjectionBuilder().BuildAsync(
+            await CreateContextAsync(onlyWorkspace),
             TestContext.Current.CancellationToken);
 
-        Assert.False(strict.IsComplete);
-        Assert.False(strict.IsExecutable);
-        Assert.Equal(IndexFindingCode.MetadataUnsafe, Assert.Single(strict.Findings).Code);
-        Assert.Equal(strictBefore, strictWorkspace.SnapshotHashes());
+        Assert.False(only.IsComplete);
+        Assert.True(only.IsExecutable);
+        Assert.Equal(IndexFindingCode.MetadataSkipped, Assert.Single(only.Findings).Code);
+        Assert.Equal(onlyBefore, onlyWorkspace.SnapshotHashes());
     }
 
     [Trait("Boundary", "OS")]

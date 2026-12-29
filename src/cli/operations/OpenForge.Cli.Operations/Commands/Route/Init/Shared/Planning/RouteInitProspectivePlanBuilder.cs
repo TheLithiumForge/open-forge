@@ -308,6 +308,7 @@ internal sealed class RouteInitProspectivePlanBuilder
                 continue;
             }
 
+            if (read.Base.Read?.State == FileReadState.InvalidEncoding) continue;
             if (read.Base.Read is not { State: FileReadState.Complete, Value: { } value })
             {
                 return ProjectionInputs.Blocked(
@@ -323,31 +324,9 @@ internal sealed class RouteInitProspectivePlanBuilder
         foreach (var source in topology.Formation.Sources.Where(source =>
                      source.Base.Form != SourceDocumentForm.Loader))
         {
-            if (!documents.TryGetValue(source.Identity.CanonicalBasePath, out var sourceText))
-            {
-                continue;
-            }
-
-            var facts = _metadataParser.Parse(
-                _markdownParser.Parse(sourceText),
-                source.Base.Form);
-            if (facts.State is SourceAuthoredMetadataState.Missing)
-            {
-                return ProjectionInputs.Blocked(
-                    RouteInitFindingCode.MetadataIncomplete,
-                    $"The source '{source.Identity.CanonicalBasePath}' lacks required authored metadata.",
-                    incomplete: true);
-            }
-
-            if (facts.State is SourceAuthoredMetadataState.Malformed)
-            {
-                return ProjectionInputs.Blocked(
-                    RouteInitFindingCode.MetadataUnsafe,
-                    $"The source '{source.Identity.CanonicalBasePath}' has malformed authored metadata.",
-                    incomplete: false);
-            }
-
-            metadata.Add(new GeneratedNavigationMetadata(source, facts));
+            metadata.Add(documents.TryGetValue(source.Identity.CanonicalBasePath, out var sourceText)
+                ? new GeneratedNavigationMetadata(source, _metadataParser.Parse(_markdownParser.Parse(sourceText), source.Base.Form))
+                : GeneratedNavigationMetadata.Unreadable(source));
         }
 
         var regionPaths = intended.Entries

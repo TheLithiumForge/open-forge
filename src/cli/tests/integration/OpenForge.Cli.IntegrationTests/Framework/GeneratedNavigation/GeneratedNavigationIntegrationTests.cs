@@ -29,7 +29,7 @@ public sealed class GeneratedNavigationIntegrationTests
             SourceLogicalPath.LoaderPath,
             OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
             {
-                Entries = "- stale",
+                Entries = OpenForgeDocumentSeed.StaleEntry,
                 Prefix = "# Loader",
             }));
         workspace.Write(
@@ -37,7 +37,7 @@ public sealed class GeneratedNavigationIntegrationTests
             OpenForgeDocumentSeed.Metadata(
                 description: "Root",
                 tags: ["Root"],
-                body: OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale")));
+                body: OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry)));
         workspace.Write(
             ".agents/root/child.md",
             OpenForgeDocumentSeed.Metadata(

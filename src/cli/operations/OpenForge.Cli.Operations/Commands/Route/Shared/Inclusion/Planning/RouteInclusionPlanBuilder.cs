@@ -248,30 +248,24 @@ internal sealed class RouteInclusionPlanBuilder
         catch (DecoderFallbackException) { return null; }
         var document = new MarkdownDocumentParser().Parse(text);
         var facts = new SourceAuthoredMetadataParser().Parse(document, SourceDocumentForm.Markdown);
-        if (facts.State == SourceAuthoredMetadataState.Malformed || facts.ObservedDescription is not { } description
-            || description.Any(char.IsControl) || description.IndexOfAny(['[', ']']) >= 0)
-            return null;
-        return description;
+        return facts.State == SourceAuthoredMetadataState.Malformed ? null : facts.ObservedDescription;
     }
 
     private static bool SameFields(RouteInclusionRequest request, MarkdownEntryRow row)
-        => (request.Description is null || EncodeDescription(request.Description) == row.Description)
+        => (request.Description is null || MarkdownEntryRowFormatter.ToOneLine(request.Description) == row.Description)
             && (request.Tags is null || request.Tags.Value.SequenceEqual(row.Tags))
             && (request.ApplyTo is null || request.ApplyTo.Value.Select(pattern => pattern.Text).SequenceEqual(row.ApplyTo.Select(pattern => pattern.Text)));
 
     private static string MergeRow(WorkspaceLayout layout, RouteInclusionRequest request, string path, MarkdownEntryRow? existing)
     {
-        if (request.Description is null && existing is null)
-            throw RouteInclusionTargetResolver.Invalid(request, "Supply --description for a new loader row.");
-        var description = request.Description is { } supplied ? EncodeDescription(supplied) : existing?.Description;
+        var description = request.Description ?? existing?.Description
+            ?? throw RouteInclusionTargetResolver.Invalid(request, "Supply --description for a new loader row.");
         var tags = request.Tags is { } suppliedTags ? suppliedTags.ToArray() : existing?.Tags ?? [];
         var patterns = request.ApplyTo is { } suppliedPatterns ? suppliedPatterns.ToArray() : existing?.ApplyTo ?? [];
         var destination = SourceDestinationEncoder.EncodePath(Path.GetRelativePath(
             Path.GetFullPath(layout.MainRoot, request.Workspace.LexicalRoot),
             Path.GetFullPath(path, request.Workspace.LexicalRoot)).Replace('\\', '/'));
         var suffix = tags.Count == 0 ? string.Empty : $" - {string.Join(' ', tags.Select(tag => $"#{tag}"))}";
-        return $"- [{description}]({destination}){suffix}{MarkdownEntryRowFormatter.FormatApplyToSuffix(patterns)}";
+        return $"- [{MarkdownEntryRowFormatter.FormatLabel(description)}]({destination}){suffix}{MarkdownEntryRowFormatter.FormatApplyToSuffix(patterns)}";
     }
-
-    private static string EncodeDescription(string value) => value.Replace("\\", "\\\\", StringComparison.Ordinal);
 }

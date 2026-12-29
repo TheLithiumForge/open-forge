@@ -83,6 +83,42 @@ public sealed class MarkdownEntriesBlockTests
         Assert.Equal(SourceLoaderEntriesParseState.Malformed, loader.State);
     }
 
+    [Trait("Boundary", "Processing")]
+    [Theory(DisplayName = "A person's own line among the rows declares nothing"),
+        InlineData("- Monday: called the supplier"),
+        InlineData("- [ ] Ask Ana about billing"),
+        InlineData("- [Wiki](https://wiki.example/x)"),
+        InlineData("- [Wiki](https://wiki.example/x) - our wiki"),
+        InlineData("- [Setup](#setup)"),
+        InlineData("- [Guide](guide.md): how to start")]
+    [Trait("Feature", "source-catalogue"), Trait("Evidence", "Unit")]
+    public void OwnLinesDeclareNothing(string line)
+    {
+        var source = LoaderContents("- [Rules](rules/_rules.md) - #LoadNow\n" + line + "\n- [Maps](maps/_maps.md) - #Map");
+
+        var generated = SourceGeneratedEntriesParser.Parse(new MarkdownDocumentParser().Parse(source));
+        var loader = SourceLoaderEntriesParser.Parse(DefaultWorkspaceLayout, source);
+
+        Assert.Equal(SourceGeneratedEntriesState.Complete, generated.State);
+        Assert.Equal(["rules/_rules.md", "maps/_maps.md"], generated.Entries.Select(entry => entry.Destination));
+        Assert.Equal(SourceLoaderEntriesParseState.Valid, loader.State);
+        Assert.Equal([".agents/rules/_rules.md", ".agents/maps/_maps.md"], loader.Destinations.Select(destination => destination.CanonicalPath));
+    }
+
+    [Trait("Boundary", "Processing")]
+    [Theory(DisplayName = "A row whose tags or conditions can't be read is reported, because skipping it could unload a rule"),
+        InlineData("- [Rules](rules/_rules.md) #LoadNow"),
+        InlineData("- [Rules [v2]](rules/_rules.md) - #LoadNow"),
+        InlineData("- [Rules](rules/_rules.md) - #LoadNow - applies to **/*.cs")]
+    [Trait("Feature", "source-catalogue"), Trait("Evidence", "Unit")]
+    public void BrokenRowsAreReported(string line)
+    {
+        Assert.Equal(SourceGeneratedEntriesState.Unavailable,
+            SourceGeneratedEntriesParser.Parse(new MarkdownDocumentParser().Parse(LoaderContents(line))).State);
+        Assert.Equal(SourceLoaderEntriesParseState.Malformed,
+            SourceLoaderEntriesParser.Parse(DefaultWorkspaceLayout, LoaderContents(line)).State);
+    }
+
     [Trait("Boundary", "Input")]
     [Theory(DisplayName = "Entries owns only the first top-level dash-space list inside its section")]
     [InlineData("## Entries\n\n- one\n- two\n", "- one\n- two\n", "\n")]

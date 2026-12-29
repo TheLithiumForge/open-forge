@@ -12,7 +12,7 @@ namespace OpenForge.Cli.IntegrationTests.Commands.Index;
 
 internal sealed class IndexOperationWorkspace : IDisposable
 {
-    private const string StaleEntries = "- stale";
+    private const string StaleEntries = OpenForgeDocumentSeed.StaleEntry;
 
     internal const string RootPath = ".agents/root/_root.md";
     internal const string ChildPath = ".agents/root/child.md";
@@ -142,7 +142,7 @@ internal sealed class IndexOperationWorkspace : IDisposable
         var lockStore = WorkspaceLockTestStore.Create($"{purpose}-lock-store");
         try
         {
-            temporary.WriteText(LoaderPath, GeneratedLoaderDocumentBuilder.Build("- stale"));
+            temporary.WriteText(LoaderPath, GeneratedLoaderDocumentBuilder.Build("- [Old skills](skills/_skills.md) - #Old"));
             temporary.WriteText(
                 SkillsPath,
                 OpenForgeDocumentSeed.Metadata(
@@ -150,7 +150,7 @@ internal sealed class IndexOperationWorkspace : IDisposable
                     tags: ["Skill"],
                     body: OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
                     {
-                        Entries = "- stale",
+                        Entries = OpenForgeDocumentSeed.StaleEntry,
                         Prefix = SkillsPrefix,
                     })));
             temporary.WriteText(
@@ -167,7 +167,7 @@ internal sealed class IndexOperationWorkspace : IDisposable
                     tags: ["Docs"],
                     body: OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
                     {
-                        Entries = "- stale",
+                        Entries = OpenForgeDocumentSeed.StaleEntry,
                         Prefix = ReferencesPrefix,
                     })));
             temporary.WriteText(
@@ -184,7 +184,7 @@ internal sealed class IndexOperationWorkspace : IDisposable
                     tags: ["Docs"],
                     body: OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
                     {
-                        Entries = "- stale",
+                        Entries = OpenForgeDocumentSeed.StaleEntry,
                         Prefix = GuidesPrefix,
                     })));
             temporary.WriteText(

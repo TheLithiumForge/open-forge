@@ -92,7 +92,7 @@ public sealed class PublishedDoctorGeneratedNavigationProcessTests
                 tags: ["Extension", "Workflow", "Planning"],
                 body: OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
                 {
-                    Entries = "- stale",
+                    Entries = OpenForgeDocumentSeed.StaleEntry,
                     Prefix = "# Detached planning recipes",
                 })),
             TestContext.Current.CancellationToken);
@@ -103,7 +103,7 @@ public sealed class PublishedDoctorGeneratedNavigationProcessTests
             "beta-probe.md",
             File.ReadAllText(cataloguePath),
             StringComparison.Ordinal);
-        Assert.Contains("- stale", File.ReadAllText(cataloguePath), StringComparison.Ordinal);
+        Assert.Contains(OpenForgeDocumentSeed.StaleEntry, File.ReadAllText(cataloguePath), StringComparison.Ordinal);
         Assert.Equal(workflowSkillBytes, File.ReadAllBytes(workflowSkillPath));
         Assert.Equal(recipeBytes, File.ReadAllBytes(recipePath));
 

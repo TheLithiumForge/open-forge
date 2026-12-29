@@ -31,7 +31,7 @@ internal static class SourceGeneratedEntriesParser
         }
 
         var lines = content.Split('\n', StringSplitOptions.None)
-            .Where(line => !string.IsNullOrWhiteSpace(line) && !MarkdownEntriesSectionReader.IsRetiredGuard(line))
+            .Where(MarkdownEntriesSectionReader.IsDeclaration)
             .ToArray();
         if (lines.Length == 0 || lines is [MarkdownEntriesSectionReader.EmptyEntry])
         {

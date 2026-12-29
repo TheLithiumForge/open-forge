@@ -1,3 +1,4 @@
+using OpenForge.Cli.TestSupport;
 using OpenForge.Cli.IntegrationTests.Commands.Shared.RoutedMaintenance;
 using OpenForge.Cli.Core.Commands.Index;
 using OpenForge.Cli.Core.Commands.Index.Models.Request;
@@ -89,7 +90,7 @@ public sealed class IndexBeforeOutputSnapshotTests
     [InlineData("explicit-source")]
     public async Task GeneratedEntries(string situation)
     {
-        using var workspace = IndexOperationWorkspace.Create("index-output", situation == "all-current" ? IndexOperationWorkspace.ExpectedEntry : "- stale");
+        using var workspace = IndexOperationWorkspace.Create("index-output", situation == "all-current" ? IndexOperationWorkspace.ExpectedEntry : OpenForgeDocumentSeed.StaleEntry);
         workspace.ReplaceRootText("---\nopen-forge:\n  description: Root\n  tags: [Docs]\n---\n" + await workspace.ReadRootAsync(TestContext.Current.CancellationToken));
         workspace.SeedLoader();
         if (situation == "all-current")
@@ -119,23 +120,16 @@ public sealed class IndexBeforeOutputSnapshotTests
     }
 
     [Trait("Boundary", "Output")]
-    [Theory(DisplayName = "Index output preserves invalid selection and unsafe metadata without effects")]
+    [Theory(DisplayName = "Index output preserves invalid selection without effects")]
     [InlineData("folder-operand", (int)CliSemanticStatus.Invalid)]
     [InlineData("unknown-source", (int)CliSemanticStatus.Invalid)]
-    [InlineData("blocked-malformed-leaf", (int)CliSemanticStatus.Blocked)]
     public async Task InvalidSelectionOrMetadata(string situation, int status)
     {
         using var workspace = IndexOperationWorkspace.Create("index-output-invalid");
-        if (situation == "blocked-malformed-leaf")
-        {
-            workspace.ReplaceChildBytes([0xc3, 0x28]);
-        }
-
         var reference = situation switch
         {
             "folder-operand" => ".agents/root",
-            "unknown-source" => "missing",
-            _ => IndexOperationWorkspace.RootPath,
+            _ => "missing",
         };
         var before = workspace.SnapshotHashes();
         var result = await IndexOperationFactory.Create(workspace.LockStoreRoot).ExecuteAsync(
@@ -145,6 +139,18 @@ public sealed class IndexBeforeOutputSnapshotTests
         Assert.Equal(before, workspace.SnapshotHashes());
         Renderers.MatchDetails(result, situation, testName: $"{nameof(InvalidSelectionOrMetadata)}_{situation}",
             lockFailurePath: result.Findings.FirstOrDefault(finding => finding.LockFailure is not null)?.LockFailure?.Path);
+    }
+
+    [Trait("Boundary", "Output")]
+    [Fact(DisplayName = "Index output names a page that is not UTF-8 and indexes the rest")]
+    public async Task NotUtf8Page()
+    {
+        using var workspace = IndexOperationWorkspace.CreateMultiTarget("index-output-not-utf8");
+        File.WriteAllBytes(Path.Combine(workspace.Workspace.PhysicalRoot, IndexOperationWorkspace.BetaChildPath), [0xc3, 0x28]);
+        var result = await IndexOperationFactory.Create(workspace.LockStoreRoot).ExecuteAsync(
+            workspace.MultiTargetRequest(IndexMode.Apply), TestContext.Current.CancellationToken);
+        Assert.Equal(CliSemanticStatus.Incomplete, result.Status);
+        Renderers.MatchDetails(result, "not-utf8");
     }
 
     [Trait("Boundary", "Output")]

@@ -22,7 +22,7 @@ public sealed class GeneratedNavigationSharingTests
         var formation = new GeneratedNavigationFormationBuilder().Build(GeneratedNavigationTestData.Catalogue(sources));
         var parser = new MarkdownDocumentParser();
         var regions = new[] { parent, shared, nested }.Select(source => new GeneratedNavigationRegionInput(source,
-            parser.Parse(OpenForgeDocumentSeed.GeneratedEntries("- stale")))).ToArray();
+            parser.Parse(OpenForgeDocumentSeed.GeneratedEntries(OpenForgeDocumentSeed.StaleEntry)))).ToArray();
         var metadata = new[] { new GeneratedNavigationMetadata(shared, new SourceAuthoredMetadataParser().Parse(
             parser.Parse(OpenForgeDocumentSeed.Metadata("Working", ["Memory"], "# Working\n")), shared.Base.Form)) };
         var request = new GeneratedNavigationProjectionRequest(formation, regions, metadata,

@@ -32,9 +32,9 @@ internal static class SourceLoaderEntriesParser
                 document.GeneratedRegion.Cause ?? "The Loader must contain exactly one ## Entries section.");
         }
 
-        var lines = normalized[content.Start..content.End].Split('\n', StringSplitOptions.None);
-        var nonBlank = lines.Where(line => !string.IsNullOrWhiteSpace(line) && !MarkdownEntriesSectionReader.IsRetiredGuard(line)).ToArray();
-        if (nonBlank.Length == 0 || nonBlank.Length == 1 && nonBlank[0] == MarkdownEntriesSectionReader.EmptyEntry)
+        var lines = normalized[content.Start..content.End].Split('\n', StringSplitOptions.None)
+            .Where(MarkdownEntriesSectionReader.IsDeclaration).ToArray();
+        if (lines.Length == 0 || lines is [MarkdownEntriesSectionReader.EmptyEntry])
         {
             return SourceLoaderEntriesParseResult.Valid([]);
         }
@@ -42,11 +42,6 @@ internal static class SourceLoaderEntriesParser
         var destinations = new List<SourceLoaderDestinationParseResult>();
         foreach (var line in lines)
         {
-            if (string.IsNullOrWhiteSpace(line) || MarkdownEntriesSectionReader.IsRetiredGuard(line))
-            {
-                continue;
-            }
-
             if (line == MarkdownEntriesSectionReader.EmptyEntry)
             {
                 return SourceLoaderEntriesParseResult.Malformed(

@@ -34,6 +34,9 @@ internal static class IndexWording
         ? $"{path} has invalid frontmatter. It was left unchanged. Other files would be indexed."
         : $"{path} has invalid frontmatter. It was left unchanged. Other files were indexed.";
     internal static string EditFrontmatter(string path, string command) => $"Fix the frontmatter in {path}, then run {command}.";
+    internal static string NotUtf8(string path, bool preview)
+        => $"{path} is not UTF-8 text. It was left unchanged. Other files {(preview ? "would be" : "were")} indexed.";
+    internal static string SaveAsUtf8(string path, string command) => $"Save {path} as UTF-8, then run {command}.";
     internal static string Verify() => "Check the workspace after indexing.";
     internal static string ApplyPreview() => "Apply the checked plan.";
     // @OpenForgeText index.wording.cannot-index

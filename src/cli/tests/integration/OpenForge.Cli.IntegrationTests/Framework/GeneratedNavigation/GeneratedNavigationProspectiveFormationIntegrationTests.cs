@@ -28,7 +28,7 @@ public sealed class GeneratedNavigationProspectiveFormationIntegrationTests
             SourceLogicalPath.LoaderPath,
             OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
             {
-                Entries = "- stale",
+                Entries = OpenForgeDocumentSeed.StaleEntry,
                 Prefix = "# Loader",
             }));
         workspace.Write(
@@ -36,7 +36,7 @@ public sealed class GeneratedNavigationProspectiveFormationIntegrationTests
             OpenForgeDocumentSeed.Metadata(
                 description: "Root",
                 tags: ["Root"],
-                body: OpenForgeDocumentSeed.GeneratedEntries(entries: "- stale")));
+                body: OpenForgeDocumentSeed.GeneratedEntries(entries: OpenForgeDocumentSeed.StaleEntry)));
         var before = workspace.SnapshotHashes();
         var catalogue = await ReadCatalogueAsync(workspace);
         var root = Assert.IsType<SourceLogicalSource>(catalogue.FindByPath(".agents/root/_root.md"));

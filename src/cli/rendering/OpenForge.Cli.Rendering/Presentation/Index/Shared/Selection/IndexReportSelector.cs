@@ -213,6 +213,7 @@ internal static class IndexReportSelector
                 IndexFindingCode.DiscoveryIncomplete => IndexWording.DiscoveryIncomplete(path),
                 IndexFindingCode.MetadataIncomplete => CliFindingWording.MetadataIncomplete(path),
                 IndexFindingCode.MetadataSkipped when finding.Details?.IsNativeSkill == true => IndexWording.MetadataSkipped(path),
+                IndexFindingCode.MetadataSkipped when IsNotUtf8(finding) => global::OpenForge.Cli.OutputText.Index.IndexWording.NotUtf8(path, result.Mode == IndexMode.DryRun),
                 IndexFindingCode.MetadataSkipped => global::OpenForge.Cli.OutputText.Index.IndexWording.MetadataSkipped(path, result.Mode == IndexMode.DryRun),
                 IndexFindingCode.ProjectionIncomplete => CliFindingWording.ProjectionUnavailable(path, reason),
                 IndexFindingCode.RecoveryUnavailable => CliFindingWording.RecoveryUnavailable(path),
@@ -241,7 +242,7 @@ internal static class IndexReportSelector
             Subject = new CliSubject(finding.Source is null ? CliSubjectKind.Identifier : CliSubjectKind.Source, finding.Source?.Path,
                 finding.Source?.Id ?? path, finding.Details is { Line: { } line, Column: { } column } ? new CliSourceLocation(line, column) : null),
             Evidence = finding.Code == IndexFindingCode.MetadataSkipped ? [new CliEvidence("Cause", finding.Cause)] : [],
-            Actions = finding.Code == IndexFindingCode.MetadataSkipped && finding.Details?.IsNativeSkill != true ? [new CliNextAction(EditFrontmatter(result, path), EditFrontmatter(result, path)) { Kind = CliNextActionKind.Sentence },
+            Actions = finding.Code == IndexFindingCode.MetadataSkipped && finding.Details?.IsNativeSkill != true ? [Fix(result, finding, path),
                 new CliNextAction(finding.Cause, finding.Cause) { Kind = CliNextActionKind.Sentence }] : [],
             Candidates = finding.Candidates.Select(candidate => new CliCandidate(new CliSubject(CliSubjectKind.Source, candidate.Path, candidate.Id), [])).ToArray(),
         };
@@ -264,15 +265,23 @@ internal static class IndexReportSelector
                 && result.Findings.All(finding => finding.Code is IndexFindingCode.MetadataOptional or IndexFindingCode.GeneratedRegionUnsafe) => null,
             CliSemanticStatus.Attention => new CliNextAction("open-forge cleanup", IndexWording.InspectRecovery()),
             CliSemanticStatus.Interrupted => new CliNextAction("open-forge index", IndexWording.Retry()),
-            CliSemanticStatus.Incomplete when result.Findings.FirstOrDefault(finding => finding.Code == IndexFindingCode.MetadataSkipped && finding.Details?.IsNativeSkill != true)?.Source?.Path is { } path =>
-                new CliNextAction(EditFrontmatter(result, path), EditFrontmatter(result, path)) { Kind = CliNextActionKind.Sentence },
+            CliSemanticStatus.Incomplete when result.Findings.FirstOrDefault(finding => finding.Code == IndexFindingCode.MetadataSkipped && finding.Details?.IsNativeSkill != true) is { Source.Path: { } path } skipped =>
+                Fix(result, skipped, path),
             _ => new CliNextAction("open-forge doctor", IndexWording.Inspect()),
         };
 
     private static bool IsWritten(IndexRegionOutcome outcome) => outcome is IndexRegionOutcome.Applied or IndexRegionOutcome.Verified or IndexRegionOutcome.Unknown;
-    private static string EditFrontmatter(IndexResult result, string path)
-        => global::OpenForge.Cli.OutputText.Index.IndexWording.EditFrontmatter(path,
-            CliRetryCommand.BuildInWorkspace(["index"], result.WorkspacePath, result.WorkspaceExplicit));
+    private static bool IsNotUtf8(IndexFinding finding) => finding.Details?.MetadataProblem == IndexMetadataProblem.NotUtf8;
+
+    private static CliNextAction Fix(IndexResult result, IndexFinding finding, string path)
+    {
+        var command = CliRetryCommand.BuildInWorkspace(["index"], result.WorkspacePath, result.WorkspaceExplicit);
+        var sentence = IsNotUtf8(finding)
+            ? global::OpenForge.Cli.OutputText.Index.IndexWording.SaveAsUtf8(path, command)
+            : global::OpenForge.Cli.OutputText.Index.IndexWording.EditFrontmatter(path, command);
+        return new CliNextAction(sentence, sentence) { Kind = CliNextActionKind.Sentence };
+    }
+
     private static bool IsCounted(IndexRegionOutcome outcome, bool preview) => outcome == IndexRegionOutcome.Verified || preview && outcome == IndexRegionOutcome.NotRequested;
     private static string Outcome(IndexRegionOutcome outcome) => outcome switch
     {

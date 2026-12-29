@@ -24,9 +24,8 @@ internal static class RouteIncludeRequestBinder
         if (string.IsNullOrWhiteSpace(parse.GetValue(symbols.File))) return Invalid("Supply one workspace-relative file.");
         var descriptionFacts = CliOptionResultFactsReader.Read(parse, symbols.Description);
         var description = CliOptionResultFactsReader.ReadValue(parse, symbols.Description);
-        if (descriptionFacts.IsExplicit && (descriptionFacts.IdentifierCount != 1 || string.IsNullOrWhiteSpace(description)
-            || description.Any(c => char.IsControl(c) || c is '[' or ']')))
-            return Invalid("Supply one non-empty --description without brackets or control characters.");
+        if (descriptionFacts.IsExplicit && (descriptionFacts.IdentifierCount != 1 || string.IsNullOrWhiteSpace(description)))
+            return Invalid("Supply one non-empty --description.");
         var tagFacts = CliOptionResultFactsReader.Read(parse, symbols.Tag);
         var tags = CliOptionResultFactsReader.ReadValues(parse, symbols.Tag).Select(tag => tag.StartsWith('#') ? tag[1..] : tag).ToImmutableArray();
         if (tagFacts.IsExplicit && (tagFacts.IsExplicitWithoutValue || tags.IsEmpty || tags.Any(tag => !FrameworkDocumentMetadataTagGrammar.IsValid(tag))

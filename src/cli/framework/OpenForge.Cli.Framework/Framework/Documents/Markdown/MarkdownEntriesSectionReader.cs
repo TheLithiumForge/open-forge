@@ -2,6 +2,7 @@ using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
+using OpenForge.Cli.Core.Framework.Documents.Shared.Entries;
 
 namespace OpenForge.Cli.Core.Framework.Documents.Markdown;
 
@@ -227,6 +228,13 @@ internal static class MarkdownEntriesSectionReader
             return true;
         }
 
+        // An item that goes on below its first line is a person's own.
+        var itemEnd = Math.Min(itemStart + item.Span.Length, source.Length);
+        if (itemEnd > lineEnd && !source.AsSpan(lineEnd, itemEnd - lineEnd).IsWhiteSpace())
+        {
+            return false;
+        }
+
         foreach (var block in item)
         {
             if (block is not ParagraphBlock paragraph)
@@ -319,6 +327,14 @@ internal static class MarkdownEntriesSectionReader
             ? position + 2
             : position + 1;
     }
+
+    /// <summary>
+    /// Tells whether a line of the list declares something to Open Forge. Blank lines, retired guards and a person's own
+    /// text do not.
+    /// </summary>
+    internal static bool IsDeclaration(string line)
+        => line == EmptyEntry
+            || !string.IsNullOrWhiteSpace(line) && !IsRetiredGuard(line) && !MarkdownEntryRowParser.IsOwnText(line);
 
     // Migration input only: these comments never establish a section boundary.
     // Index removes the obsolete text while retaining its line-ending separator.

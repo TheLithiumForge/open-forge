@@ -161,7 +161,8 @@ internal sealed class ExtensionBridgeRegistrationObservationReader
                 formation,
                 regions,
                 metadata,
-                sharing));
+                sharing)
+            { RequireReadableMetadata = true });
         }
         catch (Exception exception) when (exception is ArgumentException
             or DecoderFallbackException

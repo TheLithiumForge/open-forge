@@ -13,4 +13,4 @@ internal sealed record IndexFindingDetails
 }
 
 internal enum IndexInputProblem { Invalid, UnknownId, UnknownPath, Unsupported, Folder }
-internal enum IndexMetadataProblem { Missing, Invalid, UnclosedFrontmatter }
+internal enum IndexMetadataProblem { Missing, Invalid, UnclosedFrontmatter, NotUtf8 }

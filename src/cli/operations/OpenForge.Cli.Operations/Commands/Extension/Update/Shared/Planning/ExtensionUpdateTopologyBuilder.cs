@@ -171,6 +171,7 @@ internal sealed class ExtensionUpdateTopologyBuilder
             metadata,
             sharing)
         {
+            RequireReadableMetadata = true,
             PreserveLoaderMembership = true,
             TurnedOnLoaderRoots = LoaderMembership.ReadTurnedOn(
                 formation.Topology.LoaderRootPaths,

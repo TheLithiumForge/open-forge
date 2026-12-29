@@ -52,12 +52,15 @@ internal static class RouteDoctorInspector
             coverage = DoctorDomainSupport.Combine(coverage, DoctorCoverageState.Incomplete);
         }
 
+        var unreadable = view.Sources.Where(source => !source.IsReadable).Select(source => source.Source.Identity.CanonicalBasePath).ToArray();
         var limitations = unavailable
             ? new[]
             {
                 DoctorDomainSupport.Limitation(
                     coverage,
-                    "Route facts contain unavailable distinctions; malformed-region and authored-metadata causes were not inferred."),
+                    unreadable.Length > 0
+                        ? $"{string.Join(", ", unreadable)} could not be read as UTF-8 text."
+                        : "Route facts contain unavailable distinctions; malformed-region and authored-metadata causes were not inferred."),
             }
             : [];
         return new DoctorDomainReport

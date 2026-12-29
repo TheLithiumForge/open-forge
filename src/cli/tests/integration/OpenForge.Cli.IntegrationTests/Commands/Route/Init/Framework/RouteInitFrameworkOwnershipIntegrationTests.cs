@@ -222,7 +222,7 @@ public sealed class RouteInitFrameworkOwnershipIntegrationTests
                 target,
                 workspace.ReadText(target).Replace(
                     "- none - No entries - #Empty",
-                    "- stale - Stale route entry - #Stale",
+                    "- [Stale route entry](stale.md) - #Stale",
                     StringComparison.Ordinal));
         }
 
