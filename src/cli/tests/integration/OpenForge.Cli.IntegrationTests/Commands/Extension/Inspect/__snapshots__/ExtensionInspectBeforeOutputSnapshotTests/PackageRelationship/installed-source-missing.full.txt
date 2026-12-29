@@ -17,4 +17,4 @@ Resolution order: toolkit
 Registered in
   none
 Record coverage: complete
-1 warnings.
+1 warning.

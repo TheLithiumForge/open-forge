@@ -13,4 +13,4 @@ Search details:
   1 of 1 sources inspected
 
 === .agents/docs/guide.md (docs/guide) ===
-1 matches, 1 sources inspected, 1 source candidates, 1 warnings.
+1 matches, 1 sources inspected, 1 source candidates, 1 warning.

@@ -380,7 +380,7 @@ Original contract: `.agents/memory/crystallized/documents/cli/contracts/extensio
 toolkit is installed, but the comparison could not finish: The explicit Extension source does not exist.
   Warning  <extension-source>/missing-source  Extension source is unavailable
          The source <extension-source>/missing-source could not be read, so the comparison could not finish.
-1 dependency, 1 warnings.
+1 dependency, 1 warning.
 ```
 
 ## extension-inspect-invalid-input
@@ -398,7 +398,7 @@ Original contract: `.agents/memory/crystallized/documents/cli/contracts/extensio
 ```text
 Cannot inspect toolkit: The ownership record names toolkit in a way that cannot be matched to one package.
 Workspace: <workspace>
-1 dependency, 1 errors.
+1 dependency, 1 error.
 Next: open-forge doctor
 ```
 

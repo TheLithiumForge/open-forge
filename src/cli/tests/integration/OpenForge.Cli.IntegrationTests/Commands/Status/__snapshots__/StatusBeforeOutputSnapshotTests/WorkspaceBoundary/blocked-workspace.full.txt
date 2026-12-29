@@ -4,6 +4,6 @@ Cannot check this workspace: The selected workspace is missing.
          open-forge doctor
          Inspect the reported operational facts before rerunning Status.
          cause: The selected workspace is missing.
-1 errors.
+1 error.
   Inspect the reported operational facts before rerunning Status.
 Next: open-forge doctor

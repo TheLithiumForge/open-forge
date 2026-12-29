@@ -9,6 +9,6 @@ Packages in this selection
 
 Files
   .agents/toolkit.md  could not be compared
-1 errors.
+1 error.
   Inspect the recorded workspace facts.
 Next: open-forge doctor

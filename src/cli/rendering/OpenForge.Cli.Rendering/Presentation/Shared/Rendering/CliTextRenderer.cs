@@ -83,7 +83,7 @@ internal static class CliTextRenderer
         }
 
         var counts = selected.TextCounts.Where(count => count.Value is > 0)
-            .Select(count => string.Create(CultureInfo.InvariantCulture, $"{count.Value} {CliText.Escape(count.Label)}")).ToArray();
+            .Select(count => string.Create(CultureInfo.InvariantCulture, $"{count.Value} {CliText.Escape(CountLabel(count))}")).ToArray();
         if (counts.Length > 0)
         {
             builder.Append(style.Dim(string.Join(", ", counts) + ".")).Append('\n');
@@ -105,6 +105,15 @@ internal static class CliTextRenderer
 
         return new CliTextDocument(spans);
     }
+
+    private static string CountLabel(CliCount count)
+        => (count.Value, count.Name) switch
+        {
+            (1, "errors") => global::OpenForge.Cli.OutputText.Shared.SharedText.LabelError(),
+            (1, "warnings") => global::OpenForge.Cli.OutputText.Shared.SharedText.LabelWarning(),
+            (1, "infos") => global::OpenForge.Cli.OutputText.Shared.SharedText.LabelInfo(),
+            _ => count.Label,
+        };
 
     private static void AppendFinding(StringBuilder builder, CliFinding finding, CliSelection selection, CliTextStyle style)
     {
