@@ -16,7 +16,7 @@ internal sealed class ToolListOperation(ToolObserver observer)
         try
         {
             var findings = new List<ToolFinding>();
-            var settings = await ToolObserver.ReadSettingsAsync(request.Workspace, cancellationToken).ConfigureAwait(false);
+            var settings = await ToolObserver.ReadSettingsAsync(request.Workspace, edit: false, cancellationToken).ConfigureAwait(false);
             if (!settings.Usable)
             {
                 findings.Add(new(ToolFindingCode.SettingsUnavailable, CliSemanticStatus.Incomplete, Detail: settings.Read.Cause)

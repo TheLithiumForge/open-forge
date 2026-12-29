@@ -71,6 +71,8 @@ internal sealed class RouteInitRestorationInspector
             Directories = [directory],
             Files = [targetPath],
         };
+        if (settings.ForEdit() is { State: WorkspaceSettingsReadState.Invalid } unusable)
+            throw new RouteInitPlanningException(RouteInitFindingCode.InvalidInput, unusable.Cause ?? "The workspace settings can't be used.", incomplete: false);
         var settingsChange = WorkspaceSettingsChangePlanner.PlanRestoration(settings, removal);
         var effective = settingsChange is null ? settings.Document
             : WorkspaceSettingsCodec.Read(settingsChange.IntendedBytes.AsMemory()).Document

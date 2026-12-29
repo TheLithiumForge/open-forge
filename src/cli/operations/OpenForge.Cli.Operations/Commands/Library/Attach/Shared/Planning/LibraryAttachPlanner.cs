@@ -30,16 +30,17 @@ internal static class LibraryAttachPlanner
         cancellationToken.ThrowIfCancellationRequested();
 
         var findings = ImmutableArray.CreateBuilder<LibraryAttachFinding>();
-        if (input.Settings.State is not (WorkspaceSettingsReadState.Absent or WorkspaceSettingsReadState.Complete))
+        var settings = input.Request.Allow.IsEmpty ? input.Settings : input.Settings.ForEdit();
+        if (settings.State is not (WorkspaceSettingsReadState.Absent or WorkspaceSettingsReadState.Complete))
         {
             Add(findings,
-                input.Settings.State == WorkspaceSettingsReadState.Invalid
+                settings.State == WorkspaceSettingsReadState.Invalid
                     ? LibraryAttachFindingCode.PermissionInvalid
                     : LibraryAttachFindingCode.PermissionUnavailable,
                 CliSemanticStatus.Blocked,
                 input.Request.LibraryId.Value,
-                input.Settings.LogicalPath,
-                input.Settings.Cause ?? "Workspace settings are not available for a safe Library operation.");
+                settings.LogicalPath,
+                settings.Cause ?? "Workspace settings are not available for a safe Library operation.");
             return Empty(input, LibraryPlanState.Blocked, findings);
         }
         if (input.Ownership.State is WorkspaceOwnershipReadState.Invalid or WorkspaceOwnershipReadState.Unavailable)

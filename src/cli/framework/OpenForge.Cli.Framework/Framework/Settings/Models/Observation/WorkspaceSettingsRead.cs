@@ -33,6 +33,15 @@ internal sealed record WorkspaceSettingsRead(
 {
     internal FileStateSnapshot? Snapshot { get; init; }
 
+    /// <summary>
+    /// This read for a command that rewrites the file. A rewrite keeps one value of each name, so a file with a repeated
+    /// name counts as invalid here. Commands that only read go on with the last value.
+    /// </summary>
+    internal WorkspaceSettingsRead ForEdit()
+        => Document.RepeatedNames is [var name, ..]
+            ? this with { State = WorkspaceSettingsReadState.Invalid, Cause = WorkspaceSettingsDefinitions.RepeatedCause(name) }
+            : this;
+
     internal bool MatchesObservation(WorkspaceSettingsRead current)
         => State == current.State
             && Document.DeclaredFrontmatter == current.Document.DeclaredFrontmatter

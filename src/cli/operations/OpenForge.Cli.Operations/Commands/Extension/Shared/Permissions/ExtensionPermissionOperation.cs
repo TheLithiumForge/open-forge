@@ -105,6 +105,7 @@ internal sealed class ExtensionPermissionOperation
         }
         if (!grantPaths.IsEmpty)
         {
+            observation = observation.ForEdit();
             if (observation.State is not (WorkspaceSettingsReadState.Absent or WorkspaceSettingsReadState.Complete)
                 || observation.Snapshot is null)
             {

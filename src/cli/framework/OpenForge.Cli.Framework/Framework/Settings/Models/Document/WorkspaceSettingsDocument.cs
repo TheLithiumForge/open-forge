@@ -45,6 +45,9 @@ internal sealed record WorkspaceSettingsDocument(
     /// <summary>The IDs of the tools this project uses. `tool install` adds one and `tool remove` takes it out.</summary>
     internal ImmutableArray<string> Tools { get; init; } = [];
 
+    /// <summary>The names that are in the file more than once, as a merge can leave them. Reading uses the last value of each.</summary>
+    internal ImmutableArray<string> RepeatedNames { get; init; } = [];
+
     internal static readonly WorkspaceSettingsDocument Empty =
         new(WorkspaceSettingsDefinitions.SchemaVersion, [], [], []);
 

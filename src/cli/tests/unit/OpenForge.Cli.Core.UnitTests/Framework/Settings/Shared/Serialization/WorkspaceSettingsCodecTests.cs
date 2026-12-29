@@ -183,15 +183,14 @@ public sealed class WorkspaceSettingsCodecTests
     }
 
     [Trait("Boundary", "Input")]
-    [Theory(DisplayName = "A key written twice is reported with a cause, whether or not the reader knows it")]
-    [InlineData("""{"tools":["codegraph"],"tools":["codebase-memory"]}""")]
-    [InlineData("""{"futureKey":1,"futureKey":2}""")]
-    public void RejectsRepeatedKeys(string json)
+    [Fact(DisplayName = "A name that is in the file twice keeps its last value and is remembered, whether or not the reader knows it")]
+    public void RemembersRepeatedNames()
     {
-        var result = WorkspaceSettingsCodec.Read(Encoding.UTF8.GetBytes(json));
+        var document = Assert.IsType<WorkspaceSettingsDocument>(WorkspaceSettingsCodec.Read(
+            """{"tools":["codegraph"],"future":1,"frontmatter":"root","tools":["codebase-memory"],"future":2}"""u8.ToArray()).Document);
 
-        Assert.Null(result.Document);
-        Assert.False(string.IsNullOrWhiteSpace(result.Cause));
+        Assert.Equal(["codebase-memory"], document.Tools);
+        Assert.Equal(["tools", "future"], document.RepeatedNames);
     }
 
     [Trait("Boundary", "Input")]

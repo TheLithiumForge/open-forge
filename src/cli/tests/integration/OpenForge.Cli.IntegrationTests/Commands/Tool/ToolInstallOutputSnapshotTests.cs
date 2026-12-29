@@ -306,7 +306,7 @@ public sealed class ToolInstallOutputSnapshotTests
         Assert.Empty(result.Fixture.ConfiguredTools());
     }
 
-    [Fact(DisplayName = "A setting that a merge left in the file twice blocks Install, and the report names it")]
+    [Fact(DisplayName = "When a merge left the tools list in the file twice, Install, bare Install and List name it, and no other repeated name bothers List")]
     public async Task RepeatedSetting()
     {
         const string Tools = WorkspaceSettingsDefinitions.ToolsProperty;
@@ -319,10 +319,19 @@ public sealed class ToolInstallOutputSnapshotTests
                 return Task.CompletedTask;
             },
         });
+        var fixture = result.Fixture;
+        var bare = await fixture.RunAsync(ToolCommandFixture.Install(id: null, Yes));
+        var list = await fixture.RunAsync(ToolCommandFixture.List());
 
         Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Blocked), result.Run.ExitCode);
-        Assert.Equal(result.Before, result.Fixture.Files());
-        Assert.Empty(result.Fixture.Processes.Effects);
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Blocked), bare.ExitCode);
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Incomplete), list.ExitCode);
+        Assert.All([bare, list], run => Assert.Contains(WorkspaceSettingsDefinitions.RepeatedCause(Tools), run.Output + run.Error, StringComparison.Ordinal));
+        Assert.Equal(result.Before, fixture.Files());
+        Assert.Empty(fixture.Processes.Effects);
+
+        fixture.Write(WorkspaceSettingsDefinitions.RelativePath, $$"""{"other": 1, "other": 2, "{{Tools}}": ["{{CodeGraphEntry.Id}}"]}""");
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), (await fixture.RunAsync(ToolCommandFixture.List())).ExitCode);
     }
 
     [Fact(DisplayName = "A codegraph.json with comments is never rewritten, and the report names the line to add or take out")]

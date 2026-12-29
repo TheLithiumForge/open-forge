@@ -21,9 +21,9 @@ namespace OpenForge.Cli.Core.Framework.Settings.Shared.Serialization;
 /// make a newer file unusable by an older CLI for no safety gained. Only the
 /// keys Open Forge acts on are validated, and a key whose value has the wrong
 /// shape is reported rather than skipped, because that is a mistake a person
-/// wants told. A key written twice is reported too, whatever its name. A merge
-/// can leave both lists of a conflict in the file, and picking one of them would
-/// drop the other without a word.
+/// wants told. A merge can leave both lists of a conflict in the file. Reading
+/// then uses the last one and remembers the name, because only a rewrite would
+/// lose the other.
 /// </summary>
 internal static partial class WorkspaceSettingsCodec
 {
@@ -48,12 +48,6 @@ internal static partial class WorkspaceSettingsCodec
                 return Invalid($"{WorkspaceSettingsDefinitions.FileName} must contain a JSON object.");
             }
 
-            var repeated = root.EnumerateObject().GroupBy(property => property.Name, StringComparer.Ordinal).FirstOrDefault(group => group.Skip(1).Any());
-            if (repeated is not null)
-            {
-                return Invalid($"{WorkspaceSettingsDefinitions.FileName} contains \"{repeated.Key}\" more than once. Combine them into one.");
-            }
-
             var mainRoot = ReadDeclaredMainRoot(root);
             return new WorkspaceSettingsDecode(
                 new WorkspaceSettingsDocument(
@@ -73,6 +67,7 @@ internal static partial class WorkspaceSettingsCodec
                     Roots = ReadRoots(root, mainRoot ?? WorkspaceLayout.DefaultMainRoot),
                     OutsideRoutes = ReadOutsideRoutes(root, mainRoot ?? WorkspaceLayout.DefaultMainRoot),
                     Tools = ReadStringArray(root, WorkspaceSettingsDefinitions.ToolsProperty),
+                    RepeatedNames = [.. root.EnumerateObject().CountBy(property => property.Name).Where(name => name.Value > 1).Select(name => name.Key)],
                 },
                 Cause: null);
         }

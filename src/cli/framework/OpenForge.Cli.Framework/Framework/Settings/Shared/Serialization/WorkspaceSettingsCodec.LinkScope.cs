@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using OpenForge.Cli.Core.Framework.Filesystem.Shared.Paths;
+using OpenForge.Cli.Core.Framework.Settings.Models.Document;
 using OpenForge.Cli.Core.Framework.Settings.Shared.Planning;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 
@@ -19,6 +20,13 @@ internal static partial class WorkspaceSettingsCodec
         settings[WorkspaceSettingsDefinitions.IgnoreLinksFromProperty] = new JsonArray(JsonValue.Create(archivePath));
         return WriteSettingsObject(settings);
     }
+
+    /// <summary>Whether the link scope names a path that moves, so the settings change with the move.</summary>
+    internal static bool MovesLinkScope(
+        WorkspaceSettingsDocument settings,
+        IReadOnlyList<(string Source, string Destination)> layers,
+        (string Source, string Destination)? folderMove)
+        => settings.IgnoreLinksFrom.Concat(settings.IgnoreLinksTo).Any(path => Remap(path, layers, folderMove) != path);
 
     internal static byte[]? MoveLinkScope(ReadOnlyMemory<byte> existing, string sourcePath, string destinationPath)
         => MoveLinkScope(existing, [], (sourcePath, destinationPath));

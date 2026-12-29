@@ -119,6 +119,10 @@ internal sealed class LibraryPermissionOperation
             return CreateStage(request, approval, explicitCombined, explicitChange, LibraryPermissionFailure.Required);
         }
 
+        // "Always" is the only answer that rewrites the settings. The command reports this cause and changes nothing.
+        if (choice == CliPermissionChoice.Always && observation.ForEdit() is { State: WorkspaceSettingsReadState.Invalid } unusable)
+            throw new InvalidOperationException(unusable.Cause);
+
         var grantPaths = explicitPaths
             .Concat(choice == CliPermissionChoice.Always
                 ? approval.ApprovedScopes.Select(scope => scope.Path)

@@ -34,7 +34,7 @@ internal static class ToolEditPlanner
     internal static async ValueTask<ToolEditPlan> PlanAsync(
         ToolEntry entry, CliWorkspace workspace, bool removal, CancellationToken cancellationToken)
     {
-        var settings = await ToolObserver.ReadSettingsAsync(workspace, cancellationToken).ConfigureAwait(false);
+        var settings = await ToolObserver.ReadSettingsAsync(workspace, edit: true, cancellationToken).ConfigureAwait(false);
         if (!settings.Usable || settings.Read.Snapshot is not { } settingsSnapshot)
         {
             return new([], [], new(ToolFindingCode.SettingsUnavailable, CliSemanticStatus.Blocked, entry.Id, settings.Read.Cause)

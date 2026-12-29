@@ -34,7 +34,7 @@ Two reviews of PR 42 and PR 60 were worked in on `fix/tool-setup-review-2`. The 
 - A file that Open Forge can't edit without losing comments is left alone, and the rest of the command goes on.
 - After the tool's setup, Install makes only changes to files that the accepted plan named. `--yes` accepts all of them.
 - Install stops for CodeGraph in a Windows network folder.
-- The settings reader refuses a key that is written twice, for every command.
+- A setting that a merge left in the file twice stops only a command that would rewrite the file, and the Tool commands when it is their list. Reading uses the last value, and Doctor names it.
 
 Left open: a changed main root leaves the old archive path in both tool files, bare Install doesn't name tool IDs it doesn't know, and a malformed `codegraph.json` or `.cbmignore` still stops Install and Remove.
 

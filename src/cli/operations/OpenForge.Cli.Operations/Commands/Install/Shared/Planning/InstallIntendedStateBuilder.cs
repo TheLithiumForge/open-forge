@@ -79,7 +79,7 @@ internal sealed class InstallIntendedStateBuilder(PhysicalPathResolver physicalP
         var payload = input.Payload;
         var layout = input.IntendedLayout;
         var ownership = input.LayoutRead.Ownership;
-        var settingsRead = input.LayoutRead.Settings;
+        var settingsRead = input.LayoutRead.Settings.ForEdit();
         if (settingsRead.State == WorkspaceSettingsReadState.Invalid)
         {
             return Blocked(

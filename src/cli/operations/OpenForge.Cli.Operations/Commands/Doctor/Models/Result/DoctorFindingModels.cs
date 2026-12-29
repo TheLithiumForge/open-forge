@@ -33,6 +33,7 @@ internal enum DoctorFindingKind
     WorkspacePathInvalid,
     WorkspaceLinkIgnorePathMissing,
     WorkspaceSettingsVersionUnknown,
+    WorkspaceSettingRepeated,
     WorkspacePathContainment,
     WorkspacePhysicalAlias,
     WorkspaceFrontmatterMalformed,

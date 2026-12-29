@@ -35,8 +35,10 @@ migration, automatic deletion or grant authority survives.
 
 Use the existing authored settings grammar: strict UTF-8 JSON with comments and
 trailing commas allowed, unknown keys accepted, and a non-binding schema version.
-A key written twice, as a merge can leave it, makes the settings invalid. Reading
-would silently drop one of its values. The cause names the file and the key.
+A merge can leave a key in the file twice. Reading uses its last value, so
+commands that only read go on. A command that would rewrite the file stops
+before it changes anything and names the file and the key, because the rewrite
+would lose one of the values. Doctor reports the key as a warning.
 Missing or unreadable settings supply no external grants. An explicit grant
 write preserves unrelated authored keys and their order; comments need not
 survive. Invalid or unsafe authored settings are never overwritten by approval.

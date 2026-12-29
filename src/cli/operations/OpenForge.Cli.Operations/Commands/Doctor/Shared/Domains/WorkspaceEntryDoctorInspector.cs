@@ -17,14 +17,16 @@ internal static class WorkspaceEntryDoctorInspector
 
     internal static DoctorDomainReport Inspect(CliWorkspace workspace, DoctorObservation observation)
         => WorkspaceIncludeDoctorInspector.InspectOutside(observation, Inspect(workspace, observation.WorkspaceEntry, observation.Routes,
-            observation.LocalReferences.MissingLinkScopeEntries, observation.LocalReferences.UnrecognizedSettingsSchemaVersion));
+            observation.LocalReferences.MissingLinkScopeEntries, observation.LocalReferences.UnrecognizedSettingsSchemaVersion,
+            observation.LayoutRead?.Settings.Document.RepeatedNames));
 
     internal static DoctorDomainReport Inspect(
         CliWorkspace workspace,
         WorkspaceEntryDoctorView view,
         RouteDoctorView routes,
         IReadOnlyList<(string Key, string Path)>? missingLinkScopeEntries = null,
-        int? unrecognizedSettingsSchemaVersion = null)
+        int? unrecognizedSettingsSchemaVersion = null,
+        IReadOnlyList<string>? repeatedSettings = null)
     {
         if (routes.Catalogue is not { } catalogue)
         {
@@ -39,6 +41,7 @@ internal static class WorkspaceEntryDoctorInspector
         findings.AddRange((missingLinkScopeEntries ?? []).Select(WorkspaceLinkScopeDoctorFindingFactory.Create));
         if (unrecognizedSettingsSchemaVersion is { } version)
             findings.Add(WorkspaceSettingsVersionDoctorFindingFactory.Create(version));
+        findings.AddRange((repeatedSettings ?? []).Select(WorkspaceRepeatedSettingDoctorFindingFactory.Create));
         WorkspacePathDoctorInspector.Inspect(view, findings);
         WorkspaceSourceDoctorInspector.Inspect(routes, findings);
         WorkspaceRouteDoctorInspector.Inspect(routes, findings);
