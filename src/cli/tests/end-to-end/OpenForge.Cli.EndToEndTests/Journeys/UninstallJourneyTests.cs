@@ -18,6 +18,7 @@ public sealed class UninstallJourneyTests
     public async Task UninstallLeavesPlainNotes()
     {
         using var workspace = PublishedJourneyWorkspace.Create("uninstall-journey");
+        workspace.ExpectFiles(Tokens.Layout.AgentHost);
         Assert.Equal(Tokens.Statuses.CompleteExitCode, (await workspace.RunAsync(Tokens.Install.Command, Tokens.Install.Preset, Tokens.Install.MinimalPreset, Tokens.Install.Automatic)).ExitCode);
         workspace.WriteText(NotePath, NoteMetadata + NoteBody);
         File.AppendAllText(workspace.Combine(Tokens.Layout.AgentHost), OwnRule);

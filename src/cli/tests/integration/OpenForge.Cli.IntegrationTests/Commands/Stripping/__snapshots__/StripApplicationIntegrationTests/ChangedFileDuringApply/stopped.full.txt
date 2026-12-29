@@ -1,0 +1,40 @@
+.agents/notes/other.md changed while changes were being written. Stopped after 1 of 15 changes.
+Workspace: <workspace>
+  Error  .agents/notes/other.md  File changed while writing [uninstall.target-changed-during-apply]
+         .agents/notes/other.md changed while changes were being written. Stopped after 1 of 15 changes.
+         use open-forge uninstall --strip metadata --workspace <workspace> --automatic
+         open-forge uninstall --strip metadata --workspace <workspace> --automatic
+         Run the same command again.
+Planned changes, some of them done:
+  delete    .agents/README.md  (Open Forge installed it)
+      before <sha256>  after -
+  delete    .agents/directives/_directives.md  (Open Forge installed it)
+      before <sha256>  after -
+  delete    .agents/loader.md  (Open Forge installed it)
+      before <sha256>  after -
+  delete    .agents/memory/_memory.md  (Open Forge installed it)
+      before <sha256>  after -
+  delete    .agents/memory/crystallized/_crystallized.md  (Open Forge installed it)
+      before <sha256>  after -
+  rewrite   .agents/notes/note.md  (metadata removed)
+      before <sha256>  after <sha256>
+  rewrite   .agents/notes/other.md  (metadata removed)
+      before <sha256>  after <sha256>
+  delete    .agents/open-forge.json  (Open Forge's settings)
+      before <sha256>  after -
+  delete    .agents/open-forge.lock.json  (Open Forge's record of what it installed)
+      before <sha256>  after -
+  delete    AGENTS.md  (nothing else was in it)
+      before <sha256>  after -
+  delete    CLAUDE.md  (nothing else was in it)
+      before <sha256>  after -
+  delete    .agents/memory/crystallized  (left empty)
+  delete    .agents/directives  (left empty)
+  delete    .agents/memory  (left empty)
+  delete    .open-forge-state  (Open Forge's runtime data)
+Your own files stay:
+  .agents/notes/note.md
+  .agents/notes/other.md
+1 errors.
+  Run the same command again.
+Next: open-forge uninstall --strip metadata --workspace <workspace> --automatic

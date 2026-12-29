@@ -1,11 +1,9 @@
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Presentation.Stripping;
 using OpenForge.Cli.Core.Shell.Definitions;
-using OpenForge.Cli.Hosting;
 using OpenForge.Cli.IntegrationTests.Commands.Shared.Snapshots;
 using OpenForge.Cli.IntegrationTests.Commands.Stripping;
 using OpenForge.Cli.TestSupport.Snapshots;
@@ -14,6 +12,11 @@ namespace OpenForge.Cli.IntegrationTests.Commands.Uninstall;
 
 public sealed partial class UninstallOutputSnapshotTests
 {
+    // Framework file hashes follow the bundled payload, so the snapshot keeps their place, not their value.
+    private static readonly CommandOutputRenderers<StripResult> Renderers = CommandOutputRenderers<StripResult>.From(StripPresentation.Rendering,
+        normalizeText: Normalize,
+        normalizeJson: Normalize);
+
     [Fact(DisplayName = "Uninstall previews keep their text and JSON plan at every detail level"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
     public async Task Preview()
     {
@@ -22,13 +25,10 @@ public sealed partial class UninstallOutputSnapshotTests
         var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Metadata], dryRun: true));
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
-        // Framework file hashes follow the bundled payload, so the snapshot keeps their place, not their value.
-        CommandOutputRenderers<StripResult>.From(StripPresentation.Rendering,
-            normalizeText: Normalize,
-            normalizeJson: Normalize).MatchDetails(result, "preview");
+        Renderers.MatchDetails(result, "preview");
     }
 
-    // What a user reads by default on a project that isn't tidy: each kept item with its reason, and what they can do about it.
+    // What a user reads on a project that isn't tidy: each kept item with its reason, and what they can do about it.
     [Fact(DisplayName = "Uninstall names every item it keeps and what to do about it, before and after it applies"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
     public async Task KeptItems()
     {
@@ -42,19 +42,22 @@ public sealed partial class UninstallOutputSnapshotTests
         workspace.Write(WorkspaceLayoutNames.ClaudeHostFileName, $"{section}\n{section}");
         var request = workspace.Request(StripCommandKind.Uninstall, []);
 
-        MatchText(await workspace.UninstallAsync(request with { DryRun = true }), "preview");
-        MatchText(await workspace.UninstallAsync(request with { DryRun = true, RemoveEdited = [UninstallIntegrationTests.Directives] }), "named");
-        MatchText(await workspace.UninstallAsync(request), "applied");
-        MatchText(await workspace.UninstallAsync(request), "nothing-recorded");
+        CommandOutputSnapshot.MatchDetailSnapshot(new Dictionary<string, string>(
+        [
+            .. ReadText(await workspace.UninstallAsync(request with { DryRun = true }), "preview"),
+            .. ReadText(await workspace.UninstallAsync(request with { DryRun = true, RemoveEdited = [UninstallIntegrationTests.Directives] }), "named"),
+            .. ReadText(await workspace.UninstallAsync(request), "applied"),
+            .. ReadText(await workspace.UninstallAsync(request), "nothing-recorded"),
+        ]));
     }
 
-    // The text at the default detail, which is also what the confirmation shows.
-    internal static void MatchText(StripResult result, string name, [CallerFilePath] string sourceFile = "", [CallerMemberName] string testName = "")
-        => CommandOutputSnapshot.MatchSnapshot(
-            CommandOutputNormalization.Normalize(
-                CommandOutputRenderers<StripResult>.Render(new(result, new(CliFormat.Text, CliDetail.Minimal, null)), StripPresentation.Rendering),
-                result.Workspace?.PhysicalRoot, CliBuildVersion.InformationalVersion, result.RecoveryPath, normalizeTextPaths: true),
-            name, sourceFile, testName);
+    // The words a user reads at every detail level. The preview above covers the JSON of the same plan.
+    internal static Dictionary<string, string> ReadText(StripResult result, string situation)
+    {
+        var captures = new Dictionary<string, string>(StringComparer.Ordinal);
+        Renderers.MatchDetails(result, situation, result.RecoveryPath, snapshotCollector: captures);
+        return new(captures.Where(capture => !capture.Key.Contains(CommandOutputSnapshot.JsonContentNameSegment, StringComparison.Ordinal)));
+    }
 
     private static string Normalize(string text) => Sha256().Replace(text, "<sha256>");
 

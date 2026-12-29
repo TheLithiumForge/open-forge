@@ -76,6 +76,8 @@ internal sealed record StripKeptFile(string Path, StripKeptReason Reason)
     public StripPlanReason? Source { get; init; }
 
     public string? Extension { get; init; }
+
+    internal string Because => StripResultFactory.KeptBecause(this);
 }
 
 // KeepsFile marks a destination that a file already in the flatten folder occupies, whether it stays or the plan removes it.

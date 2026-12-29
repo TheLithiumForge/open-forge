@@ -1,6 +1,9 @@
 Removed Open Forge with 8 changes.
 Workspace: <workspace>
-  delete    4 unchanged files Open Forge installed  (--detail standard lists them)
+  delete    .agents/README.md  (Open Forge installed it)
+  delete    .agents/loader.md  (Open Forge installed it)
+  delete    .agents/memory/_memory.md  (Open Forge installed it)
+  delete    .agents/memory/crystallized/_crystallized.md  (Open Forge installed it)
   delete    .agents/open-forge.json  (Open Forge's settings)
   delete    .agents/open-forge.lock.json  (Open Forge's record of what it installed)
   rewrite   AGENTS.md  (only Open Forge's section goes, your text stays)

@@ -66,22 +66,18 @@ internal static class StripText
             "delete" or "delete-directory" => export ? "leave out" : "delete",
             _ => action,
         };
-    internal static string ExpectedLine(bool export, int files, int folders)
-    {
-        var installed = files == 1 ? "1 unchanged file Open Forge installed" : $"{files} unchanged files Open Forge installed";
-        var emptied = folders == 1 ? " and 1 folder left empty" : $" and {folders} folders left empty";
-        return $"  {ActionLabel("delete", export),-9} {installed}{(folders == 0 ? string.Empty : emptied)}  (--detail standard lists them)";
-    }
-
     internal static string BecauseInstalled() => "Open Forge installed it";
     internal static string BecauseExtension() => "an Extension installed it";
     internal static string BecauseGenerated() => "Open Forge generated it";
     internal static string BecauseHostIsEmpty() => "nothing else was in it";
     internal static string BecauseFolderIsEmpty() => "left empty";
-    internal static string BecauseSettings() => "Open Forge's settings";
-    internal static string BecauseRecord() => "Open Forge's record of what it installed";
-    internal static string BecauseRuntime() => "Open Forge's runtime data";
-    internal static string BecauseNamed(string option) => $"named with {option}";
+    internal static string BecauseState(string path) => path switch
+    {
+        ".agents/open-forge.json" => "Open Forge's settings",
+        ".agents/open-forge.lock.json" => "Open Forge's record of what it installed",
+        _ => "Open Forge's runtime data",
+    };
+    internal static string BecauseNamed() => "named with --remove-edited";
     internal static string PartMetadata() => "metadata removed";
     internal static string PartFrontmatter() => "frontmatter removed";
     internal static string PartLinks() => "links turned into text";
