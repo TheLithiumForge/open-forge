@@ -193,6 +193,26 @@ public sealed class RouteMoveApplicationIntegrationTests
     }
 
     [Trait("Boundary", "Host")]
+    [Theory(DisplayName = "Move says in plain words why it can't move the loader or a Skill"),
+     InlineData("loader.md", "is the Loader and cannot be moved."),
+     InlineData("skills/tidy/SKILL.md", "can't be moved with route move. It moves listed pages and folders that have a catalogue."),
+     Trait("Feature", "route-move"), Trait("Evidence", "Integration")]
+    public async Task RefusedSubjectsReadPlainly(string source, string reason)
+    {
+        using var workspace = RouteMoveIntegrationWorkspace.Create("move-refused-subjects");
+        var path = ".agents/" + source;
+        if (!File.Exists(workspace.Absolute(path)))
+            workspace.WriteText(path, "---\nname: tidy\ndescription: Tidy up\n---\n# Tidy\n");
+        var before = workspace.SnapshotHashes();
+        var result = await CliHostCapture.RunAsync(
+            ["route", "move", "./" + path, RouteMoveIntegrationWorkspace.CrossRouteDestination], workspace.Workspace.LexicalRoot);
+
+        Assert.Equal(4, result.ExitCode);
+        Assert.Contains($"./{path} {reason}", result.Output + result.Error, StringComparison.Ordinal);
+        Assert.Equal(before, workspace.SnapshotHashes());
+    }
+
+    [Trait("Boundary", "Host")]
     [Fact(DisplayName = "Composed Route Move invalid JSON keeps unresolved facts and the complete empty graph"),
      Trait("Feature", "route-move"), Trait("Evidence", "Integration")]
     public async Task InvalidJsonKeepsUnresolvedFactsAndEmptyGraph()

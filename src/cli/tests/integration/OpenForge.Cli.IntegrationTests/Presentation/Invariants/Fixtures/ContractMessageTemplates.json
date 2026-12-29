@@ -814,7 +814,7 @@
     },
     {
       "code": "route-move.invalid-subject",
-      "forms": ["<ref> is the Loader and cannot be moved.", "<ref> is an overwrite file; move its base file."]
+      "forms": ["<ref> is the Loader and cannot be moved.", "<ref> is an overwrite file; move its base file.", "<ref> can't be moved with route move. It moves listed pages and folders that have a catalogue."]
     },
     {
       "code": "route-move.invalid-destination",
