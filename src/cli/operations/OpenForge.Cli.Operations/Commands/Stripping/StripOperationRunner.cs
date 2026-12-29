@@ -13,6 +13,7 @@ namespace OpenForge.Cli.Core.Commands.Stripping;
 /// Uninstall's flow over the shared plan: plan, preview or ask, then apply the same plan in place.
 /// </summary>
 internal sealed class StripOperationRunner(
+    StripFileList files,
     WorkspaceLockStoreRoot? lockStoreRoot,
     CliPlanConfirmation<StripResult, CliConfirmQuestion>? confirmation,
     Func<StripPlan, CliConfirmQuestion> question)
@@ -22,8 +23,19 @@ internal sealed class StripOperationRunner(
     internal async ValueTask<StripResult> RunAsync(StripRequest request, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(request);
+        IReadOnlySet<string>? shown = null;
+        if (request.Flatten is not null)
+        {
+            shown = await ReadShownAsync(request, token).ConfigureAwait(false);
+            if (shown is null)
+            {
+                return StripResultFactory.Stop(request, CliSemanticStatus.Blocked, StripResultFactory.Error(StripFindingCode.WorkspaceUnavailable,
+                    "The project's files cannot be listed, so flatten can't tell which notes Git ignores. Nothing was changed."));
+            }
+        }
+
         var builder = new StripPlanBuilder(_resolver);
-        var built = await builder.BuildAsync(request, token).ConfigureAwait(false);
+        var built = await builder.BuildAsync(request, token, shown).ConfigureAwait(false);
         if (built.Plan is not { } plan)
         {
             return built.Stopped ?? throw new InvalidOperationException("A stopped strip plan needs its result.");
@@ -44,7 +56,19 @@ internal sealed class StripOperationRunner(
         }
 
         return await new StripApplication(_resolver, lockStoreRoot)
-            .ApplyAsync(plan, rebuildToken => builder.BuildAsync(request, rebuildToken), token).ConfigureAwait(false);
+            .ApplyAsync(plan, rebuildToken => builder.BuildAsync(request, rebuildToken, shown), token).ConfigureAwait(false);
+    }
+
+    private async ValueTask<IReadOnlySet<string>?> ReadShownAsync(StripRequest request, CancellationToken token)
+    {
+        try
+        {
+            return (await files(request.Workspace.LexicalRoot, token).ConfigureAwait(false))?.ToHashSet(StringComparer.Ordinal);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     private async ValueTask<StripResult?> ConfirmAsync(StripPlan plan, CancellationToken token)

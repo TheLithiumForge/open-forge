@@ -1951,6 +1951,7 @@ it with its reason, and the rest still goes. This is what uninstall keeps:
 - A host whose Open Forge section has no clear start and end. Remove that section
   by hand.
 - A symbolic link or junction, and everything behind it.
+- Another Git repository inside these folders, such as a submodule.
 - A folder it can't delete, for example because a terminal is open in it.
 - `.open-forge-state/` when it holds recovery data or a link.
 - Open Forge's block in `.gitignore`. It keeps private notes out of Git. Delete
@@ -1962,6 +1963,9 @@ it with its reason, and the rest still goes. This is what uninstall keeps:
 Name a kept file with `--remove-edited` to remove it anyway. Do this before you
 apply. After uninstall nothing is recorded any more, so you delete what you don't
 need by hand.
+
+The loader goes with the lines for what you included. If such a line has your own
+words, tags or conditions, the result repeats it, so you can keep them elsewhere.
 
 Uninstall stops before any write when the settings or the lock can't be read,
 when a Library is attached or when `--flatten` would give two files one name.
@@ -2063,7 +2067,8 @@ The parts run in a fixed order: `frontmatter` or `metadata`, then `entrypoints`,
 
 `--flatten` is for categories, subcategories and custom routes. It keeps each
 file name. `SKILL.md` files stay where they are, and so do entrypoints that are
-not deleted. Kept links follow the documents that moved. A link to a file or
+not deleted. A private note that Git ignores stays in its folder too, because Git
+could show it in another one. Kept links follow the documents that moved. A link to a file or
 folder that is gone stays, and one line gives the number of such links and where
 they are. A name two files would share stops the run before any write, and each
 such name is reported with the files that would land there. The

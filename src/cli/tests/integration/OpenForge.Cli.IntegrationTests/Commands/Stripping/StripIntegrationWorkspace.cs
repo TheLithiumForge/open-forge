@@ -133,7 +133,7 @@ internal sealed class StripIntegrationWorkspace : IDisposable
         };
 
     internal StripOperationRunner Runner()
-        => new(_lockStore.StoreRoot, null, static _ => throw new InvalidOperationException("Automatic runs never ask."));
+        => new(WorkspaceFileList.ReadForExportAsync, _lockStore.StoreRoot, null, static _ => throw new InvalidOperationException("Automatic runs never ask."));
 
     // An empty folder outside the workspace that this fixture owns and deletes.
     internal string Destination => (_destination ??= Directory.CreateTempSubdirectory("open-forge-export-")).FullName;

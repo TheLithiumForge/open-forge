@@ -86,6 +86,30 @@ internal static class StripResultFactory
             ? $"'{path}' is a link and was left out of the copy."
             : $"'{path}' is a link. It stays, with everything behind it.", path);
 
+    // A submodule counts too. Its files belong to that repository's history.
+    internal static StripFinding SkippedRepository(StripCommandKind command, string path)
+        => Info(StripFindingCode.NestedRepositorySkipped, command == StripCommandKind.Export
+            ? $"'{path}' is a Git repository of its own and was left out of the copy."
+            : $"'{path}' is a Git repository of its own. It stays as it is.", path);
+
+    // One line for all of them, because a folder of private notes can hold many.
+    internal static StripFinding HiddenKept(IReadOnlyList<string> documents)
+    {
+        var one = documents.Count == 1;
+        return Info(StripFindingCode.IgnoredKept,
+            $"{documents.Count} {(one ? "document stays in its folder, because Git ignores it there. Moving it" : "documents stay in their folders, because Git ignores them there. Moving them")} could show {(one ? "it" : "them")} to Git: "
+                + $"{NameFirst([.. documents.Select(document => $"'{document}'")], others => $"{others} more")}.",
+            documents[0]);
+    }
+
+    // The words in these lines can be the user's own, from route include or by hand, so the loader never takes them along
+    // without a word.
+    internal static StripFinding IncludedLines(StripCommandKind command, string loader, IReadOnlyList<StripIncludedLine> lines)
+        => Info(StripFindingCode.IncludedLines,
+            $"'{loader}' {(command == StripCommandKind.Export ? "is left out" : "goes")} together with the {(lines.Count == 1 ? "line" : "lines")} for what you included: "
+                + $"{NameFirst([.. lines.Select(line => $"\"{line.Description}\" ({line.Path})")], others => $"{others} more")}.",
+            loader);
+
     internal static StripFinding Kept(StripFindingCode code, StripKeptFile kept)
         => Info(code, $"Kept {(kept.IsOwnFile ? "the list in " : string.Empty)}'{kept.Path}' because {kept.Because}.", kept.Path);
 

@@ -160,6 +160,10 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
         }
 
         selection.Removals[target.Path] = new StripRemoval { Path = target.Path, Reason = target.Reason, Before = file, After = after, Named = kept is not null };
+        if (target.Path == input.Layout.LoaderPath && source is not null && StripDocumentShapes.ReadIncludedLines(input, source) is { Count: > 0 } lines)
+        {
+            selection.Findings.Add(StripResultFactory.IncludedLines(input.Request.Command, target.Path, lines));
+        }
     }
 
     // Null when the target still is what Open Forge installed.

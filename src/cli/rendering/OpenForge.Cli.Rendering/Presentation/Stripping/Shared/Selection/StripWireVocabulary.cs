@@ -73,6 +73,8 @@ internal static class StripWireVocabulary
             StripFindingCode.FlattenCollision => "flatten-collision",
             StripFindingCode.LinkedFileSkipped => "linked-file-skipped",
             StripFindingCode.NestedRepositorySkipped => "nested-repository-skipped",
+            StripFindingCode.IgnoredKept => "ignored-kept",
+            StripFindingCode.IncludedLines => "included-lines",
             StripFindingCode.TargetChanged => "target-changed",
             StripFindingCode.TargetChangedDuringApply => "target-changed-during-apply",
             StripFindingCode.WorkspaceLockUnavailable => "workspace-lock-unavailable",

@@ -27,6 +27,9 @@ internal sealed record StripListRemoval(StripTextEdit Section)
     public bool Named { get; init; }
 }
 
+/// <summary>A line in the loader for a document or folder that the user included.</summary>
+internal sealed record StripIncludedLine(string Description, string Path);
+
 internal sealed record StripRemovalSet
 {
     public ImmutableArray<StripRemoval> Removals { get; init; } = [];
