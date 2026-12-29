@@ -27,7 +27,7 @@ public sealed class IndexDefinitionsTests
             ("index.target-unsafe", CliSemanticStatus.Blocked),
             ("index.metadata-unsafe", CliSemanticStatus.Blocked),
             ("index.metadata-optional", CliSemanticStatus.Attention),
-            ("index.generated-region-unsafe", CliSemanticStatus.Blocked),
+            ("index.generated-region-unsafe", CliSemanticStatus.Attention),
             ("index.workspace-lock-unavailable", CliSemanticStatus.Blocked),
             ("index.target-changed", CliSemanticStatus.Blocked),
             ("index.recovery-conflict", CliSemanticStatus.Blocked),

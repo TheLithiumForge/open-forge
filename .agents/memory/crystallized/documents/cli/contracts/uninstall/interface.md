@@ -58,7 +58,8 @@ One item uninstall can't judge never stops the run. It stays, the result names i
 - Owned targets with nothing to compare them with, as `uninstall.target-unavailable`: a file this version no longer ships, an Extension file whose source is missing, a target that can't be read as a text file, such as a folder in its place, and a root host whose section has no clear start and end.
 - Everything reached through a symbolic link or junction.
 - Entrypoints that aren't route scaffolds, with their `Entries` sections. The [entrypoints part](../shared/plain-docs/interface.md#entrypoints) removes only generated entrypoints.
-- Git-ignore rules. This pass leaves the Install and Library sections of `.gitignore` in place.
+- Open Forge's block in `.gitignore`, as `uninstall.ignore-rules-kept`. It keeps private notes out of Git, so the user decides when it goes.
+- The lines `tool install` added to a code search tool's file, such as `codegraph.json` or `.cbmignore`, as `uninstall.tool-lines-kept`. The message names the `tool remove` command to run before uninstall. Lines without Open Forge's marker are the user's own and get no message.
 
 `--remove-edited` names an owned file or section, or a route scaffold with an added row, that should go anyway. The result offers no other command for this. `update`, for example, would replace the edits the user may want to keep.
 
@@ -106,7 +107,7 @@ The command is `uninstall` in the shared schema-3 report, with the [plain-docs r
 
 ## Errors And Boundaries
 
-Uninstall uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `uninstall.invalid-input`, `uninstall.workspace-unavailable`, `uninstall.ownership-unavailable`, `uninstall.library-attached`, `uninstall.target-unavailable`, `uninstall.edited-kept`, `uninstall.document-unsupported`, `uninstall.frontmatter-kept`, `uninstall.entrypoint-kept`, `uninstall.links-without-target`, `uninstall.flatten-collision`, `uninstall.linked-file-skipped`, `uninstall.interrupted`. Its own codes are:
+Uninstall uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `uninstall.invalid-input`, `uninstall.workspace-unavailable`, `uninstall.ownership-unavailable`, `uninstall.library-attached`, `uninstall.target-unavailable`, `uninstall.edited-kept`, `uninstall.document-unsupported`, `uninstall.frontmatter-kept`, `uninstall.entrypoint-kept`, `uninstall.links-without-target`, `uninstall.tags-kept`, `uninstall.flatten-collision`, `uninstall.linked-file-skipped`, `uninstall.interrupted`. Its own codes are:
 
 | Code                                    | Meaning                                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -121,6 +122,8 @@ Uninstall uses the [shared plain-docs codes](../shared/plain-docs/interface.md#s
 | `uninstall.record-missing`              | Information. Open Forge files are still there, but no lock says what was installed. Nothing changes.    |
 | `uninstall.folder-kept`                 | Information. An empty folder could not be deleted, for example because a terminal is open in it.        |
 | `uninstall.runtime-retained`            | `.open-forge-state/` stays. The message names why: recovery data, a link, or a read or removal failure. |
+| `uninstall.ignore-rules-kept`           | Information. Open Forge's block in `.gitignore` stays.                                                  |
+| `uninstall.tool-lines-kept`             | Information. Lines that `tool install` added to a code search tool's file stay.                         |
 
 Messages follow the shared families:
 
@@ -160,4 +163,4 @@ These defaults are recorded for the maintainer to confirm:
 - **A stopped run points at the same command** instead of `doctor`, because running it again finishes the rest.
 - **The default text counts untouched files.** Uninstall and export say `13 unchanged files Open Forge installed and 5 folders left empty` instead of naming each one, as an exception to the [shared payload rule](../../shared-operation-contract.md#shared-presentation-rules). These files are Open Forge's own and unchanged, `--detail standard` lists each one, and the user's own files and everything kept are always named or counted. The alternative is to list every path by default.
 - **Libraries block.** A later pass may detach them as part of uninstall.
-- **Git-ignore sections stay** in this pass.
+- **Git-ignore sections and the lines for a code search tool stay** in this pass, and the result names them.

@@ -114,12 +114,28 @@ public sealed class RouteRemoveOutsidePlanningIntegrationTests
         Assert.Empty(repeat.Effects);
     }
 
+    [Fact]
+    public async Task NamedCatalogueBesidePage()
+    {
+        using var fixture = new RouteRemoveOutsideWorkspace();
+        const string page = RouteRemoveOutsideWorkspace.DirectoryPath + "/index.md";
+        fixture.Inner.WriteText(page, RouteRemoveOutsideWorkspace.Entry(MarkdownEntriesSectionReader.EmptyEntry));
+        var original = fixture.Inner.ReadBytes(page);
+        var result = await fixture.Execute();
+        Assert.True(result.Status == CliSemanticStatus.Complete, string.Join(Environment.NewLine, result.Findings.Select(finding => finding.Cause)));
+        Assert.DoesNotContain("old.md", fixture.Inner.ReadText(fixture.Anchor));
+        Assert.Contains("keep.md", fixture.Inner.ReadText(fixture.Anchor));
+        Assert.Equal(original, fixture.Inner.ReadBytes(page));
+        fixture.Inner.WriteText(fixture.Anchor, RouteRemoveOutsideWorkspace.Entry("- [Index](index.md) - #Fixture\r\n- [Keep](keep.md) - #Fixture"));
+        var preview = await fixture.Execute(page, RouteRemoveMode.DryRun);
+        Assert.True(preview.Status == CliSemanticStatus.Complete, string.Join(Environment.NewLine, preview.Findings.Select(finding => finding.Cause)));
+    }
+
     [Theory]
     [InlineData("foreign-prose")]
     [InlineData("foreign-row")]
     [InlineData("file-only")]
     [InlineData("missing-anchor")]
-    [InlineData("ambiguous-anchor")]
     [InlineData("ordinal-alias")]
     [InlineData("unavailable-registration")]
     [InlineData("malformed-row")]
@@ -135,10 +151,9 @@ public sealed class RouteRemoveOutsidePlanningIntegrationTests
             case "foreign-row": fixture.Inner.WriteText("included.md", RouteRemoveOutsideWorkspace.Entry("- [Old](docs/team/old.md) - #Foreign")); break;
             case "file-only": fixture.Inner.WriteText(WorkspaceSettingsDefinitions.RelativePath, fixture.Settings($",\"{WorkspaceSettingsDefinitions.RootsProperty}\":[\"{target}\"]", [])); break;
             case "missing-anchor": fixture.Inner.DeleteFile(fixture.Anchor); break;
-            case "ambiguous-anchor": fixture.Inner.WriteText(RouteRemoveOutsideWorkspace.DirectoryPath + "/index.md", RouteRemoveOutsideWorkspace.Entry(MarkdownEntriesSectionReader.EmptyEntry)); break;
             case "ordinal-alias": target = "Docs/team/old.md"; break;
             case "ordinal-prefix": target = "docs/team-other/old.md"; fixture.Inner.WriteText(target, "Independent content\n"); break;
-            case "malformed-row": fixture.Inner.WriteText(fixture.Anchor, fixture.Inner.ReadText(fixture.Anchor).Replace($"#{SourceLoadingClosureResolver.LoadNowTag} #Authored - applies to `old/**`", "malformed policy", StringComparison.Ordinal)); break;
+            case "malformed-row": fixture.Inner.WriteText(fixture.Anchor, fixture.Inner.ReadText(fixture.Anchor).Replace($"#{SourceLoadingClosureResolver.LoadNowTag} #Authored - applies to `old/**`", "#Authored malformed policy", StringComparison.Ordinal)); break;
             case "foreign-independent-row": fixture.Inner.WriteText(fixture.Layout.LoaderPath, RouteRemoveOutsideWorkspace.Entry("- [Direct old](../docs/team/old.md) - #Independent")); break;
             case "unavailable-registration": fixture.Inner.DeleteFile(RouteRemoveOutsideWorkspace.Leaf); fixture.Inner.DeleteFile(RouteRemoveOutsideWorkspace.Overwrite); fixture.Inner.DeleteFile(RouteRemoveOutsideWorkspace.Survivor); fixture.Inner.DeleteFile(fixture.Anchor); Directory.Delete(fixture.Inner.Combine(RouteRemoveOutsideWorkspace.DirectoryPath)); break;
         }
@@ -156,8 +171,6 @@ public sealed class RouteRemoveOutsidePlanningIntegrationTests
     [InlineData(RouteRemoveOutsideWorkspace.DirectoryPath)]
     [InlineData(RouteRemoveOutsideWorkspace.DirectoryPath + "/_team.md")]
     [InlineData(RouteRemoveOutsideWorkspace.DirectoryPath + "/_team.overwrite.md")]
-    [InlineData(RouteRemoveOutsideWorkspace.DirectoryPath + "/index.md")]
-    [InlineData(RouteRemoveOutsideWorkspace.DirectoryPath + "/_index.md")]
     public async Task RegisteredBoundariesAndAnchorsAreProtectedEvenWhenAbsent(string path)
     {
         using var fixture = new RouteRemoveOutsideWorkspace();

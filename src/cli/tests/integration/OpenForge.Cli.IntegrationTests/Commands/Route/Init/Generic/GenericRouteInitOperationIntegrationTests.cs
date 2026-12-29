@@ -148,7 +148,7 @@ public sealed class GenericRouteInitOperationIntegrationTests
                 "Memory",
                 "Memory",
                 "# memory\n\nAuthored prefix must remain.\n\n",
-                "- stale generated entry",
+                "- [Stale generated entry](stale.md) - #Old",
                 "\nAuthored suffix must remain."));
         workspace.WriteText("unrelated.txt", "unrelated authored bytes\n");
         var beforeUnrelated = workspace.ReadText("unrelated.txt");
@@ -206,7 +206,7 @@ public sealed class GenericRouteInitOperationIntegrationTests
                 "Memory compatibility",
                 "Memory",
                 "# memory\n\nAuthored compatibility content.\n\n",
-                "- stale generated entry",
+                "- [Stale generated entry](stale.md) - #Old",
                 "\n\n## Notes\n\nCompatibility suffix."));
         var before = workspace.ReadText(compatibilityPath);
 
@@ -258,8 +258,8 @@ public sealed class GenericRouteInitOperationIntegrationTests
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Generic Route Init treats Rune-only YAML as absent metadata without writes"), Trait("Feature", "route-init-generic"), Trait("Evidence", "Integration")]
-    public async Task RuneOnlyYamlIsMetadataIncompleteAndPreserved()
+    [Fact(DisplayName = "Generic Route Init lists its route in a catalogue with other YAML and keeps that YAML"), Trait("Feature", "route-init-generic"), Trait("Evidence", "Integration")]
+    public async Task RuneOnlyYamlIsPreserved()
     {
         using var workspace = GenericRouteInitIntegrationWorkspace.Create("route-init-generic-opaque-rune");
         const string opaque = "---\nrune:\n  description: Unrelated value\n  tags: [Unrelated]\n---\n\n# memory\n\nOpaque authored bytes.\n\n";
@@ -267,20 +267,19 @@ public sealed class GenericRouteInitOperationIntegrationTests
             ".agents/memory/index.md",
             opaque + "\nOpaque suffix." + OpenForgeDocumentSeed.GeneratedEntries(new GeneratedEntriesSeed
             {
-                Entries = "- stale generated entry",
+                Entries = "- [Stale generated entry](stale.md) - #Old",
                 Prefix = string.Empty,
             }));
-        var before = workspace.SnapshotHashes();
 
         var result = await ExecuteAsync(
             workspace,
             workspace.Request("memory/project"));
 
-        Assert.Equal(CliSemanticStatus.Incomplete, result.Status);
-        Assert.Equal(RouteInitFindingCode.MetadataIncomplete, Assert.Single(result.Findings).Code);
-        Assert.Equal(before, workspace.SnapshotHashes());
-        Assert.False(workspace.Exists(".agents/memory/project/_project.md"));
-        Assert.Equal(RouteInitRecoveryState.NotRequired, result.Recovery.State);
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.True(workspace.Exists(".agents/memory/project/_project.md"));
+        var catalogue = workspace.ReadText(".agents/memory/index.md");
+        Assert.StartsWith(opaque + "\nOpaque suffix.", catalogue, StringComparison.Ordinal);
+        Assert.Contains("(project/_project.md)", catalogue, StringComparison.Ordinal);
     }
 
     [Trait("Boundary", "OS")]
@@ -318,7 +317,7 @@ public sealed class GenericRouteInitOperationIntegrationTests
             ".agents/loader.md",
             Loader(
                 "# Loader\n\nLoader authored prefix.\n\n",
-                "- stale loader entry",
+                "- [Stale loader entry](stale/_stale.md) - #Old",
                 "\nLoader authored suffix."));
 
         var result = await ExecuteAsync(
@@ -332,7 +331,7 @@ public sealed class GenericRouteInitOperationIntegrationTests
         Assert.Contains("Loader authored prefix.", loader, StringComparison.Ordinal);
         Assert.Contains("memory/_memory.md", loader, StringComparison.Ordinal);
         Assert.Contains("Loader authored suffix.", loader, StringComparison.Ordinal);
-        Assert.DoesNotContain("stale loader entry", loader, StringComparison.Ordinal);
+        Assert.DoesNotContain("stale/_stale.md", loader, StringComparison.Ordinal);
         Assert.DoesNotContain(
             result.Effects,
             effect => effect.Path == ".agents/loader.md"

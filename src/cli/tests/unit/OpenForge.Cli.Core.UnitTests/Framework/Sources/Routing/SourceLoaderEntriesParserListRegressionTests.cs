@@ -89,8 +89,6 @@ public sealed class SourceLoaderEntriesParserListRegressionTests
     [Theory(DisplayName = "Loader Entries parser rejects every non-canonical section or declaration shape"),
         InlineData("# Loader\n"),
         InlineData("# Loader\n\n## Entries\n\n## Entries\n"),
-        InlineData("# Loader\n\n## Entries\n- Invalid declaration\n- none - No entries - #Empty\n"),
-        InlineData("# Loader\n\n## Entries\n\n- Invalid declaration\n"),
         InlineData("# Loader\n\n## Entries\n\n- [Root](root/\n_root.md) - #Root\n"),
         InlineData("# Loader\n\n## Entries\n\n- none - No entries - #Empty\n- [Root](root/_root.md) - #Root\n"),
         InlineData("# Loader\n\n## Entries\n\n- [Root](root/_root.md) #Root\n"),

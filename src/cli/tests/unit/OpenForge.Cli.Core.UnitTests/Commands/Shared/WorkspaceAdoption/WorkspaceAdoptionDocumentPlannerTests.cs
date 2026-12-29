@@ -486,7 +486,7 @@ public sealed class WorkspaceAdoptionDocumentPlannerTests
 
         Assert.Null(plan.IntendedBytes);
         Assert.Contains(SkillPath, plan.Cause, StringComparison.Ordinal);
-        Assert.Contains("field 'encoding'", plan.Cause, StringComparison.Ordinal);
+        Assert.Contains("UTF-8", plan.Cause, StringComparison.Ordinal);
     }
 
     [Trait("Boundary", "Input")]

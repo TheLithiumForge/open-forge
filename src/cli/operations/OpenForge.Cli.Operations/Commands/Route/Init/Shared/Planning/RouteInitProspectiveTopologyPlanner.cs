@@ -73,7 +73,8 @@ internal sealed class RouteInitProspectiveTopologyPlanner
             topology.Formation,
             regions,
             metadata,
-            sharing));
+            sharing)
+        { AddMissingEntries = true });
         if (!projection.IsComplete)
         {
             var decisive = projection.Regions.First(region =>
@@ -97,7 +98,6 @@ internal sealed class RouteInitProspectiveTopologyPlanner
             or GeneratedNavigationRegionUnavailableReason.GeneratedRegionLineEndingUnsupported
             or GeneratedNavigationRegionUnavailableReason.TopologyUnsafe
             or GeneratedNavigationRegionUnavailableReason.MetadataInvalid
-            or GeneratedNavigationRegionUnavailableReason.MetadataUnrepresentable
             or GeneratedNavigationRegionUnavailableReason.DestinationUnsafe
             or GeneratedNavigationRegionUnavailableReason.DestinationConflict;
 

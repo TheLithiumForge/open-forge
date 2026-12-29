@@ -15,13 +15,26 @@ namespace OpenForge.Cli.IntegrationTests.Commands.Route.Update.Shared.Planning;
 [Trait("Feature", "route-update-outside"), Trait("Evidence", "IntegrationSafety"), Trait("Boundary", "OS")]
 public sealed class RouteUpdateOutsideSafetyIntegrationTests
 {
-    public enum Refusal { MissingAnchor, MissingParent, AmbiguousAnchor, AmbiguousParent, Unregistered, Ordinal, Directory, MissingFile }
+    public enum Refusal { MissingAnchor, MissingParent, Unregistered, Ordinal, Directory, MissingFile }
+
+    [Theory(DisplayName = "Outside Update writes the named catalogue and leaves the index page intact")]
+    [InlineData(WorkspaceLayout.DefaultMainRoot), InlineData(RouteUpdateOutsideWorkspace.CustomRoot)]
+    public async Task NamedCatalogueBesidePage(string root)
+    {
+        using var workspace = new RouteUpdateOutsideWorkspace(root);
+        var page = workspace.DirectoryPath + "/" + SourceFormClassifier.IndexFileName;
+        workspace.Files.WriteText(page, RouteUpdateOutsideWorkspace.Entrypoint());
+        var original = workspace.Bytes(page);
+        var result = await workspace.Execute(workspace.Request(workspace.Parent));
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Contains(result.Effects, effect => effect.Path == workspace.Anchor);
+        Assert.Contains(RouteUpdateOutsideWorkspace.After, workspace.Text(workspace.Anchor));
+        Assert.Equal(original, workspace.Bytes(page));
+    }
 
     [Theory(DisplayName = "Outside Update requires exact registration and one existing bounded route chain")]
     [InlineData(WorkspaceLayout.DefaultMainRoot, Refusal.MissingAnchor), InlineData(RouteUpdateOutsideWorkspace.CustomRoot, Refusal.MissingAnchor)]
     [InlineData(WorkspaceLayout.DefaultMainRoot, Refusal.MissingParent), InlineData(RouteUpdateOutsideWorkspace.CustomRoot, Refusal.MissingParent)]
-    [InlineData(WorkspaceLayout.DefaultMainRoot, Refusal.AmbiguousAnchor), InlineData(RouteUpdateOutsideWorkspace.CustomRoot, Refusal.AmbiguousAnchor)]
-    [InlineData(WorkspaceLayout.DefaultMainRoot, Refusal.AmbiguousParent), InlineData(RouteUpdateOutsideWorkspace.CustomRoot, Refusal.AmbiguousParent)]
     [InlineData(WorkspaceLayout.DefaultMainRoot, Refusal.Unregistered), InlineData(RouteUpdateOutsideWorkspace.CustomRoot, Refusal.Unregistered)]
     [InlineData(WorkspaceLayout.DefaultMainRoot, Refusal.Ordinal), InlineData(RouteUpdateOutsideWorkspace.CustomRoot, Refusal.Ordinal)]
     [InlineData(WorkspaceLayout.DefaultMainRoot, Refusal.Directory), InlineData(RouteUpdateOutsideWorkspace.CustomRoot, Refusal.Directory)]
@@ -34,10 +47,6 @@ public sealed class RouteUpdateOutsideSafetyIntegrationTests
         {
             case Refusal.MissingAnchor: File.Delete(workspace.Files.Combine(workspace.Anchor)); break;
             case Refusal.MissingParent: File.Delete(workspace.Files.Combine(workspace.Parent)); break;
-            case Refusal.AmbiguousAnchor:
-                workspace.Files.WriteText(workspace.DirectoryPath + "/" + SourceFormClassifier.IndexFileName, RouteUpdateOutsideWorkspace.Entrypoint()); break;
-            case Refusal.AmbiguousParent:
-                workspace.Files.WriteText(workspace.ParentDirectory + "/" + SourceFormClassifier.IndexFileName, RouteUpdateOutsideWorkspace.Entrypoint()); break;
             case Refusal.Unregistered:
                 workspace.Files.ReplaceText(WorkspaceSettingsDefinitions.RelativePath, workspace.Settings([])); break;
             case Refusal.Ordinal: path = path.Replace("docs/", "Docs/", StringComparison.Ordinal); break;

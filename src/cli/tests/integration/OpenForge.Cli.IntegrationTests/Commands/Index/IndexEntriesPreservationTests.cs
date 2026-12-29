@@ -1,3 +1,4 @@
+using OpenForge.Cli.TestSupport;
 using System.Text;
 using OpenForge.Cli.Core.Commands.Index;
 using OpenForge.Cli.Core.Commands.Index.Models.Request;
@@ -75,7 +76,7 @@ public sealed class IndexEntriesPreservationTests
         using var workspace = IndexOperationWorkspace.Create("index-entries-prose");
         var prefix = "# Root\n\n## Entries\n\n" + (proseBefore ? "A note before.\n\n" : string.Empty);
         const string suffix = "\n\nA note.\n\n- An authored second list.\n\n### More notes\n\nKeep this too.\n";
-        var before = (prefix + "- stale" + suffix).Replace("\n", lineEnding, StringComparison.Ordinal);
+        var before = (prefix + OpenForgeDocumentSeed.StaleEntry + suffix).Replace("\n", lineEnding, StringComparison.Ordinal);
         var expected = (prefix + IndexOperationWorkspace.ExpectedEntry + suffix).Replace("\n", lineEnding, StringComparison.Ordinal);
         workspace.ReplaceRootText(before);
 
@@ -85,7 +86,7 @@ public sealed class IndexEntriesPreservationTests
         Assert.Equal(CliSemanticStatus.Complete, preview.Status);
         var previewChange = Assert.Single(preview.Regions).Change;
         Assert.NotNull(previewChange);
-        Assert.Equal($"- stale{lineEnding}", previewChange.BeforeBody);
+        Assert.Equal($"{OpenForgeDocumentSeed.StaleEntry}{lineEnding}", previewChange.BeforeBody);
         Assert.Equal($"{IndexOperationWorkspace.ExpectedEntry}{lineEnding}", previewChange.ExpectedBody);
         Assert.Equal(beforeHashes, workspace.SnapshotHashes());
         var first = await operation.ExecuteAsync(workspace.Request(IndexMode.Apply), TestContext.Current.CancellationToken);
@@ -100,6 +101,28 @@ public sealed class IndexEntriesPreservationTests
         Assert.Equal(CliSemanticStatus.Complete, second.Status);
         Assert.Equal(hashes, workspace.SnapshotHashes());
         Assert.Equal(expected, await workspace.ReadRootAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Trait("Boundary", "OS")]
+    [Theory(DisplayName = "Index puts its rows before a person's own list and keeps every line of it")]
+    [InlineData("\n"), InlineData("\r\n")]
+    [Trait("Feature", "index-command"), Trait("Evidence", "Integration")]
+    public async Task OwnListSurvives(string lineEnding)
+    {
+        using var workspace = IndexOperationWorkspace.Create("index-own-list");
+        const string own = "- 2024: we did X\n  - with a detail\n- [External](https://example.org) our page\n- [Src](../src/a.md)\n- plain [Guide](guide.md) text\n";
+        workspace.ReplaceRootText(("# Root\n\n## Entries\n\n" + own).Replace("\n", lineEnding, StringComparison.Ordinal));
+        var expected = ("# Root\n\n## Entries\n\n" + IndexOperationWorkspace.ExpectedEntry + "\n" + own).Replace("\n", lineEnding, StringComparison.Ordinal);
+        var operation = IndexOperationFactory.Create(workspace.LockStoreRoot);
+
+        var first = await operation.ExecuteAsync(workspace.Request(IndexMode.Apply), TestContext.Current.CancellationToken);
+
+        Assert.Equal(CliSemanticStatus.Complete, first.Status);
+        Assert.Equal(expected, await workspace.ReadRootAsync(TestContext.Current.CancellationToken));
+        var hashes = workspace.SnapshotHashes();
+        var second = await operation.ExecuteAsync(workspace.Request(IndexMode.Apply), TestContext.Current.CancellationToken);
+        Assert.Equal(CliSemanticStatus.Complete, second.Status);
+        Assert.Equal(hashes, workspace.SnapshotHashes());
     }
 
     [Trait("Boundary", "OS")]
@@ -136,7 +159,7 @@ public sealed class IndexEntriesPreservationTests
     public async Task RetiredGuardKeepsAuthoredListSeparate(string lineEnding)
     {
         using var workspace = IndexOperationWorkspace.Create("index-guard-list-separator");
-        const string before = "# Root\n\n## Entries\n\n<!-- open-forge:generated-index:start -->\n- stale\n<!-- open-forge:generated-index:end -->\n- An authored second list.\n";
+        const string before = "# Root\n\n## Entries\n\n<!-- open-forge:generated-index:start -->\n- [Stale](stale.md) - #Old\n<!-- open-forge:generated-index:end -->\n- An authored second list.\n";
         var expected = ("# Root\n\n## Entries\n\n\n" + IndexOperationWorkspace.ExpectedEntry + "\n\n- An authored second list.\n")
             .Replace("\n", lineEnding, StringComparison.Ordinal);
         workspace.ReplaceRootText(before.Replace("\n", lineEnding, StringComparison.Ordinal));

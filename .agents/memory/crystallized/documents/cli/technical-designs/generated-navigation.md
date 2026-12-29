@@ -97,7 +97,10 @@ Retained authored rows keep their mutual order, labels, tags, conditions, duplic
 A missing Loader produces zero roots. Operand-free Index selection blocks, while
 an explicit complete detached selection may still proceed. A missing
 intermediate entrypoint keeps the lower tree detached; no parent is invented.
-Multiple recognized entrypoints representing one root folder are ambiguous.
+The catalogue reader picks one entrypoint per folder by the
+[filename order](../../framework/markdown/compatibility.md#accepted-new-cli-entrypoint-filenames)
+and treats every other file as a page, so later steps see one entrypoint. An
+intended topology that adds a second entrypoint to a folder is still ambiguous.
 
 Only physical aliases proven on the current host may collapse, and only when
 their route and document-form identities are compatible. Proven incompatible
@@ -116,6 +119,19 @@ recognizes one already selected valid generated region, forms canonical direct-
 child `Entries` bytes including the empty projection, deduplicates by physical
 identity, preserves deterministic ordinal order, and returns immutable expected-
 region and bounded-change facts.
+
+Index, affected Repair routes and the route commands opt into `AddMissingEntries`. When the section
+is absent, append the heading and an empty list to a copy. Parse the copy and
+require the new list to end at EOF. Use the original Loader to decide which
+roots to list. Apply the new section as a single insertion after the original
+bytes. A duplicate heading or a heading hidden in a code fence gives the caller
+a typed failure and no change for that file.
+
+A child whose metadata can't be read, or a native Skill without metadata, keeps
+the row it already has and never stops its siblings. Status, Doctor and Extension
+planning set `RequireReadableMetadata` to get a typed failure instead, because
+they report or own that child themselves. Lines that aren't route rows are carried over after the
+generated rows, in their original order.
 
 The region is the body of exactly one top-level `## Entries` section, ending
 at the next same-or-higher-level heading or EOF. Reads are strict UTF-8. A malformed boundary produces

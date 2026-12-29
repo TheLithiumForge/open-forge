@@ -26,7 +26,7 @@ internal static class IndexReportSelector
         var updated = existing.Count(region => region.Outcome is IndexRegionOutcome.Applied or IndexRegionOutcome.Verified
             || preview && region.Outcome == IndexRegionOutcome.NotRequested);
         var current = existing.Count(region => region.Outcome == IndexRegionOutcome.AlreadyCurrent);
-        var checkedFiles = updated + current;
+        var checkedFiles = updated + current + result.Findings.Count(finding => finding.Code == IndexFindingCode.GeneratedRegionUnsafe);
         var nothingWritten = result.Metadata.All(item => !IsWritten(item.Outcome)) && result.Entrypoints.All(item => !IsWritten(item.Outcome)) && result.Regions.All(region => region.Outcome is not (IndexRegionOutcome.Applied or IndexRegionOutcome.Verified or IndexRegionOutcome.Unknown));
         var regions = existing.Select(region => Project(region, selection.Detail >= CliDetail.Standard)).ToArray();
         var renames = result.Entrypoints.SelectMany(entrypoint => result.Deletions.Where(deletion =>
@@ -34,14 +34,15 @@ internal static class IndexReportSelector
             && deletion.Outcome == entrypoint.Outcome && (preview || IsWritten(entrypoint.Outcome)))
             .Select(deletion => KeyValuePair.Create(entrypoint.Path, deletion.Path))).ToDictionary(StringComparer.Ordinal);
         var renamed = result.Entrypoints.Count(item => renames.ContainsKey(item.Path) && IsCounted(item.Outcome, preview));
+        var leftOutTags = result.Regions.Where(region => region.Outcome is IndexRegionOutcome.Applied or IndexRegionOutcome.Verified or IndexRegionOutcome.NotRequested)
+            .SelectMany(region => region.Change?.LeftOutTags ?? [])
+            .Select(item => new IndexDataLeftOutTags(item.Path, item.Tags)).ToArray();
         return new CliReport<IndexData>
         {
             Command = result.Command,
             Status = result.Status,
             Headline = Headline(result, preview: preview, updated: updated, checkedFiles: checkedFiles, renamed: renamed),
-            HeadlineFindingCode = result.Findings.Count == 1
-                && result.Findings[0].Details?.InputProblem == IndexInputProblem.Folder
-                    ? result.Findings[0].MachineCode : null,
+            HeadlineFindingCode = result.Findings is [var only] && (only.Details?.InputProblem == IndexInputProblem.Folder || MissesLoader(only)) ? only.MachineCode : null,
             Workspace = result.WorkspacePath is { } workspace ? new CliWorkspaceEcho(workspace, result.WorkspaceExplicit) : null,
             Findings = result.Findings.Select(finding => Finding(result, finding, updated)).ToArray(),
             Effects = regions.Where(region => region.ResultAction == IndexRegionAction.Update && !result.Metadata.Any(item => item.Path == region.Path)).Select(Effect)
@@ -56,7 +57,7 @@ internal static class IndexReportSelector
                 new CliCount("filesCurrent", global::OpenForge.Cli.OutputText.Index.IndexText.LabelFilesCurrent(), current),
                 new CliCount("metadataCompleted", "Metadata completed", result.Metadata.Count(item => IsCounted(item.Outcome, preview))),
                 new CliCount("entrypointsCreated", "Entrypoints created", result.Entrypoints.Count(item => IsCounted(item.Outcome, preview)) - renamed),
-                new CliCount("filesSkipped", "Files skipped", result.Findings.Count(item => item.Code == IndexFindingCode.MetadataSkipped)),
+                new CliCount("filesSkipped", "Files skipped", result.Findings.Count(item => item.Code is IndexFindingCode.MetadataSkipped or IndexFindingCode.GeneratedRegionUnsafe)),
                 new CliCount("navigationFilesRenamed", global::OpenForge.Cli.OutputText.Index.IndexWording.NavigationFilesRenamed(), renamed),
             ],
             Data = new IndexData
@@ -64,6 +65,7 @@ internal static class IndexReportSelector
                 Mode = preview ? "dry-run" : "apply",
                 Metadata = result.Metadata.Select(item => new IndexDataMetadata(item.Path, item.Fields, item.Description, item.Tags?.ToArray(), Outcome(item.Outcome))).ToArray(),
                 Entrypoints = result.Entrypoints.Select(item => new IndexDataEntrypoint(item.Path, Outcome(item.Outcome))).ToArray(),
+                LeftOutTags = leftOutTags.Length > 0 ? leftOutTags : null,
                 Changes = regions.Where(region => region.ResultAction == IndexRegionAction.Update)
                     .Select(region => new IndexDataChange(region.Path, region.Before, region.After)
                     {
@@ -106,6 +108,8 @@ internal static class IndexReportSelector
         var first = result.Findings.FirstOrDefault(finding => finding.Status == result.Status);
         return result.Status switch
         {
+            CliSemanticStatus.Attention when result.Findings.Any(finding => finding.Code == IndexFindingCode.GeneratedRegionUnsafe) =>
+                new(IndexWording.Partial(updated, checkedFiles, preview), CliHeadlineKind.Warnings),
             CliSemanticStatus.Complete or CliSemanticStatus.Attention when result.Counts.Updates == 0 =>
                 new(IndexWording.Current(checkedFiles), CliHeadlineKind.NothingToDo),
             CliSemanticStatus.Complete when preview => new(IndexWording.Preview(updated, checkedFiles), CliHeadlineKind.Preview),
@@ -116,6 +120,7 @@ internal static class IndexReportSelector
                 new(IndexWording.Partial(updated, checkedFiles, preview), CliHeadlineKind.Incomplete),
             CliSemanticStatus.Incomplete => new(IndexWording.Incomplete(), CliHeadlineKind.Incomplete),
             CliSemanticStatus.Invalid => new(InvalidHeadline(first), CliHeadlineKind.CannotStart),
+            CliSemanticStatus.Blocked when first is not null && MissesLoader(first) => new(global::OpenForge.Cli.OutputText.Index.IndexWording.LoaderMissing(), CliHeadlineKind.Blocked),
             CliSemanticStatus.Blocked => new(IndexWording.Blocked(first?.Details?.ParentPath ?? first?.Source?.Path ?? result.WorkspacePath ?? global::OpenForge.Cli.OutputText.Shared.SharedText.LabelTheWorkspace()), CliHeadlineKind.Blocked),
             CliSemanticStatus.Failed => new(IndexWording.Failed(updated, result.Regions.Count), CliHeadlineKind.Failed),
             CliSemanticStatus.Interrupted when result.Regions.All(region => region.Outcome is not (IndexRegionOutcome.Applied or IndexRegionOutcome.Verified or IndexRegionOutcome.Unknown)) =>
@@ -142,6 +147,7 @@ internal static class IndexReportSelector
     private static IndexDataRegion Project(IndexRegion region, bool includeDiff)
         => new(region.Source.Path, CliReportVocabulary.Name(region.Action), CliReportVocabulary.Name(region.Outcome))
         {
+            AddedSection = region.BeforeEntryCount is null && region.Change?.BeforeBody.Length == 0,
             Before = region.BeforeEntryCount,
             After = region.ExpectedEntryCount,
             ResultAction = region.Action,
@@ -199,18 +205,20 @@ internal static class IndexReportSelector
                 IndexFindingCode.SourceUnsafe when finding.Source is null && finding.Details is null => finding.Cause,
                 IndexFindingCode.SourceUnsafe => CliFindingWording.SourceUnsafe(path),
                 IndexFindingCode.TopologyAmbiguous => IndexWording.TopologyAmbiguous(path, reason),
+                IndexFindingCode.TargetUnexposed when MissesLoader(finding) => global::OpenForge.Cli.OutputText.Index.IndexWording.LoaderMissing(),
                 IndexFindingCode.TargetUnexposed => IndexWording.TargetUnexposed(path),
                 IndexFindingCode.TargetUnsafe => CliFindingWording.TargetUnsafe(path, reason),
                 IndexFindingCode.MetadataUnsafe when finding.Details?.MetadataProblem == IndexMetadataProblem.UnclosedFrontmatter => IndexWording.FrontmatterUnclosed(),
                 IndexFindingCode.MetadataUnsafe => CliFindingWording.MetadataUnsafe(path, reason),
                 IndexFindingCode.MetadataOptional => IndexWording.MetadataOptional(path),
-                IndexFindingCode.GeneratedRegionUnsafe => CliFindingWording.GeneratedRegionUnsafe(path, reason),
+                IndexFindingCode.GeneratedRegionUnsafe => finding.Cause,
                 IndexFindingCode.WorkspaceLockUnavailable => CliFindingWording.WorkspaceLockUnavailable(),
                 IndexFindingCode.TargetChanged => CliFindingWording.TargetChanged(path),
                 IndexFindingCode.RecoveryConflict => CliFindingWording.RecoveryConflict(path),
                 IndexFindingCode.DiscoveryIncomplete => IndexWording.DiscoveryIncomplete(path),
                 IndexFindingCode.MetadataIncomplete => CliFindingWording.MetadataIncomplete(path),
                 IndexFindingCode.MetadataSkipped when finding.Details?.IsNativeSkill == true => IndexWording.MetadataSkipped(path),
+                IndexFindingCode.MetadataSkipped when IsNotUtf8(finding) => global::OpenForge.Cli.OutputText.Index.IndexWording.NotUtf8(path, result.Mode == IndexMode.DryRun),
                 IndexFindingCode.MetadataSkipped => global::OpenForge.Cli.OutputText.Index.IndexWording.MetadataSkipped(path, result.Mode == IndexMode.DryRun),
                 IndexFindingCode.ProjectionIncomplete => CliFindingWording.ProjectionUnavailable(path, reason),
                 IndexFindingCode.RecoveryUnavailable => CliFindingWording.RecoveryUnavailable(path),
@@ -229,12 +237,18 @@ internal static class IndexReportSelector
             Severity = finding.Code == IndexFindingCode.MetadataSkipped && finding.Details?.IsNativeSkill != true ? CliSeverity.Error : CliReportVocabulary.Severity(finding.Status),
             Code = finding.MachineCode,
             LockFailure = finding.LockFailure,
-            Title = finding.Code == IndexFindingCode.MetadataUnsafe ? IndexWording.FrontmatterInvalidTitle() : IndexWording.FindingTitle(finding.Code),
-            Message = message,
+            Title = finding.Code switch
+            {
+                IndexFindingCode.MetadataUnsafe => IndexWording.FrontmatterInvalidTitle(),
+                IndexFindingCode.GeneratedRegionUnsafe => message,
+                IndexFindingCode.TargetUnexposed when MissesLoader(finding) => global::OpenForge.Cli.OutputText.Index.IndexWording.LoaderMissingTitle(),
+                _ => IndexWording.FindingTitle(finding.Code),
+            },
+            Message = finding.Code == IndexFindingCode.GeneratedRegionUnsafe ? string.Empty : message,
             Subject = new CliSubject(finding.Source is null ? CliSubjectKind.Identifier : CliSubjectKind.Source, finding.Source?.Path,
                 finding.Source?.Id ?? path, finding.Details is { Line: { } line, Column: { } column } ? new CliSourceLocation(line, column) : null),
             Evidence = finding.Code == IndexFindingCode.MetadataSkipped ? [new CliEvidence("Cause", finding.Cause)] : [],
-            Actions = finding.Code == IndexFindingCode.MetadataSkipped && finding.Details?.IsNativeSkill != true ? [new CliNextAction(EditFrontmatter(result, path), EditFrontmatter(result, path)) { Kind = CliNextActionKind.Sentence },
+            Actions = finding.Code == IndexFindingCode.MetadataSkipped && finding.Details?.IsNativeSkill != true ? [Fix(result, finding, path),
                 new CliNextAction(finding.Cause, finding.Cause) { Kind = CliNextActionKind.Sentence }] : [],
             Candidates = finding.Candidates.Select(candidate => new CliCandidate(new CliSubject(CliSubjectKind.Source, candidate.Path, candidate.Id), [])).ToArray(),
         };
@@ -253,19 +267,32 @@ internal static class IndexReportSelector
             CliSemanticStatus.Invalid => new CliNextAction("open-forge index --help", IndexWording.CorrectInput()),
             CliSemanticStatus.Blocked when result.Findings.Any(finding => finding.Code == IndexFindingCode.WorkspaceLockUnavailable) =>
                 new CliNextAction("open-forge index", IndexWording.RetryLock()),
+            CliSemanticStatus.Blocked when result.Findings.Any(MissesLoader) =>
+                new CliNextAction("open-forge install --dry-run", global::OpenForge.Cli.OutputText.Index.IndexWording.PreviewInstall()),
             CliSemanticStatus.Attention when result.Findings.Count > 0
-                && result.Findings.All(finding => finding.Code == IndexFindingCode.MetadataOptional) => null,
+                && result.Findings.All(finding => finding.Code is IndexFindingCode.MetadataOptional or IndexFindingCode.GeneratedRegionUnsafe) => null,
             CliSemanticStatus.Attention => new CliNextAction("open-forge cleanup", IndexWording.InspectRecovery()),
             CliSemanticStatus.Interrupted => new CliNextAction("open-forge index", IndexWording.Retry()),
-            CliSemanticStatus.Incomplete when result.Findings.FirstOrDefault(finding => finding.Code == IndexFindingCode.MetadataSkipped && finding.Details?.IsNativeSkill != true)?.Source?.Path is { } path =>
-                new CliNextAction(EditFrontmatter(result, path), EditFrontmatter(result, path)) { Kind = CliNextActionKind.Sentence },
+            CliSemanticStatus.Incomplete when result.Findings.FirstOrDefault(finding => finding.Code == IndexFindingCode.MetadataSkipped && finding.Details?.IsNativeSkill != true) is { Source.Path: { } path } skipped =>
+                Fix(result, skipped, path),
             _ => new CliNextAction("open-forge doctor", IndexWording.Inspect()),
         };
 
+    // Without a source the finding is about the loader itself, which only an installation brings.
+    private static bool MissesLoader(IndexFinding finding) => finding is { Code: IndexFindingCode.TargetUnexposed, Source: null };
+
     private static bool IsWritten(IndexRegionOutcome outcome) => outcome is IndexRegionOutcome.Applied or IndexRegionOutcome.Verified or IndexRegionOutcome.Unknown;
-    private static string EditFrontmatter(IndexResult result, string path)
-        => global::OpenForge.Cli.OutputText.Index.IndexWording.EditFrontmatter(path,
-            CliRetryCommand.BuildInWorkspace(["index"], result.WorkspacePath, result.WorkspaceExplicit));
+    private static bool IsNotUtf8(IndexFinding finding) => finding.Details?.MetadataProblem == IndexMetadataProblem.NotUtf8;
+
+    private static CliNextAction Fix(IndexResult result, IndexFinding finding, string path)
+    {
+        var command = CliRetryCommand.BuildInWorkspace(["index"], result.WorkspacePath, result.WorkspaceExplicit);
+        var sentence = IsNotUtf8(finding)
+            ? global::OpenForge.Cli.OutputText.Index.IndexWording.SaveAsUtf8(path, command)
+            : global::OpenForge.Cli.OutputText.Index.IndexWording.EditFrontmatter(path, command);
+        return new CliNextAction(sentence, sentence) { Kind = CliNextActionKind.Sentence };
+    }
+
     private static bool IsCounted(IndexRegionOutcome outcome, bool preview) => outcome == IndexRegionOutcome.Verified || preview && outcome == IndexRegionOutcome.NotRequested;
     private static string Outcome(IndexRegionOutcome outcome) => outcome switch
     {

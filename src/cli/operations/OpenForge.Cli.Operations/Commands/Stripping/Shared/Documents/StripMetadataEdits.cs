@@ -2,6 +2,8 @@ using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
+using OpenForge.Cli.Core.Framework.Documents.Metadata;
+using OpenForge.Cli.Core.Framework.Documents.Metadata.Models;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Models.Syntax;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Applicability;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Reading;
@@ -12,7 +14,8 @@ namespace OpenForge.Cli.Core.Commands.Stripping.Shared.Documents;
 
 /// <summary>
 /// Removes Open Forge frontmatter keys by whole lines and keeps every other byte. A native SKILL.md keeps
-/// its Skill keys. The plain-docs Interface contract's metadata part defines which keys go.
+/// its Skill keys, and tags Open Forge can't have written stay. The plain-docs Interface contract's metadata part
+/// defines which keys go.
 /// </summary>
 internal static class StripMetadataEdits
 {
@@ -49,9 +52,10 @@ internal static class StripMetadataEdits
             return Keep(path, "it has more than one open-forge key");
         }
 
+        var keepsTags = HoldsForeignTags(facts) && removed.RemoveWhere(entry => IsKey(entry, FrameworkMetadataFieldReader.Tags)) > 0;
         if (removed.Count == 0)
         {
-            return StripDocumentEdits.None;
+            return StripDocumentEdits.None with { KeepsTags = keepsTags };
         }
 
         if (removed.Count == entries.Count)
@@ -80,7 +84,15 @@ internal static class StripMetadataEdits
             edits.Add(new StripTextEdit(lineStart, Math.Min(end, yamlSpan.End), string.Empty, part));
         }
 
-        return new StripDocumentEdits(edits, []);
+        return new StripDocumentEdits(edits, []) { KeepsTags = keepsTags };
+    }
+
+    // Open Forge never writes a tag it can't use or an empty list, and index leaves a page that has one as it is. Such
+    // tags belong to another tool, for example the user's documentation site.
+    private static bool HoldsForeignTags(MarkdownDocumentFacts facts)
+    {
+        var metadata = new FrameworkDocumentMetadataParser().Parse(facts, FrameworkMetadataReadScope.RoutedSource);
+        return metadata.State != FrameworkDocumentMetadataState.Malformed && (!metadata.UnusableTags.IsEmpty || metadata.ObservedTags.IsEmpty);
     }
 
     private static StripDocumentEdits Keep(string path, string because)

@@ -174,13 +174,14 @@ required Entries boundary, sibling metadata, target identity, Template identity,
 containment, and expected state are safe to use. If safe facts are available but
 required inspection or planning coverage cannot complete, result formation is
 `incomplete` and no write begins. The operation does not use incomplete coverage
-to create a partial plan. Missing or ambiguous Entries headings, invalid sibling
-metadata, unsafe destinations, unsupported identities, orphan or ambiguous
+to create a partial plan. Ambiguous Entries headings, unsafe destinations,
+unsupported identities, orphan or ambiguous
 overwrites, or another unsafe or ambiguous safety or authority fact make the
-complete request `blocked` before writes. An unknown root remains the
-invalid-input boundary stated above. The operation does not invent fallback
-metadata, omit a direct child, repair an Entries heading, or continue with
-unsafe facts.
+complete request `blocked` before writes. A missing Entries section and a sibling
+that can't be read follow the
+[Route navigation rules](../_route.md#generated-navigation). An unknown root remains the
+invalid-input boundary stated above. The operation does not repair an ambiguous
+Entries heading or continue with unsafe facts.
 
 The operation resolves these facts from the current workspace before planning
 and rechecks every target, source, Template, route, and collision fact

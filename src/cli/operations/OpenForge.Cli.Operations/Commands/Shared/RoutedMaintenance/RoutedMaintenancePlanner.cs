@@ -79,9 +79,8 @@ internal sealed class RoutedMaintenancePlanner(PhysicalPathResolver paths, IRout
             documents.Add(path, result.Document ?? _parser.Parse(Encoding.UTF8.GetString(result.Bytes.AsSpan())));
             if (result.State is FrameworkMetadataCompletionState.Malformed or FrameworkMetadataCompletionState.Unsafe)
             {
-                limitations.Add(new(path, result.Cause ?? "The authored metadata is invalid.", result.State == FrameworkMetadataCompletionState.Malformed));
-                if (result.State == FrameworkMetadataCompletionState.Malformed && !SourceFormClassifier.IsEntrypoint(source.Base.Form))
-                    eligible.Add(source);
+                limitations.Add(new(path, result.Cause ?? "The authored metadata is invalid.", Malformed: true));
+                if (!SourceFormClassifier.IsEntrypoint(source.Base.Form)) eligible.Add(source);
                 continue;
             }
             eligible.Add(source);

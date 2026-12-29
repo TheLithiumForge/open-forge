@@ -64,6 +64,10 @@ coordinates as well as files, while file effect formation still excludes
 directories. Rewrites preserve the authored trailing-slash choice. Verification
 freshly resolves the resulting folder target through the ordinary resolver.
 
+A registered outside folder leaves out what the workspace's `.gitignore` files name below it, and every maintained folder leaves out `node_modules`. Such pages are never completed, listed or scaffolded. Registering a folder that is itself ignored still maintains its pages, because a person chose it. Other folders that start with a dot are ordinary folders.
+
+When an affected Loader or catalogue lacks the entire section, the shared navigation planner can append `## Entries`. It parses a copy first so an open code fence cannot hide the new heading. Index leaves ambiguous files unchanged and warns once per file. Repair checks missing sections as stale navigation and only rebuilds routes affected by the chosen repairs.
+
 Index and Repair use `Commands/Shared/RoutedMaintenance` for eligible metadata, missing chains and affected Entries. Route Init and Route Create share `Commands/Shared/RouteScaffolding` for entrypoint composition and intended membership. Init retains its explicit draft defaults and restoration rules.
 
 The Framework metadata completion API inserts absent fields using parsed source spans. Sources supplies read-only rename observations. Root composition runs bounded Git requests without staging, writing or network access. Doctor and Repair use the same current Entries records, protected-source policy and candidate evidence. Generated Navigation projects intended membership without applying effects. Existing expected-state, no-follow and recovery primitives guard every write.
@@ -91,7 +95,7 @@ Use existing settings exclusion and route-sharing evaluators. Do not add a globa
 
 ### Derivation
 
-Add only absent `description` and `tags`. In a user-owned native `SKILL.md`, add only an absent root `name` from the folder name and an absent root `description` from the heading. An empty, null, duplicate, wrong-type, conflicting or syntactically invalid supplied value is malformed, not missing. Never add `responsibility`, `applyTo`, acceptance tags or inferred business topics. The only derived loading tag is `LoadNow` for ordinary Directive files, required by the existing Directive category rule.
+Add only absent `description` and `tags`. In a user-owned native `SKILL.md`, add only an absent root `name` from the folder name and an absent root `description` from the heading. A field that is there but can't be used in full stays as the author wrote it, and the page is listed as [Tags of another tool](#tags-of-another-tool) describes. A description that isn't text, a key that is there twice, and conflicting or syntactically invalid values are malformed, not missing. Never add `responsibility`, `applyTo`, acceptance tags or inferred business topics. The only derived loading tag is `LoadNow` for ordinary Directive files, required by the existing Directive category rule.
 
 For description, take the first non-empty root-level heading in document order from the existing Markdown parser, at any heading level, using its established visible text. Ignore headings in code, quotes and lists. Collapse heading whitespace to one space. If visible text cannot be established, use the file stem. Remove `.md`, split hyphens, underscores, spaces and camel-case boundaries, lowercase words invariantly and uppercase the first letter. Thus `deploy-checklist.md` becomes `Deploy checklist`, and `moneyRounding.md` becomes `Money rounding`. If the resulting stem has no letters or digits, use `Note`. Preserve a supplied description exactly.
 
@@ -141,15 +145,40 @@ A readable malformed ordinary frontmatter block stays byte-exact. Emit exactly o
 <path> has invalid frontmatter. It was left unchanged. Other files were indexed.
 ```
 
-Preview substitutes `Other files would be indexed.` Include the parser cause at standard detail without another finding. Exclude that source's row from the expected generated projection until its metadata is valid. Do not retain stale Entries as authoritative metadata or remove the file. Valid siblings in the same parent still get their rows. A malformed entrypoint keeps its own generated region untouched, and dependent projection through it remains unavailable. Independent branches continue. Count skipped sources once and list dependent limitations separately.
+Preview substitutes `Other files would be indexed.` Include the parser cause at standard detail without another finding. Exclude that source's row from the expected generated projection until its metadata is valid. Do not retain stale Entries as authoritative metadata or remove the file. Valid siblings in the same parent still get their rows. A malformed entrypoint keeps its own generated region untouched, and its parent keeps the row it already has for it. Independent branches continue. Count skipped sources once and list dependent limitations separately.
 
-This narrow exclusion makes Index `incomplete`, exit 3, even if no independent write is needed. It replaces the old malformed-only block and the requirement for an independent changed region before skipping. Native Skill validation, unreadable inputs, unsafe identities and ambiguous generated boundaries retain their strict existing limits. Next is `Fix the frontmatter in <path>, then run open-forge index.` Doctor uses the same source and precise action.
+This narrow exclusion makes Index `incomplete`, exit 3, even if no independent write is needed. It replaces the old malformed-only block and the requirement for an independent changed region before skipping. A page that is not UTF-8 text follows the same rule with the text `<path> is not UTF-8 text.` and the next step `Save <path> as UTF-8, then run open-forge index.` A native Skill whose metadata is missing or invalid is skipped with a warning. Unreadable inputs, unsafe identities and ambiguous generated boundaries retain their strict existing limits. Next is `Fix the frontmatter in <path>, then run open-forge index.` Doctor uses the same source and precise action.
+
+### Tags of another tool
+
+Many documentation sites write tags with spaces, as one word, or as an empty list. Such a page is listed like any other. Completion never changes it, because only its author knows what was meant.
+
+| Supplied value                                                                      | In the row                                        |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `tags: Docs`                                                                        | One tag                                           |
+| The same tag twice                                                                  | Once                                              |
+| A tag that doesn't follow the tag syntax, such as `my tag` or `2024`, or isn't text | Left out and named. The valid tags beside it stay |
+| `tags:` with nothing, null or `[]`                                                  | No tags                                           |
+| `description:` with nothing or null                                                 | The first heading, otherwise the file name        |
+
+For each row it writes, Index names the page and the tags it left out, and says once what a tag looks like:
+
+```text
+<path>  listed without the tag "<tag>"
+A tag starts with a letter and has only letters, digits and single hyphens.
+```
+
+Preview says `would be listed without the tag "<tag>"`. The result stays `completed`. A second Index is silent, because the row is already there. JSON has `data.leftOutTags`. Doctor reports `route.metadata-tag-unusable` as info. Route Update can write the page's description and tags, and asks for both when the page would otherwise still miss one.
+
+A row in the Loader needs a tag, so a catalogue without a usable one gets `#Workspace` there. A tag that decides when a page loads, such as `LoadNow`, has no space, so this rule can't hide a loading rule without naming it.
+
+An `applyTo` that can't be read still keeps the page out. Listing it without its condition could load a rule for the wrong files.
 
 ## Entrypoint Chain Completion in Index
 
 Find gaps only below an existing recognized root route in the selected closure. Each qualifying folder lies on a path to at least one eligible routed Markdown source. Empty folders and folders with only resources receive no entrypoint. Never create a root, Loader, removed category, excluded path or entrypoint inside a native Skill package. A missing recorded shared entrypoint remains a restoration boundary rather than permission to recreate it.
 
-A selected outside boundary can instead restore its missing canonical anchor from the registered descriptor when its ordinary directory is available. Its chain stops at that directory and never creates an ancestor above it. Existing compatibility entrypoints and ambiguity checks remain effective. Outside gaps retain full literal source IDs, including catalogue filenames. `WorkspaceRoutePath` owns canonical path construction. Proposed outside entrypoints receive protection and physical containment checks before composition, and formation never adds an outside Loader row.
+A selected outside boundary can instead restore its missing canonical anchor from the registered descriptor when its ordinary directory is available. Its chain stops at that directory and never creates an ancestor above it. At a registered root, pages next to the named catalogue follow the [entrypoint rules](generated-navigation.md). If the named catalogue is absent, the older names still count as entrypoints. Outside gaps retain full literal source IDs, including catalogue filenames. `WorkspaceRoutePath` owns canonical path construction. Proposed outside entrypoints receive protection and physical containment checks before composition, and formation never adds an outside Loader row.
 
 Preserve one existing canonical or compatibility entrypoint. Two recognized entrypoints or an occupied proposed identity block the selected plan. Derive the missing canonical path as `_{folder-name}.md`. Use the folder's sentence-case name as title and `Notes in <folder-id>` as description. Tags use the table above, except that a new Directives entrypoint uses `[Directive]` without `LoadNow`. A child scope remains on demand under the existing Directive rules. Omit responsibility and applicability. Reuse Route Init's scaffold composer with these explicit metadata facts:
 
@@ -289,6 +318,7 @@ The schema-3 envelope, exits, streams and existing members remain. Add fields on
 | `index.metadata-skipped`                                                                                                                                             | One finding for any readable malformed ordinary source, including malformed-only invocation and same-parent independent work, with the exact wording above | Error, `incomplete`, exit 3                         |
 | `index.metadata-unsafe`, `index.metadata-incomplete`, `index.target-changed`, `index.target-changed-during-apply`, `index.target-unsafe`, `index.topology-ambiguous` | Existing safety codes cover added targets. No wording or value additions                                                                                   | Existing status mappings                            |
 | `route.metadata-required-missing`                                                                                                                                    | Keep code. Eligible files now use completion text and targeted Index action                                                                                | Warning, Doctor exit 2                              |
+| `route.metadata-tag-unusable`                                                                                                                                        | New. One finding per page whose tags can't all be written in its row                                                                                       | Info, does not raise status                         |
 | `route.unreachable`                                                                                                                                                  | Keep code. Eligible gaps now use chain-completion text and targeted Index action                                                                           | Warning, Doctor exit 2                              |
 | `workspace.frontmatter-malformed`                                                                                                                                    | Keep code. Use precise edit-and-index text, one finding per malformed source                                                                               | Existing error severity, completed diagnosis exit 2 |
 | `reference.target-renamed`                                                                                                                                           | New. Replaces target-missing for one proven occurrence and carries exact proposal                                                                          | Warning, `safe-exact`, Doctor exit 2                |

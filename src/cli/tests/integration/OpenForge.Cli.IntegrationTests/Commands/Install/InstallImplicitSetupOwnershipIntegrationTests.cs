@@ -17,7 +17,7 @@ public sealed class InstallImplicitSetupOwnershipIntegrationTests
     public async Task CustomReturnsOneCompleteAnswer(bool installed)
     {
         using var workspace = InstallOperationWorkspace.Create("install-custom-route-answer");
-        if (installed) workspace.WriteText(".agents/loader.md", "# Loader\n");
+        if (installed) workspace.WriteText(".agents/loader.md", "# Open Forge Loader\n");
         var before = workspace.SnapshotHashes();
         var calls = 0;
         var interaction = new InstallSetupInteraction((_, _, _) => throw new InvalidOperationException("The preset is explicit."),

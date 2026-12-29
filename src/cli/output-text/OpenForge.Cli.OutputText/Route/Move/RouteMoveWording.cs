@@ -35,6 +35,10 @@ internal static class RouteMoveWording
     internal static string InvalidSource(string reference)
         => global::OpenForge.Cli.OutputText.Shared.CanonicalPhrases.FilterNotASource(reference);
 
+    // @OpenForgeText route.move.wording.can-not-be-moved-with-route-move
+    internal static string NotMovable(string reference)
+        => $"{reference} can't be moved with route move. It moves listed pages and folders that have a catalogue.";
+
     // @OpenForgeText route.move.wording.already-exists
     internal static string DestinationOccupied(string path)
         => $"{path} already exists.";

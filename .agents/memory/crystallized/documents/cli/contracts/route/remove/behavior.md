@@ -16,8 +16,10 @@ Use the [Route rules](../_route.md#shared-rules) for [subject selection](../_rou
 Expand primary category names through the layout and keep installed ownership and outside exclusions literal. Retain the combined catalogue, included rows and one layout observation for outside selection. Prove an available registration, exact ordinary physical coordinates and one safe structural parent chain independently of Loader membership. Protect its directory, containing ancestors and all canonical or recognized root entrypoints, including absent paths and overwrite selections. Revalidate physical and control facts under the lease and immediately before effects. Preserve existing primary, native, managed and Library policies.
 
 Before the first persistent effect, recheck the retained unique anchor at the
-registration and every required surviving structural parent. A competing or
-substituted anchor cannot supply authority after planning.
+registration and every required surviving structural parent. At a registered
+root, keep pages that the plan found beside the named catalogue. A new
+entrypoint path or a different catalogue still stops the removal. If the named
+catalogue is absent, two older catalogue names are ambiguous.
 
 ## Ignored links
 

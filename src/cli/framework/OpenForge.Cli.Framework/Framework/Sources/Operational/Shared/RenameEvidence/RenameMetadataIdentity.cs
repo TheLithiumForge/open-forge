@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Applicability.Models;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Completion;
+using OpenForge.Cli.Core.Framework.Documents.Shared.Entries;
 using OpenForge.Cli.Core.Framework.Sources.Metadata;
 using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Metadata;
@@ -26,7 +27,7 @@ internal static class RenameMetadataIdentity
     }
 
     internal static RenameMetadataSignature Create(string description, IEnumerable<string> tags, IEnumerable<string> applyTo)
-        => new(Description: description, Tags: tags.ToImmutableArray(), ApplyTo: applyTo.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToImmutableArray());
+        => new(Description: MarkdownEntryRowFormatter.ToOneLine(description), Tags: tags.ToImmutableArray(), ApplyTo: applyTo.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToImmutableArray());
 
     internal static bool Matches(RenameMetadataSignature? left, RenameMetadataSignature? right)
         => left is not null && right is not null && left.Description == right.Description
@@ -51,8 +52,5 @@ internal static class RenameMetadataIdentity
         => document.Headings.FirstOrDefault(heading => heading.IsTopLevel && heading.IsVisibleTextSupported && !string.IsNullOrWhiteSpace(heading.VisibleText))?.VisibleText;
 
     private static bool EqualsLabel(string left, string right)
-        => string.Equals(Normalize(left), Normalize(right), StringComparison.OrdinalIgnoreCase);
-
-    private static string Normalize(string text)
-        => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        => string.Equals(MarkdownEntryRowFormatter.ToOneLine(left), MarkdownEntryRowFormatter.ToOneLine(right), StringComparison.OrdinalIgnoreCase);
 }

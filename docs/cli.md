@@ -729,7 +729,7 @@ open-forge route include docs --dry-run
 open-forge route include docs
 ```
 
-Folder Include records `docs` in settings v5 `outsideRoutes` and lists its canonical `docs/_docs.md` catalogue. It creates that catalogue only when missing and preserves an existing one byte-for-byte. Competing recognized entrypoints block registration. A file Include, including a catalogue file, still uses `roots` and grants no folder scan or maintenance by itself.
+Folder Include records `docs` in settings v5 `outsideRoutes` and lists its canonical `docs/_docs.md` catalogue. It creates that catalogue only when missing and preserves an existing one byte-for-byte. Include never edits the folder's documents, so run `open-forge index` afterwards to list them. The result says so while a document isn't listed yet. If the folder already has an `index.md` or `references.md` page, Include keeps it. Index lists it in `docs/_docs.md` like any other page. Index leaves out `node_modules` and whatever your `.gitignore` files name below the folder. A file Include, including a catalogue file, still uses `roots` and grants no folder scan or maintenance by itself.
 
 The directory must be inside the workspace without overlapping the main root, fixed `.agents` locations, another registration, Git metadata or `.open-forge-state`. Use exact case and safe ordinary paths. A physical alias never expands write authority. Outside content uses generic Workspace metadata. A folder named `skills` gains no native package meaning, and an outside `SKILL.md` is ordinary Markdown.
 
@@ -758,7 +758,7 @@ Registration supplies discovery and bounded maintenance, while Loader and catalo
 
 Ordinary Install, configure, frontmatter conversion and root Update preserve outside registrations, independent file includes, exact unlisted state and authored row bytes, conditions, aliases, mutual order and first-reaching policy. Stale targets remain authored, and these operations do not relist or restore outside anchors. Generated primary rows keep their own ordering, so absolute mixed-row positions can change. Registration still grants no package ownership or permission.
 
-Move and Remove protect the registered directory and every recognized root entrypoint. Outside moves cannot cross registrations or enter or leave primary/native content. Readable foreign links establish impact, not write permission. A required surviving foreign rewrite blocks the complete plan unless existing authored link scope excludes it.
+Move and Remove protect the registered directory and its catalogue. Other pages beside the catalogue, such as `index.md` next to `_docs.md`, can be moved and removed. Outside moves cannot cross registrations or enter or leave primary/native content. Readable foreign links establish impact, not write permission. A required surviving foreign rewrite blocks the complete plan unless existing authored link scope excludes it.
 
 Preview before applying. Writes retain expected-state checks, a workspace lease and recovery under the fixed workspace-root `.open-forge-state`. Registration grants neither package ownership nor an implicit Extension or Library destination. Existing explicit grants and source/ownership protections still apply.
 
@@ -1010,7 +1010,9 @@ Use one workspace-relative UTF-8 text file. Both path separators and a leading
 `./` are accepted. A Markdown file with `## Entries` is followed as a catalogue.
 Other files are leaves. The file keeps its bytes and needs no Open Forge frontmatter.
 
-A new file row outside the primary content locations requires `--description`. Repeat `--tag` in the
+For a new line, Include uses `--description` first. If you omit it, Include reads `description` from the Markdown file or the folder's catalogue. If the description is missing or unusable, a folder keeps its default description and a file needs `--description`.
+
+Repeat `--tag` in the
 order to keep, with or without `#`. Without tags the document loads on demand.
 Repeat `--apply-to` for workspace-relative glob conditions. The file's own
 frontmatter never sets loading.
@@ -1253,9 +1255,17 @@ subtrees. This updates navigation without changing runtime loading or
 activating a Skill. Selecting a native `SKILL.md` alone still selects only its
 exposing parent.
 
+Under `## Entries`, Index writes its own rows first and keeps your other lines after them, such as a plain list or links to other places. A description becomes one line, whatever it contains.
+
+If the loader or a catalogue has no `## Entries` section, Index adds it at the end and keeps the existing text. If it finds two sections or can't safely add one, Index warns and skips that file. It still updates the other files. Unsafe paths and files that change during the command still stop the write.
+
 Index also completes missing metadata and entrypoints, as [manual edits](#after-you-edit-files-by-hand) describes. A leaf selection includes its missing chain and exposing parent.
 
-Completion leaves overwrite companions, managed authored content, and excluded or recorded private contents to their own maintenance rules. A user-owned `SKILL.md` gets its native `name` from the folder and its `description` from the heading, and other Markdown in its package gets the usual description and tags. Index does not invent a root. Invalid frontmatter stays unchanged with a precise edit instruction, while independent valid files are indexed.
+Completion leaves overwrite companions, managed authored content, and excluded or recorded private contents to their own maintenance rules. A user-owned `SKILL.md` gets its native `name` from the folder and its `description` from the heading, and other Markdown in its package gets the usual description and tags. Index does not invent a root. A page with invalid frontmatter, or one that isn't UTF-8 text, stays unchanged and isn't listed. Index names it with the edit it needs and lists the rest.
+
+Tags written for another tool don't keep a page out. A tag starts with a letter and has only letters, digits and single hyphens. A page with `tags: [Docs, getting started]` is listed with `#Docs`, and Index names the page and the tag it left out. The page isn't changed. An `applyTo` that can't be read does keep a page out, because a rule could otherwise load for the wrong files.
+
+A folder has one catalogue: `_{folder-name}.md`, or else the first of `index.md`, `_index.md`, `references.md` and `_references.md`. Any other file with one of these names is an ordinary page. A page and a folder may share a name, such as `api.md` and `api/`.
 
 #### Next step
 
@@ -1533,6 +1543,8 @@ The folder can be new or already hold files. Existing files stay as they are, an
 
 A fresh interactive Install then offers to maintain one existing folder of your own docs. The folder must sit outside the context folder, `.agents` and Git metadata, and setup stops before any plan if it doesn't exist. The plan names the folder, and after the Framework files are installed, Install registers it the same way [folder Include](#outside-routes) does. If registration fails, the installed files stay, Install's status stays complete, and the receipt gives the `open-forge route include <folder>` command to try again. Preview, JSON, automatic, redirected and `--configure` runs never ask. In scripts, run `route include <folder>` after Install.
 
+If you choose `--main-root docs` and already have a personal `.agents/loader.md`, Open Forge leaves that file alone, and every command works normally beside it.
+
 An omitted or unchanged root preserves ordinary Install behavior. An established installation refuses a different root, including with `--configure`. Relocating an established installation is not available yet. Editing `mainRoot` moves nothing. Readers report a disagreement with the installed files and writers stop. Older CLIs do not support custom roots.
 
 Status names a custom context folder. Status and Install expose `data.layout` with `mainRoot` and `loaderPath` for a custom root and omit it for the default layout. JSON output remains schema 3.
@@ -1713,6 +1725,8 @@ without an Open Forge wrapper or competing Skill-root entrypoint. New resource
 catalogues and migrated original Skill files remain user-owned. Framework
 manages only its generated navigation regions in those catalogues.
 
+A folder or a file named `loader.md` alone doesn't mean Open Forge is installed. On first install, Open Forge saves your personal `loader.md` in `loader.overwrite.md` beside the bundled loader. If the companion already exists, its text stays last. Agents read that companion at startup together with the loader, so move the text elsewhere if it isn't meant as instructions.
+
 During first installation, an unowned file at a bundled category entrypoint
 path in a selected route is preserved in its adjacent overwrite companion. For example, existing
 content in `.agents/guidance/_guidance.md` moves to
@@ -1731,8 +1745,10 @@ migration changes. `install` does not reconcile a divergent managed payload.
 after upgrading the CLI, use `update` for that reconciliation and compatible
 Skill adoption.
 
-Install reports malformed or ambiguous metadata and unsafe conflicts with the
-affected paths. It does not repair arbitrary invalid YAML or overwrite edited
+A page that Install can't use stays as it is, and the rest is installed. This covers
+invalid frontmatter, text that isn't UTF-8 and two `## Entries` sections. Install names
+each page with the reason, and JSON lists them in `data.skippedPages`. After you fix
+one, `open-forge index` picks it up. Only a category's own catalogue still has to be readable first. Install does not repair arbitrary invalid YAML or overwrite edited
 managed content. Existing `--force` and update boundaries still apply.
 
 `--force` permits eligible existing files to be replaced while management
@@ -1926,7 +1942,11 @@ it with its reason, and the rest still goes. This is what uninstall keeps:
 - A symbolic link or junction, and everything behind it.
 - A folder it can't delete, for example because a terminal is open in it.
 - `.open-forge-state/` when it holds recovery data or a link.
-- Git-ignore rules.
+- Open Forge's block in `.gitignore`. It keeps private notes out of Git. Delete
+  it by hand when you don't need it.
+- The lines `tool install` added for a code search tool, for example in
+  `codegraph.json`. Run `open-forge tool remove <id>` before you uninstall, or
+  delete them by hand.
 
 Name a kept file with `--remove-edited` to remove it anyway. Do this before you
 apply. After uninstall nothing is recorded any more, so you delete what you don't
@@ -2022,7 +2042,7 @@ the selected edits stays. When a part can't edit something safely, it leaves tha
 frontmatter, comment, link or document as it is, reports it in one line and goes
 on. A document that isn't UTF-8 text stays as it is.
 
-- `metadata` removes Open Forge frontmatter keys in either form and keeps other keys, comments and the body.
+- `metadata` removes Open Forge frontmatter keys in either form and keeps other keys, comments and the body. When no key is left, the whole block goes with one empty line below it, so a page that had no frontmatter before is exactly as it was. Leave `metadata` out if your documentation site uses `description` or `tags`, because Open Forge can't tell your keys from its own. Tags it can't have written, such as `getting started`, always stay.
 - `frontmatter` removes the whole opening block only when the text between the two `---` lines is a YAML mapping, such as `title: Notes`. Otherwise it keeps the text and reports the file. With `metadata`, `frontmatter` wins.
 - `entrypoints` removes the entrypoints Open Forge generated. An entrypoint you edited stays unless you name it with `--remove-edited`. If Open Forge can't tell that it generated a file, it keeps the file and reports it. For example, a handwritten `index.md` stays even beside `_guide.md`.
 - `links` turns links to documents into their text, `Entries` lists included, and removes `@open-forge` and `@rune` comment links. A comment that holds nothing else goes completely, and your own text in a comment stays. External links, images, links to other files and code stay.

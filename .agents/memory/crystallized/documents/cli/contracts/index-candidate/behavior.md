@@ -72,7 +72,8 @@ For a readable malformed ordinary source, follow the
 [skip rule](../../technical-designs/forgiving-maintenance.md#malformed-input).
 Omit its row and leave its bytes and dependent work untouched. For a malformed
 entrypoint, this includes its own generated region. Keep independent siblings
-and branches in the plan. Native metadata and unavailable or unsafe inputs keep their
+and branches in the plan. A page that is not UTF-8 text and a native Skill without
+valid metadata are skipped the same way. Unavailable or unsafe inputs keep their
 separate checks.
 
 Within a registered outside directory, use generic `Workspace` defaults. Keep
@@ -92,7 +93,9 @@ An absent lock or absent records mean no privacy policy. An unreadable or invali
 existing lock blocks Index without effects, and the message names the lock and
 says to restore it. Validate recognized paths and records and recheck the exact
 lock under the workspace lease before writing. Index doesn't interpret general
-Gitignore rules. Other local readers, including
+Gitignore rules for the context folder. Below a registered outside folder it
+leaves out what those rules name, as the
+[maintenance design](../../technical-designs/forgiving-maintenance.md) describes. Other local readers, including
 Context, Find and References, still see private content.
 [Install configuration](../install/behavior.md#configuration-planning)
 sets up or restores the record.
@@ -159,24 +162,36 @@ each target's direct children, route identities and authored metadata before
 completing the plan. Include every eligible direct child regardless of working
 files. Index takes no `--for` input.
 
-Never treat a malformed supplied value as missing.
+Never treat a malformed supplied value as missing. A tag that can't be written
+is left out of the row by name and doesn't make the page malformed.
 
 Validate each destination and its containment before accepting the expected
 [generated lines](interface.md#generated-lines), including the empty body.
 Compare those bytes with the current body only after the shared Markdown
 parser finds a unique [generated region](interface.md#generated-regions).
-Once replacement is safe, malformed body contents can be replaced.
+Once replacement is safe, replace the route rows, put them first and keep every
+[line a person wrote](../../../framework/markdown/routes.md#generated-regions) after them.
 Preserve all outside bytes except separately planned absent fields. See
 [Markdown and byte handling](technical-design.md#markdown-yaml-and-byte-boundaries)
 for parsing, compatibility, encoding and line endings.
 
+For a missing section, add a heading and empty list to a copy using the file's
+line ending. Parse it again. Require one complete section at EOF before planning
+an insertion there. A missing Loader list uses the primary roots. An existing
+empty list stays empty. Never infer outside membership from a registration.
+
 ## Complete Planning
 
-Record every selected region's state before the first write. An unsafe target
-or required unreadable input prevents all updates. Only the narrow
-`MetadataSkipped` case allows independent safe work to proceed. Keep an
+Record every selected region's state before the first write. An unsafe target,
+a failed read or a concurrent change prevents all updates. Independent safe work
+proceeds only past a `MetadataSkipped` source or an ambiguous section. Keep an
 unavailable region as `not-established`. If only malformed ordinary sources
 need attention, return `incomplete` without effects.
+
+For a readable file with an ambiguous section, record one
+`GeneratedRegionUnsafe` warning and omit all edits to that file. Its parent lists
+the file by what it says on disk. Preview warns
+once for each skipped file and shows the safe edits.
 
 Planning classifies each selected region as `update` when its current bounded
 body differs from the expected body, or `unchanged` when the bytes already
@@ -220,7 +235,8 @@ a weaker write after an identity or atomicity check fails.
 After all effects complete, the operation rebuilds the selected authoritative
 projection and verifies every available selected generated body against the
 original expected bytes and canonical, automatic, and physical identities.
-An original skipped metadata region may remain unavailable only for the same
+For a skipped `Entries` section, require the same source, physical path, reason
+and cause. An original skipped metadata region may remain unavailable only for the same
 source, parent, metadata problem, and exact cause. A new skipped source, a
 read or unsafe failure, a changed identity, or a body mismatch fails fresh
 validation; the operation never ignores all fresh findings or skips every

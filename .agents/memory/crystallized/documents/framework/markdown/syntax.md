@@ -115,7 +115,7 @@ Canonical output and compatible input are distinct. The new CLI must accept or
 reject noncanonical value forms through an explicit compatibility decision. A
 YAML implementation does not make arbitrary YAML part of the Framework.
 
-Authored frontmatter must be semantically complete: a non-empty natural-language `description` must describe the routed file accurately enough to select or skip it, and tags must accurately classify its loading, role, state, scope, or useful topic. Tools and review fail closed when required authored metadata is missing, malformed, ambiguous, or semantically inconsistent with the routed source rather than inventing meaning from filenames or bodies.
+Authored frontmatter must be semantically complete: a non-empty natural-language `description` must describe the routed file accurately enough to select or skip it, and tags must accurately classify its loading, role, state, scope, or useful topic. Tools and review fail closed when required authored metadata is missing, malformed, ambiguous, or semantically inconsistent with the routed source rather than inventing meaning from filenames or bodies. A tag that can't be written in a route entry is no such failure. The page is [listed without that tag](../../cli/technical-designs/forgiving-maintenance.md#tags-of-another-tool), and the tag is named.
 
 The root Install contract defines bounded initial and verified-managed-base
 adoption. Install completes only selected missing compatible required metadata

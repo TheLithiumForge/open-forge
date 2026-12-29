@@ -28,6 +28,7 @@ public sealed partial class RouteIncludeOutputSnapshotTests
             normalizeJson: text => text.Replace("\\r\\n", "\\n", StringComparison.Ordinal));
         var captures = new Dictionary<string, string>(StringComparer.Ordinal);
         var authored = workspace.Bytes("guide.md");
+        workspace.Files.WriteText(RouteInclusionFolderFixture.Folder + "/plan.md", "# Plan\n");
         var before = workspace.Files.SnapshotHashes(includeRuntime: true);
         var preview = await operation.ExecuteAsync(request with { DryRun = true }, token);
         Assert.Equal(CliSemanticStatus.Complete, preview.Status);

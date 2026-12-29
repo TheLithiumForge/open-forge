@@ -73,7 +73,7 @@ You can write a plain Markdown file inside a routed category and run `open-forge
 | `Axioms`                  | Required rules for this route. Loaded descendants inherit them. |
 | `Entries`                 | One line per direct child. This is the navigation.              |
 
-`index.md`, `_index.md`, `references.md`, and `_references.md` are accepted as compatibility names for an entrypoint.
+`index.md`, `_index.md`, `references.md`, and `_references.md` are accepted as compatibility names for an entrypoint. A folder has one entrypoint: `_{folder-name}.md`, or else the first of these names. The others are ordinary files.
 
 ## Entries
 
@@ -92,7 +92,7 @@ An entrypoint with no children has a placeholder line so the section is never am
 - none - No entries - #Empty
 ```
 
-`open-forge index` rebuilds `Entries` from the files' frontmatter. Without the CLI, update the list by hand whenever a file's path, description, or tags change.
+`open-forge index` rebuilds these lines from the files' frontmatter and keeps any other line you wrote under `Entries` after them. Without the CLI, update the list by hand whenever a file's path, description, or tags change.
 
 ## Documents outside the context folder
 

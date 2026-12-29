@@ -37,7 +37,7 @@ public sealed partial class RouteIncludePlanningTests
         Assert.All(plan.RecoveryTargets, item => Assert.True(item.RequiresRecovery));
         var scaffold = RouteInclusionFolderPlanner.Document(plan.Target, plan.LayoutRead);
         MarkdownEntryRowParser.TryParse(build.Outcome.After!, out var row, out _);
-        Assert.Equal(scaffold.Metadata.Description, row!.Description);
+        Assert.Equal(anchor ? "Authored policy" : scaffold.Metadata.Description, row!.Description);
         Assert.Empty(row.Tags);
         Assert.Empty(row.ApplyTo);
         if (!anchor)
@@ -46,7 +46,7 @@ public sealed partial class RouteIncludePlanningTests
             var created = plan.Changes[0];
             Assert.Equal(PlannedFileChangeKind.Create, created.Kind);
             Assert.Equal(RoutedMetadataDefaults.Tags(RoutedMetadataCategory.Workspace), scaffold.Metadata.Tags);
-            Assert.Equal(new RouteScaffoldComposer().Compose(scaffold), created.IntendedBytes);
+            Assert.Equal([.. new RouteScaffoldComposer().Compose(scaffold), (byte)'\n'], created.IntendedBytes);
         }
         Assert.False(build.Outcome.RegisteredBefore);
         Assert.True(build.Outcome.RegisteredAfter);

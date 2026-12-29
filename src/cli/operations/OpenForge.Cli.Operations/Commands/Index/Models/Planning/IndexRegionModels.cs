@@ -38,7 +38,12 @@ internal sealed record IndexChange
     internal string BeforeBody { get; }
 
     internal string ExpectedBody { get; }
+
+    /// <summary>The newly listed pages with tags that a row can't say.</summary>
+    internal IReadOnlyList<IndexLeftOutTags> LeftOutTags { get; init; } = [];
 }
+
+internal sealed record IndexLeftOutTags(string Path, IReadOnlyList<string> Tags);
 
 internal sealed record IndexRegion
 {

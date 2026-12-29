@@ -1,0 +1,6 @@
+The workspace loader is missing. Install Open Forge first.
+Workspace: <workspace>
+  Error  <workspace>  Loader is missing
+         The workspace loader is missing. Install Open Forge first.
+  See what the installation would add.
+Next: open-forge install --dry-run

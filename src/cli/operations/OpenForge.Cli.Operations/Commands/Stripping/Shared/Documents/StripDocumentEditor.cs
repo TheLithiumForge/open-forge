@@ -13,6 +13,8 @@ internal sealed record StripDocumentRewrite(ImmutableArray<byte> Bytes, Immutabl
     internal bool Changed => !Parts.IsEmpty;
 
     internal int LinksWithoutTarget { get; init; }
+
+    internal bool KeepsTags { get; init; }
 }
 
 /// <summary>
@@ -48,7 +50,11 @@ internal sealed class StripDocumentEditor
             kept.Add(edit);
         }
 
-        var unchanged = new StripDocumentRewrite(document.Snapshot.Bytes, [], findings) { LinksWithoutTarget = parts.Sum(part => part.LinksWithoutTarget) };
+        var unchanged = new StripDocumentRewrite(document.Snapshot.Bytes, [], findings)
+        {
+            LinksWithoutTarget = parts.Sum(part => part.LinksWithoutTarget),
+            KeepsTags = parts.Any(part => part.KeepsTags),
+        };
         if (kept.Count == 0)
         {
             return unchanged;

@@ -146,6 +146,10 @@ internal static class DoctorPhrases
     internal static string FormatLooksLikeARouteButNoLoaderEntryOrParentReachesIt(string pathText)
         => $"{pathText} looks like a route but no Loader entry or parent reaches it.";
 
+    // @OpenForgeText doctor.phrase.is-listed-without-tags
+    internal static string FormatIsListedWithoutTags(string pathText, string tagsText)
+        => $"{pathText} is listed without {tagsText}, because a tag starts with a letter and has only letters, digits and single hyphens.";
+
     // @OpenForgeText doctor.phrase.has-no-level-1-heading
     internal static string FormatHasNoLevel1Heading(string pathText)
         => $"{pathText} has no level-1 heading.";

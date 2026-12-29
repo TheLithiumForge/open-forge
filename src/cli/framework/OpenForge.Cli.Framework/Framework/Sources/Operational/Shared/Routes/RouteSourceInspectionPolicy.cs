@@ -27,7 +27,6 @@ internal static class RouteSourceInspectionPolicy
         if (entry.State == OperationalViewState.Blocked
             || catalogue.Issues.Any(issue => issue.Code is SourceCatalogueIssueCode.RootUnsafe
                 or SourceCatalogueIssueCode.CandidateUnsafe
-                or SourceCatalogueIssueCode.IdentityCollision
                 or SourceCatalogueIssueCode.PhysicalAlias)
             || routes.Issues.Any(issue => issue.Code is SourceRouteIssueCode.LoaderUnsafe
                 or SourceRouteIssueCode.RouteAmbiguous))
@@ -45,8 +44,9 @@ internal static class RouteSourceInspectionPolicy
             : OperationalViewState.Complete;
     }
 
+    // A page and a folder may share an ID. Every path stays clear, so nothing is missing from the catalogue.
     internal static bool IsCatalogueComplete(SourceCatalogue catalogue)
-        => catalogue.Issues.Count == 0 || IsSafelyAbsentSourceInventory(catalogue);
+        => catalogue.Issues.All(issue => issue.Code == SourceCatalogueIssueCode.IdentityCollision) || IsSafelyAbsentSourceInventory(catalogue);
 
     internal static bool IsSafelyAbsentSourceInventory(SourceCatalogue catalogue)
         => catalogue.Sources.Count == 0

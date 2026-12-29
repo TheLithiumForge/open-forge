@@ -81,7 +81,7 @@ internal sealed class ExtensionBridgeRegistrationObservationReader
         }
 
         var materialIssues = catalogue.Issues
-            .Where(issue => issue.Code != SourceCatalogueIssueCode.RootMissing
+            .Where(issue => issue.Code != SourceCatalogueIssueCode.RootMissing && !issue.LeavesFilesUsable
                 && (!candidates.Any(candidate => string.Equals(
                         candidate.TargetPath,
                         issue.AttemptedCanonicalPath,
@@ -161,7 +161,8 @@ internal sealed class ExtensionBridgeRegistrationObservationReader
                 formation,
                 regions,
                 metadata,
-                sharing));
+                sharing)
+            { RequireReadableMetadata = true });
         }
         catch (Exception exception) when (exception is ArgumentException
             or DecoderFallbackException
@@ -534,7 +535,6 @@ internal sealed class ExtensionBridgeRegistrationObservationReader
         => issue.Code is SourceCatalogueIssueCode.IdentityUnavailable
             or SourceCatalogueIssueCode.EntrypointAmbiguous
             or SourceCatalogueIssueCode.EntrypointCompatibilityCollision
-            or SourceCatalogueIssueCode.IdentityCollision
             or SourceCatalogueIssueCode.PhysicalAlias;
 
     private sealed record CandidateRead(

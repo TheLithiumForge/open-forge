@@ -61,6 +61,7 @@ internal static class DoctorDefinitions
             DoctorFindingKind.RouteUnreachable => "route.unreachable",
             DoctorFindingKind.RouteDetached => "route.detached",
             DoctorFindingKind.RouteMetadataRequiredMissing => "route.metadata-required-missing",
+            DoctorFindingKind.RouteMetadataTagUnusable => "route.metadata-tag-unusable",
             DoctorFindingKind.RouteTitleInvalid => "route.title-invalid",
             DoctorFindingKind.RouteAxiomsInvalid => "route.axioms-invalid",
             DoctorFindingKind.RouteGeneratedRegionStale => "route.generated-region-stale",

@@ -8,11 +8,11 @@ internal static class InstallEntrypointPreservation
 {
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
-    internal static byte[] Preserve(byte[] entrypoint, byte[]? existingOverwrite)
+    internal static byte[] Preserve(byte[] entrypoint, byte[]? existingOverwrite, bool keepEntries = false)
     {
         var text = StrictUtf8.GetString(entrypoint);
         var document = new MarkdownDocumentParser().Parse(text);
-        if (document.GeneratedRegion is
+        if (!keepEntries && document.GeneratedRegion is
             { State: MarkdownGeneratedRegionState.Complete, EntriesBlock: { } entries, RegionSpan: { } region })
         {
             var heading = document.Headings.Single(value => value.Span.Start == region.Start);

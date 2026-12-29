@@ -3,7 +3,7 @@ namespace OpenForge.Cli.OutputText.Strip;
 // Wording the plain-docs plan shares between uninstall and export.
 internal static class StripText
 {
-    internal static string HelpParts() => "metadata removes Open Forge frontmatter keys and keeps other keys, comments and the body. frontmatter removes the whole block only if it contains a YAML mapping. It wins over metadata. A SKILL.md keeps its Skill keys under both. entrypoints removes the entrypoints Open Forge generated. A name like index.md alone isn't enough, and one you edited stays. links turns links to documents into their text and removes @open-forge and @rune comment links. Other text in the same comment stays. External links, images, links to other files and code stay. Source code is never read. A part leaves what it can't edit safely and reports it.";
+    internal static string HelpParts() => "metadata removes Open Forge frontmatter keys and keeps other keys, comments and the body. Leave it out if your documentation site uses description or tags. frontmatter removes the whole block only if it contains a YAML mapping. It wins over metadata. A SKILL.md keeps its Skill keys under both. entrypoints removes the entrypoints Open Forge generated. A name like index.md alone isn't enough, and one you edited stays. links turns links to documents into their text and removes @open-forge and @rune comment links. Other text in the same comment stays. External links, images, links to other files and code stay. Source code is never read. A part leaves what it can't edit safely and reports it.";
     internal static string HelpFlatten() => "Use it on a category, subcategory or custom route. SKILL.md files stay where they are, and so do entrypoints that are not deleted. Kept links follow the documents that moved. A link to a file that is gone stays, and the result counts such links. A name two files would share stops the run before any write.";
     internal static string LabelFilesDeleted(decimal count) => count == 1 ? "file deleted" : "files deleted";
     internal static string LabelFilesRewritten(decimal count) => count == 1 ? "file rewritten" : "files rewritten";
@@ -21,6 +21,7 @@ internal static class StripText
         "frontmatter-kept" => "Opening text kept",
         "entrypoint-kept" => "Entrypoint kept",
         "links-without-target" => "Links without a target",
+        "tags-kept" => "Tags stay",
         "flatten-collision" => "Flattened names collide",
         "linked-file-skipped" => "Link left unchanged",
         "nested-repository-skipped" => "Repository left out",
@@ -39,6 +40,8 @@ internal static class StripText
         "edited-kept" => "File that differs stays",
         "folder-kept" => "Folder stays",
         "runtime-retained" => "Runtime folder stays",
+        "ignore-rules-kept" => "Git-ignore rules stay",
+        "tool-lines-kept" => "Lines for a tool stay",
         _ => "Plan finding",
     };
     // Below the reason a run stopped, the plan must not read as if it was carried out.

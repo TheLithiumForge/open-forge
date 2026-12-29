@@ -29,9 +29,9 @@ internal sealed partial class RouteMoveSubjectSelector
         if (RouteMoveMaintenanceBoundaryInspector.IsOutside(discovery.Catalogue, discovery.SelectedSource.Base.CanonicalPath)
             && discovery.LayoutRead.Layout is { } layout
             && layout.TryGetMaintenanceBoundary(discovery.SelectedSource.Base.CanonicalPath, out var outside)
-            && exposure.UnavailableParents.Any(path => path.StartsWith(outside.DirectoryPath + "/", StringComparison.Ordinal)))
-            return Boundary(formation, RouteMoveFindingCode.RouteAmbiguous, CliSemanticStatus.Blocked,
-                discovery.SelectedSource.Base.CanonicalPath, "An outside structural parent has unavailable authored Entries.");
+            && exposure.UnavailableParents.FirstOrDefault(path => path.StartsWith(outside.DirectoryPath + "/", StringComparison.Ordinal)) is { } parent)
+            return Boundary(formation, RouteMoveFindingCode.GeneratedRegionUnsafe, CliSemanticStatus.Blocked,
+                parent, "It needs exactly one ## Entries section. Run open-forge index first.");
 
         return IsUnsupportedLeaf(discovery, routeFacts, exposure, sharing)
             ? Boundary(

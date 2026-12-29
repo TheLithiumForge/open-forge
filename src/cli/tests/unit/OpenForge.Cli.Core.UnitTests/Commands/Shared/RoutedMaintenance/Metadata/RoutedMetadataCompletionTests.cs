@@ -335,7 +335,7 @@ public sealed class RoutedMetadataCompletionTests
     }
 
     [Theory(DisplayName = "Completion projects malformed and unsafe outcomes to existing Index fact codes")]
-    [InlineData("---\ntags: []\n---\n", "index.metadata-skipped")]
+    [InlineData("---\ndescription: [wrong]\n---\n", "index.metadata-skipped")]
     [InlineData("---\n? description\n: Keep\n---\n", "index.metadata-unsafe")]
     public void ProjectsFactCode(string source, string code)
     {

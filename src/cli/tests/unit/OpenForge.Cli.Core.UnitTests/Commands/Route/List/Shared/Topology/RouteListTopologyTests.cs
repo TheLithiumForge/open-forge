@@ -364,8 +364,8 @@ public sealed class RouteListTopologyTests
     }
 
     [Trait("Boundary", "Processing")]
-    [Fact(DisplayName = "Route list blocks duplicate selected route IDs while retaining deterministic safe rows"), Trait("Feature", "route-list"), Trait("Evidence", "Unit")]
-    public void DuplicateSelectedIdsAreBlocked()
+    [Fact(DisplayName = "Route list shows a page and a folder with the same ID and warns about the shared ID"), Trait("Feature", "route-list"), Trait("Evidence", "Unit")]
+    public void PageAndFolderWithOneIdAreBothListed()
     {
         var root = Source(".agents/root/_root.md", RouteListSourceKind.Entrypoint);
         var leaf = Source(".agents/root/collision.md", RouteListSourceKind.RoutedLeaf);
@@ -385,12 +385,10 @@ public sealed class RouteListTopologyTests
             ]);
         var result = BuildResult(input, routeFacts);
 
-        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
+        Assert.Equal(CliSemanticStatus.Attention, result.Status);
         Assert.Equal(["root", "root/collision", "root/collision"], result.Rows.Select(row => row.Id));
-        Assert.Contains(result.Findings, finding =>
-            finding.Code == RouteListFindingCode.IdentityCollision
-            && finding.Status == CliSemanticStatus.Blocked);
-        Assert.Equal(RouteListCoverageState.Blocked, result.Coverage.State);
+        Assert.All(result.Findings, finding => Assert.Equal(RouteListFindingCode.IdentityCollision, finding.Code));
+        Assert.Equal(RouteListCoverageState.Complete, result.Coverage.State);
     }
 
     [Trait("Boundary", "Processing")]

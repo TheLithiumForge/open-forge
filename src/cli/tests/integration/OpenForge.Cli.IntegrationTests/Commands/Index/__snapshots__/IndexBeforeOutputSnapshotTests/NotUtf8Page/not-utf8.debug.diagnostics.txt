@@ -1,0 +1,4 @@
+status=incomplete
+mode=apply
+regions=2
+The file is not UTF-8 text.

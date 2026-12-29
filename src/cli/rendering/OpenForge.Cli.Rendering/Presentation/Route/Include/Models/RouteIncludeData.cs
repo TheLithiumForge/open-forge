@@ -15,4 +15,6 @@ internal sealed record RouteIncludeData
     public required bool RegisteredBefore { get; init; }
     public required bool RegisteredAfter { get; init; }
     public required bool Verified { get; init; }
+    [JsonIgnore]
+    internal bool HasUnlistedDocuments { get; init; }
 }

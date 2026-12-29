@@ -27,6 +27,8 @@ First interactive Install offers the recommended Minimal, then Essentials, Full 
 
 Before route choices, first interactive Install asks `Where should Open Forge keep its context files?` unless `--main-root` supplied the folder. An unattended first installation defaults to `--main-root .agents`. The loader, human guide and ordinary categories use the selected folder. Native Skills stay in `.agents/skills/`, settings in `.agents/open-forge.json`, and ownership in `.agents/open-forge.lock.json`. The workspace-root host files point to the selected loader.
 
+A folder or a file named `loader.md` alone doesn't mean Open Forge is installed. On first install, Open Forge saves your personal `loader.md` in `loader.overwrite.md` beside the bundled loader. If the companion already exists, its text stays last.
+
 An omitted or unchanged `--main-root` keeps ordinary Install behavior. A different root on an established installation is refused before changes, including with `--configure`. Relocation is not available yet. Editing `mainRoot` in settings moves no files. Older CLIs do not support custom roots.
 
 Later folder Include registers outside routes separately. It does not change the main root or create package ownership. Extension and Library destinations there still use explicit grants and existing source/ownership protections. Older CLIs do not maintain directory registrations, and unknown-property preservation is not downgrade compatibility.

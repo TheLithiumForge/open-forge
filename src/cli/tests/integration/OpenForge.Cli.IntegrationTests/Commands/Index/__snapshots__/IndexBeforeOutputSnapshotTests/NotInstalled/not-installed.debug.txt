@@ -1,0 +1,7 @@
+The workspace loader is missing. Install Open Forge first.
+Workspace: <workspace>
+  Error  <workspace>  Loader is missing [index.target-unexposed]
+         The workspace loader is missing. Install Open Forge first.
+No recovery bundle was needed.
+  See what the installation would add.
+Next: open-forge install --dry-run

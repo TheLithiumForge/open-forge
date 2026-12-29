@@ -172,7 +172,7 @@ internal sealed partial class RouteMoveSubjectSelector(
                 FromUnresolved(formation, resolution));
         }
 
-        var sourceFacts = ProjectSource(request.SourceReference, resolution, source);
+        var sourceFacts = ProjectSource(request.SourceReference, resolution, source) with { IsLoader = source.Base.Form == SourceDocumentForm.Loader };
         formation = formation with { Source = sourceFacts };
         if (RouteMoveMaintenanceBoundaryInspector.IsOutside(catalogue, source.Base.CanonicalPath)
             && resolution.CanonicalPath != source.Base.CanonicalPath

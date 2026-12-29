@@ -185,21 +185,16 @@ public sealed class DoctorOutsideStructureClosureIntegrationTests
     }
 
     [Theory]
-    [InlineData(WorkspaceLayout.DefaultMainRoot, false)]
-    [InlineData("knowledge/main", false)]
-    [InlineData(WorkspaceLayout.DefaultMainRoot, true)]
-    [InlineData("knowledge/main", true)]
-    public async Task MissingAndCompetingAnchorsDoNotAdmitDescendants(string root, bool competing)
+    [InlineData(WorkspaceLayout.DefaultMainRoot)]
+    [InlineData("knowledge/main")]
+    public async Task MissingAnchorDoesNotAdmitDescendants(string root)
     {
         using var files = Seed(root);
-        if (competing) files.WriteText(Team + "/index.md", Catalogue("Competing", PublishedTokens.Metadata.EmptyEntry));
-        else File.Delete(files.Combine(Anchor));
+        File.Delete(files.Combine(Anchor));
         var before = files.SnapshotHashes();
         var read = await Diagnose(files);
-        Assert.Contains(Findings(read), finding => finding.OutsideRoute?.State == (competing
-            ? DoctorOutsideRouteState.AmbiguousAnchor : DoctorOutsideRouteState.MissingAnchor));
-        Assert.Contains(Findings(read), finding => finding.Kind == (competing
-            ? DoctorFindingKind.RouteCompatibilityConflict : DoctorFindingKind.RouteUnreachable) && finding.Subject.Path == Leaf);
+        Assert.Contains(Findings(read), finding => finding.OutsideRoute?.State == DoctorOutsideRouteState.MissingAnchor);
+        Assert.Contains(Findings(read), finding => finding.Kind == DoctorFindingKind.RouteUnreachable && finding.Subject.Path == Leaf);
         Assert.Equal(before, files.SnapshotHashes());
     }
 

@@ -142,11 +142,6 @@ internal sealed class RouteCreateIntegrationWorkspace : IDisposable
                 tags: ["Different"],
                 body: "# Different\n"));
 
-    internal void SeedAmbiguousParent()
-        => WriteText(
-            ".agents/memory/project-alpha/index.md",
-            ParentDocument(entries: "- none - No entries - #Empty"));
-
     internal void SeedNestedTeamDirectory()
         => _temporary.CreateDirectory(".agents/memory/project-alpha/team");
 

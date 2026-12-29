@@ -459,9 +459,8 @@ internal sealed class UpdateIntendedStateBuilder(
         {
             MarkdownGeneratedRegionState.Complete =>
                 _contentIdentity.ReadGeneratedEntriesFingerprint(bytes),
-            MarkdownGeneratedRegionState.Absent =>
-                throw new InvalidDataException(
-                    "An ownership-recorded generated Update region is absent."),
+            // Update writes a missing section back.
+            MarkdownGeneratedRegionState.Absent => null,
             MarkdownGeneratedRegionState.Invalid or MarkdownGeneratedRegionState.Unavailable =>
                 throw new InvalidDataException(
                     region.Cause ?? "The generated Update region is unsafe or unavailable."),
@@ -475,10 +474,9 @@ internal sealed class UpdateIntendedStateBuilder(
     private void ValidateGeneratedBoundary(ReadOnlySpan<byte> bytes)
     {
         var region = _markdownParser.Parse(StrictUtf8.GetString(bytes)).GeneratedRegion;
-        if (region.State != MarkdownGeneratedRegionState.Complete)
+        if (region.State is MarkdownGeneratedRegionState.Invalid or MarkdownGeneratedRegionState.Unavailable)
         {
-            throw new InvalidDataException(
-                region.Cause ?? "An ownership-recorded generated Update region is absent.");
+            throw new InvalidDataException(region.Cause ?? "The generated Update region is unsafe or unavailable.");
         }
     }
 

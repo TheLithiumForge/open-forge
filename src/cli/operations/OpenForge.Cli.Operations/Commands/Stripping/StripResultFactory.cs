@@ -130,13 +130,25 @@ internal static class StripResultFactory
     // One line for all of them, with the documents that hold them.
     internal static StripFinding LinksWithoutTarget(StripCommandKind command, IReadOnlyList<(string Path, int Links)> documents)
     {
-        const int Named = 5;
         var total = documents.Sum(document => document.Links);
-        var named = string.Join(", ", documents.Take(Named).Select(document => $"{document.Links} in '{document.Path}'"));
-        var others = documents.Count > Named ? $" and more in {documents.Count - Named} other documents" : string.Empty;
         return Info(StripFindingCode.LinksWithoutTarget,
-            $"{total} {(total == 1 ? "link leads" : "links lead")} to a file or folder that {(command == StripCommandKind.Export ? "the copy leaves out" : "uninstall removes")}: {named}{others}.",
+            $"{total} {(total == 1 ? "link leads" : "links lead")} to a file or folder that {(command == StripCommandKind.Export ? "the copy leaves out" : "uninstall removes")}: "
+                + $"{NameFirst([.. documents.Select(document => $"{document.Links} in '{document.Path}'")], others => $"more in {others} other {(others == 1 ? "document" : "documents")}")}.",
             documents[0].Path);
+    }
+
+    // One line for the whole run, because a documentation site can use such tags on every page.
+    internal static StripFinding TagsKept(IReadOnlyList<string> documents)
+        => Info(StripFindingCode.TagsKept,
+            $"Kept the tags of {documents.Count} {(documents.Count == 1 ? "page" : "pages")} because Open Forge can't have written them: "
+                + $"{NameFirst([.. documents.Select(document => $"'{document}'")], others => $"{others} more")}.",
+            documents[0]);
+
+    private static string NameFirst(IReadOnlyCollection<string> items, Func<int, string> others)
+    {
+        const int Named = 5;
+        var named = string.Join(", ", items.Take(Named));
+        return items.Count > Named ? $"{named} and {others(items.Count - Named)}" : named;
     }
 
     internal static string RetryCommand(StripRequest request, bool automatic, bool dryRun)

@@ -34,7 +34,9 @@ internal sealed class FrameworkLifecycleTargetStateReader(
 
         try
         {
-            var fingerprint = ReadFingerprint(target.Kind, read.Bytes.Span);
+            var fingerprint = target.Kind == FrameworkManagedTargetKind.GeneratedRegion
+                ? _contentIdentity.ReadGeneratedEntriesFingerprint(read.Bytes.Span, allowAbsent: true)
+                : ReadFingerprint(target.Kind, read.Bytes.Span);
             var state = target.Kind != FrameworkManagedTargetKind.GeneratedRegion
                 && string.Equals(fingerprint, target.IntendedFingerprint, StringComparison.Ordinal)
                 ? OperationalTargetState.Current

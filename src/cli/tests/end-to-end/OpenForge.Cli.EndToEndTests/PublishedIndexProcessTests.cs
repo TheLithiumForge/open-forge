@@ -92,7 +92,7 @@ public sealed partial class PublishedIndexProcessTests
             "--- .agents/root/_root.md  (Entries section)",
             result.StandardOutput,
             StringComparison.Ordinal);
-        Assert.Contains("- - stale", result.StandardOutput, StringComparison.Ordinal);
+        Assert.Contains("- " + OpenForgeDocumentSeed.StaleEntry, result.StandardOutput, StringComparison.Ordinal);
         Assert.Contains($"+ {PublishedIndexWorkspace.ExpectedEntry}", result.StandardOutput, StringComparison.Ordinal);
         Assert.Contains("No files were changed.", result.StandardOutput, StringComparison.Ordinal);
         workspace.AssertNoLockInfrastructure();

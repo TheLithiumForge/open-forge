@@ -37,11 +37,11 @@ See [Include and Exclude](../_route.md#include-and-exclude) for path rules, prev
 
 A maintained folder stays inside the repository and cannot overlap the workspace root, main root, `.agents`, another outside route, Git metadata or runtime storage. Apply portable lexical validation and physical checks. Registration keeps the exact outside source identities and adds no alias or short-ID mapping.
 
-An existing canonical catalogue must be the only recognized entrypoint before registration or re-inclusion. Create a missing canonical catalogue only when no competing recognized entrypoint exists. Preserve competing entrypoints and refuse the operation until their ambiguity is resolved.
+Use the folder's `_{folder-name}.md` catalogue if it exists. Otherwise create it. Keep pages such as `index.md` and `references.md` in place. Index lists them in the folder catalogue. E.g. `route include ./wiki` adds `wiki/_wiki.md` beside `wiki/index.md`.
 
 ## Metadata And Existing Rows
 
-A new external file row requires `--description`. A new folder row uses the shared generic Route Init scaffold description when it is omitted. Repeat `--tag` in the order to keep,
+For a new row, use `--description` first. If it is absent, read the description from the Markdown file or the folder catalogue. If that value is missing or unusable, use the generic Route Init description for a folder and require `--description` for a file. Repeat `--tag` in the order to keep,
 with or without a leading `#`. Reject blank, invalid and duplicate tags.
 Without tags the document loads on demand. Repeat `--apply-to` using the existing
 applyTo expression grammar. Sort supplied atomic patterns by ordinal comparison and remove exact duplicates, as Create does.
@@ -60,6 +60,8 @@ The loader row controls loading. External files are registered in `roots`. Folde
 ## Preview And Effects
 
 File inclusion changes only the selected loader and fixed settings file. Folder inclusion may also create its missing canonical catalogue, using the workspace metadata form and generic scaffold. Existing catalogue and descendant bytes remain unchanged. Preserve ownership, exclusions and Library protections before any catalogue create. Dry-run creates no lock, recovery bundle or file.
+
+Include never edits the folder's documents, because listing them is Index's work and completes their metadata. While the folder's catalogue doesn't list all of them, the result says so in one line. Next is then `open-forge index`, or this Include without `--dry-run` after a preview. Leave both out when every document is listed.
 
 The command is `route include`. See [registration results](../_route.md#registration-results) for statuses, no-ops and JSON.
 

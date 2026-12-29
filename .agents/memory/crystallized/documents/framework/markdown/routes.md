@@ -60,7 +60,8 @@ Each line contains:
 
 - One hyphen list marker
 - One inline Markdown link
-- A non-empty descriptive label
+- A non-empty descriptive label on one line. Line breaks, tabs and other control
+  characters become spaces, and `\`, `[` and `]` are escaped
 - A containing-file-relative destination
 - One `-` separator
 - One or more useful bare tags
@@ -110,12 +111,17 @@ leveled lookalikes do not establish this semantic section. Trailing horizontal
 heading whitespace and an initial BOM are accepted. Duplicate `## Entries`
 headings are diagnosed; no arbitrary first section is selected.
 
-The heading-owned body contains derived navigation only. Generation replaces that
-body and preserves every byte outside it, including following authored sections.
+Generation owns only the route rows of that body and the empty state. Any other
+line belongs to the person who wrote it, such as plain bullets, bullets with nested
+text or links to other places. Generated rows come first, and those lines follow
+in their original order. They list nothing for readers, and generation preserves every byte outside the body.
 Canonical authoring places Entries last, but a following section does not make
 its bounded body invalid. Every generated entry reflects a reachable direct
-routed source's authored description and tags. Generation and validation fail
-closed when the section, destination, or metadata meaning is unavailable.
+routed source's authored description and tags. A row that tries to state tags or
+conditions and can't be read is an error, never a person's line, because skipping
+it could unload a rule. One source whose metadata can't be read never stops the
+rows of its siblings. Generation fails closed when the section or a destination is
+unavailable.
 
 Old generated guard comments are migration input only. Readers ignore exact
 retired guard lines inside this section; Index removes them when rewriting its

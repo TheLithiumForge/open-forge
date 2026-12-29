@@ -1,7 +1,9 @@
+using OpenForge.Cli.TestSupport;
 using OpenForge.Cli.IntegrationTests.Commands.Shared.RoutedMaintenance;
 using OpenForge.Cli.Core.Commands.Index;
 using OpenForge.Cli.Core.Commands.Index.Models.Request;
 using OpenForge.Cli.Core.Commands.Index.Models.Result;
+using OpenForge.Cli.Core.Framework.Workspace.Models;
 using OpenForge.Cli.Core.Presentation.Index.Shared.Help;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.IntegrationTests.Commands.Shared.Snapshots;
@@ -12,6 +14,45 @@ namespace OpenForge.Cli.IntegrationTests.Commands.Index;
 public sealed class IndexBeforeOutputSnapshotTests
 {
     private static readonly CommandOutputRenderers<IndexResult> Renderers = CommandOutputRenderers<IndexResult>.From(OpenForge.Cli.Core.Presentation.Index.IndexPresentation.Rendering);
+
+    [Fact(DisplayName = "Index reports one skipped catalogue and one added Entries section"), Trait("Boundary", "Output")]
+    public async Task MissingAndDuplicateSections()
+    {
+        using var workspace = IndexOperationWorkspace.CreateMultiTarget("index-output-sections");
+        File.WriteAllText(Path.Combine(workspace.Workspace.LexicalRoot, IndexOperationWorkspace.AlphaPath),
+            "# Alpha\n\n## Entries\n\n- First\n\n## Entries\n\n- Second\n");
+        File.WriteAllText(Path.Combine(workspace.Workspace.LexicalRoot, IndexOperationWorkspace.BetaPath),
+            "---\ndescription: Beta\ntags: [Docs]\n---\n# Beta");
+        var result = await IndexOperationFactory.Create(workspace.LockStoreRoot).ExecuteAsync(
+            workspace.MultiTargetRequest(IndexMode.Apply), TestContext.Current.CancellationToken);
+        Assert.Equal(CliSemanticStatus.Attention, result.Status);
+        Renderers.MatchDetails(result, "missing-and-duplicate");
+    }
+
+    [Fact(DisplayName = "Index in a folder without Open Forge says so and points at the installation"), Trait("Boundary", "Output")]
+    public async Task NotInstalled()
+    {
+        using var folder = TemporaryWorkspace.Create("index-output-not-installed");
+        var result = await IndexOperationFactory.Create().ExecuteAsync(
+            new IndexRequest(new CliWorkspace(folder.Path, folder.Path, CliWorkspaceSelectionMethod.CurrentDirectory), [], IndexMode.Apply), TestContext.Current.CancellationToken);
+        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
+        Assert.Empty(folder.SnapshotHashes(includeRuntime: true));
+        Renderers.MatchDetails(result, "not-installed");
+    }
+
+    [Fact(DisplayName = "Index names the tags it leaves out of a page's row"), Trait("Boundary", "Output")]
+    public async Task LeftOutTags()
+    {
+        using var workspace = IndexOperationWorkspace.CreateMultiTarget("index-output-tags");
+        File.WriteAllText(Path.Combine(workspace.Workspace.LexicalRoot, IndexOperationWorkspace.AlphaChildPath),
+            "---\ndescription: Alpha\ntags: my tag\n---\n");
+        File.WriteAllText(Path.Combine(workspace.Workspace.LexicalRoot, IndexOperationWorkspace.BetaChildPath),
+            "---\ndescription: Beta\ntags: [Docs, getting started, 2024]\n---\n");
+        var result = await IndexOperationFactory.Create(workspace.LockStoreRoot).ExecuteAsync(
+            workspace.MultiTargetRequest(IndexMode.Apply), TestContext.Current.CancellationToken);
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Renderers.MatchDetails(result, "left-out-tags");
+    }
 
     [Fact(DisplayName = "Index outside preview shows explicit unlisted completion without Loader membership"), Trait("Boundary", "Output")]
     public async Task OutsidePreview()
@@ -75,7 +116,7 @@ public sealed class IndexBeforeOutputSnapshotTests
     [InlineData("explicit-source")]
     public async Task GeneratedEntries(string situation)
     {
-        using var workspace = IndexOperationWorkspace.Create("index-output", situation == "all-current" ? IndexOperationWorkspace.ExpectedEntry : "- stale");
+        using var workspace = IndexOperationWorkspace.Create("index-output", situation == "all-current" ? IndexOperationWorkspace.ExpectedEntry : OpenForgeDocumentSeed.StaleEntry);
         workspace.ReplaceRootText("---\nopen-forge:\n  description: Root\n  tags: [Docs]\n---\n" + await workspace.ReadRootAsync(TestContext.Current.CancellationToken));
         workspace.SeedLoader();
         if (situation == "all-current")
@@ -105,23 +146,16 @@ public sealed class IndexBeforeOutputSnapshotTests
     }
 
     [Trait("Boundary", "Output")]
-    [Theory(DisplayName = "Index output preserves invalid selection and unsafe metadata without effects")]
+    [Theory(DisplayName = "Index output preserves invalid selection without effects")]
     [InlineData("folder-operand", (int)CliSemanticStatus.Invalid)]
     [InlineData("unknown-source", (int)CliSemanticStatus.Invalid)]
-    [InlineData("blocked-malformed-leaf", (int)CliSemanticStatus.Blocked)]
     public async Task InvalidSelectionOrMetadata(string situation, int status)
     {
         using var workspace = IndexOperationWorkspace.Create("index-output-invalid");
-        if (situation == "blocked-malformed-leaf")
-        {
-            workspace.ReplaceChildBytes([0xc3, 0x28]);
-        }
-
         var reference = situation switch
         {
             "folder-operand" => ".agents/root",
-            "unknown-source" => "missing",
-            _ => IndexOperationWorkspace.RootPath,
+            _ => "missing",
         };
         var before = workspace.SnapshotHashes();
         var result = await IndexOperationFactory.Create(workspace.LockStoreRoot).ExecuteAsync(
@@ -131,6 +165,18 @@ public sealed class IndexBeforeOutputSnapshotTests
         Assert.Equal(before, workspace.SnapshotHashes());
         Renderers.MatchDetails(result, situation, testName: $"{nameof(InvalidSelectionOrMetadata)}_{situation}",
             lockFailurePath: result.Findings.FirstOrDefault(finding => finding.LockFailure is not null)?.LockFailure?.Path);
+    }
+
+    [Trait("Boundary", "Output")]
+    [Fact(DisplayName = "Index output names a page that is not UTF-8 and indexes the rest")]
+    public async Task NotUtf8Page()
+    {
+        using var workspace = IndexOperationWorkspace.CreateMultiTarget("index-output-not-utf8");
+        File.WriteAllBytes(Path.Combine(workspace.Workspace.PhysicalRoot, IndexOperationWorkspace.BetaChildPath), [0xc3, 0x28]);
+        var result = await IndexOperationFactory.Create(workspace.LockStoreRoot).ExecuteAsync(
+            workspace.MultiTargetRequest(IndexMode.Apply), TestContext.Current.CancellationToken);
+        Assert.Equal(CliSemanticStatus.Incomplete, result.Status);
+        Renderers.MatchDetails(result, "not-utf8");
     }
 
     [Trait("Boundary", "Output")]

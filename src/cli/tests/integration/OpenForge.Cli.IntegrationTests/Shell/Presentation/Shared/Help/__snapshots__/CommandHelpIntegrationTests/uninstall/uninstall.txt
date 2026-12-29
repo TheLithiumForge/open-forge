@@ -44,8 +44,9 @@ Details:
   After uninstall nothing is recorded any more, so delete what you don't need by
   hand. Git-ignore rules stay. Detach Libraries first.
   Parts: metadata removes Open Forge frontmatter keys and keeps other keys,
-  comments and the body. frontmatter removes the whole block only if it contains
-  a YAML mapping. It wins over metadata. A SKILL.md keeps its Skill keys under
+  comments and the body. Leave it out if your documentation site uses
+  description or tags. frontmatter removes the whole block only if it contains a
+  YAML mapping. It wins over metadata. A SKILL.md keeps its Skill keys under
   both. entrypoints removes the entrypoints Open Forge generated. A name like
   index.md alone isn't enough, and one you edited stays. links turns links to
   documents into their text and removes @open-forge and @rune comment links.

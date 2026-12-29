@@ -1,0 +1,4 @@
+status=blocked
+mode=apply
+regions=0
+The .agents source root is missing, so the required Loader source cannot be established.

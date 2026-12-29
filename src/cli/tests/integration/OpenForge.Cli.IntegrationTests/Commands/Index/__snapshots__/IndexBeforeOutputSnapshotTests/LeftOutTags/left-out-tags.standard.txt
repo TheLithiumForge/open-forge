@@ -1,0 +1,9 @@
+Updated the Entries section in 2 of 2 files.
+Workspace: <workspace>
+  .agents/alpha/_alpha.md  1 -> 1 entries
+  .agents/beta/_beta.md    1 -> 1 entries
+  .agents/alpha/child.md  listed without the tag "my tag"
+  .agents/beta/child.md  listed without the tags "getting started", "2024"
+  A tag starts with a letter and has only letters, digits and single hyphens.
+  Check the workspace after indexing.
+Next: open-forge doctor --workspace <workspace>

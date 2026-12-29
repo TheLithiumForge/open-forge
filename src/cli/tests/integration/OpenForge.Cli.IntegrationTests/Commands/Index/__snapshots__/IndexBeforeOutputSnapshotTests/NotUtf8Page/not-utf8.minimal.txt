@@ -1,0 +1,8 @@
+Updated the Entries section in 2 of 2 files. Other sources were skipped.
+Workspace: <workspace>
+  Error  .agents/beta/child.md  Metadata was skipped
+         .agents/beta/child.md is not UTF-8 text. It was left unchanged. Other files were indexed.
+         Save .agents/beta/child.md as UTF-8, then run open-forge index --workspace <workspace>.
+  .agents/alpha/_alpha.md  1 -> 1 entries
+  .agents/beta/_beta.md    1 -> 0 entries
+Next: Save .agents/beta/child.md as UTF-8, then run open-forge index --workspace <workspace>.

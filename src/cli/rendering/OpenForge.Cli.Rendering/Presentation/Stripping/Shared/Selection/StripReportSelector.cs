@@ -69,17 +69,20 @@ internal static class StripReportSelector
                 KeptHints = StripKeptHints.Read(result),
                 OwnFiles = result.OwnFiles.Sum(folder => folder.Paths.Length),
                 OwnFolders = [.. result.OwnFiles.Select(folder => new StripDataOwnFiles(folder.Folder, folder.Paths))],
-                // The shared report lists information findings at full detail or with an explicit filter.
+                // The shared report lists information findings at full detail or with an explicit filter. Otherwise each one
+                // the Kept list doesn't show already gets its line here.
                 Notices = !full && selection.Filter is null
-                    ? [.. result.Findings.Where(finding => finding.Code is StripFindingCode.FrontmatterKept or StripFindingCode.DocumentUnsupported
-                            or StripFindingCode.LinksWithoutTarget or StripFindingCode.LinkedFileSkipped or StripFindingCode.NestedRepositorySkipped or StripFindingCode.RecordMissing)
-                        .Select(finding => finding.Message)]
+                    ? [.. result.Findings.Where(finding => finding.Severity == StripFindingSeverity.Info && !IsInKeptList(finding.Code)).Select(finding => finding.Message)]
                     : [],
                 Collisions = [.. result.Collisions.Select(collision => new StripDataCollision(collision.Path, collision.Sources))],
                 Verified = result.Verified,
             },
         };
     }
+
+    private static bool IsInKeptList(StripFindingCode code)
+        => code is StripFindingCode.EditedKept or StripFindingCode.EntrypointKept or StripFindingCode.TargetUnavailable
+            or StripFindingCode.FolderKept or StripFindingCode.RuntimeRetained;
 
     private static CliHeadline Headline(StripResult result, StripFinding? error)
     {

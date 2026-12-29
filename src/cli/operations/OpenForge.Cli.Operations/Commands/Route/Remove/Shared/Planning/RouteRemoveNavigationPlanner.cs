@@ -104,7 +104,8 @@ internal sealed partial class RouteRemoveNavigationPlanner(
                 document.Region.Source,
                 _markdownParser.Parse(document.Text))),
             metadata,
-            request.Sharing);
+            request.Sharing)
+        { AddMissingEntries = true };
         var projected = documents.Select((document, index) => new ProjectedRegion(
                 document,
                 request.Subject.OutsideRoute is not null
@@ -219,7 +220,7 @@ internal sealed partial class RouteRemoveNavigationPlanner(
             || facts.GeneratedRegion.EntriesBlock is not { } block)
             return GeneratedNavigationRegion.Unavailable(document.Region.Source,
                 GeneratedNavigationRegionUnavailableReason.GeneratedRegionUnavailable,
-                "An authored outside row host requires one complete retained Entries section.");
+                "It needs exactly one ## Entries section. Run open-forge index first.");
         var content = block.Span;
         var prefix = original[..content.Start];
         var suffix = original[content.End..];

@@ -94,13 +94,14 @@ internal sealed class IndexProjectionBuilder
             var targetAvailable = true;
             foreach (var child in ReadDirectChildren(context.Formation, target))
             {
-                if (context.Maintenance?.Limitations.Any(item => item.Path == child.Identity.CanonicalBasePath && item.Malformed) == true)
-                {
-                    if (SourceFormClassifier.IsEntrypoint(child.Base.Form)) targetAvailable = false;
-                    continue;
-                }
                 if (metadata.ContainsKey(child.Identity.CanonicalBasePath))
                 {
+                    continue;
+                }
+
+                if (context.Maintenance?.Limitations.Any(item => item.Path == child.Identity.CanonicalBasePath && item.Malformed) == true)
+                {
+                    metadata.Add(child.Identity.CanonicalBasePath, GeneratedNavigationMetadata.Unreadable(child));
                     continue;
                 }
 
@@ -113,19 +114,22 @@ internal sealed class IndexProjectionBuilder
                     .ConfigureAwait(false);
                 if (!childDocument.IsComplete)
                 {
-                    findings.Add(CreateAcquisitionFinding(
-                        childDocument.ReadFindingCode(),
-                        child,
-                        context.Formation) with
-                    { Details = new IndexFindingDetails { ParentPath = targetPath } });
-                    targetAvailable = false;
+                    var finding = CreateAcquisitionFinding(childDocument.ReadFindingCode(), child, context.Formation);
+                    findings.Add(finding with
+                    {
+                        Details = (finding.Details ?? new IndexFindingDetails()) with { ParentPath = targetPath },
+                    });
+                    if (finding.Code == IndexFindingCode.MetadataSkipped)
+                        metadata.Add(child.Identity.CanonicalBasePath, GeneratedNavigationMetadata.Unreadable(child));
+                    else
+                        targetAvailable = false;
                     continue;
                 }
 
                 var documentFacts = childDocument.ReadDocument();
                 var metadataFacts = _metadataParser.Parse(documentFacts, child.Base.Form);
                 metadata.Add(child.Identity.CanonicalBasePath, new GeneratedNavigationMetadata(child, metadataFacts));
-                if (metadataFacts.State != SourceAuthoredMetadataState.Complete)
+                if (metadataFacts.State != SourceAuthoredMetadataState.Complete && metadataFacts.FrameworkMetadata?.HasUnusableField != true)
                 {
                     var unclosed = documentFacts.Frontmatter.State == MarkdownFrontmatterState.Unavailable;
                     var missing = metadataFacts.State is SourceAuthoredMetadataState.Missing or SourceAuthoredMetadataState.NotApplicable;
@@ -134,7 +138,7 @@ internal sealed class IndexProjectionBuilder
                     metadataFindings.Add(new IndexFinding(
                         optional
                             ? IndexFindingCode.MetadataOptional
-                            : missing ? IndexFindingCode.MetadataIncomplete : IndexFindingCode.MetadataUnsafe,
+                            : IndexFindingCode.MetadataSkipped,
                         sourceOccurrence: null,
                         source: IndexLogicalSourceProjector.Project(child, context.Formation),
                         cause: unclosed ? "The frontmatter block is not closed." : missing
@@ -199,6 +203,7 @@ internal sealed class IndexProjectionBuilder
             assembly.Metadata)
         {
             PreserveLoaderMembership = true,
+            AddMissingEntries = true,
         });
         var countByPath = regionInputs.ToDictionary(
             region => region.Navigation.Source.Identity.CanonicalBasePath,
@@ -209,25 +214,34 @@ internal sealed class IndexProjectionBuilder
         foreach (var region in projection.Regions.Where(region =>
                      region.State == GeneratedNavigationRegionState.Unavailable
                      && !unavailableTargetPaths.Contains(region.CanonicalPath)
-                     && !findings.Any(finding => finding.Code == IndexFindingCode.MetadataSkipped)
-                     && !findings.Any(finding => finding.Details?.ParentPath == region.CanonicalPath)))
+                     && !findings.Any(finding => finding.Code != IndexFindingCode.MetadataOptional
+                         && finding.Details?.ParentPath == region.CanonicalPath)))
         {
             var reason = region.UnavailableReason
                 ?? throw new InvalidOperationException("An unavailable generated region requires a typed reason.");
+            var code = ReadFindingCode(reason);
+            if (code == IndexFindingCode.GeneratedRegionUnsafe)
+                findings.RemoveAll(finding => finding.Code == IndexFindingCode.MetadataOptional && finding.Source?.Path == region.CanonicalPath);
+            else if (findings.Any(finding => finding.Code == IndexFindingCode.MetadataSkipped))
+                continue;
             findings.Add(new IndexFinding(
-                ReadFindingCode(reason),
+                code,
                 sourceOccurrence: null,
                 source: IndexLogicalSourceProjector.Project(
                     source: region.Source,
                     formation: assembly.Formation),
-                cause: ReadProjectionCause(reason),
+                cause: reason switch
+                {
+                    GeneratedNavigationRegionUnavailableReason.GeneratedRegionInvalid =>
+                        "Skipped this file because it has more than one ## Entries section.",
+                    GeneratedNavigationRegionUnavailableReason.GeneratedRegionMissing =>
+                        "Skipped this file because the new ## Entries heading would be hidden.",
+                    GeneratedNavigationRegionUnavailableReason.GeneratedRegionLineEndingUnsupported =>
+                        "Skipped this file because its Entries section needs LF or CRLF line endings.",
+                    _ => ReadProjectionCause(reason),
+                },
                 candidates: []));
         }
-
-        var finalFindings = ConvertIndependentMetadataFindings(
-            DeduplicateFindings(findings),
-            projection,
-            assembly);
 
         return new IndexProjectionFormation(
             selection: assembly.Selection,
@@ -238,7 +252,7 @@ internal sealed class IndexProjectionBuilder
                     source: region.Source,
                     formation: assembly.Formation),
                 beforeEntryCount: countByPath[region.CanonicalPath])),
-            findings: finalFindings);
+            findings: DeduplicateFindings(findings));
     }
 
     internal static IndexProjectionReadiness ResolveCatalogue(
@@ -319,8 +333,7 @@ internal sealed class IndexProjectionBuilder
             GeneratedNavigationRegionUnavailableReason.GeneratedRegionMissing
                 or GeneratedNavigationRegionUnavailableReason.GeneratedRegionInvalid
                 or GeneratedNavigationRegionUnavailableReason.GeneratedRegionLineEndingUnsupported => IndexFindingCode.GeneratedRegionUnsafe,
-            GeneratedNavigationRegionUnavailableReason.MetadataInvalid
-                or GeneratedNavigationRegionUnavailableReason.MetadataUnrepresentable => IndexFindingCode.MetadataUnsafe,
+            GeneratedNavigationRegionUnavailableReason.MetadataInvalid => IndexFindingCode.MetadataUnsafe,
             GeneratedNavigationRegionUnavailableReason.TopologyUnavailable => IndexFindingCode.DiscoveryIncomplete,
             GeneratedNavigationRegionUnavailableReason.MetadataUnavailable => IndexFindingCode.MetadataIncomplete,
             GeneratedNavigationRegionUnavailableReason.SourceDocumentUnavailable
@@ -352,7 +365,8 @@ internal sealed class IndexProjectionBuilder
             var verification = context.Reader.Verify(source.Base, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (verification.State != SourceLayerVerificationState.Verified)
-                return IndexProjectionDocumentAcquisition.Unavailable(ReadInvalidDocumentFindingCode(role));
+                return IndexProjectionDocumentAcquisition.Unavailable(role == IndexProjectionDocumentRole.Target
+                    ? IndexFindingCode.TargetUnsafe : IndexFindingCode.MetadataUnsafe);
             try
             {
                 var snapshot = await new SourceDocumentSnapshotReader().ReadAsync(context.Reader.Workspace, verification, cancellationToken).ConfigureAwait(false);
@@ -361,7 +375,7 @@ internal sealed class IndexProjectionBuilder
             }
             catch (DecoderFallbackException)
             {
-                return IndexProjectionDocumentAcquisition.Unavailable(ReadInvalidDocumentFindingCode(role));
+                return IndexProjectionDocumentAcquisition.Unavailable(IndexFindingCode.MetadataSkipped);
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
@@ -523,7 +537,7 @@ internal sealed class IndexProjectionBuilder
             FileReadState.Complete => null,
             FileReadState.Missing => IndexFindingCode.TargetChanged,
             FileReadState.InvalidEncoding
-                or FileReadState.InvalidSyntax => ReadInvalidDocumentFindingCode(role),
+                or FileReadState.InvalidSyntax => IndexFindingCode.MetadataSkipped,
             FileReadState.AccessDenied
                 or FileReadState.InputOutputFailure => ReadUnavailableFindingCode(role),
             FileReadState.Cancelled => IndexFindingCode.Interrupted,
@@ -539,14 +553,6 @@ internal sealed class IndexProjectionBuilder
             _ => throw new ArgumentOutOfRangeException(nameof(role), role, "The Index projection document role is not defined."),
         };
 
-    private static IndexFindingCode ReadInvalidDocumentFindingCode(IndexProjectionDocumentRole role)
-        => role switch
-        {
-            IndexProjectionDocumentRole.Target => IndexFindingCode.TargetUnsafe,
-            IndexProjectionDocumentRole.Metadata => IndexFindingCode.MetadataUnsafe,
-            _ => throw new ArgumentOutOfRangeException(nameof(role), role, "The Index projection document role is not defined."),
-        };
-
     private static IndexFinding CreateAcquisitionFinding(
         IndexFindingCode code,
         SourceLogicalSource source,
@@ -559,7 +565,9 @@ internal sealed class IndexProjectionBuilder
             IndexFindingCode.TargetUnsafe =>
                 "A selected target or direct routed dependency no longer has its accepted contained identity.",
             IndexFindingCode.MetadataUnsafe =>
-                "A direct routed child document cannot be safely decoded for authored metadata.",
+                "A direct routed child document no longer has its accepted contained identity.",
+            IndexFindingCode.MetadataSkipped =>
+                "The file is not UTF-8 text.",
             IndexFindingCode.MetadataIncomplete =>
                 "A direct routed child document could not be read for authored metadata.",
             IndexFindingCode.ProjectionIncomplete =>
@@ -575,7 +583,11 @@ internal sealed class IndexProjectionBuilder
                 source: source,
                 formation: formation),
             cause: cause,
-            candidates: []);
+            candidates: [])
+        {
+            Details = code == IndexFindingCode.MetadataSkipped
+                ? new IndexFindingDetails { MetadataProblem = IndexMetadataProblem.NotUtf8 } : null,
+        };
     }
 
     private static string ReadProjectionCause(GeneratedNavigationRegionUnavailableReason reason)
@@ -598,101 +610,8 @@ internal sealed class IndexProjectionBuilder
         };
     }
 
-    private static IReadOnlyList<IndexFinding> ConvertIndependentMetadataFindings(
-        IReadOnlyList<IndexFinding> findings,
-        GeneratedNavigationProjection projection,
-        IndexProjectionAssembly assembly)
-    {
-        if (!assembly.Selection.IsComplete
-            || assembly.Readiness.Findings.Count != 0
-            || assembly.Readiness.UnavailableTargetPaths.Count != 0)
-        {
-            return findings;
-        }
-
-        var unavailableRegions = projection.Regions
-            .Where(region => region.State == GeneratedNavigationRegionState.Unavailable)
-            .ToDictionary(region => region.CanonicalPath, StringComparer.Ordinal);
-        var metadataByPath = assembly.Metadata
-            .ToDictionary(
-                value => value.Source.Identity.CanonicalBasePath,
-                StringComparer.Ordinal);
-        if (!projection.Regions.Any(region => region.State == GeneratedNavigationRegionState.Available
-                && region.Change?.Kind == GeneratedNavigationChangeKind.Update))
-        {
-            return findings;
-        }
-
-        var nonOptionalFindings = findings
-            .Where(finding => finding.Code != IndexFindingCode.MetadataOptional)
-            .ToArray();
-        if (nonOptionalFindings.Length == 0
-            || nonOptionalFindings.Any(finding => !IsSkippableMetadataFinding(
-                finding,
-                unavailableRegions,
-                metadataByPath)))
-        {
-            return findings;
-        }
-
-        var findingPaths = nonOptionalFindings
-            .Select(finding => finding.Details?.ParentPath)
-            .Where(path => path is not null)
-            .Cast<string>()
-            .ToHashSet(StringComparer.Ordinal);
-        if (!findingPaths.SetEquals(unavailableRegions.Keys))
-        {
-            return findings;
-        }
-
-        return findings
-            .Select(finding => finding.Code == IndexFindingCode.MetadataUnsafe
-                ? new IndexFinding(
-                    code: IndexFindingCode.MetadataSkipped,
-                    sourceOccurrence: finding.SourceOccurrence,
-                    source: finding.Source,
-                    cause: finding.Cause,
-                    candidates: finding.Candidates)
-                {
-                    Details = finding.Details,
-                }
-                : finding)
-            .ToArray();
-    }
-
-    private static bool IsSkippableMetadataFinding(
-        IndexFinding finding,
-        IReadOnlyDictionary<string, GeneratedNavigationRegion> unavailableRegions,
-        IReadOnlyDictionary<string, GeneratedNavigationMetadata> metadataByPath)
-    {
-        if (finding.Code != IndexFindingCode.MetadataUnsafe
-            || finding.Details is not
-            {
-                ParentPath: { } parentPath,
-                MetadataProblem: { } metadataProblem
-            }
-            || !unavailableRegions.TryGetValue(parentPath, out var region)
-            || region.UnavailableReason is not (GeneratedNavigationRegionUnavailableReason.MetadataInvalid
-                or GeneratedNavigationRegionUnavailableReason.MetadataUnavailable)
-            || finding.Source is not { } source
-            || !metadataByPath.TryGetValue(source.Path, out var metadata)
-            || !IsIndependentSkippableMetadataSource(metadata.Source.Base.Form)
-            || (metadataProblem == IndexMetadataProblem.Missing
-                && !IsOptionalMetadataSource(metadata.Source.Base.Form)))
-        {
-            return false;
-        }
-
-        return metadataProblem is IndexMetadataProblem.Missing
-            or IndexMetadataProblem.Invalid
-            or IndexMetadataProblem.UnclosedFrontmatter;
-    }
-
     private static bool IsOptionalMetadataSource(SourceDocumentForm form)
         => form == SourceDocumentForm.Markdown || SourceFormClassifier.IsEntrypoint(form);
-
-    private static bool IsIndependentSkippableMetadataSource(SourceDocumentForm form)
-        => IsOptionalMetadataSource(form) || form == SourceDocumentForm.Skill;
 
     private static IReadOnlyList<IndexFinding> DeduplicateFindings(IEnumerable<IndexFinding> findings)
     {

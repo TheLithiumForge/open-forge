@@ -15,6 +15,9 @@ internal static class SourceFormClassifier
     internal const string ReferencesFileName = "references" + MarkdownExtension;
     internal const string UnderscoreReferencesFileName = "_" + ReferencesFileName;
 
+    // The order in which an older name is a folder's catalogue when the folder has no `_name.md`.
+    private static readonly string[] CompatibilityFileNames = [IndexFileName, UnderscoreIndexFileName, ReferencesFileName, UnderscoreReferencesFileName];
+
     internal static bool TryClassify(WorkspaceLayout layout, string? canonicalPath, out SourceDocumentForm form)
     {
         if (SourceLogicalPath.IsOutsideSource(layout, canonicalPath))
@@ -58,7 +61,8 @@ internal static class SourceFormClassifier
             return false;
         }
 
-        if (fileName == NativeSkillFileName && nativeSkill)
+        // A file at the top of the main root has no folder to stand for, so it is an ordinary page.
+        if (fileName == NativeSkillFileName && nativeSkill && SourceLogicalPath.ReadParent(canonicalPath) != mainRoot)
         {
             form = SourceDocumentForm.Skill;
             return true;
@@ -76,10 +80,14 @@ internal static class SourceFormClassifier
     }
 
     internal static bool Matches(WorkspaceLayout layout, string canonicalPath, SourceDocumentForm form)
-        => TryClassify(layout, canonicalPath, out var classified) && classified == form;
+        => TryClassify(layout, canonicalPath, out var classified) && Matches(classified, form);
 
     internal static bool Matches(SourceContentRoots roots, string canonicalPath, SourceDocumentForm form)
-        => TryClassify(roots, canonicalPath, out var classified) && classified == form;
+        => TryClassify(roots, canonicalPath, out var classified) && Matches(classified, form);
+
+    // Next to the folder's catalogue, an older catalogue name is an ordinary page.
+    private static bool Matches(SourceDocumentForm classified, SourceDocumentForm form)
+        => classified == form || form == SourceDocumentForm.Markdown && IsCompatibilityEntrypoint(classified);
 
     internal static bool IsEntryDocument(WorkspaceLayout layout, [NotNullWhen(true)] string? canonicalPath)
         => IsEntryDocument(new SourceContentRoots(layout), canonicalPath);
@@ -107,9 +115,14 @@ internal static class SourceFormClassifier
             or SourceDocumentForm.UnderscoreReferencesEntrypoint;
     }
 
-    internal static bool IsCompatibilityFileName(string fileName)
+    internal static bool IsCompatibilityFileName(string fileName) => CompatibilityFileNames.Contains(fileName, StringComparer.Ordinal);
+
+    /// <summary>The file that is the folder's catalogue: <c>_name.md</c>, or else the first of the older names.</summary>
+    internal static string? ExistingCatalogue(string directory, IEnumerable<string> fileNames)
     {
-        return fileName is IndexFileName or UnderscoreIndexFileName or ReferencesFileName or UnderscoreReferencesFileName;
+        var names = fileNames.ToHashSet(StringComparer.Ordinal);
+        var canonical = CanonicalEntrypointFileName(SourceLogicalPath.ReadFileName(directory));
+        return names.Contains(canonical) ? canonical : CompatibilityFileNames.FirstOrDefault(names.Contains);
     }
 
     internal static string CanonicalEntrypointFileName(string directoryName)

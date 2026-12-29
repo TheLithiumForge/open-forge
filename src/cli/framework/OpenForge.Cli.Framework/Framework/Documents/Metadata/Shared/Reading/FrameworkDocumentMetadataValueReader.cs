@@ -1,5 +1,7 @@
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Models;
+using OpenForge.Cli.Core.Framework.Documents.Shared.Entries;
 using OpenForge.Cli.Core.Framework.Documents.Yaml.Models;
+using YamlDotNet.Core;
 
 namespace OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Reading;
 
@@ -7,16 +9,19 @@ internal static class FrameworkDocumentMetadataValueReader
 {
     internal static bool TryRead(
         YamlNode? node,
+        string yaml,
         out FrameworkDocumentMetadata? metadata,
         out IReadOnlyList<YamlTextSpan> tagSpans,
         out string? observedDescription,
         out IReadOnlyList<string> observedTags,
+        out IReadOnlyList<string> unusableTags,
         out bool malformed)
     {
         metadata = null;
         tagSpans = [];
         observedDescription = null;
         observedTags = [];
+        unusableTags = [];
         malformed = false;
         if (node?.Kind == YamlNodeKind.Alias)
         {
@@ -57,27 +62,21 @@ internal static class FrameworkDocumentMetadataValueReader
             return false;
         }
 
-        if (descriptionNode?.Scalar is { } descriptionScalar
-            && !string.IsNullOrWhiteSpace(descriptionScalar.Value))
+        if (descriptionNode?.Scalar is { } descriptionScalar && !IsBlank(descriptionScalar))
         {
             observedDescription = descriptionScalar.Value;
         }
 
         IReadOnlyList<YamlScalar>? tagFacts = null;
-        if (hasTags)
+        if (hasTags && tagsNode is not null)
         {
-            if (tagsNode?.Sequence is not { } tags || ReadTags(tags) is not { } parsedTags)
-            {
-                malformed = true;
-                return false;
-            }
-
-            tagFacts = parsedTags;
-            if (tagFacts.Any(tag => !FrameworkDocumentMetadataTagGrammar.IsValid(tag.Value)))
-            {
-                malformed = true;
-                return false;
-            }
+            // Another tool's tags, such as `tags: my tag` or `[getting started]`, never hide the page. They are left out by name.
+            var items = (tagsNode.Sequence ?? [tagsNode]).Where(item => item.Scalar is not { } tag || !IsBlank(tag)).ToArray();
+            tagFacts = items.Select(item => item.Scalar).OfType<YamlScalar>()
+                .Where(tag => FrameworkDocumentMetadataTagGrammar.IsValid(tag.Value))
+                .DistinctBy(tag => tag.Value, StringComparer.Ordinal).ToArray();
+            unusableTags = items.Where(item => !FrameworkDocumentMetadataTagGrammar.IsValid(item.Scalar?.Value))
+                .Select(item => MarkdownEntryRowFormatter.ToOneLine(item.Scalar?.Value ?? yaml.Substring(item.Span.Start, item.Span.Length))).ToArray();
         }
 
         string? responsibility = null;
@@ -107,17 +106,13 @@ internal static class FrameworkDocumentMetadataValueReader
             return false;
         }
 
-        if (!hasDescription
-            || descriptionNode?.Scalar is not { } description
-            || string.IsNullOrWhiteSpace(description.Value)
-            || !hasTags
-            || tagFacts is not { Count: > 0 })
+        if (observedDescription is null || tagFacts is not { Count: > 0 })
         {
             return false;
         }
 
         metadata = new FrameworkDocumentMetadata(
-            description.Value,
+            observedDescription,
             tagFacts.Select(tag => tag.Value).ToArray(),
             responsibility);
         tagSpans = tagFacts.Select(tag => tag.Span).ToArray();
@@ -142,21 +137,9 @@ internal static class FrameworkDocumentMetadataValueReader
             .FirstOrDefault();
     }
 
-    private static IReadOnlyList<YamlScalar>? ReadTags(IEnumerable<YamlNode> tags)
-    {
-        var values = new List<YamlScalar>();
-        foreach (var tag in tags)
-        {
-            if (tag.Scalar is not { } scalar)
-            {
-                return null;
-            }
-
-            values.Add(scalar);
-        }
-
-        return values;
-    }
+    private static bool IsBlank(YamlScalar scalar)
+        => string.IsNullOrWhiteSpace(scalar.Value)
+            || scalar.Style == ScalarStyle.Plain && (scalar.Value == "~" || scalar.Value.Equals("null", StringComparison.OrdinalIgnoreCase));
 
     private static bool TryGetSupportedValue(
         YamlNode node,

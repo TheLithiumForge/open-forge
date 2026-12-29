@@ -18,7 +18,6 @@ public sealed class RouteGeneratedNavigationProjectionTests
         InlineData("TopologyUnavailable", "Unavailable"),
         InlineData("MetadataUnavailable", "Unavailable"),
         InlineData("MetadataInvalid", "Unavailable"),
-        InlineData("MetadataUnrepresentable", "Unavailable"),
         InlineData("DestinationUnsafe", "Blocked"),
         InlineData("DestinationConflict", "Blocked"),
         InlineData("ProjectionUnavailable", "Unavailable"),

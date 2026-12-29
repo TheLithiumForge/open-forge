@@ -69,6 +69,7 @@ internal static class StripWireVocabulary
             StripFindingCode.FrontmatterKept => "frontmatter-kept",
             StripFindingCode.EntrypointKept => "entrypoint-kept",
             StripFindingCode.LinksWithoutTarget => "links-without-target",
+            StripFindingCode.TagsKept => "tags-kept",
             StripFindingCode.FlattenCollision => "flatten-collision",
             StripFindingCode.LinkedFileSkipped => "linked-file-skipped",
             StripFindingCode.NestedRepositorySkipped => "nested-repository-skipped",
@@ -88,6 +89,8 @@ internal static class StripWireVocabulary
             StripFindingCode.EditedKept => "edited-kept",
             StripFindingCode.FolderKept => "folder-kept",
             StripFindingCode.RuntimeRetained => "runtime-retained",
+            StripFindingCode.IgnoreRulesKept => "ignore-rules-kept",
+            StripFindingCode.ToolLinesKept => "tool-lines-kept",
             _ => throw new ArgumentOutOfRangeException(nameof(code), code, "The strip finding code is not defined."),
         };
 }

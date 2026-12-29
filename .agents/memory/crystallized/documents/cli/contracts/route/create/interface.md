@@ -303,9 +303,8 @@ ancestor.
 
 Apply the [Route navigation rules](../_route.md#generated-navigation) to these changes.
 
-Missing or ambiguous Entries headings in an existing region, invalid sibling
-metadata, unsafe destinations, an unknown root, or another projection blocker
-prevents creation before writes. The command does not create a file or route
+Ambiguous Entries headings in an existing region, unsafe destinations, an unknown
+root, or another projection blocker prevents creation before writes. The command does not create a file or route
 chain that cannot be safely represented.
 
 ## Planning And Effects

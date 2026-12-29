@@ -21,6 +21,7 @@ internal sealed record RouteInclusionOutcome
     public string? After { get; init; }
     public bool RegisteredBefore { get; init; }
     public bool RegisteredAfter { get; init; }
+    public bool HasUnlistedDocuments { get; init; }
     public bool NoOp { get; init; }
     public bool Verified { get; init; }
     public ImmutableArray<RouteInclusionEffect> Effects { get; init; } = [];

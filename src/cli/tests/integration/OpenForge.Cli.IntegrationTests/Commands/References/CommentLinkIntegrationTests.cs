@@ -120,7 +120,7 @@ public sealed class CommentLinkIntegrationTests
         await CommitCodeAsync("theirs");
         await repository.GitAsync("read-tree", "-m", "theirs~1", "theirs", "ours");
 
-        var result = await ReferencesOperationFactory.Create(CommentLinkFileList.ReadAsync).ExecuteAsync(
+        var result = await ReferencesOperationFactory.Create(WorkspaceFileList.ReadAsync).ExecuteAsync(
             new(repository.Workspace, "guide", ReferencesDirection.In, []), TestContext.Current.CancellationToken);
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);

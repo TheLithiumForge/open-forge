@@ -36,7 +36,7 @@ internal sealed class WorkspaceAdoptionSkillMetadataPlanner
     {
         if (markdown.Frontmatter.State == MarkdownFrontmatterState.Unavailable)
         {
-            return Blocked(canonicalPath, "field 'frontmatter' has no safe closing boundary.");
+            return Blocked(canonicalPath, "its frontmatter is not closed.");
         }
 
         if (authored.ApplyTo.State == ApplyToMetadataState.Invalid)

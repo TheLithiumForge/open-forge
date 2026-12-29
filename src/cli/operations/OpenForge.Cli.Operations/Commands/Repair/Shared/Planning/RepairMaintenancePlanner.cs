@@ -142,7 +142,8 @@ internal sealed class RepairMaintenancePlanner(PhysicalPathResolver paths, IRout
         }
         var projection = new GeneratedNavigationProjector().Project(new(intent.Formation,
             regionSources.Select(source => new GeneratedNavigationRegionInput(source, documents[source.Identity.CanonicalBasePath])),
-            metadataSources.Select(source => new GeneratedNavigationMetadata(source, new SourceAuthoredMetadataParser().Parse(documents[source.Identity.CanonicalBasePath], source.Base.Form))), sharing));
+            metadataSources.Select(source => new GeneratedNavigationMetadata(source, new SourceAuthoredMetadataParser().Parse(documents[source.Identity.CanonicalBasePath], source.Base.Form))), sharing)
+        { AddMissingEntries = true });
         if (!projection.IsComplete) return Block(plan, projection.Regions.First(region => region.State != GeneratedNavigationRegionState.Available).Cause
             ?? "Affected Entries could not be projected safely.");
         var assembled = RoutedMaintenanceEffectAssembler.Assemble(workspace, intent, projection);

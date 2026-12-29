@@ -61,7 +61,7 @@ The plan then shapes the copy. In the copy, its actions mean:
 - `delete`: the file is left out of the copy. Uninstall's selection leaves out Open Forge's own files and state, and the [entrypoints part](../shared/plain-docs/interface.md#entrypoints) leaves out generated entrypoints. The text output says `leave out`. A handwritten `index.md` stays in the copy.
 - `rewrite`: the file is copied with its edits, such as a root host without Open Forge's managed section or a stripped document.
 - `move`: the file is copied to its flattened path with its edits.
-- Every other listed file is copied byte for byte.
+- Every other listed file is copied byte for byte, for example a `.gitignore` with Open Forge's block.
 
 What uninstall would [keep](../uninstall/interface.md#what-stays) stays in the copy too, unless `--remove-edited` names it. The copy holds files only. A folder appears only when it holds a copied file, so `delete-directory` entries add nothing and are not listed.
 
@@ -73,7 +73,7 @@ A preview says how many files the copy would hold. A completed run says how many
 
 ## Errors And Boundaries
 
-`export` uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `export.invalid-input`, `export.workspace-unavailable`, `export.ownership-unavailable`, `export.library-attached`, `export.target-unavailable`, `export.edited-kept`, `export.document-unsupported`, `export.frontmatter-kept`, `export.entrypoint-kept`, `export.links-without-target`, `export.flatten-collision`, `export.linked-file-skipped`, `export.interrupted`. Its own codes are:
+`export` uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `export.invalid-input`, `export.workspace-unavailable`, `export.ownership-unavailable`, `export.library-attached`, `export.target-unavailable`, `export.edited-kept`, `export.document-unsupported`, `export.frontmatter-kept`, `export.entrypoint-kept`, `export.links-without-target`, `export.tags-kept`, `export.flatten-collision`, `export.linked-file-skipped`, `export.interrupted`. Its own codes are:
 
 | Code                               | Meaning                                                                                   |
 | ---------------------------------- | ----------------------------------------------------------------------------------------- |

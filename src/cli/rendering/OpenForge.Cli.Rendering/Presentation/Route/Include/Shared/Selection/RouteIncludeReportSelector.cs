@@ -86,6 +86,7 @@ internal static class RouteIncludeReportSelector
                 RegisteredBefore = outcome.RegisteredBefore,
                 RegisteredAfter = outcome.RegisteredAfter,
                 Verified = outcome.Verified,
+                HasUnlistedDocuments = outcome.HasUnlistedDocuments,
             },
         };
     }

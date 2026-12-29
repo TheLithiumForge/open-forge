@@ -349,7 +349,7 @@
     },
     {
       "code": "index.target-unexposed",
-      "forms": ["<path> is routed but no parent lists it, so its entry has nowhere to go."]
+      "forms": ["<path> is routed but no parent lists it, so its entry has nowhere to go.", "The workspace loader is missing. Install Open Forge first."]
     },
     {
       "code": "index.discovery-incomplete",
@@ -823,7 +823,7 @@
     },
     {
       "code": "route-move.invalid-subject",
-      "forms": ["<ref> is the Loader and cannot be moved.", "<ref> is an overwrite file; move its base file."]
+      "forms": ["<ref> is the Loader and cannot be moved.", "<ref> is an overwrite file; move its base file.", "<ref> can't be moved with route move. It moves listed pages and folders that have a catalogue."]
     },
     {
       "code": "route-move.invalid-destination",

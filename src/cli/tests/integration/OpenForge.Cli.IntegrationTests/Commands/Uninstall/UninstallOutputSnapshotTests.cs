@@ -1,6 +1,13 @@
 using System.Text.RegularExpressions;
+using OpenForge.Cli.Core.Commands.Install;
+using OpenForge.Cli.Core.Commands.Install.Models.Configuration;
+using OpenForge.Cli.Core.Commands.Install.Shared.Configuration;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
+using OpenForge.Cli.Core.Framework.Libraries.Shared.GitIgnore;
+using OpenForge.Cli.Core.Framework.Settings;
+using OpenForge.Cli.Core.Framework.Tools.Catalogue;
+using OpenForge.Cli.Core.Framework.Tools.Shared.Integration;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Presentation.Stripping;
 using OpenForge.Cli.Core.Shell.Definitions;
@@ -49,6 +56,28 @@ public sealed partial class UninstallOutputSnapshotTests
             .. ReadText(await workspace.UninstallAsync(request), "applied"),
             .. ReadText(await workspace.UninstallAsync(request), "nothing-recorded"),
         ]));
+    }
+
+    // Install puts a block into .gitignore, and tool install adds lines to a tool's file. Uninstall edits neither.
+    [Fact(DisplayName = "Uninstall names Open Forge's lines that stay in .gitignore and in the file of a code search tool"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    public async Task Leftovers()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("uninstall-output-leftovers");
+        workspace.Write(LibraryGitIgnoreSection.Path, "dist/\n");
+        workspace.Write(CodebaseMemoryEntry.IgnorePath, "notes/\n");
+        Assert.Equal(CliSemanticStatus.Complete, (await workspace.RunAsync([InstallDefinitions.CommandIdentity, InstallDefinitions.PresetOption,
+            InstallConfigurationChoices.Name(InstallPreset.Essentials), InstallDefinitions.Automatic.Name])).Status);
+        workspace.WriteBytes(CodeGraphEntry.ConfigurationPath, ToolIntegrationEditor.Add(Assert.Single(CodeGraphEntry.Create().Integrations), null, WorkspaceSettingsDefinitions.MemoryArchivePath));
+        string[] files = [LibraryGitIgnoreSection.Path, CodebaseMemoryEntry.IgnorePath, CodeGraphEntry.ConfigurationPath];
+        var before = files.Select(workspace.Read).ToArray();
+
+        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, []));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal([(StripFindingCode.IgnoreRulesKept, LibraryGitIgnoreSection.Path), (StripFindingCode.ToolLinesKept, CodeGraphEntry.ConfigurationPath)],
+            result.Findings.Select(finding => (finding.Code, finding.Path!)));
+        Assert.Equal(before, files.Select(workspace.Read));
+        CommandOutputSnapshot.MatchDetailSnapshot(ReadText(result, "applied"));
     }
 
     // The words a user reads at every detail level. The preview above covers the JSON of the same plan.

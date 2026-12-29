@@ -2,6 +2,7 @@ using System.Text;
 using OpenForge.Cli.Core.Commands.Route.Create.Models.Planning;
 using OpenForge.Cli.Core.Commands.Route.Create.Models.Result;
 using OpenForge.Cli.Core.Commands.Route.Create.Models.Request;
+using OpenForge.Cli.Core.Commands.Route.Create.Shared.Application;
 using OpenForge.Cli.Core.Commands.Route.Create.Shared.Planning;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Metadata;
@@ -72,18 +73,51 @@ public sealed class RouteCreateOutsidePlanningIntegrationTests
         Assert.Single(plan.RecoveryTargets);
     }
 
-    [Theory(DisplayName = "Outside Create requires its existing anchor and reports ambiguity before effects")]
-    [InlineData(WorkspaceLayout.DefaultMainRoot, false), InlineData(RouteCreateOutsideWorkspace.CustomRoot, false)]
-    [InlineData(WorkspaceLayout.DefaultMainRoot, true), InlineData(RouteCreateOutsideWorkspace.CustomRoot, true)]
-    public async Task RequiredAnchor(string mainRoot, bool ambiguous)
+    [Fact(DisplayName = "Create adds the missing Entries section to its catalogue and keeps the text")]
+    public async Task MissingSectionIsAdded()
+    {
+        using var fixture = new RouteCreateOutsideWorkspace(WorkspaceLayout.DefaultMainRoot, listed: false);
+        const string text = "# My notes\n\nKeep this.\n";
+        fixture.Files.ReplaceText(fixture.Anchor, text);
+        var plan = Assert.IsType<RouteCreatePlan>((await fixture.Build(RouteCreateOutsideWorkspace.Directory + "/note.md")).Plan);
+        fixture.Own(plan);
+        var applied = await new RouteCreateApplicationOperation().ExecuteAsync(plan, Token);
+        Assert.Equal(RouteCreateVerificationState.Verified, applied.Verification);
+        var catalogue = File.ReadAllText(fixture.Files.Combine(fixture.Anchor));
+        Assert.StartsWith(text + "\n## Entries\n", catalogue, StringComparison.Ordinal);
+        Assert.Contains("(note.md)", catalogue, StringComparison.Ordinal);
+    }
+
+    [Theory(DisplayName = "Outside Create uses the named catalogue beside an index page")]
+    [InlineData(WorkspaceLayout.DefaultMainRoot), InlineData(RouteCreateOutsideWorkspace.CustomRoot)]
+    public async Task NamedCatalogueBesidePage(string mainRoot)
     {
         using var fixture = new RouteCreateOutsideWorkspace(mainRoot, listed: false);
-        if (ambiguous) fixture.Files.WriteText(RouteCreateOutsideWorkspace.Directory + "/" + SourceFormClassifier.IndexFileName, RouteCreateOutsideWorkspace.Document());
-        else File.Delete(fixture.Files.Combine(fixture.Anchor));
+        const string page = RouteCreateOutsideWorkspace.Directory + "/" + SourceFormClassifier.IndexFileName;
+        fixture.Files.WriteText(page, RouteCreateOutsideWorkspace.Document());
+        var original = File.ReadAllBytes(fixture.Files.Combine(page));
+        var build = await fixture.Build(RouteCreateOutsideWorkspace.Directory + "/note.md");
+        var plan = Assert.IsType<RouteCreatePlan>(build.Plan);
+        Assert.Equal(fixture.Anchor, plan.ParentSource.Identity.CanonicalBasePath);
+        Assert.Contains(build.Formation.Effects, effect => effect.Path == fixture.Anchor);
+        Assert.DoesNotContain(build.Formation.Effects, effect => effect.Path == page);
+        fixture.Own(plan);
+        var applied = await new RouteCreateApplicationOperation().ExecuteAsync(plan, Token);
+        Assert.Equal(RouteCreateVerificationState.Verified, applied.Verification);
+        Assert.Contains("(note.md)", File.ReadAllText(fixture.Files.Combine(fixture.Anchor)));
+        Assert.Equal(original, File.ReadAllBytes(fixture.Files.Combine(page)));
+    }
+
+    [Theory(DisplayName = "Outside Create requires its existing anchor before effects")]
+    [InlineData(WorkspaceLayout.DefaultMainRoot), InlineData(RouteCreateOutsideWorkspace.CustomRoot)]
+    public async Task RequiredAnchor(string mainRoot)
+    {
+        using var fixture = new RouteCreateOutsideWorkspace(mainRoot, listed: false);
+        File.Delete(fixture.Files.Combine(fixture.Anchor));
         var before = fixture.Files.SnapshotHashes();
         var build = await fixture.Build(RouteCreateOutsideWorkspace.Directory + "/scope/note" + SourceFormClassifier.MarkdownExtension);
         Assert.Null(build.Plan);
-        Assert.Contains(build.Formation.Findings, finding => finding.Code == (ambiguous ? RouteCreateFindingCode.RouteAmbiguous : RouteCreateFindingCode.ParentMissing));
+        Assert.Contains(build.Formation.Findings, finding => finding.Code == RouteCreateFindingCode.ParentMissing);
         Assert.Empty(build.Formation.Effects);
         Assert.Equal(before, fixture.Files.SnapshotHashes());
     }

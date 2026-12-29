@@ -6,4 +6,7 @@ Workspace: <workspace>
   Catalogue: project/team notes/_team notes.md
   Before: (no row)
   After: - [Notes in ./project/team notes](../project/team%20notes/_team%20notes.md)
+  The catalogue doesn't list all of the folder's documents yet. open-forge index lists them.
 No files were changed.
+  Apply the checked plan.
+Next: open-forge route include 'project/team notes' --workspace <workspace>

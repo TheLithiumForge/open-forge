@@ -139,6 +139,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
 
         var editor = new StripDocumentEditor();
         var withoutTarget = new List<(string Path, int Links)>();
+        var withTags = new List<string>();
         foreach (var document in remaining)
         {
             token.ThrowIfCancellationRequested();
@@ -156,6 +157,11 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
                 withoutTarget.Add((document.Path, rewrite.LinksWithoutTarget));
             }
 
+            if (rewrite.KeepsTags)
+            {
+                withTags.Add(document.Path);
+            }
+
             if (flattenPlan.Moves.TryGetValue(document.Path, out var destination))
             {
                 lines.Add(PlannedLine.Move(document.Path, destination, rewrite.Parts, document.Snapshot, rewrite.Bytes,
@@ -170,6 +176,11 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         if (withoutTarget.Count > 0)
         {
             documentFindings.Add(StripResultFactory.LinksWithoutTarget(request.Command, withoutTarget));
+        }
+
+        if (withTags.Count > 0)
+        {
+            documentFindings.Add(StripResultFactory.TagsKept(withTags));
         }
 
         // The runtime folder is the last step: it goes only when it holds nothing but the lease's own files.
@@ -190,6 +201,11 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             }
         }
 
+        // A copy holds these files as the project has them, so only uninstall names what stays in them.
+        var leftovers = request.Command == StripCommandKind.Uninstall
+            ? await StripLeftovers.ReadAsync(_files, request.Workspace, layout, token).ConfigureAwait(false)
+            : [];
+
         lines.Sort((left, right) => string.CompareOrdinal(left.Entry.Path, right.Entry.Path));
         var entries = lines.Select(line => line.Entry)
             .Concat(folders.Select(item => new StripPlanEntry { Action = StripPlanAction.DeleteDirectory, Path = item.Path, Reason = StripPlanReason.EmptyFolder }))
@@ -208,6 +224,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             .Concat(removalSet.Findings)
             .Concat(documentFindings)
             .Concat(runtimeFindings)
+            .Concat(leftovers)
             .ToImmutableArray();
         return new StripPlanBuild(null, new StripPlan
         {

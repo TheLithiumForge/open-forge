@@ -1,0 +1,11 @@
+Removed Open Forge with 29 changes.
+Workspace: <workspace>
+  delete    14 unchanged files Open Forge installed and 10 folders left empty  (--detail standard lists them)
+  delete    .agents/open-forge.json  (Open Forge's settings)
+  delete    .agents/open-forge.lock.json  (Open Forge's record of what it installed)
+  delete    AGENTS.md  (nothing else was in it)
+  delete    CLAUDE.md  (nothing else was in it)
+  delete    .open-forge-state  (Open Forge's runtime data)
+Open Forge's block in .gitignore stays, so private notes stay out of Git. Delete the block by hand when you don't need it.
+codegraph.json keeps the lines Open Forge added for CodeGraph. Run open-forge tool remove codegraph before you uninstall, or delete them by hand.
+18 files deleted, 11 folders deleted, 2 infos.

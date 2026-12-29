@@ -397,6 +397,7 @@ internal sealed record InstallResultFacts
         Footprint = input.Footprint;
         Effects = new ReadOnlyCollection<InstallEffect>(effectValues);
         Migrations = new ReadOnlyCollection<InstallMigration>(migrationValues);
+        SkippedPages = input.SkippedPages;
         Lifecycle = input.Lifecycle;
         Recovery = input.Recovery;
         Verification = input.Verification;
@@ -411,6 +412,8 @@ internal sealed record InstallResultFacts
     internal IReadOnlyList<InstallEffect> Effects { get; }
 
     internal IReadOnlyList<InstallMigration> Migrations { get; }
+
+    internal IReadOnlyList<InstallSkippedPage> SkippedPages { get; }
 
     internal InstallLifecycle Lifecycle { get; }
 
@@ -430,6 +433,8 @@ internal sealed record InstallResultFactsInput
     public required IEnumerable<InstallEffect> Effects { get; init; }
 
     public IEnumerable<InstallMigration> Migrations { get; init; } = [];
+
+    public IReadOnlyList<InstallSkippedPage> SkippedPages { get; init; } = [];
 
     public required InstallLifecycle Lifecycle { get; init; }
 

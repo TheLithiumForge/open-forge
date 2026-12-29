@@ -69,7 +69,7 @@ public sealed class ExtensionInstallWarningPreconditionIntegrationTests
         var expectedWarning = (
             ExtensionInstallFindingCode.MetadataProjectionSkipped,
             (string?)notePath,
-            "Every direct routed child requires complete authored source metadata.");
+            $"{notePath} needs readable frontmatter with a description and tags.");
         Assert.Equal(new[] { expectedWarning }, FindingIdentities(plan.TopologyFindings));
         Assert.True(ExtensionInstallApplicationPreconditionValidator.TopologyEquals(
             plan.Topology,
@@ -155,7 +155,7 @@ public sealed class ExtensionInstallWarningPreconditionIntegrationTests
         var expectedWarning = (
             ExtensionInstallFindingCode.MetadataProjectionSkipped,
             (string?)notePath,
-            "Every direct routed child requires complete authored source metadata.");
+            $"{notePath} needs readable frontmatter with a description and tags.");
         Assert.Equal(new[] { expectedWarning }, FindingIdentities(plan.TopologyFindings));
 
         var oldNoteBytes = File.ReadAllBytes(workspace.Combine(notePath));
@@ -178,7 +178,7 @@ public sealed class ExtensionInstallWarningPreconditionIntegrationTests
         var currentWarning = (
             ExtensionInstallFindingCode.MetadataProjectionSkipped,
             (string?)healthyPath,
-            "Every direct routed child requires complete authored source metadata.");
+            $"{healthyPath} needs readable frontmatter with a description and tags.");
         Assert.Equal(
             new[] { currentWarning, expectedWarning },
             FindingIdentities(current.TopologyFindings));

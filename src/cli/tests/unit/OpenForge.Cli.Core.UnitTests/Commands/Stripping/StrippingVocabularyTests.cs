@@ -115,6 +115,7 @@ public sealed class StrippingVocabularyTests
             [StripFindingCode.FrontmatterKept] = "frontmatter-kept",
             [StripFindingCode.EntrypointKept] = "entrypoint-kept",
             [StripFindingCode.LinksWithoutTarget] = "links-without-target",
+            [StripFindingCode.TagsKept] = "tags-kept",
             [StripFindingCode.FlattenCollision] = "flatten-collision",
             [StripFindingCode.LinkedFileSkipped] = "linked-file-skipped",
             [StripFindingCode.NestedRepositorySkipped] = "nested-repository-skipped",
@@ -134,6 +135,8 @@ public sealed class StrippingVocabularyTests
             [StripFindingCode.EditedKept] = "edited-kept",
             [StripFindingCode.FolderKept] = "folder-kept",
             [StripFindingCode.RuntimeRetained] = "runtime-retained",
+            [StripFindingCode.IgnoreRulesKept] = "ignore-rules-kept",
+            [StripFindingCode.ToolLinesKept] = "tool-lines-kept",
         });
     }
 

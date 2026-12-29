@@ -37,7 +37,12 @@ internal static class StripFrontmatterEdits
         return new StripDocumentEdits([WholeBlock(facts.Source, block.Start, bodyStart, StripRewritePart.Frontmatter)], []);
     }
 
-    // The block, its delimiters and the line ending after the closing ---. A byte order mark stays at the start.
+    // The block, its delimiters and the line ending after the closing ---. Index puts an empty line below the block it
+    // adds to a page, so one empty line goes along. A byte order mark stays at the start.
     internal static StripTextEdit WholeBlock(string source, int blockStart, int bodyStart, StripRewritePart part)
-        => new(source.Length > 0 && source[0] == ByteOrderMark ? 1 : blockStart, bodyStart, string.Empty, part);
+    {
+        var start = source.Length > 0 && source[0] == ByteOrderMark ? 1 : blockStart;
+        var isEmptyLine = bodyStart < source.Length && source[bodyStart] is '\r' or '\n';
+        return new StripTextEdit(start, isEmptyLine ? StripSourceLines.NextLineStart(source, bodyStart) : bodyStart, string.Empty, part);
+    }
 }

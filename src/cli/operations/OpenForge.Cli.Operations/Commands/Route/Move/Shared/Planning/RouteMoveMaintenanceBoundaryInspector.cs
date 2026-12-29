@@ -2,6 +2,7 @@ using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths.Models;
 using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Framework.Sources.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Models.Routing;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
@@ -77,10 +78,8 @@ internal static class RouteMoveMaintenanceBoundaryInspector
             return "The outside registration's physical mapping changed.";
         try
         {
-            var anchors = Directory.EnumerateFileSystemEntries(physicalRoot)
-                .Where(entry => SourceIdentity.IsRecognizedEntrypointPath(layout, root + "/" + Path.GetFileName(entry))).ToArray();
-            if (anchors.Length != 1 || NoFollowLeafObserver.Observe(resolver, workspace,
-                    Path.Combine(logicalRoot, Path.GetFileName(anchors[0])), CancellationToken.None).State != NoFollowLeafState.OrdinaryFile)
+            if (SourceFolderCatalogue.Read(layout, root) is not { } anchor || NoFollowLeafObserver.Observe(resolver, workspace,
+                    SourceLogicalPath.ToLexicalPath(workspace.LexicalRoot, anchor), CancellationToken.None).State != NoFollowLeafState.OrdinaryFile)
                 return "The outside registration no longer has one ordinary recognized anchor.";
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

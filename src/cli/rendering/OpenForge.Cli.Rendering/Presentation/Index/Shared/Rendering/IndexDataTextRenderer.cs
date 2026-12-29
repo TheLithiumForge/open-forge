@@ -36,6 +36,8 @@ internal static class IndexDataTextRenderer
                 IndexRegionOutcome.AlreadyCurrent => IndexWording.CurrentRow(),
                 IndexRegionOutcome.NotStarted => IndexWording.NotStarted(),
                 IndexRegionOutcome.NotEstablished or IndexRegionOutcome.Unknown => IndexWording.Unknown(),
+                IndexRegionOutcome.Applied or IndexRegionOutcome.Verified or IndexRegionOutcome.NotRequested when region.AddedSection =>
+                    global::OpenForge.Cli.OutputText.Index.IndexWording.AddedSection(preview),
                 IndexRegionOutcome.Applied or IndexRegionOutcome.Verified or IndexRegionOutcome.NotRequested => IndexWording.EntryCounts(region.Before, region.After),
                 _ => throw new ArgumentOutOfRangeException(nameof(data)),
             },
@@ -43,6 +45,13 @@ internal static class IndexDataTextRenderer
         if (rows.Length > 0)
         {
             builder.Append(CliTable.Render(style, rows, (column, cell) => column == 0 ? style.Subject(cell) : cell));
+        }
+        if (data.LeftOutTags is { } leftOut)
+        {
+            foreach (var item in leftOut)
+                builder.Append($"  {style.Subject(CliText.Escape(item.Path))}  ")
+                    .Append(CliText.Escape(global::OpenForge.Cli.OutputText.Index.IndexWording.LeftOutTags(item.Tags, preview))).Append('\n');
+            builder.Append("  ").Append(global::OpenForge.Cli.OutputText.Index.IndexWording.TagRule()).Append('\n');
         }
         if (data.NothingWritten && data.CurrentCount > 0)
             builder.Append("  ").Append(IndexWording.OtherCurrent(data.CurrentCount)).Append('\n');

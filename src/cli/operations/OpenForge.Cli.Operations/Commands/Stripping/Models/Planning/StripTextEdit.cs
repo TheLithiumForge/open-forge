@@ -18,4 +18,7 @@ internal sealed record StripDocumentEdits(IReadOnlyList<StripTextEdit> Edits, Im
 
     // Links that stay although this plan removes what they lead to.
     internal int LinksWithoutTarget { get; init; }
+
+    // The document keeps tags that Open Forge can't have written.
+    internal bool KeepsTags { get; init; }
 }
