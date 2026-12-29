@@ -15,7 +15,7 @@ internal static class StripFrontmatterEdits
 {
     private const char ByteOrderMark = '﻿';
 
-    internal static StripDocumentEdits Read(string path, MarkdownDocumentFacts facts, List<StripFinding> findings)
+    internal static StripDocumentEdits Read(string path, MarkdownDocumentFacts facts)
     {
         if (facts.Frontmatter.State == MarkdownFrontmatterState.Missing)
         {
@@ -25,9 +25,8 @@ internal static class StripFrontmatterEdits
         if (facts.Frontmatter is not { State: MarkdownFrontmatterState.Complete, BlockSpan: { } block, BodyStart: { } bodyStart }
             || facts.FrontmatterSyntax is not { State: YamlDocumentState.Complete, Root.Mapping: not null })
         {
-            findings.Add(StripResultFactory.Info(StripFindingCode.FrontmatterKept,
-                $"Kept the opening text in '{path}' because it isn't a complete YAML mapping.", path));
-            return StripDocumentEdits.None;
+            return new StripDocumentEdits([], [StripResultFactory.Info(StripFindingCode.FrontmatterKept,
+                $"Kept the opening text in '{path}' because it isn't a complete YAML mapping.", path)]);
         }
 
         if (SourceLogicalPath.ReadFileName(path) == SourceFormClassifier.NativeSkillFileName)
@@ -35,7 +34,7 @@ internal static class StripFrontmatterEdits
             return StripMetadataEdits.Read(path, facts, StripRewritePart.Frontmatter);
         }
 
-        return new StripDocumentEdits([WholeBlock(facts.Source, block.Start, bodyStart, StripRewritePart.Frontmatter)]);
+        return new StripDocumentEdits([WholeBlock(facts.Source, block.Start, bodyStart, StripRewritePart.Frontmatter)], []);
     }
 
     // The block, its delimiters and the line ending after the closing ---. A byte order mark stays at the start.

@@ -17,7 +17,7 @@ internal static class StripText
     {
         "invalid-input" => "Input is invalid",
         "workspace-unavailable" => "Workspace cannot be read",
-        "document-unsupported" => "Document cannot be edited safely",
+        "document-unsupported" => "Part of a document kept",
         "frontmatter-kept" => "Opening text kept",
         "entrypoint-kept" => "Entrypoint kept",
         "flatten-collision" => "Flattened names collide",

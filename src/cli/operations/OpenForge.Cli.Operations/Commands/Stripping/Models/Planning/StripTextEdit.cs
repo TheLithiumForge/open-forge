@@ -1,3 +1,6 @@
+using System.Collections.Immutable;
+using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
+
 namespace OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 
 /// <summary>One replacement of the source characters from Start up to End.</summary>
@@ -8,10 +11,8 @@ internal sealed record StripTextEdit(int Start, int End, string Replacement, Str
     internal bool Contains(StripTextEdit other) => IsRemoval && Start <= other.Start && other.End <= End;
 }
 
-/// <summary>The edits one part plans for a document, or why the document cannot be edited safely.</summary>
-internal sealed record StripDocumentEdits(IReadOnlyList<StripTextEdit> Edits, string? Unsupported = null)
+/// <summary>The edits one part plans for a document, and what it left because it can't edit it safely.</summary>
+internal sealed record StripDocumentEdits(IReadOnlyList<StripTextEdit> Edits, ImmutableArray<StripFinding> Findings)
 {
-    internal static StripDocumentEdits None { get; } = new([]);
-
-    internal static StripDocumentEdits Refuse(string cause) => new([], cause);
+    internal static StripDocumentEdits None { get; } = new([], []);
 }

@@ -63,7 +63,7 @@ internal static class StripReportSelector
                 Kept = [.. result.Kept.Select(kept => new StripDataKept(kept.Path, StripWireVocabulary.KeptReasonName(kept.Reason)))],
                 // The shared report lists information findings at full detail or with an explicit filter.
                 Notices = !full && selection.Filter is null
-                    ? [.. result.Findings.Where(finding => finding.Code is StripFindingCode.FrontmatterKept or StripFindingCode.EntrypointKept or StripFindingCode.LinkedFileSkipped)
+                    ? [.. result.Findings.Where(finding => finding.Code is StripFindingCode.FrontmatterKept or StripFindingCode.DocumentUnsupported or StripFindingCode.EntrypointKept or StripFindingCode.LinkedFileSkipped)
                         .Select(finding => finding.Message)]
                     : [],
                 Collisions = [.. result.Collisions.Select(collision => new StripDataCollision(collision.Path, collision.Sources))],

@@ -1,10 +1,11 @@
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
+using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Inline;
+using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.References;
 using OpenForge.Cli.Core.Framework.Sources.References;
-using OpenForge.Cli.Core.Framework.Sources.References.Shared.Comments;
 using OpenForge.Cli.Core.Framework.Sources.Shared.Destinations;
 
 namespace OpenForge.Cli.Core.Commands.Stripping.Shared.Documents;
@@ -34,25 +35,35 @@ internal static class StripLinkEdits
 
     internal static StripDocumentEdits Read(StripLinkContext context, MarkdownDocumentFacts facts)
     {
-        var edits = new List<StripTextEdit>();
-        var definitionUses = new Dictionary<int, DefinitionUse>();
-        var rebasedDefinitions = new HashSet<int>();
-        foreach (var link in SourceAuthoredLinkReader.Read(context.Path, facts))
+        if (context.StripLinks && facts.Frontmatter.State == MarkdownFrontmatterState.Unavailable)
         {
-            if (link.IsComment && context.StripLinks)
-            {
-                if (CommentRemoval(facts.Source, link.Span) is not { } comment)
-                {
-                    return StripDocumentEdits.Refuse($"The comment at character {link.Span.Start} has no closing {SourceCommentLinkReader.HtmlClose}.");
-                }
+            // Without the end of its opening block nothing says where the text with the links starts.
+            return new StripDocumentEdits([], [StripResultFactory.Info(StripFindingCode.DocumentUnsupported,
+                $"Kept any links in '{context.Path}' because its opening --- block has no closing line.", context.Path)]);
+        }
 
-                edits.Add(comment);
-                continue;
-            }
-
+        var edits = new List<StripTextEdit>();
+        var findings = new List<StripFinding>();
+        var definitionUses = new Dictionary<int, DefinitionUse>();
+        var kept = new KeptLinks(context, facts.Source, edits);
+        var links = SourceAuthoredLinkReader.Read(context.Path, facts);
+        var markers = links.Where(link => link.IsComment).Select(link => link.Span.Start).ToHashSet();
+        foreach (var link in links)
+        {
             if (link.IsComment)
             {
-                AddRebase(context, facts.Source, link.Link, isComment: true, edits, rebasedDefinitions);
+                if (context.StripLinks)
+                {
+                    var comment = StripCommentEdits.Read(context.Path, facts.Source, link.Span.Start, markers);
+                    edits.AddRange(comment.Edits);
+                    findings.AddRange(comment.Findings);
+                    if (comment.Findings.IsEmpty)
+                    {
+                        continue;
+                    }
+                }
+
+                kept.Rebase(link.Link, isComment: true);
                 continue;
             }
 
@@ -75,13 +86,9 @@ internal static class StripLinkEdits
                 use.Total++;
             }
 
-            if (context.StripLinks && IsDocumentLink(context, link.RawDestination))
+            var strips = context.StripLinks && IsDocumentLink(context, link.RawDestination);
+            if (strips && link.Link.LabelSpan is { } label)
             {
-                if (link.Link.LabelSpan is not { } label)
-                {
-                    return StripDocumentEdits.Refuse($"The link at character {link.Span.Start} has no readable text.");
-                }
-
                 // The link keeps its text by losing the source around it, so an edit inside the text, such as the
                 // flatten relink of an image, still applies.
                 edits.Add(new StripTextEdit(link.Span.Start, label.Start, string.Empty, StripRewritePart.Links));
@@ -94,12 +101,24 @@ internal static class StripLinkEdits
                 continue;
             }
 
-            AddRebase(context, facts.Source, link.Link, isComment: false, edits, rebasedDefinitions);
+            if (strips)
+            {
+                findings.Add(StripResultFactory.Info(StripFindingCode.DocumentUnsupported,
+                    $"Kept the link on line {StripSourceLines.LineNumber(facts.Source, link.Span.Start)} of '{context.Path}' because its text can't be read.", context.Path));
+            }
+
+            kept.Rebase(link.Link, isComment: false);
         }
 
         foreach (var image in facts.Images)
         {
-            AddRebase(context, facts.Source, image, isComment: false, edits, rebasedDefinitions);
+            // The image stays, so it still needs a definition it shares with a stripped link.
+            if (image.Form == MarkdownLinkForm.Reference && image.DestinationSpan is { } destination && definitionUses.TryGetValue(destination.Start, out var shared))
+            {
+                shared.Total++;
+            }
+
+            kept.Rebase(image, isComment: false);
         }
 
         // A definition goes with the whole lines it spans, its title included when the parser reads one.
@@ -112,25 +131,8 @@ internal static class StripLinkEdits
             edits.Add(new StripTextEdit(start, end, string.Empty, StripRewritePart.Links));
         }
 
-        return new StripDocumentEdits(edits);
-    }
-
-    // A comment link goes with the whole comment that holds it. A comment alone on its lines takes those lines with it.
-    private static StripTextEdit? CommentRemoval(string source, MarkdownTextSpan link)
-    {
-        var start = source.LastIndexOf(SourceCommentLinkReader.HtmlOpen, link.Start, StringComparison.Ordinal);
-        var close = source.IndexOf(SourceCommentLinkReader.HtmlClose, link.Start, StringComparison.Ordinal);
-        if (start < 0 || close < 0)
-        {
-            return null;
-        }
-
-        var end = close + SourceCommentLinkReader.HtmlClose.Length;
-        var lineStart = StripSourceLines.LineStart(source, start);
-        var lineEnd = StripSourceLines.NextLineStart(source, end);
-        return StripSourceLines.IsBlank(source, lineStart, start) && StripSourceLines.IsBlank(source, end, lineEnd)
-            ? new StripTextEdit(lineStart, lineEnd, string.Empty, StripRewritePart.Links)
-            : new StripTextEdit(start, end, string.Empty, StripRewritePart.Links);
+        // Several links in one comment that stays are one line in the report.
+        return new StripDocumentEdits(edits, [.. findings.DistinctBy(finding => finding.Message)]);
     }
 
     private static bool IsDocumentLink(StripLinkContext context, string raw)
@@ -146,61 +148,6 @@ internal static class StripLinkEdits
             || destination.LexicalPath is { } lexical && Directory.Exists(lexical);
     }
 
-    private static void AddRebase(
-        StripLinkContext context,
-        string source,
-        MarkdownLinkFact link,
-        bool isComment,
-        List<StripTextEdit> edits,
-        HashSet<int> rebasedDefinitions)
-    {
-        if (link.DestinationSpan is not { } span || !rebasedDefinitions.Add(span.Start))
-        {
-            return;
-        }
-
-        var destination = SourceLinkDestinationResolver.ReadLocalDestination(context.LexicalRoot, context.Path, link.RawDestination, isComment);
-        if (destination is not { Kind: SourceLocalDestinationKind.Local, CanonicalPath: { } target } || destination.IsFragmentOnly)
-        {
-            return;
-        }
-
-        var from = context.Moved(context.Path);
-        var to = context.Moved(target);
-        if (from == context.Path && to == target)
-        {
-            return;
-        }
-
-        var rootRelative = isComment
-            && !link.RawDestination.StartsWith(CurrentPrefix, StringComparison.Ordinal)
-            && !link.RawDestination.StartsWith(ParentPrefix, StringComparison.Ordinal);
-        var path = rootRelative ? to : RelativePath(Parent(from), to);
-        if (isComment && !rootRelative && !path.StartsWith(ParentPrefix, StringComparison.Ordinal))
-        {
-            path = CurrentPrefix + path;
-        }
-
-        var hash = link.RawDestination.IndexOf('#');
-        var rawPath = hash >= 0 ? link.RawDestination[..hash] : link.RawDestination;
-        if (rawPath.EndsWith('/') && !path.EndsWith('/'))
-        {
-            path += "/";
-        }
-
-        var original = source[span.Start..span.End];
-        var replacement = Encode(path) + destination.Suffix;
-        if (original.Length >= 2 && original[0] == '<' && original[^1] == '>')
-        {
-            replacement = $"<{replacement}>";
-        }
-
-        if (!string.Equals(original, replacement, StringComparison.Ordinal))
-        {
-            edits.Add(new StripTextEdit(span.Start, span.End, replacement, StripRewritePart.Relink));
-        }
-    }
-
     private static string Encode(string path)
         => path.Any(character => char.IsWhiteSpace(character) || character is '(' or ')' or '<' or '>' or '%' or '#' or '?' or '\\')
             ? SourceDestinationEncoder.EncodePath(path)
@@ -210,6 +157,61 @@ internal static class StripLinkEdits
     {
         var slash = path.LastIndexOf('/');
         return slash < 0 ? string.Empty : path[..slash];
+    }
+
+    // Points each kept link at the place its target has after flatten.
+    private sealed class KeptLinks(StripLinkContext context, string source, List<StripTextEdit> edits)
+    {
+        private readonly HashSet<int> _seen = [];
+
+        internal void Rebase(MarkdownLinkFact link, bool isComment)
+        {
+            if (link.DestinationSpan is not { } span || !_seen.Add(span.Start))
+            {
+                return;
+            }
+
+            var destination = SourceLinkDestinationResolver.ReadLocalDestination(context.LexicalRoot, context.Path, link.RawDestination, isComment);
+            if (destination is not { Kind: SourceLocalDestinationKind.Local, CanonicalPath: { } target } || destination.IsFragmentOnly)
+            {
+                return;
+            }
+
+            var from = context.Moved(context.Path);
+            var to = context.Moved(target);
+            if (from == context.Path && to == target)
+            {
+                return;
+            }
+
+            var rootRelative = isComment
+                && !link.RawDestination.StartsWith(CurrentPrefix, StringComparison.Ordinal)
+                && !link.RawDestination.StartsWith(ParentPrefix, StringComparison.Ordinal);
+            var path = rootRelative ? to : RelativePath(Parent(from), to);
+            if (isComment && !rootRelative && !path.StartsWith(ParentPrefix, StringComparison.Ordinal))
+            {
+                path = CurrentPrefix + path;
+            }
+
+            var hash = link.RawDestination.IndexOf('#');
+            var rawPath = hash >= 0 ? link.RawDestination[..hash] : link.RawDestination;
+            if (rawPath.EndsWith('/') && !path.EndsWith('/'))
+            {
+                path += "/";
+            }
+
+            var original = source[span.Start..span.End];
+            var replacement = Encode(path) + destination.Suffix;
+            if (original.Length >= 2 && original[0] == '<' && original[^1] == '>')
+            {
+                replacement = $"<{replacement}>";
+            }
+
+            if (!string.Equals(original, replacement, StringComparison.Ordinal))
+            {
+                edits.Add(new StripTextEdit(span.Start, span.End, replacement, StripRewritePart.Relink));
+            }
+        }
     }
 
     private sealed class DefinitionUse(MarkdownTextSpan? definition)

@@ -1,4 +1,5 @@
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
+using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Models.Syntax;
@@ -15,6 +16,8 @@ namespace OpenForge.Cli.Core.Commands.Stripping.Shared.Documents;
 /// </summary>
 internal static class StripMetadataEdits
 {
+    private const string SharedLine = "an Open Forge key shares a line with another key";
+
     // part names the selected part, because frontmatter falls back to these edits for a native SKILL.md.
     internal static StripDocumentEdits Read(string path, MarkdownDocumentFacts facts, StripRewritePart part = StripRewritePart.Metadata)
     {
@@ -27,12 +30,12 @@ internal static class StripMetadataEdits
 
         if (frontmatter is not { State: MarkdownFrontmatterState.Complete, BlockSpan: { } block, YamlSpan: { } yamlSpan, BodyStart: { } bodyStart })
         {
-            return StripDocumentEdits.Refuse("The frontmatter has no closing --- line.");
+            return Keep(path, "its closing --- line is missing");
         }
 
         if (facts.FrontmatterSyntax is not { State: YamlDocumentState.Complete } yaml)
         {
-            return StripDocumentEdits.Refuse("The frontmatter is not valid YAML.");
+            return Keep(path, "it isn't valid YAML");
         }
 
         if (yaml.Root?.Mapping is not { } entries)
@@ -43,7 +46,7 @@ internal static class StripMetadataEdits
         var removed = SelectRemoved(entries, skill, out var duplicate);
         if (duplicate)
         {
-            return StripDocumentEdits.Refuse("The frontmatter has more than one open-forge key.");
+            return Keep(path, "it has more than one open-forge key");
         }
 
         if (removed.Count == 0)
@@ -53,7 +56,7 @@ internal static class StripMetadataEdits
 
         if (removed.Count == entries.Count)
         {
-            return new StripDocumentEdits([StripFrontmatterEdits.WholeBlock(facts.Source, block.Start, bodyStart, part)]);
+            return new StripDocumentEdits([StripFrontmatterEdits.WholeBlock(facts.Source, block.Start, bodyStart, part)], []);
         }
 
         var edits = new List<StripTextEdit>();
@@ -64,20 +67,40 @@ internal static class StripMetadataEdits
             var lineStart = StripSourceLines.LineStart(facts.Source, keyStart);
             if (!StripSourceLines.IsBlank(facts.Source, lineStart, keyStart))
             {
-                return StripDocumentEdits.Refuse("An Open Forge key shares its line with other YAML.");
+                return Keep(path, SharedLine);
             }
 
-            var last = yamlSpan.Start + Math.Max(entry.Key.Span.End, entry.Value.Span.End) - 1;
+            var last = yamlSpan.Start + Math.Max(entry.Key.Span.End, ContentEnd(yaml.Source, entry.Value)) - 1;
             var end = StripSourceLines.NextLineStart(facts.Source, Math.Max(last, keyStart));
             if (kept.Any(position => position >= lineStart && position < end))
             {
-                return StripDocumentEdits.Refuse("An Open Forge key shares its lines with another key.");
+                return Keep(path, SharedLine);
             }
 
             edits.Add(new StripTextEdit(lineStart, Math.Min(end, yamlSpan.End), string.Empty, part));
         }
 
-        return new StripDocumentEdits(edits);
+        return new StripDocumentEdits(edits, []);
+    }
+
+    private static StripDocumentEdits Keep(string path, string because)
+        => new([], [StripResultFactory.Info(StripFindingCode.FrontmatterKept, $"Kept the frontmatter in '{path}' because {because}.", path)]);
+
+    // The parser ends a block list or mapping where the next key starts, so its span also covers a comment before that key.
+    // The last item ends the value instead. A bracketed one ends with its bracket.
+    private static int ContentEnd(string source, YamlNode node)
+    {
+        if (node.Span.Length > 0 && source[node.Span.End - 1] is ']' or '}')
+        {
+            return node.Span.End;
+        }
+
+        return node switch
+        {
+            { Sequence: [.., var item] } => ContentEnd(source, item),
+            { Mapping: [.., var entry] } => Math.Max(entry.Key.Span.End, ContentEnd(source, entry.Value)),
+            _ => node.Span.End,
+        };
     }
 
     // A native SKILL.md keeps description, because the Skill format reads it.

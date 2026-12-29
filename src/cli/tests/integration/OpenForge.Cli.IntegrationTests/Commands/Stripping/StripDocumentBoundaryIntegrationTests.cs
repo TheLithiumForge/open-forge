@@ -21,16 +21,18 @@ public sealed class StripDocumentBoundaryIntegrationTests
     private const string MemoryCategory = WorkspaceLayout.DefaultMainRoot + "/memory/crystallized";
 
     // Each case names its part by the wire name the contract gives it.
-    public static TheoryData<string, string> Refusals => new()
+    public static TheoryData<string, string> PartsLeftAlone => new()
     {
-        { "---\nopen-forge: [unclosed\n---\n# Note\n", StrippingDefinitions.PartName(StripPart.Metadata) },
+        { "---\ntitle: Plan: phase 2\n---\n# Note\n", StrippingDefinitions.PartName(StripPart.Metadata) },
         { "---\nopen-forge:\n  description: A\nopen-forge:\n  description: B\n---\n# Note\n", StrippingDefinitions.PartName(StripPart.Metadata) },
         { "---\n{description: Note, title: Keep}\n---\n# Note\n", StrippingDefinitions.PartName(StripPart.Metadata) },
         { "# Note\n\n<!-- @open-forge ./other.md explains this\n", StrippingDefinitions.PartName(StripPart.Links) },
+        { "---\n# Note\n\nSee [the other](other.md).\n", StrippingDefinitions.PartName(StripPart.Links) },
+        // The line below the marker can be the rest of its description or the user's own text.
+        { "<!--\nSigned off by Alice\n@open-forge ./other.md explains this\nDo not release before Monday\n-->\n", StrippingDefinitions.PartName(StripPart.Links) },
     };
 
-    // The failure cases of the harness's frontmatter.test.ts at 6edb7de66. Strip refuses where the bytes cannot be
-    // read safely and leaves foreign YAML it has no key to remove from, which the harness rejects.
+    // The failure cases of the harness's frontmatter.test.ts at 6edb7de66. Strip leaves each document as it is.
     public static TheoryData<byte[], bool> HarnessFailureCases => new()
     {
         { Encoding.UTF8.GetBytes("---\nname: x\n"), true },
@@ -187,22 +189,23 @@ public sealed class StripDocumentBoundaryIntegrationTests
         Assert.Contains(Notes + "/rules/img/" + Chart, workspace.ExportFiles());
     }
 
-    [Theory(DisplayName = "Strip refuses a document it cannot edit safely and writes nothing"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
-    [MemberData(nameof(Refusals))]
-    public async Task DocumentUnsupportedWritesNothing(string document, string partName)
+    [Theory(DisplayName = "A part leaves what it can't edit safely in one document, reports it once and strips the next document"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    [MemberData(nameof(PartsLeftAlone))]
+    public async Task UnclearPartStays(string document, string partName)
     {
-        using var workspace = StripIntegrationWorkspace.Create("strip-document-unsupported");
+        const string Other = Notes + "/other.md";
+        using var workspace = StripIntegrationWorkspace.Create("strip-part-left-alone");
         workspace.Write(Note, document);
-        var before = workspace.SnapshotHashes();
+        workspace.Write(Other, "---\ntags: [Docs]\n---\nSee [the note](note.md).\n");
 
         var part = Enum.GetValues<StripPart>().Single(value => StrippingDefinitions.PartName(value) == partName);
         var result = await workspace.ExportAsync(workspace.ExportRequest([part]));
 
-        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
         var finding = Assert.Single(result.Findings);
-        Assert.Equal((StripFindingCode.DocumentUnsupported, Note), (finding.Code, finding.Path));
-        Assert.Equal(before, workspace.SnapshotHashes());
-        Assert.Empty(workspace.ExportFiles());
+        Assert.Equal((StripFindingSeverity.Info, Note), (finding.Severity, finding.Path));
+        Assert.Equal(document, workspace.ReadExport(Note));
+        Assert.Equal(Other, Assert.Single(result.Plan).Path);
     }
 
     // Another program can open a document so that nothing else may read it until it closes the file.
@@ -231,6 +234,50 @@ public sealed class StripDocumentBoundaryIntegrationTests
         });
         Assert.Equal(before, workspace.SnapshotHashes());
         Assert.Empty(workspace.ExportFiles());
+    }
+
+    // A comment holds more than its link when another line stands next to it. Only the marker's own line goes then.
+    [Theory(DisplayName = "Strip links removes a comment link and keeps the other text in its comment"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    [InlineData("<!--\nSigned off by Alice\n@open-forge ./other.md explains this\n-->\n", "<!--\nSigned off by Alice\n-->\n")]
+    [InlineData("<!--\r\n@open-forge ./other.md explains this\r\n\r\nDo not release before Monday\r\n-->\r\n", "<!--\r\n\r\nDo not release before Monday\r\n-->\r\n")]
+    public async Task TextNextToACommentLinkStays(string document, string expected)
+    {
+        using var workspace = StripIntegrationWorkspace.Create("strip-comment-text");
+        workspace.Write(Notes + "/other.md", "# Other\n");
+        workspace.Write(Note, document);
+
+        var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Links]));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal(expected, workspace.ReadExport(Note));
+    }
+
+    [Fact(DisplayName = "Strip links keeps a definition an image still uses"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    public async Task DefinitionSharedWithAnImageStays()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("strip-shared-definition");
+        workspace.Write(Note, "[Read it][guide] and [the other][only].\n\n![Preview][guide]\n\n[guide]: real.md\n[only]: other.md\n");
+
+        var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Links]));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal("Read it and the other.\n\n![Preview][guide]\n\n[guide]: real.md\n", workspace.ReadExport(Note));
+    }
+
+    // The YAML parser ends a list where the next key starts, past any comment between them.
+    [Theory(DisplayName = "Strip metadata keeps a comment between a removed list and the next key"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    [InlineData("tags:\n  - a\n  - b\n# about the author\n\nauthor: me\n", "# about the author\n\nauthor: me\n")]
+    [InlineData("open-forge:\n  tags:\n    - a\n# about the author\nauthor: me\n", "# about the author\nauthor: me\n")]
+    [InlineData("tags: [\n  a,\n  b\n]\n# about the author\nauthor: me\n", "# about the author\nauthor: me\n")]
+    public async Task CommentAfterAListStays(string yaml, string expected)
+    {
+        using var workspace = StripIntegrationWorkspace.Create("strip-comment-after-list");
+        workspace.Write(Note, $"---\n{yaml}---\n# Note\n");
+
+        var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Metadata]));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal($"---\n{expected}---\n# Note\n", workspace.ReadExport(Note));
     }
 
     [Theory(DisplayName = "Strip metadata handles the eval harness's frontmatter failure cases without changing their bytes"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]

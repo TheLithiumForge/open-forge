@@ -110,7 +110,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         }
 
         var documentFindings = new List<StripFinding>();
-        var editor = new StripDocumentEditor(documentFindings);
+        var editor = new StripDocumentEditor();
         string Moved(string path) => flattenPlan.Moves.TryGetValue(path, out var to) ? to : path;
         foreach (var document in remaining)
         {
@@ -122,11 +122,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
                 StripLinks = request.Includes(StripPart.Links),
                 Moved = Moved,
             });
-            if (rewrite.Unsupported is { } cause)
-            {
-                return Stop(request, CliSemanticStatus.Blocked, StripFindingCode.DocumentUnsupported, $"'{document.Path}': {cause}", document.Path);
-            }
-
+            documentFindings.AddRange(rewrite.Findings);
             if (flattenPlan.Moves.TryGetValue(document.Path, out var destination))
             {
                 lines.Add(PlannedLine.Move(document.Path, destination, rewrite.Parts, document.Snapshot, rewrite.Bytes,

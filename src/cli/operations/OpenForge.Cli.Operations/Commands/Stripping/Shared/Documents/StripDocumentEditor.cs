@@ -8,7 +8,7 @@ using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 
 namespace OpenForge.Cli.Core.Commands.Stripping.Shared.Documents;
 
-internal sealed record StripDocumentRewrite(ImmutableArray<byte> Bytes, ImmutableArray<StripRewritePart> Parts, string? Unsupported = null)
+internal sealed record StripDocumentRewrite(ImmutableArray<byte> Bytes, ImmutableArray<StripRewritePart> Parts, ImmutableArray<StripFinding> Findings)
 {
     internal bool Changed => !Parts.IsEmpty;
 }
@@ -17,7 +17,7 @@ internal sealed record StripDocumentRewrite(ImmutableArray<byte> Bytes, Immutabl
 /// Plans every selected part for one document against its original source, then
 /// applies the non-overlapping edits from the end so spans never shift.
 /// </summary>
-internal sealed class StripDocumentEditor(List<StripFinding> findings)
+internal sealed class StripDocumentEditor
 {
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
@@ -26,18 +26,9 @@ internal sealed class StripDocumentEditor(List<StripFinding> findings)
     internal StripDocumentRewrite Edit(StripDocument document, StripRequest request, StripLinkContext links)
     {
         var facts = _parser.Parse(document.Source);
-        var planned = new List<StripTextEdit>();
-        foreach (var edits in Read(document, request, links, facts))
-        {
-            if (edits.Unsupported is { } cause)
-            {
-                return new StripDocumentRewrite(document.Snapshot.Bytes, [], cause);
-            }
-
-            planned.AddRange(edits.Edits);
-        }
-
-        var ordered = planned.OrderBy(edit => edit.Start).ThenByDescending(edit => edit.End).ToList();
+        var parts = Read(document, request, links, facts).ToArray();
+        var findings = parts.SelectMany(part => part.Findings).ToImmutableArray();
+        var ordered = parts.SelectMany(part => part.Edits).OrderBy(edit => edit.Start).ThenByDescending(edit => edit.End).ToList();
         var kept = new List<StripTextEdit>();
         foreach (var edit in ordered)
         {
@@ -48,15 +39,17 @@ internal sealed class StripDocumentEditor(List<StripFinding> findings)
 
             if (kept.Count > 0 && kept[^1].End > edit.Start)
             {
-                return new StripDocumentRewrite(document.Snapshot.Bytes, [], "Two planned edits overlap in this document.");
+                return new StripDocumentRewrite(document.Snapshot.Bytes, [], [StripResultFactory.Info(StripFindingCode.DocumentUnsupported,
+                    $"Kept '{document.Path}' as it is because two of its edits overlap.", document.Path)]);
             }
 
             kept.Add(edit);
         }
 
+        var unchanged = new StripDocumentRewrite(document.Snapshot.Bytes, [], findings);
         if (kept.Count == 0)
         {
-            return new StripDocumentRewrite(document.Snapshot.Bytes, []);
+            return unchanged;
         }
 
         var text = new StringBuilder(document.Source);
@@ -67,16 +60,12 @@ internal sealed class StripDocumentEditor(List<StripFinding> findings)
         }
 
         var bytes = Utf8.GetBytes(text.ToString());
-        if (bytes.AsSpan().SequenceEqual(document.Snapshot.Bytes.AsSpan()))
-        {
-            return new StripDocumentRewrite(document.Snapshot.Bytes, []);
-        }
-
-        var parts = kept.Select(edit => edit.Part).Distinct().Order().ToImmutableArray();
-        return new StripDocumentRewrite([.. bytes], parts);
+        return bytes.AsSpan().SequenceEqual(document.Snapshot.Bytes.AsSpan())
+            ? unchanged
+            : unchanged with { Bytes = [.. bytes], Parts = [.. kept.Select(edit => edit.Part).Distinct().Order()] };
     }
 
-    private IEnumerable<StripDocumentEdits> Read(
+    private static IEnumerable<StripDocumentEdits> Read(
         StripDocument document,
         StripRequest request,
         StripLinkContext links,
@@ -85,7 +74,7 @@ internal sealed class StripDocumentEditor(List<StripFinding> findings)
         // frontmatter removes the whole block, so it wins over metadata.
         if (request.Includes(StripPart.Frontmatter))
         {
-            yield return StripFrontmatterEdits.Read(document.Path, facts, findings);
+            yield return StripFrontmatterEdits.Read(document.Path, facts);
         }
         else if (request.Includes(StripPart.Metadata))
         {
