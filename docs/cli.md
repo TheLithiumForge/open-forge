@@ -35,7 +35,7 @@ examples need no preview. Mutation examples show a preview before application.
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Learn Open Forge concepts     | [help](#help)                                                                                                                                                                                                                            |
 | Read and discover context     | [status](#status), [context](#context), [find](#find), [references](#references), [route list](#route-list), [route inspect](#route-inspect)                                                                                             |
-| Add and organize knowledge    | [route init](#route-init), [route create](#route-create), [route include](#route-include), [route exclude](#route-exclude), [route update](#route-update), [route move](#route-move), [route remove](#route-remove)                                                                                        |
+| Add and organize knowledge    | [route init](#route-init), [route create](#route-create), [route include](#route-include), [route exclude](#route-exclude), [route update](#route-update), [route move](#route-move), [route remove](#route-remove)                      |
 | Check and repair              | [index](#index), [doctor](#doctor), [repair](#repair), [cleanup](#cleanup)                                                                                                                                                               |
 | Manage the Framework          | [install](#install), [update](#update), [remove](#remove)                                                                                                                                                                                |
 | Manage Extensions             | [extension list](#extension-list), [extension inspect](#extension-inspect), [extension create](#extension-create), [extension install](#extension-install), [extension update](#extension-update), [extension remove](#extension-remove) |
@@ -279,14 +279,14 @@ no-ops create nothing in this folder.
 
 When a command cannot take the lock, it changes nothing and says why:
 
-| Cause | Message |
-| --- | --- |
-| Busy | `Another Open Forge command holds the lock at <path>. Nothing was changed.` |
-| Access denied | `Cannot open the lock at <path>: access denied. Nothing was changed.` |
-| Unsupported | `Cannot lock <path>: this filesystem does not support file locks. Nothing was changed.` |
-| Invalid target | `Cannot use <path> as the lock: it is not an ordinary file. Nothing was changed.` |
-| I/O error | `Cannot open the lock at <path>. Nothing was changed.` |
-| Cancelled | `Cancelled before taking the lock at <path>. Nothing was changed.` |
+| Cause          | Message                                                                                 |
+| -------------- | --------------------------------------------------------------------------------------- |
+| Busy           | `Another Open Forge command holds the lock at <path>. Nothing was changed.`             |
+| Access denied  | `Cannot open the lock at <path>: access denied. Nothing was changed.`                   |
+| Unsupported    | `Cannot lock <path>: this filesystem does not support file locks. Nothing was changed.` |
+| Invalid target | `Cannot use <path> as the lock: it is not an ordinary file. Nothing was changed.`       |
+| I/O error      | `Cannot open the lock at <path>. Nothing was changed.`                                  |
+| Cancelled      | `Cancelled before taking the lock at <path>. Nothing was changed.`                      |
 
 Only a busy lock means another command is running. Retry when it finishes.
 
@@ -526,6 +526,8 @@ meaning.
 `--for` is independent of tag and heading predicates. `--require=all|any` still
 combines only supplied tags and headings, and `--for` does not satisfy the
 existing tag or heading requirements for `--require` or `--within`.
+Without `--for`, standard and full detail report each conditioned match as
+`pending`, with its condition chain.
 
 Use an exact path when an ID is ambiguous. A blocked or incomplete result is
 not permission to guess which source was intended.
@@ -726,15 +728,15 @@ The directory must be inside the workspace without overlapping the main root, fi
 
 Use exact source references with the filename, such as `./docs/_docs.md` and `./docs/testing.md`. Registration creates no short ID or alias. The spelling stays literal, while discovery and command admission depend on registration or retained inclusion.
 
-| Command | Within a registered outside route |
-| --- | --- |
-| `route create` | Create a Markdown leaf and necessary descendant chains below an existing recognized anchor |
-| `route init` | Initialize or restore a generic canonical entrypoint chain, stopping at the registered directory |
-| `route update` | Change eligible existing metadata or complete an eligible empty body |
-| `index` | Maintain listed roots by default, or an explicitly selected unlisted tree |
-| `repair` | Maintain only the affected closure of selected proven repairs |
-| `route move` | Move an eligible leaf or descendant category within the same registration |
-| `route remove` | Remove eligible descendants and record literal file/directory exclusions without deregistering |
+| Command        | Within a registered outside route                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------ |
+| `route create` | Create a Markdown leaf and necessary descendant chains below an existing recognized anchor       |
+| `route init`   | Initialize or restore a generic canonical entrypoint chain, stopping at the registered directory |
+| `route update` | Change eligible existing metadata or complete an eligible empty body                             |
+| `index`        | Maintain listed roots by default, or an explicitly selected unlisted tree                        |
+| `repair`       | Maintain only the affected closure of selected proven repairs                                    |
+| `route move`   | Move an eligible leaf or descendant category within the same registration                        |
+| `route remove` | Remove eligible descendants and record literal file/directory exclusions without deregistering   |
 
 For example, after registration:
 
@@ -1458,7 +1460,7 @@ open-forge install --configure --frontmatter root --automatic
 
 | Option                                              | What it does                                                                                                                                        |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--main-root <folder>` | Choose a new or existing context folder at first installation, defaulting to `.agents`. Existing installations cannot change roots. |
+| `--main-root <folder>`                              | Choose a new or existing context folder at first installation, defaulting to `.agents`. Existing installations cannot change roots.                 |
 | `--configure`                                       | Revisit route choices or the frontmatter form in an installed workspace                                                                             |
 | `--preset <minimal\|essentials\|full-core\|custom>` | Select built-in routes without the preset question                                                                                                  |
 | `--frontmatter <root\|scoped>`                      | Choose where Open Forge writes file metadata: root or scoped. A fresh unattended Install uses root. Change an installed workspace with --configure. |
@@ -1917,7 +1919,7 @@ Removal records exclusions in `.agents/open-forge.json`:
 
 | Setting              | Keeps removed                                            |
 | -------------------- | -------------------------------------------------------- |
-| `removedCategories`  | Root categories in the selected layout                          |
+| `removedCategories`  | Root categories in the selected layout                   |
 | `removedFiles`       | Exact workspace-relative file destinations               |
 | `removedDirectories` | Directories and every descendant, including future files |
 | `removedExtensions`  | Packages, including requests through dependencies        |
@@ -2545,7 +2547,6 @@ The target is the first word after the marker. Encode spaces in filenames. Markd
 References lists comment links in both directions and accepts exact code paths. Context checks them when you request link expansion. Doctor reports missing targets and failed fragments. Comment links need no IDs or frontmatter. In a Git repository, files that Git ignores are skipped. Outside Git, every file except `.git` and nested Git repositories is read, still applying `.gitignore` rules. A file whose first 1,024 characters contain `<auto-generated` or `@generated` counts as generated and is skipped.
 
 Doctor and Repair suggest moved targets using Git history, heading changes, matching section content and a unique heading slug, in that order. A file move needs a commit, because Git rename detection compares the commit that last touched the link with `HEAD`. A target moved but not yet committed gets no rename suggestion. Weak suggestions require selection. Preview `repair --relink` before applying a chosen target. Repair changes only the target word and keeps the marker, comment delimiters and explanation. Relinks write an encoded repository-root path. For example, selecting `docs/new guide.md#rule` writes `docs/new%20guide.md#rule`. Repair keeps Git rename, heading-diff, old section-content and weak unique-slug evidence distinct in its choices.
-
 
 ## .gitignore fallback rules
 

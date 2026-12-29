@@ -31,6 +31,8 @@ Route map for this repository's important authoritative sources and representati
 - [current maintainer contracts for reviewed source and repository surfaces.](../memory/crystallized/documents/maintenance/_maintenance.md) - #CurrentTruth #Evergreen #Maintenance #Governance #Document
 - [the installable payload users receive; runtime truth for installed workspaces, including this one.](../../src/open-forge/) - #CurrentTruth #Payload
 - [current C# CLI implementation, projects and required resources.](../../src/cli/) - #CLI #Implementation
+- [Claude Code, Codex, and GitHub Copilot plugin implementation, with its repository marketplace in `.claude-plugin/marketplace.json`. Its architecture and session behavior are documented under Crystallized documents.](../../src/plugin/) - #Plugin #Distribution #Hook #Skill #Implementation
+- [current harness plugin architecture and session behavior.](../memory/crystallized/documents/plugin/_plugin.md) - #CurrentTruth #Evergreen #Plugin #Architecture #Document
 - [current repository build, delivery, package and agent tooling.](../../scripts/) - #Tooling #Build
 - [current first-party extension catalogue.](../../src/extensions/README.md) - #CurrentTruth #Extension #Catalogue
 - [bundled first-party extension source packages and manifests.](../../src/extensions/) - #Extension #Implementation

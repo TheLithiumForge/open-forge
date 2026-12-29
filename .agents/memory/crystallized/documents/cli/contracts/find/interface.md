@@ -430,7 +430,12 @@ and patterns of each condition and the paths that satisfy the whole chain,
 spelled as you gave them. A source with no conditions has state `unconditioned`
 and `matchingPaths: []`. A compatible conditioned source has state `matched`.
 If invalid condition metadata prevents evaluation, Find reports incomplete
-coverage and doesn't count the source as a match. Without `--for`, Find omits
+coverage and doesn't count the source as a match.
+
+Without `--for`, Find filters nothing by path. From `standard` detail up, each
+conditioned match still has state `pending`, or `invalid` when its condition is
+malformed, with its condition chain and an empty `matchingPaths`, so a caller can
+read every `applyTo` condition in one run. Unconditioned matches then carry no
 applicability.
 
 ### Next rules

@@ -123,6 +123,9 @@ If malformed metadata prevents evaluation, record `invalid` and keep the
 incomplete-coverage finding. Never treat that state as `matched` or `unmatched`.
 See [applicability results](interface.md#counts-and-limitations).
 
+Without `--for`, apply no path filter. A conditioned source stays in the result
+with state `pending`, or `invalid` when its condition is malformed.
+
 ## Source-Universe Filter Responsibilities
 
 <!-- @open-forge src/cli/operations/OpenForge.Cli.Operations/Commands/Find/Shared/Selection/FindUniverseResolver.cs#FindUniverseResolver applies these selection rules -->

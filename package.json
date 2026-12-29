@@ -53,6 +53,7 @@
     "typecheck:delivery": "tsc --project tsconfig.json",
     "test:delivery": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/delivery/github-test-reporter.ts --test-reporter-destination=stdout scripts/delivery/__tests__/*.test.ts scripts/delivery/release/__tests__/*.test.ts scripts/delivery/npm/__tests__/publication.integration.test.ts scripts/delivery/npm/__tests__/publish-uploads.test.ts scripts/delivery/ci/__tests__/*.test.ts",
     "test:agent-tooling": "node --test scripts/agent-tooling/agent-projections/*.test.ts scripts/agent-tooling/review/*.test.ts",
+    "test:plugin": "node --test src/plugin/*/__tests__/*.test.ts",
     "build:launcher": "tsc --project scripts/delivery/npm/tsconfig.build.json",
     "forge": "node scripts/delivery/cli.ts",
     "ci:prepare": "node scripts/delivery/cli.ts ci:prepare",

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "root=\"${PLUGIN_ROOT:-${COPILOT_PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}}\"; if [ -n \"$root\" ]; then node \"$root/hook/hook.ts\" copilot session-start; fi",
+        "powershell": "$root = if ($env:PLUGIN_ROOT) { $env:PLUGIN_ROOT } elseif ($env:COPILOT_PLUGIN_ROOT) { $env:COPILOT_PLUGIN_ROOT } else { $env:CLAUDE_PLUGIN_ROOT }; if ($root) { node \"$root/hook/hook.ts\" copilot session-start }",
+        "timeoutSec": 30
+      }
+    ],
+    "userPromptSubmitted": [
+      {
+        "type": "command",
+        "bash": "root=\"${PLUGIN_ROOT:-${COPILOT_PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}}\"; if [ -n \"$root\" ]; then node \"$root/hook/hook.ts\" copilot prompt; fi",
+        "powershell": "$root = if ($env:PLUGIN_ROOT) { $env:PLUGIN_ROOT } elseif ($env:COPILOT_PLUGIN_ROOT) { $env:COPILOT_PLUGIN_ROOT } else { $env:CLAUDE_PLUGIN_ROOT }; if ($root) { node \"$root/hook/hook.ts\" copilot prompt }",
+        "timeoutSec": 30
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "matcher": "view|edit|create|str_replace_editor|apply_patch|bash|powershell",
+        "bash": "root=\"${PLUGIN_ROOT:-${COPILOT_PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}}\"; if [ -n \"$root\" ]; then node \"$root/hook/hook.ts\" copilot after-tool; fi",
+        "powershell": "$root = if ($env:PLUGIN_ROOT) { $env:PLUGIN_ROOT } elseif ($env:COPILOT_PLUGIN_ROOT) { $env:COPILOT_PLUGIN_ROOT } else { $env:CLAUDE_PLUGIN_ROOT }; if ($root) { node \"$root/hook/hook.ts\" copilot after-tool }",
+        "timeoutSec": 30
+      }
+    ],
+    "subagentStart": [
+      {
+        "type": "command",
+        "bash": "root=\"${PLUGIN_ROOT:-${COPILOT_PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}}\"; if [ -n \"$root\" ]; then node \"$root/hook/hook.ts\" copilot subagent; fi",
+        "powershell": "$root = if ($env:PLUGIN_ROOT) { $env:PLUGIN_ROOT } elseif ($env:COPILOT_PLUGIN_ROOT) { $env:COPILOT_PLUGIN_ROOT } else { $env:CLAUDE_PLUGIN_ROOT }; if ($root) { node \"$root/hook/hook.ts\" copilot subagent }",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+// A small stand-in for the open-forge CLI, started by the hook tests through PATH.
+// It answers from the files of the workspace it runs in, in the CLI's JSON form, and logs each start.
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const startup = ["AGENTS.md", ".agents/loader.md", ".agents/directives/_directives.md", ".agents/directives/team.md"];
+const rule = ".agents/directives/typescript.md";
+const patterns = ["src/**/*.ts"];
+const [command, ...options] = process.argv.slice(2);
+const files = options.filter((_, index) => options[index - 1] === "--for");
+const matching = files.filter((file) => file.startsWith("src/") && file.endsWith(".ts"));
+
+appendFileSync(process.env.STAND_IN_LOG, `${command}\n`);
+if (existsSync(process.env.STAND_IN_BROKEN)) {
+  console.error("The stand-in CLI is broken.");
+  process.exit(1);
+}
+
+const source = (path) => ({
+  path,
+  parts: [{ part: "body", text: readFileSync(join(process.cwd(), path), "utf8") }],
+  applicability: { matchingPaths: path === rule ? matching : [] },
+  includedBecause: [],
+});
+const data = {
+  context: () => ({
+    sources: [...startup, ...(matching.length > 0 ? [rule] : [])].map(source),
+    pendingConditions: matching.length > 0 ? [] : [{ source: rule, patterns }],
+    onDemandMatches: [],
+  }),
+  find: () => ({ matches: [{ path: rule, applicability: { state: "pending", conditions: [{ source: rule, patterns }] } }] }),
+  index: () => ({ changes: [], metadata: [], entrypoints: [] }),
+};
+console.log(JSON.stringify({ command, status: "completed", data: data[command]() }));
