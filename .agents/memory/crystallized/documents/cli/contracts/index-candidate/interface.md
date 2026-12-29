@@ -407,10 +407,10 @@ then stays as it was, and what it loads still loads.
 A page with its own metadata wins over its line. When that takes `#LoadNow`,
 `#KeepInMind` or a condition away, one line per page says so:
 
-| Mode    | Text                                                                                                       |
-| ------- | ---------------------------------------------------------------------------------------------------------- |
-| Preview | `<path>  its line has <what>, but the page's own metadata wins. To keep that, add <what to add>.`          |
-| Applied | `<path>  its line had <what>, but the page's own metadata wins. To keep that, add <what to add>.`          |
+| Mode    | Text                                                                                              |
+| ------- | ------------------------------------------------------------------------------------------------- |
+| Preview | `<path>  its line has <what>, but the page's own metadata wins. To keep that, add <what to add>.` |
+| Applied | `<path>  its line had <what>, but the page's own metadata wins. To keep that, add <what to add>.` |
 
 ### Repositories inside a registered folder
 
