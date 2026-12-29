@@ -1060,7 +1060,9 @@ For result handling or permission questions, use [shared options and results](co
 
 `tool list` shows the supported tools by category, with each one's install method (`npm` or `script`), whether the project uses it and the installed version. `tool install <id>` installs a missing tool with its documented command, runs the tool's own project setup, keeps archived memory out of its index and adds the ID to `tools` in `.agents/open-forge.json`. Bare `tool install` installs only the project's listed tools that are missing on this machine. `tool remove <id>` undoes Open Forge's changes, then asks whether to run the tool's own uninstall. The answer defaults to no.
 
-Install shows every command before it runs and asks. It accepts `--yes` and `--dry-run`. Run it only when the user asks, because a tool's own installer can change account-wide agent settings or PATH. When a package manager or runner is missing, report the command's plain instruction instead of installing one. To update a tool, use its own update command or install it again.
+Install shows its plan and asks. It accepts `--yes`, which runs without showing the plan, and `--dry-run`. Run it only when the user asks, and show them the `--dry-run` plan first. A tool's own installer can change account-wide agent settings, PATH and project files that the team shares. When a package manager or runner is missing, report the command's plain instruction instead of installing one.
+
+After a finished install, do what the report's `Next:` line says. CodeGraph finds nothing until `codegraph init` has built the project's index. Install leaves an installed tool at its version. To update one, use `codegraph upgrade`, or `codebase-memory-mcp update`, which prints the command to run.
 
 ## Workspace Runtime And Recovery
 
