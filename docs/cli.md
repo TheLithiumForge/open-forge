@@ -1806,11 +1806,11 @@ are in `.agents/open-forge.json`. Framework and Extension records share the lock
 but remain independent command domains.
 
 The settings key `frontmatter` accepts `root` or `scoped`. A missing key means
-scoped, and unsupported values are invalid settings. New settings use `schemaVersion` 5. Unrelated rewrites preserve existing declarations. Each key can be in the file only once. If a merge leaves one in twice, commands that need the settings stop and name it, so combine both values into one. The optional `mainRoot` names the context folder, with absence meaning `.agents`. The default value is not inserted:
+scoped, and unsupported values are invalid settings. New settings use `schemaVersion` 6. Unrelated rewrites preserve existing declarations. Each key can be in the file only once. If a merge leaves one in twice, commands that need the settings stop and name it, so combine both values into one. The optional `mainRoot` names the context folder, with absence meaning `.agents`. The default value is not inserted:
 
 ```json
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "frontmatter": "root"
 }
 ```
@@ -1832,8 +1832,8 @@ Add `ignoreLinksFrom` or `ignoreLinksTo` to `.agents/open-forge.json`:
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/TheLithiumForge/open-forge/main/schemas/v5/open-forge.schema.json",
-  "schemaVersion": 5,
+  "$schema": "https://raw.githubusercontent.com/TheLithiumForge/open-forge/main/schemas/v6/open-forge.schema.json",
+  "schemaVersion": 6,
   "ignoreLinksFrom": [".agents/memory/archived"],
   "ignoreLinksTo": []
 }
@@ -1916,7 +1916,7 @@ need not survive. Deleting a file by hand does not infer an exclusion.
 
 ```json
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "removedCategories": ["skills"],
   "removedFiles": [".agents/patterns/_patterns.md", "AGENTS.md"],
   "removedDirectories": ["docs/obsolete"],

@@ -13,7 +13,7 @@ For example, a dry run uses the same plan and preflight as an application. It st
 
 ## Workspace Layout
 
-Every workspace operation uses the context folder selected by the optional `mainRoot` introduced in settings v4, defaulting to `.agents`, together with native Skills at `.agents/skills`. Settings and ownership stay at `.agents/open-forge.json` and `.agents/open-forge.lock.json`. Host files and `.open-forge-state/` stay at the workspace root. New settings declare v5 without inserting an absent default `mainRoot`. Unrelated rewrites preserve existing declarations. Older CLIs do not support custom roots.
+Every workspace operation uses the context folder selected by the optional `mainRoot` introduced in settings v4, defaulting to `.agents`, together with native Skills at `.agents/skills`. Settings and ownership stay at `.agents/open-forge.json` and `.agents/open-forge.lock.json`. Host files and `.open-forge-state/` stay at the workspace root. New settings declare v6 without inserting an absent default `mainRoot`. Unrelated rewrites preserve existing declarations. Older CLIs do not support custom roots.
 
 Literal workspace operands and recorded installed paths remain literal. Package coordinates map to installed destinations before exclusions, permissions, collisions and ownership checks. Loading membership and mutation permission remain separate from content placement.
 
