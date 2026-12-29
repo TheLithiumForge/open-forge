@@ -551,7 +551,7 @@ internal sealed class GeneratedNavigationRegionPlanner
         foreach (var line in rows)
         {
             if (MarkdownEntryRowParser.TryParse(line, out var row, out _)
-                && string.Equals(SourceLoaderDestinationParser.Parse(roots, row.Destination).CanonicalPath, edit.Path, StringComparison.Ordinal))
+                && edit.Covers(SourceLoaderDestinationParser.Parse(roots, row.Destination).CanonicalPath))
             {
                 if (!replaced && edit.Row is { } replacement) result.Add(replacement);
                 replaced = true;

@@ -40,6 +40,8 @@ internal static class IndexWording
     internal static string LeftOutTags(IReadOnlyList<string> tags, bool preview)
         => $"{(preview ? "would be listed" : "listed")} without the {(tags.Count == 1 ? "tag" : "tags")} {string.Join(", ", tags.Select(tag => $"\"{tag}\""))}";
     internal static string TagRule() => "A tag starts with a letter and has only letters, digits and single hyphens.";
+    internal static string FormerList(string path) => $"the loader lists it through {path}, which isn't its list any more";
+    internal static string RelistFolder() => "Point the loader at the folder's current list.";
     internal static string Verify() => "Check the workspace after indexing.";
     internal static string ApplyPreview() => "Apply the checked plan.";
     // @OpenForgeText index.wording.cannot-index

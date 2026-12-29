@@ -67,6 +67,9 @@ internal sealed record IndexLogicalSource
     internal IndexLogicalSourceScope Scope { get; }
 }
 
+/// <summary>A registered folder that the loader still lists through a file that isn't its list any more.</summary>
+internal sealed record IndexFormerList(string Directory, string Path);
+
 internal sealed record IndexSelection
 {
     internal IndexSelection(
@@ -99,6 +102,8 @@ internal sealed record IndexSelection
     internal IndexSelectionScope Scope { get; }
 
     internal IReadOnlyList<IndexLogicalSource> Sources { get; }
+
+    internal IReadOnlyList<IndexFormerList> FormerLists { get; init; } = [];
 
     internal static IndexSelection NotEstablished(IndexSelectionOrigin origin)
         => new(origin, IndexSelectionScope.NotEstablished, []);

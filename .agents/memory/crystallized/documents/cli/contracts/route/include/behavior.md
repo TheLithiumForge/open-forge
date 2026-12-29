@@ -29,6 +29,8 @@ Plan external file registration through the settings root-registration planner. 
 
 A folder has [one entrypoint](../../../../framework/markdown/compatibility.md#accepted-new-cli-entrypoint-filenames), and other catalogue names beside it are Markdown pages. Follow the [folder selection order](interface.md#metadata-and-existing-rows). Keep the actual filename in the loader, plan and verified layout. If the choice changes after preview, stop before writing. Keep the same path, ownership and snapshot checks under the lease.
 
+A folder can get another entrypoint after it was included, for example when someone adds `_docs.md` beside a README or renames the README. Then move the loader row that names the earlier one to the current entrypoint, with its label, tags and conditions. Remove further rows to earlier entrypoints of the same folder. A file that is registered on its own keeps its row.
+
 File inclusion keeps target bytes and all writes outside the two control files out of the plan. Folder inclusion adds only a necessary canonical catalogue create. Retain the before layout, intended layout and initial physical directory and leaf observations together. Registration alone does not replace those facts or insert other loading rows.
 
 ## Application And Recovery

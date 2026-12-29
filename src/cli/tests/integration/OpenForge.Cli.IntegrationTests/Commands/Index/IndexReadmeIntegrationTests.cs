@@ -177,6 +177,30 @@ public sealed class IndexReadmeIntegrationTests
         }
     }
 
+    [Fact(DisplayName = "Index says when the loader still names an earlier list, and Include moves the row along")]
+    public async Task FolderGetsAnotherList()
+    {
+        using var site = InstallOperationWorkspace.Create("readme-other-list");
+        const string readme = "docs/README.md";
+        const string named = "docs/_docs.md";
+        site.WriteText(readme, Original);
+        site.WriteText("docs/page.md", "# Page\n");
+        await Execute(site, "install", "--automatic");
+        await Execute(site, "route", "include", "docs", "--tag", "Team", "--apply-to", "src/**");
+        await Execute(site, "index");
+        site.WriteText(named, "# Documents\n");
+        var index = await CliHostCapture.RunAsync(["index"], site.PhysicalPath);
+        Assert.Contains($"docs  the loader lists it through {readme}, which isn't its list any more", index.Output, StringComparison.Ordinal);
+        Assert.Contains("Next: open-forge route include docs", index.Output, StringComparison.Ordinal);
+        await Execute(site, "route", "include", "docs");
+        var loader = File.ReadAllText(site.Combine(SourceLogicalPath.LoaderPath));
+        Assert.Contains($"- [Team notes](../{named}) - #Team - applies to `src/**`", loader, StringComparison.Ordinal);
+        Assert.DoesNotContain($"(../{readme})", loader, StringComparison.Ordinal);
+        await Execute(site, "index");
+        await Execute(site, "doctor");
+        Assert.Contains("(README.md)", File.ReadAllText(site.Combine(named)), StringComparison.Ordinal);
+    }
+
     [Theory(DisplayName = "A list never says anything about a private file behind a link")]
     [InlineData("docs/link.md", ".agents/memory/working/plan.md", false)]
     [InlineData("docs/link.md", "private/plan.md", true)]

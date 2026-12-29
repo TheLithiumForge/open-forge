@@ -68,6 +68,7 @@ internal static class IndexReportSelector
                 Metadata = result.Metadata.Select(item => new IndexDataMetadata(item.Path, item.Fields, item.Description, item.Tags?.ToArray(), Outcome(item.Outcome))).ToArray(),
                 Entrypoints = result.Entrypoints.Select(item => new IndexDataEntrypoint(item.Path, Outcome(item.Outcome))).ToArray(),
                 LeftOutTags = leftOutTags.Length > 0 ? leftOutTags : null,
+                FormerLists = result.Selection.FormerLists is { Count: > 0 } lists ? [.. lists.Select(list => new IndexDataFormerList(list.Directory, list.Path))] : null,
                 Changes = regions.Where(region => region.ResultAction == IndexRegionAction.Update)
                     .Select(region => new IndexDataChange(region.Path, region.Before, region.After)
                     {
@@ -257,6 +258,9 @@ internal static class IndexReportSelector
         {
             CliSemanticStatus.Complete when result.Mode == IndexMode.DryRun && result.Counts.Updates == 0 && result.Metadata.Count == 0 && result.Entrypoints.Count == 0 => null,
             CliSemanticStatus.Complete when result.Mode == IndexMode.DryRun => new CliNextAction("open-forge index", global::OpenForge.Cli.OutputText.Index.IndexWording.ApplyPreview()) { AppliesRequest = true },
+            CliSemanticStatus.Complete when result.Selection.FormerLists.FirstOrDefault() is { } list =>
+                new CliNextAction(CliRetryCommand.BuildInWorkspace(["route", "include", list.Directory], result.WorkspacePath, result.WorkspaceExplicit),
+                    global::OpenForge.Cli.OutputText.Index.IndexWording.RelistFolder()),
             CliSemanticStatus.Complete => new CliNextAction("open-forge doctor", global::OpenForge.Cli.OutputText.Index.IndexWording.Verify()),
             CliSemanticStatus.Invalid when result.Findings.FirstOrDefault(finding => finding.Details?.CorrectedSourceId is not null)?.Details?.CorrectedSourceId is { } id =>
                 new CliNextAction(IndexWording.CorrectedSource(id), IndexWording.ChooseSource()),

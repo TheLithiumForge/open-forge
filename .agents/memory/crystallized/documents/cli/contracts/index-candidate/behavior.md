@@ -74,6 +74,10 @@ update only `## Entries`. Keep existing frontmatter and use the first heading wh
 the description is missing. An existing catalogue keeps its role, so a README
 beside it still follows the rules for a normal page.
 
+If the loader names an earlier entrypoint of a registered folder, name the folder
+and that file, and advise `open-forge route include <folder>`. Index doesn't
+change the row, because loader rows outside the main root are hand-written.
+
 For a readable malformed ordinary source, follow the
 [skip rule](../../technical-designs/forgiving-maintenance.md#malformed-input).
 Omit its row and leave its bytes and dependent work untouched. For a malformed

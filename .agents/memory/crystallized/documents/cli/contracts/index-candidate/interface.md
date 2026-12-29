@@ -532,7 +532,8 @@ Selection origin is `automatic-loader` or `explicit-sources`. Scope is
 At every level, `metadata` and `entrypoints` follow the fields below in that
 order. See [Forgiving Maintenance](#forgiving-maintenance) for their contents.
 `leftOutTags: [ { path, tags } ]` comes after them when a written row leaves out
-a tag, and is absent otherwise.
+a tag, and `formerLists: [ { folder, listed } ]` when the loader names an earlier
+entrypoint of a registered folder. Both are absent otherwise.
 
 | Level    | `data`                                                                                                          |
 | -------- | --------------------------------------------------------------------------------------------------------------- |
@@ -555,6 +556,10 @@ for the full mapping.
 `<path>  <before> -> <after> entries` for a rewritten section; `unknown ->
 <after>` when the section was missing or unreadable before. Dry run: same
 row. Partial: `<path>  not started` / `<path>  final state unknown`.
+
+When the loader names an earlier entrypoint of a registered folder, the text says
+`<folder>  the loader lists it through <path>, which isn't its list any more` and
+Next is `open-forge route include <folder>`.
 
 ### Counts and limitations
 
