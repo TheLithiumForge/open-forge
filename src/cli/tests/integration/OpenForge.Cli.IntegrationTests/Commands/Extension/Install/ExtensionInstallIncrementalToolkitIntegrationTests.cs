@@ -81,4 +81,28 @@ public sealed class ExtensionInstallIncrementalToolkitIntegrationTests
         var refused = await workspace.RunAsync(["extension", "install", "collaboration", "--automatic"]);
         Assert.Contains(latin, refused.StandardError, StringComparison.Ordinal);
     }
+
+    [Fact(DisplayName = "An Extension brings its own list into a folder whose list was a README, and the README becomes a page")]
+    [Trait("Boundary", "Host"), Trait("Feature", "extension-install"), Trait("Evidence", "Integration")]
+    public async Task ExtensionJoinsAFolderWithReadme()
+    {
+        using var workspace = ExtensionInstallIntegrationWorkspace.Create("extension-install-readme");
+        Assert.Equal(0, (await workspace.RunAsync(["install", "--automatic"])).ExitCode);
+        const string folder = ".agents/directives/planning";
+        const string text = "# My planning notes\n\nKeep this.\n";
+        Directory.CreateDirectory(workspace.Combine(folder));
+        workspace.CreateOccupant(folder + "/README.md", text);
+        workspace.CreateOccupant(folder + "/own.md", "# Own page\n");
+        Assert.Equal(0, (await workspace.RunAsync(["index"])).ExitCode);
+        Assert.Contains("(own.md)", workspace.ReadText(folder + "/README.md"), StringComparison.Ordinal);
+
+        foreach (string[] arguments in new string[][] { ["extension", "install", "planning", "--automatic"], ["index"], ["extension", "update", "planning", "--automatic"], ["doctor"] })
+        {
+            var result = await workspace.RunAsync(arguments);
+            Assert.True(result.ExitCode == 0, string.Join(' ', arguments) + "\n" + result.StandardOutput + result.StandardError);
+        }
+
+        Assert.Contains(text, workspace.ReadText(folder + "/README.md"), StringComparison.Ordinal);
+        Assert.All(new[] { "(README.md)", "(own.md)" }, row => Assert.Contains(row, workspace.ReadText(folder + "/_planning.md"), StringComparison.Ordinal));
+    }
 }
