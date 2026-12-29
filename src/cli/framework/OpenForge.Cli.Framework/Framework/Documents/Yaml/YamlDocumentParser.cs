@@ -55,14 +55,16 @@ internal sealed class YamlDocumentParser
             scalar.Tag.ToString(),
             scalar.IsPlainImplicit,
             scalar.IsQuotedImplicit,
-            CreateSpan(scalar.Start, scalar.End)));
+            CreateSpan(scalar.Start, scalar.End)), ReadName(scalar.Anchor));
     }
 
     private static YamlNode ReadAlias(YamlEventReader reader, AnchorAlias alias)
     {
         reader.Advance();
-        return YamlNode.Alias(CreateSpan(alias.Start, alias.End));
+        return YamlNode.Alias(CreateSpan(alias.Start, alias.End), ReadName(alias.Value));
     }
+
+    private static string? ReadName(AnchorName name) => name.IsEmpty ? null : name.Value;
 
     private static YamlNode ReadSequence(YamlEventReader reader, SequenceStart start)
     {
@@ -75,7 +77,7 @@ internal sealed class YamlDocumentParser
 
         var end = reader.Require<SequenceEnd>();
         reader.Advance();
-        return YamlNode.FromSequence(CreateCollectionSpan(start, end, start.Style == SequenceStyle.Flow), values);
+        return YamlNode.FromSequence(CreateCollectionSpan(start, end, start.Style == SequenceStyle.Flow), values, ReadName(start.Anchor));
     }
 
     private static YamlNode ReadMapping(YamlEventReader reader, MappingStart start)
@@ -89,7 +91,7 @@ internal sealed class YamlDocumentParser
 
         var end = reader.Require<MappingEnd>();
         reader.Advance();
-        return YamlNode.FromMapping(CreateCollectionSpan(start, end, start.Style == MappingStyle.Flow), entries);
+        return YamlNode.FromMapping(CreateCollectionSpan(start, end, start.Style == MappingStyle.Flow), entries, ReadName(start.Anchor));
     }
 
     private static YamlTextSpan CreateCollectionSpan(

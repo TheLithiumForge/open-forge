@@ -54,6 +54,13 @@ internal static class StripMetadataEdits
             return StripDocumentEdits.None;
         }
 
+        // A YAML alias repeats a value that another key names with an anchor. Without that key the block can't be read.
+        var needed = entries.Where(entry => !removed.Contains(entry)).SelectMany(entry => entry.Aliases).ToHashSet(StringComparer.Ordinal);
+        if (removed.SelectMany(entry => entry.Anchors).Any(needed.Contains))
+        {
+            return Keep(path, "another key takes its value from an Open Forge key");
+        }
+
         if (removed.Count == entries.Count)
         {
             return new StripDocumentEdits([StripFrontmatterEdits.WholeBlock(facts.Source, block.Start, bodyStart, part)], []);

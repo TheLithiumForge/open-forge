@@ -62,6 +62,14 @@ internal sealed record YamlMappingEntry
     internal YamlNode Key { get; }
 
     internal YamlNode Value { get; }
+
+    /// <summary>The names this entry gives to its values, so other entries can repeat them.</summary>
+    internal IEnumerable<string> Anchors => Nodes.Where(node => node.Kind != YamlNodeKind.Alias).Select(node => node.AnchorName).OfType<string>();
+
+    /// <summary>The names whose values this entry repeats.</summary>
+    internal IEnumerable<string> Aliases => Nodes.Where(node => node.Kind == YamlNodeKind.Alias).Select(node => node.AnchorName).OfType<string>();
+
+    private IEnumerable<YamlNode> Nodes => Key.Nodes.Concat(Value.Nodes);
 }
 
 internal sealed class YamlNode
@@ -71,13 +79,15 @@ internal sealed class YamlNode
         YamlTextSpan span,
         YamlScalar? scalar,
         IReadOnlyList<YamlNode>? sequence,
-        IReadOnlyList<YamlMappingEntry>? mapping)
+        IReadOnlyList<YamlMappingEntry>? mapping,
+        string? anchorName)
     {
         Kind = kind;
         Span = span;
         Scalar = scalar;
         Sequence = sequence;
         Mapping = mapping;
+        AnchorName = anchorName;
     }
 
     internal YamlNodeKind Kind { get; }
@@ -89,6 +99,13 @@ internal sealed class YamlNode
     internal IReadOnlyList<YamlNode>? Sequence { get; }
 
     internal IReadOnlyList<YamlMappingEntry>? Mapping { get; }
+
+    /// <summary>The name this node has for aliases, or the name an alias repeats.</summary>
+    internal string? AnchorName { get; }
+
+    /// <summary>This node and every node below it.</summary>
+    internal IEnumerable<YamlNode> Nodes
+        => [this, .. Sequence?.SelectMany(node => node.Nodes) ?? [], .. Mapping?.SelectMany(entry => entry.Key.Nodes.Concat(entry.Value.Nodes)) ?? []];
 
     internal bool ContainsAlias
         => Kind == YamlNodeKind.Alias
@@ -125,30 +142,30 @@ internal sealed class YamlNode
         }
     }
 
-    internal static YamlNode FromScalar(YamlScalar scalar)
+    internal static YamlNode FromScalar(YamlScalar scalar, string? anchorName = null)
     {
         ArgumentNullException.ThrowIfNull(scalar);
-        return new YamlNode(YamlNodeKind.Scalar, scalar.Span, scalar, null, null);
+        return new YamlNode(YamlNodeKind.Scalar, scalar.Span, scalar, null, null, anchorName);
     }
 
-    internal static YamlNode FromSequence(YamlTextSpan span, IEnumerable<YamlNode> sequence)
+    internal static YamlNode FromSequence(YamlTextSpan span, IEnumerable<YamlNode> sequence, string? anchorName = null)
     {
         ArgumentNullException.ThrowIfNull(span);
         ArgumentNullException.ThrowIfNull(sequence);
-        return new YamlNode(YamlNodeKind.Sequence, span, null, Snapshot(sequence, nameof(sequence)), null);
+        return new YamlNode(YamlNodeKind.Sequence, span, null, Snapshot(sequence, nameof(sequence)), null, anchorName);
     }
 
-    internal static YamlNode FromMapping(YamlTextSpan span, IEnumerable<YamlMappingEntry> mapping)
+    internal static YamlNode FromMapping(YamlTextSpan span, IEnumerable<YamlMappingEntry> mapping, string? anchorName = null)
     {
         ArgumentNullException.ThrowIfNull(span);
         ArgumentNullException.ThrowIfNull(mapping);
-        return new YamlNode(YamlNodeKind.Mapping, span, null, null, Snapshot(mapping, nameof(mapping)));
+        return new YamlNode(YamlNodeKind.Mapping, span, null, null, Snapshot(mapping, nameof(mapping)), anchorName);
     }
 
-    internal static YamlNode Alias(YamlTextSpan span)
+    internal static YamlNode Alias(YamlTextSpan span, string? anchorName = null)
     {
         ArgumentNullException.ThrowIfNull(span);
-        return new YamlNode(YamlNodeKind.Alias, span, null, null, null);
+        return new YamlNode(YamlNodeKind.Alias, span, null, null, null, anchorName);
     }
 
     internal bool TryGetMappingValue(string key, out YamlNode? value)
