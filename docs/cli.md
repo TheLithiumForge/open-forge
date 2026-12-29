@@ -2601,12 +2601,12 @@ faster, more repeatable, and easier to review.
 
 Tool commands help you install supported third-party tools and set them up for a project. Each tool installs the way its own documentation says, with npm or with its own install script. Open Forge then runs the tool's own project setup and adds one small change of its own: it keeps archived Open Forge memory out of the tool's index. The project records the tools it uses in `tools` in `.agents/open-forge.json`, so a teammate can install them with one command.
 
-Open Forge never edits PATH, installs runtimes or changes a tool's settings. A tool's installer can, and the plan says so. Open Forge names every command before it runs it.
+Open Forge never edits PATH, installs runtimes or changes a tool's settings. A tool's installer can, and the plan says so. Open Forge names every command that changes something before it runs it.
 
-| Tool              | ID                | Category    | Installs with | Updates with                 | Project setup                                         |
-| ----------------- | ----------------- | ----------- | ------------- | ---------------------------- | ----------------------------------------------------- |
-| CodeGraph         | `codegraph`       | Code search | `npm`         | `codegraph upgrade`          | Adds CodeGraph to the coding agents set up in the project, or to Claude Code if it finds none |
-| Codebase Memory   | `codebase-memory` | Code search | `script`      | `codebase-memory-mcp update` | None. Its installer sets it up in every coding agent on your account |
+| Tool            | ID                | Category    | Installs with | Updates with                 | Project setup                                                                                 |
+| --------------- | ----------------- | ----------- | ------------- | ---------------------------- | --------------------------------------------------------------------------------------------- |
+| CodeGraph       | `codegraph`       | Code search | `npm`         | `codegraph upgrade`          | Adds CodeGraph to the coding agents set up in the project, or to Claude Code if it finds none |
+| Codebase Memory | `codebase-memory` | Code search | `script`      | `codebase-memory-mcp update` | None. Its installer sets it up in every coding agent on your account                          |
 
 Open Forge doesn't update a tool that's already installed. To update one, run its command from the table. `codebase-memory-mcp update` prints the command that updates it.
 

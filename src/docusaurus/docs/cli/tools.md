@@ -5,7 +5,7 @@ description: Install supported code-search tools with their own installers and s
 
 # Developer tools
 
-Open Forge can install a few supported developer tools for you and set them up for your project. It uses each tool's own install command and its own setup, then adds one small change of its own: it keeps archived Open Forge memory out of the tool's index, so search results stay current.
+Open Forge can install a few supported developer tools for you and set them up for your project. It uses each tool's install command and setup, then adds one small change: it keeps archived Open Forge memory out of the tool's index, so search results stay current.
 
 The project lists the tools it uses in `.agents/open-forge.json`. A teammate who clones the project runs one command to install the ones they're missing.
 
@@ -66,20 +66,24 @@ Then Open Forge will make these changes:
 Continue? [y/N]
 ```
 
-After you say yes, Open Forge names each command when it starts, so you can see what a slow download is doing. The report follows when everything is done. It ends with a `Next:` line that says what's left for you:
+After you say yes, Open Forge names each command when it starts, so you can see what a slow download is doing. The report follows when everything is done.
+
+A few situations are different:
+
+- If npm isn't installed, Open Forge stops before it runs anything and tells you to install Node.js, which includes npm. For a script install it checks for curl and bash, or for Windows PowerShell on Windows.
+- If the tool is already installed, Open Forge keeps its version, shows its update command and still runs the tool's setup, which repairs it.
+- If a command fails, Open Forge stops, shows the command's exit code and the end of its output, and leaves its own changes unmade.
+- If the folder doesn't use Open Forge yet, run `open-forge install` first. Open Forge records the tool in `.agents/open-forge.json`.
+- If the project is in a Windows network folder such as `\\server\share\project`, CodeGraph's setup can't run there. Map the folder to a drive letter and run the command from that drive. For a project in WSL, run Open Forge inside WSL.
+
+## Finish the setup
+
+The report ends with a `Next:` line that says what's left for you. Until you do it, the tool finds nothing in your project:
 
 - **CodeGraph** - run `codegraph init` in your project to build its index, then restart your coding agent.
 - **Codebase Memory** - open a new terminal, restart your coding agent and ask it to index the project.
 
-Until you do this, the tool finds nothing in your project. The index stays on your machine, so each teammate does it once too.
-
-If npm isn't installed, Open Forge stops before running anything and tells you to install Node.js, which includes npm. For a script install it checks for curl and bash, or for Windows PowerShell on Windows.
-
-If the tool is already installed, Open Forge keeps its version, shows its update command and still runs the tool's setup, which repairs it. If a command fails, Open Forge stops, shows the command's exit code and the end of its output, and leaves its own changes unmade.
-
-Install works in a folder where Open Forge is installed, because it records the tool in `.agents/open-forge.json`. Run `open-forge install` first in a new project.
-
-On Windows, CodeGraph's setup can't run in a network folder such as `\\server\share\project`. Map the folder to a drive letter and run the command from that drive. If the project is in WSL, run Open Forge inside WSL.
+The index stays on your machine, so each teammate does this once too.
 
 ## Set up a teammate's machine
 
@@ -89,7 +93,7 @@ After cloning a project that already lists its tools, run:
 open-forge tool install
 ```
 
-This installs only the listed tools that are missing on your machine. The project is already set up, so it doesn't rerun any tool's setup.
+This installs only the listed tools that are missing on your machine. The project is already set up, so it doesn't rerun any tool's setup. Then build your own index, as [Finish the setup](#finish-the-setup) describes.
 
 If two branches each add a tool, the `tools` list in `.agents/open-forge.json` can end up in the file twice after a merge. Open Forge then stops and says so. Combine both lists into one.
 
@@ -106,10 +110,12 @@ To stop using a tool in a project:
 open-forge tool remove codegraph
 ```
 
-Open Forge removes its own changes first. It only takes out lines that carry its marker, so your own exclusions stay. Then it explains what the tool's own uninstall does and asks whether to run it too. The answer defaults to no, so the tool stays installed unless you say yes.
+Open Forge removes its own changes first. It only takes out lines that carry its marker, so your own exclusions stay. Then it explains what the tool's uninstall does and asks whether to run it too. The answer defaults to no, so the tool stays installed unless you say yes.
+
+Both tools keep their index when you uninstall them. CodeGraph's is in `.codegraph/` in your project, and Codebase Memory's are in `~/.cache/codebase-memory-mcp/`. Delete the folder if you don't need it.
 
 If the tool isn't on your machine, Open Forge can't run its uninstall. CodeGraph's setup can still be in your project's files then. The report ends with an `npx` command that takes it out without installing CodeGraph.
 
 ## What Open Forge doesn't do
 
-Open Forge doesn't edit your PATH, install runtimes such as Node.js or change a tool's own settings. A tool's own installer may do some of these, and the plan says so before you agree. The [command reference](/guides/cli#developer-tools) has every option.
+Open Forge doesn't edit your PATH, install runtimes such as Node.js or change a tool's settings. A tool's installer can do some of these, and the plan says so before you agree. The [command reference](/guides/cli#developer-tools) has every option.

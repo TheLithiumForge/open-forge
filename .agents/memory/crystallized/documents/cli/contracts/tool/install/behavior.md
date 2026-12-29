@@ -34,7 +34,7 @@ Bare Install never runs project setup or changes files. The project configuratio
 
 Stop at the first failed command or change.
 Report done, failed, interrupted and not-started steps separately.
-End a finished run with the next step of each tool it installed or set up. The tools print such hints themselves, but the report keeps a command's output only when the command failed.
+End a finished run with the next step of each tool it installed or set up. The tools print such hints themselves, but of a finished command's output the report keeps only the warnings.
 `--dry-run` runs only the version checks, changes no files and asks nothing.
 Use the common status precedence and shared schema-3 exits.
 

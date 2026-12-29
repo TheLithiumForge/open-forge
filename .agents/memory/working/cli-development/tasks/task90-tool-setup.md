@@ -26,6 +26,18 @@ The maintainer approved the lean plan the same day with these choices:
 
 On 18 November 2026 the maintainer accepted the remaining open choices, which the [technical design](../../../crystallized/documents/cli/technical-designs/tool-setup.md#accepted-decisions) records. CodeGraph now keeps its own default targets with `--location local`. The maintainer also asked that every lean behaviour be documented and no file of the dropped design remain on this branch. A sweep found none outside the parked record in draft PR #32.
 
+## Review follow-up, 29 December 2026
+
+Two reviews of PR 42 and PR 60 were worked in on `fix/tool-setup-review-2`. The contracts, the technical design and the user documentation describe the result. These choices are new and wait for the maintainer's review:
+
+- Open Forge puts a comment entry before its own exclusion in `codegraph.json`, so Remove can tell its own line from a person's without a record.
+- A file that Open Forge can't edit without losing comments is left alone, and the rest of the command goes on.
+- After the tool's setup, Install makes only changes to files that the accepted plan named. `--yes` accepts all of them.
+- Install stops for CodeGraph in a Windows network folder.
+- The settings reader refuses a key that is written twice, for every command.
+
+Left open: a changed main root leaves the old archive path in both tool files, bare Install doesn't name tool IDs it doesn't know, and a malformed `codegraph.json` or `.cbmignore` still stops Install and Remove.
+
 ## Sources
 
 - The [Tool contracts](../../../crystallized/documents/cli/contracts/tool/_tool.md) define the commands.
