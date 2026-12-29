@@ -62,6 +62,10 @@ internal static class RouteMoveDestinationProjector
                 "The destination shape does not preserve the selected subject form.");
         }
 
+        // A README keeps its spelling. Its destination only says which folder it goes to.
+        if (subject.SelectedSource.Base.Form == SourceDocumentForm.ReadmeEntrypoint)
+            destinationPath = SourceLogicalPath.Combine(SourceLogicalPath.ReadParent(destinationPath),
+                SourceLogicalPath.ReadFileName(subject.SelectedSource.Base.CanonicalPath));
         return ProjectResolvedPath(inventory, destinationPath);
     }
 
@@ -101,7 +105,7 @@ internal static class RouteMoveDestinationProjector
         string destinationPath)
     {
         var subject = inventory.Subject;
-        var destinationId = SourceIdentity.DeriveId(subject.Catalogue.Layout, destinationPath);
+        var destinationId = SourceIdentity.DeriveId(subject.Catalogue.Layout, destinationPath, subject.SelectedSource.Base.Form);
         if (destinationId is null)
         {
             return Stop(
@@ -182,19 +186,9 @@ internal static class RouteMoveDestinationProjector
     private static bool HasCompatibleForm(
         RouteMoveResolvedSubject subject,
         string path)
-    {
-        if (!SourceFormClassifier.TryClassify(subject.Catalogue.Layout, path, out var form))
-        {
-            return false;
-        }
-
-        if (subject.Kind == RouteMoveSubjectKind.Leaf)
-        {
-            return form == SourceDocumentForm.Markdown;
-        }
-
-        return form == subject.SelectedSource.Base.Form;
-    }
+        => subject.Kind == RouteMoveSubjectKind.Leaf
+            ? SourceFormClassifier.TryClassify(subject.Catalogue.Layout, path, out var form) && form == SourceDocumentForm.Markdown
+            : SourceFormClassifier.Matches(subject.Catalogue.Layout, path, subject.SelectedSource.Base.Form);
 
     private static SourceLogicalSource? FindParent(
         RouteMoveResolvedSubject subject,

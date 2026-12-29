@@ -114,7 +114,7 @@ internal sealed partial class RouteMovePostMoveObserver
                 && ExpectedDestinationId(layout, item) == candidate.SourceId));
 
     private static string? ExpectedDestinationId(WorkspaceLayout layout, RouteMoveSubjectItem item)
-        => item.SourceId is null ? null : SourceIdentity.DeriveId(layout, item.DestinationPath);
+        => item.SourceId is null ? null : SourceIdentity.DeriveMovedId(layout, item.SourceId, item.SourcePath, item.DestinationPath);
 
     private static string? ReadLifecycleMismatch(
         WorkspaceOwnershipRead expected,

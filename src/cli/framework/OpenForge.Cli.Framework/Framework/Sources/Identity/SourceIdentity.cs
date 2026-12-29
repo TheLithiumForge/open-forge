@@ -58,6 +58,11 @@ internal static class SourceIdentity
             : string.Join('/', directorySegments.Append(fileName));
     }
 
+    /// <summary>The ID that a moved source gets. A README that was its folder's catalogue stays the catalogue.</summary>
+    internal static string? DeriveMovedId(WorkspaceLayout layout, string? sourceId, string sourcePath, string destinationPath)
+        => DeriveId(layout, destinationPath, SourceFormClassifier.IsReadme(SourceLogicalPath.ReadFileName(sourcePath))
+            && sourceId == DeriveId(layout, sourcePath, SourceDocumentForm.ReadmeEntrypoint) ? SourceDocumentForm.ReadmeEntrypoint : null);
+
     internal static bool IsValidId(string? id)
     {
         if (id is null || id.StartsWith(SourceLogicalPath.AgentsRoot + "/", StringComparison.Ordinal) || id.Length == 0)

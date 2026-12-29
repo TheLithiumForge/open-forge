@@ -275,8 +275,8 @@ internal sealed partial class RouteMoveReferenceScanner(
         var expectedPath = input.MovedPaths.GetValueOrDefault(targetPath, targetPath);
         return new RouteMoveReferenceMeaning
         {
-            TargetId = facts.Target.Id is null ? null : Framework.Sources.Identity.SourceIdentity.DeriveId(
-                input.Request.Destination.Inventory.Subject.Catalogue.Layout, expectedPath),
+            TargetId = facts.Target.Id is not { } targetId ? null : Framework.Sources.Identity.SourceIdentity.DeriveMovedId(
+                input.Request.Destination.Inventory.Subject.Catalogue.Layout, targetId, targetPath, expectedPath),
             TargetPath = expectedPath,
             Layer = facts.Target.Layer,
             Resolution = facts.Target.Resolution,
