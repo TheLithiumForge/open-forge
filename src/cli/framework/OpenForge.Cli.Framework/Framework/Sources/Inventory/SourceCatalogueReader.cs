@@ -159,6 +159,13 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                 {
                     continue;
                 }
+
+                // Another repository inside a registered folder has its own owner, so none of its files are listed or changed.
+                if (ignored is not null && SourceIgnoredPaths.IsRepository(entry))
+                {
+                    state.Repositories.Add(canonicalPath);
+                    continue;
+                }
                 var recognized = SourceFormClassifier.TryClassify(state.Layout, canonicalPath, out var form);
                 if (recognized && SourceFormClassifier.IsEntrypoint(form) && name != catalogueName)
                     form = SourceDocumentForm.Markdown;
@@ -293,6 +300,8 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
         internal CliWorkspace Workspace => Layout.Workspace;
 
         internal PhysicalPathResolver Paths { get; }
+
+        internal List<string> Repositories { get; } = [];
 
         internal List<SourceCatalogueIssue> Issues { get; } = [];
 
@@ -462,7 +471,10 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                 candidates,
                 sources,
                 Issues.Concat(RootIssues),
-                isCancelled);
+                isCancelled)
+            {
+                Repositories = [.. Repositories.Order(StringComparer.Ordinal)],
+            };
         }
 
         private List<SourceLogicalSource> FormSources(IReadOnlyList<SourceCandidate> candidates)

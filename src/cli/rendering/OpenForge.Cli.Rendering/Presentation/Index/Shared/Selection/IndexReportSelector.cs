@@ -75,6 +75,7 @@ internal static class IndexReportSelector
                 Entrypoints = result.Entrypoints.Select(item => new IndexDataEntrypoint(item.Path, Outcome(item.Outcome))).ToArray(),
                 LeftOutTags = leftOutTags.Length > 0 ? leftOutTags : null,
                 LostFromLines = lostFromLines.Length > 0 ? lostFromLines : null,
+                LeftOutRepositories = result.Selection.Repositories is { Count: > 0 } repositories ? repositories : null,
                 Changes = regions.Where(region => region.ResultAction == IndexRegionAction.Update)
                     .Select(region => new IndexDataChange(region.Path, region.Before, region.After)
                     {

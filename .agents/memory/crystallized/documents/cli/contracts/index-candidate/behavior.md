@@ -93,8 +93,8 @@ An absent lock or absent records mean no privacy policy. An unreadable or invali
 existing lock blocks Index without effects. Validate recognized paths and records
 and recheck the exact lock under the workspace lease before writing. Index
 doesn't interpret general Gitignore rules for the context folder. Below a registered
-outside folder it leaves out what those rules name, as the
-[maintenance design](../../technical-designs/forgiving-maintenance.md) describes. Other local readers, including
+outside folder it leaves out what those rules name and every repository of its own,
+as the [maintenance design](../../technical-designs/forgiving-maintenance.md) describes. Other local readers, including
 Context, Find and References, still see private content.
 [Install configuration](../install/behavior.md#configuration-planning)
 sets up or restores the record.

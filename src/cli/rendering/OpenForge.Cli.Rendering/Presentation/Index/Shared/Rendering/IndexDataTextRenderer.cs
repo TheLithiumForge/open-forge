@@ -56,6 +56,9 @@ internal static class IndexDataTextRenderer
         foreach (var item in data.LostFromLines ?? [])
             builder.Append($"  {style.Subject(CliText.Escape(item.Path))}  ")
                 .Append(CliText.Escape(global::OpenForge.Cli.OutputText.Index.IndexWording.LostFromLine(item.Tags, item.ApplyTo, preview))).Append('\n');
+        foreach (var repository in data.LeftOutRepositories ?? [])
+            builder.Append($"  {style.Subject(CliText.Escape(repository))}  ")
+                .Append(global::OpenForge.Cli.OutputText.Index.IndexWording.LeftOutRepository()).Append('\n');
         if (data.NothingWritten && data.CurrentCount > 0)
             builder.Append("  ").Append(IndexWording.OtherCurrent(data.CurrentCount)).Append('\n');
         else if (selection.Detail >= CliDetail.Standard && selection.Detail < CliDetail.Full && data.CurrentCount > 0)

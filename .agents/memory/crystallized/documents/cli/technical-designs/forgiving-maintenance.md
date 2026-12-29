@@ -66,6 +66,8 @@ freshly resolves the resulting folder target through the ordinary resolver.
 
 A registered outside folder leaves out what the workspace's `.gitignore` files name below it, and every maintained folder leaves out `node_modules`. Such pages are never completed, listed or scaffolded. Registering a folder that is itself ignored still maintains its pages, because a person chose it. Other folders that start with a dot are ordinary folders.
 
+A folder below a registered folder that has its own `.git` folder or `.git` file is another repository, so it is left out the same way. Index names it once. The registered folder itself may be a repository.
+
 When an affected Loader or catalogue lacks the entire section, the shared navigation planner can append `## Entries`. It parses a copy first so an open code fence cannot hide the new heading. Index leaves ambiguous files unchanged and warns once per file. Repair checks missing sections as stale navigation and only rebuilds routes affected by the chosen repairs.
 
 Index and Repair use `Commands/Shared/RoutedMaintenance` for eligible metadata, missing chains and affected Entries. Route Init and Route Create share `Commands/Shared/RouteScaffolding` for entrypoint composition and intended membership. Init retains its explicit draft defaults and restoration rules.

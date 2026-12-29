@@ -15,6 +15,9 @@ internal sealed class SourceIgnoredPaths
 {
     internal const string DependencyFolder = "node_modules";
 
+    /// <summary>Whether the folder is a Git repository of its own. A submodule has a <c>.git</c> file instead of a folder.</summary>
+    internal static bool IsRepository(string physicalFolder) => Path.Exists(Path.Combine(physicalFolder, WorkspaceLayoutNames.GitMetadataDirectoryName));
+
     private readonly ImmutableArray<GitIgnoreRule> _rules;
 
     private SourceIgnoredPaths(ImmutableArray<GitIgnoreRule> rules) => _rules = rules;

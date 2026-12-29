@@ -96,6 +96,8 @@ internal sealed class IndexProjectionReader
         for (var index = 0; index < explicitSources.Length; index++)
         {
             var path = SourceReferenceParser.Parse(request.SourceReferences[index]).AttemptedPath;
+            if (path is not null && session.Catalogue.Repositories.FirstOrDefault(repository => path.StartsWith(repository + "/", StringComparison.Ordinal)) is { } foreign)
+                return Boundary(request, IndexFindingCode.InvalidSource, $"{foreign} is a Git repository of its own, so Index leaves {path} alone");
             if (path is not null && explicitSources[index].Source is { } resolved && resolved.Identity.CanonicalBasePath != path
                 && (SourceLogicalPath.IsOutsideSource(layout, path) || SourceLogicalPath.IsOutsideSource(layout, resolved.Identity.CanonicalBasePath)))
                 return Boundary(request, IndexFindingCode.SourceUnsafe, "The selected outside coordinate does not identify its retained source.");
@@ -182,6 +184,10 @@ internal sealed class IndexProjectionReader
             selection = new(selection.Selection, targets.DistinctBy(source => source.Identity.CanonicalBasePath).OrderBy(source => source.Identity.CanonicalBasePath, StringComparer.Ordinal), []);
         }
 
+        selection = new(selection.Selection with
+        {
+            Repositories = [.. session.Catalogue.Repositories.Where(path => roots.Any(root => path.StartsWith(SourceLogicalPath.ReadParent(root) + "/", StringComparison.Ordinal)))],
+        }, selection.Targets, []);
         var context = new IndexProjectionContext
         {
             Formation = formation,

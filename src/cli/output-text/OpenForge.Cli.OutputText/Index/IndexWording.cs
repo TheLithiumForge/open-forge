@@ -47,6 +47,7 @@ internal static class IndexWording
             .. applyTo.Count > 0 ? [$"applyTo: [{string.Join(", ", applyTo.Select(pattern => $"\"{pattern}\""))}]"] : Array.Empty<string>()];
         return $"its line {(preview ? "has" : "had")} {string.Join(" and ", lost)}, but the page's own metadata wins. To keep that, add {string.Join(" and ", add)}.";
     }
+    internal static string LeftOutRepository() => "a Git repository of its own, so its files stay as they are";
     internal static string Verify() => "Check the workspace after indexing.";
     internal static string ApplyPreview() => "Apply the checked plan.";
     // @OpenForgeText index.wording.cannot-index

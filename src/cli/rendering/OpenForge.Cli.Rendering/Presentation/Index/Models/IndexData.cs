@@ -21,6 +21,8 @@ internal sealed record IndexData
     public IReadOnlyList<IndexDataLeftOutTags>? LeftOutTags { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<IndexDataLostFromLine>? LostFromLines { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? LeftOutRepositories { get; init; }
     [JsonIgnore] internal IReadOnlyList<IndexDataRegion> TextRegions { get; init; } = [];
     [JsonIgnore] internal IndexRecovery Recovery { get; init; } = IndexRecovery.NotRequired;
     [JsonIgnore] public bool NothingWritten { get; init; }

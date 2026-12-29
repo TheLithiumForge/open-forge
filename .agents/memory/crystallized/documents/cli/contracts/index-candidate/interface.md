@@ -412,6 +412,14 @@ A page with its own metadata wins over its line. When that takes `#LoadNow`,
 | Preview | `<path>  its line has <what>, but the page's own metadata wins. To keep that, add <what to add>.`          |
 | Applied | `<path>  its line had <what>, but the page's own metadata wins. To keep that, add <what to add>.`          |
 
+### Repositories inside a registered folder
+
+A folder below a registered folder with its own `.git` folder or `.git` file
+belongs to another repository. Index lists, completes and creates nothing in it,
+and names it once: `<path>  a Git repository of its own, so its files stay as they are`.
+A person's line to a page in it stays. A registered folder that is itself a
+repository is maintained as usual, and the context folder is read as before.
+
 If the whole section is missing, append a blank separator, `## Entries` and
 the expected list at EOF. Report `Would add ## Entries` in preview and
 `Added ## Entries` after the write. If the parser can't identify one section
@@ -560,7 +568,8 @@ At every level, `metadata` and `entrypoints` follow the fields below in that
 order. See [Forgiving Maintenance](#forgiving-maintenance) for their contents.
 `leftOutTags: [ { path, tags } ]` comes after them when a written row leaves out
 a tag, and is absent otherwise. `lostFromLines: [ { path, tags, applyTo } ]` names what
-the page's own metadata takes from its line, and is absent when empty.
+the page's own metadata takes from its line, and `leftOutRepositories: [ path ]` the
+repositories inside registered folders. Both are absent when empty.
 
 | Level    | `data`                                                                                                          |
 | -------- | --------------------------------------------------------------------------------------------------------------- |

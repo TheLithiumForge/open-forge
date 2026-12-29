@@ -165,6 +165,33 @@ public sealed class IndexOwnListIntegrationTests
         Assert.DoesNotContain("Entry has no file", doctor.Output, StringComparison.Ordinal);
     }
 
+    [Theory(DisplayName = "A Git repository inside a registered folder is left alone and named once")]
+    [InlineData(false), InlineData(true)]
+    public async Task NestedRepositoryStaysAlone(bool submodule)
+    {
+        using var site = InstallOperationWorkspace.Create("nested-repository");
+        string[] pages = ["docs/library/README.md", "docs/library/deep/guide.md"];
+        foreach (var page in pages) site.WriteText(page, "# Library page\n");
+        site.WriteText("docs/page.md", "# Page\n");
+        site.WriteText(List, "# Docs\n\n## Entries\n\n- [Library guide](library/deep/guide.md)\n");
+        if (submodule) site.WriteText("docs/library/.git", "gitdir: ../../.git/modules/library\n");
+        else site.CreateDirectory("docs/library/.git");
+        await Execute(site, "install", "--automatic");
+        await Execute(site, "route", "include", "docs");
+
+        var index = await Execute(site, "index");
+        Assert.Equal(2, index.Split("docs/library ").Length);
+        Assert.Contains("docs/library  a Git repository of its own, so its files stay as they are", index, StringComparison.Ordinal);
+        await Execute(site, "doctor");
+        Assert.All(pages, page => Assert.Equal("# Library page\n", File.ReadAllText(site.Combine(page))));
+        Assert.False(File.Exists(site.Combine("docs/library/_library.md")));
+        var list = File.ReadAllText(site.Combine(List));
+        Assert.Contains("(page.md)", list, StringComparison.Ordinal);
+        Assert.Contains("- [Library guide](library/deep/guide.md)\n", list, StringComparison.Ordinal);
+        var direct = await CliHostCapture.RunAsync(["index", "./docs/library/README.md"], site.PhysicalPath);
+        Assert.Contains("docs/library is a Git repository of its own, so Index leaves docs/library/README.md alone", direct.Output + direct.Error, StringComparison.Ordinal);
+    }
+
     private static async Task<string> Execute(InstallOperationWorkspace site, params string[] arguments)
     {
         var result = await CliHostCapture.RunAsync(arguments, site.PhysicalPath);
