@@ -89,9 +89,10 @@ explicit operands. Exclude nested private entrypoints and overwrite metadata
 from reads for projection and never write the omitted files.
 
 An absent lock or absent records mean no privacy policy. An unreadable or invalid
-existing lock blocks Index without effects. Validate recognized paths and records
-and recheck the exact lock under the workspace lease before writing. Index
-doesn't interpret general Gitignore rules. Other local readers, including
+existing lock blocks Index without effects, and the message names the lock and
+says to restore it. Validate recognized paths and records and recheck the exact
+lock under the workspace lease before writing. Index doesn't interpret general
+Gitignore rules. Other local readers, including
 Context, Find and References, still see private content.
 [Install configuration](../install/behavior.md#configuration-planning)
 sets up or restores the record.

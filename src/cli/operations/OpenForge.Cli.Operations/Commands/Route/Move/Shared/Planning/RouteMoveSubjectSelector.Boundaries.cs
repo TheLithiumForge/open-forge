@@ -143,12 +143,13 @@ internal sealed partial class RouteMoveSubjectSelector
                 resolution.State,
                 "The source-reference state is not defined."),
         };
-        return Boundary(
+        return RouteMoveBoundary.Stop(
             formation,
             code,
             status,
             resolution.CanonicalPath ?? resolution.Value,
-            resolution.Cause ?? "The Route Move source could not be resolved.");
+            resolution.Cause ?? "The Route Move source could not be resolved.",
+            candidatePaths: resolution.Candidates.Select(candidate => candidate.Identity.CanonicalBasePath).Order(StringComparer.Ordinal).ToArray());
     }
 
     private static RouteMoveResultFormation FromRouteState(

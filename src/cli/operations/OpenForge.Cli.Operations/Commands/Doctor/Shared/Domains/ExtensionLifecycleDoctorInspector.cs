@@ -62,7 +62,8 @@ internal static class ExtensionLifecycleDoctorInspector
         ICollection<DoctorLimitation> limitations,
         ref DoctorCoverageState coverage)
     {
-        if (ExtensionLifecycleOperationalContributor.ReadOwnershipObservation(view.Ownership) is { } cause)
+        // The Framework check already names a record that cannot be read.
+        if (!view.Ownership.IsUnreadable && ExtensionLifecycleOperationalContributor.ReadOwnershipObservation(view.Ownership) is { } cause)
         {
             findings.Add(Create(
                 DoctorDomainSupport.Information(DoctorFindingKind.ExtensionOwnershipObservation, cause),

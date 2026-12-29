@@ -43,7 +43,7 @@ internal static class StatusFindingVocabulary
         Finding(StatusFindingCode.RecoveryFinalUnsupported, "recovery-final-unsupported", CliSemanticStatus.Incomplete),
         Finding(StatusFindingCode.RecoveryFinalUnavailable, "recovery-final-unavailable", CliSemanticStatus.Incomplete),
         Finding(StatusFindingCode.RecoveryCatalogueUnavailable, "recovery-catalogue-unavailable", CliSemanticStatus.Incomplete),
-        Finding(StatusFindingCode.LibraryRecordMalformed, "library-record-malformed", CliSemanticStatus.Blocked),
+        Finding(StatusFindingCode.LibraryRecordMalformed, "library-record-malformed", CliSemanticStatus.Incomplete),
         Finding(StatusFindingCode.LibraryRecordUnavailable, "library-record-unavailable", CliSemanticStatus.Incomplete),
         Finding(StatusFindingCode.LibraryOwnershipObservation, "library-ownership-observation", CliSemanticStatus.Complete),
         Finding(StatusFindingCode.LibrarySourceRootInvalid, "library-source-root-invalid", CliSemanticStatus.Blocked),
@@ -57,6 +57,7 @@ internal static class StatusFindingVocabulary
         Finding(StatusFindingCode.OperationFailed, "operation-failed", CliSemanticStatus.Failed),
         Finding(StatusFindingCode.Interrupted, "interrupted", CliSemanticStatus.Interrupted),
         Finding(StatusFindingCode.GeneratedNavigationMetadataInvalid, "generated-navigation-metadata-invalid", CliSemanticStatus.Attention),
+        Finding(StatusFindingCode.OwnershipRecordUnreadable, "ownership-record-unreadable", CliSemanticStatus.Incomplete),
     ];
 
     internal static string ReadMachineName(StatusFindingCode code) => Read(code).MachineName;

@@ -13,34 +13,47 @@ namespace OpenForge.Cli.Core.Framework.Sources.References;
 
 internal static class SourceCommentSourceReader
 {
+    // A larger text file is data rather than code or documentation, and reading it only to look for comments costs memory.
+    internal const int MaximumMegabytes = 5;
+    private const long MaximumBytes = MaximumMegabytes * 1024L * 1024L;
+    private const int BinaryProbeBytes = 8000;
+
     internal static async ValueTask<SourceCommentScan> ReadAsync(SourceReadSession session, CancellationToken token,
         IReadOnlyDictionary<string, string>? retainedText = null, SourceCommentFileListRead? listFiles = null)
     {
         var sources = new List<SourceLogicalSource>();
         var documents = new Dictionary<string, MarkdownDocumentFacts>(StringComparer.Ordinal);
         var textFiles = new Dictionary<string, string>(StringComparer.Ordinal);
+        var skippedFiles = new List<SourceCommentSkippedFile>();
         var root = session.Catalogue.Workspace.LexicalRoot;
+        var physicalRoot = session.Catalogue.Workspace.PhysicalRoot;
         IReadOnlyList<string> paths = [];
         var complete = false;
         if (listFiles is null) (paths, complete) = Walk(root, token);
         else if (await listFiles(root, token).ConfigureAwait(false) is { } listed) (paths, complete) = (listed, true);
         token.ThrowIfCancellationRequested();
-        foreach (var path in paths.Order(StringComparer.Ordinal))
+        // Git lists a file with merge conflicts once for each conflicting version.
+        foreach (var path in paths.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
         {
             token.ThrowIfCancellationRequested();
             if (session.Catalogue.FindByPath(path) is not null || !SourceWorkspaceRelativePath.IsCanonical(path)) continue;
-            var layer = new SourceLayer(path, Path.Combine(root, path.Replace('/', Path.DirectorySeparatorChar)),
+            var layer = new SourceLayer(path, Path.Combine(physicalRoot, path.Replace('/', Path.DirectorySeparatorChar)),
                 SourceDocumentForm.Markdown, SourceLayerKind.Base);
             var text = retainedText?.GetValueOrDefault(path);
             if (text is null)
             {
+                if (IsLargerThanLimit(layer.PhysicalPath))
+                {
+                    if (!StartsLikeBinary(layer.PhysicalPath))
+                        skippedFiles.Add(new(path, $"{path} is larger than {MaximumMegabytes} MB, so its comment links were not checked."));
+                    continue;
+                }
                 var read = await session.DocumentReader.ReadAsync(layer, token).ConfigureAwait(false);
-                if (read.Read?.State == FileReadState.Cancelled) token.ThrowIfCancellationRequested();
+                token.ThrowIfCancellationRequested();
                 if (read.Read is not { State: FileReadState.Complete, Value: { } currentText })
                 {
-                    // A listed file deleted from disk, an external link or the CLI's runtime folder holds no comment links.
-                    if (read.Verification.State is not (SourceLayerVerificationState.Missing or SourceLayerVerificationState.Unsafe)
-                        && read.Read?.State is not FileReadState.InvalidEncoding) complete = false;
+                    if (CouldHoldCommentLinks(read))
+                        skippedFiles.Add(new(path, $"{path} could not be read, so its comment links were not checked."));
                     continue;
                 }
                 text = currentText;
@@ -56,7 +69,32 @@ internal static class SourceCommentSourceReader
             documents.Add(path, document);
         }
         return new SourceCommentScan(sources.OrderBy(source => source.Base.CanonicalPath, StringComparer.Ordinal).ToArray(), documents, complete)
-        { TextFiles = textFiles };
+        { TextFiles = textFiles, SkippedFiles = skippedFiles };
+    }
+
+    // A file deleted from disk, one outside the workspace, the CLI's runtime folder and text in another encoding hold no
+    // comment links. A link to another place inside the workspace is searched there, under its own path.
+    private static bool CouldHoldCommentLinks(SourceDocumentReadResult result)
+        => result.Verification.State is not (SourceLayerVerificationState.Missing or SourceLayerVerificationState.Unsafe or SourceLayerVerificationState.Changed)
+            && result.Read?.State is not (FileReadState.Missing or FileReadState.InvalidEncoding);
+
+    private static bool IsLargerThanLimit(string physicalPath)
+        => new FileInfo(physicalPath) is { Exists: true, Length: > MaximumBytes };
+
+    // Git's own rule: a file with a zero byte near its start is binary, so it has no comments to miss.
+    private static bool StartsLikeBinary(string physicalPath)
+    {
+        try
+        {
+            using var stream = new FileStream(physicalPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            Span<byte> start = stackalloc byte[BinaryProbeBytes];
+            var length = stream.ReadAtLeast(start, start.Length, throwOnEndOfStream: false);
+            return start[..length].Contains((byte)0);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     // Without a workspace file list, every file outside .git is a candidate.
@@ -92,7 +130,7 @@ internal static class SourceCommentSourceReader
         return new SourceReadSession(new SourceCatalogue(catalogue.Layout, catalogue.Candidates,
             catalogue.Sources.Concat(scan.Sources), catalogue.Issues, catalogue.IsCancelled, catalogue.Aliases, catalogue.IncludedRows),
             session.DocumentReader, session.DefaultSelectionScopes)
-        { CommentScanComplete = scan.Complete };
+        { CommentScanComplete = scan.Complete, SkippedCommentFiles = scan.SkippedFiles };
     }
 
     internal static SourceLogicalSource? ReadExactSource(SourceReadSession session, string path)

@@ -2,6 +2,6 @@ Cannot search: --include missing/source is not a source ID or a path under .agen
 Workspace: <workspace>
   Error  missing/source  Invalid selector [find.invalid-selector]
          --include missing/source is not a source ID or a path under .agents.
-1 errors.
+1 error.
   List source IDs and exact paths, then rerun Find.
 Next: open-forge route list --depth=all

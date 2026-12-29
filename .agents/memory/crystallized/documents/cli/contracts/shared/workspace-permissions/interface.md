@@ -76,8 +76,8 @@ existing shared envelope, statuses and exits. Its members are:
 `approved` means this invocation received explicit interactive approval. Once
 has action `none` and outcome `not-requested`; it never claims a persisted grant.
 Only a verified receipt supports saying an interactive grant was saved. The
-separate explicit `--allow-path` authored edit precedes permission observation;
-its granted paths are observed as settings on this and later runs.
+paths of an explicit `--allow-path` count as granted while the plan is checked.
+They are saved [when the operation is applied](behavior.md#order-of-checks-and-writes).
 
 `not-required` means the operation needs no external grant. A boundary before
 permission evaluation uses `not-evaluated`, action `none` and outcome

@@ -1,0 +1,39 @@
+Would record the observations-and-handoffs Extension without its files, because memory/emerging, memory/working, Templates are left out.
+Workspace: <workspace>
+  Info  .agents/memory/emerging/observations/_observations.md  Extension path is excluded [extension-install.path-excluded]
+         '.agents/memory/emerging/observations/_observations.md' is excluded by workspace removal settings. Edit .agents/open-forge.json to restore it before installing this file
+         Remove the matching path from removedCategories, removedFiles, or removedDirectories in .agents/open-forge.json, then rerun extension install.
+         Workspace removal settings exclude this payload path.
+  Info  .agents/memory/working/handoffs/_handoffs.md  Extension path is excluded [extension-install.path-excluded]
+         '.agents/memory/working/handoffs/_handoffs.md' is excluded by workspace removal settings. Edit .agents/open-forge.json to restore it before installing this file
+         Remove the matching path from removedCategories, removedFiles, or removedDirectories in .agents/open-forge.json, then rerun extension install.
+         Workspace removal settings exclude this payload path.
+  Info  .agents/templates/observations-and-handoffs/_observations-and-handoffs.md  Extension path is excluded [extension-install.path-excluded]
+         '.agents/templates/observations-and-handoffs/_observations-and-handoffs.md' is excluded by workspace removal settings. Edit .agents/open-forge.json to restore it before installing this file
+         Remove the matching path from removedCategories, removedFiles, or removedDirectories in .agents/open-forge.json, then rerun extension install.
+         Workspace removal settings exclude this payload path.
+  Info  .agents/templates/observations-and-handoffs/handoff.md  Extension path is excluded [extension-install.path-excluded]
+         '.agents/templates/observations-and-handoffs/handoff.md' is excluded by workspace removal settings. Edit .agents/open-forge.json to restore it before installing this file
+         Remove the matching path from removedCategories, removedFiles, or removedDirectories in .agents/open-forge.json, then rerun extension install.
+         Workspace removal settings exclude this payload path.
+  Info  .agents/templates/observations-and-handoffs/observation.md  Extension path is excluded [extension-install.path-excluded]
+         '.agents/templates/observations-and-handoffs/observation.md' is excluded by workspace removal settings. Edit .agents/open-forge.json to restore it before installing this file
+         Remove the matching path from removedCategories, removedFiles, or removedDirectories in .agents/open-forge.json, then rerun extension install.
+         Workspace removal settings exclude this payload path.
+  All 5 package files from observations-and-handoffs would be skipped.
+  Source: embedded catalogue (embedded)
+  .agents/open-forge.lock.json  ownership record would be updated
+  Entries sections unchanged: .agents/directives/_directives.md,
+  .agents/loader.md, .agents/memory/_memory.md,
+  .agents/memory/crystallized/_crystallized.md
+  Permission evaluation: decision not-required; required 0; missing 0; saved no
+  Framework fingerprint:
+  <sha256>
+  Verification: targets planned; Entries planned; Extension record planned;
+  Framework record planned
+  Recovery: not-created.
+To add its files, restore memory/emerging, memory/working, Templates and update the package:
+  open-forge route init memory/emerging --framework --dry-run
+  open-forge route init memory/working --framework --dry-run
+  open-forge route init templates --framework --dry-run
+  open-forge extension update observations-and-handoffs --dry-run

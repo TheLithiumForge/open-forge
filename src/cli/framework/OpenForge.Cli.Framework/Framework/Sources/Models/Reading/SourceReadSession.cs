@@ -1,5 +1,6 @@
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
+using OpenForge.Cli.Core.Framework.Sources.Models.References;
 using OpenForge.Cli.Core.Framework.Sources.Reading;
 
 namespace OpenForge.Cli.Core.Framework.Sources.Models.Reading;
@@ -26,6 +27,8 @@ internal sealed record SourceReadSession
     internal SourceDocumentReader DocumentReader { get; }
 
     internal bool CommentScanComplete { get; init; } = true;
+
+    internal IReadOnlyList<SourceCommentSkippedFile> SkippedCommentFiles { get; init; } = [];
 
     internal IReadOnlyList<SourceCatalogueSelectionScope> DefaultSelectionScopes { get; }
 }

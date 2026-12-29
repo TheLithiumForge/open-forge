@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 3,
+  "command": "doctor",
+  "status": "completed-with-warnings",
+  "detail": "debug",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "current-directory"
+  },
+  "summary": {
+    "headline": "No errors. 4 warnings were recorded.",
+    "kind": "warnings"
+  },
+  "findings": [
+    {
+      "severity": "warning",
+      "code": "framework.managed-changed",
+      "title": "Framework file changed",
+      "message": ".agents/README.md changed since it was installed.",
+      "subject": {
+        "kind": "file",
+        "path": ".agents/README.md",
+        "id": null,
+        "location": null
+      },
+      "category": "Framework files",
+      "resolution": "targeted-operation",
+      "actions": [
+        {
+          "kind": "command",
+          "command": "open-forge update",
+          "reason": "Update owns Framework managed-target reconciliation."
+        }
+      ],
+      "candidates": [],
+      "evidence": [
+        {
+          "label": "expected",
+          "value": "da67ff4228020ac03be3e151d4e750e6d4f1bad87798172375c6ea5616880110"
+        },
+        {
+          "label": "actual",
+          "value": "120cb759afe186c20a3c25a75f08301ff47c689988c385848dd976faca4c2daa"
+        }
+      ],
+      "provenance": {
+        "source": "Framework installation record",
+        "path": ".agents/README.md",
+        "location": null
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "extension.managed-changed",
+      "title": "Extension file changed",
+      "message": ".agents/templates/observations-and-handoffs/handoff.md changed since it was installed by observations-and-handoffs.",
+      "subject": {
+        "kind": "file",
+        "path": ".agents/templates/observations-and-handoffs/handoff.md",
+        "id": "observations-and-handoffs",
+        "location": null
+      },
+      "category": "Extensions",
+      "resolution": "targeted-operation",
+      "actions": [
+        {
+          "kind": "command",
+          "command": "open-forge extension update observations-and-handoffs",
+          "reason": "Extension update owns managed-target reconciliation."
+        }
+      ],
+      "candidates": [],
+      "evidence": [
+        {
+          "label": "expected",
+          "value": "0f75be5e874653b23726a5e69ea89a6ec2fe886b8e74bd1dc8bd989b48a85f21"
+        },
+        {
+          "label": "actual",
+          "value": "4b8fe824b6f869a3d675919ead4a99166fae49ae0739ed1b581328b53bf2ce32"
+        }
+      ],
+      "provenance": {
+        "source": "Extension installation record",
+        "path": ".agents/templates/observations-and-handoffs/handoff.md",
+        "location": null
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "framework.partial-lifecycle",
+      "title": "Framework files do not all match this CLI",
+      "message": "Some Framework files match the version in this CLI and others do not.",
+      "subject": {
+        "kind": "file",
+        "path": null,
+        "id": "Framework files",
+        "location": null
+      },
+      "category": "Framework files",
+      "resolution": "blocked-repair",
+      "actions": [
+        {
+          "kind": "command",
+          "command": "open-forge update",
+          "reason": "Reconcile the Framework files."
+        }
+      ],
+      "candidates": [],
+      "evidence": [
+        {
+          "label": "state",
+          "value": "incomplete"
+        }
+      ],
+      "provenance": {
+        "source": "Framework installation record",
+        "path": null,
+        "location": null
+      }
+    },
+    {
+      "severity": "warning",
+      "code": "extension.partial-lifecycle",
+      "title": "Extension files do not all match their packages",
+      "message": "Some installed Extension files match their packages and others do not.",
+      "subject": {
+        "kind": "identifier",
+        "path": null,
+        "id": "installed Extensions",
+        "location": null
+      },
+      "category": "Extensions",
+      "resolution": "blocked-repair",
+      "actions": [
+        {
+          "kind": "command",
+          "command": "open-forge extension update --all",
+          "reason": "Reconcile the Extension files."
+        }
+      ],
+      "candidates": [],
+      "evidence": [
+        {
+          "label": "state",
+          "value": "incomplete"
+        }
+      ],
+      "provenance": {
+        "source": "Extension installation record",
+        "path": null,
+        "location": null
+      }
+    }
+  ],
+  "effects": [],
+  "counts": {
+    "checks": 6,
+    "checksComplete": 6,
+    "errors": 0,
+    "warnings": 4,
+    "infos": 0,
+    "linksChecked": 52,
+    "linksValid": 51,
+    "externalLinksNotChecked": 1,
+    "imageLinks": 0,
+    "routesChecked": 22,
+    "frameworkFiles": 32,
+    "extensionsInstalled": 1,
+    "librariesRegistered": 0
+  },
+  "limitations": [],
+  "data": {
+    "recoveryStores": [
+      {
+        "kind": "workspace",
+        "path": "<workspace-recovery-store>",
+        "coverage": "complete",
+        "candidates": [],
+        "cause": null
+      },
+      {
+        "kind": "legacy",
+        "path": "<legacy-recovery-store>",
+        "coverage": "complete",
+        "candidates": [],
+        "cause": null
+      }
+    ],
+    "categories": [
+      {
+        "name": "Workspace",
+        "coverage": "complete",
+        "counts": {
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0
+        },
+        "limitations": [],
+        "lanes": {
+          "safeExact": 0,
+          "guidedChoice": 0,
+          "targetedOperation": 0,
+          "manualDecision": 0,
+          "blockedRepair": 0
+        }
+      },
+      {
+        "name": "Recovery data",
+        "coverage": "complete",
+        "counts": {
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0
+        },
+        "limitations": [],
+        "lanes": {
+          "safeExact": 0,
+          "guidedChoice": 0,
+          "targetedOperation": 0,
+          "manualDecision": 0,
+          "blockedRepair": 0
+        }
+      },
+      {
+        "name": "Routes and Entries",
+        "coverage": "complete",
+        "counts": {
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0
+        },
+        "limitations": [],
+        "lanes": {
+          "safeExact": 0,
+          "guidedChoice": 0,
+          "targetedOperation": 0,
+          "manualDecision": 0,
+          "blockedRepair": 0
+        }
+      },
+      {
+        "name": "Links",
+        "coverage": "complete",
+        "counts": {
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0
+        },
+        "limitations": [],
+        "lanes": {
+          "safeExact": 0,
+          "guidedChoice": 0,
+          "targetedOperation": 0,
+          "manualDecision": 0,
+          "blockedRepair": 0
+        }
+      },
+      {
+        "name": "Framework files",
+        "coverage": "complete",
+        "counts": {
+          "errors": 0,
+          "warnings": 2,
+          "infos": 0
+        },
+        "limitations": [],
+        "lanes": {
+          "safeExact": 0,
+          "guidedChoice": 0,
+          "targetedOperation": 1,
+          "manualDecision": 0,
+          "blockedRepair": 1
+        }
+      },
+      {
+        "name": "Extensions",
+        "coverage": "complete",
+        "counts": {
+          "errors": 0,
+          "warnings": 2,
+          "infos": 0
+        },
+        "limitations": [],
+        "lanes": {
+          "safeExact": 0,
+          "guidedChoice": 0,
+          "targetedOperation": 1,
+          "manualDecision": 0,
+          "blockedRepair": 1
+        }
+      }
+    ]
+  },
+  "recovery": null,
+  "next": {
+    "kind": "command",
+    "command": "open-forge update",
+    "reason": "Reconcile the Framework files."
+  }
+}

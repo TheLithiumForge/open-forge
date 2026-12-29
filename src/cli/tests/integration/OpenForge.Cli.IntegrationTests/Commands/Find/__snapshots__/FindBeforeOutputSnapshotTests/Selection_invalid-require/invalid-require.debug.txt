@@ -1,6 +1,6 @@
 Cannot search: Invalid --require value: invalid. Use all or any.
 Workspace: <workspace>
   Error  find  Invalid input [find.invalid-input]
-1 errors.
+1 error.
   Correct the named Find input, then rerun the request.
 Next: open-forge find --help

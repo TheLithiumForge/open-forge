@@ -154,6 +154,8 @@ internal sealed record LocalReferenceDoctorView(
 
     internal IReadOnlyList<(string Key, string Path)> MissingLinkScopeEntries { get; init; } = [];
 
+    internal IReadOnlyList<SourceCommentSkippedFile> SkippedCommentFiles { get; init; } = [];
+
     internal IReadOnlyDictionary<string, MarkdownDocumentFacts> Documents { get; init; }
         = new Dictionary<string, MarkdownDocumentFacts>(StringComparer.Ordinal);
 }

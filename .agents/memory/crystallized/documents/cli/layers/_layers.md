@@ -115,7 +115,8 @@ and synthetic reports:
 2. `debug` stdout equals `full` stdout; diagnostics are stderr-only.
 3. Errors precede warnings, which precede infos in text and JSON findings.
 4. Text and JSON at the same level list the same finding and effect identities in
-   the same order.
+   the same order. Doctor's minimal text also lists warnings that its minimal
+   JSON only counts.
 5. Human primary text has no `Status:` or `Selected by:` line, no bare
    internal omission label, and no retired planning heading.
 6. Text contains no JSON escaping outside the escaper's own visible sequences.

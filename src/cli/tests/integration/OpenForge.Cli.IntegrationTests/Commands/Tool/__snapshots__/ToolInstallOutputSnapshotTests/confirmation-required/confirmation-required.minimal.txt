@@ -14,4 +14,4 @@ Open Forge will run these commands to install CodeGraph:
 Then Open Forge will make these changes:
   codegraph.json           Keep archived Open Forge memory out of the graph
   .agents/open-forge.json  Add codegraph to this project's tools
-1 errors.
+1 error.

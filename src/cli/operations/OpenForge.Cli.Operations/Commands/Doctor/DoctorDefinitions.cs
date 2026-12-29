@@ -92,6 +92,7 @@ internal static class DoctorDefinitions
             DoctorFindingKind.ReferenceTargetAlias => "reference.target-alias",
             DoctorFindingKind.ReferenceTargetUnreadable => "reference.target-unreadable",
             DoctorFindingKind.ReferenceTargetUnsupported => "reference.target-unsupported",
+            DoctorFindingKind.ReferenceFileSkipped => "reference.file-skipped",
             DoctorFindingKind.ReferenceSameTargetPath => "reference.same-target-path",
             DoctorFindingKind.ReferenceSameTargetCase => "reference.same-target-case",
             DoctorFindingKind.ReferenceSameTargetEncoding => "reference.same-target-encoding",

@@ -18,4 +18,4 @@ Open Forge ran these commands for CodeGraph:
 Open Forge didn't make these changes:
   codegraph.json           Keep archived Open Forge memory out of the graph  (not started)
   .agents/open-forge.json  Add codegraph to this project's tools  (not started)
-1 errors.
+1 error.

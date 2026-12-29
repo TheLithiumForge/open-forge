@@ -98,7 +98,7 @@ internal sealed class RouteInitPlanningInspector
         {
             if (request.Scaffold == RouteInitScaffold.Framework)
                 return Stopped(RouteInitFindingCode.FrameworkAlignmentBlocked,
-                    "Framework scaffolding requires a primary Framework destination.", incomplete: false, requestedTarget);
+                    "The Framework has scaffolds only for its own context folder. Leave out --framework to create this route.", incomplete: false, requestedTarget);
             try
             {
                 RouteInitCurrentStateReader.RequireOutsidePhysicalTarget(layoutRead, selectedPath, cancellationToken);

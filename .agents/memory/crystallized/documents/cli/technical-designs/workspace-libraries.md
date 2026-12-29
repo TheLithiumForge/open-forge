@@ -214,8 +214,11 @@ verified recovery before either Create or Replace, before content effects.
 
 Attach requires a new ID and complete inventory. Sync compares complete current
 source suffixes with the recorded set, preserving both recorded roots. Detach
-requires exact registered links without source enumeration. Missing, changed,
-unsafe or unverifiable retired/Detach links block the complete request.
+removes only exact registered links without source enumeration. For Sync, a missing,
+changed, unsafe or unverifiable retired link blocks the complete request. Detach
+keeps a missing leaf or a changed ordinary file as a warning and removes the other
+exact links. Any other changed, unsafe or unverifiable link blocks the complete
+Detach request.
 Unregistered occupants are never adopted. Multiple Libraries can share real
 parents but cannot own one leaf.
 

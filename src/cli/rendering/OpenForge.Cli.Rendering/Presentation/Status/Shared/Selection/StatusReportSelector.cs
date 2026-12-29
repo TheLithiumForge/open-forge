@@ -122,6 +122,9 @@ internal static class StatusReportSelector
                 LinksState = record.Counts.Current.State,
             }).ToArray();
 
+        var recordUnknown = result.Findings.Any(finding => finding.Code == StatusFindingCode.OwnershipRecordUnreadable);
+        var librariesUnknown = recordUnknown || result.Findings.Any(finding =>
+            finding.Code is StatusFindingCode.LibraryRecordMalformed or StatusFindingCode.LibraryRecordUnavailable);
         return new StatusData
         {
             Layout = result.Layout,
@@ -172,8 +175,8 @@ internal static class StatusReportSelector
                         }).ToArray(),
                     }).ToArray() : null,
             },
-            Extensions = extensions,
-            Libraries = libraries,
+            Extensions = recordUnknown ? null : extensions,
+            Libraries = librariesUnknown ? null : libraries,
             TextFacts = new StatusDataTextFacts
             {
                 CustomMainRoot = result.Layout?.MainRoot,
@@ -199,7 +202,7 @@ internal static class StatusReportSelector
                     Removed = facts.Structure.RootCategories.Removed.ToArray(),
                 },
             } : null,
-            FrameworkFiles = includeFull ? facts.Lifecycle.Framework.Targets
+            FrameworkFiles = includeFull && !recordUnknown ? facts.Lifecycle.Framework.Targets
                 .Where(target => target.Kind != StatusManagedTargetKind.GeneratedRegion)
                 .OrderBy(target => target.Path, StringComparer.Ordinal)
                 .Select(target => new StatusDataFrameworkFile
@@ -296,7 +299,12 @@ internal static class StatusReportSelector
     private static StatusIntegerValue AvailableEntries(
         StatusStructure structure,
         StatusGeneratedNavigationState state = StatusGeneratedNavigationState.Current)
-        => structure.RootCategories.Count.State switch
+    {
+        // When no section could be checked, a zero would claim a result nobody has.
+        if (structure.GeneratedNavigation is { Count: > 0 } sections
+            && sections.All(target => target.State == StatusGeneratedNavigationState.Unavailable))
+            return new StatusIntegerValue(StatusValueState.Unavailable, null);
+        return structure.RootCategories.Count.State switch
         {
             StatusValueState.Available => new StatusIntegerValue(
                 StatusValueState.Available,
@@ -306,6 +314,7 @@ internal static class StatusReportSelector
             _ => throw new ArgumentOutOfRangeException(nameof(structure), structure.RootCategories.Count.State,
                 "The root-category count state is not defined."),
         };
+    }
 
     private static StatusIntegerValue AvailableFramework(
         StatusLifecycle lifecycle,
@@ -393,41 +402,41 @@ internal static class StatusReportSelector
             Count("rootCategories", global::OpenForge.Cli.OutputText.Status.StatusText.LabelRootCategories(), structure.RootCategories.Count,
                 UnavailableReason(result, StatusFindingCode.RootCategoriesUnavailable)),
             Count("entriesSectionsCurrent", global::OpenForge.Cli.OutputText.Status.StatusText.LabelCurrentEntriesSections(), AvailableEntries(structure),
-                UnavailableReason(result, StatusFindingCode.RootCategoriesUnavailable,
+                UnavailableReason(result, StatusFindingCode.OwnershipRecordUnreadable, StatusFindingCode.RootCategoriesUnavailable,
                     StatusFindingCode.ContextInventoryIncomplete)),
             Count("entriesSectionsStale", global::OpenForge.Cli.OutputText.Status.StatusText.LabelStaleEntriesSections(), AvailableEntries(structure, StatusGeneratedNavigationState.Changed),
-                UnavailableReason(result, StatusFindingCode.RootCategoriesUnavailable,
+                UnavailableReason(result, StatusFindingCode.OwnershipRecordUnreadable, StatusFindingCode.RootCategoriesUnavailable,
                     StatusFindingCode.ContextInventoryIncomplete)),
             Count("entriesSectionsMissing", global::OpenForge.Cli.OutputText.Status.StatusText.LabelMissingEntriesSections(), AvailableEntries(structure, StatusGeneratedNavigationState.Missing),
-                UnavailableReason(result, StatusFindingCode.RootCategoriesUnavailable,
+                UnavailableReason(result, StatusFindingCode.OwnershipRecordUnreadable, StatusFindingCode.RootCategoriesUnavailable,
                     StatusFindingCode.ContextInventoryIncomplete)),
             Count("frameworkFilesCurrent", global::OpenForge.Cli.OutputText.Status.StatusText.LabelCurrentFrameworkFiles(), AvailableFramework(lifecycle, StatusTargetState.Current),
-                UnavailableReason(result, StatusFindingCode.FrameworkLifecycleUntrusted,
+                UnavailableReason(result, StatusFindingCode.OwnershipRecordUnreadable, StatusFindingCode.FrameworkLifecycleUntrusted,
                     StatusFindingCode.FrameworkLifecycleIncomplete,
                     StatusFindingCode.FrameworkLifecycleBlocked)),
             Count("frameworkFilesChanged", global::OpenForge.Cli.OutputText.Status.StatusText.LabelChangedFrameworkFiles(), AvailableFramework(lifecycle, StatusTargetState.Changed),
-                UnavailableReason(result, StatusFindingCode.FrameworkLifecycleUntrusted,
+                UnavailableReason(result, StatusFindingCode.OwnershipRecordUnreadable, StatusFindingCode.FrameworkLifecycleUntrusted,
                     StatusFindingCode.FrameworkLifecycleIncomplete,
                     StatusFindingCode.FrameworkLifecycleBlocked)),
             Count("frameworkFilesMissing", global::OpenForge.Cli.OutputText.Status.StatusText.LabelMissingFrameworkFiles(), AvailableFramework(lifecycle, StatusTargetState.Missing),
-                UnavailableReason(result, StatusFindingCode.FrameworkLifecycleUntrusted,
+                UnavailableReason(result, StatusFindingCode.OwnershipRecordUnreadable, StatusFindingCode.FrameworkLifecycleUntrusted,
                     StatusFindingCode.FrameworkLifecycleIncomplete,
                     StatusFindingCode.FrameworkLifecycleBlocked)),
             Count("extensionsInstalled", global::OpenForge.Cli.OutputText.Shared.SharedText.LabelInstalledExtensions(), InstalledCount(lifecycle.Extensions),
-                UnavailableReason(result, StatusFindingCode.ExtensionLifecycleUntrusted,
+                UnavailableReason(result, StatusFindingCode.OwnershipRecordUnreadable, StatusFindingCode.ExtensionLifecycleUntrusted,
                     StatusFindingCode.ExtensionLifecycleIncomplete,
                     StatusFindingCode.ExtensionLifecycleBlocked)),
             Count("librariesRegistered", global::OpenForge.Cli.OutputText.Status.StatusText.LabelRegisteredLibraries(), libraries.Counts.Registered,
-                UnavailableReason(result, StatusFindingCode.LibraryRecordUnavailable,
+                UnavailableReason(result, StatusFindingCode.OwnershipRecordUnreadable, StatusFindingCode.LibraryRecordUnavailable,
                     StatusFindingCode.LibraryRecordMalformed)),
             Count("libraryLinksCurrent", global::OpenForge.Cli.OutputText.Status.StatusText.LabelCurrentLibraryLinks(), libraries.Counts.Current,
-                UnavailableReason(result, StatusFindingCode.LibraryRecordUnavailable,
+                UnavailableReason(result, StatusFindingCode.OwnershipRecordUnreadable, StatusFindingCode.LibraryRecordUnavailable,
                     StatusFindingCode.LibraryRecordMalformed)),
             Count("libraryLinksMissing", global::OpenForge.Cli.OutputText.Status.StatusText.LabelMissingLibraryLinks(), libraries.Counts.Missing,
-                UnavailableReason(result, StatusFindingCode.LibraryRecordUnavailable,
+                UnavailableReason(result, StatusFindingCode.OwnershipRecordUnreadable, StatusFindingCode.LibraryRecordUnavailable,
                     StatusFindingCode.LibraryRecordMalformed)),
             Count("libraryLinksChanged", global::OpenForge.Cli.OutputText.Status.StatusText.LabelChangedLibraryLinks(), libraries.Counts.Changed,
-                UnavailableReason(result, StatusFindingCode.LibraryRecordUnavailable,
+                UnavailableReason(result, StatusFindingCode.OwnershipRecordUnreadable, StatusFindingCode.LibraryRecordUnavailable,
                     StatusFindingCode.LibraryRecordMalformed)),
             Count("recoveryBundles", global::OpenForge.Cli.OutputText.Shared.SharedText.LabelRecoveryBundles(), recovery.VerifiedFinals,
                 UnavailableReason(result, StatusFindingCode.RecoveryCatalogueUnavailable)),
@@ -465,7 +474,8 @@ internal static class StatusReportSelector
         params StatusFindingCode[] codes)
         => result.Findings
             .Where(finding => codes.Contains(finding.Code) && finding.Cause.Length > 0)
-            .Select(finding => finding.Cause)
+            .Select(finding => finding.Code == StatusFindingCode.OwnershipRecordUnreadable
+                ? CliFindingWording.PlainCause(finding.Cause) : finding.Cause)
             .FirstOrDefault();
 
     private static CliFinding Finding(StatusResult result, StatusFinding finding)
@@ -523,6 +533,8 @@ internal static class StatusReportSelector
                 => StatusWording.GeneratedNavigation(finding.Code, subject),
             StatusFindingCode.GeneratedNavigationMetadataInvalid
                 => StatusWording.GeneratedNavigationMetadataInvalid(subject, finding.Cause),
+            StatusFindingCode.OwnershipRecordUnreadable
+                => global::OpenForge.Cli.OutputText.Status.StatusWording.OwnershipRecordUnreadable(subject, CliFindingWording.PlainCause(finding.Cause)),
             StatusFindingCode.FrameworkOwnershipObservation => StatusWording.FrameworkOwnership(),
             StatusFindingCode.ExtensionOwnershipObservation => StatusWording.ExtensionOwnership(),
             StatusFindingCode.LibraryOwnershipObservation => StatusWording.LibraryOwnership(),
@@ -565,6 +577,7 @@ internal static class StatusReportSelector
 
     private static CliNextAction? Action(StatusFinding finding)
     {
+        if (finding.Code == StatusFindingCode.OwnershipRecordUnreadable) return RestoreOwnershipRecord();
         var command = StatusWording.ActionCommand(finding.Code, finding.Owner, finding.Subject);
         if (command is null)
         {
@@ -572,6 +585,12 @@ internal static class StatusReportSelector
         }
 
         return new CliNextAction(command, StatusWording.ActionReason(finding.Code));
+    }
+
+    private static CliNextAction RestoreOwnershipRecord()
+    {
+        var sentence = global::OpenForge.Cli.OutputText.Shared.SharedText.MessageRestoreTheOwnershipRecord();
+        return new CliNextAction(sentence, sentence) { Kind = CliNextActionKind.Sentence };
     }
 
     private static CliResolution? Resolution(StatusFindingCode code)
@@ -626,6 +645,7 @@ internal static class StatusReportSelector
             return null;
         }
 
+        if (finding.Code == StatusFindingCode.OwnershipRecordUnreadable) return RestoreOwnershipRecord();
         var command = StatusWording.ActionCommand(finding.Code, finding.Owner, finding.Subject)
             ?? (result.Status == CliSemanticStatus.Invalid
                 ? "open-forge status --help"
@@ -635,7 +655,8 @@ internal static class StatusReportSelector
 
     private static int NextRank(StatusFindingCode code) => code switch
     {
-        StatusFindingCode.FrameworkTargetChanged or StatusFindingCode.FrameworkTargetMissing
+        StatusFindingCode.OwnershipRecordUnreadable
+            or StatusFindingCode.FrameworkTargetChanged or StatusFindingCode.FrameworkTargetMissing
             or StatusFindingCode.FrameworkTargetUnavailable or StatusFindingCode.FrameworkTargetBlocked => 0,
         StatusFindingCode.ExtensionTargetChanged or StatusFindingCode.ExtensionTargetMissing
             or StatusFindingCode.ExtensionTargetUnavailable or StatusFindingCode.ExtensionTargetBlocked

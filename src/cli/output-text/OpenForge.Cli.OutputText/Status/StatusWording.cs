@@ -4,6 +4,10 @@ namespace OpenForge.Cli.OutputText.Status;
 
 internal static class StatusWording
 {
+    // @OpenForgeText status.wording.ownership-record-unreadable
+    internal static string OwnershipRecordUnreadable(string path, string reason)
+        => $"{path} cannot be read: {reason}. Status cannot tell which Framework files, Extensions and Libraries are installed, or whether the Entries sections are current.";
+
     // @OpenForgeText status.wording.outside-routes
     internal static string OutsideRoutesHeading() => "Outside routes";
 

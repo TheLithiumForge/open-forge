@@ -8,6 +8,6 @@ Packages in this selection
 
 Files
   none
-1 errors.
+1 error.
   List available Extensions.
 Next: open-forge extension list --source <extension-source>

@@ -109,9 +109,10 @@ internal static class FrameworkLifecycleDoctorInspector
         if (isMixed && hasNonNavigationDivergence)
         {
             findings.Add(Create(
-                DoctorDomainSupport.Error(
+                DoctorDomainSupport.Warning(
                     DoctorFindingKind.FrameworkPartialLifecycle,
-                    "The trusted Framework managed set contains both current and non-current targets."),
+                    "The trusted Framework managed set contains both current and non-current targets.",
+                    DoctorResolutionLane.BlockedRepair),
                 path: null,
                 DoctorProvenanceSource.FrameworkLifecycle,
                 DoctorObservedState.Incomplete));

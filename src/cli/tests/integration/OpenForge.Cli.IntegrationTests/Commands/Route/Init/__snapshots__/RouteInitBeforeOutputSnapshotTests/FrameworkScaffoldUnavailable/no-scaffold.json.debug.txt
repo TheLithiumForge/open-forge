@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 3,
+  "command": "route init",
+  "status": "blocked",
+  "detail": "debug",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "current-directory"
+  },
+  "summary": {
+    "headline": "Cannot initialize directives/team: The Framework has no scaffold for this route. Leave out --framework to create the route without one.",
+    "kind": "blocked"
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "code": "route-init.framework-alignment-blocked",
+      "title": "Framework scaffold cannot be used",
+      "message": "The Framework has no scaffold for this route. Leave out --framework to create the route without one.",
+      "subject": {
+        "kind": "source",
+        "path": "directives/team",
+        "id": null,
+        "location": null
+      },
+      "category": null,
+      "resolution": null,
+      "actions": [],
+      "candidates": [],
+      "evidence": [],
+      "provenance": null
+    }
+  ],
+  "effects": [],
+  "counts": {
+    "entrypointsCreated": 0,
+    "entrypointsPresent": 0,
+    "sectionsUpdated": 0,
+    "errors": 1
+  },
+  "limitations": [],
+  "data": {
+    "mode": "apply",
+    "target": {
+      "id": null,
+      "path": null
+    },
+    "scaffold": "framework",
+    "entrypoints": [],
+    "listedIn": [],
+    "sections": [],
+    "verification": "not-requested"
+  },
+  "recovery": {
+    "path": null,
+    "disposition": "not-required"
+  },
+  "next": null
+}

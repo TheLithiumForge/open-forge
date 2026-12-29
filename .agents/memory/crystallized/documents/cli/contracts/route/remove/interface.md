@@ -49,7 +49,7 @@ A leaf includes its overwrite companion. A category includes the entire physical
 
 A repeat with unchanged inputs and workspace bytes gives the same result. A repeated remove is a verified no-op only when exact intended absence is independently established with complete trusted ownership, topology, reference and generated-projection evidence, with no orphan companion, residual incoming reference or stale generated region. Otherwise the applicable missing, invalid, incomplete or blocked result is returned. Absence alone does not prove that an earlier remove succeeded. See [known absent target](#known-absent-target) for the result.
 
-Persistent exclusions tell managers what to leave removed. They don't show that the target is absent or an earlier removal succeeded. A missing exclusion is a settings effect, not a no-op.
+Persistent exclusions tell managers what to leave removed. They don't show that the target is absent or an earlier removal succeeded. For an absent target in primary content, Remove doesn't add a missing exclusion. For an absent outside target, a missing exclusion returns `invalid-input`.
 
 Leaf removal records exact file paths, including an existing overwrite. Category
 removal records its directory, covering future descendants; a root category also
@@ -265,18 +265,18 @@ workspace write or recovery bundle.
 
 ## Semantic Results
 
-| Status                  | When                                                                                        | Headline                                                           | Exit | Stream |
-| ----------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ---: | ------ |
-| completed               | target known absent under complete safe coverage                                            | `Nothing to do for <source>.`                                      |    0 | stdout |
-| completed               | leaf removed                                                                                | `Removed <path>`                                                   |    0 | stdout |
-| completed               | category removed                                                                            | `Removed the route <id>  (<N> files)`                              |    0 | stdout |
-| completed (dry run)     | planned                                                                                     | `Would remove <path>` / `Would remove the route <id>  (<N> files)` |    0 | stdout |
-| completed-with-warnings | recovery bundle retained after success                                                      | + family row                                                       |    2 | stdout |
-| incomplete              | catalogue, scan or record unreadable                                                        | `<id> could not be removed: <limitation>. Nothing was changed.`    |    3 | stdout |
-| invalid-input           | bad source, the Loader, an overwrite file, or missing source without complete absence proof | `Cannot remove <ref>: <problem>.`                                  |    4 | stderr |
-| blocked                 | unavailable required ownership, a link that cannot be detached safely, unsafe path, lock    | `Cannot remove <id>: <reason>.`                                    |    5 | stderr |
-| failed                  | after effects                                                                               | `Route remove stopped after <n> of <m> changes.`                   |    1 | stderr |
-| cancelled               | prompt cancelled, Ctrl+C                                                                    | `Route remove was cancelled. Nothing was changed.`                 |  130 | stderr |
+| Status                  | When                                                                                               | Headline                                                           | Exit | Stream |
+| ----------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ---: | ------ |
+| completed               | target known absent under complete safe coverage                                                   | `Nothing to do for <source>.`                                      |    0 | stdout |
+| completed               | leaf removed                                                                                       | `Removed <path>`                                                   |    0 | stdout |
+| completed               | category removed                                                                                   | `Removed the route <id>  (<N> files)`                              |    0 | stdout |
+| completed (dry run)     | planned                                                                                            | `Would remove <path>` / `Would remove the route <id>  (<N> files)` |    0 | stdout |
+| completed-with-warnings | recovery bundle retained after success                                                             | + family row                                                       |    2 | stdout |
+| incomplete              | catalogue, scan or record unreadable                                                               | `<id> could not be removed: <limitation>. Nothing was changed.`    |    3 | stdout |
+| invalid-input           | bad source, the Loader, an orphan overwrite file, or missing source without complete absence proof | `Cannot remove <ref>: <problem>.`                                  |    4 | stderr |
+| blocked                 | unavailable required ownership, a link that cannot be detached safely, unsafe path, lock           | `Cannot remove <id>: <reason>.`                                    |    5 | stderr |
+| failed                  | after effects                                                                                      | `Route remove stopped after <n> of <m> changes.`                   |    1 | stderr |
+| cancelled               | prompt cancelled, Ctrl+C                                                                           | `Route remove was cancelled. Nothing was changed.`                 |  130 | stderr |
 
 ### Known absent target
 

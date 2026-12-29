@@ -249,7 +249,8 @@ internal sealed class ExtensionInstallPlanner
             ExcludedPackages = ExtensionInstallPayloadNormalizer.ReadExcludedPackages(
                 layout,
                 source.Packages.Where(package => packageFacts.Any(selected => selected.Id == package.Id)),
-                settingsObservation.Document),
+                settingsObservation.Document,
+                foundation.FrameworkPayload),
         };
 
         var plan = ExtensionInstallPlan.Create(new ExtensionInstallPlanInput

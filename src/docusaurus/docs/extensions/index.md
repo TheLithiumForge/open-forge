@@ -32,7 +32,7 @@ Package files follow your installation choices. Minimal and Essentials leave out
 
 ## Why Extensions exist
 
-The base Framework supplies the loader, the category entrypoints and a Skill that teaches agents the CLI, as [What you install](../intro.md#what-you-install) shows. Methods for planning, documenting, developing, or coordinating agents ship as optional packages you choose. Records such as Decisions and Checkpoints, workflow recipes, and starter Templates come from an Extension or from you.
+Every setup of the base Framework has the loader and the entrypoints of the categories you chose. Setups with Skills also have a Skill that teaches agents the CLI. [What you install](../intro.md#what-you-install) compares the setups. Methods for planning, documenting, developing, or coordinating agents ship as optional packages you choose. Records such as Decisions and Checkpoints, workflow recipes, and starter Templates come from an Extension or from you.
 
 Three rules shape the [catalogue](../glossary.md#catalogue):
 

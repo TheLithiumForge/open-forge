@@ -1,0 +1,13 @@
+Would change 1 source file.
+Workspace: <workspace>
+  .agents/directives/_directives.md
+    would be replaced (your previous file would be kept in a recovery bundle)
+  .agents/directives/_directives.md  unchanged (line endings differ)
+  Previous content will be kept in a recovery bundle.
+  19 files unchanged
+  .agents/directives/_directives.md current SHA-256: <sha256>
+  .agents/directives/_directives.md shipped SHA-256: <sha256>
+  .agents/directives/_directives.md source asset: .agents/directives/_directives.md
+  .agents/directives/_directives.md bundled Framework: id=framework; version=unavailable; fingerprint=<sha256>
+  Verification was not requested.
+No files were changed.

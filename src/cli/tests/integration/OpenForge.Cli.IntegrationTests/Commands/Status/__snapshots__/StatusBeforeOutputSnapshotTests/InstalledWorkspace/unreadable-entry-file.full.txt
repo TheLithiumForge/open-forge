@@ -47,7 +47,7 @@ Startup context
   This workspace:        unavailable files, unavailable tokens
   May load again later:  unavailable files, unavailable tokens
 All routed files: unavailable files, unavailable tokens (startup is unavailable)
-Routes: unavailable root categories, unavailable Entries sections current
+Routes: unavailable root categories, unavailable Entries sections
 Framework files: 19 current
 Framework files
   .agents/README.md                                      current

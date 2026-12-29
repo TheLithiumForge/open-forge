@@ -521,6 +521,8 @@ internal static class RouteInitReportSelector
                 => new CliNextAction("open-forge doctor", RouteInitWording.IncompleteReason()),
             CliSemanticStatus.Invalid
                 => new CliNextAction("open-forge route init --help", RouteInitWording.CorrectInputReason()),
+            // The message already says which command works.
+            CliSemanticStatus.Blocked when first?.Code == RouteInitFindingCode.FrameworkAlignmentBlocked => null,
             CliSemanticStatus.Blocked
                 => new CliNextAction("open-forge doctor", RouteInitWording.DoctorReason()),
             CliSemanticStatus.Failed

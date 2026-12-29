@@ -132,6 +132,11 @@ internal static class CliFindingWording
     // @OpenForgeText shared.wording.the-id-matches-more-than-one-file-use-the-exact-path
     internal static string IdentityCollision(string id) => $"The ID {id} matches more than one file. Use the exact path.";
 
+    // @OpenForgeText shared.wording.the-id-matches-these-files-use-the-exact-path
+    internal static string IdentityCollision(string id, IReadOnlyList<string> paths)
+        => paths.Count < 2 ? IdentityCollision(id)
+            : $"The ID {id} matches more than one file: {string.Join(", ", paths.SkipLast(1))} and {paths[^1]}. Use the exact path.";
+
     // @OpenForgeText shared.wording.could-match-more-than-one-route
     internal static string RouteAmbiguous(string id) => $"{id} could match more than one route.";
 

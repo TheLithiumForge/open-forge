@@ -28,6 +28,7 @@ internal static class LocalReferenceDoctorInspector
                 view.CandidateScan == LocalReferenceCandidateScanState.Complete,
                 candidatesByOccurrence[(observation.SourcePath, observation.Destination)].ToArray(), maintenance, candidateFilter,
                 retainedAuthoredMissingTargets?.Contains(observation) == true))
+            .Concat(view.SkippedCommentFiles.Select(LocalReferenceDoctorFindingFactory.CreateSkipped))
             .ToArray();
         var coverage = DoctorDomainSupport.Coverage(view.State);
         if (view.References.Any(reference =>

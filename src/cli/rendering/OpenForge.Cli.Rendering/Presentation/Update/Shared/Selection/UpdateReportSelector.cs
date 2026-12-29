@@ -169,6 +169,9 @@ internal static class UpdateReportSelector
             IsWholeFileReplacement = effect.Action == UpdatePhysicalEffectAction.Replace
                 && effect.Changes.Any(change => change.Kind == UpdateComparisonTargetKind.File
                     && change.Action == UpdateLogicalChangeAction.Replace),
+            ReplacesText = effect.Action == UpdatePhysicalEffectAction.Replace
+                && result.Comparisons.Any(value => value.RelativePath == effect.Path
+                    && value is { Kind: UpdateComparisonTargetKind.File, CurrentState: UpdateComparisonCurrentState.Changed }),
             HasManagedSection = effect.Changes.Any(change => change.Kind == UpdateComparisonTargetKind.ManagedRegion),
             AddsManagedSection = effect.Changes.Any(change => change.Kind == UpdateComparisonTargetKind.ManagedRegion
                 && change.Action is UpdateLogicalChangeAction.Create or UpdateLogicalChangeAction.Restore),
@@ -377,7 +380,8 @@ internal static class UpdateReportSelector
         {
             foreach (var effect in effects)
             {
-                if (migrationsByPath.TryGetValue(effect.Path, out var migration))
+                // A catalogue can get new Entries and lose text the person added to it. The lost text matters more.
+                if (!effect.ReplacesText && migrationsByPath.TryGetValue(effect.Path, out var migration))
                 {
                     rows.Add(MigrationTextRow(migration));
                     continue;

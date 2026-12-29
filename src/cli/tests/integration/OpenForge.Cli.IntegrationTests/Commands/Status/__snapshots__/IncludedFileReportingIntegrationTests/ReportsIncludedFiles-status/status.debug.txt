@@ -30,6 +30,6 @@ Startup outside .agents/: 0 files, about 0.0k tokens
   routed files: The total available context measurement is incomplete.
   all routed tokens: The total available context measurement is incomplete.
   startup share: The total available context measurement is incomplete.
-3 startup files, 98 startup tokens, 1 root categories, 2 current Entries sections, 1 warnings, 3 infos.
+3 startup files, 98 startup tokens, 1 root categories, 2 current Entries sections, 1 warning, 3 infos.
   Inspect the reported operational facts before rerunning Status.
 Next: open-forge doctor

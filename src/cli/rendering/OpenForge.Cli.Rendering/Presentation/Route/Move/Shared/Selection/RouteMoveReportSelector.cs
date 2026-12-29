@@ -335,6 +335,8 @@ internal static class RouteMoveReportSelector
                 ? CliResolution.ManualDecision
                 : null,
             Actions = Action(result, finding) is { } action ? [action] : [],
+            Candidates = finding.CandidatePaths.Select(path => new CliCandidate(new CliSubject(CliSubjectKind.Source, path),
+                [global::OpenForge.Cli.OutputText.Route.Shared.RouteSharedText.LabelMatchesTheRequestedSourceReference()])).ToArray(),
         };
 
     private static CliSubject Subject(RouteMoveResult result, RouteMoveFinding finding)
@@ -437,7 +439,7 @@ internal static class RouteMoveReportSelector
             RouteMoveFindingCode.RouteAmbiguous => CliFindingWording.RouteAmbiguous(
                 result.Source.Id ?? result.Source.Requested),
             RouteMoveFindingCode.IdentityCollision => CliFindingWording.IdentityCollision(
-                result.Destination.Id ?? result.Source.Id ?? result.Source.Requested),
+                result.Destination.Id ?? result.Source.Id ?? result.Source.Requested, finding.CandidatePaths),
             RouteMoveFindingCode.OverwriteAmbiguous => RouteMoveWording.OverwriteAmbiguous(
                 OverwriteName(target)),
             RouteMoveFindingCode.OwnershipClaimed => OwnershipMessage(result, target),

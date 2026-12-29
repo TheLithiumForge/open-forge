@@ -9,4 +9,4 @@ Packages in this selection
 
 Files
   .agents/toolkit.md  could not be compared
-1 warnings.
+1 warning.

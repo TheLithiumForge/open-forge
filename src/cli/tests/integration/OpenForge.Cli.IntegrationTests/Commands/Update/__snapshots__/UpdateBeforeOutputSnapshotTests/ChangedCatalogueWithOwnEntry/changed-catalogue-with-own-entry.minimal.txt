@@ -1,0 +1,5 @@
+Would change 1 source file.
+  .agents/directives/_directives.md
+    would be replaced (your previous file would be kept in a recovery bundle)
+  Previous content will be kept in a recovery bundle.
+No files were changed.

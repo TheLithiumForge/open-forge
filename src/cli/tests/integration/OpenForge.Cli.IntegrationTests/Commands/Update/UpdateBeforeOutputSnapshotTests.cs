@@ -3,6 +3,7 @@ using OpenForge.Cli.Core.Commands.Update.Models.Result;
 using OpenForge.Cli.Core.Presentation.Update.Shared.Selection;
 using OpenForge.Cli.Core.Presentation.Update;
 using OpenForge.Cli.Core.Shell.Definitions;
+using OpenForge.Cli.IntegrationTests.Commands.Extension.Install;
 using OpenForge.Cli.IntegrationTests.Commands.Shared.Snapshots;
 using OpenForge.Cli.IntegrationTests.Commands.Shared.Snapshots.Models;
 
@@ -82,6 +83,25 @@ public sealed class UpdateBeforeOutputSnapshotTests
         Assert.NotEmpty(result.Effects);
         AssertRecovery(result);
         Renderers.MatchDetails(result, situation, result.Recovery.ResidualPath, testName: situation);
+    }
+
+    [Trait("Boundary", "Output")]
+    [Fact(DisplayName = "Framework update says when it replaces a catalogue that holds the person's own text and entries")]
+    public async Task ChangedCatalogueWithOwnEntry()
+    {
+        using var workspace = ExtensionInstallIntegrationWorkspace.Create("update-output-catalogue");
+        Assert.Equal(0, (await workspace.RunAsync(["install", "--automatic"])).ExitCode);
+        workspace.CreateOccupant(".agents/directives/tests.md",
+            "---\ndescription: Tests first\ntags: [LoadNow, Directive]\n---\n\n# Tests\n\n## Instructions\n\nWrite tests.\n");
+        Assert.Equal(0, (await workspace.RunAsync(["index"])).ExitCode);
+        const string catalogue = ".agents/directives/_directives.md";
+        workspace.ReplaceText(catalogue, workspace.ReadText(catalogue) + "\n## Own section\n\nText nobody else has.\n");
+        await new ReadCommandOutputCapture(workspace.Path).MatchDetailsAsync(new ReadOutputScenario
+        {
+            Situation = "changed-catalogue-with-own-entry",
+            Arguments = ["update", "--dry-run"],
+            ExitCode = 0,
+        });
     }
 
     [Trait("Boundary", "Output")]

@@ -4,4 +4,4 @@ Workspace: <workspace>
          --include or --exclude docs/guide matches more than one source. Use the exact path.
          .agents/docs/guide.md: 
          .agents/docs/guide/_guide.md: 
-1 errors.
+1 error.

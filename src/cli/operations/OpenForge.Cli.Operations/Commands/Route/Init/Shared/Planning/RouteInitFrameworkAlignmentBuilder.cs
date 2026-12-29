@@ -16,6 +16,8 @@ namespace OpenForge.Cli.Core.Commands.Route.Init.Shared.Planning;
 
 internal sealed class RouteInitFrameworkAlignmentBuilder
 {
+    private const string NoScaffold = "The Framework has no scaffold for this route. Leave out --framework to create the route without one.";
+
     private readonly SourceRouteTopologyBuilder _topologyBuilder = new();
     private readonly RouteInitTargetPlanner _targetPlanner = new();
 
@@ -39,7 +41,7 @@ internal sealed class RouteInitFrameworkAlignmentBuilder
                 || requested.CanonicalPath == canonical.Identity.CanonicalBasePath);
         if (requested.RequestedSegments.Count < 2 && !isRestoration)
         {
-            return Blocked("A Framework Route Init target must end at a non-root managed route.");
+            return Blocked(NoScaffold);
         }
 
         var topology = _topologyBuilder.Build(payloadSources, loaderRootPaths: []);
@@ -49,8 +51,8 @@ internal sealed class RouteInitFrameworkAlignmentBuilder
         if (candidates.Count != 1)
         {
             return Blocked(candidates.Count == 0
-                ? "The Framework Route Init target does not align with the embedded canonical topology."
-                : "The Framework Route Init target has more than one canonical topology alignment.");
+                ? NoScaffold
+                : "This route fits more than one Framework scaffold. Leave out --framework to create the route without one.");
         }
 
         var candidate = candidates[0];

@@ -98,7 +98,7 @@ public sealed class LibraryStatusBoundaryIntegrationTests
         else
         {
             Assert.Contains(document.RootElement.GetProperty("findings").EnumerateArray(), finding =>
-                finding.GetProperty("code").GetString() == "status.library-record-malformed");
+                finding.GetProperty("code").GetString() == "status.ownership-record-unreadable");
         }
         Assert.Equal(before, workspace.Snapshot());
     }

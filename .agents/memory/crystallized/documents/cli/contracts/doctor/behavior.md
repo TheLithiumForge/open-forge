@@ -321,8 +321,9 @@ a replacement for an unsafe bridge or root region.
 For `framework.partial-lifecycle` and `extension.partial-lifecycle`, use the
 same target comparison within one exact trusted declared managed subject or set.
 At least one expected member must be current and at least one other must be
-non-current. Report only the mixed state. It tells you nothing about operation
-history, transition intent or recovery attribution. Keep every applicable
+non-current. Report only the mixed state, as a warning. It tells you nothing about
+operation history, transition intent or recovery attribution. Your own edit to one
+managed file causes it, and so does a newer CLI. Keep every applicable
 `managed-missing` and `managed-changed` finding for the same domain.
 
 ### Framework recovery

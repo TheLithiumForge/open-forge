@@ -113,7 +113,10 @@ internal static class StatusWording
         };
         if (currentEntries.State != StatusValueState.NotApplicable)
         {
-            parts.Add(global::OpenForge.Cli.OutputText.Status.StatusPhrases.CountsCurrent($"{Count(currentEntries, "Entries section", "Entries sections")}"));
+            var entries = Count(currentEntries, "Entries section", "Entries sections");
+            parts.Add(currentEntries.State == StatusValueState.Unavailable
+                ? entries
+                : global::OpenForge.Cli.OutputText.Status.StatusPhrases.CountsCurrent(entries));
         }
 
         if (added.Count > 0)
@@ -390,6 +393,7 @@ internal static class StatusWording
         StatusFindingCode.GeneratedNavigationUnavailable => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleEntriesSectionIsUnavailable(),
         StatusFindingCode.GeneratedNavigationBlocked => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleEntriesSectionIsUnsafe(),
         StatusFindingCode.GeneratedNavigationMetadataInvalid => global::OpenForge.Cli.OutputText.Status.StatusWording.GeneratedNavigationMetadataInvalidTitle(),
+        StatusFindingCode.OwnershipRecordUnreadable => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleOwnershipRecordCannotBeRead(),
         StatusFindingCode.FrameworkOwnershipObservation => global::OpenForge.Cli.OutputText.Status.StatusText.TitleFrameworkOwnershipIsUnavailable(),
         StatusFindingCode.ExtensionOwnershipObservation => global::OpenForge.Cli.OutputText.Status.StatusText.TitleExtensionOwnershipIsUnavailable(),
         StatusFindingCode.LibraryOwnershipObservation => global::OpenForge.Cli.OutputText.Status.StatusText.TitleLibraryOwnershipIsUnavailable(),
@@ -444,8 +448,9 @@ internal static class StatusWording
                 or StatusFindingCode.LibrarySourceRootUnavailable
                 => $"open-forge library inspect {owner ?? "<id>"}",
             StatusFindingCode.GeneratedNavigationChanged or StatusFindingCode.GeneratedNavigationMissing => "open-forge index",
-            StatusFindingCode.RecoveryCandidateVerified or StatusFindingCode.RecoveryDraftIncomplete
-                or StatusFindingCode.RecoveryFinalMalformed or StatusFindingCode.RecoveryFinalUnsupported => "open-forge cleanup",
+            StatusFindingCode.RecoveryCandidateVerified => "open-forge cleanup",
+            StatusFindingCode.RecoveryDraftIncomplete or StatusFindingCode.RecoveryFinalMalformed
+                or StatusFindingCode.RecoveryFinalUnsupported => "open-forge cleanup --dry-run",
             StatusFindingCode.RecoveryFinalUnavailable or StatusFindingCode.RecoveryCatalogueUnavailable
                 or StatusFindingCode.ContextInventoryIncomplete or StatusFindingCode.StartupContextUnavailable
                 or StatusFindingCode.ContinuityContextUnavailable or StatusFindingCode.RootCategoriesUnavailable

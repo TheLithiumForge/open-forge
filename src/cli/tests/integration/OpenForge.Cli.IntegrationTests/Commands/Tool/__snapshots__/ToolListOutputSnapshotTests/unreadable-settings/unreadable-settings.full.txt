@@ -7,4 +7,4 @@ Code search
                    CodeGraph, MIT, https://github.com/colbymchenry/codegraph
   codebase-memory  script  not installed  Indexes the codebase into a knowledge graph that coding agents can query.
                    Codebase Memory, MIT, https://github.com/DeusData/codebase-memory-mcp
-1 warnings.
+1 warning.

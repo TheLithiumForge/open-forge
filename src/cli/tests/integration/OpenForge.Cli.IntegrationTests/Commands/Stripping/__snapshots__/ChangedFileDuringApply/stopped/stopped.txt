@@ -13,5 +13,5 @@ Planned changes, some of them done:
   delete    CLAUDE.md  (nothing else was in it)
   delete    .open-forge-state  (Open Forge's runtime data)
 Your own files stay: 2 under .agents  (--detail standard lists them)
-1 errors.
+1 error.
 Next: open-forge uninstall --strip metadata --workspace <workspace> --automatic

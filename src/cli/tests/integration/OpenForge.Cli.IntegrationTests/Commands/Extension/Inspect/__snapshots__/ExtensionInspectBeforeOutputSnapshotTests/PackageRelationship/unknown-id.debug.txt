@@ -15,6 +15,6 @@ Resolution order: none
 Registered in
   none
 Record coverage: complete
-1 errors.
+1 error.
   List available Extensions.
 Next: open-forge extension list --source <extension-source>

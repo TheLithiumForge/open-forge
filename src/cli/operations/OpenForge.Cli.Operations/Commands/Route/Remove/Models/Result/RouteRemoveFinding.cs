@@ -9,6 +9,9 @@ internal sealed record RouteRemoveFinding
 {
     internal WorkspaceLockFailureInfo? LockFailure { get; init; }
 
+    /// <summary>The files an ambiguous source ID could mean.</summary>
+    internal IReadOnlyList<string> CandidatePaths { get; init; } = [];
+
     private const int MaximumCauseLength = 256;
 
     internal RouteRemoveFinding(

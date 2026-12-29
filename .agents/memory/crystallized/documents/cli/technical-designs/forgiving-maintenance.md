@@ -91,27 +91,27 @@ Use existing settings exclusion and route-sharing evaluators. Do not add a globa
 
 ### Derivation
 
-Add only absent `description` and `tags`. An empty, null, duplicate, wrong-type, conflicting or syntactically invalid supplied value is malformed, not missing. Never add `responsibility`, `applyTo`, acceptance tags or inferred business topics. The only derived loading tag is `LoadNow` for ordinary Directive files, required by the existing Directive category rule.
+Add only absent `description` and `tags`. In a user-owned native `SKILL.md`, add only an absent root `name` from the folder name and an absent root `description` from the heading. An empty, null, duplicate, wrong-type, conflicting or syntactically invalid supplied value is malformed, not missing. Never add `responsibility`, `applyTo`, acceptance tags or inferred business topics. The only derived loading tag is `LoadNow` for ordinary Directive files, required by the existing Directive category rule.
 
 For description, take the first non-empty root-level heading in document order from the existing Markdown parser, at any heading level, using its established visible text. Ignore headings in code, quotes and lists. Collapse heading whitespace to one space. If visible text cannot be established, use the file stem. Remove `.md`, split hyphens, underscores, spaces and camel-case boundaries, lowercase words invariantly and uppercase the first letter. Thus `deploy-checklist.md` becomes `Deploy checklist`, and `moneyRounding.md` becomes `Money rounding`. If the resulting stem has no letters or digits, use `Note`. Preserve a supplied description exactly.
 
 Category follows recognized route roles, not an arbitrary folder with a familiar name. Inserted scope folders inherit the nearest established category. Memory state recognition follows the existing route model even when scopes intervene. Use these exact ordered defaults:
 
-| Category                                             | Tags                                         |
-| ---------------------------------------------------- | -------------------------------------------- |
-| Directives, ordinary files                           | `[LoadNow, Directive]`                       |
-| Guidance                                             | `[Guidance]`                                 |
-| Maps                                                 | `[Map]`                                      |
-| Patterns                                             | `[Pattern]`                                  |
-| Templates                                            | `[Template]`                                 |
-| Ordinary routed Markdown in Skills, outside packages | `[Skill]`                                    |
-| Extensions                                           | `[Extension]`                                |
-| Memory, no recognized state                          | `[Memory]`                                   |
-| Memory Working                                       | `[Memory, Working, Contextual]`              |
-| Memory Emerging                                      | `[Memory, Emerging, Contextual]`             |
-| Memory Crystallized                                  | `[Memory, Crystallized]`                     |
-| Memory Archived                                      | `[Memory, Archived, Contextual, Historical]` |
-| Other recognized custom root or category             | `[Workspace]`                                |
+| Category                                                   | Tags                                         |
+| ---------------------------------------------------------- | -------------------------------------------- |
+| Directives, ordinary files                                 | `[LoadNow, Directive]`                       |
+| Guidance                                                   | `[Guidance]`                                 |
+| Maps                                                       | `[Map]`                                      |
+| Patterns                                                   | `[Pattern]`                                  |
+| Templates                                                  | `[Template]`                                 |
+| Ordinary Markdown in Skills, including user-owned packages | `[Skill]`                                    |
+| Extensions                                                 | `[Extension]`                                |
+| Memory, no recognized state                                | `[Memory]`                                   |
+| Memory Working                                             | `[Memory, Working, Contextual]`              |
+| Memory Emerging                                            | `[Memory, Emerging, Contextual]`             |
+| Memory Crystallized                                        | `[Memory, Crystallized]`                     |
+| Memory Archived                                            | `[Memory, Archived, Contextual, Historical]` |
+| Other recognized custom root or category                   | `[Workspace]`                                |
 
 These tags aid selection. They do not establish acceptance or add loading authority. A maintainer may refine prefilled values later. An existing valid tag list stays byte-exact, including its order.
 

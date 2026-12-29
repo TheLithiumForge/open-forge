@@ -30,15 +30,15 @@ Fixture: `W1`.
 
 ### Expected result
 
-Index the recognized native package, expose it through Skills, and allow its intended source to be inspected/read. Keep its native metadata and all resource bytes unchanged. The repeated index is a no-op.
+Index the recognized native package, expose it through Skills, and allow its intended source to be inspected/read. Keep `SKILL.md` and the asset unchanged. Index adds the missing description and `[Skill]` tag to the plain Markdown reference file and keeps its body. The repeated index is a no-op.
 
 ### What the person sees
 
-Use the Index apply/current rules. A valid native header without Open Forge fields is not a metadata error. No assistance message is emitted for untouched native resources.
+Use the Index apply/current rules. A valid native header without Open Forge fields is not a metadata error. The reference file is listed as `metadata completed, your content was kept`. No message is emitted for `SKILL.md` or the asset.
 
 ### Verification
 
-- Compare every copied file byte-for-byte before and after all five commands.
+- Compare `SKILL.md` and the asset byte-for-byte before and after all five commands. In the reference file, compare the body and check that only the metadata block was added.
 - Compare the Skills entry against the native package identity and description. Do not independently index package support Markdown as ordinary routed leaves.
 - Record actual source IDs before using them; the explicit SKILL.md path prevents a guessed-ID dependency.
 
@@ -959,7 +959,7 @@ Seed empty and resource-only folders, an omitted route, removedFiles and removed
 
 ### Expected result
 
-Never create or complete excluded, native, managed authored or resource-only content. Keep the shared private entrypoint without private rows. General Gitignore alone does not silently change Index policy.
+Never create or complete excluded, managed authored or resource-only content. In a user-owned Skill package, Index can add missing metadata to Markdown files, but it never creates an entrypoint there. Keep the shared private entrypoint without private rows. General Gitignore alone does not silently change Index policy.
 
 ### Verification
 

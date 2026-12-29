@@ -71,6 +71,7 @@ public sealed class ReferencesDomainModelTests
                 "references.target-unsafe",
                 "references.target-ambiguous",
                 "references.target-unreadable",
+                "references.file-skipped",
                 "references.operation-failed",
                 "references.interrupted",
             ],
@@ -179,6 +180,7 @@ public sealed class ReferencesDomainModelTests
                         or ReferencesFindingCode.LinkEncodingInvalid
                         or ReferencesFindingCode.GeneratedRegionUnavailable
                         or ReferencesFindingCode.TargetUnreadable => CliSemanticStatus.Incomplete,
+                    ReferencesFindingCode.FileSkipped => CliSemanticStatus.Complete,
                     ReferencesFindingCode.OperationFailed => CliSemanticStatus.Failed,
                     ReferencesFindingCode.Interrupted => CliSemanticStatus.Interrupted,
                     _ => throw new ArgumentOutOfRangeException(nameof(code), code, null),

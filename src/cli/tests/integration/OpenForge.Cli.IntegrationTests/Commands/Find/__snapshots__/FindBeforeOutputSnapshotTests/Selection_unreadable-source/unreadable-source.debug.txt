@@ -14,6 +14,6 @@ Search details:
   Regions searched: frontmatter, body
   Source set: default
   3 of 4 sources inspected
-4 matches, 3 sources inspected, 4 source candidates, 1 warnings.
+4 matches, 3 sources inspected, 4 source candidates, 1 warning.
   Inspect the unavailable source or projection facts before relying on this Find result.
 Next: open-forge doctor

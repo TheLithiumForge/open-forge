@@ -39,6 +39,7 @@ internal static class ReferencesWireVocabulary
         ReferencesFindingCode.TargetUnsafe => "references.target-unsafe",
         ReferencesFindingCode.TargetAmbiguous => "references.target-ambiguous",
         ReferencesFindingCode.TargetUnreadable => "references.target-unreadable",
+        ReferencesFindingCode.FileSkipped => "references.file-skipped",
         ReferencesFindingCode.OperationFailed => "references.operation-failed",
         ReferencesFindingCode.Interrupted => "references.interrupted",
         _ => throw new ArgumentOutOfRangeException(nameof(code), code, "The References finding code is not defined."),

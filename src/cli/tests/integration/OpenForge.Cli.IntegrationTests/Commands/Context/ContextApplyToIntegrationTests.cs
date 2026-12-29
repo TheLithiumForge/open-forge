@@ -65,6 +65,34 @@ public sealed class ContextApplyToIntegrationTests
     }
 
     [Trait("Boundary", "Host")]
+    [Theory(DisplayName = "Requesting a category with a file condition names the required reads it still holds back"), Trait("Feature", "context"), Trait("Evidence", "Integration")]
+    [InlineData(true, null, 3)]
+    [InlineData(true, "src/Order.cs", 0)]
+    [InlineData(true, "docs/readme.md", 0)]
+    [InlineData(false, null, 0)]
+    public async Task ConditionedCategoryReportsItsRequiredReads(bool required, string? workingPath, int exitCode)
+    {
+        string[] tags = required ? ["LoadNow", "Rule"] : ["Rule"];
+        using var workspace = CreateWorkspace(
+            LoaderEntry("Rules", "rules/_rules.md"),
+            EntryPointFile(".agents/rules/_rules.md", "Rules", ["Project"], ["src/**"], Entry("CSharp", "csharp.md", tags)),
+            DocumentFile(".agents/rules/csharp.md", "CSharp", tags, null, "# CSharp\n\nCSharp rule.\n"));
+
+        var result = await RunContextAsync(workspace,
+            ["rules", "--format", "json", .. workingPath is null ? Array.Empty<string>() : ["--for", workingPath]]);
+
+        Assert.Equal(exitCode, result.ExitCode);
+        using var document = JsonDocument.Parse(result.Output);
+        var paths = SourcePaths(document.RootElement);
+        Assert.Contains(".agents/rules/_rules.md", paths);
+        Assert.Equal(workingPath == "src/Order.cs", paths.Contains(".agents/rules/csharp.md"));
+        var data = document.RootElement.GetProperty("data");
+        if (exitCode == 0) Assert.False(data.TryGetProperty("pendingConditions", out _));
+        else Assert.Equal(".agents/rules/_rules.md",
+            Assert.Single(data.GetProperty("pendingConditions").EnumerateArray()).GetProperty("source").GetString());
+    }
+
+    [Trait("Boundary", "Host")]
     [Fact(DisplayName = "Context does not automatically include an exposed matching untagged applyTo entry"), Trait("Feature", "context"), Trait("Evidence", "Integration")]
     public async Task MatchingExposedConditionDoesNotLoadUntaggedChild()
     {
