@@ -29,7 +29,8 @@ steps before every task.
 
 Doctor, References and Context check heading, line and symbol fragments as well as
 paths. The [link check rules](/guides/cli#link-checks) say which links are valid, how
-to write unusual file names and which finding code each problem gets.
+to write unusual file names and which finding code each problem gets. Code can link
+to a document too, as [Link code and docs](../getting-started/link-code-and-docs.md) shows.
 
 After renaming or moving files by hand, run Repair before Index when Git doesn't
 hold the old file's committed content. [Manual edits](/guides/cli#after-you-edit-files-by-hand)
@@ -59,12 +60,6 @@ See [source references](/guides/cli#source-references) when selecting a target.
 To change which built-in categories you use, see [Change the installed routes](flows.md#change-the-installed-routes).
 
 Index and Repair preserve protected sources, including managed files. Doctor names the managing Update or required edit. If Git times out, follow the retry command before deciding that a missing file was deleted.
-
-## Comment links
-
-Code and docs can connect through `@open-forge <path> <text>` at the start of a comment. The `@rune` marker is also recognised. Markdown uses an HTML comment. Plain paths start at the repository root, while `./` and `../` start next to the file holding the comment.
-
-References lists these links, Context checks them during requested link expansion and Doctor reports broken targets. Repair suggests moved targets. The [comment-link reference](/guides/cli#comment-links) gives the grammar, examples and repair rules.
 
 ## Everyday habits
 

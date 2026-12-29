@@ -26,7 +26,7 @@ Outside folders are registered separately in settings v5 `outsideRoutes`. They d
 
 ## Comment links
 
-A comment link connects code and docs with `@open-forge <path> <explanation>` at the start of a comment. The `@rune` marker is also recognised.
+A comment link connects code and docs with `@open-forge <path> <explanation>` at the start of a comment.
 
 Illustrative:
 
@@ -34,7 +34,9 @@ Illustrative:
 // @open-forge .agents/guidance/style.md#naming explains this choice
 ```
 
-Plain paths start at the repository root, and `./` or `../` start next to the commented file. Markdown targets use heading slugs, code targets use symbols or line ranges, and Markdown files use HTML comments. References, Context and Doctor check comment links, and `repair --relink` updates a moved target.
+Plain paths start at the repository root, and `./` or `../` start next to the commented file. Markdown targets use heading slugs, code targets use names or line ranges, and Markdown files use HTML comments. References, Context and Doctor check comment links, and `repair --relink` updates a moved target.
+
+Prefer a name for code, such as `src/Order.cs#Order.Save`. A line range such as `#L10-L20` keeps passing the check after lines move, but then points at other code. Use one only in files without names, such as JSON or YAML. The name check looks for the words anywhere in the file, also in comments.
 
 ## Global Flags
 

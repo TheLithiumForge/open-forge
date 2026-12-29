@@ -25,6 +25,12 @@ The Markdown index that makes a folder routable. Its usual name is `_{folder-nam
 
 Example: `directives/frontend/_frontend.md` lists frontend rules.
 
+### Comment link
+
+A link from code to a document, or back, written as `@open-forge <path>` at the start of a comment. The CLI checks it like any other link. See [Link code and docs](getting-started/link-code-and-docs.md).
+
+Example: `// @open-forge docs/csv-format.md#separator why it's a semicolon`
+
 ### Entry
 
 One generated navigation line with a link, description, tags, and any declared file patterns. It describes a destination rather than containing its contents.
@@ -158,6 +164,12 @@ Example: Planning adds Decisions and a planning recipe.
 The tool that runs an agent and gives it files and commands. Open Forge works with a harness that reads `AGENTS.md` or `CLAUDE.md`.
 
 Example: Claude Code, Codex, or GitHub Copilot
+
+### Harness plugin
+
+An optional plugin for Claude Code, Codex and GitHub Copilot that delivers rules through their hooks. See [Harness plugin](plugin/index.md).
+
+Example: The export rule arrives when the agent opens `src/export/csv.ts`.
 
 ### CLI
 

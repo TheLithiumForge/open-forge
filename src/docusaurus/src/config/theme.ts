@@ -44,8 +44,10 @@ export const themeConfig = {
       {
         title: "Guides and reference",
         items: [
-          { label: "New or existing project", to: "/docs/getting-started/greenfield-and-brownfield" },
-          { label: "Grow your own framework", to: "/docs/getting-started/grow-your-framework" },
+          { label: "Choose your setup", to: "/docs/getting-started/choose-your-setup" },
+          { label: "Rules for matching files", to: "/docs/getting-started/rules-for-files" },
+          { label: "Harness plugin", to: "/docs/plugin" },
+          { label: "Export or uninstall", to: "/docs/getting-started/keep-your-documents" },
           { label: "Working with the CLI", to: "/docs/cli" },
           { label: "Extensions", to: "/docs/extensions" },
           { label: "Extension guide", to: `${guidesSidebarRoute}/extensions` },

@@ -18,7 +18,16 @@ const sidebars: SidebarsConfig = {
     {
       type: "category",
       label: "Guides",
-      items: ["getting-started/greenfield-and-brownfield", "getting-started/your-own-docs", "getting-started/share-with-your-team", "getting-started/grow-your-framework"],
+      items: [
+        "getting-started/choose-your-setup",
+        "getting-started/greenfield-and-brownfield",
+        "getting-started/your-own-docs",
+        "getting-started/rules-for-files",
+        "getting-started/link-code-and-docs",
+        "getting-started/share-with-your-team",
+        "getting-started/grow-your-framework",
+        "getting-started/keep-your-documents",
+      ],
     },
     {
       type: "category",

@@ -1,0 +1,87 @@
+/* A terminal stays dark in both themes, like the window it shows. */
+.window {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background:
+    linear-gradient(#14100d, #14100d) padding-box,
+    linear-gradient(135deg, rgba(255, 179, 71, 0.7), rgba(255, 107, 31, 0.55) 35%, rgba(255, 107, 31, 0.14)) border-box;
+  box-shadow: 0 18px 50px -24px var(--forge-glow);
+  color: #e9ded7;
+}
+
+.title {
+  padding: 0.6rem 1.1rem;
+  border-bottom: 1px solid rgba(255, 107, 31, 0.16);
+  color: #b7a79d;
+  font-size: 0.8rem;
+}
+
+.screen {
+  margin: 0;
+  padding: 0.9rem 1.1rem 1.1rem;
+  overflow-x: auto;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+.screen code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+.line {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.command {
+  color: #fff4ec;
+  font-weight: 600;
+}
+
+.command::before {
+  color: #ff8445;
+  content: "$ ";
+}
+
+.strong {
+  color: #fff4ec;
+}
+
+.accent {
+  color: #ffb347;
+}
+
+.dim {
+  color: #9c8c82;
+}
+
+/* Lines light up one after the other while the window scrolls into view. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .line {
+      animation: light-up linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 24%;
+    }
+
+    @keyframes light-up {
+      from {
+        opacity: 0.15;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+  }
+}
