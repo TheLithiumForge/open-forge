@@ -6,6 +6,7 @@ using OpenForge.Cli.Core.Commands.Shared;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
+using OpenForge.Cli.Core.Framework.Ownership.Models.Observation;
 using OpenForge.Cli.Core.Framework.Workspace.Models;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.Core.Shell.Definitions.Shared.Commands;
@@ -15,7 +16,6 @@ namespace OpenForge.Cli.Core.Commands.Stripping;
 
 internal static class StripResultFactory
 {
-
     internal static StripResult Invalid(StripCommandKind kind, CliWorkspace? workspace, string cause)
         => new()
         {
@@ -55,6 +55,7 @@ internal static class StripResultFactory
             Plan = plan.Entries,
             Kept = plan.Kept,
             Findings = plan.Findings,
+            Recorded = plan.LayoutRead.Ownership.State != WorkspaceOwnershipReadState.Absent,
             Verified = !plan.Request.DryRun && plan.IsNoOp,
             Next = plan.Request.DryRun && !plan.IsNoOp
                 ? new CliNextAction(RetryCommand(plan.Request, automatic: plan.Request.Automatic, dryRun: false), "Apply this plan.") { AppliesRequest = true }
@@ -82,7 +83,47 @@ internal static class StripResultFactory
     internal static StripFinding SkippedLink(StripCommandKind command, string path)
         => Info(StripFindingCode.LinkedFileSkipped, command == StripCommandKind.Export
             ? $"'{path}' is a link and was left out of the copy."
-            : $"'{path}' is a link and was left unchanged.", path);
+            : $"'{path}' is a link. It stays, with everything behind it.", path);
+
+    internal static StripFinding Kept(StripFindingCode code, StripKeptFile kept)
+        => Info(code, $"Kept '{kept.Path}' because {KeptBecause(kept)}.", kept.Path);
+
+    // The one wording for why an item stays. The finding and the report's Kept list both use it.
+    internal static string KeptBecause(StripKeptFile kept)
+        => kept.Reason switch
+        {
+            StripKeptReason.Differs => kept.Source == StripPlanReason.RootHost
+                ? "its Open Forge section differs from what this version installs"
+                : "it differs from what this version installs",
+            StripKeptReason.OwnEntries => "it has a line under Entries that open-forge index wouldn't write",
+            StripKeptReason.NotCompared => kept.Extension is { } extension
+                ? $"the source of the Extension '{extension}' is missing or no longer has it"
+                : "this version of Open Forge no longer ships it",
+            StripKeptReason.UnclearSection => "its Open Forge section has no clear start and end",
+            StripKeptReason.Unconfirmed => "Open Forge can't confirm it wrote the file",
+            StripKeptReason.Unreadable => "it can't be read as a text file",
+            StripKeptReason.RecoveryData => "it holds recovery data",
+            StripKeptReason.Link => "it is a link or holds one",
+            _ => throw new ArgumentOutOfRangeException(nameof(kept), kept.Reason, "The strip kept reason is not defined."),
+        };
+
+    // The settings and the ownership lock together are the installation record.
+    internal static StripFinding Unreadable(string path, string? cause)
+        => Error(StripFindingCode.OwnershipUnavailable,
+            $"'{path}' can't be read, so Open Forge can't tell what it installed. Restore the file, for example from Git, and run the command again. {cause}".TrimEnd(), path);
+
+    // Uninstall can leave a document it can't read alone. A copy without it would be incomplete, so export stops.
+    internal static StripFinding Unread(StripCommandKind command, string path, bool readable)
+    {
+        if (readable)
+        {
+            return Info(StripFindingCode.DocumentUnsupported, $"Kept '{path}' as it is because it isn't UTF-8 text.", path);
+        }
+
+        return command == StripCommandKind.Export
+            ? Error(StripFindingCode.WorkspaceUnavailable, $"'{path}' can't be read, so the copy would miss it. Close the program that has it open and run the command again.", path)
+            : Info(StripFindingCode.DocumentUnsupported, $"Kept '{path}' as it is because it can't be read.", path);
+    }
 
     internal static string RetryCommand(StripRequest request, bool automatic, bool dryRun)
     {

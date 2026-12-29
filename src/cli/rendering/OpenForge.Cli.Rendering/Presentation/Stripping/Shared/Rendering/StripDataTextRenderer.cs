@@ -1,4 +1,5 @@
 using System.Text;
+using OpenForge.Cli.Core.Commands.Stripping;
 using OpenForge.Cli.Core.Presentation.Shared.Selection.Models;
 using OpenForge.Cli.Core.Presentation.Stripping.Models;
 using OpenForge.Cli.Core.Presentation.Shared.Text;
@@ -15,15 +16,11 @@ internal static class StripDataTextRenderer
     internal static CliTextDocument Render(StripData data, CliSelection selection, CliTextStyle style)
     {
         var text = new StringBuilder();
-        foreach (var notice in data.Notices)
-        {
-            text.AppendLine(CliText.Escape(notice));
-        }
-
         foreach (var entry in data.Plan)
         {
             var detail = entry.Parts.Count == 0 ? entry.Reason : string.Join(", ", entry.Parts);
-            text.AppendLine(StripText.PlanLine(entry.Action, CliText.Escape(entry.Path), entry.To is null ? null : CliText.Escape(entry.To), detail));
+            text.AppendLine(StripText.PlanLine(entry.Action, CliText.Escape(entry.Path), entry.To is null ? null : CliText.Escape(entry.To),
+                entry.Named ? $"{detail}, {StrippingDefinitions.RemoveEditedOption}" : detail));
             if (selection.Detail >= CliDetail.Full && (entry.Before is not null || entry.After is not null))
             {
                 text.AppendLine(StripText.HashLine(entry.Before, entry.After));
@@ -35,8 +32,13 @@ internal static class StripDataTextRenderer
             text.AppendLine(StripText.KeptHeading());
             foreach (var kept in data.Kept)
             {
-                text.AppendLine(StripText.KeptLine(CliText.Escape(kept.Path), kept.Reason));
+                text.AppendLine(StripText.KeptLine(CliText.Escape(kept.Path), CliText.Escape(kept.Because)));
             }
+        }
+
+        foreach (var line in data.KeptHints.Concat(data.Notices))
+        {
+            text.AppendLine(CliText.Escape(line));
         }
 
         if (data.Collisions.Count > 0)

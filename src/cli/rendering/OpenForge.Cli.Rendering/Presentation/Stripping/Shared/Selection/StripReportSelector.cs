@@ -1,3 +1,4 @@
+using OpenForge.Cli.Core.Commands.Stripping;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
@@ -59,11 +60,14 @@ internal static class StripReportSelector
                     Before = entry.Before,
                     After = entry.After,
                     Outcome = OutcomeName(result.Outcome),
+                    Named = entry.Named,
                 })],
-                Kept = [.. result.Kept.Select(kept => new StripDataKept(kept.Path, StripWireVocabulary.KeptReasonName(kept.Reason)))],
+                Kept = [.. result.Kept.Select(kept => new StripDataKept(kept.Path, StripWireVocabulary.KeptReasonName(kept.Reason), StripResultFactory.KeptBecause(kept)))],
+                KeptHints = StripKeptHints.Read(result),
                 // The shared report lists information findings at full detail or with an explicit filter.
                 Notices = !full && selection.Filter is null
-                    ? [.. result.Findings.Where(finding => finding.Code is StripFindingCode.FrontmatterKept or StripFindingCode.DocumentUnsupported or StripFindingCode.EntrypointKept or StripFindingCode.LinkedFileSkipped)
+                    ? [.. result.Findings.Where(finding => finding.Code is StripFindingCode.FrontmatterKept or StripFindingCode.DocumentUnsupported
+                            or StripFindingCode.LinkedFileSkipped or StripFindingCode.RecordMissing)
                         .Select(finding => finding.Message)]
                     : [],
                 Collisions = [.. result.Collisions.Select(collision => new StripDataCollision(collision.Path, collision.Sources))],
@@ -77,7 +81,7 @@ internal static class StripReportSelector
         var changes = result.Plan.Length;
         if (result.Status == CliSemanticStatus.Complete && result.NoOp)
         {
-            return new CliHeadline(UninstallText.NothingToDo(), CliHeadlineKind.NothingToDo);
+            return new CliHeadline(result.Recorded ? UninstallText.NothingToDo() : UninstallText.NothingRecorded(), CliHeadlineKind.NothingToDo);
         }
 
         if (result.Status is CliSemanticStatus.Complete or CliSemanticStatus.Attention)
@@ -217,7 +221,7 @@ internal static class StripReportSelector
         var rewritten = result.Plan.Count(entry => entry.Action == StripPlanAction.Rewrite);
         var moved = result.Plan.Count(entry => entry.Action == StripPlanAction.Move);
         var folders = result.Plan.Count(entry => entry.Action == StripPlanAction.DeleteDirectory);
-        var edited = result.Kept.Count(kept => kept.Reason == StripKeptReason.Edited);
+        var kept = result.Kept.Length;
         if (result.Kind == StripCommandKind.Export)
         {
             return
@@ -226,7 +230,7 @@ internal static class StripReportSelector
                 new CliCount("filesRewritten", StripText.LabelFilesRewritten(rewritten), rewritten),
                 new CliCount("filesMoved", StripText.LabelFilesMoved(moved), moved),
                 new CliCount("filesLeftOut", StripText.LabelFilesLeftOut(deleted), deleted),
-                new CliCount("filesKept", StripText.LabelFilesKept(edited), edited),
+                new CliCount("filesKept", StripText.LabelKept(), kept),
             ];
         }
 
@@ -236,7 +240,7 @@ internal static class StripReportSelector
             new CliCount("filesRewritten", StripText.LabelFilesRewritten(rewritten), rewritten),
             new CliCount("filesMoved", StripText.LabelFilesMoved(moved), moved),
             new CliCount("foldersDeleted", StripText.LabelFoldersDeleted(folders), folders),
-            new CliCount("filesKept", StripText.LabelFilesKept(edited), edited),
+            new CliCount("filesKept", StripText.LabelKept(), kept),
         ];
     }
 

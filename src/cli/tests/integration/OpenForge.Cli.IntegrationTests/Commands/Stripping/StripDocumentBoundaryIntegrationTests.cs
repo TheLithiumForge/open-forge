@@ -32,7 +32,8 @@ public sealed class StripDocumentBoundaryIntegrationTests
         { "<!--\nSigned off by Alice\n@open-forge ./other.md explains this\nDo not release before Monday\n-->\n", StrippingDefinitions.PartName(StripPart.Links) },
     };
 
-    // The failure cases of the harness's frontmatter.test.ts at 6edb7de66. Strip leaves each document as it is.
+    // The failure cases of the harness's frontmatter.test.ts at 6edb7de66. Strip leaves each document as it is, and says so
+    // where it can't tell whether Open Forge's keys are in there. The harness rejects them all.
     public static TheoryData<byte[], bool> HarnessFailureCases => new()
     {
         { Encoding.UTF8.GetBytes("---\nname: x\n"), true },
@@ -42,7 +43,7 @@ public sealed class StripDocumentBoundaryIntegrationTests
         { [255], true },
     };
 
-    [Fact(DisplayName = "Strip entrypoints leaves managed entrypoints and scaffolds out of the copy and keeps an authored file"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    [Fact(DisplayName = "Strip entrypoints leaves scaffolds out of the copy and keeps an authored file and an edited managed one unless it is named"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
     public async Task EntrypointsInTheCopy()
     {
         using var workspace = StripIntegrationWorkspace.Create("strip-entrypoints-export");
@@ -54,13 +55,15 @@ public sealed class StripDocumentBoundaryIntegrationTests
         workspace.Write(managed, workspace.Read(managed) + "\nAn edit.\n");
         var before = workspace.SnapshotHashes();
 
-        var kept = await workspace.ExportAsync(workspace.ExportRequest([], dryRun: true));
+        var named = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Entrypoints], dryRun: true) with { RemoveEdited = [managed] });
         var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Entrypoints]));
 
-        Assert.Contains(kept.Kept, file => file.Path == managed);
+        Assert.DoesNotContain(named.Kept, file => file.Path == managed);
+        Assert.Contains(named.Plan, entry => entry.Path == managed && entry.Named);
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
-        Assert.DoesNotContain(result.Kept, file => file.Path == managed);
-        Assert.Equal([Docs + "/rules/_rules.md", Docs + "/rules/rules.md"], workspace.ExportFiles());
+        Assert.Contains(result.Kept, file => file.Path == managed && file.Reason == StripKeptReason.Differs);
+        Assert.Equal([managed, Docs + "/rules/_rules.md", Docs + "/rules/rules.md"], workspace.ExportFiles());
+        Assert.Equal(workspace.ReadBytes(managed), workspace.ReadExportBytes(managed));
         Assert.Equal(workspace.ReadBytes(Docs + "/rules/_rules.md"), workspace.ReadExportBytes(Docs + "/rules/_rules.md"));
         Assert.Equal(before, workspace.SnapshotHashes());
     }
@@ -209,31 +212,26 @@ public sealed class StripDocumentBoundaryIntegrationTests
     }
 
     // Another program can open a document so that nothing else may read it until it closes the file.
-    [Fact(DisplayName = "Uninstall and export stop with workspace-unavailable on a document another program holds open"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
-    public async Task HeldDocumentStops()
+    [Fact(DisplayName = "Uninstall keeps a document another program holds open, and an export that has to read it stops before any write"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    public async Task HeldDocument()
     {
         using var workspace = StripIntegrationWorkspace.Create("strip-held-document");
         await workspace.InstallAsync();
-        workspace.Write(Note, "# Note\n");
-        var before = workspace.SnapshotHashes();
-        StripResult[] results;
+        workspace.Write(Note, "---\ntags: [Docs]\n---\n# Note\n");
+        var before = workspace.ReadBytes(Note);
+        StripResult uninstall;
+        StripResult export;
         using (new FileStream(workspace.Combine(Note), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {
-            results =
-            [
-                await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [], dryRun: true)),
-                await workspace.ExportAsync(workspace.ExportRequest([], dryRun: true)),
-            ];
+            export = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Metadata]));
+            uninstall = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Metadata]));
         }
 
-        Assert.All(results, result =>
-        {
-            Assert.Equal(CliSemanticStatus.Blocked, result.Status);
-            var finding = Assert.Single(result.Findings);
-            Assert.Equal((StripFindingCode.WorkspaceUnavailable, Note), (finding.Code, finding.Path));
-        });
-        Assert.Equal(before, workspace.SnapshotHashes());
+        Assert.Equal((CliSemanticStatus.Blocked, CliSemanticStatus.Complete), (export.Status, uninstall.Status));
+        Assert.Equal((StripFindingCode.WorkspaceUnavailable, Note), (Assert.Single(export.Findings).Code, export.Findings[0].Path));
+        Assert.Equal((StripFindingCode.DocumentUnsupported, Note), (Assert.Single(uninstall.Findings).Code, uninstall.Findings[0].Path));
         Assert.Empty(workspace.ExportFiles());
+        Assert.Equal(before, workspace.ReadBytes(Note));
     }
 
     // A comment holds more than its link when another line stands next to it. Only the marker's own line goes then.
@@ -282,18 +280,16 @@ public sealed class StripDocumentBoundaryIntegrationTests
 
     [Theory(DisplayName = "Strip metadata handles the eval harness's frontmatter failure cases without changing their bytes"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
     [MemberData(nameof(HarnessFailureCases))]
-    public async Task HarnessFrontmatterFailures(byte[] document, bool refused)
+    public async Task HarnessFrontmatterFailures(byte[] document, bool reported)
     {
         using var workspace = StripIntegrationWorkspace.Create("strip-harness-frontmatter-failures");
         workspace.WriteBytes(Note, document);
-        var before = workspace.SnapshotHashes();
 
         var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Metadata]));
 
-        Assert.Equal(refused ? CliSemanticStatus.Blocked : CliSemanticStatus.Complete, result.Status);
-        StripFindingCode[] expected = refused ? [StripFindingCode.DocumentUnsupported] : [];
-        Assert.Equal(expected, result.Findings.Select(finding => finding.Code));
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal(reported ? [Note] : [], result.Findings.Select(finding => finding.Path));
         Assert.Empty(result.Plan);
-        Assert.Equal(before, workspace.SnapshotHashes());
+        Assert.Equal(document, workspace.ReadExportBytes(Note));
     }
 }

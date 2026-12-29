@@ -15,6 +15,9 @@ internal sealed record StripRemoval
 
     // Null deletes the file. Otherwise the host keeps these exact bytes.
     public ImmutableArray<byte>? After { get; init; }
+
+    // It isn't what Open Forge installed, and goes only because the request named it.
+    public bool Named { get; init; }
 }
 
 internal sealed record StripRemovalSet
@@ -26,6 +29,9 @@ internal sealed record StripRemovalSet
     public ImmutableArray<StripFinding> Findings { get; init; } = [];
 
     public ImmutableArray<string> Linked { get; init; } = [];
+
+    // Managed files that are already gone. An earlier run or the user may have left their folders empty.
+    public ImmutableArray<string> Missing { get; init; } = [];
 
     // Uninstall sets this while ownership records exist, so the plan ends by removing the runtime folder.
     public bool RemovesRuntimeFolder { get; init; }

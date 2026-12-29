@@ -57,6 +57,9 @@ internal sealed record StripResult : ICliCommandResult
 
     internal ImmutableArray<StripFinding> Findings { get; init; } = [];
 
+    // False when no installation record says what Open Forge installed.
+    internal bool Recorded { get; init; } = true;
+
     internal StripRunOutcome Outcome { get; init; } = StripRunOutcome.Planned;
 
     internal bool Verified { get; init; }

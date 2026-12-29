@@ -9,9 +9,12 @@ using OpenForge.Cli.Core.Commands.Stripping.Shared.Planning;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Filesystem.Shared.Paths;
 using OpenForge.Cli.Core.Framework.Mutation.Models.Filesystem.Files;
+using OpenForge.Cli.Core.Framework.Ownership;
 using OpenForge.Cli.Core.Framework.Ownership.Models.Observation;
+using OpenForge.Cli.Core.Framework.Settings;
 using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Framework.Settings.Shared.Observation;
+using OpenForge.Cli.Core.Framework.Workspace.Models;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Shell.Definitions;
 
@@ -31,44 +34,47 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
     internal async ValueTask<StripPlanBuild> BuildAsync(StripRequest request, CancellationToken token)
     {
         var read = await new WorkspaceLayoutReader(resolver).ReadAsync(request.Workspace, token).ConfigureAwait(false);
-        if (read.Layout is not { } layout || read.State is not (WorkspaceLayoutReadState.Ready or WorkspaceLayoutReadState.Uninstalled))
+        if (read.Layout is not { } layout)
         {
-            return Stop(request, CliSemanticStatus.Blocked, StripFindingCode.WorkspaceUnavailable,
-                read.Issues.FirstOrDefault()?.Cause ?? read.Settings.Cause ?? "The workspace layout cannot be read safely.");
+            return Stop(request, CliSemanticStatus.Blocked, SettingsProblem(request.Workspace, read));
+        }
+
+        // Every other layout problem concerns one host, folder or link. The selection keeps or skips it and carries on.
+        if (read.Issues.FirstOrDefault(issue => issue.Code == WorkspaceLayoutIssueCode.OwnershipMismatch) is { } mismatch)
+        {
+            return Stop(request, CliSemanticStatus.Blocked, StripResultFactory.Error(StripFindingCode.WorkspaceUnavailable,
+                $"Open Forge is installed with '{mismatch.Path}', but the settings expect '{layout.LoaderPath}'. Correct mainRoot in the settings and run the command again.", mismatch.Path));
         }
 
         // Only ownership records make a workspace Open Forge's. Without them uninstall has nothing to remove, strip or move,
         // so a second run is a no-op that takes no lock. Export has no such requirement.
         if (request.Command == StripCommandKind.Uninstall && read.Ownership.State == WorkspaceOwnershipReadState.Absent)
         {
-            return new StripPlanBuild(null, new StripPlan { Request = request, LayoutRead = read, Entries = [], Files = [], Directories = [] });
+            return new StripPlanBuild(null, new StripPlan
+            {
+                Request = request,
+                LayoutRead = read,
+                Entries = [],
+                Files = [],
+                Directories = [],
+                Findings = read.State == WorkspaceLayoutReadState.Uninstalled ? [] : [StripResultFactory.Info(StripFindingCode.RecordMissing,
+                    $"Open Forge files are still here. Delete them by hand, or restore '{WorkspaceOwnershipDefinitions.RelativePath}' and run the command again.", WorkspaceOwnershipDefinitions.RelativePath)],
+            });
         }
 
         string? folder = null;
         string? linkedFolder = null;
         if (request.Flatten is { } flatten && (folder = ReadFlattenFolder(layout, flatten, out linkedFolder)) is null && linkedFolder is null)
         {
-            return Stop(request, CliSemanticStatus.Invalid, StripFindingCode.InvalidInput, StripResultFactory.Cannot(request.Command,
-                $"'{flatten}' is not an existing folder below the main root, the native Skills folder or a registered outside route."));
+            return Stop(request, CliSemanticStatus.Invalid, StripResultFactory.Error(StripFindingCode.InvalidInput, StripResultFactory.Cannot(request.Command,
+                $"'{flatten}' is not an existing folder below the main root, the native Skills folder or a registered outside route.")));
         }
 
         var inventory = StripDocumentInventory.Read(layout, token);
-        var documents = ImmutableArray.CreateBuilder<StripDocument>();
-        foreach (var path in inventory.Documents)
+        var (documents, unread) = await ReadDocumentsAsync(request, layout, inventory.Documents, token).ConfigureAwait(false);
+        if (unread.FirstOrDefault(finding => finding.Severity == StripFindingSeverity.Error) is { } unreadable)
         {
-            var snapshot = await _files.ReadAsync(request.Workspace, path, token).ConfigureAwait(false);
-            if (snapshot is not { Kind: FileExpectationKind.File } file)
-            {
-                return Stop(request, CliSemanticStatus.Blocked, StripFindingCode.WorkspaceUnavailable, $"'{path}' cannot be read.", path);
-            }
-
-            if (!StripFileReader.TryDecode(file, out var source))
-            {
-                return Stop(request, CliSemanticStatus.Blocked, StripFindingCode.DocumentUnsupported,
-                    $"'{path}' cannot be read as UTF-8 text.", path);
-            }
-
-            documents.Add(new StripDocument(path, file, source));
+            return Stop(request, CliSemanticStatus.Blocked, unreadable);
         }
 
         var removalSet = await new StripRemovalSource(resolver).ReadAsync(new StripRemovalInput
@@ -76,16 +82,20 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             Request = request,
             LayoutRead = read,
             Layout = layout,
-            Documents = documents.ToImmutable(),
+            Documents = documents,
+            GeneratedRows = await StripGeneratedRows.ReadAsync(resolver, layout, read, token).ConfigureAwait(false),
             Read = (path, readToken) => _files.ReadAsync(request.Workspace, path, readToken),
         }, token).ConfigureAwait(false);
         if (removalSet.Stop is { } stop)
         {
-            return new StripPlanBuild(StripResultFactory.Stop(request, StatusOf(stop.Code), stop), null);
+            return Stop(request, stop.Code == StripFindingCode.InvalidInput ? CliSemanticStatus.Invalid : CliSemanticStatus.Blocked, stop);
         }
 
         var deleted = removalSet.Removals.Where(removal => removal.After is null)
             .Select(removal => removal.Path).ToHashSet(StringComparer.Ordinal);
+        // The selection already decided about a managed file, readable or not.
+        var decided = removalSet.Removals.Select(removal => removal.Path).Concat(removalSet.Kept.Select(file => file.Path)).ToHashSet(StringComparer.Ordinal);
+        var documentFindings = unread.Where(finding => finding.Path is null || !decided.Contains(finding.Path)).ToList();
         // Nothing stays managed after the selection, so the edited managed files it keeps are documents like any other.
         var remaining = documents.Where(document => !deleted.Contains(document.Path)).ToArray();
 
@@ -105,13 +115,19 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         foreach (var removal in removalSet.Removals)
         {
             lines.Add(removal.After is { } after
-                ? PlannedLine.Rewrite(removal.Path, removal.Reason, [StripRewritePart.ManagedSection], removal.Before, after)
+                ? PlannedLine.Rewrite(removal.Path, removal.Reason, [StripRewritePart.ManagedSection], removal.Before, after).WithName(removal.Named)
                 : PlannedLine.Delete(removal));
         }
 
-        var documentFindings = new List<StripFinding>();
-        var editor = new StripDocumentEditor();
+        // A managed file that is already gone can have left its folder empty, by hand or in a run that stopped part way.
+        var vacated = deleted.Concat(flattenPlan.Moves.Keys).Concat(removalSet.Missing).ToHashSet(StringComparer.Ordinal);
+        var created = flattenPlan.Moves.Values.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var folders = StripFolderPlanner.Plan(request.Workspace, vacated, created, folder)
+            .Select(path => (Path: path, Expectation: _files.ReadDirectory(request.Workspace, path)))
+            .Where(item => item.Expectation is not null)
+            .ToArray();
         string Moved(string path) => flattenPlan.Moves.TryGetValue(path, out var to) ? to : path;
+        var editor = new StripDocumentEditor();
         foreach (var document in remaining)
         {
             token.ThrowIfCancellationRequested();
@@ -134,16 +150,8 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             }
         }
 
-        var vacated = deleted.Concat(flattenPlan.Moves.Keys).ToHashSet(StringComparer.Ordinal);
-        var created = flattenPlan.Moves.Values.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var folders = StripFolderPlanner.Plan(request.Workspace, vacated, created, folder)
-            .Select(path => (Path: path, Expectation: _files.ReadDirectory(request.Workspace, path)))
-            .Where(item => item.Expectation is not null)
-            .ToArray();
-
         // The runtime folder is the last step: it goes only when it holds nothing but the lease's own files.
-        // An edited managed entrypoint that uninstall would keep is deleted by the entrypoints part instead.
-        var kept = removalSet.Kept.RemoveAll(file => deleted.Contains(file.Path));
+        var kept = removalSet.Kept;
         var runtimeFindings = ImmutableArray<StripFinding>.Empty;
         StripPlanEntry? runtime = null;
         if (removalSet.RemovesRuntimeFolder && request.Command == StripCommandKind.Uninstall)
@@ -175,7 +183,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         if (linkedFolder is not null) links.Add(linkedFolder);
         var findings = links
             .Select(path => StripResultFactory.SkippedLink(request.Command, path))
-            .Concat(removalSet.Findings.Where(finding => finding.Code != StripFindingCode.EditedKept || finding.Path is null || !deleted.Contains(finding.Path)))
+            .Concat(removalSet.Findings)
             .Concat(documentFindings)
             .Concat(runtimeFindings)
             .ToImmutableArray();
@@ -190,6 +198,29 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             Findings = findings,
             RuntimeFolderEntry = runtime is null ? null : entries.Length - 1,
         });
+    }
+
+    // A document the change doesn't need can't stop it or clutter its report. Without edits or moves only an entrypoint can go.
+    private async ValueTask<(ImmutableArray<StripDocument> Documents, IReadOnlyList<StripFinding> Unread)> ReadDocumentsAsync(
+        StripRequest request, WorkspaceLayout layout, IEnumerable<string> paths, CancellationToken token)
+    {
+        var editsDocuments = request.Flatten is not null || request.Parts.Any(part => part != StripPart.Entrypoints);
+        var documents = ImmutableArray.CreateBuilder<StripDocument>();
+        var unread = new List<StripFinding>();
+        foreach (var path in paths)
+        {
+            var snapshot = await _files.ReadAsync(request.Workspace, path, token).ConfigureAwait(false);
+            if (snapshot is { Kind: FileExpectationKind.File } file && StripFileReader.TryDecode(file, out var source))
+            {
+                documents.Add(new StripDocument(path, file, source));
+            }
+            else if (snapshot is not { Kind: FileExpectationKind.Missing } && (editsDocuments || StripDocumentShapes.IsEntrypoint(layout, path)))
+            {
+                unread.Add(StripResultFactory.Unread(request.Command, path, readable: snapshot is not null));
+            }
+        }
+
+        return (documents.ToImmutable(), unread);
     }
 
     private static void AddEffects(List<PlannedLine> lines, List<StripFileEffect> effects, EffectStage stage)
@@ -227,11 +258,15 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         return folder.Exists ? path : null;
     }
 
-    private static CliSemanticStatus StatusOf(StripFindingCode code)
-        => code == StripFindingCode.InvalidInput ? CliSemanticStatus.Invalid : CliSemanticStatus.Blocked;
+    // Without readable settings there is no layout, so nothing says where Open Forge is installed.
+    private static StripFinding SettingsProblem(CliWorkspace workspace, WorkspaceLayoutRead read)
+        => StripWorkspacePath.Read(workspace.LexicalRoot, WorkspaceSettingsDefinitions.RelativePath, directory: false).Link is { } link
+            ? StripResultFactory.Error(StripFindingCode.WorkspaceUnavailable,
+                $"'{link}' is a link, so Open Forge can't read what it installed. Replace the link with what it leads to and run the command again.", link)
+            : StripResultFactory.Unreadable(WorkspaceSettingsDefinitions.RelativePath, read.Settings.Cause);
 
-    private static StripPlanBuild Stop(StripRequest request, CliSemanticStatus status, StripFindingCode code, string message, string? path = null)
-        => new(StripResultFactory.Stop(request, status, StripResultFactory.Error(code, message, path)), null);
+    private static StripPlanBuild Stop(StripRequest request, CliSemanticStatus status, StripFinding finding)
+        => new(StripResultFactory.Stop(request, status, finding), null);
 
     private enum EffectStage
     {
@@ -247,6 +282,8 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
     {
         internal bool IsOwnershipLock => Entry.Path.EndsWith("/" + WorkspaceLayoutNames.OwnershipFileName, StringComparison.Ordinal);
 
+        internal PlannedLine WithName(bool named) => this with { Entry = Entry with { Named = named } };
+
         internal static PlannedLine Delete(StripRemoval removal)
             => new(new StripPlanEntry
             {
@@ -255,6 +292,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
                 Reason = removal.Reason,
                 Parts = removal.Reason == StripPlanReason.Strip ? [StripRewritePart.Entrypoints] : [],
                 Before = removal.Before.ContentHash,
+                Named = removal.Named,
             }, [new(removal.Reason == StripPlanReason.State ? EffectStage.StateDelete : EffectStage.Delete,
                 PlannedFileChange.Delete(removal.Before.Expectation), removal.Before)]);
 

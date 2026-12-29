@@ -9,7 +9,7 @@ internal static class StripText
     internal static string LabelFilesRewritten(decimal count) => count == 1 ? "file rewritten" : "files rewritten";
     internal static string LabelFilesMoved(decimal count) => count == 1 ? "file moved" : "files moved";
     internal static string LabelFoldersDeleted(decimal count) => count == 1 ? "folder deleted" : "folders deleted";
-    internal static string LabelFilesKept(decimal count) => count == 1 ? "edited file kept" : "edited files kept";
+    internal static string LabelKept() => "kept";
     internal static string LabelFilesLeftOut(decimal count) => count == 1 ? "file left out" : "files left out";
     internal static string LabelFilesCopied(decimal count) => count == 1 ? "file copied" : "files copied";
     internal static string Failure(string cause) => cause;
@@ -30,14 +30,21 @@ internal static class StripText
         "write-failed" => "A planned change failed",
         "recovery-artifact-retained" => "Recovery bundle was kept",
         "interrupted" => "Run was cancelled",
-        "ownership-unavailable" => "Ownership lock cannot be read",
+        "ownership-unavailable" => "Installation record cannot be read",
+        "record-missing" => "Installation record is missing",
         "library-attached" => "A Library is attached",
-        "target-unavailable" => "Managed file cannot be compared",
-        "edited-kept" => "Edited file stays",
+        "target-unavailable" => "File that cannot be compared stays",
+        "edited-kept" => "File that differs stays",
         "runtime-retained" => "Runtime folder stays",
         _ => "Plan finding",
     };
     internal static string KeptHeading() => "Kept:";
+    internal static string KeptDiffers() => "Where it differs, you edited it or another version installed it.";
+    internal static string KeptRemove() => "To remove a kept file anyway, name it with --remove-edited.";
+    internal static string KeptLeaveOut() => "To leave a kept file out of the copy, name it with --remove-edited.";
+    internal static string KeptAfterUninstall() => "Open Forge no longer tracks the files it kept. Delete the ones you don't need by hand.";
+    internal static string KeptSection(string host) => $"Remove the Open Forge section in {host} by hand.";
+    internal static string KeptRecovery(string folder) => $"When you no longer need the recovery data, run open-forge cleanup and delete {folder} by hand.";
     internal static string CollisionsHeading() => "Collisions:";
     internal static string LinkedHeading() => "Skipped links:";
     internal static string NoFilesChanged() => "No files were changed.";
@@ -45,6 +52,6 @@ internal static class StripText
         => to is null ? $"  {action,-16} {path}  ({detail})" : $"  {action,-16} {path} -> {to}  ({detail})";
     internal static string HashLine(string? before, string? after)
         => $"      before {before ?? "-"}  after {after ?? "-"}";
-    internal static string KeptLine(string path, string reason) => $"  {path}  ({reason})";
+    internal static string KeptLine(string path, string because) => $"  {path} because {because}";
     internal static string CollisionLine(string path, string sources) => $"  {path} <- {sources}";
 }

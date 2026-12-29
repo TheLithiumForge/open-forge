@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using OpenForge.Cli.Core.Commands.Shared.Models.Mutation;
+using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 
 namespace OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 
@@ -22,6 +23,7 @@ internal enum StripFindingCode
     RecoveryArtifactRetained,
     Interrupted,
     OwnershipUnavailable,
+    RecordMissing,
     LibraryAttached,
     TargetUnavailable,
     EditedKept,
@@ -51,15 +53,26 @@ internal sealed record StripFinding
     public WorkspaceLockFailureInfo? LockFailure { get; init; }
 }
 
+// Why an item stays that uninstall would otherwise remove.
 internal enum StripKeptReason
 {
-    Edited,
+    Differs,
+    OwnEntries,
+    NotCompared,
+    UnclearSection,
+    Unconfirmed,
+    Unreadable,
     RecoveryData,
     Link,
-    Unreadable,
 }
 
-internal sealed record StripKeptFile(string Path, StripKeptReason Reason);
+internal sealed record StripKeptFile(string Path, StripKeptReason Reason)
+{
+    // What Open Forge installed the item as. Null for an item its installation record doesn't name.
+    public StripPlanReason? Source { get; init; }
+
+    public string? Extension { get; init; }
+}
 
 // KeepsFile marks a destination that a file already in the flatten folder occupies, whether it stays or the plan removes it.
 internal sealed record StripCollision(string Path, ImmutableArray<string> Sources, bool KeepsFile = false)

@@ -18,6 +18,10 @@ internal sealed record StripData
 
     public required IReadOnlyList<StripDataKept> Kept { get; init; }
 
+    // Text only: what the user can do about the kept items, and what the plan skipped.
+    [JsonIgnore]
+    public IReadOnlyList<string> KeptHints { get; init; } = [];
+
     [JsonIgnore]
     public IReadOnlyList<string> Notices { get; init; } = [];
 
@@ -46,8 +50,12 @@ internal sealed record StripDataPlanEntry
     public string? After { get; init; }
 
     public required string Outcome { get; init; }
+
+    // Text only: it isn't what Open Forge installed, and goes only because the request named it.
+    [JsonIgnore]
+    public bool Named { get; init; }
 }
 
-internal sealed record StripDataKept(string Path, string Reason);
+internal sealed record StripDataKept(string Path, string Reason, [property: JsonIgnore] string Because);
 
 internal sealed record StripDataCollision(string Path, IReadOnlyList<string> Sources);

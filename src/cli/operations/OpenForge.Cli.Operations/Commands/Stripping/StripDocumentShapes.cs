@@ -4,12 +4,14 @@ using OpenForge.Cli.Core.Commands.Shared.RouteScaffolding;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Commands.Stripping.Shared.Documents;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
+using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
 using OpenForge.Cli.Core.Framework.Documents.Metadata;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Models;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Loading;
 using OpenForge.Cli.Core.Framework.Sources.Models.Loading;
+using OpenForge.Cli.Core.Framework.Sources.References;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 
 namespace OpenForge.Cli.Core.Commands.Stripping;
@@ -44,7 +46,7 @@ internal static class StripDocumentShapes
     internal static bool IsEntrypoint(WorkspaceLayout layout, string path)
         => SourceFormClassifier.TryClassify(layout, path, out var form) && SourceFormClassifier.IsEntrypoint(form);
 
-    internal static StripEntrypointShape ReadEntrypoint(StripDocument document)
+    internal static StripEntrypointShape ReadEntrypoint(StripRemovalInput input, StripDocument document)
     {
         var facts = new MarkdownDocumentParser().Parse(document.Source);
         var metadata = new FrameworkDocumentMetadataParser().Parse(facts, FrameworkMetadataReadScope.RoutedSource);
@@ -69,7 +71,7 @@ internal static class StripDocumentShapes
         // The Markdown list span includes adjacent handwritten bullets. Check each row before setting the list aside.
         var generated = StripSourceLines.IsBlank(source, content.Start, block.Span.Start)
             && StripSourceLines.IsBlank(source, block.Span.End, content.End)
-            && SourceGeneratedEntriesParser.Parse(facts).State == SourceGeneratedEntriesState.Complete;
+            && HasOnlyGeneratedEntries(input, document.Path, facts);
         source = string.Concat(source.AsSpan(0, section.Start), source.AsSpan(section.End));
         var lines = source[bodyStart..]
             .Split('\n')
@@ -97,6 +99,27 @@ internal static class StripDocumentShapes
         }
 
         return generated ? StripEntrypointShape.Scaffold : StripEntrypointShape.EditedEntries;
+    }
+
+    /// <summary>
+    /// Whether the Entries list holds nothing but Open Forge's own rows. The user can write the same form, also for a
+    /// document in the same folder, so only an exact row counts. A document without the section has none to lose.
+    /// </summary>
+    internal static bool HasOnlyGeneratedEntries(StripRemovalInput input, string path, MarkdownDocumentFacts facts)
+    {
+        var entries = SourceGeneratedEntriesParser.Parse(facts);
+        return entries.State == SourceGeneratedEntriesState.Absent
+            || entries.State == SourceGeneratedEntriesState.Complete && entries.Entries.All(entry =>
+                input.GeneratedRows[path].Contains(facts.Source[entry.Span.Start..entry.Span.End], StringComparer.Ordinal)
+                || path == input.Layout.LoaderPath && IsRegistered(input, entry.Destination));
+    }
+
+    // Route include writes the loader's rows for documents and folders outside the main root and registers each one.
+    private static bool IsRegistered(StripRemovalInput input, string rawDestination)
+    {
+        var target = SourceLinkDestinationResolver.ReadLocalDestination(input.Request.Workspace.LexicalRoot, input.Layout.LoaderPath, rawDestination).CanonicalPath;
+        return target is not null && (input.LayoutRead.Settings.Document.Roots.Contains(target)
+            || input.Layout.OutsideRoutes.Any(route => route.CataloguePath == target));
     }
 
     internal static StripManagedSectionRemoval RemoveManagedSection(string source)

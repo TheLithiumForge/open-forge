@@ -49,6 +49,9 @@ internal sealed record StripPlanEntry
 
     public string? After { get; init; }
 
+    // It isn't what Open Forge installed, and goes only because the request named it.
+    public bool Named { get; init; }
+
     internal bool SameAs(StripPlanEntry other)
         => Action == other.Action && Path == other.Path && To == other.To && Reason == other.Reason
             && Parts.SequenceEqual(other.Parts) && Before == other.Before && After == other.After;

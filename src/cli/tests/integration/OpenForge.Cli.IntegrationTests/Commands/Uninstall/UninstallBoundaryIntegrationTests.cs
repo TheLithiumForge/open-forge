@@ -37,6 +37,9 @@ public sealed class UninstallBoundaryIntegrationTests
     private const string GuideFolder = WorkspaceLayout.DefaultMainRoot + "/notes";
     private const string Guide = GuideFolder + "/team/guide.md";
     private const string GuideContents = "---\ndescription: Team guide\ntags: [Team]\n---\n# Guide\n";
+    private const string Directives = WorkspaceLayout.DefaultMainRoot + "/directives/_directives.md";
+    private const string Loader = WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.LoaderFileName;
+    private const string DocsCatalogue = Docs + "/_" + Docs + ".md";
 
     [Fact(DisplayName = "Uninstall removes the section from a host with user text and deletes a host with nothing else"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
     public async Task RootHostsWithAndWithoutUserText()
@@ -75,21 +78,21 @@ public sealed class UninstallBoundaryIntegrationTests
         Assert.Equal((text, text), (workspace.Read(WorkspaceLayoutNames.AgentHostFileName), workspace.Read(WorkspaceLayoutNames.ClaudeHostFileName)));
     }
 
-    [Fact(DisplayName = "Uninstall plans no effect for an owned target that is already missing"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    // The user deleted a catalogue and left its folder, or an earlier run stopped right after deleting it. The loader's
+    // own row still leads there.
+    [Fact(DisplayName = "Uninstall plans no effect for an owned target that is already missing and removes its empty folder"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
     public async Task MissingTargetNeedsNoEffect()
     {
         using var workspace = StripIntegrationWorkspace.Create("uninstall-missing-target");
         await workspace.InstallAsync();
         var request = workspace.Request(StripCommandKind.Uninstall, []);
-        var missing = (await workspace.UninstallAsync(request with { DryRun = true })).Plan
-            .First(entry => entry.Reason == StripPlanReason.Framework).Path;
-        File.Delete(workspace.Combine(missing));
+        File.Delete(workspace.Combine(Directives));
 
         var result = await workspace.UninstallAsync(request);
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
-        Assert.DoesNotContain(result.Plan, entry => entry.Path == missing);
-        Assert.DoesNotContain(result.Findings, finding => finding.Path == missing);
+        Assert.DoesNotContain(result.Plan, entry => entry.Path == Directives);
+        Assert.DoesNotContain(result.Findings, finding => finding.Path == Directives);
         Assert.False(workspace.Exists(WorkspaceLayout.DefaultMainRoot));
     }
 
@@ -184,7 +187,7 @@ public sealed class UninstallBoundaryIntegrationTests
         var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Metadata], GuideFolder));
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
-        Assert.Contains(result.Kept, kept => kept.Path == Guide && kept.Reason == StripKeptReason.Edited);
+        Assert.Contains(result.Kept, kept => kept.Path == Guide && kept.Reason == StripKeptReason.Differs);
         var moved = Assert.Single(result.Plan, entry => entry.Action == StripPlanAction.Move);
         Assert.Equal((Guide, GuideFolder + "/" + Path.GetFileName(Guide)), (moved.Path, moved.To));
         Assert.Contains(StripRewritePart.Metadata, moved.Parts);
@@ -211,26 +214,58 @@ public sealed class UninstallBoundaryIntegrationTests
         Assert.Equal(authored, workspace.Read(Docs + "/team/_team.md"));
     }
 
-    [Fact(DisplayName = "Uninstall keeps a route scaffold with an extra bullet in Entries and removes an untouched scaffold"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
-    public async Task HandwrittenEntryStays()
+    // The loader lists docs/_docs.md, which route include wrote there. That row alone never keeps the loader.
+    [Theory(DisplayName = "Uninstall and export keep a file with a line the user added under Entries and drop the untouched ones"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    [InlineData(DocsCatalogue, "- Check with the team before publishing.")]
+    [InlineData(DocsCatalogue, "- [Release steps](https://wiki.example/release) - #Team")]
+    [InlineData(DocsCatalogue, "- [Shared rules](../shared/rules.md) - #Team")]
+    [InlineData(DocsCatalogue, "- [Read this before you publish](team/notes.md)")]
+    [InlineData(Directives, "- Never deploy on Friday, ask Ana first")]
+    [InlineData(Loader, "- [How we deploy](../deploy.md) - #LoadNow")]
+    public async Task HandwrittenEntryStays(string path, string line)
     {
         using var workspace = StripIntegrationWorkspace.Create("uninstall-handwritten-entry");
         await workspace.InstallAsync();
         workspace.Write(Docs + "/team/notes.md", "# Notes\n");
         await workspace.IncludeAsync(Docs);
-        const string Catalogue = Docs + "/_docs.md";
-        Assert.Equal(CliSemanticStatus.Complete, (await workspace.RunAsync([IndexDefinitions.CommandIdentity, "./" + Catalogue])).Status);
-        Assert.True(workspace.Exists(Docs + "/team/_team.md"));
-        var edited = workspace.Read(Catalogue).TrimEnd() + "\n- Check with the team before publishing.\n";
-        workspace.Write(Catalogue, edited);
+        Assert.Equal(CliSemanticStatus.Complete, (await workspace.RunAsync([IndexDefinitions.CommandIdentity, "./" + DocsCatalogue])).Status);
+        string[] generated = [DocsCatalogue, Docs + "/team/_team.md", Directives, Loader];
+        Assert.All(generated, file => Assert.True(workspace.Exists(file)));
+        var edited = workspace.Read(path).TrimEnd() + $"\n{line}\n";
+        workspace.Write(path, edited);
+
+        var export = await workspace.ExportAsync(workspace.ExportRequest([]));
+        var request = workspace.Request(StripCommandKind.Uninstall, []);
+        var named = await workspace.UninstallAsync(request with { DryRun = true, RemoveEdited = [path] });
+        var result = await workspace.UninstallAsync(request);
+
+        Assert.Equal((CliSemanticStatus.Complete, CliSemanticStatus.Complete), (export.Status, result.Status));
+        Assert.Empty(named.Kept);
+        Assert.True(Assert.Single(named.Plan, entry => entry.Path == path).Named);
+        Assert.Equal((path, StripKeptReason.OwnEntries), (Assert.Single(result.Kept).Path, result.Kept[0].Reason));
+        Assert.Equal((edited, edited), (workspace.Read(path), workspace.ReadExport(path)));
+        Assert.Equal([path], generated.Where(workspace.Exists));
+        Assert.False(workspace.Exists(WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.OwnershipFileName));
+    }
+
+    // The user changed the words of a row that index wrote. Index would write the note's own description again.
+    [Fact(DisplayName = "Uninstall keeps a catalogue with a generated row the user changed"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    public async Task ChangedRowStays()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("uninstall-changed-row");
+        await workspace.InstallAsync();
+        workspace.Write(Docs + "/notes.md", GuideContents);
+        await workspace.IncludeAsync(Docs);
+        Assert.Equal(CliSemanticStatus.Complete, (await workspace.RunAsync([IndexDefinitions.CommandIdentity, "./" + DocsCatalogue])).Status);
+        const string Row = "[Team guide]";
+        Assert.Contains(Row, workspace.Read(DocsCatalogue), StringComparison.Ordinal);
+        workspace.Write(DocsCatalogue, workspace.Read(DocsCatalogue).Replace(Row, "[Team guide, ask Ana first]", StringComparison.Ordinal));
 
         var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, []));
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
-        Assert.Equal(edited, workspace.Read(Catalogue));
-        Assert.Contains(result.Findings, finding => finding.Code == StripFindingCode.EntrypointKept && finding.Path == Catalogue);
-        Assert.False(workspace.Exists(Docs + "/team/_team.md"));
-        Assert.False(workspace.Exists(WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.OwnershipFileName));
+        Assert.Equal((DocsCatalogue, StripKeptReason.OwnEntries), (Assert.Single(result.Kept).Path, result.Kept[0].Reason));
+        Assert.True(workspace.Exists(DocsCatalogue));
     }
 
     [Fact(DisplayName = "Uninstall skips a route below a linked parent and processes the other documents"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration"), Trait("Boundary", "OS")]
@@ -283,7 +318,8 @@ public sealed class UninstallBoundaryIntegrationTests
         var result = await workspace.UninstallAsync(request);
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
-        Assert.True(result.NoOp);
+        Assert.Equal((true, false), (result.NoOp, result.Recorded));
+        Assert.Empty(result.Findings);
         Assert.Equal(before, workspace.SnapshotHashes());
         Assert.False(workspace.Exists(StripRuntimeFolder.Path));
     }

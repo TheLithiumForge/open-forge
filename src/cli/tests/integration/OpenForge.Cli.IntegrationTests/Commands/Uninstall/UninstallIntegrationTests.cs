@@ -13,7 +13,7 @@ namespace OpenForge.Cli.IntegrationTests.Commands.Uninstall;
 
 public sealed class UninstallIntegrationTests
 {
-    private const string Directives = WorkspaceLayout.DefaultMainRoot + "/directives/_directives.md";
+    internal const string Directives = WorkspaceLayout.DefaultMainRoot + "/directives/_directives.md";
     private const string Note = WorkspaceLayout.DefaultMainRoot + "/memory/crystallized/project.md";
     private const string NoteBytes = "---\nopen-forge:\n  description: Project note\n  tags: [Project]\n---\n# Project\n";
     private const string UserText = "\n## Mine\n\nKeep this.\n";
@@ -67,20 +67,6 @@ public sealed class UninstallIntegrationTests
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
         Assert.Equal(NoteBytes[NoteBytes.IndexOf("# ", StringComparison.Ordinal)..], workspace.Read(Note));
-    }
-
-    [Fact(DisplayName = "Uninstall stops before any write when the ownership lock cannot be read"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
-    public async Task UnreadableOwnershipBlocks()
-    {
-        using var workspace = await InstalledAsync("uninstall-ownership-unavailable");
-        workspace.Write(WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.OwnershipFileName, "{");
-        var before = workspace.SnapshotHashes();
-
-        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, []));
-
-        Assert.Equal(CliSemanticStatus.Blocked, result.Status);
-        Assert.Equal(StripFindingCode.OwnershipUnavailable, Assert.Single(result.Findings).Code);
-        Assert.Equal(before, workspace.SnapshotHashes());
     }
 
     [Fact(DisplayName = "Uninstall preview lists the plan and writes nothing"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]

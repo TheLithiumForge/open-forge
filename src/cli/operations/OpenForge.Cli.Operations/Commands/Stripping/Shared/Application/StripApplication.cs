@@ -62,7 +62,7 @@ internal sealed class StripApplication(PhysicalPathResolver resolver, WorkspaceL
 
             await using (lease.ConfigureAwait(false))
             {
-                var layout = await new WorkspaceLayoutRevalidator(resolver).ValidateAsync(lease, plan.LayoutRead, token).ConfigureAwait(false);
+                var layout = await new WorkspaceLayoutRevalidator(resolver).ValidateUnchangedAsync(lease, plan.LayoutRead, token).ConfigureAwait(false);
                 if (layout.State != MutationValidationState.Valid)
                 {
                     return Changed(plan, result, layout.Cause ?? "The workspace layout changed after the plan was made. Nothing was changed.");

@@ -17,6 +17,9 @@ internal sealed record StripRemovalInput
 
     public required ImmutableArray<StripDocument> Documents { get; init; }
 
+    // The exact Entries rows that are Open Forge's own, by catalogue path.
+    public required ILookup<string, string> GeneratedRows { get; init; }
+
     // Reads one canonical workspace path as an exact snapshot, or null when it cannot be read safely.
     public required Func<string, CancellationToken, ValueTask<FileStateSnapshot?>> Read { get; init; }
 }

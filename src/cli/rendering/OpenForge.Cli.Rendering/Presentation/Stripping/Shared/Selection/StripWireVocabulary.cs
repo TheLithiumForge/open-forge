@@ -45,10 +45,14 @@ internal static class StripWireVocabulary
     internal static string KeptReasonName(StripKeptReason reason)
         => reason switch
         {
-            StripKeptReason.Edited => "edited",
+            StripKeptReason.Differs => "differs",
+            StripKeptReason.OwnEntries => "own-entries",
+            StripKeptReason.NotCompared => "not-compared",
+            StripKeptReason.UnclearSection => "unclear-section",
+            StripKeptReason.Unconfirmed => "unconfirmed",
+            StripKeptReason.Unreadable => "unreadable",
             StripKeptReason.RecoveryData => "recovery-data",
             StripKeptReason.Link => "link",
-            StripKeptReason.Unreadable => "unreadable",
             _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "The strip kept reason is not defined."),
         };
 
@@ -75,6 +79,7 @@ internal static class StripWireVocabulary
             StripFindingCode.RecoveryArtifactRetained => "recovery-artifact-retained",
             StripFindingCode.Interrupted => "interrupted",
             StripFindingCode.OwnershipUnavailable => "ownership-unavailable",
+            StripFindingCode.RecordMissing => "record-missing",
             StripFindingCode.LibraryAttached => "library-attached",
             StripFindingCode.TargetUnavailable => "target-unavailable",
             StripFindingCode.EditedKept => "edited-kept",

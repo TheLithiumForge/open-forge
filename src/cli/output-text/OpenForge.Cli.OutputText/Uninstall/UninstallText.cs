@@ -27,4 +27,5 @@ internal static class UninstallText
     internal static string Preview(int changes) => changes == 1 ? "Would remove Open Forge with 1 change." : $"Would remove Open Forge with {changes} changes.";
     internal static string Done(int changes) => changes == 1 ? "Removed Open Forge with 1 change." : $"Removed Open Forge with {changes} changes.";
     internal static string NothingToDo() => "Nothing to do.";
+    internal static string NothingRecorded() => "Nothing to remove. No Open Forge installation is recorded here.";
 }
