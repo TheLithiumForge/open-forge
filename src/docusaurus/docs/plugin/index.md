@@ -69,7 +69,7 @@ With the plugin working, the agent names the startup files, because their text c
 
 ## See a rule arrive
 
-Take a rule with `applyTo`, such as the one in [Rules that follow your files](../getting-started/rules-for-files.md), and ask your agent about a file it covers. The rule comes with the file:
+Take a rule with `applyTo`, as [File conditions](../concepts/loading-and-tags.md#file-conditions) describes, and ask your agent about a file it covers. The rule comes with the file:
 
 ```text
 These Open Forge sources apply to the working files named beside them through their applyTo conditions. Follow them when you change or review these files.
