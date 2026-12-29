@@ -1,3 +1,4 @@
+using System.Text.Json;
 using OpenForge.Cli.Core.Commands.Tool.Models;
 using OpenForge.Cli.Core.Framework.Settings;
 using OpenForge.Cli.Core.Framework.Tools;
@@ -36,6 +37,26 @@ public sealed class ToolInstallOutputSnapshotTests
             fixture.Processes.Effects);
         AssertIntegrated(fixture, fixture.CodeGraph, ToolIntegrationState.Present);
         Assert.Equal([fixture.CodeGraph.Id], fixture.ConfiguredTools());
+    }
+
+    [Fact(DisplayName = "Text output names each command right before it runs, and JSON output stays one document")]
+    public async Task NamesEachCommandAsItStarts()
+    {
+        using var fixture = new ToolCommandFixture();
+        var linesAtStart = new Dictionary<string, int>(StringComparer.Ordinal);
+        fixture.Processes.OnRun = request => linesAtStart[request.Command.Text] = fixture.PromptLines;
+
+        var text = await fixture.RunAsync(ToolCommandFixture.Install(CodeGraphEntry.Id, Yes));
+
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), text.ExitCode);
+        Assert.Equal([1, 2], fixture.Processes.Effects.Select(command => linesAtStart[command]));
+        ToolOutputCapture.MatchPrompt(text.Prompts, "running", nameof(ToolInstallOutputSnapshotTests));
+
+        var json = await fixture.RunAsync(ToolCommandFixture.Install(CodeGraphEntry.Id, [Yes, .. ToolCommandFixture.Json]));
+
+        Assert.Equal(ToolCommandFixture.Exit(CliSemanticStatus.Complete), json.ExitCode);
+        Assert.Empty(json.Prompts + json.Error);
+        using var document = JsonDocument.Parse(json.Output);
     }
 
     [Fact(DisplayName = "An installed tool skips its install command, still runs setup and names the detected version")]

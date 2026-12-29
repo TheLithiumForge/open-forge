@@ -1,7 +1,6 @@
 using OpenForge.Cli.Core.Commands.Tool.Models;
 using OpenForge.Cli.Core.Framework.Tools;
 using OpenForge.Cli.Core.Framework.Tools.Models;
-using OpenForge.Cli.Core.Framework.Workspace.Models;
 using OpenForge.Cli.Core.Shell.Definitions;
 
 namespace OpenForge.Cli.Core.Commands.Tool.Shared.Application;
@@ -36,7 +35,7 @@ internal sealed class ToolSteps(IToolProcessHost processes)
 
     /// <summary>Runs every planned step and returns the reported steps with the first failure or the cancellation, if any.</summary>
     internal async ValueTask<(List<ToolWriteStep> Steps, ToolFinding? Failure)> RunAsync(
-        IReadOnlyList<ToolPlannedStep> planned, string toolId, CliWorkspace workspace, CancellationToken cancellationToken)
+        IReadOnlyList<ToolPlannedStep> planned, string toolId, ToolWriteRequest request, ToolInteraction interaction, CancellationToken cancellationToken)
     {
         var steps = new List<ToolWriteStep>();
         ToolFinding? failure = null;
@@ -57,7 +56,9 @@ internal sealed class ToolSteps(IToolProcessHost processes)
             ToolProcessResult result;
             try
             {
-                result = await processes.RunAsync(new(item.Command, workspace.LexicalRoot, ToolDefinitions.CommandTimeout), cancellationToken).ConfigureAwait(false);
+                // JSON output is one document, so only text output names the command.
+                if (request.Format == CliFormat.Text) await interaction.Announce(item.Step.Command, cancellationToken).ConfigureAwait(false);
+                result = await processes.RunAsync(new(item.Command, request.Workspace.LexicalRoot, ToolDefinitions.CommandTimeout), cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {

@@ -87,6 +87,7 @@ Evidence, checked on 17 November 2026 at tag v0.12.1. What the installer adds to
 
 `IToolProcessHost.RunAsync` takes a command, the workspace root, a time limit and a cancellation token. It returns whether the process started, its exit code, whether it timed out and the last 8 KiB of combined output.
 Standard input is closed. The environment is inherited.
+In text output, the step runner names each install, setup and uninstall command on stderr before it asks the host to run it. Detection and requirement probes aren't named.
 On Windows the host sets `NoDefaultCurrentDirectoryInExePath` and starts PowerShell by its full path, so a file in the workspace root never runs in place of a program on PATH.
 Timeout or cancellation kills the whole process tree.
 Detection and requirement probes have 15 seconds. Install, setup and uninstall commands have 15 minutes.

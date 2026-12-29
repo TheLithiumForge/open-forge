@@ -2601,7 +2601,7 @@ faster, more repeatable, and easier to review.
 
 Tool commands help you install supported third-party tools and set them up for a project. Each tool installs the way its own documentation says, with npm or with its own install script. Open Forge then runs the tool's own project setup and adds one small change of its own: it keeps archived Open Forge memory out of the tool's index. The project records the tools it uses in `tools` in `.agents/open-forge.json`, so a teammate can install them with one command.
 
-Open Forge never edits PATH, installs runtimes or changes a tool's own settings. A tool's own installer may, and the plan says so. Every command is shown before it runs.
+Open Forge never edits PATH, installs runtimes or changes a tool's settings. A tool's installer can, and the plan says so. Open Forge names every command before it runs it.
 
 | Tool              | ID                | Category    | Installs with | Project setup                                         |
 | ----------------- | ----------------- | ----------- | ------------- | ----------------------------------------------------- |
@@ -2650,7 +2650,7 @@ open-forge tool install
 
 #### Options
 
-- `--yes` accepts the shown plan without asking.
+- `--yes` runs without showing the plan or asking. Open Forge still names each command when it starts. To read the plan first, use `--dry-run`.
 - `--dry-run` shows the plan and runs or changes nothing.
 
 #### Behavior notes
@@ -2676,6 +2676,15 @@ Continue? [y/N]
 Codebase Memory's plan has one command, its install script. The script works on your whole account. It adds instructions, skills, sub-agents and hooks to every coding agent it finds, and it adds a folder to your PATH. It installs the newest release, so the plan names the version Open Forge was tested with.
 
 If you don't want CodeGraph to send any statistics, set `CODEGRAPH_TELEMETRY=0` in your terminal before you install it, then run `codegraph telemetry off`.
+
+While Install works, it prints one line before each command, so a slow download doesn't look like a hang:
+
+```text
+Running npm i -g @colbymchenry/codegraph@1.6.2
+Running codegraph install --yes --location local
+```
+
+These lines go to stderr. With `--format json` they're left out, so the output stays one JSON document.
 
 When the tool is already installed, Install skips its install command and still runs its project setup, which repairs that setup. Without an ID, Install runs only the install commands of the listed tools that are missing. It never reruns their setup, because the project is already configured.
 

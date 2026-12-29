@@ -1,0 +1,2 @@
+Running npm i -g @colbymchenry/codegraph@1.6.2
+Running codegraph install --yes --location local

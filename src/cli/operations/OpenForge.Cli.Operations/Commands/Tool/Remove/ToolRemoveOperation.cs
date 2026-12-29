@@ -49,7 +49,7 @@ internal sealed class ToolRemoveOperation(ToolObserver observer, ToolSteps runne
 
             var (ran, failure) = await runner.RunAsync(
                 [.. uninstall.Select(item => item with { Step = item.Step with { Outcome = ToolWire.Planned } })],
-                entry.Id, request.Workspace, cancellationToken).ConfigureAwait(false);
+                entry.Id, request, interaction, cancellationToken).ConfigureAwait(false);
             tool = tool with { Steps = ran };
             return failure is null
                 ? ToolResults.Create(request, CliSemanticStatus.Complete, [tool])

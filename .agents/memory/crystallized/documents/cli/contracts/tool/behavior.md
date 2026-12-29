@@ -68,6 +68,7 @@ PowerShell commands run through `powershell -NoProfile -NonInteractive`.
 A download piped into `bash` runs through `bash` with `pipefail`, so a failed download fails the command.
 Commands run in the workspace root with the person's own environment and no input.
 On Windows the workspace root is left out of the program lookup, so a file in the project never runs in place of a tool or a package manager.
+In text output, each install, setup and uninstall command is named on stderr right before it starts.
 Each command has a time limit, and cancellation stops its whole process tree.
 Open Forge keeps the tail of each command's output. A failed command reports its exit code, that tail and a plain next step.
 
@@ -92,7 +93,7 @@ Adding the tool ID to the settings `tools` list uses the same path.
 
 ## Safety
 
-- Nothing runs without consent, and the exact commands are always shown first.
+- Nothing runs without consent. In text output, each exact command is shown before it runs, also with `--yes`.
 - Open Forge never edits PATH, never changes a tool's own settings and never installs runtimes. A tool's own installer may do these things, and the plan says so.
 - Open Forge's file edits are additive and exactly reversible.
 - Open Forge keeps no records beyond the settings `tools` list.

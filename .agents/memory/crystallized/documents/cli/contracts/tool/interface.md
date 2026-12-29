@@ -24,9 +24,9 @@ Repeated Boolean flags are idempotent.
 
 ## Consent
 
-Nothing runs without consent, and every command is shown exactly before it runs.
+Nothing runs without consent.
 Install shows its plan and asks `Continue? [y/N]`. The default answer is no.
-`--yes` accepts that plan.
+`--yes` accepts the plan without showing it. `--dry-run` shows it first.
 Remove applies Open Forge's own changes without a plan question, then asks about the tool's own uninstall. That question defaults to no, and `--yes` takes the default.
 
 `--format json` never prompts.
@@ -43,6 +43,8 @@ List groups its rows by category in text and carries the category on each JSON e
 Install and Remove report `preview` and, for each tool, its ordered steps with their command, plain effect and outcome, and Open Forge's file changes with their path, plain purpose and outcome.
 A failed step adds its exit code, the tail of its output and a plain next step.
 Text and JSON consume the same facts.
+
+In text output, Install and Remove write `Running <command>` to stderr right before each install, setup and uninstall command starts. So every command is shown before it runs, also with `--yes`, and a long download doesn't look like a hang. The version checks aren't named. `--format json` writes nothing there, so its output stays one document.
 
 ## Results
 

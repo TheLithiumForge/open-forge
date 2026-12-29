@@ -99,6 +99,7 @@ public sealed class ToolInterruptionTests : IDisposable
         CanPrompt = true,
         ConfirmPlan = (_, _, _, _) => throw new InvalidOperationException("These runs accept the plan with --yes."),
         ConfirmUninstall = (_, _, _) => ValueTask.FromResult(uninstall is { } answer ? CliPromptReply<bool>.Answered(answer) : CliPromptReply<bool>.Cancelled()),
+        Announce = (_, _) => ValueTask.CompletedTask,
     };
 
     private ToolWriteRequest Request(ToolCommandKind kind, string id)

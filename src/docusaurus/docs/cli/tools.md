@@ -65,6 +65,8 @@ Then Open Forge will make these changes:
 Continue? [y/N]
 ```
 
+After you say yes, Open Forge names each command when it starts, so you can see what a slow download is doing. The report follows when everything is done.
+
 If npm isn't installed, Open Forge stops before running anything and tells you to install Node.js, which includes npm. For a script install it checks for curl and bash, or for Windows PowerShell on Windows.
 
 If the tool is already installed, Open Forge skips its install command, shows the installed version and still runs the tool's setup, which repairs it. If a command fails, Open Forge stops, shows the command's exit code and the end of its output, and leaves its own changes unmade.

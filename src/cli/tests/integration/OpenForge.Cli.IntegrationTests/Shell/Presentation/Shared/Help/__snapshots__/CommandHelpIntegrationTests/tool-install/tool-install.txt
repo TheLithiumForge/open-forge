@@ -14,8 +14,10 @@ Behavior:
   and adds Open Forge's changes.
   Without an ID, installs the tools this project uses that are missing on this
   machine. Use it after cloning a project.
-  Shows the exact commands and changes, then asks. Checks npm or the install
-  script's runner first and says what to install when one is missing.
+  Shows the exact commands and changes, then asks. Names each command again when
+  it starts.
+  Checks npm or the install script's runner first and says what to install when
+  one is missing.
   To update a tool, use its own update command or install it again.
 
 Arguments:
@@ -23,7 +25,8 @@ Arguments:
         project's tools that are missing.
 
 Options:
-  --yes      Accept the shown plan without asking.
+  --yes      Run without showing the plan or asking. Each command is still named
+             when it starts.
   --dry-run  Show the plan without running or changing anything.
 
 Global options: --workspace, --format, --detail, --detail-filter, --help,

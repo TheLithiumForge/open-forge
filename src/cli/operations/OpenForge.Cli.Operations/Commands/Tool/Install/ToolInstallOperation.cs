@@ -58,7 +58,7 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
             .ConfigureAwait(false);
         if (consent != ToolConsent.Accepted) return ToolResults.Unconsented(request, consent, [tool]);
 
-        var (ran, failure) = await runner.RunAsync(planned, entry.Id, request.Workspace, cancellationToken).ConfigureAwait(false);
+        var (ran, failure) = await runner.RunAsync(planned, entry.Id, request, interaction, cancellationToken).ConfigureAwait(false);
         progress[0] = tool = tool with { Steps = ran };
         if (failure is not null)
             return ToolResults.Stop(request, failure, [tool with { Changes = ToolResults.WithOutcomes(tool.Changes, 0, failed: false) }]);
@@ -110,7 +110,7 @@ internal sealed class ToolInstallOperation(ToolObserver observer, ToolSteps runn
                 tools[index] = tools[index] with { Steps = [.. tools[index].Steps.Select(step => step with { Outcome = ToolWire.NotStarted })] };
                 continue;
             }
-            var (ran, failed) = await runner.RunAsync(steps, entry.Id, request.Workspace, cancellationToken).ConfigureAwait(false);
+            var (ran, failed) = await runner.RunAsync(steps, entry.Id, request, interaction, cancellationToken).ConfigureAwait(false);
             tools[index] = tools[index] with { Steps = ran };
             failure = failed;
         }

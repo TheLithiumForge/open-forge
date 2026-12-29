@@ -28,6 +28,7 @@ internal sealed class ToolCommandFixture : IDisposable
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("open-forge-tool-");
     private const string ProjectFolder = "project";
     private readonly WorkspaceLockTestStore _locks = WorkspaceLockTestStore.Create("tool-command-locks");
+    private StringWriter? _prompts;
 
     internal ToolCommandFixture(ToolPlatform platform = ToolPlatform.Unix, bool openForge = true)
     {
@@ -60,6 +61,9 @@ internal sealed class ToolCommandFixture : IDisposable
     internal static string[] Standard => [CliSyntaxDefinitions.Detail.Name, CliPresentationDefinitions.Standard];
 
     internal static int Exit(CliSemanticStatus status) => CliStatusDefinitions.Read(status).Disposition.ExitCode;
+
+    /// <summary>How many lines the current run has written to its prompt stream so far.</summary>
+    internal int PromptLines => _prompts?.ToString().Count(character => character == '\n') ?? 0;
 
     internal string? Read(string relativePath)
     {
@@ -96,6 +100,7 @@ internal sealed class ToolCommandFixture : IDisposable
         using var output = new StringWriter();
         using var error = new StringWriter();
         using var prompts = new StringWriter();
+        _prompts = prompts;
         var application = CliCompositionRoot.Create(
             new CliProcessIdentity(CliSyntaxDefinitions.ExecutableName, CliBuildVersion.InformationalVersion),
             new CliCompositionInputs

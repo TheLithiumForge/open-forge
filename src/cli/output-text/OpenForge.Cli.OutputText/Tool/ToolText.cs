@@ -39,7 +39,8 @@ internal static class ToolText
     internal static string InstallBehavior() => """
         With an ID, installs the tool when it's missing, runs its own project setup and adds Open Forge's changes.
         Without an ID, installs the tools this project uses that are missing on this machine. Use it after cloning a project.
-        Shows the exact commands and changes, then asks. Checks npm or the install script's runner first and says what to install when one is missing.
+        Shows the exact commands and changes, then asks. Names each command again when it starts.
+        Checks npm or the install script's runner first and says what to install when one is missing.
         To update a tool, use its own update command or install it again.
         """;
 
@@ -110,6 +111,9 @@ internal static class ToolText
     internal static string Exit(int? code) => code is { } value
         ? string.Create(CultureInfo.InvariantCulture, $"It exited with code {value}. Its last output:")
         : "It couldn't start or didn't finish in time. Its last output:";
+
+    // @OpenForgeText tool.run.starting
+    internal static string Running(string command) => $"Running {command}";
 
     // @OpenForgeText tool.plan.done
     internal static string Done() => "done";

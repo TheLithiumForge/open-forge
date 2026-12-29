@@ -16,6 +16,7 @@ internal static class ToolInteractionPresentation
             ConfirmPlan = prompts.PlanConfirmation<ToolWriteResult, ToolWriteData, ToolPlanQuestion>(
                 ToolWritePresentation.Rendering, static _ => new(ToolText.PlanQuestion())),
             ConfirmUninstall = (question, policy, token) => prompts.SelectAsync(UninstallQuestion(question), policy, token),
+            Announce = (command, token) => prompts.AnnounceAsync(ToolText.Running(command), token),
         };
     }
 
