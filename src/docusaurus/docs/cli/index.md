@@ -68,19 +68,24 @@ References lists these links, Context checks them during requested link expansio
 
 ## Take Open Forge back out
 
-`uninstall` removes the files Open Forge installed and still recognizes, its sections in `AGENTS.md` and `CLAUDE.md`, untouched route scaffolds and its state, ending with `.open-forge-state/`. Your files stay, and so do managed files you edited. For example, if you add a note under `Entries`, uninstall keeps the scaffold. Running it again once Open Forge is gone changes nothing.
+`uninstall` takes Open Forge out of a project and keeps what you wrote. Preview the plan, then run it:
 
-`export <destination>` writes the same result to a new or empty folder and leaves the project unchanged, so you can keep using Open Forge. Both commands skip and report paths through symbolic links or junctions.
+```sh
+open-forge uninstall --dry-run
+open-forge uninstall
+```
 
-Both take `--strip` with `metadata`, `frontmatter`, `entrypoints` or `links` to end with plain Markdown, and `--flatten docs` to put the documents in one folder. If Open Forge can't identify a YAML mapping or a generated entrypoint, it keeps the text or file and tells you why. See [uninstall](/guides/cli#uninstall), [export](/guides/cli#export) and the [selection flags](/guides/cli#selection-flags).
+It removes the files Open Forge installed, its sections in `AGENTS.md` and `CLAUDE.md`, the route files it generated and its state. Your files stay. An installed file stays too when you edited it, when you added a line under its `Entries` or when uninstall can't compare it. The result names each one with the reason, and the rest still goes. To remove a kept file anyway, name it with `--remove-edited` before you apply the plan. Git-ignore rules stay.
 
-The evals use three stages of the same routed documents:
+`export <destination>` writes the same result to a new or empty folder, so you can keep using Open Forge in the project:
 
-| Stage                | Command                                                                          |
-| -------------------- | -------------------------------------------------------------------------------- |
-| Organized Open Forge | None. Keep the normal install.                                                   |
-| Organized docs       | `open-forge export ../stage-4 --strip metadata,entrypoints`                      |
-| Unorganized docs     | `open-forge export ../stage-3 --strip metadata,entrypoints,links --flatten docs` |
+```sh
+open-forge export ../project-copy
+```
+
+The copy holds the files Git tracks and the untracked files it doesn't ignore. It isn't a backup, because ignored files are not in it.
+
+Both commands can also turn your documents into plain Markdown. `--strip` removes `metadata`, `frontmatter`, `entrypoints` or `links`, and `--flatten docs` puts the documents in one folder. When a part can't edit something safely, it stays and the result says so. See [uninstall](/guides/cli#uninstall), [export](/guides/cli#export) and the [selection flags](/guides/cli#selection-flags).
 
 ## Everyday habits
 

@@ -4,22 +4,22 @@ internal static class ExportText
 {
     internal static string HelpSyntax() => "open-forge export <destination> [--strip <parts>]... [--flatten <folder>] [--remove-edited <path>]... [--dry-run]";
     internal static string HelpExamples() => """
-        open-forge export ../plain-docs --dry-run
-        open-forge export ../stage-4 --strip metadata,entrypoints
-        open-forge export ../stage-3 --strip metadata,entrypoints,links --flatten docs
+        open-forge export ../project-copy --dry-run
+        open-forge export ../project-copy
+        open-forge export ../plain-docs --strip metadata,entrypoints,links --flatten docs
         """;
     internal static string HelpBehavior() => """
-        Export plans exactly what uninstall would do and writes the result to a new
-        or empty folder. The project itself never changes. Open Forge's own files and
-        state are left out, and every other file is copied: Git's tracked and
-        untracked files that are not ignored, or without Git every file the
-        .gitignore rules allow.
-        A route scaffold with a bullet you added under Entries stays in the copy.
-        Export reports symbolic links and junctions and leaves out everything
-        reached through them.
-        Prefer a folder outside the project. Preview with --dry-run. Export asks no
-        question and keeps no recovery data. When writing stops part way, delete the
-        destination and run the command again.
+        Export plans what uninstall would do and writes the result to a new or
+        empty folder. The project itself never changes.
+        The copy holds the files Git tracks and the untracked files it doesn't
+        ignore. Without Git it holds every file the .gitignore rules allow. It is
+        no backup, because ignored files are not in it.
+        Open Forge's own files and state are left out. What uninstall would keep
+        stays in the copy. Links, submodules and nested Git repositories are left
+        out and reported.
+        Prefer a folder outside the project. Export asks no question and keeps no
+        recovery data. When writing stops part way, delete the destination and run
+        the command again.
         """;
     internal static IReadOnlyList<(string Label, string? Description)> HelpRelated()
         => [("open-forge uninstall --help", "Apply the same plan to this workspace")];

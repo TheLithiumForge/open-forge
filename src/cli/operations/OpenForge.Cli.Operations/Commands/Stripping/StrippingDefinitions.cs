@@ -21,8 +21,8 @@ internal static class StrippingDefinitions
 
     internal static readonly CliOptionDefinition<string[]> Strip = new(StripOption, "Strip metadata, frontmatter, entrypoints or links from the documents that stay. Repeat or use commas.", CliOptionArity.ExactlyOne, [], "parts");
     internal static readonly CliOptionDefinition<string?> Flatten = new(FlattenOption, "Move documents below this folder's subfolders into the folder itself.", CliOptionArity.ExactlyOne, null, "folder");
-    internal static readonly CliOptionDefinition<string[]> RemoveEdited = new(RemoveEditedOption, "Remove this managed file or section even though you edited it. Repeat for more.", CliOptionArity.ExactlyOne, [], "path");
-    internal static readonly CliOptionDefinition<bool> DryRun = new(DryRunOption, "List every delete, rewrite and move with hashes, without writing.", CliOptionArity.None, false);
+    internal static readonly CliOptionDefinition<string[]> RemoveEdited = new(RemoveEditedOption, "Remove this kept file or section anyway. Repeat for more.", CliOptionArity.ExactlyOne, [], "path");
+    internal static readonly CliOptionDefinition<bool> DryRun = new(DryRunOption, "Show the plan without writing. --detail standard lists every file, --detail full adds hashes.", CliOptionArity.None, false);
 
     internal static string CommandIdentity(StripCommandKind kind)
         => kind switch

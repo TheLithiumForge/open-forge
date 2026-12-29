@@ -109,8 +109,8 @@ Update derives affected `Entries` bodies from the [planned workspace](behavior.m
 
 The root Remove command can remove selected Framework content; it does not
 uninstall the entire Framework. The main root and fixed `.agents` controls remain protected.
-Manual guidance must never recommend deleting either content location wholesale. A future
-Framework uninstall requires a separate product and safety review.
+Manual guidance must never recommend deleting either content location wholesale.
+[Uninstall](../uninstall/interface.md) takes the whole Framework out.
 
 ## Recovery
 

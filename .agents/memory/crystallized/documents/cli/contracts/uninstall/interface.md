@@ -38,24 +38,38 @@ open-forge uninstall
 
 ## What Uninstall Removes
 
-Uninstall compares each owned target with the running CLI's payload, using the same comparison as `status` and `update`.
+Uninstall compares each owned target with the running CLI's payload, using the same comparison as `status` and `update`. That comparison leaves the `Entries` list out, so uninstall also checks the [rows under Entries](#rows-under-entries).
 
 - **Framework and Extension files** that still match their payload are deleted. A file shared by several packages goes once.
 - **Managed sections** in `AGENTS.md` and `CLAUDE.md` that still match their payload are removed, together with the blank lines that separated them from the user's text. The user's own text in those files stays. When nothing else is left, the file is deleted.
 - **Route scaffolds** are entrypoints that hold nothing but what Open Forge writes for a route, such as `docs/_docs.md` from `route include`. See [Route Scaffolds](#route-scaffolds).
 - **State** is `.agents/open-forge.lock.json`, `.agents/open-forge.json` and the runtime folder `.open-forge-state/`. The runtime folder is the plan's last entry and goes when it holds only its lock and ignore files. When it holds recovery data, is or holds a link, or cannot be read, it stays and the result reports `uninstall.runtime-retained` with the real reason. Retained recovery data adds the `cleanup` next action.
-- **Folders** left empty by these deletions are removed, deepest first. A folder that still holds any file stays.
+- **Folders** left empty by these deletions are removed, deepest first. So is the folder of a recorded file that was already gone. A folder that still holds any file stays.
 
-Only ownership records make a file Open Forge's, with one exception: while they exist, an unowned entrypoint with the [route scaffold](#route-scaffolds) shape counts as installed. Without them uninstall removes nothing, even a file whose bytes match the payload or the scaffold shape. Missing targets need no effect. Neither does a root host whose managed section is already gone, because the user removed it or an earlier run stopped after rewriting the host. A target that cannot be read or compared is `uninstall.target-unavailable` and blocks the run, because uninstall cannot tell whether the user edited it.
+Only ownership records make a file Open Forge's, with one exception: while they exist, an unowned entrypoint with the [route scaffold](#route-scaffolds) shape counts as installed. Without them uninstall removes nothing, even a file whose bytes match the payload or the scaffold shape. Missing targets need no effect. Neither does a root host whose managed section is already gone, because the user removed it or an earlier run stopped after rewriting the host.
 
 ## What Stays
 
-- Every file Open Forge does not own, including notes the user added to Framework folders and overwrite companions.
-- Owned files and managed sections the user edited. Each one is reported as `uninstall.edited-kept`, an information finding naming the `--remove-edited` option.
-- Entrypoints that aren't route scaffolds, with their `Entries` sections. The [entrypoints part](../shared/plain-docs/interface.md#entrypoints) removes only managed or generated entrypoints.
+One item uninstall can't judge never stops the run. It stays, the result names it with its reason, and the rest goes. Uninstall keeps:
+
+- Every file Open Forge does not own, including notes the user added to Framework folders and overwrite companions. The result doesn't list these.
+- Owned files and managed sections that differ from what this version installs. The user edited them, or another version installed them. Uninstall can't tell which. Each one is `uninstall.edited-kept`.
+- Owned catalogues, the loader and route scaffolds with a row the user added [under Entries](#rows-under-entries).
+- Owned targets with nothing to compare them with, as `uninstall.target-unavailable`: a file this version no longer ships, an Extension file whose source is missing, a target that can't be read as a text file, such as a folder in its place, and a root host whose section has no clear start and end.
+- Everything reached through a symbolic link or junction.
+- Entrypoints that aren't route scaffolds, with their `Entries` sections. The [entrypoints part](../shared/plain-docs/interface.md#entrypoints) removes only generated entrypoints.
 - Git-ignore rules. This pass leaves the Install and Library sections of `.gitignore` in place.
 
-Libraries project links into the workspace and record them in the lock. While a Library is attached, uninstall stops with `uninstall.library-attached` and the `library detach` next action, so no projected link loses its record.
+`--remove-edited` names an owned file or section, or a route scaffold with an added row, that should go anyway. The result offers no other command for this. `update`, for example, would replace the edits the user may want to keep.
+
+## What Stops Uninstall
+
+Uninstall stops before any write only when going on could lose something:
+
+- The settings or the ownership lock can't be read, or `.agents` is a link. Together they are the installation record, and without it nothing says what Open Forge installed. The message names the file.
+- The lock names a loader other than the one the settings select.
+- A Library is attached. Libraries project links into the workspace and record them in the lock, so detaching first keeps each projected link's record. The code is `uninstall.library-attached`, with the `library detach` next action.
+- Flatten would place two files at one name.
 
 ## Route Scaffolds
 
@@ -66,7 +80,17 @@ An entrypoint that no package owns is a route scaffold when it holds nothing but
 3. the `## Axioms` heading;
 4. the inherited marker `- inherited - No local axioms; loaded ancestor axioms remain active.`
 
-Its frontmatter can hold only Open Forge keys. The file needs an `Entries` section. It can be empty or contain only the empty marker. If it lists entries, every item must parse as a generated entry. If you add a handwritten bullet, uninstall keeps the scaffold, reports `uninstall.entrypoint-kept` and continues. Any other extra line, key or section also keeps the file. Other strip parts still apply.
+Its frontmatter can hold only Open Forge keys. The file needs an `Entries` section. It can be empty or contain only the empty marker. If it lists entries, every row must be a [generated one](#rows-under-entries). Otherwise uninstall keeps the scaffold, reports `uninstall.entrypoint-kept` and continues. Any other extra line, key or section also keeps the file. Other strip parts still apply.
+
+## Rows Under Entries
+
+A row counts as generated only when it is exactly a line `index` would write for that catalogue now, or one this version ships in that file. The shipped row matters when its target is already gone. In the loader, a row for a document or folder that `route include` registered counts too. Every other line is the user's, and one is enough to keep the file:
+
+- a plain bullet, or a link to a web address or another folder
+- a handwritten row for a document in the same folder
+- a generated row whose words the user changed
+
+A row that is only out of date looks the same as a changed one, so it keeps the file too. When `index` couldn't write the list at all, for example because a listed document has broken metadata, no row counts as generated.
 
 ## Strip And Flatten
 
@@ -74,15 +98,15 @@ Its frontmatter can hold only Open Forge keys. The file needs an `Entries` secti
 
 ## Preview And Consent
 
-`--dry-run` lists every delete, rewrite and move with SHA-256 hashes and writes nothing. JSON output lists the same plan. Each action changes the workspace: `delete` deletes the file, `rewrite` rewrites it in place, `move` moves it and `delete-directory` removes a folder left empty. Applying requires plan confirmation or `--automatic`. When the session cannot prompt and `--automatic` is absent, the result is `uninstall.confirmation-required`. JSON and redirected output never prompt. A workspace with nothing to remove and nothing to strip is a verified no-op that reports `Nothing to do.`
+`--dry-run` shows the plan and writes nothing. By default the text counts the untouched files Open Forge installed and the folders left empty, and gives every other change, kept item and skipped link its own line. `--detail standard` lists every entry and `--detail full` adds the SHA-256 hashes. JSON output holds the complete plan with its hashes at every detail level. The confirmation shows the default text. Each action changes the workspace: `delete` deletes the file, `rewrite` rewrites it in place, `move` moves it and `delete-directory` removes a folder left empty. Applying requires plan confirmation or `--automatic`. When the session cannot prompt and `--automatic` is absent, the result is `uninstall.confirmation-required`. JSON and redirected output never prompt. Without an installation record uninstall is a verified no-op that reports `Nothing to remove. No Open Forge installation is recorded here.` When Open Forge files are still there, `uninstall.record-missing` says so and names the lock to restore.
 
 ## Results
 
-The command is `uninstall` in the shared schema-3 report, with the [plain-docs result fields](../shared/plain-docs/interface.md#results). Every plan entry is an effect. A move is two effects, the created destination and the deleted source. Plan entries add these `reason` values: `framework`, `extension`, `root-host`, `scaffold` and `state`. The runtime folder's entry is `delete-directory` with reason `state`. `kept` lists edited files with reason `edited`, and a runtime folder that stays with reason `recovery-data`, `link` or `unreadable`.
+The command is `uninstall` in the shared schema-3 report, with the [plain-docs result fields](../shared/plain-docs/interface.md#results). Every plan entry is an effect. A move is two effects, the created destination and the deleted source. Plan entries add these `reason` values: `framework`, `extension`, `root-host`, `scaffold` and `state`. The runtime folder's entry is `delete-directory` with reason `state`. `kept` lists each item that stays although uninstall would normally remove it, with one [reason](../shared/plain-docs/interface.md#kept-reasons). Below the list the text says what the user can do: name an item with `--remove-edited` before applying, or delete it by hand after, because then nothing is recorded any more.
 
 ## Errors And Boundaries
 
-Uninstall uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `uninstall.invalid-input`, `uninstall.workspace-unavailable`, `uninstall.ownership-unavailable`, `uninstall.library-attached`, `uninstall.target-unavailable`, `uninstall.edited-kept`, `uninstall.document-unsupported`, `uninstall.frontmatter-kept`, `uninstall.entrypoint-kept`, `uninstall.flatten-collision`, `uninstall.linked-file-skipped`, `uninstall.interrupted`. Its own codes are:
+Uninstall uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `uninstall.invalid-input`, `uninstall.workspace-unavailable`, `uninstall.ownership-unavailable`, `uninstall.library-attached`, `uninstall.target-unavailable`, `uninstall.edited-kept`, `uninstall.document-unsupported`, `uninstall.frontmatter-kept`, `uninstall.entrypoint-kept`, `uninstall.links-without-target`, `uninstall.flatten-collision`, `uninstall.linked-file-skipped`, `uninstall.interrupted`. Its own codes are:
 
 | Code                                    | Meaning                                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -92,15 +116,18 @@ Uninstall uses the [shared plain-docs codes](../shared/plain-docs/interface.md#s
 | `uninstall.confirmation-required`       | Applying needs confirmation or `--automatic`.                                                           |
 | `uninstall.permission-declined`         | The user declined the plan.                                                                             |
 | `uninstall.recovery-unavailable`        | Recovery data could not be prepared. Nothing was changed.                                               |
-| `uninstall.write-failed`                | A planned effect failed. The recovery bundle stays, and the next action is `doctor`.                    |
+| `uninstall.write-failed`                | A planned effect failed. The recovery bundle stays, and the next action is the same command.            |
 | `uninstall.recovery-artifact-retained`  | The changes verified, but the recovery bundle could not be removed.                                     |
+| `uninstall.record-missing`              | Information. Open Forge files are still there, but no lock says what was installed. Nothing changes.    |
+| `uninstall.folder-kept`                 | Information. An empty folder could not be deleted, for example because a terminal is open in it.        |
 | `uninstall.runtime-retained`            | `.open-forge-state/` stays. The message names why: recovery data, a link, or a read or removal failure. |
 
 Messages follow the shared families:
 
 - A missing confirmation is `Uninstall needs confirmation, and this session cannot ask.`
 - `target-changed` is `<path> changed after the plan was made. Nothing was changed.`
-- `target-changed-during-apply` is `<path> changed while changes were being written. Stopped after <n> of <m> changes.` with the `doctor` next action.
+- `target-changed-during-apply` is `<path> changed while changes were being written. Stopped after <n> of <m> changes.` with the same command as the next action.
+- A run that stopped part way heads its plan with `Planned changes, some of them done:` and gives no totals.
 - An interruption after the first effect ends with `Stopped after <n> of <m> changes.`
 
 ## Examples
@@ -118,7 +145,7 @@ open-forge uninstall --remove-edited .agents/loader.md --dry-run --format json
 The maintainer accepted these answers to the issue's questions:
 
 - **State removal is a plan step.** `.open-forge-state/` is the plan's last entry, shown by `--dry-run` and reported in the effects. When it must stay, that is a `kept` entry with its reason.
-- **Files changed during apply** stop the run as `target-changed-during-apply` with the `doctor` next action. A change found before effects start stays `target-changed`.
+- **Files changed during apply** stop the run as `target-changed-during-apply`. A change found before effects start stays `target-changed`.
 - **A second run is idempotent.** Once the ownership records are gone, uninstall changes nothing. Matching bytes never establish ownership, except for route scaffolds below.
 - **Route scaffolds count as installed files.** While ownership records exist, uninstall removes an unowned entrypoint that matches the scaffold shape above, whoever wrote it.
 - **Edited managed files stay by default.** Uninstall never asks about them one by one. `--remove-edited <path>` names each one to remove.
@@ -129,5 +156,7 @@ The maintainer accepted these answers to the issue's questions:
 
 These defaults are recorded for the maintainer to confirm:
 
+- **An unclear item stays and the run goes on.** The installation record, an attached Library and a flatten collision are the only reasons to stop. This follows the maintainer's rule that nothing blocks without a real reason.
+- **A stopped run points at the same command** instead of `doctor`, because running it again finishes the rest.
 - **Libraries block.** A later pass may detach them as part of uninstall.
 - **Git-ignore sections stay** in this pass.

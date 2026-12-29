@@ -1877,22 +1877,43 @@ See [global options](#global-options) for shared flags.
 
 Uninstall deletes the Framework and Extension files that still match what Open
 Forge installed. It removes Open Forge's own sections in `AGENTS.md` and
-`CLAUDE.md` and keeps your text there. A host with nothing else left is deleted.
-It also deletes route scaffolds, the entrypoints that hold only what Open Forge
-writes for a route. If you add a note under `Entries`, uninstall keeps the
-scaffold and tells you why. It then removes `.agents/open-forge.json`,
-`.agents/open-forge.lock.json` and folders left empty. The plan's last step
-removes `.open-forge-state/`. It stays when it holds recovery data, a link or
-cannot be read, and the result says why.
+`CLAUDE.md` and keeps your text there, also a line right below the section. A
+host with nothing else left is deleted. It also deletes route scaffolds, the
+entrypoints that hold only what Open Forge writes for a route. It then removes
+`.agents/open-forge.json`, `.agents/open-forge.lock.json` and folders left
+empty. The plan's last step removes `.open-forge-state/`.
 
-Files you wrote stay. Managed files you edited stay too and are listed as kept.
-Name one with `--remove-edited` to remove it anyway. Git-ignore rules stay.
-Detach Libraries before uninstalling.
+Files you wrote stay. An item uninstall can't judge stays too. The result names
+it with its reason, and the rest still goes. This is what uninstall keeps:
 
-The same workspace and options give the same bytes. A file that changed after
-the plan stops the run. A run that stops part way says how many changes it made
-and keeps its recovery bundle. Once
-the ownership records are gone, a second run reports `Nothing to do.` The
+- A file or section that differs from what this version installs. You edited it,
+  or another version installed it.
+- A catalogue, the loader or a route scaffold with a line under `Entries` that
+  `index` wouldn't write there now, such as your own note, a web link or a row
+  whose words you changed.
+- A file it can't compare: this version no longer ships it, the source of its
+  Extension is missing, or a folder stands in its place.
+- A host whose Open Forge section has no clear start and end. Remove that section
+  by hand.
+- A symbolic link or junction, and everything behind it.
+- A folder it can't delete, for example because a terminal is open in it.
+- `.open-forge-state/` when it holds recovery data or a link.
+- Git-ignore rules.
+
+Name a kept file with `--remove-edited` to remove it anyway. Do this before you
+apply. After uninstall nothing is recorded any more, so you delete what you don't
+need by hand.
+
+Uninstall stops before any write when the settings or the lock can't be read,
+when a Library is attached or when `--flatten` would give two files one name.
+Detach Libraries first.
+
+The preview counts the untouched files Open Forge installed and lists everything
+else. `--detail standard` lists every file, and `--detail full` adds hashes. The
+same workspace and options give the same bytes. A file that changed after the
+plan stops the run. A run that stops part way says how many changes it made and
+keeps its recovery bundle. Run the same command again to finish it. Without an
+installation record uninstall changes nothing and says so. The
 [Uninstall contract](../.agents/memory/crystallized/documents/cli/contracts/uninstall/_uninstall.md)
 defines the complete boundary.
 
@@ -1907,20 +1928,17 @@ Write a copy of the project as it would look after `uninstall` to a new folder. 
 #### Common examples
 
 ```sh
-open-forge export ../plain-docs --dry-run
+open-forge export ../project-copy --dry-run
 # Review the plan before writing the copy.
-open-forge export ../plain-docs --strip metadata,entrypoints
+open-forge export ../project-copy
 ```
 
-#### Eval stages
+Documents without Open Forge's metadata and catalogues, and all of them in one folder:
 
-The evals compare three setups of the same routed documents:
-
-| Stage                | Command                                                                          |
-| -------------------- | -------------------------------------------------------------------------------- |
-| Organized Open Forge | None. Keep the normal install.                                                   |
-| Organized docs       | `open-forge export ../stage-4 --strip metadata,entrypoints`                      |
-| Unorganized docs     | `open-forge export ../stage-3 --strip metadata,entrypoints,links --flatten docs` |
+```sh
+open-forge export ../plain-docs --strip metadata,entrypoints
+open-forge export ../flat-docs --strip metadata,entrypoints,links --flatten docs
+```
 
 #### Options
 
@@ -1934,12 +1952,15 @@ See [global options](#global-options) for shared flags.
 Export plans exactly what `uninstall` would do, then writes the result to the
 destination instead of changing the project. Open Forge's own files and state are
 left out, its sections in `AGENTS.md` and `CLAUDE.md` are removed from the copy,
-and managed files you edited are kept, as uninstall keeps them. Every other file
-is copied: in a Git work tree, the tracked files and the untracked files Git does
-not ignore, and without Git, every file the workspace's `.gitignore` rules allow,
-as comment discovery reads them. `.open-forge-state/` and links are never copied.
+and what uninstall would keep stays in the copy. Every other file is copied: in a
+Git work tree, the tracked files and the untracked files Git does not ignore, and
+without Git, every file the workspace's `.gitignore` rules allow, as comment
+discovery reads them. The copy is no backup, because ignored files are not in it.
+`.open-forge-state/` is never copied. Links, submodules and other Git
+repositories inside the project are left out too, and the result names each one.
 
-The destination must be a new or empty folder, and it must not hold the project.
+The destination must be a new or empty folder, and it must not hold the project
+or lie inside a `.git` or `.open-forge-state` folder.
 A destination inside the project is allowed and left out of the copy, but a
 folder outside it is easier to keep apart. Export asks no question, takes no lock
 and keeps no recovery data, because nothing in the project changes. When writing
@@ -1950,7 +1971,7 @@ defines the complete boundary.
 
 #### Next step
 
-Open the destination, or run the eval against it.
+Open the destination and check the files the result lists as kept or left out.
 
 ### Selection flags
 
@@ -1958,8 +1979,8 @@ Open the destination, or run the eval against it.
 
 - Repeat `--strip <parts>` or list parts with commas.
 - `--flatten <folder>` moves the documents below the folder's subfolders into the folder.
-- Repeat `--remove-edited <path>` to remove a managed file or section you edited.
-- `--dry-run` lists every delete, rewrite and move with SHA-256 hashes and writes nothing.
+- Repeat `--remove-edited <path>` to remove a file or section the result lists as kept.
+- `--dry-run` shows the plan and writes nothing. `--detail standard` lists every file, and `--detail full` adds SHA-256 hashes.
 
 Both commands check each path below the workspace root. If a symbolic link or
 junction leads to a route or a file in it, they report the first link and skip
@@ -1968,23 +1989,26 @@ it out of the copy.
 
 The parts edit Markdown files below the main root, the native Skills folder
 and each registered outside route. Source code is never read. Every byte outside
-the selected edits stays.
+the selected edits stays. When a part can't edit something safely, it leaves that
+frontmatter, comment, link or document as it is, reports it in one line and goes
+on. A document that isn't UTF-8 text stays as it is.
 
-- `metadata` removes Open Forge frontmatter keys in either form and keeps other keys and the body.
+- `metadata` removes Open Forge frontmatter keys in either form and keeps other keys, comments and the body.
 - `frontmatter` removes the whole opening block only when the text between the two `---` lines is a YAML mapping, such as `title: Notes`. Otherwise it keeps the text and reports the file. With `metadata`, `frontmatter` wins.
-- `entrypoints` removes managed entrypoints, including edited ones, and files that match the generated entrypoint format. If Open Forge can't tell that it generated a file, it keeps the file and reports it. For example, a handwritten `index.md` stays even beside `_guide.md`.
-- `links` turns links to documents into their text, `Entries` lists included, and removes the whole comment around an `@open-forge` or `@rune` comment link. External links, images, links to other files and code stay.
+- `entrypoints` removes the entrypoints Open Forge generated. An entrypoint you edited stays unless you name it with `--remove-edited`. If Open Forge can't tell that it generated a file, it keeps the file and reports it. For example, a handwritten `index.md` stays even beside `_guide.md`.
+- `links` turns links to documents into their text, `Entries` lists included, and removes `@open-forge` and `@rune` comment links. A comment that holds nothing else goes completely, and your own text in a comment stays. External links, images, links to other files and code stay.
 - A `SKILL.md` keeps its normal Skill frontmatter under `metadata` and `frontmatter`. Only Open Forge's keys go.
 
 The parts run in a fixed order: `frontmatter` or `metadata`, then `entrypoints`, then `links`, then flatten.
 
 `--flatten` is for categories, subcategories and custom routes. It keeps each
 file name. `SKILL.md` files stay where they are, and so do entrypoints that are
-not deleted. Kept links are rewritten so they still work. A name two files would
-share stops the run before any write, and each such name is reported with the
-files that would land there. The
+not deleted. Kept links follow the documents that moved. A link to a file or
+folder that is gone stays, and one line gives the number of such links and where
+they are. A name two files would share stops the run before any write, and each
+such name is reported with the files that would land there. The
 [plain-docs contract](../.agents/memory/crystallized/documents/cli/contracts/shared/plain-docs/_plain-docs.md)
-defines the parts and how they compare with the eval harness.
+defines the parts and the setups the evals compare.
 
 <a id="remove-and-keep-removed"></a>
 

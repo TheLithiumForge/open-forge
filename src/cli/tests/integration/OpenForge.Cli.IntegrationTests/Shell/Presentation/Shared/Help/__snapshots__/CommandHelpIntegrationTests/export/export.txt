@@ -4,22 +4,22 @@ Usage:
   open-forge export <destination> [--strip <parts>]... [--flatten <folder>] [--remove-edited <path>]... [--dry-run]
 
 Examples:
-  open-forge export ../plain-docs --dry-run
-  open-forge export ../stage-4 --strip metadata,entrypoints
-  open-forge export ../stage-3 --strip metadata,entrypoints,links --flatten docs
+  open-forge export ../project-copy --dry-run
+  open-forge export ../project-copy
+  open-forge export ../plain-docs --strip metadata,entrypoints,links --flatten docs
 
 Behavior:
-  Export plans exactly what uninstall would do and writes the result to a new
-  or empty folder. The project itself never changes. Open Forge's own files and
-  state are left out, and every other file is copied: Git's tracked and
-  untracked files that are not ignored, or without Git every file the
-  .gitignore rules allow.
-  A route scaffold with a bullet you added under Entries stays in the copy.
-  Export reports symbolic links and junctions and leaves out everything
-  reached through them.
-  Prefer a folder outside the project. Preview with --dry-run. Export asks no
-  question and keeps no recovery data. When writing stops part way, delete the
-  destination and run the command again.
+  Export plans what uninstall would do and writes the result to a new or
+  empty folder. The project itself never changes.
+  The copy holds the files Git tracks and the untracked files it doesn't
+  ignore. Without Git it holds every file the .gitignore rules allow. It is
+  no backup, because ignored files are not in it.
+  Open Forge's own files and state are left out. What uninstall would keep
+  stays in the copy. Links, submodules and nested Git repositories are left
+  out and reported.
+  Prefer a folder outside the project. Export asks no question and keeps no
+  recovery data. When writing stops part way, delete the destination and run
+  the command again.
 
 Arguments:
   <destination>  A new or empty folder for the copy. A folder outside the
@@ -30,28 +30,29 @@ Options:
                           the documents that stay. Repeat or use commas.
   --flatten <folder>      Move documents below this folder's subfolders into the
                           folder itself.
-  --remove-edited <path>  Remove this managed file or section even though you
-                          edited it. Repeat for more.
-  --dry-run               List every delete, rewrite and move with hashes,
-                          without writing.
+  --remove-edited <path>  Remove this kept file or section anyway. Repeat for
+                          more.
+  --dry-run               Show the plan without writing. --detail standard lists
+                          every file, --detail full adds hashes.
 
 Global options: --workspace, --format, --detail, --detail-filter, --help,
 --version. See open-forge --help.
 
 Details:
-  Parts: metadata removes Open Forge frontmatter keys and keeps other keys and
-  the body. frontmatter removes the whole block only if it contains a YAML
-  mapping. It wins over metadata. A SKILL.md keeps its Skill keys under both.
-  entrypoints removes managed and generated entrypoints. A name like index.md
-  alone isn't enough. Open Forge reports opening text and entrypoints it can't
-  identify and keeps them. links turns links to documents into their text and
-  removes the whole comment around an @open-forge or @rune comment link.
-  External links, images, links to other files and code stay. Source code is
-  never read.
+  Parts: metadata removes Open Forge frontmatter keys and keeps other keys,
+  comments and the body. frontmatter removes the whole block only if it contains
+  a YAML mapping. It wins over metadata. A SKILL.md keeps its Skill keys under
+  both. entrypoints removes the entrypoints Open Forge generated. A name like
+  index.md alone isn't enough, and one you edited stays. links turns links to
+  documents into their text and removes @open-forge and @rune comment links.
+  Other text in the same comment stays. External links, images, links to other
+  files and code stay. Source code is never read. A part leaves what it can't
+  edit safely and reports it.
   Flatten: Use it on a category, subcategory or custom route. SKILL.md files
   stay where they are, and so do entrypoints that are not deleted. Kept links
-  are rewritten so they still work. A name two files would share stops the run
-  before any write.
+  follow the documents that moved. A link to a file that is gone stays, and the
+  result counts such links. A name two files would share stops the run before
+  any write.
 
 Automation:
   --format json: one minified schema-3 JSON result on stdout for every status.

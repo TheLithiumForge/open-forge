@@ -32,7 +32,7 @@ Save your current work before installation. Use a Git commit or a separate backu
 
 For a trial, clone your local repository into a separate folder and install there. The clone contains committed files. Copy any additional local files needed to run the project, then use the quick-start commands in the clone. Your original checkout stays unchanged.
 
-To undo an installation in the original checkout, compare the install plan with your saved baseline. Restore the tracked files changed by the trial and remove only the files it added. Keep any work you want before removing trial files. Do not delete an existing `.agents/` tree wholesale. Git cannot recover files or changes you never saved.
+To undo an installation in the original checkout, run `open-forge uninstall --dry-run`, then `open-forge uninstall`. It removes what Open Forge installed, keeps your files and edits and names everything that stays. [Take Open Forge back out](../cli/index.md#take-open-forge-back-out) shows how. Then compare the result with your saved baseline. Do not delete an existing `.agents/` tree wholesale. Git cannot recover files or changes you never saved.
 
 For individual managed-file removals or conflicts, read the [Install reference](/guides/cli#install) and [Remove reference](/guides/cli#remove).
 

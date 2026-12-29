@@ -11,7 +11,7 @@ The [Interface Contract](interface.md) defines the destination and what the copy
 
 ## Plan
 
-Check the destination before anything else, against the project's full path and the destination's resolved full path, comparing without regard to case on Windows. Then form the shared plan exactly as `uninstall` does. Read the project's file list once, leave out `.open-forge-state/`, the destination when it is inside the project, links and anything inside them, then match each listed file against the plan by path. Check each listed path from the project root and stop at its first link. Report that link once even if the shared plan also found it. Plan entries for files the list does not hold are not part of the export.
+Check the destination before anything else, against the project's full path and the destination's resolved full path, comparing without regard to case on Windows. Then read the project's file list once and leave out `.open-forge-state/`, the destination when it is inside the project, links and anything inside them, and nested Git repositories. Check each listed path from the project root and stop at its first link. Report that link once even if the shared plan also found it. Form the shared plan as `uninstall` does, but only from these files, then match each of them against the plan by path. The project's other files decide only which rows `index` would write.
 
 A preview stops here and writes nothing.
 
@@ -23,4 +23,4 @@ When a write fails or the caller interrupts, stop at once. The result is `export
 
 ## Required Evidence
 
-Cover a preview that writes nothing, a complete copy, uninstall's selection in the copy, each part through the copy, a destination inside the project, every refused destination, the file list without Git, and the eval harness's expected bytes through `export`. Verify the project's bytes are unchanged after every run. The file list is one shared helper with comment discovery and route inspect, whose evidence covers Git's list and the `.gitignore`-aware walk.
+Cover a preview that writes nothing, a complete copy, uninstall's selection in the copy, each part through the copy, a destination inside the project, every refused destination, the file list without Git, an ignored file that would collide or can't be decoded, a submodule and a nested repository with and without Git, and the eval harness's expected bytes through `export`. Verify the project's bytes are unchanged after every run. The file list is one shared helper with comment discovery and route inspect, whose evidence covers Git's list and the `.gitignore`-aware walk.

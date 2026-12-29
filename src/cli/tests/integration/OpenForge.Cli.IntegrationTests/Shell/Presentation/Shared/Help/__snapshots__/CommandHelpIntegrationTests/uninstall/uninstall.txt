@@ -5,52 +5,58 @@ Usage:
 
 Examples:
   open-forge uninstall --dry-run
-  open-forge uninstall --strip metadata,entrypoints --automatic
-  open-forge uninstall --strip metadata,entrypoints,links --flatten docs
+  open-forge uninstall
+  open-forge uninstall --strip metadata,entrypoints,links --flatten docs --dry-run
 
 Behavior:
-  Uninstall deletes the Framework and Extension files that still match what
-  Open Forge installed, its sections in AGENTS.md and CLAUDE.md,
-  untouched route scaffolds, its settings and lock, and folders left empty.
-  A bullet you add under Entries keeps the scaffold. Uninstall skips and
-  reports symbolic links and junctions anywhere on a route's path.
-  Files you wrote stay. Managed files you edited stay unless you name them.
-  Preview with --dry-run. Applying asks first unless you add --automatic.
-  Redirected or JSON requests that would write need --automatic.
-  Recovery data is kept until every change verifies, and an interrupted
-  run reports it.
+  Uninstall removes what Open Forge installed and you didn't change: its
+  files, its sections in AGENTS.md and CLAUDE.md, the route files it
+  generated, its settings and lock, and folders left empty.
+  Files you wrote stay. An item it can't judge stays too, the result says
+  why, and the rest still goes.
+  It stops before any write only when its settings or lock can't be read,
+  a Library is attached or flattened names collide.
+  Applying asks first unless you add --automatic. Redirected or JSON
+  requests that would write need --automatic.
+  Recovery data is kept until every change verifies. After a run that
+  stopped part way, run the same command again.
 
 Options:
   --strip <parts>         Strip metadata, frontmatter, entrypoints or links from
                           the documents that stay. Repeat or use commas.
   --flatten <folder>      Move documents below this folder's subfolders into the
                           folder itself.
-  --remove-edited <path>  Remove this managed file or section even though you
-                          edited it. Repeat for more.
-  --dry-run               List every delete, rewrite and move with hashes,
-                          without writing.
+  --remove-edited <path>  Remove this kept file or section anyway. Repeat for
+                          more.
+  --dry-run               Show the plan without writing. --detail standard lists
+                          every file, --detail full adds hashes.
   --automatic             Apply the plan without a confirmation prompt.
 
 Global options: --workspace, --format, --detail, --detail-filter, --help,
 --version. See open-forge --help.
 
 Details:
-  Kept: Edited managed files and sections are listed as kept. Name one with
-  --remove-edited to remove it anyway. Your own text in AGENTS.md and CLAUDE.md
-  stays, and Git-ignore rules stay. Detach Libraries first.
-  Parts: metadata removes Open Forge frontmatter keys and keeps other keys and
-  the body. frontmatter removes the whole block only if it contains a YAML
-  mapping. It wins over metadata. A SKILL.md keeps its Skill keys under both.
-  entrypoints removes managed and generated entrypoints. A name like index.md
-  alone isn't enough. Open Forge reports opening text and entrypoints it can't
-  identify and keeps them. links turns links to documents into their text and
-  removes the whole comment around an @open-forge or @rune comment link.
-  External links, images, links to other files and code stay. Source code is
-  never read.
+  Kept: Uninstall keeps a file or section that differs from what this version
+  installs, because you edited it or another version installed it. It keeps a
+  catalogue, the loader or a generated route file when a line under Entries
+  isn't one that open-forge index would write. Everything behind a symbolic link
+  or junction stays. Name a kept item with --remove-edited to remove it anyway.
+  After uninstall nothing is recorded any more, so delete what you don't need by
+  hand. Git-ignore rules stay. Detach Libraries first.
+  Parts: metadata removes Open Forge frontmatter keys and keeps other keys,
+  comments and the body. frontmatter removes the whole block only if it contains
+  a YAML mapping. It wins over metadata. A SKILL.md keeps its Skill keys under
+  both. entrypoints removes the entrypoints Open Forge generated. A name like
+  index.md alone isn't enough, and one you edited stays. links turns links to
+  documents into their text and removes @open-forge and @rune comment links.
+  Other text in the same comment stays. External links, images, links to other
+  files and code stay. Source code is never read. A part leaves what it can't
+  edit safely and reports it.
   Flatten: Use it on a category, subcategory or custom route. SKILL.md files
   stay where they are, and so do entrypoints that are not deleted. Kept links
-  are rewritten so they still work. A name two files would share stops the run
-  before any write.
+  follow the documents that moved. A link to a file that is gone stays, and the
+  result counts such links. A name two files would share stops the run before
+  any write.
 
 Automation:
   --format json: one minified schema-3 JSON result on stdout for every status.
