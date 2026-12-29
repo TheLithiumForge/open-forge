@@ -3,13 +3,14 @@ import { npm, reportFailure } from "../process.ts";
 import { repositoryRoot } from "../repository.ts";
 import { registryVersionExists } from "../npm/registry-version.ts";
 import { applyRestorePlan, restoreArguments, restoreChannelPlan, restoreCommands } from "./restore-channel-plan.ts";
+import { releaseSwitches } from "./release-switches.ts";
 import { readOptions } from "../options.ts";
 
 try {
   const values = readOptions("release:restore-channels");
   if (values) {
     assert.ok(values.version && values.to, "Supply --version <bad> and --to <previous>.");
-    const plan = restoreChannelPlan(values.version, values.to, values.channels);
+    const plan = restoreChannelPlan(values.version, values.to, values["npm-alias"] ?? releaseSwitches(process.env).npmAlias, values.channels);
     process.stdout.write(`${restoreCommands(plan).join("\n")}\n`);
     if (values.apply) {
       const skipped = applyRestorePlan(

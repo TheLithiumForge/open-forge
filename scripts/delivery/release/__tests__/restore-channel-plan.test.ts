@@ -22,7 +22,7 @@ for (const [version, previous, channels, expected] of [
 ] as const) {
   test(`restore commands for ${version} with ${channels ?? "default channels"}`, () => {
     assert.deepEqual(restoreChannels(version, channels), expected);
-    const plan = restoreChannelPlan(version, previous, channels);
+    const plan = restoreChannelPlan(version, previous, true, channels);
     assert.deepEqual(
       plan.map(restoreArguments),
       Names.flatMap((name) => expected.map((channel) => [DistTagCommand.command, DistTagCommand.add, `${name}@${previous}`, channel])),
@@ -32,15 +32,22 @@ for (const [version, previous, channels, expected] of [
 }
 
 test("restore validates exact versions and channel lists", () => {
-  assert.throws(() => restoreChannelPlan("invalid", PreviousBeta));
-  assert.throws(() => restoreChannelPlan(BadBeta, "invalid"));
+  assert.throws(() => restoreChannelPlan("invalid", PreviousBeta, true));
+  assert.throws(() => restoreChannelPlan(BadBeta, "invalid", true));
   assert.throws(() => restoreChannels(BadBeta, ""));
   assert.throws(() => restoreChannels(BadBeta, "latest,invalid tag"));
   assert.deepEqual(restoreChannels(BadBeta, " latest,latest "), [ReleaseChannel.latest]);
 });
 
+test("without the alias, recovery leaves its name alone", () => {
+  assert.deepEqual(
+    [...new Set(restoreChannelPlan(BadBeta, PreviousBeta, false).map((change) => change.name))],
+    Names.filter((name) => name !== AliasPackageName),
+  );
+});
+
 test("apply checks every package first and skips only an alias without the previous version", () => {
-  const plan = restoreChannelPlan(BadBeta, PreviousBeta);
+  const plan = restoreChannelPlan(BadBeta, PreviousBeta, true);
   const checked: string[] = [];
   const applied: typeof plan = [];
   const skipped = applyRestorePlan(
@@ -62,7 +69,7 @@ test("apply checks every package first and skips only an alias without the previ
 });
 
 test("apply changes nothing when the scoped or a platform package lacks the previous version", () => {
-  const plan = restoreChannelPlan(BadBeta, PreviousBeta);
+  const plan = restoreChannelPlan(BadBeta, PreviousBeta, true);
   const required = Names.filter((name) => name !== AliasPackageName);
   // A mistyped --to is missing for every package. One missing scoped or platform package is enough to stop.
   for (const missing of [Names, ...required.map((name) => [name])]) {

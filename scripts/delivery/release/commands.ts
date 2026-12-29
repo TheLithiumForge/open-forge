@@ -26,12 +26,12 @@ export const releaseCommands = {
   },
   "release:restore-channels": {
     script: "release/restore-channels.ts",
-    description: "Preview or apply npm channel recovery for all eight packages.",
-    options: [DeliveryOption.version, DeliveryOption.to, "channels", "apply"],
-    usage: "release:restore-channels --version <bad> --to <previous> [--channels <tags>] [--apply]",
+    description: "Preview or apply npm channel recovery for every published package.",
+    options: [DeliveryOption.version, DeliveryOption.to, "channels", "npm-alias", "apply"],
+    usage: "release:restore-channels --version <bad> --to <previous> [--channels <tags>] [--npm-alias] [--apply]",
     details: [
       "Prints npm dist-tag commands offline. Defaults to latest plus the bad version's prerelease channel.",
-      "--apply checks the previous version of every package before changing any channel. It skips the alias when the bad release introduced it. If any other package lacks that version, it changes nothing. Requires npm credentials. Never unpublishes or deprecates a version.",
+      "--apply checks the previous version of every package before changing any channel. With --npm-alias it covers the alias too, and skips it when the bad release introduced it. If any other package lacks that version, it changes nothing. Requires npm credentials. Never unpublishes or deprecates a version.",
     ],
     examples: ["release:restore-channels --version 0.9.0-beta.11 --to 0.9.0-beta.10", "release:restore-channels --version 1.0.1 --to 1.0.0 --channels latest"],
   },

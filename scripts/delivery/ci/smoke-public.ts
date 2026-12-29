@@ -9,7 +9,9 @@ import { npmInvocation, reportFailure, ProcessExit } from "../process.ts";
 import { capture } from "./smoke-process.ts";
 import { CiCommand } from "./command-names.ts";
 import { evaluateSmoke, SmokeCheck, SmokeArguments } from "./smoke-checks.ts";
-import { smokePublicAliases } from "./smoke-public-aliases.ts";
+import { smokePublicAlias } from "./smoke-public-alias.ts";
+import { smokePythonPackage } from "../pypi/smoke.ts";
+import { hostRuntime } from "../layout.ts";
 
 const SmokeLayout = {
   prefix: "open-forge-public-",
@@ -53,7 +55,8 @@ try {
         throw new Error(`${check.name} failed.`);
       }
     }
-    if (options.aliases) smokePublicAliases(root, version, environment);
+    if (options["npm-alias"]) smokePublicAlias(root, version, environment);
+    if (options.pypi) smokePythonPackage(root, hostRuntime(), version, environment);
   }
 } catch (error) {
   reportFailure(error);

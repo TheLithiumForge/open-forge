@@ -46,11 +46,11 @@ export const ciCommands = {
   },
   [CiCommand.smoke]: {
     script: "ci/smoke-public.ts",
-    options: [DeliveryOption.version, SmokeOption.aliases],
+    options: [DeliveryOption.version, SmokeOption.npmAlias, SmokeOption.pypi],
     description: "Check an exact published npm version in a fresh workspace.",
     details: [
       "Requires --version <x.y.z-pre>. Contacts npm and installs into a new temporary directory.",
-      "--aliases also checks the npm alias and PyPI wheel. Use only after both channels publish that version. Requires Python.",
+      "--npm-alias also checks the npm alias, and --pypi the PyPI wheel, which needs Python. Use each only after its channel publishes that version.",
     ],
     examples: ["smoke:public --version 0.9.0-beta.11"],
   },

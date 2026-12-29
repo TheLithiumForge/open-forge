@@ -18,10 +18,10 @@ export function restoreChannels(version: string, channels?: string): string[] {
   return [...new Set(selected)];
 }
 
-export function restoreChannelPlan(version: string, previous: string, channels?: string): ChannelRestore[] {
+export function restoreChannelPlan(version: string, previous: string, includeAlias: boolean, channels?: string): ChannelRestore[] {
   assert.ok(valid(previous), "--to must be an exact SemVer.");
   const tags = restoreChannels(version, channels);
-  const names = [...AllTargets.map((rid) => PlatformPackages[rid].packageName), MainPackageName, AliasPackageName];
+  const names = [...AllTargets.map((rid) => PlatformPackages[rid].packageName), MainPackageName, ...(includeAlias ? [AliasPackageName] : [])];
   return names.flatMap((name) => tags.map((channel) => ({ name, version: previous, channel })));
 }
 
