@@ -187,7 +187,7 @@ intended-topology verification. The planned lock is the final workspace file
 effect; verify its exact intended bytes, including preserved Framework and
 Library sections. Capture exact prior bytes for the same recovery bundle before
 any replacement. An unchanged receipt writes nothing and its observed identity
-is rechecked after application. A skipped unreadable lock write remains skipped.
+is rechecked after application.
 Manual copying, idless packages, overlays, and external native Skills remain
 unmanaged. Path, route, byte or semantic coincidence never adopts them.
 

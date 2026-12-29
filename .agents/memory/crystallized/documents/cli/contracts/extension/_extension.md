@@ -51,7 +51,7 @@ authored settings separate from generated receipts.
 The replacement CLI reads, creates, inventories and embeds `content/` only.
 Each file below it retains its workspace-relative destination. First-party folders, embedded asset keys, scaffolds, help and examples use
 this same layout. Do not add old-folder detection,
-diagnostics, aliases or migration. A package without `content/` is reported by
+diagnostics, aliases or migration. A package without `content/` and without dependencies is reported by
 Extension Install as `completed-with-warnings`: `Nothing was installed from
 <extension-source>: the package has no content directory.` The report also says
 `Package files belong under <extension-source>/content/.agents/.` and does not
@@ -174,11 +174,11 @@ workspace binding. Membership alone says nothing about content integrity.
 Never read, migrate, change or delete old state files.
 
 For Install and Update, a missing lock means no claims and an empty sharing
-policy. Malformed or unreadable ownership gives no claims. Duplicate IDs give an informational finding without
-inferring partial ownership or file effects. Install handles uninterpretable
+policy. Malformed or unreadable ownership gives no claims. Duplicate IDs give a
+`lifecycle-observation` finding without inferring partial ownership or file effects.
+Its severity is `info` for Install and `warning` for Update. Install handles uninterpretable
 Library mappings the same way. If the existing lock or its sharing policy is invalid or unreadable,
-stop shared-navigation planning before effects, even for a dry run. This check
-applies even when writing the lock is best effort. Remove has stricter
+stop shared-navigation planning before effects, even for a dry run. Remove has stricter
 [ownership requirements](remove/interface.md#required-workspace-facts-and-source-independence).
 
 Publish ownership after verifying the effects. If the lock already holds the

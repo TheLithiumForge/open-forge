@@ -27,9 +27,9 @@ open-forge extension install [<stable-id>...] [options]
 ## Ownership Source
 
 If a selected package's recorded dependencies or paths change, use
-`extension update`. If Install skips a lock write, target effects can still
-proceed. Record verification is `not-requested`. After target effects, Install
-checks a planned or preserved readable receipt again.
+`extension update`. If the lock exists but can't be read, Install stops with
+`blocked` before any change. After target effects, Install checks a planned or
+preserved receipt again.
 
 ## Purpose And Boundary
 
@@ -131,10 +131,10 @@ cannot be deselected. The initial-force prompt grants authority only for the
 exact eligible initial occupants displayed for that request.
 
 Empty line input or end-of-input during package selection cancels without writes.
-End-of-input during the initial-force prompt gives `invalid-input` without writes. Caller
+End-of-input during the initial-force prompt also cancels without writes. Caller
 cancellation during either prompt is a no-write `cancelled` result. A caller
 may decline eligible initial force; that leaves the occupants unchanged and
-returns `blocked`. After selection, any required permission approval, and any
+returns `cancelled`. After selection, any required permission approval, and any
 initial-force consent, an effectful non-dry-run plan asks
 `Apply these changes? [y/N]` unless `--automatic`. `--force` supplies only
 initial-force authority; it does not supply the final apply confirmation. Dry-run
