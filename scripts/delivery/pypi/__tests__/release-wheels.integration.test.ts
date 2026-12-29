@@ -9,19 +9,22 @@ import type { SupportedRuntime } from "../../package-model.ts";
 import { ReleaseDirectory } from "../../release/release-plan.ts";
 import { preparePyPI, PyPIOutput } from "../release-wheels.ts";
 import { hostWheel } from "../wheel.ts";
+import { PythonPackage } from "../wheel-model.ts";
 import { WheelFixture } from "./wheel-fixtures.ts";
 
 const Source = { sha: "a".repeat(40), dirty: false } as const;
 const Target: SupportedRuntime = "win-x64";
 const ReleaseManifest = "release.json";
 
-// Writes one wheel and its release.json under `directory`, as release:collect leaves them.
+// Writes the source's license files, then one wheel and its release.json under `directory`, as release:collect leaves them.
 function collectedRelease(context: TestContext, directory: string): { root: string; manifest: string; wheel: string; bytes: Buffer } {
   const root = mkdtempSync(join(tmpdir(), "open-forge-wheel-input-"));
   context.after(() => rmSync(root, { recursive: true, force: true }));
   const input = join(root, directory);
   mkdirSync(input, { recursive: true });
-  const wheel = hostWheel(WheelFixture.version, Target, WheelFixture.native, WheelFixture.license);
+  writeFileSync(join(root, PythonPackage.licenseFile), WheelFixture.licenses.license);
+  writeFileSync(join(root, PythonPackage.noticesFile), WheelFixture.licenses.notices);
+  const wheel = hostWheel(WheelFixture.version, Target, WheelFixture.native, WheelFixture.licenses);
   writeFileSync(join(input, wheel.name), wheel.bytes);
   const artifacts = [{ path: wheel.name, sha256: hashArtifact(input, wheel.name) }];
   const manifest = JSON.stringify({ version: WheelFixture.version, sha: Source.sha, targets: [Target], artifacts });

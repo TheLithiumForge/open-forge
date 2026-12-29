@@ -67,7 +67,7 @@ managed build step, and the native publications that follow reuse it.
 | `release:restore-channels` | Preview or apply npm channel recovery for every published package.           |
 | `release:pypi`             | Validate collected wheels and prepare them for trusted publishing.           |
 | `smoke:aliases`            | Install local alias tarballs and one wheel, then check their version.        |
-| `ci:bundle`                | Archive the published CLI for `--rid` with its license and checksum.         |
+| `ci:bundle`                | Archive the published CLI for `--rid` with its licenses and checksum.        |
 | `ci:checks`                | Run the Build workflow's shared setup and verification.                      |
 | `ci:job`                   | Run one Build matrix job for `--rid` with the workflow's logs.               |
 | `docs:build`               | Install, type-check and build the documentation site.                        |
@@ -121,7 +121,7 @@ npx forge dist --skip-tests --no-restore
 ```
 
 The build still compiles test executables. Neither command executes the .NET
-tests or the npm installation check. Source, artifact-hash and license checks
+tests or the npm installation check. Source, artifact-hash, license and notices checks
 remain active. These packages record `tested: false` and cannot enter native
 publication or release collection. Add `--plan` to `dist` to preview the stages. To qualify
 the same build later, run `test:built`, then ordinary `pack`.
@@ -159,10 +159,10 @@ No publisher needs all native tarballs locally, but each optional dependency mus
 exist in the registry for its platform to work. A release is complete for its
 selection when every listed native package and its wrapper are published.
 The wrapper provides the `open-forge` npm command; native packages contain the
-executable payload. Both include the license.
+executable payload. Both include the license, and native packages also include the third-party notices.
 
 Every publisher first checks the existing tarball against its source, version,
-hash and license. `--dry-run` stops there and prints a plan. It contacts no
+hash and license, and a native package also against the third-party notices. `--dry-run` stops there and prints a plan. It contacts no
 registry and reads no credentials, so it works with uncommitted changes and
 cannot report which versions already exist. **Removing it uploads to the
 configured npm registry.** Actual upload requires committed matching source,
@@ -298,9 +298,9 @@ The maintainer configures this once before enabling uploads:
 
 The PyPI job uses `id-token: write` and the [PyPA publishing action](https://docs.pypi.org/trusted-publishers/using-a-publisher/). It uses no long-lived PyPI token. `github` and `npm` destinations keep their existing scope. Clear `PUBLISH_PYPI` to disable the PyPI job.
 
-`pack` creates the npm alias and one `open-forge` wheel tagged for the host platform. The wheel holds the same staged executable as npm at `open_forge-<version>.data/scripts/`, which installers copy onto the environment's PATH. The ZIP entry gives the executable mode `0755`, which pip reads to mark the installed file executable on Linux and macOS. The wheel has no dependencies and no Python code.
+`pack` creates the npm alias and one `open-forge` wheel tagged for the host platform. The wheel holds the same staged executable as npm at `open_forge-<version>.data/scripts/`, which installers copy onto the environment's PATH. Its `.dist-info/licenses/` folder holds `LICENSE` and `THIRD-PARTY-NOTICES.txt`. The ZIP entry gives the executable mode `0755`, which pip reads to mark the installed file executable on Linux and macOS. The wheel has no dependencies and no Python code.
 
-Collection checks each host's wheel against that host's portable archive and records its hash in `release.json`. `release:pypi` verifies those hashes before copying the wheels into `artifacts/pypi`. It stays offline. The OIDC job uploads them in one step.
+Collection checks the license files in each portable archive against the checkout. It checks each host's wheel against that host's portable archive and records its hash in `release.json`. `release:pypi` verifies those hashes and checks both license files against the repository before copying the wheels into `artifacts/pypi`. It stays offline. The OIDC job uploads them in one step.
 
 The publication checkpoint includes wheels when `--pypi` or `RELEASE_PYPI=true` is set. Cross-service uploads are separate effects. A failed PyPI job leaves earlier npm and GitHub uploads present. After a partial PyPI upload, re-run the failed job. PyPI accepts a file it already has when the bytes are the same, so the run fills the gaps.
 
@@ -380,7 +380,7 @@ only after packaging succeeds.
 The GitHub Actions **Build** workflow produces a `binary-<RID>` artifact for each
 platform whose native build succeeds. Open the workflow run, choose the artifact
 for your platform, then extract its portable archive. It contains `open-forge`
-(`open-forge.exe` on Windows), the license and a development-build notice.
+(`open-forge.exe` on Windows), the license, the third-party notices and a development-build notice.
 The download also includes a SHA-256 checksum. Artifacts remain available for
 14 days; creating them does not publish a release or an npm package.
 

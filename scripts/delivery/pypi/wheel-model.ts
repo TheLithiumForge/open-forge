@@ -1,3 +1,4 @@
+import { ThirdPartyNotices } from "../layout.ts";
 import { PlatformPackages, type SupportedRuntime } from "../package-model.ts";
 
 // PyPI has no scopes. The name is set apart from the npm alias, because one registry can accept a name that the other refuses.
@@ -12,6 +13,8 @@ export const PythonPackage = {
   record: "RECORD",
   license: "licenses/LICENSE",
   licenseFile: "LICENSE",
+  notices: `licenses/${ThirdPartyNotices}`,
+  noticesFile: ThirdPartyNotices,
   // Installers copy `<name>-<version>.data/scripts/` onto the environment's scripts directory, which is on PATH.
   scripts: "scripts",
 } as const;

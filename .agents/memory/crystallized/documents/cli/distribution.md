@@ -45,7 +45,7 @@ The main package uses exact synchronized optional dependencies on the platforms
 selected for that version, with all six as the default. They are not peer dependencies. Every staged public manifest
 uses the same release or development version. The main package and alias expose the
 `open-forge` executable mapping. Install one of them globally because their bin names overlap. Each platform package contains only its
-manifest, license, and native executable.
+manifest, license, third-party notices, and native executable.
 
 The maintainer accepted ARM64 alongside x64 on Linux, macOS, and Windows on
 2026-09-09. Qualification of that graph is recorded below. Additional operating
@@ -73,7 +73,8 @@ holds that target's staged executable as
 plus the required metadata. Installers copy that file into the environment's
 scripts directory, which is on PATH, so no Python code runs when the command
 starts. The wheel has no dependencies, no console-script entry point and no
-Python package.
+Python package. Its `.dist-info/licenses/` folder holds `LICENSE` and
+`THIRD-PARTY-NOTICES.txt`.
 
 All wheels use the same selected version and release run. Python 3.9 or later
 is required. Installation performs no source build or executable download.
@@ -97,7 +98,8 @@ dependency.
 Wheel ZIP entries have fixed timestamps, order and Unix permissions, with mode
 `0755` on the executable so pip marks the installed script executable. TypeScript
 writes the metadata and SHA-256 `RECORD` from those entries. Collection checks
-the wheel against the same native bytes used by npm before any upload.
+the wheel against the same native bytes used by npm before any upload, and
+`release:pypi` rejects a wheel whose license files differ from the repository's.
 
 The Release workflow can publish PyPI wheels through trusted publishing after
 npm publication. Its repository switch defaults off until the maintainer
@@ -145,8 +147,10 @@ and qualification. Dirty local builds remain distinguishable from release
 candidates. Tests and packaging reject missing or mismatched artifacts and
 preserve the native payload bytes.
 
-Portable archives contain the native executable and license for one supported
-OS/architecture. They need no npm installation. npm tarballs contain the thin
+Portable archives contain the native executable, license, and third-party notices for one supported
+OS/architecture. They need no npm installation. Release collection compares the
+license and third-party notices in every portable archive with the checkout
+before any GitHub, npm or PyPI publication. npm tarballs contain the thin
 launcher and appropriate native package. All local outputs remain under ignored
 artifacts; explicit native and wrapper publication commands consume validated
 tarballs independently, while the pipeline coordinates complete releases.
@@ -155,7 +159,7 @@ tarballs independently, while the pipeline coordinates complete releases.
 
 Package-owned tooling stages the main package plus the selected host packages
 from exact native artifacts into caller-owned ignored artifact roots. Staging
-compiles the launcher closure, copies the supplied native artifact and license,
+compiles the launcher closure, copies the supplied native artifact, license, and third-party notices,
 emits the exact synchronized manifests, and does not publish or contact a
 registry.
 
