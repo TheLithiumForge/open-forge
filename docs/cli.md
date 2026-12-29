@@ -356,6 +356,11 @@ Registered directories appear separately from included files. JSON adds optional
 It is a report. It does not repair stale navigation, adopt changed files, or
 make a lifecycle record trusted.
 
+If a merge conflict or an edit damages `.agents/open-forge.lock.json`, Status names
+the file and still reports everything that doesn't depend on it. Restore it from
+version control, or resolve the conflict. Until then Index and the package commands
+stop, because the file also records which routes stay out of shared files.
+
 #### Next step
 
 Use [`doctor`](#doctor) when the summary names a fact that needs diagnosis.

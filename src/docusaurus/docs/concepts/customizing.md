@@ -63,7 +63,7 @@ Review the preview you chose, then run the command again without `--dry-run` and
 | `.agents/open-forge.lock.json` | Records files and generated navigation regions managed by the Framework and each Extension.                                         | No             |
 | `.agents/open-forge.json`      | Your settings, including `mainRoot`, file-only `roots`, directory `outsideRoutes`, frontmatter, removal exclusions and path grants. | No             |
 
-Neither file gives content any authority. They exist for file maintenance only.
+Neither file gives content any authority. They exist for file maintenance only. If a merge conflict damages `open-forge.lock.json`, restore it from version control. `open-forge status` names it when that's needed.
 
 The `frontmatter` setting decides the form of new route metadata and installed Templates. To switch it, follow [Change your setup choices](../getting-started/grow-your-framework.md#change-your-setup-choices), which also converts eligible, unedited managed Markdown. Files you edited and Extension files whose source is unavailable stay as they are and are reported.
 
