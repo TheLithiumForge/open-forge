@@ -64,7 +64,7 @@ managed build step, and the native publications that follow reuse it.
 | `ci:prepare`               | Write runner SDK paths and macOS temporary paths to `GITHUB_ENV`.            |
 | `ci:reuse`                 | On a direct push, reuse another branch's Build for the same commit.          |
 | `release:checkpoint`       | Print the publication plan and wait 60 seconds before uploads.               |
-| `release:restore-channels` | Preview or apply npm channel recovery for all eight packages.                |
+| `release:restore-channels` | Preview or apply npm channel recovery for every published package.           |
 | `release:pypi`             | Validate collected wheels and prepare them for trusted publishing.           |
 | `smoke:aliases`            | Install local alias tarballs and one wheel, then check their version.        |
 | `ci:bundle`                | Archive the published CLI for `--rid` with its license and checksum.         |
@@ -248,8 +248,8 @@ published. Force cancellation can prevent this report. Inspect npm and GitHub
 before recovery because publication across packages and destinations is not a
 transaction.
 
-`release:restore-channels` prints `npm dist-tag add` commands for all eight
-packages without registry contact. Its default tags are `latest` and the bad
+`release:restore-channels` prints `npm dist-tag add` commands for the scoped
+packages without registry contact, and with `--npm-alias` for the alias too. Its default tags are `latest` and the bad
 version's prerelease channel, or just `latest` for a stable version. Use
 `--channels latest,beta` to choose tags explicitly. Add `--apply` only after
 reviewing the plan. It checks `--to` for every package before changing any tag.
@@ -279,8 +279,9 @@ probably refuse `open-forge`, and only a real upload shows it. With the switch
 on, a refused alias stops the release after the scoped packages are uploaded, so
 settle the name with npm support before you turn it on.
 
-Locally, `--npm-alias` includes the alias in `release:checkpoint` and
-`publish:release`.
+Locally, `--npm-alias` includes the alias in `release:checkpoint`,
+`publish:release`, `release:restore-channels` and `smoke:public`. PyPI has its
+own switch, so each can be on without the other.
 
 Once the alias is live, add `npm install -g open-forge@beta` to the root README,
 the installation guide, `docs/cli.md` and the CLI Skill. Say that people install
@@ -319,7 +320,7 @@ npm exec --offline --call "node scripts/delivery/pypi/__tests__/smoke-local.ts a
 
 This Windows example reuses a previously extracted executable. It checks this host's installation only. CI qualifies real native payloads on all six hosts.
 
-After both new channels are published, run `npm run smoke:public -- --version <npm-version> --aliases` to check the alias and the PyPI command too. The default public smoke checks only the scoped npm package, so it still works for older releases. No workflow runs the new public checks before publication.
+After a new channel publishes a version, add its flag to `npm run smoke:public -- --version <npm-version>` to check it too: `--npm-alias` for the alias, `--pypi` for the PyPI command. The default public smoke checks only the scoped npm package, so it still works for older releases. No workflow runs the new public checks before publication.
 
 ## Version and clean up
 

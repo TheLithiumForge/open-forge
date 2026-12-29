@@ -1,7 +1,7 @@
-import { AliasPackageName, PlatformPackages, type SupportedRuntime } from "../package-model.ts";
+import { PlatformPackages, type SupportedRuntime } from "../package-model.ts";
 
-// PyPI has no scopes, so the one distribution takes the unscoped npm alias name.
-export const PythonPackageName = AliasPackageName;
+// PyPI has no scopes. The name is set apart from the npm alias, because one registry can accept a name that the other refuses.
+export const PythonPackageName = "open-forge";
 
 export const PythonPackage = {
   suffix: ".whl",

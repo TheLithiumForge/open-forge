@@ -4,11 +4,9 @@ import { join } from "node:path";
 import { AliasPackageName, MainPackageName } from "../package-model.ts";
 import { LauncherPath } from "../npm/package-manifests.ts";
 import { npmInvocation, ProcessExit } from "../process.ts";
-import { smokePythonPackage } from "../pypi/smoke.ts";
-import { hostRuntime } from "../layout.ts";
 import { capture } from "./smoke-process.ts";
 
-export function smokePublicAliases(root: string, version: string, environment: NodeJS.ProcessEnv): void {
+export function smokePublicAlias(root: string, version: string, environment: NodeJS.ProcessEnv): void {
   const aliasRoot = join(root, "alias");
   mkdirSync(aliasRoot);
   const install = npmInvocation(["install", "--prefix", aliasRoot, "--no-audit", "--no-fund", `${AliasPackageName}@${version}`]);
@@ -23,5 +21,4 @@ export function smokePublicAliases(root: string, version: string, environment: N
   assert.ok(typeof scoped === "object" && scoped !== null && "version" in scoped);
   assert.equal(scoped.version, version);
   assert.equal(run(process.execPath, [join(modules, AliasPackageName, LauncherPath), "--version"]), version);
-  smokePythonPackage(root, hostRuntime(), version, environment);
 }

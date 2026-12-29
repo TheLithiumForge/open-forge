@@ -96,8 +96,8 @@ with GitHub's **Re-run failed jobs**, then reuse the completed run.
 Cancelling during the publication checkpoint uploads nothing. During npm
 publication, SIGINT or SIGTERM stops further uploads after the current effect
 settles and reports partial results with a non-zero exit. Published uploads
-remain present. `release:restore-channels` previews npm channel recovery for all
-eight packages and applies it only with `--apply`. An alias without the previous
+remain present. `release:restore-channels` previews npm channel recovery for the
+scoped packages, and the alias when it is on, and applies it only with `--apply`. An alias without the previous
 version is skipped and named. Any other package without it stops the run before
 any change. The [delivery guide](../../../../../scripts/delivery/README.md#reuse-builds-and-cancel-publication)
 explains recovery, including manual GitHub release changes.

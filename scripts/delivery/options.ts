@@ -28,9 +28,8 @@ const flags = {
   limit: { type: "string", description: "Number of recent completed Build runs to compare, 1 to 50, default 10." },
   commit: { type: "string", description: "Full Git commit SHA to qualify inside WSL." },
   [DeliveryOption.version]: { type: "string", description: "Exact published version to check or recover from." },
-  [SmokeOption.aliases]: { type: "boolean", description: "Also check the published npm alias and PyPI wheel. Use only after both exist." },
-  pypi: { type: "boolean", description: "Include PyPI wheels in the publication checkpoint." },
-  "npm-alias": { type: "boolean", description: "Include the unscoped npm alias. Off unless RELEASE_NPM_ALIAS=true." },
+  [SmokeOption.pypi]: { type: "boolean", description: "Include PyPI: its wheels in the publication checkpoint, or the published wheel in smoke:public." },
+  [SmokeOption.npmAlias]: { type: "boolean", description: "Include the unscoped npm alias. Off unless RELEASE_NPM_ALIAS=true." },
   help: { type: "boolean", short: "h", description: "Show this command's options." },
 } as const;
 

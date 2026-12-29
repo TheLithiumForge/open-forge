@@ -235,8 +235,8 @@ checkpoint prints the complete plan and waits 60 seconds before either
 destination. Cancelling during that wait uploads nothing. During npm
 publication, SIGINT or SIGTERM stops further uploads and tag changes after the
 current effect settles and reports partial results with a non-zero exit.
-Channel restoration previews commands for all eight packages and applies them
-only with `--apply`, after checking every previous version. Only the alias may
+Channel restoration previews commands for the scoped packages, and for the alias
+when it is on, and applies them only with `--apply`, after checking every previous version. Only the alias may
 lack the previous version, when the bad release introduced it. It is skipped
 and named, so its tags can be checked by hand. If any other package lacks that
 version, nothing changes. Before any npm upload, the shared

@@ -164,8 +164,8 @@ Each host also packs the same-version npm alias and one platform-tagged
 `open-forge` wheel. PyPI publishing stays off until the maintainer completes the
 [trusted publisher setup](../scripts/delivery/README.md#pypi-setup), which also
 describes the wheel and its checks. Run `npm run smoke:aliases` on the matching host
-for an offline alias and wheel installation check. Add `--aliases` to `smoke:public`
-only after both channels publish the selected version.
+for an offline alias and wheel installation check. Add `--npm-alias` or `--pypi` to
+`smoke:public` only after that channel publishes the selected version.
 
 Pushing a version tag such as `v0.1.0-beta.1` selects automatic release. The tag
 must match the source version. Automatic runs use the `RELEASE_TARGET`
