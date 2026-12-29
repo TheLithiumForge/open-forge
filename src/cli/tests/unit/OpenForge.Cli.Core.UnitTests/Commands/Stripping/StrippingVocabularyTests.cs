@@ -135,6 +135,8 @@ public sealed class StrippingVocabularyTests
             [StripFindingCode.EditedKept] = "edited-kept",
             [StripFindingCode.FolderKept] = "folder-kept",
             [StripFindingCode.RuntimeRetained] = "runtime-retained",
+            [StripFindingCode.IgnoreRulesKept] = "ignore-rules-kept",
+            [StripFindingCode.ToolLinesKept] = "tool-lines-kept",
         });
     }
 

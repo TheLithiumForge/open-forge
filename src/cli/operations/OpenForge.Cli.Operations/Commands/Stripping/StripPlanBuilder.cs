@@ -201,6 +201,11 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             }
         }
 
+        // A copy holds these files as the project has them, so only uninstall names what stays in them.
+        var leftovers = request.Command == StripCommandKind.Uninstall
+            ? await StripLeftovers.ReadAsync(_files, request.Workspace, layout, token).ConfigureAwait(false)
+            : [];
+
         lines.Sort((left, right) => string.CompareOrdinal(left.Entry.Path, right.Entry.Path));
         var entries = lines.Select(line => line.Entry)
             .Concat(folders.Select(item => new StripPlanEntry { Action = StripPlanAction.DeleteDirectory, Path = item.Path, Reason = StripPlanReason.EmptyFolder }))
@@ -219,6 +224,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             .Concat(removalSet.Findings)
             .Concat(documentFindings)
             .Concat(runtimeFindings)
+            .Concat(leftovers)
             .ToImmutableArray();
         return new StripPlanBuild(null, new StripPlan
         {

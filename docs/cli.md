@@ -1942,7 +1942,11 @@ it with its reason, and the rest still goes. This is what uninstall keeps:
 - A symbolic link or junction, and everything behind it.
 - A folder it can't delete, for example because a terminal is open in it.
 - `.open-forge-state/` when it holds recovery data or a link.
-- Git-ignore rules.
+- Open Forge's block in `.gitignore`. It keeps private notes out of Git. Delete
+  it by hand when you don't need it.
+- The lines `tool install` added for a code search tool, for example in
+  `codegraph.json`. Run `open-forge tool remove <id>` before you uninstall, or
+  delete them by hand.
 
 Name a kept file with `--remove-edited` to remove it anyway. Do this before you
 apply. After uninstall nothing is recorded any more, so you delete what you don't

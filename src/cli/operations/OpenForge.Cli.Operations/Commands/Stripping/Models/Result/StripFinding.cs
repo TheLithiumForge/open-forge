@@ -32,6 +32,8 @@ internal enum StripFindingCode
     EditedKept,
     FolderKept,
     RuntimeRetained,
+    IgnoreRulesKept,
+    ToolLinesKept,
 }
 
 internal enum StripFindingSeverity

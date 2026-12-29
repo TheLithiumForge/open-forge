@@ -61,7 +61,7 @@ The plan then shapes the copy. In the copy, its actions mean:
 - `delete`: the file is left out of the copy. Uninstall's selection leaves out Open Forge's own files and state, and the [entrypoints part](../shared/plain-docs/interface.md#entrypoints) leaves out generated entrypoints. The text output says `leave out`. A handwritten `index.md` stays in the copy.
 - `rewrite`: the file is copied with its edits, such as a root host without Open Forge's managed section or a stripped document.
 - `move`: the file is copied to its flattened path with its edits.
-- Every other listed file is copied byte for byte.
+- Every other listed file is copied byte for byte, for example a `.gitignore` with Open Forge's block.
 
 What uninstall would [keep](../uninstall/interface.md#what-stays) stays in the copy too, unless `--remove-edited` names it. The copy holds files only. A folder appears only when it holds a copied file, so `delete-directory` entries add nothing and are not listed.
 

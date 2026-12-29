@@ -40,6 +40,8 @@ internal static class StripText
         "edited-kept" => "File that differs stays",
         "folder-kept" => "Folder stays",
         "runtime-retained" => "Runtime folder stays",
+        "ignore-rules-kept" => "Git-ignore rules stay",
+        "tool-lines-kept" => "Lines for a tool stay",
         _ => "Plan finding",
     };
     // Below the reason a run stopped, the plan must not read as if it was carried out.

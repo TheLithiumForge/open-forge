@@ -89,6 +89,8 @@ internal static class StripWireVocabulary
             StripFindingCode.EditedKept => "edited-kept",
             StripFindingCode.FolderKept => "folder-kept",
             StripFindingCode.RuntimeRetained => "runtime-retained",
+            StripFindingCode.IgnoreRulesKept => "ignore-rules-kept",
+            StripFindingCode.ToolLinesKept => "tool-lines-kept",
             _ => throw new ArgumentOutOfRangeException(nameof(code), code, "The strip finding code is not defined."),
         };
 }
