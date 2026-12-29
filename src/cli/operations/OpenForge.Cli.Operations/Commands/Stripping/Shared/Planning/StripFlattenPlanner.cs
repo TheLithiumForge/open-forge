@@ -17,22 +17,13 @@ internal static class StripFlattenPlanner
     // The documents are the ones that stay after the selection and the entrypoints part.
     internal static StripFlattenPlan Plan(WorkspaceLayout layout, string folder, IEnumerable<string> documents, IReadOnlySet<string>? files)
     {
-        var prefix = folder + "/";
         var moves = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var document in documents)
         {
-            if (!document.StartsWith(prefix, StringComparison.Ordinal))
+            if (Target(layout, folder, document) is { } target)
             {
-                continue;
+                moves.Add(document, target);
             }
-
-            var relative = document[prefix.Length..];
-            if (!relative.Contains('/') || StaysInPlace(layout, document))
-            {
-                continue;
-            }
-
-            moves.Add(document, prefix + relative[(relative.LastIndexOf('/') + 1)..]);
         }
 
         // A file the plan removes still occupies its name, because one plan cannot both create and delete a path.
@@ -50,6 +41,14 @@ internal static class StripFlattenPlanner
             .OrderBy(collision => collision.Path, StringComparer.Ordinal)
             .ToImmutableArray();
         return new StripFlattenPlan(moves.ToImmutableDictionary(StringComparer.Ordinal), collisions);
+    }
+
+    // Where flatten puts the document. Null when it stays where it is.
+    internal static string? Target(WorkspaceLayout layout, string folder, string document)
+    {
+        var name = document.LastIndexOf('/') + 1;
+        return document.StartsWith(folder + "/", StringComparison.Ordinal) && name > folder.Length + 1 && !StaysInPlace(layout, document)
+            ? $"{folder}/{document[name..]}" : null;
     }
 
     private static bool StaysInPlace(WorkspaceLayout layout, string document)

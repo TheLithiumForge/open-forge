@@ -86,6 +86,30 @@ internal static class StripResultFactory
             ? $"'{path}' is a link and was left out of the copy."
             : $"'{path}' is a link. It stays, with everything behind it.", path);
 
+    // A submodule counts too. Its files belong to that repository's history.
+    internal static StripFinding SkippedRepository(StripCommandKind command, string path)
+        => Info(StripFindingCode.NestedRepositorySkipped, command == StripCommandKind.Export
+            ? $"'{path}' is a Git repository of its own and was left out of the copy."
+            : $"'{path}' is a Git repository of its own. It stays as it is.", path);
+
+    // One line for all of them, because a folder of private notes can hold many.
+    internal static StripFinding HiddenKept(IReadOnlyList<string> documents)
+    {
+        var one = documents.Count == 1;
+        return Info(StripFindingCode.IgnoredKept,
+            $"{documents.Count} {(one ? "document stays in its folder, because Git ignores it there. Moving it" : "documents stay in their folders, because Git ignores them there. Moving them")} could show {(one ? "it" : "them")} to Git: "
+                + $"{NameFirst([.. documents.Select(document => $"'{document}'")], others => $"{others} more")}.",
+            documents[0]);
+    }
+
+    // The words in these lines can be the user's own, from route include or by hand, so the loader never takes them along
+    // without a word.
+    internal static StripFinding IncludedLines(StripCommandKind command, string loader, IReadOnlyList<StripIncludedLine> lines)
+        => Info(StripFindingCode.IncludedLines,
+            $"'{loader}' {(command == StripCommandKind.Export ? "is left out" : "goes")} together with the {(lines.Count == 1 ? "line" : "lines")} for what you included: "
+                + $"{NameFirst([.. lines.Select(line => $"\"{line.Description}\" ({line.Path})")], others => $"{others} more")}.",
+            loader);
+
     internal static StripFinding Kept(StripFindingCode code, StripKeptFile kept)
         => Info(code, $"Kept '{kept.Path}' because {kept.Because}.", kept.Path);
 
@@ -130,13 +154,18 @@ internal static class StripResultFactory
     // One line for all of them, with the documents that hold them.
     internal static StripFinding LinksWithoutTarget(StripCommandKind command, IReadOnlyList<(string Path, int Links)> documents)
     {
-        const int Named = 5;
         var total = documents.Sum(document => document.Links);
-        var named = string.Join(", ", documents.Take(Named).Select(document => $"{document.Links} in '{document.Path}'"));
-        var others = documents.Count > Named ? $" and more in {documents.Count - Named} other documents" : string.Empty;
         return Info(StripFindingCode.LinksWithoutTarget,
-            $"{total} {(total == 1 ? "link leads" : "links lead")} to a file or folder that {(command == StripCommandKind.Export ? "the copy leaves out" : "uninstall removes")}: {named}{others}.",
+            $"{total} {(total == 1 ? "link leads" : "links lead")} to a file or folder that {(command == StripCommandKind.Export ? "the copy leaves out" : "uninstall removes")}: "
+                + $"{NameFirst([.. documents.Select(document => $"{document.Links} in '{document.Path}'")], others => $"more in {others} other {(others == 1 ? "document" : "documents")}")}.",
             documents[0].Path);
+    }
+
+    private static string NameFirst(IReadOnlyCollection<string> items, Func<int, string> others)
+    {
+        const int Named = 5;
+        var named = string.Join(", ", items.Take(Named));
+        return items.Count > Named ? $"{named} and {others(items.Count - Named)}" : named;
     }
 
     internal static string RetryCommand(StripRequest request, bool automatic, bool dryRun)

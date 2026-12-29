@@ -4,15 +4,15 @@ using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 
 namespace OpenForge.Cli.Core.Commands.Stripping.Shared.Planning;
 
-internal sealed record StripInventory(ImmutableArray<string> Files, ImmutableArray<string> Linked)
+internal sealed record StripInventory(ImmutableArray<string> Files, ImmutableArray<string> Linked, ImmutableArray<string> Repositories)
 {
     // The parts and flatten only ever work on Markdown files.
     internal IEnumerable<string> Documents => Files.Where(path => path.EndsWith(SourceFormClassifier.MarkdownExtension, StringComparison.Ordinal));
 }
 
 /// <summary>
-/// Lists the files below the layout's inventory roots in ordinal order,
-/// without entering Git metadata, runtime storage or any symbolic link.
+/// Lists the files below the layout's inventory roots in ordinal order, without entering Git metadata, runtime storage,
+/// any symbolic link or another Git repository. That one has its own history, so a plan for this project leaves it alone.
 /// </summary>
 internal static class StripDocumentInventory
 {
@@ -20,6 +20,7 @@ internal static class StripDocumentInventory
     {
         var files = new SortedSet<string>(StringComparer.Ordinal);
         var linked = new SortedSet<string>(StringComparer.Ordinal);
+        var repositories = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var root in layout.InventoryRoots.Distinct(StringComparer.Ordinal))
         {
             var (exists, link) = StripWorkspacePath.Read(layout.Workspace.LexicalRoot, root, directory: true);
@@ -32,33 +33,34 @@ internal static class StripDocumentInventory
             if (exists)
             {
                 var directory = new DirectoryInfo(SourceLogicalPath.ToLexicalPath(layout.Workspace.LexicalRoot, root));
-                Walk(directory, root, files, linked, token);
+                Walk(directory, root);
             }
         }
 
-        return new StripInventory([.. files], [.. linked]);
-    }
+        return new StripInventory([.. files], [.. linked], [.. repositories]);
 
-    private static void Walk(DirectoryInfo directory, string path, SortedSet<string> files, SortedSet<string> linked, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        foreach (var entry in directory.EnumerateFileSystemInfos())
+        void Walk(DirectoryInfo directory, string path)
         {
-            var child = $"{path}/{entry.Name}";
-            if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint))
+            token.ThrowIfCancellationRequested();
+            foreach (var entry in directory.EnumerateFileSystemInfos())
             {
-                linked.Add(child);
-            }
-            else if (entry is DirectoryInfo nested)
-            {
-                if (!StripWorkspacePath.IsSkippedDirectory(entry.Name))
+                var child = $"{path}/{entry.Name}";
+                if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint))
                 {
-                    Walk(nested, child, files, linked, token);
+                    linked.Add(child);
                 }
-            }
-            else
-            {
-                files.Add(child);
+                else if (entry is not DirectoryInfo nested)
+                {
+                    files.Add(child);
+                }
+                else if (StripWorkspacePath.IsRepository(nested.FullName))
+                {
+                    repositories.Add(child);
+                }
+                else if (!StripWorkspacePath.IsSkippedDirectory(entry.Name))
+                {
+                    Walk(nested, child);
+                }
             }
         }
     }

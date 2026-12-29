@@ -31,9 +31,11 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
 
     private readonly StripFileReader _files = new(resolver);
 
-    // The files are the ones an export copies. Nothing outside them can shape or stop the plan. Null plans the whole workspace.
-    internal async ValueTask<StripPlanBuild> BuildAsync(StripRequest request, CancellationToken token, IReadOnlySet<string>? files = null)
+    // The files Git doesn't ignore. An export copies only these, so nothing outside them can shape or stop its plan. An
+    // uninstall covers the whole workspace and needs them only for flatten.
+    internal async ValueTask<StripPlanBuild> BuildAsync(StripRequest request, CancellationToken token, IReadOnlySet<string>? shown = null)
     {
+        var files = request.Command == StripCommandKind.Export ? shown : null;
         var read = await new WorkspaceLayoutReader(resolver).ReadAsync(request.Workspace, token).ConfigureAwait(false);
         if (read.Layout is not { } layout)
         {
@@ -101,9 +103,12 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         // Nothing stays managed after the selection, so the edited managed files it keeps are documents like any other.
         var remaining = documents.Where(document => !deleted.Contains(document.Path)).ToArray();
 
+        // A private note that Git ignores in its folder could show up in Git from another one, so flatten leaves it there.
+        var hidden = folder is null || shown is null ? []
+            : remaining.Select(document => document.Path).Where(path => !shown.Contains(path) && StripFlattenPlanner.Target(layout, folder, path) is not null).ToArray();
         var flattenPlan = folder is null
             ? new StripFlattenPlan(ImmutableDictionary<string, string>.Empty, [])
-            : StripFlattenPlanner.Plan(layout, folder, remaining.Select(document => document.Path), files);
+            : StripFlattenPlanner.Plan(layout, folder, remaining.Select(document => document.Path).Except(hidden), files);
         if (!flattenPlan.Collisions.IsEmpty)
         {
             // Every collision is its own finding, with its destination and the files that would land there.
@@ -167,6 +172,11 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             }
         }
 
+        if (hidden.Length > 0)
+        {
+            documentFindings.Add(StripResultFactory.HiddenKept(hidden));
+        }
+
         if (withoutTarget.Count > 0)
         {
             documentFindings.Add(StripResultFactory.LinksWithoutTarget(request.Command, withoutTarget));
@@ -203,8 +213,11 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         var links = new SortedSet<string>(inventory.Linked, StringComparer.Ordinal);
         links.UnionWith(removalSet.Linked);
         if (linkedFolder is not null) links.Add(linkedFolder);
+        // Export names the repositories itself, also the ones outside these folders.
+        var repositories = request.Command == StripCommandKind.Uninstall ? inventory.Repositories : [];
         var findings = links
             .Select(path => StripResultFactory.SkippedLink(request.Command, path))
+            .Concat(repositories.Select(path => StripResultFactory.SkippedRepository(request.Command, path)))
             .Concat(removalSet.Findings)
             .Concat(documentFindings)
             .Concat(runtimeFindings)

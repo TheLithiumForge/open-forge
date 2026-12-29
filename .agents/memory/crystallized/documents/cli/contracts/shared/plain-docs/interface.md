@@ -35,7 +35,7 @@ The plan starts from uninstall's selection, which the [uninstall Interface](../.
 
 ## Documents
 
-The parts read every Markdown file below the main root, the native Skills folder and each registered outside route. These are the layout's inventory roots. A file counts when its name ends in `.md`, including overwrite companions. The plan never enters `.open-forge-state/`, Git metadata or a symbolic link. Starting below the workspace root, the plan checks each path component, including the parents of inventory roots and the flatten folder. It reports the first symbolic link or junction as `<command>.linked-file-skipped` and skips everything reached through it. Uninstall leaves the link in place. Export leaves it out of the copy. Files outside these roots, such as a root `README.md`, are not documents and keep their bytes.
+The parts read every Markdown file below the main root, the native Skills folder and each registered outside route. These are the layout's inventory roots. A file counts when its name ends in `.md`, including overwrite companions. The plan never enters `.open-forge-state/`, Git metadata, another Git repository or a symbolic link. A folder below a root that has a `.git` folder or file is another repository. Each one is reported once as `<command>.nested-repository-skipped`. Starting below the workspace root, the plan checks each path component, including the parents of inventory roots and the flatten folder. It reports the first symbolic link or junction as `<command>.linked-file-skipped` and skips everything reached through it. Uninstall leaves the link in place. Export leaves it out of the copy. Files outside these roots, such as a root `README.md`, are not documents and keep their bytes.
 
 Edited managed files that the selection keeps are documents like any other, because Open Forge no longer reads them. Only Markdown documents are read. Source code and other files outside this set stay untouched by every part, including the comment links they hold.
 
@@ -53,7 +53,7 @@ Removes Open Forge frontmatter keys and keeps every other key and the body bytes
 - Without an `open-forge:` key, the part removes the root `description`, `tags`, `responsibility` and `applyTo` keys.
 - A native `SKILL.md` keeps its Skill keys, such as `name` and `description`. Only `open-forge:`, `applyTo`, `tags` and `responsibility` go.
 
-Removal takes whole lines, from the key's line to the last line of its value. A comment between a removed list and the next key stays. When no keys remain, the part removes the whole frontmatter block, its delimiters and the line ending after the closing `---`, so the file starts with the first body byte. Comments inside a frontmatter block without keys go with it. If the closing `---` is missing, the YAML is malformed, `open-forge` appears twice or a removable key shares a line with a kept one, the part keeps this document's frontmatter, reports `<command>.frontmatter-kept` and continues.
+Removal takes whole lines, from the key's line to the last line of its value. A comment between a removed list and the next key stays. When no keys remain, the part removes the whole frontmatter block, its delimiters and the line ending after the closing `---`, so the file starts with the first body byte. Comments inside a frontmatter block without keys go with it. If the closing `---` is missing, the YAML is malformed, `open-forge` appears twice a removable key shares a line with a kept one or a kept key repeats its value through a YAML alias, the part keeps this document's frontmatter, reports `<command>.frontmatter-kept` and continues.
 
 ### `frontmatter`
 
@@ -95,6 +95,7 @@ Without `links`, comment links stay. When `--flatten` moves a document, they are
 - Flatten is for categories, subcategories and custom routes. Nothing stays managed after uninstall's selection, so an edited managed file it keeps is stripped and moved like any other document.
 - Native `SKILL.md` files stay where they are. So do entrypoints, unless `entrypoints` deletes them. Route scaffolds go with the selection first, so their folders can empty.
 - Files that are not documents, such as images, stay where they are.
+- A document that Git ignores stays in its folder, because Git could show it in another one. `<command>.ignored-kept` names these. If the project's files can't be listed, uninstall stops before any write.
 - A folder left empty after the moves is removed, deepest first. `<folder>` itself always stays.
 - Kept links in every document are rewritten when their source or target moved, so they still resolve. A link to a folder that flatten emptied then leads to `<folder>`, where its documents are now. The new destination is the plain relative path from the document's new folder, with the original fragment. A comment link keeps its form. A root-relative target stays root-relative, and a `./` or `../` target gets a new relative path.
 - Links in files outside the document set, such as a root `README.md`, are not rewritten.
@@ -153,21 +154,23 @@ Text says in plain words why each change is in the plan. The `reason` and `parts
 
 These codes carry the command's prefix, `uninstall.` or `export.`:
 
-| Code                    | Meaning                                                                          |
-| ----------------------- | -------------------------------------------------------------------------------- |
-| `invalid-input`         | A part, flatten folder, named edited file or other input is invalid.             |
-| `workspace-unavailable` | The layout, or for an export a document the copy needs, cannot be read safely.   |
-| `ownership-unavailable` | The settings or the ownership lock cannot be read. The message names the file.   |
-| `library-attached`      | A Library is attached. Detach it first.                                          |
-| `target-unavailable`    | Information. An owned target can't be read or compared, so it stays.             |
-| `edited-kept`           | Information. A managed file or section that differs from this version stays.     |
-| `document-unsupported`  | Information. A document, link or comment can't be edited safely and stays.       |
-| `flatten-collision`     | Two documents, or a document and an existing file, would share a flattened name. |
-| `frontmatter-kept`      | Information. The opening text can't be read as YAML or edited safely and stays.  |
-| `entrypoint-kept`       | Information. The entrypoint has handwritten entries or its source is uncertain.  |
-| `links-without-target`  | Information. Links that stay lead to files or folders the plan removes.          |
-| `linked-file-skipped`   | Information. A symbolic link or junction was left unchanged.                     |
-| `interrupted`           | The run was cancelled.                                                           |
+| Code                        | Meaning                                                                          |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| `invalid-input`             | A part, flatten folder, named edited file or other input is invalid.             |
+| `workspace-unavailable`     | The layout, or for an export a document the copy needs, cannot be read safely.   |
+| `ownership-unavailable`     | The settings or the ownership lock cannot be read. The message names the file.   |
+| `library-attached`          | A Library is attached. Detach it first.                                          |
+| `target-unavailable`        | Information. An owned target can't be read or compared, so it stays.             |
+| `edited-kept`               | Information. A managed file or section that differs from this version stays.     |
+| `document-unsupported`      | Information. A document, link or comment can't be edited safely and stays.       |
+| `flatten-collision`         | Two documents, or a document and an existing file, would share a flattened name. |
+| `frontmatter-kept`          | Information. The opening text can't be read as YAML or edited safely and stays.  |
+| `entrypoint-kept`           | Information. The entrypoint has handwritten entries or its source is uncertain.  |
+| `links-without-target`      | Information. Links that stay lead to files or folders the plan removes.          |
+| `ignored-kept`              | Information. Flatten left documents that Git ignores in their folders.           |
+| `linked-file-skipped`       | Information. A symbolic link or junction was left unchanged.                     |
+| `nested-repository-skipped` | Information. Another Git repository was left alone or left out of the copy.      |
+| `interrupted`               | The run was cancelled.                                                           |
 
 Messages follow the shared families:
 

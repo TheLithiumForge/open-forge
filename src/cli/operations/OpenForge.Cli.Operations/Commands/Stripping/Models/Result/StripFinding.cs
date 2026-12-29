@@ -15,6 +15,8 @@ internal enum StripFindingCode
     FlattenCollision,
     LinkedFileSkipped,
     NestedRepositorySkipped,
+    IgnoredKept,
+    IncludedLines,
     TargetChanged,
     TargetChangedDuringApply,
     WorkspaceLockUnavailable,

@@ -57,6 +57,7 @@ One item uninstall can't judge never stops the run. It stays, the result names i
 - Owned catalogues, the loader and route scaffolds with a row the user added [under Entries](#rows-under-entries).
 - Owned targets with nothing to compare them with, as `uninstall.target-unavailable`: a file this version no longer ships, an Extension file whose source is missing, a target that can't be read as a text file, such as a folder in its place, and a root host whose section has no clear start and end.
 - Everything reached through a symbolic link or junction.
+- Everything in another Git repository below these folders, such as a submodule, as `uninstall.nested-repository-skipped`. It has its own history, so uninstall neither edits nor moves its files.
 - Entrypoints that aren't route scaffolds, with their `Entries` sections. The [entrypoints part](../shared/plain-docs/interface.md#entrypoints) removes only generated entrypoints.
 - Git-ignore rules. This pass leaves the Install and Library sections of `.gitignore` in place.
 
@@ -84,7 +85,7 @@ Its frontmatter can hold only Open Forge keys. The file needs an `Entries` secti
 
 ## Rows Under Entries
 
-A row counts as generated only when it is exactly a line `index` would write for that catalogue now, or one this version ships in that file. The shipped row matters when its target is already gone. In the loader, a row for a document or folder that `route include` registered counts too. Every other line is the user's, and one is enough to keep the file:
+A row counts as generated only when it is exactly a line `index` would write for that catalogue now, or one this version ships in that file. The shipped row matters when its target is already gone. In the loader, a row for a document or folder that `route include` registered counts too. Its words can still be the user's, so `uninstall.included-lines` names each such row that goes with the loader. A row that only has the folder's own description isn't named. Every other line is the user's, and one is enough to keep the file:
 
 - a plain bullet, or a link to a web address or another folder
 - a handwritten row for a document in the same folder
@@ -106,7 +107,7 @@ The command is `uninstall` in the shared schema-3 report, with the [plain-docs r
 
 ## Errors And Boundaries
 
-Uninstall uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `uninstall.invalid-input`, `uninstall.workspace-unavailable`, `uninstall.ownership-unavailable`, `uninstall.library-attached`, `uninstall.target-unavailable`, `uninstall.edited-kept`, `uninstall.document-unsupported`, `uninstall.frontmatter-kept`, `uninstall.entrypoint-kept`, `uninstall.links-without-target`, `uninstall.flatten-collision`, `uninstall.linked-file-skipped`, `uninstall.interrupted`. Its own codes are:
+Uninstall uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `uninstall.invalid-input`, `uninstall.workspace-unavailable`, `uninstall.ownership-unavailable`, `uninstall.library-attached`, `uninstall.target-unavailable`, `uninstall.edited-kept`, `uninstall.document-unsupported`, `uninstall.frontmatter-kept`, `uninstall.entrypoint-kept`, `uninstall.links-without-target`, `uninstall.flatten-collision`, `uninstall.ignored-kept`, `uninstall.linked-file-skipped`, `uninstall.nested-repository-skipped`, `uninstall.interrupted`. Its own codes are:
 
 | Code                                    | Meaning                                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -119,6 +120,7 @@ Uninstall uses the [shared plain-docs codes](../shared/plain-docs/interface.md#s
 | `uninstall.write-failed`                | A planned effect failed. The recovery bundle stays, and the next action is the same command.            |
 | `uninstall.recovery-artifact-retained`  | The changes verified, but the recovery bundle could not be removed.                                     |
 | `uninstall.record-missing`              | Information. Open Forge files are still there, but no lock says what was installed. Nothing changes.    |
+| `uninstall.included-lines`              | Information. The loader goes with rows that have the user's words, tags or conditions.                  |
 | `uninstall.folder-kept`                 | Information. An empty folder could not be deleted, for example because a terminal is open in it.        |
 | `uninstall.runtime-retained`            | `.open-forge-state/` stays. The message names why: recovery data, a link, or a read or removal failure. |
 

@@ -10,6 +10,7 @@ using OpenForge.Cli.Core.Framework.Documents.Metadata;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Models;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Loading;
+using OpenForge.Cli.Core.Framework.Sources.Metadata;
 using OpenForge.Cli.Core.Framework.Sources.Models.Loading;
 using OpenForge.Cli.Core.Framework.Sources.References;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
@@ -114,7 +115,7 @@ internal static class StripDocumentShapes
         }
 
         var rows = entries.Entries
-            .Where(entry => path == input.Layout.LoaderPath && IsRegistered(input, entry.Destination))
+            .Where(entry => path == input.Layout.LoaderPath && ReadRegistered(input, entry.Destination) is not null)
             .Select(entry => facts.Source[entry.Span.Start..entry.Span.End])
             .Concat(input.GeneratedRows[path])
             .Append(MarkdownEntriesSectionReader.EmptyEntry)
@@ -127,12 +128,33 @@ internal static class StripDocumentShapes
             .All(line => string.IsNullOrWhiteSpace(line) || rows.Contains(line));
     }
 
+    /// <summary>The loader's lines for what the user included, as far as their words or conditions come from the user.</summary>
+    internal static IReadOnlyList<StripIncludedLine> ReadIncludedLines(StripRemovalInput input, string loader)
+    {
+        var lines = new List<StripIncludedLine>();
+        foreach (var entry in SourceGeneratedEntriesParser.Parse(new MarkdownDocumentParser().Parse(loader)).Entries)
+        {
+            if (ReadRegistered(input, entry.Destination) is { } path
+                && (entry.Tags.Count > 0 || entry.ApplyTo.Count > 0 || entry.Description != ReadDescription(input, path)))
+            {
+                lines.Add(new StripIncludedLine(entry.Description, path));
+            }
+        }
+
+        return lines;
+    }
+
+    // Without options, route include takes the words for a folder from its catalogue.
+    private static string? ReadDescription(StripRemovalInput input, string path)
+        => input.Documents.FirstOrDefault(document => document.Path == path) is { } catalogue && SourceFormClassifier.TryClassify(input.Layout, path, out var form)
+            ? new SourceAuthoredMetadataParser().Parse(new MarkdownDocumentParser().Parse(catalogue.Source), form).Description : null;
+
     // Route include writes the loader's rows for documents and folders outside the main root and registers each one.
-    private static bool IsRegistered(StripRemovalInput input, string rawDestination)
+    private static string? ReadRegistered(StripRemovalInput input, string rawDestination)
     {
         var target = SourceLinkDestinationResolver.ReadLocalDestination(input.Request.Workspace.LexicalRoot, input.Layout.LoaderPath, rawDestination).CanonicalPath;
         return target is not null && (input.LayoutRead.Settings.Document.Roots.Contains(target)
-            || input.Layout.OutsideRoutes.Any(route => route.CataloguePath == target));
+            || input.Layout.OutsideRoutes.Any(route => route.CataloguePath == target)) ? target : null;
     }
 
     internal static StripManagedSectionRemoval RemoveManagedSection(string source)

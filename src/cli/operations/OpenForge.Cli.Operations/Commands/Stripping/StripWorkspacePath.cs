@@ -10,6 +10,9 @@ internal static class StripWorkspacePath
         => string.Equals(name, WorkspaceLayoutNames.GitMetadataDirectoryName, StringComparison.OrdinalIgnoreCase)
             || string.Equals(name, WorkspaceRuntimePaths.DirectoryName, StringComparison.OrdinalIgnoreCase);
 
+    // A submodule has a .git file instead of a folder.
+    internal static bool IsRepository(string folder) => Path.Exists(Path.Combine(folder, WorkspaceLayoutNames.GitMetadataDirectoryName));
+
     // Reads every component below the root, because Git for Windows lists the files inside a junction as ordinary
     // paths. The first linked component is the link to report. A missing component means Git still lists a tracked
     // file that was deleted from the work tree.
