@@ -78,7 +78,9 @@ public sealed class IndexOwnListIntegrationTests
     public async Task PageMetadataWinsAndIsNamed()
     {
         using var site = InstallOperationWorkspace.Create("own-list-metadata");
-        site.WriteText(List, "# Local rules\n\n## Entries\n\n- [Always test](release.md) - #LoadNow - applies to `src/**`\n- [Plain](plain.md) - #Team\n");
+        const string kept = "- [Ask Ann before you deploy](deploy.md)";
+        site.WriteText(List, "# Local rules\n\n## Entries\n\n- [Always test](release.md) - #LoadNow - applies to `src/**`\n- [Plain](plain.md) - #Team\n" + kept + "\n");
+        site.WriteText("docs/deploy.md", "---\ntags: [how to]\n---\n# Deploy\n");
         foreach (var page in new[] { "release", "plain" }) site.WriteText($"docs/{page}.md", $"---\ndescription: Page {page}\ntags: [Docs]\n---\n# Page\n");
         await Execute(site, "install", "--automatic");
         await Execute(site, "route", "include", "docs");
@@ -90,6 +92,8 @@ public sealed class IndexOwnListIntegrationTests
         Assert.Contains("docs/release.md  its line had" + lost, index, StringComparison.Ordinal);
         Assert.DoesNotContain("docs/plain.md  its line", index, StringComparison.Ordinal);
         Assert.Contains("- [Page release](release.md) - #Docs", File.ReadAllText(site.Combine(List)), StringComparison.Ordinal);
+        Assert.Contains(kept, File.ReadAllLines(site.Combine(List)));
+        await Execute(site, "doctor");
         Assert.DoesNotContain("its line", await Execute(site, "index"), StringComparison.Ordinal);
     }
 

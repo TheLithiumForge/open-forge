@@ -311,7 +311,8 @@ internal sealed class GeneratedNavigationRegionPlanner
             // The page's own description, tags and conditions win. What it doesn't say comes from the line that already lists it.
             var complete = metadata.State == SourceAuthoredMetadataState.Complete;
             var listed = GeneratedNavigationListedRows.Choose(rows, child);
-            var description = MarkdownEntryRowFormatter.ToOneLine((complete ? metadata.Description : metadata.ObservedDescription ?? listed?.Description) ?? string.Empty);
+            var description = MarkdownEntryRowFormatter.ToOneLine((metadata.IsDescriptionDerived ? null : metadata.ObservedDescription)
+                ?? listed?.Description ?? metadata.Description ?? string.Empty);
             if (description.Length == 0)
                 description = metadata.FrameworkMetadata?.HasUnusableField == true
                     ? FrameworkMetadataDescriptionDeriver.ReadFileName(child.Identity.CanonicalBasePath) : child.Identity.AutomaticId;

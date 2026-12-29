@@ -165,6 +165,8 @@ Many documentation sites write tags with spaces, as one word, or as an empty lis
 | `tags:` with nothing, null or `[]`                                                  | No tags                                           |
 | `description:` with nothing or null                                                 | The first heading, otherwise the file name        |
 
+If such a page has no description and a person's line already lists it, the line's label stays.
+
 For each row it writes, Index names the page and the tags it left out, and says once what a tag looks like:
 
 ```text
