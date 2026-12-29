@@ -139,6 +139,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
 
         var editor = new StripDocumentEditor();
         var withoutTarget = new List<(string Path, int Links)>();
+        var withTags = new List<string>();
         foreach (var document in remaining)
         {
             token.ThrowIfCancellationRequested();
@@ -156,6 +157,11 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
                 withoutTarget.Add((document.Path, rewrite.LinksWithoutTarget));
             }
 
+            if (rewrite.KeepsTags)
+            {
+                withTags.Add(document.Path);
+            }
+
             if (flattenPlan.Moves.TryGetValue(document.Path, out var destination))
             {
                 lines.Add(PlannedLine.Move(document.Path, destination, rewrite.Parts, document.Snapshot, rewrite.Bytes,
@@ -170,6 +176,11 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         if (withoutTarget.Count > 0)
         {
             documentFindings.Add(StripResultFactory.LinksWithoutTarget(request.Command, withoutTarget));
+        }
+
+        if (withTags.Count > 0)
+        {
+            documentFindings.Add(StripResultFactory.TagsKept(withTags));
         }
 
         // The runtime folder is the last step: it goes only when it holds nothing but the lease's own files.

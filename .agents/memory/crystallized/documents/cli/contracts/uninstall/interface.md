@@ -106,7 +106,7 @@ The command is `uninstall` in the shared schema-3 report, with the [plain-docs r
 
 ## Errors And Boundaries
 
-Uninstall uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `uninstall.invalid-input`, `uninstall.workspace-unavailable`, `uninstall.ownership-unavailable`, `uninstall.library-attached`, `uninstall.target-unavailable`, `uninstall.edited-kept`, `uninstall.document-unsupported`, `uninstall.frontmatter-kept`, `uninstall.entrypoint-kept`, `uninstall.links-without-target`, `uninstall.flatten-collision`, `uninstall.linked-file-skipped`, `uninstall.interrupted`. Its own codes are:
+Uninstall uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `uninstall.invalid-input`, `uninstall.workspace-unavailable`, `uninstall.ownership-unavailable`, `uninstall.library-attached`, `uninstall.target-unavailable`, `uninstall.edited-kept`, `uninstall.document-unsupported`, `uninstall.frontmatter-kept`, `uninstall.entrypoint-kept`, `uninstall.links-without-target`, `uninstall.tags-kept`, `uninstall.flatten-collision`, `uninstall.linked-file-skipped`, `uninstall.interrupted`. Its own codes are:
 
 | Code                                    | Meaning                                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------- |

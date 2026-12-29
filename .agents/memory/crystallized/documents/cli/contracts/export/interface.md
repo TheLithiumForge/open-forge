@@ -73,7 +73,7 @@ A preview says how many files the copy would hold. A completed run says how many
 
 ## Errors And Boundaries
 
-`export` uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `export.invalid-input`, `export.workspace-unavailable`, `export.ownership-unavailable`, `export.library-attached`, `export.target-unavailable`, `export.edited-kept`, `export.document-unsupported`, `export.frontmatter-kept`, `export.entrypoint-kept`, `export.links-without-target`, `export.flatten-collision`, `export.linked-file-skipped`, `export.interrupted`. Its own codes are:
+`export` uses the [shared plain-docs codes](../shared/plain-docs/interface.md#shared-errors) with their shared meanings. It also uses every shared code with its own prefix: `export.invalid-input`, `export.workspace-unavailable`, `export.ownership-unavailable`, `export.library-attached`, `export.target-unavailable`, `export.edited-kept`, `export.document-unsupported`, `export.frontmatter-kept`, `export.entrypoint-kept`, `export.links-without-target`, `export.tags-kept`, `export.flatten-collision`, `export.linked-file-skipped`, `export.interrupted`. Its own codes are:
 
 | Code                               | Meaning                                                                                   |
 | ---------------------------------- | ----------------------------------------------------------------------------------------- |

@@ -12,6 +12,7 @@ internal enum StripFindingCode
     FrontmatterKept,
     EntrypointKept,
     LinksWithoutTarget,
+    TagsKept,
     FlattenCollision,
     LinkedFileSkipped,
     NestedRepositorySkipped,

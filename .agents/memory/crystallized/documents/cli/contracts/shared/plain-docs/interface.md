@@ -52,6 +52,9 @@ Removes Open Forge frontmatter keys and keeps every other key and the body bytes
 - With an `open-forge:` key, the part removes that key's lines and a root `applyTo` key, because Open Forge reads `applyTo` in both forms.
 - Without an `open-forge:` key, the part removes the root `description`, `tags`, `responsibility` and `applyTo` keys.
 - A native `SKILL.md` keeps its Skill keys, such as `name` and `description`. Only `open-forge:`, `applyTo`, `tags` and `responsibility` go.
+- Root `tags` stay when Open Forge can't have written them, because they are empty or one of them doesn't follow the [tag syntax](../../../technical-designs/forgiving-maintenance.md#tags-of-another-tool). `index` never changes a page with such tags, so they belong to another tool, for example the user's documentation site. One `<command>.tags-kept` line gives the number of these pages and names them.
+
+Nothing else tells the user's own root `description` or `tags` from Open Forge's. Somebody whose documentation site uses these keys leaves `metadata` out.
 
 Removal takes whole lines, from the key's line to the last line of its value. A comment between a removed list and the next key stays. When no keys remain, the part removes the whole frontmatter block: its delimiters, the line ending after the closing `---` and one empty line right below it. `index` puts that empty line there when it adds a block, so a page that had no frontmatter before `index` completed it gets its exact bytes back. Comments inside a frontmatter block without keys go with it. If the closing `---` is missing, the YAML is malformed, `open-forge` appears twice or a removable key shares a line with a kept one, the part keeps this document's frontmatter, reports `<command>.frontmatter-kept` and continues.
 
@@ -166,6 +169,7 @@ These codes carry the command's prefix, `uninstall.` or `export.`:
 | `frontmatter-kept`      | Information. The opening text can't be read as YAML or edited safely and stays.  |
 | `entrypoint-kept`       | Information. The entrypoint has handwritten entries or its source is uncertain.  |
 | `links-without-target`  | Information. Links that stay lead to files or folders the plan removes.          |
+| `tags-kept`             | Information. Tags that Open Forge can't have written stay.                       |
 | `linked-file-skipped`   | Information. A symbolic link or junction was left unchanged.                     |
 | `interrupted`           | The run was cancelled.                                                           |
 
@@ -219,6 +223,7 @@ These defaults are recorded for the maintainer to confirm:
 - `entrypoints` keeps an edited managed entrypoint unless `--remove-edited` names it. It deleted such a file before.
 - A comment that holds the user's text next to a comment link keeps that text. `links` removed the whole comment before.
 - A document a part can't edit safely stays, and the plan goes on. It stopped the whole run before.
+- `metadata` removes a root `description` and usable `tags` even when the user wrote them for a documentation site, because nothing records who wrote a key. Only tags Open Forge can't have written stay.
 - Strip is opt-in. The issue's proposed `uninstall --keep` is not added, because without `--strip` everything stays.
 - Fragment-only links count as links to a document, because they point into the current document. This matches the harness.
 - Flatten leaves native `SKILL.md` files and entrypoints that `entrypoints` does not delete in place, and never rewrites files outside the document set.

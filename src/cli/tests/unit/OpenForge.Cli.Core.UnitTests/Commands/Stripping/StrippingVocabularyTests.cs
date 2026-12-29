@@ -115,6 +115,7 @@ public sealed class StrippingVocabularyTests
             [StripFindingCode.FrontmatterKept] = "frontmatter-kept",
             [StripFindingCode.EntrypointKept] = "entrypoint-kept",
             [StripFindingCode.LinksWithoutTarget] = "links-without-target",
+            [StripFindingCode.TagsKept] = "tags-kept",
             [StripFindingCode.FlattenCollision] = "flatten-collision",
             [StripFindingCode.LinkedFileSkipped] = "linked-file-skipped",
             [StripFindingCode.NestedRepositorySkipped] = "nested-repository-skipped",
