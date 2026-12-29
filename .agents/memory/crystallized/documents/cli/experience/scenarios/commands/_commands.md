@@ -26,7 +26,7 @@ C04-S07, C06-S08, C13-S05, C14-S05 and C15-S06 run their own command in this sta
 
 C24-05, C24-07, C24-08, C25-08, C25-10 and C27-11 share this result. C27-13 uses only the verification:
 
-- **Expected result:** Report a completed ownership observation, select no claim, and keep unavailable counts unknown. Distinguish a missing, unreadable or unusable record from a valid empty record. Do not invent an unknown-ID error. Preserve every file.
+- **Expected result:** Report the ownership observation, select no claim, and keep unavailable counts unknown. A missing record completes the observation. For an invalid record in C24-07 and C25-08, and for an unreadable record in C24-08, the result is incomplete. Distinguish a missing, unreadable or unusable record from a valid empty record. Do not invent an unknown-ID error. Preserve every file.
 - **Verification:** Independently establish the record state and unchanged workspace. Verify no source inventory or selected Library was fabricated. A separate valid-record unknown-ID case must remain invalid-input.
 
 These cases follow the explicit forgiving-ownership behavior in the supplied contract, not the obsolete capture status.

@@ -200,7 +200,9 @@ The accepted meaning treats a missing current registered link as safe repair:
 the link may be recreated after complete preflight and the result is
 completed-with-warnings (Attention2), including a dry-run warning with no
 writes. A missing retired link remains blocked because its deletion cannot be
-proven. The implementation qualification remains deferred.
+proven. The command differs in one case: a dry run that would restore a link
+shows the warning but returns `completed` with exit 0. The maintainer decision
+remains open.
 
 For a lock held by another process, see [Lock contention](../_library.md#lock-contention).
 
