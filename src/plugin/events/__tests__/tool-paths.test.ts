@@ -15,9 +15,19 @@ const csharpFileName = WorkingFile.csharp.slice(subfolder.length + 1);
 const manyWords = 40;
 
 test("file read tools split read sources from read working files", () => {
-  assert.deepEqual(effects(call("Read", { file_path: `${workspaceDirectory}/${SourcePath.memory}` })).readSources, [SourcePath.memory]);
-  assert.deepEqual(effects(call("view", { path: SourcePath.memory })).readSources, [SourcePath.memory]);
+  assert.deepEqual(effects(call("Read", { file_path: `${workspaceDirectory}/${SourcePath.memory}` }, printed(SourcePath.memory))).readSources, [SourcePath.memory]);
+  assert.deepEqual(effects(call("view", { path: SourcePath.memory }, printed(SourcePath.memory))).readSources, [SourcePath.memory]);
   assert.deepEqual(effects(call("Read", { file_path: WorkingFile.csharp })), { ...noEffects, readFiles: [WorkingFile.csharp] });
+});
+
+test("a source counts as read only when the output shows all of it, with or without line numbers", () => {
+  const text = "# Rule\n\nFirst part.\n\nThe important part.\n";
+  const reader = memoryWorkspace();
+  reader.files.set(SourcePath.memory, text);
+  const read = (response: string) => toolEffects(call("Read", { file_path: SourcePath.memory }, response), reader).readSources;
+  assert.deepEqual(read("1\t# Rule\n2\t\n3\tFirst part.\n4\t\n5\tThe important part.\n6\t"), [SourcePath.memory]);
+  assert.deepEqual(read("1\t# Rule\n2\t\n3\tFirst part."), []);
+  assert.deepEqual(read("Permission to read this file was denied."), []);
 });
 
 test("a shell command names working files for the caller to check, without options, globs, or sources", () => {
@@ -35,7 +45,7 @@ test("a relative path starts at the agent's current folder, which can be below t
   const fromSubfolder = (tool: ToolCall) => toolEffects(tool, workspace, `${workspaceDirectory}/${subfolder}`);
   assert.deepEqual(fromSubfolder(call("Bash", { command: `cat ${csharpFileName}` })).readFiles, ["src/cat", WorkingFile.csharp]);
   assert.deepEqual(fromSubfolder(call("apply_patch", { command: `*** Update File: ${csharpFileName}` })).workingFiles, [WorkingFile.csharp]);
-  assert.deepEqual(fromSubfolder(call("Read", { file_path: `${workspaceDirectory}/${SourcePath.memory}` })).readSources, [SourcePath.memory]);
+  assert.deepEqual(fromSubfolder(call("Read", { file_path: `${workspaceDirectory}/${SourcePath.memory}` }, printed(SourcePath.memory))).readSources, [SourcePath.memory]);
 });
 
 test("an edited file is a working file, and an edited source is also a source change", () => {

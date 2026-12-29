@@ -1,7 +1,7 @@
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
-import { isRecord, parseJson } from "../json/json-value.ts";
 import { windowsPlatform } from "../workspace-path.ts";
 import { parseConditionedSources, type ConditionedSource } from "./applicability.ts";
+import { hasFailed } from "./cli-result.ts";
 import { parseContextResult, type ContextResult } from "./context-result.ts";
 import { parseIndexPlan } from "./index-plan.ts";
 
@@ -64,13 +64,13 @@ export function remainingTimeout(uptimeMilliseconds: number): number | undefined
 }
 
 /**
- * The stdout of a run in which the CLI answered, or undefined when it couldn't
- * start, timed out, or printed no JSON. The CLI exits non-zero when some
- * context stays incomplete and still prints a full result, so the exit code
- * doesn't matter. A refused request is an answer too.
+ * The stdout of a run in which the CLI worked, or undefined when it couldn't
+ * start, timed out, printed no JSON, or reports that it failed. The CLI exits
+ * non-zero when some context stays incomplete and still prints a full result,
+ * so the exit code doesn't matter. A refused request is an answer too.
  */
 export function cliOutput(run: Pick<SpawnSyncReturns<string>, "error" | "stdout">): string | undefined {
-  return run.error === undefined && typeof run.stdout === "string" && isRecord(parseJson(run.stdout)) ? run.stdout : undefined;
+  return run.error === undefined && typeof run.stdout === "string" && !hasFailed(run.stdout) ? run.stdout : undefined;
 }
 
 /**
@@ -121,7 +121,12 @@ export function openForgeCli(directory: string, paused: boolean): OpenForgeCli {
     return stdout === undefined ? undefined : parse(stdout);
   };
   return {
-    readContext: (request = startupRequest) => read(requestArguments(request), parseContextResult),
+    readContext: (request = startupRequest) => {
+      const result = read(requestArguments(request), parseContextResult);
+      // One file or source can spoil its own request. The startup set has no such excuse.
+      failed ||= result === undefined && request === startupRequest;
+      return result;
+    },
     readIndexPlan: () => read(indexPlanArguments, parseIndexPlan),
     readConditions: () => read(conditionsArguments, parseConditionedSources),
     failed: () => failed,

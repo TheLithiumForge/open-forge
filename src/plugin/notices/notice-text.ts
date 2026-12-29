@@ -9,6 +9,8 @@ import type { PendingCondition, ResolvedSource } from "../context/context-result
 export const startupIntroduction =
   "Open Forge loaded this workspace's startup context for this session. The sources below are already read. Follow them, and read one again only when it changes.";
 
+export const startupTooLongIntroduction = "This is an Open Forge workspace. Its startup context is too long for this message, so nothing below is read yet.";
+
 export const compactionIntroduction =
   "Open Forge restored this workspace's startup context after compaction, together with the sources loaded during the latest prompt. The sources below are already read.";
 

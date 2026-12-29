@@ -4,6 +4,7 @@ import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, re
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { test } from "node:test";
+import { findWorkspace } from "../../context/workspace-layout.ts";
 import { Harness, PluginEvent } from "../../harness.ts";
 import { isRecord, stringField } from "../../json/json-value.ts";
 import { sameStartupNotice, unavailableNotice } from "../../notices/notice-text.ts";
@@ -54,12 +55,12 @@ class Session {
     return root;
   }
 
-  breakCli(isBroken: boolean): void {
-    if (isBroken) {
-      writeFileSync(this.#broken, "");
-    } else {
-      rmSync(this.#broken);
-    }
+  breakCli(message = "The CLI is broken."): void {
+    writeFileSync(this.#broken, message);
+  }
+
+  repairCli(): void {
+    rmSync(this.#broken);
   }
 
   /** How often the hook started the CLI so far. */
@@ -67,10 +68,10 @@ class Session {
     return readFileSync(this.#log, "utf8").split("\n").length - 1;
   }
 
-  /** Run one Claude Code hook and return the context it adds. */
-  hook(event: PluginEvent, input: Step): string {
+  /** Run one hook and return the context it adds. */
+  hook(event: PluginEvent, input: Step, harness: Harness = Harness.claude): string {
     const system = [process.env["SystemRoot"] ?? "", "System32"].join("\\");
-    const run = spawnSync(process.execPath, [this.hookEntry, Harness.claude, event], {
+    const run = spawnSync(process.execPath, [this.hookEntry, harness, event], {
       encoding: "utf8",
       input: JSON.stringify({ session_id: "session-1", ...input }),
       env: {
@@ -91,14 +92,15 @@ class Session {
     return this.hook(PluginEvent.sessionStart, { cwd, source: "startup" });
   }
 
-  /** One step in which the agent reads these files at the same time. */
+  /** One step in which the agent reads these files at the same time and sees all of each. */
   read(cwd: string, ...files: readonly string[]): string {
-    return this.hook(PluginEvent.afterTool, { cwd, tool_calls: files.map((file) => ({ tool_name: "Read", tool_input: { file_path: file }, tool_response: "" })) });
+    const response = (file: string): string => (existsSync(file) ? readFileSync(file, "utf8") : "File does not exist.");
+    return this.hook(PluginEvent.afterTool, { cwd, tool_calls: files.map((file) => ({ tool_name: "Read", tool_input: { file_path: file }, tool_response: response(file) })) });
   }
 }
 
-function journey(name: string, run: (session: Session) => void): void {
-  test(name, () => {
+function journey(name: string, run: (session: Session) => void, skip = false): void {
+  test(name, { skip }, () => {
     const session = new Session();
     try {
       run(session);
@@ -109,6 +111,8 @@ function journey(name: string, run: (session: Session) => void): void {
 }
 
 const count = (text: string, part: string): number => text.split(part).length - 1;
+/** Some journeys need a folder outside every workspace, which the temporary folder usually is. */
+const isTemporaryFolderOutside = findWorkspace(tmpdir()) === undefined;
 
 journey("files read together bring their rule once, and later files don't bring it again", (session) => {
   const shop = session.workspace("shop");
@@ -145,12 +149,29 @@ journey("a file touched in another workspace brings its rules, without that work
   assert.ok(visit.includes(api) && visit.includes("- .agents/directives/team.md"), visit);
 });
 
-journey("a session that starts outside the project is told about the loader too, because the harness didn't load it", (session) => {
-  const shop = session.workspace("shop");
-  assert.equal(session.start(session.folder), "");
-  const arrival = session.read(session.folder, join(shop, "src/a.ts"));
-  assert.ok(arrival.indexOf(teamRule) < arrival.indexOf("# Loader"), arrival);
-});
+journey(
+  "a session that starts beside the project gets the loader too, after the rules, because the harness didn't load it",
+  (session) => {
+    const shop = session.workspace("shop");
+    const beside = join(session.folder, "beside");
+    assert.equal(session.start(beside), "");
+    const arrival = session.read(beside, join(shop, "src/a.ts"));
+    assert.ok(arrival.includes(teamRule) && arrival.indexOf(teamRule) < arrival.indexOf("# Loader"), arrival);
+  },
+  !isTemporaryFolderOutside,
+);
+
+journey(
+  "a session that starts above the project doesn't get the loader twice, because Claude Code loads it when it opens a file there",
+  (session) => {
+    const shop = session.workspace("shop");
+    session.start(session.folder);
+    const arrival = session.read(session.folder, join(shop, "src/a.ts"));
+    assert.equal(count(arrival, teamRule), 1);
+    assert.equal(count(arrival, "# Loader"), 0);
+  },
+  !isTemporaryFolderOutside,
+);
 
 journey("an Explore agent gets the rules even when AGENTS.md and the loader fill a message", (session) => {
   const shop = session.workspace("shop", { ".agents/loader.md": `# Loader\n${"x".repeat(9_000)}` });
@@ -163,14 +184,14 @@ journey("an Explore agent gets the rules even when AGENTS.md and the loader fill
 
 journey("a broken CLI is reported once, left alone while the agent works, and tried again with the next prompt", (session) => {
   const shop = session.workspace("shop");
-  session.breakCli(true);
+  session.breakCli();
   assert.equal(session.start(shop), unavailableNotice);
   const starts = session.cliStarts();
   for (const file of ["src/a.ts", "src/b.ts", "src/c.ts"]) {
     assert.equal(session.read(shop, join(shop, file)), "");
   }
   assert.equal(session.cliStarts(), starts);
-  session.breakCli(false);
+  session.repairCli();
   session.hook(PluginEvent.prompt, { cwd: shop });
   assert.equal(count(session.read(shop, join(shop, "src/a.ts")), teamRule), 1);
 });
@@ -182,6 +203,95 @@ journey("after compaction the current worktree gets its context back, and the ot
   session.read(feature, join(feature, "src/a.ts"));
   assert.equal(count(session.hook(PluginEvent.sessionStart, { cwd: shop, source: "compact" }), teamRule), 1);
   assert.equal(count(session.read(feature, join(feature, "README.md")), "Deploy on Mondays."), 1);
+});
+
+journey("a CLI that says it failed counts as broken too", (session) => {
+  const shop = session.workspace("shop");
+  session.breakCli(JSON.stringify({ command: "context", status: "failed", data: null }));
+  session.start(shop);
+  const starts = session.cliStarts();
+  session.read(shop, join(shop, "src/a.ts"));
+  assert.equal(session.cliStarts(), starts);
+});
+
+journey("a long rule goes out whole or as a path, never cut, and only a delivered one counts as read", (session) => {
+  const longRule = (name: string, size: number): Readonly<Record<string, string>> => ({
+    ".agents/directives/typescript.md": `Rule of ${name}\n${"x".repeat(size)}\nEnd of ${name}\n`,
+  });
+  const shop = session.workspace("shop", longRule("shop", 8_000));
+  const api = session.workspace("api", longRule("api", 2_700));
+  const copy = session.workspace("copy", longRule("api", 2_700));
+  session.start(shop);
+  const both = session.read(shop, join(shop, "src/a.ts"), join(api, "src/a.ts"));
+  assert.ok(Buffer.byteLength(both) <= 10_000 && both.includes("End of shop"), String(both.length));
+  assert.equal(both.includes("Rule of api"), both.includes("End of api"));
+  assert.ok(both.includes("- .agents/directives/typescript.md"), both.slice(-600));
+  assert.equal(count(session.read(shop, join(copy, "src/a.ts")), "End of api"), 1);
+});
+
+journey("a rule that changed after the agent read it is sent again in the next worktree", (session) => {
+  const changed = { ".agents/directives/typescript.md": "Name every timeout and its unit.\n" };
+  const shop = session.workspace("shop");
+  session.start(shop);
+  session.read(shop, join(shop, "src/a.ts"));
+  session.workspace("shop", changed);
+  assert.match(session.hook(PluginEvent.prompt, { cwd: shop }), /changed on disk[^]*typescript\.md/u);
+  assert.equal(session.hook(PluginEvent.prompt, { cwd: shop }), "");
+  const feature = session.workspace("feature", changed);
+  assert.equal(count(session.read(feature, join(feature, "src/a.ts")), "Name every timeout and its unit."), 1);
+});
+
+journey("a project installed inside another one brings its own rules, and the outer rules still count", (session) => {
+  const shop = session.workspace("shop", { ".agents/directives/typescript.md": "Outer rule.\n" });
+  const inner = session.workspace("shop/src/inner", { ".agents/directives/typescript.md": "Inner rule.\n", ".agents/open-forge.json": "{}" });
+  session.workspace("shop/src/template", { ".agents/directives/typescript.md": "Template rule.\n" });
+  session.start(shop);
+  const nested = session.read(shop, join(inner, "src/a.ts"));
+  assert.deepEqual([count(nested, "Outer rule."), count(nested, "Inner rule.")], [1, 1]);
+  assert.equal(count(session.read(shop, join(shop, "src/template/src/a.ts")), "Template rule."), 0);
+});
+
+journey("a Codex patch to a file of another workspace brings that workspace's rule", (session) => {
+  const shop = session.workspace("shop");
+  const api = session.workspace("api", { ".agents/directives/typescript.md": "Return early.\n" });
+  session.hook(PluginEvent.sessionStart, { cwd: shop, source: "startup" }, Harness.codex);
+  const command = `*** Begin Patch\n*** Update File: ${join(api, "src/a.ts")}\n*** End Patch`;
+  const patch = session.hook(PluginEvent.beforeTool, { cwd: shop, tool_name: "apply_patch", tool_input: { command } }, Harness.codex);
+  assert.equal(count(patch, "Return early."), 1);
+});
+
+for (const source of ["compact", "clear"]) {
+  journey(`when the CLI fails during a ${source}, everything the conversation lost comes back once it works`, (session) => {
+    const shop = session.workspace("shop");
+    session.start(shop);
+    session.read(shop, join(shop, "src/a.ts"));
+    session.breakCli();
+    assert.ok(session.hook(PluginEvent.sessionStart, { cwd: shop, source }).startsWith(unavailableNotice));
+    session.repairCli();
+    session.hook(PluginEvent.prompt, { cwd: shop });
+    const next = session.read(shop, join(shop, "src/b.ts"));
+    assert.deepEqual([count(next, teamRule), count(next, typescriptRule)], [1, 1]);
+  });
+}
+
+journey("starting to work in a workspace that was only visited brings the rest of its startup set", (session) => {
+  const shop = session.workspace("shop");
+  const api = session.workspace("api", { ".agents/directives/team.md": "Version every route.\n" });
+  session.start(shop);
+  assert.equal(count(session.read(shop, join(api, "src/a.ts")), "Version every route."), 0);
+  assert.equal(count(session.read(api, join(api, "src/b.ts")), "Version every route."), 1);
+  assert.equal(session.read(api, join(api, "src/c.ts")), "");
+});
+
+journey("a change in another workspace is reported when the work returns to it", (session) => {
+  const shop = session.workspace("shop");
+  const api = session.workspace("api", { ".agents/directives/team.md": "Version every route.\n" });
+  session.start(shop);
+  session.read(api, join(api, "src/a.ts"));
+  session.read(shop, join(shop, "src/a.ts"));
+  session.workspace("api", { ".agents/directives/team.md": "Version every route and event.\n" });
+  assert.equal(session.hook(PluginEvent.prompt, { cwd: shop }), "");
+  assert.match(session.read(api, join(api, "src/b.ts")), /changed on disk[^]*team\.md/u);
 });
 
 journey("the plugin runs below a package.json that makes other scripts CommonJS", (session) => {

@@ -15,7 +15,10 @@ export type LoadedSource = {
   readonly origin: SourceOrigin;
   /** The prompt number during which the source arrived. */
   readonly prompt: number;
+  /** The version whose whole text the agent has. */
   readonly hash: string;
+  /** A newer version on disk that a notice already named, or null. The agent hasn't read it. */
+  readonly reported: string | null;
 };
 
 /**
@@ -52,6 +55,10 @@ export type Ledger = {
   readonly pending: readonly string[];
   /** The agent edited a source since generated navigation was last checked. */
   readonly sourcesEdited: boolean;
+  /** The startup set went out for work in this workspace, not only for a file touched from another one. */
+  readonly arrived: boolean;
+  /** The time until which tool calls leave this workspace's failed CLI alone, or zero while it works. */
+  readonly cliPausedUntil: number;
 };
 
 export type HashedSource = {
@@ -59,9 +66,9 @@ export type HashedSource = {
   readonly hash: string;
 };
 
-export function emptyLedger(): Ledger {
+export function emptyLedger(prompt = 0): Ledger {
   return {
-    prompt: 0,
+    prompt,
     generation: 0,
     sources: {},
     listed: {},
@@ -71,12 +78,14 @@ export function emptyLedger(): Ledger {
     rereads: 0,
     pending: [],
     sourcesEdited: false,
+    arrived: false,
+    cliPausedUntil: 0,
   };
 }
 
 /**
- * Add sources that aren't loaded yet. Sources already loaded keep their origin
- * and get the new hash. A listed source that is added is no longer listed.
+ * Add sources whose whole text the agent has now. Sources already loaded keep
+ * their origin and get the new hash. A listed source that is added is no longer listed.
  */
 export function addSources(ledger: Ledger, sources: readonly HashedSource[], origin: SourceOrigin): Ledger {
   const next: Record<string, LoadedSource> = { ...ledger.sources };
@@ -84,20 +93,20 @@ export function addSources(ledger: Ledger, sources: readonly HashedSource[], ori
   let added = false;
   for (const { path, hash } of sources) {
     const existing = next[path];
-    next[path] = existing === undefined ? { origin, prompt: ledger.prompt, hash } : { ...existing, hash };
+    next[path] = existing === undefined ? { origin, prompt: ledger.prompt, hash, reported: null } : { ...existing, hash, reported: null };
     added ||= existing === undefined;
     delete listed[path];
   }
   return { ...ledger, sources: next, listed, generation: added ? ledger.generation + 1 : ledger.generation };
 }
 
-/** Give loaded sources their new hashes. Paths that aren't loaded are ignored. */
-export function updateHashes(ledger: Ledger, sources: readonly HashedSource[]): Ledger {
+/** Record the versions on disk that a notice named. The agent still has the ones it read. */
+export function markReported(ledger: Ledger, sources: readonly HashedSource[]): Ledger {
   const next: Record<string, LoadedSource> = { ...ledger.sources };
   for (const { path, hash } of sources) {
     const existing = next[path];
     if (existing !== undefined) {
-      next[path] = { ...existing, hash };
+      next[path] = { ...existing, reported: hash };
     }
   }
   return { ...ledger, sources: next };
@@ -119,14 +128,15 @@ export function hasSource(ledger: Ledger, path: string): boolean {
   return ledger.sources[path] !== undefined || ledger.listed[path] !== undefined;
 }
 
+/** Whether the workspace's startup set was delivered or named, in this workspace or for a file touched from another one. */
+export function hasStartupSet(ledger: Ledger): boolean {
+  return [...Object.values(ledger.sources), ...Object.values(ledger.listed)].some((source) => source.origin === SourceOrigin.startup);
+}
+
 export function removeSources(ledger: Ledger, paths: readonly string[]): Ledger {
   const removed = new Set(paths);
   const sources = Object.fromEntries(Object.entries(ledger.sources).filter(([path]) => !removed.has(path)));
   return { ...ledger, sources };
-}
-
-export function startPrompt(ledger: Ledger): Ledger {
-  return { ...ledger, prompt: ledger.prompt + 1 };
 }
 
 export function queueNotices(ledger: Ledger, notices: readonly string[]): Ledger {

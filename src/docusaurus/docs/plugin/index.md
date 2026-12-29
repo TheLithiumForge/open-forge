@@ -1,105 +1,167 @@
 ---
 title: Harness plugin
-description: An optional plugin that uses Claude Code, Codex, and GitHub Copilot hooks to deliver Open Forge context at the right moments.
+description: An optional plugin for Claude Code, Codex and GitHub Copilot that hands your agent the right Open Forge rules at the right moment.
 ---
+
+import Tabs from "@theme/Tabs"
+import TabItem from "@theme/TabItem"
 
 # Harness plugin
 
-Without the plugin, your agent reads `AGENTS.md`, follows it to the loader, reads every startup entrypoint, and decides by itself when to read a rule again. That works, and it's still the default. The plugin does the mechanical parts of that loop for you, through the hooks Claude Code, Codex, and GitHub Copilot already offer. Context arrives at the moments an agent tends to miss: when a session starts, after compaction, when work reaches a file with `applyTo` rules, and when a source it read changes on disk.
+The plugin hands your agent the right rules at the moment they matter, so it doesn't have to remember to look them up.
 
-The plugin holds no Open Forge meaning. Everything it delivers comes from your workspace files through the `open-forge` CLI, so removing it changes nothing about the workspace. Like the CLI, it speeds the work up without being required.
+E.g. your agent opens `src/export/csv.ts`, and the export rule arrives with the file. When a session starts, the startup rules are already there. After a long session is compacted, they come back.
+
+Open Forge works without the plugin. Your agent then follows `AGENTS.md`, reads the startup files and decides by itself when to read a rule again. The plugin takes over that mechanical part through the hooks that Claude Code, Codex and GitHub Copilot offer. Everything it delivers comes from your files through the `open-forge` CLI, so you can turn it off at any time without changing your workspace.
 
 ## Requirements
 
-- The [`open-forge` CLI](../getting-started/installation.md) on the `PATH` that your harness sees, at least as new as the plugin. Check it with `open-forge --version`. With 0.9.0-beta.18 or older the plugin still works, but `applyTo` patterns mind upper and lower case, and the agent doesn't hear about matching on-demand sources.
-- Node.js 22.18 or later on the same `PATH`. The hooks use `node` to run TypeScript directly. Check it with `node --version`.
-- An Open Forge workspace. The plugin looks for the loader at or above the agent's current folder, in `.agents` or in the [context folder](../getting-started/installation.md#choose-the-context-folder) you chose. Outside a workspace it does nothing, so it's safe to leave on for every project.
+You need these:
+
+- The [`open-forge` CLI](../getting-started/installation.md) on the `PATH` that your agent tool sees, at least as new as the plugin. Check it with `open-forge --version`. With 0.9.0-beta.18 or older the plugin still works, but `applyTo` patterns mind upper and lower case, and the agent doesn't hear about matching on-demand sources.
+- Node.js 22.18 or later on the same `PATH`. Check it with `node --version`.
+- A project with Open Forge installed. Outside one the plugin does nothing, so you can leave it on everywhere.
 
 ## Install
 
-The Open Forge repository is also a plugin marketplace. Each harness adds the marketplace once and then installs the `open-forge` plugin from it. Start a new session afterward, because the startup context arrives when a session starts.
+Add the marketplace once, then install the plugin. Start a new session afterwards:
 
-### Claude Code
+<Tabs groupId="harness">
+<TabItem value="claude" label="Claude Code" default>
 
-Run these in a Claude Code session:
-
-```text
-/plugin marketplace add TheLithiumForge/open-forge
-/plugin install open-forge@open-forge
+```sh
+claude plugin marketplace add TheLithiumForge/open-forge
+claude plugin install open-forge@open-forge
 ```
 
-The same commands work from your shell as `claude plugin marketplace add TheLithiumForge/open-forge` and `claude plugin install open-forge@open-forge`.
+Inside a session, `/plugin marketplace add TheLithiumForge/open-forge` and `/plugin install open-forge@open-forge` do the same.
 
-### Codex
+</TabItem>
+<TabItem value="codex" label="Codex">
 
 ```sh
 codex plugin marketplace add TheLithiumForge/open-forge
 codex plugin add open-forge@open-forge
 ```
 
-You can also install it from the `/plugins` browser in a Codex session. Codex skips plugin hooks until you trust them. Open `/hooks` in an interactive session, review the Open Forge hooks, and trust them. Codex records that trust against the hook's content, so a plugin update that changes the hooks asks for a new review. Until you trust them, you get the plugin's skills and the ordinary `AGENTS.md` flow.
+Codex skips plugin hooks until you trust them. Open `/hooks` in a session, review the Open Forge hooks and trust them. An update that changes the hooks asks again. Until then you get the plugin's skills and the normal `AGENTS.md` flow.
 
-### GitHub Copilot CLI
+</TabItem>
+<TabItem value="copilot" label="GitHub Copilot CLI">
 
 ```sh
 copilot plugin marketplace add TheLithiumForge/open-forge
 copilot plugin install open-forge@open-forge
 ```
 
-Inside a Copilot session, `/plugin marketplace add` and `/plugin install` do the same.
+Inside a session, `/plugin marketplace add` and `/plugin install` do the same.
+
+</TabItem>
+</Tabs>
 
 ## Check that it works
 
-Start a new session in an Open Forge workspace and ask the agent which Open Forge sources it received when the session started. With the plugin working, it names the startup sources without reading them, because the first notice says they're already read. In Claude Code and Codex, `/hooks` also lists the plugin's hooks.
+Start a new session in your project and ask:
 
-Then ask the agent to read a file that an `applyTo` rule covers. The rule arrives with the read's result, once.
+> Which Open Forge files did you receive when this session started? Don't open any file.
 
-If nothing arrives, see [Troubleshooting](troubleshooting.md).
+With the plugin working, the agent names the startup files, because their text came with the first message. If it can't, see [Troubleshooting](troubleshooting.md).
 
-## Turn it off or uninstall
+## See a rule arrive
 
-Turning the plugin off leaves your workspace as it is. The agent goes back to following `AGENTS.md` by itself.
+Take a rule with `applyTo`, such as the one in [Rules that follow your files](../getting-started/rules-for-files.md), and ask your agent about a file it covers. The rule comes with the file:
 
-| Harness            | Turn off                                                                        | Uninstall                                       |
-| ------------------ | ------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Claude Code        | `claude plugin disable open-forge@open-forge`                                   | `claude plugin uninstall open-forge@open-forge` |
-| Codex              | Press Space on the plugin in `/plugins`, or turn off only its hooks in `/hooks` | `codex plugin remove open-forge@open-forge`     |
-| GitHub Copilot CLI | `copilot plugin disable open-forge`                                             | `copilot plugin uninstall open-forge`           |
+```text
+These Open Forge sources apply to the working files named beside them through their applyTo conditions. Follow them when you change or review these files.
+- .agents/directives/exports.md applies to src/export/csv.ts, src/export/json.ts
 
-The change applies from the next session. To remove the marketplace too, run `claude plugin marketplace remove open-forge` or `codex plugin marketplace remove open-forge`.
+=== .agents/directives/exports.md ===
+...
+```
+
+The agent opened two files at once here, and the rule came once, labeled with both. It won't come again in this session unless it changes.
+
+Then open the same project in a second Git worktree. The rules are the same there, so the agent gets one line instead of all of them again:
+
+```text
+The work reached the Open Forge workspace at /work/shop-feature. Its startup context has the same text as the one this session already read, so it applies there too and isn't repeated.
+```
+
+If one rule is different in that worktree, only that rule arrives.
+
+## Share it with your team
+
+In Claude Code, you can turn the plugin on for everyone who works in a repository:
+
+```sh
+claude plugin marketplace add TheLithiumForge/open-forge --scope project
+claude plugin install open-forge@open-forge --scope project
+```
+
+This writes to `.claude/settings.json`. Commit that file. Each teammate then runs the second command once, because the setting turns the plugin on but doesn't download it.
 
 ## What you get
 
-- **Startup context.** The startup set arrives already read when a session starts. The plugin leaves out what the harness loads by itself. A short list follows it with the required rules that wait for a matching file, so the agent knows to read one before it changes such a file, even without a tool call.
-- **`applyTo` rules when work reaches a file.** When the agent reads or edits a file, the plugin asks the CLI which rules apply and delivers the new ones once, each labeled with the files it applies to. Editing a source counts too, so a rule for `**/*.md` reaches an agent that edits workspace Markdown. When an on-demand source, such as an untagged scope, also matches the file, the plugin names it with its description instead of sending it, and the agent reads it when the change needs it. A read usually comes before an edit, so the rules are usually in context before the agent changes anything.
-- **Change notices.** The agent hears which sources it read have changed or been deleted since, so it doesn't keep following an old version.
-- **Stale navigation.** After the agent edits sources, the plugin reports generated `Entries` that `open-forge index` would still change.
-- **Compaction that keeps the right things.** In Claude Code and Codex, after compaction, the startup set comes back with the sources from the latest prompt. Older sources are listed by path, so the agent can read one again if the work returns to it.
-- **Subagents.** In Claude Code and Copilot, a subagent gets the startup set and the paths of what its parent loaded. Claude Code starts its Explore and Plan agents without your `CLAUDE.md`, so the plugin gives them those files too.
-- **Worktrees and other projects.** When the work moves to a second worktree, the plugin compares its rules with what the session has already read. If they're the same, you get one line. If one rule is different there, only that rule arrives.
-- **Skills.** `install` previews and applies the recommended Minimal install after you confirm the plan. `context` loads the rules for specific files. `remember` saves an outcome in the right Memory record. The agent uses a skill when a request fits it, and you can also ask for one by its full name, such as `open-forge:install`.
+The plugin does this for your agent:
 
-Each harness supports these to a different degree. [What's supported where](support.md) compares them.
+- **Startup rules.** They arrive when a session starts, whole files first. In a large workspace, the ones that don't fit in one message follow as a list the agent reads next. Another short list names the rules that wait for a matching file.
+- **Rules for the file at hand.** When the agent reads or edits a file, the rules with a matching `applyTo` arrive, once each. A source that matches but is on demand is only named, with its description.
+- **Changes.** The agent hears when a rule it read has changed or was deleted, so it doesn't follow an old version.
+- **Navigation.** After the agent edits your Open Forge files, it hears which `Entries` lists `open-forge index` would still update.
+- **Compaction.** In Claude Code and Codex, the startup rules and the sources of your latest prompt come back after a compaction. Older sources are listed by path.
+- **Subagents.** In Claude Code and Copilot, a subagent gets the startup rules and the paths of what its parent loaded. Claude Code starts its Explore and Plan agents without your `CLAUDE.md`, so the plugin gives them those files too.
+- **Other workspaces.** In a second worktree, or a project inside your project, the agent gets the rules of the place where the file lies, and only what it hasn't read yet.
+- **Skills.** `install` sets up Open Forge after you confirm the plan. `context` loads the rules for files you name. `remember` saves an outcome in the right Memory record. The agent uses them when a request fits, and you can ask for one by name, such as `open-forge:install`.
 
-## How it keeps context small
+[What's supported where](support.md) compares the three tools.
 
-The plugin tries not to deliver anything twice:
+## Keep context small
 
-- It never delivers files the harness already loaded, such as the files your `CLAUDE.md` imports.
-- It delivers each `applyTo` rule once per session, however many matching files the agent touches. Files read at the same time count together.
-- It compares text across worktrees, so a rule the session read in one worktree isn't sent again in the next.
-- It reads the workspace's `applyTo` conditions once per session. A file that no unloaded rule could match costs no CLI run.
-- It names each on-demand source by path, with its description, once per source and file until compaction or a clear. It never sends the source's text.
-- When sources don't all fit in one hook message, the rest are named by path for the agent to read. A named source isn't sent again unless it changes or compaction removes it.
-- Compaction is the one point where context is dropped, so that's where the plugin decides what comes back.
+The plugin sends nothing twice. It leaves out what your tool loads by itself, such as the files your `CLAUDE.md` imports. It counts a rule as read only when the agent got all of it, so opening the first lines of a rule doesn't hide the rest.
 
-It keeps a small record of what it delivered for each session in the harness's plugin data folder. That record never holds workspace meaning, and the plugin removes records untouched for 14 days. [Troubleshooting](troubleshooting.md#the-session-record) says where it lives and when to delete it.
+To know what it sent, it keeps a small record for each session in the tool's plugin data folder. It never holds rules of its own, and you can delete it at any time. [Troubleshooting](troubleshooting.md#the-session-record) says where it is.
+
+## Turn it off
+
+Your workspace stays as it is. The change applies from the next session:
+
+<Tabs groupId="harness">
+<TabItem value="claude" label="Claude Code" default>
+
+```sh
+claude plugin disable open-forge@open-forge     # turn it off
+claude plugin uninstall open-forge@open-forge   # remove it
+claude plugin marketplace remove open-forge     # remove the marketplace too
+```
+
+</TabItem>
+<TabItem value="codex" label="Codex">
+
+Press Space on the plugin in `/plugins` to turn it off, or turn off only its hooks in `/hooks`. To remove it:
+
+```sh
+codex plugin remove open-forge@open-forge
+codex plugin marketplace remove open-forge
+```
+
+</TabItem>
+<TabItem value="copilot" label="GitHub Copilot CLI">
+
+```sh
+copilot plugin disable open-forge     # turn it off
+copilot plugin uninstall open-forge   # remove it
+```
+
+</TabItem>
+</Tabs>
 
 ## Limits
 
-- **Hooks add context, they can't remove it.** An outdated source stays in the conversation until compaction. The plugin can only tell the agent it's outdated.
-- **Rules from an edit arrive after that edit.** Every harness delivers hook context with a tool's result. When the agent edits a file it never read, the rules come with the edit's result, and the agent has to check its edit against them. In one Codex session, a low-effort agent cited the rule and still didn't fix its edit.
-- **It never blocks the agent.** It doesn't stop a tool call, a prompt, or the end of a turn.
-- **It doesn't choose by relevance.** The plugin delivers what loading tags, `applyTo` conditions, and the files themselves determine. Finding material that might be relevant to a prompt is a separate search tool's job, and such a tool can run its own hook beside this one. On-demand pointers are `applyTo` matches the CLI reports, not ranked suggestions.
-- **It doesn't write harness rule files.** The plugin never generates files such as `.github/instructions/*.instructions.md` or `.claude/rules/*.md`. Your workspace stays the same for every harness, and the hooks are the only way the plugin delivers rules.
-- **Edits outside the session aren't picked up at once.** If you change a rule the session has read, the plugin uses the new version from your next prompt. If you change the `applyTo` condition of a rule the session hasn't read yet, it counts after the agent edits a source, or in the next session.
+Know these before you rely on it:
+
+- **Rules from an edit arrive after that edit.** No tool lets a hook add text before a tool runs. When the agent reads a file first, the rules are there before it changes anything. When it edits a file it never opened, they come with the edit's result and ask the agent to check its edit.
+- **Hooks add text, they can't remove it.** An outdated rule stays in the conversation until compaction. The plugin can only say that it's outdated.
+- **Your changes count from the next prompt.** If you change a rule while the agent works, it hears about it with your next prompt. If you change the `applyTo` pattern of a rule it hasn't read yet, that counts after the agent edits an Open Forge file, or in the next session.
+- **It never blocks the agent.** It doesn't stop a tool call, a prompt or the end of a turn.
+- **It doesn't search.** It delivers what your tags and patterns say. Finding material that might be relevant is a job for a search tool, which can run beside it.
+- **It writes no rule files for your tool.** It never creates files such as `.claude/rules/*.md` or `.github/instructions/*.instructions.md`, so your workspace stays the same for every tool.

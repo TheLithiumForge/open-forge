@@ -38,7 +38,7 @@ The plugin learns which files the agent touched from the tool call:
 
 Claude Code reports all tool calls of one step together. If the agent reads five TypeScript files at once, the TypeScript rule arrives once, labeled with all five.
 
-A file named in a shell command counts only when it exists in the workspace. Words with glob or variable characters, such as `src/*.cs`, are skipped. For an Open Forge source, a shell command counts as a read only when its output shows the source's whole text. Naming the source, as in `git status -- <path>`, doesn't count.
+A file named in a shell command counts only when it exists in the workspace. Words with glob or variable characters, such as `src/*.cs`, are skipped. An Open Forge source counts as read only when the agent saw all of it. If a read fails, or covers only the first lines, the plugin still delivers the source when a file needs it.
 
 ## When context reaches the agent
 

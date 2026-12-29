@@ -10,9 +10,9 @@ import type { EventResult, Workspace } from "./workspace.ts";
 export function startSubagent(workspace: Workspace, parent: Ledger | undefined): EventResult {
   const startup = loadStartupSet(workspace);
   if (startup === undefined) {
-    return { ledger: emptyLedger(), notices: [unavailableNotice] };
+    return { ledger: emptyLedger(workspace.prompt), sources: [], notices: [unavailableNotice] };
   }
   const parentSources = parentSourcesNotice(parent === undefined ? [] : sourcesWithOrigin(parent, [SourceOrigin.read, SourceOrigin.rule]));
   const delivery = packStartup(workspace, startup, subagentIntroduction, startup.deliverable, [parentSources]);
-  return { ledger: withStartupSet(workspace, startup, delivery.packed), notices: delivery.notices };
+  return { ledger: withStartupSet(workspace, startup, delivery.packed), sources: delivery.sources, notices: delivery.notices };
 }

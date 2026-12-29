@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { memoryWorkspace, SourcePath, startupPaths, WorkingFile, workspaceDirectory } from "../../__tests__/memory-workspace.ts";
+import { memoryWorkspace, messageOf, SourcePath, startupPaths, WorkingFile, workspaceDirectory } from "../../__tests__/memory-workspace.ts";
 import { SourceOrigin, type Ledger } from "../../ledger/ledger.ts";
 import { changedNotice, compactionInstructions, goneNotice, parentSourcesNotice, staleNavigationNotice } from "../../notices/notice-text.ts";
 import { SessionSource, startSession } from "../session-start.ts";
@@ -31,9 +31,20 @@ test("a prompt reports a changed source once and drops a deleted one", () => {
 
 test("a read through a tool is recorded with the read origin", () => {
   const workspace = memoryWorkspace();
-  const read = toolEffects({ name: "Read", input: { file_path: `${workspaceDirectory}/${SourcePath.decision}` }, response: "" }, workspace);
+  const response = workspace.files.get(SourcePath.decision) ?? "";
+  const read = toolEffects({ name: "Read", input: { file_path: `${workspaceDirectory}/${SourcePath.decision}` }, response }, workspace);
   const ledger = recordToolEffects(workspace, started(workspace), read);
   assert.equal(ledger.sources[SourcePath.decision]?.origin, SourceOrigin.read);
+});
+
+test("editing a source the agent hasn't read in full doesn't count as reading it", () => {
+  const workspace = memoryWorkspace();
+  const edit = toolEffects({ name: "Edit", input: { file_path: SourcePath.decision }, response: "" }, workspace);
+  assert.equal(recordToolEffects(workspace, started(workspace), edit).sources[SourcePath.decision], undefined);
+  const text = "# Choice\n\nWe keep the first one.\n";
+  workspace.files.set(SourcePath.decision, text);
+  const write = toolEffects({ name: "Write", input: { file_path: SourcePath.decision, content: text }, response: "" }, workspace);
+  assert.equal(recordToolEffects(workspace, started(workspace), write).sources[SourcePath.decision]?.origin, SourceOrigin.read);
 });
 
 test("applyTo rules for an edited file are delivered once and recorded with the rule origin", () => {
@@ -43,8 +54,8 @@ test("applyTo rules for an edited file are delivered once and recorded with the 
     [SourcePath.csharpScope, SourcePath.csharpRules].map((path) => first.ledger.sources[path]?.origin),
     [SourceOrigin.rule, SourceOrigin.rule],
   );
-  assert.equal(first.notices.length, 1);
-  assert.deepEqual(checkRules(workspace, first.ledger, [WorkingFile.csharp], []).notices, []);
+  assert.equal(first.sources.length, 1);
+  assert.deepEqual(messageOf(checkRules(workspace, first.ledger, [WorkingFile.csharp], [])), []);
 });
 
 test("an edit to a source checks the rules for its Markdown file", () => {
