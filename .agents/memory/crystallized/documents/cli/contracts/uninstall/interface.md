@@ -158,5 +158,6 @@ These defaults are recorded for the maintainer to confirm:
 
 - **An unclear item stays and the run goes on.** The installation record, an attached Library and a flatten collision are the only reasons to stop. This follows the maintainer's rule that nothing blocks without a real reason.
 - **A stopped run points at the same command** instead of `doctor`, because running it again finishes the rest.
+- **The default text counts untouched files.** Uninstall and export say `13 unchanged files Open Forge installed and 5 folders left empty` instead of naming each one, as an exception to the [shared payload rule](../../shared-operation-contract.md#shared-presentation-rules). These files are Open Forge's own and unchanged, `--detail standard` lists each one, and the user's own files and everything kept are always named or counted. The alternative is to list every path by default.
 - **Libraries block.** A later pass may detach them as part of uninstall.
 - **Git-ignore sections stay** in this pass.

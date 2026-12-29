@@ -1,6 +1,4 @@
-using OpenForge.Cli.Core.Commands.Stripping;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
-using OpenForge.Cli.Core.Commands.Stripping.Shared.Planning;
 using OpenForge.Cli.OutputText.Strip;
 
 namespace OpenForge.Cli.Core.Presentation.Stripping.Shared.Wording;
@@ -13,7 +11,7 @@ internal static class StripPlanWording
     {
         if (entry.Named)
         {
-            return StripText.BecauseNamed(StrippingDefinitions.RemoveEditedOption);
+            return StripText.BecauseNamed();
         }
 
         return entry.Parts.IsEmpty ? Because(entry.Reason, entry.Path) : string.Join(", ", entry.Parts.Select(Because));
@@ -27,9 +25,7 @@ internal static class StripPlanWording
             StripPlanReason.Scaffold => StripText.BecauseGenerated(),
             StripPlanReason.RootHost => StripText.BecauseHostIsEmpty(),
             StripPlanReason.EmptyFolder => StripText.BecauseFolderIsEmpty(),
-            StripPlanReason.State when path == StripRemovalSource.SettingsPath => StripText.BecauseSettings(),
-            StripPlanReason.State when path == StripRemovalSource.OwnershipPath => StripText.BecauseRecord(),
-            StripPlanReason.State => StripText.BecauseRuntime(),
+            StripPlanReason.State => StripText.BecauseState(path),
             StripPlanReason.Strip or StripPlanReason.Flatten => null,
             _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "The strip plan reason is not defined."),
         };
