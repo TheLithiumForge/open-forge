@@ -46,6 +46,13 @@ internal static class IndexDataTextRenderer
         {
             builder.Append(CliTable.Render(style, rows, (column, cell) => column == 0 ? style.Subject(cell) : cell));
         }
+        if (data.LeftOutTags is { } leftOut)
+        {
+            foreach (var item in leftOut)
+                builder.Append($"  {style.Subject(CliText.Escape(item.Path))}  ")
+                    .Append(CliText.Escape(global::OpenForge.Cli.OutputText.Index.IndexWording.LeftOutTags(item.Tags, preview))).Append('\n');
+            builder.Append("  ").Append(global::OpenForge.Cli.OutputText.Index.IndexWording.TagRule()).Append('\n');
+        }
         if (data.NothingWritten && data.CurrentCount > 0)
             builder.Append("  ").Append(IndexWording.OtherCurrent(data.CurrentCount)).Append('\n');
         else if (selection.Detail >= CliDetail.Standard && selection.Detail < CliDetail.Full && data.CurrentCount > 0)

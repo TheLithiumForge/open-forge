@@ -184,7 +184,7 @@ public sealed class IndexCompletionIntegrationTests
     {
         using var workspace = TemporaryWorkspace.Create("index-completion-bad-entrypoint");
         Seed(workspace);
-        const string bad = "---\ntags: 42\n---\n\n# Guidance\n\n## Entries\n\n- [Stale](stale.md) - #Old\n";
+        const string bad = "---\ndescription: [wrong]\n---\n\n# Guidance\n\n## Entries\n\n- [Stale](stale.md) - #Old\n";
         workspace.ReplaceText(GuidanceEntrypoint, bad);
         workspace.CreateFile(GuidanceDirectory + "/team/note.md", "# Dependent\nKeep untouched.\n");
         workspace.CreateFile(MapsEntrypoint, "---\ndescription: Maps\ntags: [Map]\n---\n\n# Maps\n\n## Entries\n\n- [Stale](stale.md) - #Old\n");

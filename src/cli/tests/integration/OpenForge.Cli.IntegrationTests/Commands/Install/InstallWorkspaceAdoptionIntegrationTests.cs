@@ -139,6 +139,47 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         File.Delete(workspace.Combine("docs/guidance/review/_review.md"));
     }
 
+    [Fact(DisplayName = "Pages with the tags of a documentation site are listed without them, named and never changed")]
+    [Trait("Feature", "route-include"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task PagesWithOtherTagsAreListed()
+    {
+        using var workspace = InstallOperationWorkspace.Create("include-other-tags");
+        const string condition = "docs/condition.md";
+        var pages = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["docs/start.md"] = "---\ntitle: Start\ntags: [getting started, Docs]\n---\n# Getting started\n",
+            ["docs/first-steps.md"] = "---\ntitle: First steps\ntags: my tag\n---\nNo heading here.\n",
+            ["docs/empty.md"] = "---\ndescription: Mine\ntags: []\n---\n",
+            [condition] = "---\ndescription: Conditional\ntags: [getting started]\napplyTo: ''\n---\n",
+        };
+        foreach (var (path, text) in pages) workspace.WriteText(path, text);
+        foreach (var arguments in new string[][] { ["install", "--automatic"], ["route", "include", "docs"] })
+            Assert.Equal(0, (await CliHostCapture.RunAsync(arguments, workspace.PhysicalPath)).ExitCode);
+
+        var index = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
+        Assert.Equal(3, index.ExitCode);
+        Assert.Contains("docs/start.md  listed without the tag \"getting started\"", index.Output, StringComparison.Ordinal);
+        Assert.Contains("docs/first-steps.md  listed without the tag \"my tag\"", index.Output, StringComparison.Ordinal);
+        var catalogue = File.ReadAllText(workspace.Combine("docs/_docs.md"));
+        Assert.Contains("- [Mine](empty.md)\n- [First steps](first-steps.md)\n- [Getting started](start.md) - #Docs", catalogue.ReplaceLineEndings("\n"), StringComparison.Ordinal);
+        Assert.DoesNotContain("(condition.md)", catalogue, StringComparison.Ordinal);
+        Assert.All(pages, page => Assert.Equal(page.Value, File.ReadAllText(workspace.Combine(page.Key))));
+
+        workspace.ReplaceInstalledText(condition, "# Condition\n");
+        var second = await CliHostCapture.RunAsync(["index"], workspace.PhysicalPath);
+        Assert.True(second.ExitCode == 0, second.Output + second.Error);
+        Assert.DoesNotContain("listed without", second.Output, StringComparison.Ordinal);
+        var doctor = await CliHostCapture.RunAsync(["doctor", "--detail", "full"], workspace.PhysicalPath);
+        Assert.True(doctor.ExitCode == 0, doctor.Output + doctor.Error);
+        Assert.Contains("Tag is left out", doctor.Output, StringComparison.Ordinal);
+        var refused = await CliHostCapture.RunAsync(["route", "update", "./docs/first-steps.md", "--description", "First"], workspace.PhysicalPath);
+        Assert.Contains("Add --tag to this command.", refused.Output + refused.Error, StringComparison.Ordinal);
+        var update = await CliHostCapture.RunAsync(["route", "update", "./docs/first-steps.md", "--description", "First", "--tag", "Start"], workspace.PhysicalPath);
+        Assert.True(update.ExitCode == 0, update.Output + update.Error);
+        Assert.Contains("- [First](first-steps.md) - #Start", File.ReadAllText(workspace.Combine("docs/_docs.md")), StringComparison.Ordinal);
+        File.Delete(workspace.Combine("docs/_docs.md"));
+    }
+
     [Fact(DisplayName = "A page and a folder with the same name are an ordinary layout for every command that looks at the workspace")]
     [Trait("Feature", "install-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
     public async Task PageAndFolderShareAName()

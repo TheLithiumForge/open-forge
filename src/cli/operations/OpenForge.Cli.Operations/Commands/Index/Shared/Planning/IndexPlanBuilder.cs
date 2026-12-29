@@ -74,7 +74,12 @@ internal sealed class IndexPlanBuilder
                         ?? throw new InvalidOperationException("An available Index region requires its expected count."),
                     Change = new IndexChange(
                         beforeBody: change.BeforeBody,
-                        expectedBody: change.ExpectedBody),
+                        expectedBody: change.ExpectedBody)
+                    {
+                        LeftOutTags = [.. projected.Region.Entries.Where(entry => entry.UnusableTags.Count > 0
+                            && !change.BeforeBody.Contains(entry.Line, StringComparison.Ordinal))
+                            .Select(entry => new IndexLeftOutTags(entry.CanonicalPath, entry.UnusableTags))],
+                    },
                     Outcome = IndexPlanningOutcome.ReadInitial(input.Request.Mode),
                 }),
             _ => throw new ArgumentOutOfRangeException(

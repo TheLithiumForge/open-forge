@@ -34,6 +34,9 @@ internal static class IndexReportSelector
             && deletion.Outcome == entrypoint.Outcome && (preview || IsWritten(entrypoint.Outcome)))
             .Select(deletion => KeyValuePair.Create(entrypoint.Path, deletion.Path))).ToDictionary(StringComparer.Ordinal);
         var renamed = result.Entrypoints.Count(item => renames.ContainsKey(item.Path) && IsCounted(item.Outcome, preview));
+        var leftOutTags = result.Regions.Where(region => region.Outcome is IndexRegionOutcome.Applied or IndexRegionOutcome.Verified or IndexRegionOutcome.NotRequested)
+            .SelectMany(region => region.Change?.LeftOutTags ?? [])
+            .Select(item => new IndexDataLeftOutTags(item.Path, item.Tags)).ToArray();
         return new CliReport<IndexData>
         {
             Command = result.Command,
@@ -64,6 +67,7 @@ internal static class IndexReportSelector
                 Mode = preview ? "dry-run" : "apply",
                 Metadata = result.Metadata.Select(item => new IndexDataMetadata(item.Path, item.Fields, item.Description, item.Tags?.ToArray(), Outcome(item.Outcome))).ToArray(),
                 Entrypoints = result.Entrypoints.Select(item => new IndexDataEntrypoint(item.Path, Outcome(item.Outcome))).ToArray(),
+                LeftOutTags = leftOutTags.Length > 0 ? leftOutTags : null,
                 Changes = regions.Where(region => region.ResultAction == IndexRegionAction.Update)
                     .Select(region => new IndexDataChange(region.Path, region.Before, region.After)
                     {

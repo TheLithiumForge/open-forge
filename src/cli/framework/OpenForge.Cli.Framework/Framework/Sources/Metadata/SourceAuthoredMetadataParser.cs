@@ -3,6 +3,7 @@ using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
 using OpenForge.Cli.Core.Framework.Documents.Yaml;
 using OpenForge.Cli.Core.Framework.Documents.Yaml.Models;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Applicability;
+using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Completion;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Models;
 using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Metadata;
@@ -33,7 +34,7 @@ internal sealed class SourceAuthoredMetadataParser
                 or SourceDocumentForm.IndexEntrypoint
                 or SourceDocumentForm.UnderscoreIndexEntrypoint
                 or SourceDocumentForm.ReferencesEntrypoint
-                or SourceDocumentForm.UnderscoreReferencesEntrypoint => ProjectOpenForge(_openForgeParser.Parse(document, FrameworkMetadataReadScope.RoutedSource)),
+                or SourceDocumentForm.UnderscoreReferencesEntrypoint => ProjectOpenForge(_openForgeParser.Parse(document, FrameworkMetadataReadScope.RoutedSource), document),
             SourceDocumentForm.OverwriteCompanion => throw new ArgumentOutOfRangeException(
                 nameof(form),
                 form,
@@ -42,8 +43,11 @@ internal sealed class SourceAuthoredMetadataParser
         };
     }
 
-    internal static SourceAuthoredMetadataFacts ProjectOpenForge(SourceOpenForgeMetadataFacts facts)
+    internal static SourceAuthoredMetadataFacts ProjectOpenForge(SourceOpenForgeMetadataFacts facts, MarkdownDocumentFacts document)
     {
+        if (facts is { State: SourceOpenForgeMetadataState.Missing, FrameworkMetadata.HasUnusableField: true }
+            && (facts.ObservedDescription ?? FrameworkMetadataDescriptionDeriver.ReadHeading(document)) is { Length: > 0 } description)
+            return SourceAuthoredMetadataFacts.Complete(description, facts.ObservedTags) with { ApplyTo = facts.ApplyTo, FrameworkMetadata = facts.FrameworkMetadata };
         return facts.State switch
         {
             SourceOpenForgeMetadataState.Complete => SourceAuthoredMetadataFacts.Complete(

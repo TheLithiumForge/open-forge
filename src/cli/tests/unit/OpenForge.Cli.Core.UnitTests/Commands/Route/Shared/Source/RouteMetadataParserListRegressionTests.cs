@@ -15,10 +15,7 @@ public sealed class RouteMetadataParserListRegressionTests
         { "---\nopen-forge: [\n---\n", RouteSourceMetadataState.Malformed },
         { "---\nopen-forge:\n  tags: [Tag]\n---\n", RouteSourceMetadataState.Missing },
         { "---\nopen-forge:\n  description: '   '\n  tags: [Tag]\n---\n", RouteSourceMetadataState.Missing },
-        { "---\nopen-forge:\n  description: Value\n  tags: []\n---\n", RouteSourceMetadataState.Missing },
-        { "---\nopen-forge:\n  description: Value\n  tags: [1Invalid]\n---\n", RouteSourceMetadataState.Malformed },
-        { "---\nopen-forge:\n  description: Value\n  tags: [Invalid-]\n---\n", RouteSourceMetadataState.Malformed },
-        { "---\nopen-forge:\n  description: Value\n  tags: [Invalid--Tag]\n---\n", RouteSourceMetadataState.Malformed },
+        { "---\nopen-forge:\n  description: [Value]\n  tags: [Tag]\n---\n", RouteSourceMetadataState.Malformed },
     };
 
     public static TheoryData<string, object> SkillMetadataCases => new()
@@ -94,7 +91,6 @@ public sealed class RouteMetadataParserListRegressionTests
     [Trait("Boundary", "Input")]
     [Theory(DisplayName = "Route-list metadata carries safe descriptions for warning rows")]
     [InlineData("---\nopen-forge:\n  description: Value\n---\n", nameof(SourceDocumentForm.Markdown), nameof(RouteSourceMetadataState.Missing), "Value")]
-    [InlineData("---\nopen-forge:\n  description: Value\n  tags: [1Invalid]\n---\n", nameof(SourceDocumentForm.Markdown), nameof(RouteSourceMetadataState.Malformed), "Value")]
     [InlineData("---\nopen-forge:\n  tags: [Tag]\n---\n", nameof(SourceDocumentForm.Markdown), nameof(RouteSourceMetadataState.Missing), null)]
     [InlineData("---\nname: skill\ndescription: '  '\n---\n", nameof(SourceDocumentForm.Skill), nameof(RouteSourceMetadataState.Missing), null)]
     [InlineData("---\nname: [skill]\ndescription: Description\n---\n", nameof(SourceDocumentForm.Skill), nameof(RouteSourceMetadataState.Malformed), "Description")]

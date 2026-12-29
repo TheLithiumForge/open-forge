@@ -122,6 +122,8 @@ public sealed class FrameworkMetadataCompletionTests
     [InlineData("Root", "Root", "{description: 'Authored words', custom: true} # keep\n", "tags: [Guidance], ")]
     [InlineData("Scoped", "Scoped", "open-forge: {tags: [Guidance, Team]} # keep\ncustom: true\n", "description: \"Note\", ")]
     [InlineData("Scoped", "Root", "{open-forge: {description: 'Authored words'}, custom: true}\n", "tags: [Guidance], ")]
+    [InlineData("Root", "Root", "tags: Guidance\n", "description: Note\n")]
+    [InlineData("Root", "Root", "tags: [Guidance, Guidance]\n", "description: Note\n")]
     public void CompletesPartial(string authoredForm, string workspaceForm, string yaml, string insertion)
     {
         var before = $"---\n{yaml}---\nBody café\n";
@@ -136,18 +138,26 @@ public sealed class FrameworkMetadataCompletionTests
         Assert.Equal(FrameworkMetadataCompletionState.NoOp, Complete(after, workspaceForm).State);
     }
 
-    [Theory(DisplayName = "Supplied empty null duplicate wrong type and conflicting metadata are skipped without changes")]
+    [Theory(DisplayName = "A page with a description or tags that can't be used is never changed")]
     [InlineData("description: ''\n")]
-    [InlineData("description: null\n")]
+    [InlineData("description: null\ntags: [Docs]\n")]
     [InlineData("description: ~\n")]
-    [InlineData("description: [wrong]\n")]
-    [InlineData("description: !!int 12\n")]
-    [InlineData("description: one\ndescription: two\n")]
     [InlineData("tags: []\n")]
     [InlineData("tags: null\n")]
-    [InlineData("tags: Guidance\n")]
-    [InlineData("tags: [Guidance, Guidance]\n")]
     [InlineData("tags: [null]\n")]
+    [InlineData("tags: my tag\n")]
+    [InlineData("tags: [Docs, getting started]\n")]
+    public void KeepsUnusableFields(string yaml)
+    {
+        var before = $"---\n{yaml}---\n# Body\n";
+        var result = Complete(before);
+        Assert.Equal(FrameworkMetadataCompletionState.NoOp, result.State);
+        Assert.Equal(Encoding.UTF8.GetBytes(before), result.Bytes.ToArray());
+    }
+
+    [Theory(DisplayName = "Supplied empty null duplicate wrong type and conflicting metadata are skipped without changes")]
+    [InlineData("description: [wrong]\n")]
+    [InlineData("description: one\ndescription: two\n")]
     [InlineData("open-forge: null\n")]
     [InlineData("open-forge: []\n")]
     [InlineData("open-forge: *unknown\n")]

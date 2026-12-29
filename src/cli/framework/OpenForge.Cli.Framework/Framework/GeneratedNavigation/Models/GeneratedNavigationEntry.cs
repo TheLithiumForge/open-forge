@@ -45,5 +45,8 @@ internal sealed record GeneratedNavigationEntry
 
     internal IReadOnlyList<ApplyToPattern> ApplyTo { get; init; } = [];
 
+    /// <summary>What the page has as tags, but the row can't say.</summary>
+    internal IReadOnlyList<string> UnusableTags { get; init; } = [];
+
     internal string Line { get; }
 }

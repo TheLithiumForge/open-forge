@@ -129,7 +129,7 @@ internal sealed class IndexProjectionBuilder
                 var documentFacts = childDocument.ReadDocument();
                 var metadataFacts = _metadataParser.Parse(documentFacts, child.Base.Form);
                 metadata.Add(child.Identity.CanonicalBasePath, new GeneratedNavigationMetadata(child, metadataFacts));
-                if (metadataFacts.State != SourceAuthoredMetadataState.Complete)
+                if (metadataFacts.State != SourceAuthoredMetadataState.Complete && metadataFacts.FrameworkMetadata?.HasUnusableField != true)
                 {
                     var unclosed = documentFacts.Frontmatter.State == MarkdownFrontmatterState.Unavailable;
                     var missing = metadataFacts.State is SourceAuthoredMetadataState.Missing or SourceAuthoredMetadataState.NotApplicable;

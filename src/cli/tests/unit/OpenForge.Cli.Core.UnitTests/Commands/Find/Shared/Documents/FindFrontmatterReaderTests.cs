@@ -159,32 +159,24 @@ public sealed class FindFrontmatterReaderTests
         AssertUnavailable(
             "---\n"
                 + "open-forge:\n"
-                + "  description: Example\n"
-                + "  tags: { value: One }\n"
-                + "---\n"
-                + "Body\n");
-        AssertUnavailable(
-            "---\n"
-                + "open-forge:\n"
-                + "  description: Example\n"
-                + "  tags: ['', ' ', 1Invalid, Invalid--Tag]\n"
-                + "---\n"
-                + "Body\n");
-        AssertUnavailable(
-            "---\n"
-                + "open-forge:\n"
                 + "  tags: [One]\n"
                 + "open-forge:\n"
                 + "  tags: [Two]\n"
                 + "---\n"
                 + "Body\n");
-        AssertUnavailable(
-            "---\n"
-                + "values: &values [One]\n"
-                + "open-forge:\n"
-                + "  tags: *values\n"
-                + "---\n"
-                + "Body\n");
+    }
+
+    [Theory(DisplayName = "Tags that can't be used never make a page unavailable to Find")]
+    [InlineData("{ value: One }")]
+    [InlineData("['', ' ', 1Invalid, Invalid--Tag]")]
+    [InlineData("*values")]
+    [Trait("Boundary", "Input"), Trait("Feature", "find-query"), Trait("Evidence", "Unit")]
+    public void UnusableTagsKeepThePageAvailable(string tags)
+    {
+        var result = Read($"---\nvalues: &values [One]\nopen-forge:\n  description: Example\n  tags: {tags}\n---\nBody\n");
+
+        Assert.Equal(FindFrontmatterAvailability.Complete, result.Availability);
+        Assert.Empty(result.Tags);
     }
 
     [Fact(DisplayName = "Root Find tags retain escaped Unicode scalar locations in UTF8 bytes")]

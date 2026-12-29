@@ -169,9 +169,7 @@ public sealed class SourceAuthoredMetadataParserTests
     [InlineData("---\nopen-forge:\n  description: Value\n  tags: [Tag]\n", nameof(SourceAuthoredMetadataState.Malformed))]
     [InlineData("---\nopen-forge: [\n---\n", nameof(SourceAuthoredMetadataState.Malformed))]
     [InlineData("---\nopen-forge:\n  tags: [Tag]\n---\n", nameof(SourceAuthoredMetadataState.Missing))]
-    [InlineData("---\nopen-forge:\n  description: Value\n  tags: []\n---\n", nameof(SourceAuthoredMetadataState.Missing))]
-    [InlineData("---\nopen-forge:\n  description: Value\n  tags: [1Invalid]\n---\n", nameof(SourceAuthoredMetadataState.Malformed))]
-    [InlineData("---\nopen-forge:\n  description: &value Value\n  tags: [*value]\n---\n", nameof(SourceAuthoredMetadataState.Malformed))]
+    [InlineData("---\nopen-forge:\n  description: [Value]\n  tags: [Tag]\n---\n", nameof(SourceAuthoredMetadataState.Malformed))]
     [Trait("Feature", "source-metadata"), Trait("Evidence", "Unit")]
     public void OpenForgeFormsRetainAcceptedStateSemantics(string source, string expectedState)
     {
@@ -231,12 +229,25 @@ public sealed class SourceAuthoredMetadataParserTests
         }
     }
 
+    [Theory(DisplayName = "A page with a field that can't be used is complete with its description or first heading")]
+    [InlineData("description: Mine\ntags: my tag", "Mine", "")]
+    [InlineData("tags: [Docs, getting started]", "Title", "Docs")]
+    [InlineData("description:\ntags: [Docs]", "Title", "Docs")]
+    [InlineData("description: Mine\ntags: []", "Mine", "")]
+    [Trait("Boundary", "Input"), Trait("Feature", "source-metadata"), Trait("Evidence", "Unit")]
+    public void UnusableFieldKeepsTheRest(string yaml, string description, string tags)
+    {
+        var facts = Parse($"---\n{yaml}\n---\n## Entries\n\n# Title\n", SourceDocumentForm.Markdown);
+
+        Assert.Equal(SourceAuthoredMetadataState.Complete, facts.State);
+        Assert.Equal(description, facts.Description);
+        Assert.Equal(tags, string.Join('|', facts.Tags));
+    }
+
     [Trait("Boundary", "Input")]
     [Theory(DisplayName = "Malformed Open Forge metadata never retains observed tags")]
     [InlineData("---\nopen-forge:\n  description: First\n  description: Second\n  tags: [Tag]\n---\n")]
-    [InlineData("---\nopen-forge:\n  description: &value Value\n  tags: [*value]\n---\n")]
-    [InlineData("---\nopen-forge:\n  description: Value\n  tags: scalar\n---\n")]
-    [InlineData("---\nopen-forge:\n  description: Value\n  tags: [1Invalid]\n---\n")]
+    [InlineData("---\nopen-forge:\n  description: [Value]\n  tags: [Tag]\n---\n")]
     [Trait("Feature", "source-metadata"), Trait("Evidence", "Unit")]
     public void MalformedOpenForgeMetadataHasNoObservedTags(string source)
     {
@@ -448,7 +459,7 @@ public sealed class SourceAuthoredMetadataParserTests
 
         Assert.Equal(SourceAuthoredMetadataState.Complete, facts.State);
         Assert.Same(framework, openForge.FrameworkMetadata);
-        Assert.Same(framework, SourceAuthoredMetadataParser.ProjectOpenForge(openForge).FrameworkMetadata);
+        Assert.Same(framework, SourceAuthoredMetadataParser.ProjectOpenForge(openForge, new MarkdownDocumentParser().Parse(string.Empty)).FrameworkMetadata);
         Assert.Equal(root ? FrontmatterForm.Root : FrontmatterForm.Scoped, framework.Syntax.AuthoredForm);
         Assert.Equal("Owner", framework.Metadata?.Responsibility);
         Assert.Equal(3, framework.Syntax.Members.Length);
