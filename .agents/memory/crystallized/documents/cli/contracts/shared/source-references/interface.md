@@ -152,6 +152,8 @@ Other files accept these destinations:
   characters or `$`. Comments and strings count because this is a lexical check.
   The check does not establish declarations, nesting or member relationships.
   A missing part reports `symbol-missing`.
+- In HTML, SVG, XML and JSON files a fragment names an anchor or a pointer of
+  that format, so only line fragments are checked.
 
 For example, `File.cs#L111-L125` succeeds when the file has at least 125 lines.
 `File.cs#Type.Member` succeeds when `Type` and `Member` both occur as identifier
