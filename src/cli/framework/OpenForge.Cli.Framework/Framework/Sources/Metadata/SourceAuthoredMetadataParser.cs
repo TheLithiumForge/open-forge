@@ -60,9 +60,8 @@ internal sealed class SourceAuthoredMetadataParser
 
     internal static SourceAuthoredMetadataFacts ProjectOpenForge(SourceOpenForgeMetadataFacts facts, MarkdownDocumentFacts document)
     {
-        var title = FrameworkMetadataDescriptionDeriver.ReadHeading(document);
         if (facts is { State: SourceOpenForgeMetadataState.Missing, FrameworkMetadata.HasUnusableField: true }
-            && (facts.ObservedDescription ?? title) is { Length: > 0 } description)
+            && (facts.ObservedDescription ?? FrameworkMetadataDescriptionDeriver.ReadHeading(document)) is { Length: > 0 } description)
             return SourceAuthoredMetadataFacts.Complete(description, facts.ObservedTags) with { ApplyTo = facts.ApplyTo, FrameworkMetadata = facts.FrameworkMetadata };
         return facts.State switch
         {
@@ -75,7 +74,7 @@ internal sealed class SourceAuthoredMetadataParser
                 SourceAuthoredMetadataState.Missing,
                 facts.ObservedDescription,
                 facts.ObservedTags) with
-            { ApplyTo = facts.ApplyTo, FrameworkMetadata = facts.FrameworkMetadata, Title = title },
+            { ApplyTo = facts.ApplyTo, FrameworkMetadata = facts.FrameworkMetadata },
             SourceOpenForgeMetadataState.Malformed => SourceAuthoredMetadataFacts.WithoutValues(
                 SourceAuthoredMetadataState.Malformed,
                 facts.ObservedDescription) with

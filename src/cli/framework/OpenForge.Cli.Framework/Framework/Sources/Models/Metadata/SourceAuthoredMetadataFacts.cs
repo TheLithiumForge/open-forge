@@ -19,9 +19,6 @@ internal sealed record SourceAuthoredMetadataFacts
 
     internal ApplyToMetadataFacts ApplyTo { get; init; } = ApplyToMetadataFacts.Absent;
 
-    /// <summary>The page's first heading. It names the page in a list when the page has no description.</summary>
-    internal string? Title { get; init; }
-
     private SourceAuthoredMetadataFacts(
         SourceAuthoredMetadataState state,
         string? description,

@@ -8,13 +8,15 @@ namespace OpenForge.Cli.Core.Framework.Sources.Inventory;
 internal static class SourceFolderCatalogue
 {
     /// <summary>
-    /// The name of the folder's catalogue among its entries on disk. A README that is a link stays a page,
+    /// The name of the folder's catalogue among its entries on disk. An `index.md` or a README that is a link stays a page,
     /// because the file behind it belongs to another place.
     /// </summary>
     internal static string? Choose(string directory, IEnumerable<string> entries)
-        => SourceFormClassifier.ExistingCatalogue(directory, entries
-            .Where(entry => !SourceFormClassifier.IsReadme(Path.GetFileName(entry)) || LinkTargetReader.Read(entry).State != PathComponentState.Link)
-            .Select(entry => Path.GetFileName(entry)));
+        => SourceFormClassifier.ExistingCatalogue(directory, entries.Where(entry => !IsLinkedName(entry)).Select(entry => Path.GetFileName(entry)));
+
+    private static bool IsLinkedName(string entry)
+        => Path.GetFileName(entry) is { } name && (SourceFormClassifier.IsReadme(name) || SourceFormClassifier.IsCompatibilityFileName(name))
+            && LinkTargetReader.Read(entry).State == PathComponentState.Link;
 
     /// <summary>The file on disk that is the folder's catalogue. Another catalogue name beside it is an ordinary page.</summary>
     internal static string? Read(WorkspaceLayout layout, string directory)

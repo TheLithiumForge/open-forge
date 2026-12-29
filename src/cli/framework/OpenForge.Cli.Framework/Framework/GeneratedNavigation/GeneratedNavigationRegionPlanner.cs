@@ -283,7 +283,9 @@ internal sealed class GeneratedNavigationRegionPlanner
                     "Direct routed children produce a duplicate generated navigation destination.");
             }
 
-            var metadata = request.FindMetadata(child);
+            var metadata = request.Formation.Catalogue.ShowsOnlyName(child)
+                ? SourceAuthoredMetadataFacts.Complete(FrameworkMetadataDescriptionDeriver.ReadFileName(child.Identity.CanonicalBasePath), [])
+                : request.FindMetadata(child);
             if (metadata is null || metadata.State == SourceAuthoredMetadataState.NotApplicable)
             {
                 return GeneratedNavigationProjectionStage<IReadOnlyList<GeneratedNavigationEntry>>.Unavailable(
@@ -310,7 +312,7 @@ internal sealed class GeneratedNavigationRegionPlanner
             var description = MarkdownEntryRowFormatter.ToOneLine((complete ? metadata.Description : metadata.ObservedDescription) ?? string.Empty);
             if (description.Length == 0)
                 description = metadata.FrameworkMetadata?.HasUnusableField == true || request.Formation.Catalogue.IsLinked(child)
-                    ? metadata.Title ?? FrameworkMetadataDescriptionDeriver.ReadFileName(child.Identity.CanonicalBasePath) : child.Identity.AutomaticId;
+                    ? FrameworkMetadataDescriptionDeriver.ReadFileName(child.Identity.CanonicalBasePath) : child.Identity.AutomaticId;
             var applyTo = metadata.ApplyTo.Patterns;
             var tags = complete ? metadata.Tags : metadata.ObservedTags;
             if (complete && child.Base.Form == SourceDocumentForm.Skill) tags = ["Skill"];

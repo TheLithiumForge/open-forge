@@ -177,9 +177,34 @@ public sealed class IndexReadmeIntegrationTests
         }
     }
 
-    [Theory(DisplayName = "A README that is a link is listed by its title and never written through")]
-    [InlineData("docs", ""), InlineData(WorkspaceLayout.DefaultMainRoot, "/patterns")]
-    public async Task LinkedReadme(string root, string category)
+    [Theory(DisplayName = "A list never says anything about a private file behind a link")]
+    [InlineData("docs/link.md", ".agents/memory/working/plan.md", false)]
+    [InlineData("docs/link.md", "private/plan.md", true)]
+    [InlineData(".agents/guidance/link.md", ".agents/memory/working/plan.md", true)]
+    public async Task LinkToPrivateNote(string link, string target, bool listed)
+    {
+        using var site = InstallOperationWorkspace.Create("private-link");
+        site.WriteText("docs/page.md", "# Page\n");
+        site.WriteText(".gitignore", "private/\n");
+        site.WriteText(target, "---\ndescription: Secret deal\ntags: [Secret]\n---\n# Secret title\n");
+        await Execute(site, "install", "--automatic");
+        await Execute(site, "install", "--configure", "--preset", "custom", "--route", "memory/working=git-ignore", "--automatic");
+        File.CreateSymbolicLink(site.Combine(link), Path.GetRelativePath(Path.GetDirectoryName(site.Combine(link))!, site.Combine(target)));
+        await Execute(site, "route", "include", "docs");
+        await Execute(site, "index");
+        var lists = new[] { "docs/_docs.md", ".agents/guidance/_guidance.md", SourceLogicalPath.LoaderPath }
+            .Select(path => File.ReadAllText(site.Combine(path))).ToArray();
+        Assert.All(lists, list => Assert.DoesNotContain("Secret", list, StringComparison.Ordinal));
+        Assert.Equal(listed, lists.Any(list => list.Contains("- [Link](link.md)", StringComparison.Ordinal)));
+        Assert.Contains("(page.md)", lists[0], StringComparison.Ordinal);
+        File.Delete(site.Combine(link));
+        File.Delete(site.Combine("docs/_docs.md"));
+    }
+
+    [Theory(DisplayName = "A README or index page that is a link is listed by its file name and never written through")]
+    [InlineData("docs", "", "README.md", "Readme"), InlineData("docs", "", "index.md", "Index")]
+    [InlineData(WorkspaceLayout.DefaultMainRoot, "/patterns", "README.md", "Readme")]
+    public async Task LinkedPage(string root, string category, string name, string label)
     {
         using var site = InstallOperationWorkspace.Create("readme-link");
         const string package = "packages/tool/README.md";
@@ -187,13 +212,13 @@ public sealed class IndexReadmeIntegrationTests
         site.WriteText(package, Original);
         site.WriteText(root + category + "/own.md", "# Own page\n");
         site.CreateDirectory(folder);
-        var link = site.Combine(folder + "/README.md");
+        var link = site.Combine(folder + "/" + name);
         File.CreateSymbolicLink(link, Path.GetRelativePath(site.Combine(folder), site.Combine(package)));
         await Execute(site, "install", "--automatic");
         if (category.Length == 0) await Execute(site, "route", "include", root);
         await Execute(site, "index");
         var catalogue = WorkspaceRoutePath.CanonicalEntrypointPath(folder);
-        Assert.Contains("- [Team notes](README.md)", File.ReadAllText(site.Combine(catalogue)), StringComparison.Ordinal);
+        Assert.Contains($"- [{label}]({name})", File.ReadAllText(site.Combine(catalogue)), StringComparison.Ordinal);
         Assert.Contains("(own.md)", File.ReadAllText(site.Combine(WorkspaceRoutePath.CanonicalEntrypointPath(root + category))), StringComparison.Ordinal);
         Assert.Equal(Original, File.ReadAllText(site.Combine(package)));
         Assert.NotNull(new FileInfo(link).LinkTarget);
@@ -227,7 +252,7 @@ public sealed class IndexReadmeIntegrationTests
             Assert.NotNull(new FileInfo(site.Combine($"{destination}/{name}")).LinkTarget);
             Assert.Equal($"# Title of {name}\n", File.ReadAllText(site.Combine($"{source}/{name}")));
         }
-        Assert.Contains("- [Title of README.md](README.md)", File.ReadAllText(site.Combine(destination + "/_shared.md")), StringComparison.Ordinal);
+        Assert.Contains("- [Readme](README.md)", File.ReadAllText(site.Combine(destination + "/_shared.md")), StringComparison.Ordinal);
         await Execute(site, "library", "detach", "shared", "--automatic");
         Assert.All(names, name => Assert.False(File.Exists(site.Combine($"{destination}/{name}"))));
         Assert.All(names, name => Assert.Equal($"# Title of {name}\n", File.ReadAllText(site.Combine($"{source}/{name}"))));

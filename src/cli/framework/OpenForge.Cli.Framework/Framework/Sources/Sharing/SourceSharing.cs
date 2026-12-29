@@ -69,8 +69,10 @@ internal sealed class SourceSharing
                         IncludedEntry = source.IncludedEntry,
                         IsIncludedCatalogue = source.IsIncludedCatalogue,
                     } : source),
-            catalogue.Issues.Where(issue => Includes(issue.AttemptedCanonicalPath)
-                || issue.RelatedPaths.Any(Includes)), catalogue.IsCancelled, catalogue.Aliases, catalogue.IncludedRows);
+            // Without its private file, a link to it is no second path to the same page.
+            catalogue.Issues.Where(issue => issue.Code == SourceCatalogueIssueCode.PhysicalAlias
+                ? Includes(issue.AttemptedCanonicalPath) && issue.RelatedPaths.All(Includes)
+                : Includes(issue.AttemptedCanonicalPath) || issue.RelatedPaths.Any(Includes)), catalogue.IsCancelled, catalogue.Aliases, catalogue.IncludedRows);
     }
 
     private static bool IsCanonicalPath(string path)

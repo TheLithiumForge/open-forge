@@ -99,6 +99,9 @@ internal sealed class IndexProjectionBuilder
                     continue;
                 }
 
+                // Such a link gives its row a file name and nothing else, so the file behind it isn't even read.
+                if (context.Formation.Catalogue.ShowsOnlyName(child)) continue;
+
                 if (context.Maintenance?.Limitations.Any(item => item.Path == child.Identity.CanonicalBasePath && item.Malformed) == true)
                 {
                     metadata.Add(child.Identity.CanonicalBasePath, GeneratedNavigationMetadata.Unreadable(child));
@@ -371,8 +374,7 @@ internal sealed class IndexProjectionBuilder
             try
             {
                 var snapshot = await new SourceDocumentSnapshotReader().ReadAsync(context.Reader.Workspace, verification, cancellationToken).ConfigureAwait(false);
-                // A page behind a link gives its row a name and nothing else, so a later change to it doesn't stop the run.
-                if (!context.Formation.Catalogue.IsLinked(source)) readExpectations.Add(snapshot.Expectation);
+                readExpectations.Add(snapshot.Expectation);
                 return IndexProjectionDocumentAcquisition.Complete(_markdownParser.Parse(Encoding.UTF8.GetString(snapshot.Bytes.AsSpan())));
             }
             catch (DecoderFallbackException)

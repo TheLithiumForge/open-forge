@@ -38,10 +38,6 @@ internal sealed class IndexOutsideAdmission(SourceCatalogue catalogue, RoutedMet
         var target = paths.ResolveCandidate(lexicalBoundary, physicalBoundary, lexical);
         var expected = Path.GetFullPath(Path.Combine(physicalBoundary, Path.GetRelativePath(lexicalBoundary, lexical)));
         var candidate = catalogue.FindCandidateByPath(path);
-        // A page that is a link is only read, so the file behind it can be anywhere in the workspace.
-        if (role == IndexProjectionDocumentRole.Metadata && catalogue.IsLinked(source))
-            return candidate?.PhysicalState == PhysicalPathState.Contained
-                && PhysicalIdentityTracker.PathComparer.Equals(candidate.PhysicalPath, source.Base.PhysicalPath);
         if (target.State != PhysicalPathState.Contained || candidate?.PhysicalState != PhysicalPathState.Contained
             || !PhysicalIdentityTracker.PathComparer.Equals(target.ResolvedPhysicalPath, expected)
             || !PhysicalIdentityTracker.PathComparer.Equals(candidate.PhysicalPath, expected)

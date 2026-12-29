@@ -78,7 +78,7 @@ open-forge index
 
 Index adds a missing description and tags to each document, keeps your text and lists the documents. It leaves out `node_modules` and whatever your `.gitignore` files name below the folder. A page it can't read stays unchanged, and Index names it and lists the rest.
 
-A page can also be a link, such as `docs/tool/README.md` pointing to `packages/tool/README.md`. Index lists it by its title and never writes through the link.
+A page can also be a link, such as `docs/tool/README.md` pointing to `packages/tool/README.md`. Index lists it by its file name and never writes through the link.
 
 Tags from your documentation site can stay as they are. A page with `tags: [Docs, getting started]` is listed with `#Docs`. Index names the tag it left out, because a tag has no spaces, and doesn't change the page.
 
