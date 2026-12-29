@@ -220,10 +220,8 @@ public sealed class RouteMoveInteractionApplicationIntegrationTests
         Assert.Equal(CliSemanticStatus.Blocked, run.Completion.Status);
         Assert.Equal(0, run.Terminal.LineReadCalls);
         Assert.Equal(string.Empty, run.TerminalOutput);
-        Assert.Contains(
-            "The ID guidance/old guide matches more than one file. Use the exact path.",
-            run.StandardError,
-            StringComparison.Ordinal);
+        Assert.Contains(RouteMoveIntegrationWorkspace.LeafPath, run.StandardError, StringComparison.Ordinal);
+        Assert.Contains(RouteMoveIntegrationWorkspace.CollidingPath, run.StandardError, StringComparison.Ordinal);
         Assert.DoesNotContain("route-move.", run.StandardError, StringComparison.Ordinal);
         Assert.Equal(string.Empty, run.StandardOutput);
         Assert.Equal(before, workspace.SnapshotHashes());

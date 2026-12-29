@@ -398,6 +398,18 @@ internal static class SharedText
     internal static string TitleOverwriteHasNoBaseFile()
         => "Overwrite has no base file";
 
+    // @OpenForgeText shared.title.ownership-record-cannot-be-read
+    internal static string TitleOwnershipRecordCannotBeRead()
+        => "Ownership record cannot be read";
+
+    // @OpenForgeText shared.message.restore-the-ownership-record
+    internal static string MessageRestoreTheOwnershipRecord()
+        => "Restore .agents/open-forge.lock.json from version control, or resolve its merge conflict.";
+
+    // @OpenForgeText shared.title.file-was-skipped
+    internal static string TitleFileWasSkipped()
+        => "File was skipped";
+
     // @OpenForgeText shared.title.broken-link
     internal static string TitleBrokenLink()
         => "Broken link";

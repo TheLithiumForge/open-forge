@@ -42,7 +42,8 @@ internal static class LibraryDoctorInspector
         var coverage = DoctorDomainSupport.Combine(
             workspaceEntry.Coverage,
             DoctorDomainSupport.Coverage(libraries.State));
-        InspectRecord(libraries.Record, findings);
+        // The Framework check already names a record that cannot be read.
+        if (libraries.Ownership is not { IsUnreadable: true }) InspectRecord(libraries.Record, findings);
         foreach (var record in libraries.Record.Record?.Libraries ?? [])
         {
             var inventory = libraries.Inventories.FirstOrDefault(value => value.Source.Request.SourceRoot == record.SourceRoot);

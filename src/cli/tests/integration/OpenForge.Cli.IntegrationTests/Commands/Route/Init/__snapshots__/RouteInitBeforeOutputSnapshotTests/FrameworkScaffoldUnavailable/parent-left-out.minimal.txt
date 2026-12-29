@@ -1,0 +1,2 @@
+Cannot initialize .agents/memory/working/_working.md: memory is left out of this workspace. Restore it first with open-forge route init memory --framework.
+Workspace: <workspace>

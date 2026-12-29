@@ -58,4 +58,7 @@ internal sealed record WorkspaceOwnershipRead(
     /// known empty absence from invalid or unavailable observations separately.
     /// </summary>
     internal bool IsTrustworthy => State is WorkspaceOwnershipReadState.Complete;
+
+    /// <summary>Whether a lock file exists but yields no facts, so ownership is unknown rather than empty.</summary>
+    internal bool IsUnreadable => State is WorkspaceOwnershipReadState.Invalid or WorkspaceOwnershipReadState.Unavailable;
 }

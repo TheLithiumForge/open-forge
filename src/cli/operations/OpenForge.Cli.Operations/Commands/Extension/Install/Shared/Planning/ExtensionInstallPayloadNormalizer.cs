@@ -2,6 +2,7 @@ using OpenForge.Cli.Core.Commands.Extension.Shared.Permissions;
 using OpenForge.Cli.Core.Framework.Filesystem.Shared.Paths;
 using OpenForge.Cli.Core.Commands.Extension.Install.Models.Planning;
 using OpenForge.Cli.Core.Commands.Extension.Install.Models.Result;
+using OpenForge.Cli.Core.Framework.Distribution.Models;
 using OpenForge.Cli.Core.Framework.Extensions.Identity;
 using OpenForge.Cli.Core.Framework.Extensions.Models;
 using OpenForge.Cli.Core.Framework.Settings.Models.Document;
@@ -20,17 +21,28 @@ internal static class ExtensionInstallPayloadNormalizer
     internal static IReadOnlyList<ExtensionInstallExcludedPackage> ReadExcludedPackages(
         WorkspaceLayout layout,
         IEnumerable<ExtensionPackageFact> packages,
-        WorkspaceSettingsDocument settings)
+        WorkspaceSettingsDocument settings,
+        FrameworkPayload framework)
         => packages.Where(package => package.Payload.Any(file => WorkspaceRemovals.IsPathRemoved(layout, layout.MapPayloadPath(file.TargetPath ?? file.Path), settings)))
             .Select(package => new ExtensionInstallExcludedPackage(
                 Id: package.Id,
                 Name: package.Name,
                 FileCount: package.Payload.Count(file => WorkspaceRemovals.IsPathRemoved(layout, layout.MapPayloadPath(file.TargetPath ?? file.Path), settings)),
-                Categories: settings.RemovedCategories.Where(category => package.Payload.Any(file =>
-                        layout.MapPayloadPath(file.TargetPath ?? file.Path).StartsWith(layout.CategoryDirectory(category) + "/", StringComparison.Ordinal)))
-                    .Order(StringComparer.Ordinal).ToArray(),
+                Categories: ReadLeftOutRoutes(layout, settings, framework).Where(route => package.Payload.Any(file =>
+                        layout.MapPayloadPath(file.TargetPath ?? file.Path).StartsWith(layout.SourcePath(route) + "/", StringComparison.Ordinal)))
+                    .ToArray(),
                 EntirePayloadExcluded: IsEntirePayloadExcluded(layout, package, settings)))
             .ToArray();
+
+    // Setup leaves out whole categories and single Framework folders, such as a Memory state. Route Init restores each by its
+    // route ID, a parent before its children.
+    private static IEnumerable<string> ReadLeftOutRoutes(WorkspaceLayout layout, WorkspaceSettingsDocument settings, FrameworkPayload framework)
+        => settings.RemovedCategories
+            .Concat(settings.RemovedDirectories
+                .Where(directory => framework.Assets.Any(asset => layout.MapPayloadPath(asset.Path).StartsWith(directory + "/", StringComparison.Ordinal)))
+                .Select(directory => layout.TryGetSourceRelativePath(directory, out var route) ? route : null)
+                .OfType<string>())
+            .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
 
     internal static ExtensionInstallPayloadNormalization Normalize(
         WorkspaceLayout layout,

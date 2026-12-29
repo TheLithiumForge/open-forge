@@ -1,0 +1,7 @@
+Cannot initialize .agents/memory/working/_working.md: memory is left out of this workspace. Restore it first with open-forge route init memory --framework.
+Workspace: <workspace>
+  Error  memory/working  Framework scaffold cannot be used [route-init.framework-alignment-blocked]
+         memory is left out of this workspace. Restore it first with open-forge route init memory --framework.
+  Scaffold: framework
+  Framework fingerprint: <sha256>
+  Recovery: no recovery bundle was needed.

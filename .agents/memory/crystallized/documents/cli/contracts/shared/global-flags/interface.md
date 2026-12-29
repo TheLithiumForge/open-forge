@@ -212,8 +212,8 @@ The public Usage may narrow the permissive parser synopsis for friendly errors, 
 Root help orders purpose, Usage, one compact getting-started block, the three intent groups, full global options, and one `Use open-forge <command> --help` line. Preview and apply name the same preset, with short aligned descriptions:
 
 ```text
-open-forge install --preset essentials --dry-run
-open-forge install --preset essentials
+open-forge install --preset minimal --dry-run
+open-forge install --preset minimal
 ```
 
 The same start block says to give the agent a normal task and offers installed users `open-forge update --dry-run`. It has no separate Managed content paragraph. Root inventory groups registered command objects by intent: Set up and manage, Read and discover, and Check and maintain. Groups show their actual child operations.

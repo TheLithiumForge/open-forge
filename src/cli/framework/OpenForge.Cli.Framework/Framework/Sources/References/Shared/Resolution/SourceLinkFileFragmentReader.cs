@@ -7,6 +7,9 @@ namespace OpenForge.Cli.Core.Framework.Sources.References.Shared.Resolution;
 
 internal static partial class SourceLinkFileFragmentReader
 {
+    // In these formats a fragment names an anchor or a pointer of the format itself, not a symbol.
+    private static readonly HashSet<string> FormatsWithAnchors = new([".html", ".htm", ".svg", ".xml", ".json"], StringComparer.OrdinalIgnoreCase);
+
     internal static SourceLinkFragmentKind Classify(string path, string? fragment)
     {
         if (fragment is null) return SourceLinkFragmentKind.None;
@@ -31,6 +34,8 @@ internal static partial class SourceLinkFileFragmentReader
             return Failure(target, rawFragment, SourceLinkTargetResolution.LineOutOfRange,
                 SourceLinkDestinationFindingCode.LineOutOfRange, "The linked line range is outside the target file's lines or is reversed.");
         }
+
+        if (FormatsWithAnchors.Contains(Path.GetExtension(target.Path) ?? string.Empty)) return null;
 
         var tokens = Identifier().Matches(source).Select(match => match.Value).ToHashSet(StringComparer.Ordinal);
         if (fragment.Split('.').All(part => tokens.Contains(part))) return null;

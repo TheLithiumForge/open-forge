@@ -611,7 +611,7 @@ Next: open-forge doctor --workspace <workspace>
 ## remove Minimal Text
 Cannot open the lock at <workspace>/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq/.open-forge-state/workspace.lock. Nothing was changed.
 Workspace: <workspace>
-1 errors.
+1 error.
 Next: open-forge remove --help
 
 
@@ -625,7 +625,7 @@ Workspace: <workspace>
          Cannot open the lock at <workspace>/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq/.open-forge-state/workspace.lock. Nothing was changed.
          open-forge remove --help
          Correct the Remove target and review its safety boundary.
-1 errors.
+1 error.
   Correct the Remove target and review its safety boundary.
 Next: open-forge remove --help
 
@@ -641,7 +641,7 @@ Workspace: <workspace>
          use open-forge remove --help
          open-forge remove --help
          Correct the Remove target and review its safety boundary.
-1 errors.
+1 error.
   Correct the Remove target and review its safety boundary.
 Next: open-forge remove --help
 
@@ -657,7 +657,7 @@ Workspace: <workspace>
          use open-forge remove --help
          open-forge remove --help
          Correct the Remove target and review its safety boundary.
-1 errors.
+1 error.
   Correct the Remove target and review its safety boundary.
 Next: open-forge remove --help
 

@@ -1,0 +1,14 @@
+No errors. 4 warnings were recorded.
+  Warning  .agents/README.md  Framework file changed
+         .agents/README.md changed since it was installed.
+         open-forge update
+  Warning  .agents/templates/observations-and-handoffs/handoff.md  Extension file changed
+         .agents/templates/observations-and-handoffs/handoff.md changed since it was installed by observations-and-handoffs.
+         open-forge extension update observations-and-handoffs
+  Warning  Framework files  Framework files do not all match this CLI
+         Some Framework files match the version in this CLI and others do not.
+         open-forge update
+  Warning  installed Extensions  Extension files do not all match their packages
+         Some installed Extension files match their packages and others do not.
+         open-forge extension update --all
+Next: open-forge update

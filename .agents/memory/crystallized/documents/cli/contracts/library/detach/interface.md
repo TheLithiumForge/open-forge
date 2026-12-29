@@ -174,7 +174,7 @@ required facts as `incomplete`. Both follow the existing detail and filter rules
 | completed                         | no ownership record and ID already excluded                                                                                  | `No ownership record exists, so <id> cannot be detached. Nothing was changed.`                                                                                                        |    0 | stdout |
 | completed-with-warnings           | positively missing or changed ordinary destination retained; or recovery bundle retained                                     | `Detached <id>: removed <N> links under <destination>.` + warning rows; retained bytes are named                                                                                      |    2 | stdout |
 | completed-with-warnings (dry run) | positively missing or changed ordinary destination observed                                                                  | `Would detach <id>: remove <N> links under <destination>.` + warning rows; no writes                                                                                                  |    2 | stdout |
-| incomplete                        | record, Entries or recovery unreadable                                                                                       | `<id> could not be detached: <limitation>. Nothing was changed.`                                                                                                                      |    3 | stdout |
+| incomplete                        | unusable Library registrations in a readable lock, or Entries or recovery unreadable                                         | `<id> could not be detached: <limitation>. Nothing was changed.`                                                                                                                      |    3 | stdout |
 | invalid-input                     | malformed ID, extra operand, required final confirmation unavailable without `--automatic`                                   | `Cannot detach <ref>: <problem>.`                                                                                                                                                     |    4 | stderr |
 | blocked                           | alternate/different link, directory, alias, unsafe or unknown state, separately owned/conflicting occupant, permission, lock | `Cannot detach <id>: <reason>. Nothing was changed.`                                                                                                                                  |    5 | stderr |
 | failed                            | after effects                                                                                                                | Existing family wording; with retained or unknown ignore progress: `Library detach stopped after <n> of <m> changes were verified.`                                                   |    1 | stderr |
@@ -184,8 +184,10 @@ required facts as `incomplete`. Both follow the existing detail and filter rules
 
 For a lock held by another process, see [Lock contention](../_library.md#lock-contention).
 
-The catalogue assigns record-invalid to incomplete with exit 3. The merged
-operation returns blocked with exit 5. Maintainer decision remains open.
+The catalogue assigns record-invalid to incomplete with exit 3. The operation
+returns blocked with exit 5 for a lock it can't read or decode, and incomplete
+with exit 3 for unusable registrations in a readable lock. See
+[Library claims](../_library.md#library-claims). Maintainer decision remains open.
 
 The accepted mapping boundary treats a changed ordinary destination as
 `Attention2` with preserved bytes and safe remaining effects, while a

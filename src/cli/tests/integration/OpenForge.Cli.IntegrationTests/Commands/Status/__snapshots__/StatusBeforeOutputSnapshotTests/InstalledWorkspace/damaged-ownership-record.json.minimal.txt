@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 3,
+  "command": "status",
+  "status": "incomplete",
+  "detail": "minimal",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "current-directory"
+  },
+  "summary": {
+    "headline": "Open Forge is installed, but some checks could not finish.",
+    "kind": "incomplete"
+  },
+  "findings": [
+    {
+      "severity": "warning",
+      "code": "status.ownership-record-unreadable",
+      "title": "Ownership record cannot be read",
+      "message": ".agents/open-forge.lock.json cannot be read: the content is not valid JSON. Status cannot tell which Framework files, Extensions and Libraries are installed, or whether the Entries sections are current.",
+      "subject": {
+        "kind": "file",
+        "path": ".agents/open-forge.lock.json",
+        "id": null,
+        "location": null
+      },
+      "category": null,
+      "actions": [
+        {
+          "kind": "sentence",
+          "command": "Restore .agents/open-forge.lock.json from version control, or resolve its merge conflict.",
+          "reason": "Restore .agents/open-forge.lock.json from version control, or resolve its merge conflict."
+        }
+      ]
+    }
+  ],
+  "effects": [],
+  "counts": {
+    "routedFiles": 19,
+    "startupFiles": 7,
+    "startupTokens": 3981,
+    "mayLoadAgainFiles": 1,
+    "mayLoadAgainTokens": 243,
+    "allTokens": 29080,
+    "startupShare": 13.690056569060678484843274472,
+    "rootCategories": 7,
+    "entriesSectionsCurrent": null,
+    "entriesSectionsStale": null,
+    "entriesSectionsMissing": null,
+    "frameworkFilesCurrent": null,
+    "frameworkFilesChanged": null,
+    "frameworkFilesMissing": null,
+    "extensionsInstalled": null,
+    "librariesRegistered": null,
+    "libraryLinksCurrent": null,
+    "libraryLinksMissing": null,
+    "libraryLinksChanged": null,
+    "recoveryBundles": 0,
+    "recoveryDrafts": 0,
+    "warnings": 1
+  },
+  "limitations": [
+    {
+      "what": "current Entries sections",
+      "why": "the content is not valid JSON",
+      "subject": null
+    },
+    {
+      "what": "stale Entries sections",
+      "why": "the content is not valid JSON",
+      "subject": null
+    },
+    {
+      "what": "missing Entries sections",
+      "why": "the content is not valid JSON",
+      "subject": null
+    },
+    {
+      "what": "current Framework files",
+      "why": "the content is not valid JSON",
+      "subject": null
+    },
+    {
+      "what": "changed Framework files",
+      "why": "the content is not valid JSON",
+      "subject": null
+    },
+    {
+      "what": "missing Framework files",
+      "why": "the content is not valid JSON",
+      "subject": null
+    },
+    {
+      "what": "installed Extensions",
+      "why": "the content is not valid JSON",
+      "subject": null
+    },
+    {
+      "what": "registered Libraries",
+      "why": "the content is not valid JSON",
+      "subject": null
+    },
+    {
+      "what": "current Library links",
+      "why": "the content is not valid JSON",
+      "subject": null
+    },
+    {
+      "what": "missing Library links",
+      "why": "the content is not valid JSON",
+      "subject": null
+    },
+    {
+      "what": "changed Library links",
+      "why": "the content is not valid JSON",
+      "subject": null
+    }
+  ],
+  "data": {
+    "installation": {
+      "state": "installed",
+      "entryPath": "AGENTS.md",
+      "loaderPath": ".agents/loader.md"
+    },
+    "context": {
+      "startup": {
+        "shipped": {
+          "files": 7,
+          "characters": 15924,
+          "bytes": 15924,
+          "tokens": 3981
+        },
+        "current": {
+          "files": 7,
+          "characters": 15924,
+          "bytes": 15924,
+          "tokens": 3981
+        },
+        "difference": {
+          "files": 0,
+          "characters": 0,
+          "bytes": 0,
+          "tokens": 0
+        },
+        "mayLoadAgain": {
+          "files": 1,
+          "characters": 971,
+          "bytes": 971,
+          "tokens": 243
+        }
+      },
+      "allRouted": {
+        "files": 19,
+        "characters": 116317,
+        "bytes": 116318,
+        "tokens": 29080
+      },
+      "startupShare": 13.690056569060678484843274472
+    },
+    "extensions": null,
+    "libraries": null
+  },
+  "recovery": null,
+  "next": {
+    "kind": "sentence",
+    "command": "Restore .agents/open-forge.lock.json from version control, or resolve its merge conflict.",
+    "reason": "Restore .agents/open-forge.lock.json from version control, or resolve its merge conflict."
+  }
+}

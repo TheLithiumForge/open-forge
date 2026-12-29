@@ -152,6 +152,7 @@ internal sealed class LocalReferenceOperationalContributor(
             UnrecognizedSettingsSchemaVersion = settings.State == WorkspaceSettingsReadState.Complete && !settings.Document.IsKnownSchemaVersion
                 ? settings.Document.SchemaVersion : null,
             MissingLinkScopeEntries = ReadMissingEntries(settings.Document, inspection.Catalogue, paths, cancellationToken),
+            SkippedCommentFiles = comments.SkippedFiles,
         };
     }
 

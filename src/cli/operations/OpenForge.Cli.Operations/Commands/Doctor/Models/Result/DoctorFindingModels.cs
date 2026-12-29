@@ -98,6 +98,7 @@ internal enum DoctorFindingKind
     ReferenceTargetAlias,
     ReferenceTargetUnreadable,
     ReferenceTargetUnsupported,
+    ReferenceFileSkipped,
     ReferenceSameTargetPath,
     ReferenceSameTargetCase,
     ReferenceSameTargetEncoding,

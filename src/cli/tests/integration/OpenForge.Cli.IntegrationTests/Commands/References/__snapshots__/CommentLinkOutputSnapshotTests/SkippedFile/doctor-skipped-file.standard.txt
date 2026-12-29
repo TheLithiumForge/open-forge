@@ -1,0 +1,4 @@
+No problems found. 4 info findings were recorded.
+Workspace: <workspace>
+  4 links and 3 routes checked.
+  To list the info findings: open-forge doctor --detail full

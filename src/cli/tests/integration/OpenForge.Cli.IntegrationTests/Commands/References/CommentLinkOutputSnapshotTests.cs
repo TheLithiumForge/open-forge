@@ -1,5 +1,6 @@
 using OpenForge.Cli.Core.Commands.Doctor;
 using OpenForge.Cli.Core.Commands.References;
+using OpenForge.Cli.Core.Framework.Sources.References;
 using OpenForge.Cli.Core.Framework.Sources.References.Shared.Comments;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.IntegrationTests.Commands.Shared.Snapshots;
@@ -45,6 +46,20 @@ public sealed class CommentLinkOutputSnapshotTests
             ExitCode = 2,
         });
         Assert.Equal(before, workspace.Snapshot());
+    }
+
+    [Fact(DisplayName = "Doctor names a file it did not search and still finishes every check")]
+    public async Task SkippedFile()
+    {
+        using var workspace = new RoutedOutputWorkspace();
+        SetLoader(workspace);
+        workspace.Write("data.csv", new string(' ', (SourceCommentSourceReader.MaximumMegabytes * 1024 * 1024) + 1));
+        await new ReadCommandOutputCapture(workspace.Path).MatchDetailsAsync(new ReadOutputScenario
+        {
+            Situation = "doctor-skipped-file",
+            Arguments = [DoctorDefinitions.DoctorCommand.Name],
+            ExitCode = 0,
+        });
     }
 
     private static void SetLoader(RoutedOutputWorkspace workspace)

@@ -68,7 +68,7 @@ Select status from the highest applicable condition:
    source root that is not an ordinary directory.
 4. `blocked` for unsafe or ambiguous identity, containment, mapping, or
    link facts.
-5. `incomplete` for malformed registrations or unavailable or incomplete
+5. `incomplete` for malformed registrations, an unavailable workspace layout, or unavailable or incomplete
    source-root, inventory or destination facts.
 6. `completed-with-warnings` when inventory and comparison are complete and safe and at least
    one relation is `added`, `retired`, `missing`, or `changed`.

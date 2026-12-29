@@ -39,7 +39,7 @@ Package files follow your installation choices, so files for a category you left
 
 The same goes for other categories. For example, Essentials also leaves out Guidance, and Minimal also leaves out Patterns, Skills and three Memory states. The steps below work for each of them, with its route ID, such as `guidance` or `memory/working`, in place of `templates`.
 
-When every file is excluded, the result names the skipped files and category and records the package as installed without copying package files. It suggests a `route init <category> --framework --dry-run` preview for each left-out category the package uses, such as `route init skills --framework --dry-run`. It doesn't name left-out Memory states, so restore those by route ID, such as `memory/working`. This differs from a package whose files were already installed.
+When every file is excluded, the result names the skipped files and category and records the package as installed without copying package files. It suggests a `route init <route> --framework --dry-run` preview for each left-out category or Memory state the package uses, such as `route init skills --framework --dry-run` or `route init memory/working --framework --dry-run`. Restore them in the order shown. This differs from a package whose files were already installed.
 
 Plans and receipts also name packages with only some files excluded, including Planning and Workflow Support when their starters are skipped. The guidance previews restoring the category, then updating each affected package. Its commands keep the selected workspace and any local source.
 
@@ -234,7 +234,7 @@ Native Skill packages retain their own `SKILL.md` metadata and resources. Suppor
 
 ### Files used by other tools
 
-Managed installation writes a file outside the primary content locations, such as an agent definition consumed by another tool, only when `allowInstallPaths` in `.agents/open-forge.json` admits its path. A [path grant](https://thelithiumforge.github.io/open-forge/docs/glossary#path-grant) is a workspace-relative file or directory path, and every Extension and Library shares it. Eligible destinations below the selected main root and `.agents/skills` need no grant. Implicit admission uses exact case, and fixed controls remain protected.
+Managed installation writes a file outside the primary content locations, such as an agent definition consumed by another tool, only with your permission. Either `allowInstallPaths` in `.agents/open-forge.json` admits its path, or you choose `Allow once` for this run. A [path grant](https://thelithiumforge.github.io/open-forge/docs/glossary#path-grant) is a workspace-relative file or directory path, and every Extension and Library shares it. Eligible destinations below the selected main root and `.agents/skills` need no grant. Implicit admission uses exact case, and fixed controls remain protected.
 
 When a grant is missing, an interactive apply asks once for the complete missing set, and [permission prompts](cli.md#permission-prompts) explains the choices. Dry runs, JSON output, redirected input, and `--automatic` never ask. They report the missing grant instead. To grant a path without a prompt, add `--allow-path <path>` to `extension install`, `update`, or `remove`. A dry run writes nothing, even with `--allow-path`.
 

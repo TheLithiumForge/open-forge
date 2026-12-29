@@ -1,0 +1,12 @@
+status=completed
+mode=dry-run
+force=false
+prune=false
+automatic=false
+effects=1
+unchanged=19
+sections=0
+recovery=not-created
+verification=not-requested
+findings=0
+next=none

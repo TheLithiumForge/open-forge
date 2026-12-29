@@ -27,9 +27,9 @@ open-forge extension install [<stable-id>...] [options]
 ## Ownership Source
 
 If a selected package's recorded dependencies or paths change, use
-`extension update`. If Install skips a lock write, target effects can still
-proceed. Record verification is `not-requested`. After target effects, Install
-checks a planned or preserved readable receipt again.
+`extension update`. If the lock exists but can't be read, Install stops with
+`blocked` before any change. After target effects, Install checks a planned or
+preserved receipt again.
 
 ## Purpose And Boundary
 
@@ -131,10 +131,10 @@ cannot be deselected. The initial-force prompt grants authority only for the
 exact eligible initial occupants displayed for that request.
 
 Empty line input or end-of-input during package selection cancels without writes.
-End-of-input during the initial-force prompt gives `invalid-input` without writes. Caller
+End-of-input during the initial-force prompt also cancels without writes. Caller
 cancellation during either prompt is a no-write `cancelled` result. A caller
 may decline eligible initial force; that leaves the occupants unchanged and
-returns `blocked`. After selection, any required permission approval, and any
+returns `cancelled`. After selection, any required permission approval, and any
 initial-force consent, an effectful non-dry-run plan asks
 `Apply these changes? [y/N]` unless `--automatic`. `--force` supplies only
 initial-force authority; it does not supply the final apply confirmation. Dry-run
@@ -446,7 +446,7 @@ CLI help syntax: [`extension.install.help.syntax`](../../../../../../../../src/c
 
 Report existing excluded-path facts for each partly excluded package in every text detail level. On Essentials, Planning says `Planning's starter files would be skipped because Templates is left out.` The applied receipt uses `were skipped`. Other categories name the actual package, excluded file count and category. File-only exclusions retain their existing path findings. Keep enabled files, package records and JSON shape unchanged. Use the same category-restoration and package-update guidance below.
 
-Human previews and results use `1 package it requires` and `2 packages it requires` with the same dependency IDs and order. A fully excluded package is recorded as installed with no owned paths. When every selected package file is excluded and ownership publication is planned or verified, the headline says `Would record the core-templates Extension without its files, because Templates is left out.` or `Recorded the core-templates Extension without its files, because Templates is left out.` Substitute the actual package IDs and excluded categories from plan facts, with plural forms for several packages or categories. Keep the skipped count, for example `All 8 package files from core-templates were skipped.` Omit separate lines that repeat the headline's exclusions or record outcome. A verified repeat says `Already recorded the core-templates Extension without its files, because Templates is left out.` It retains its no-op status and effects. A partly excluded closure keeps the normal installation headline and explains each fully excluded package below it.
+Human previews and results use `1 package it requires` and `2 packages it requires` with the same dependency IDs and order. A fully excluded package is recorded as installed with no owned paths. When every selected package file is excluded and ownership publication is planned or verified, the headline says `Would record the core-templates Extension without its files, because Templates is left out.` or `Recorded the core-templates Extension without its files, because Templates is left out.` Substitute the actual package IDs and excluded categories from plan facts, with plural forms for several packages or categories. Name a left-out Framework folder inside a category, such as a Memory state, by its route ID, such as `memory/emerging`. Keep the skipped count, for example `All 8 package files from core-templates were skipped.` Omit separate lines that repeat the headline's exclusions or record outcome. A verified repeat says `Already recorded the core-templates Extension without its files, because Templates is left out.` It retains its no-op status and effects. A partly excluded closure keeps the normal installation headline and explains each fully excluded package below it.
 
 For each fully or partly excluded package with known category exclusions, human output supplies the complete next step:
 

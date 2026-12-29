@@ -196,6 +196,7 @@ internal static class IndexReportSelector
                 IndexFindingCode.WorkspaceUnavailable => CliFindingWording.WorkspaceUnavailable(path),
                 IndexFindingCode.WorkspaceUnsafe => CliFindingWording.WorkspaceUnsafe(path, reason),
                 IndexFindingCode.SourceAmbiguous => CliFindingWording.SourceAmbiguous(path),
+                IndexFindingCode.SourceUnsafe when finding.Source is null && finding.Details is null => finding.Cause,
                 IndexFindingCode.SourceUnsafe => CliFindingWording.SourceUnsafe(path),
                 IndexFindingCode.TopologyAmbiguous => IndexWording.TopologyAmbiguous(path, reason),
                 IndexFindingCode.TargetUnexposed => IndexWording.TargetUnexposed(path),

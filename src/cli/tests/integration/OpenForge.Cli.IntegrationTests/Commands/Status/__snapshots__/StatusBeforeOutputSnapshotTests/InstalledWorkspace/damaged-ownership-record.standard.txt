@@ -1,0 +1,13 @@
+Open Forge is installed, but some checks could not finish.
+Workspace: <workspace>
+  Warning  .agents/open-forge.lock.json  Ownership record cannot be read
+         .agents/open-forge.lock.json cannot be read: the content is not valid JSON. Status cannot tell which Framework files, Extensions and Libraries are installed, or whether the Entries sections are current.
+         Restore .agents/open-forge.lock.json from version control, or resolve its merge conflict.
+Startup context
+  Shipped by this CLI:   7 files, about 4.0k tokens
+  This workspace:        7 files, about 4.0k tokens
+  May load again later:  1 file, about 0.2k tokens
+All routed files: 19 files, about 29.1k tokens (startup is 14%)
+Routes: 7 root categories, unavailable Entries sections
+Framework files: unavailable
+Next: Restore .agents/open-forge.lock.json from version control, or resolve its merge conflict.

@@ -1,0 +1,9 @@
+status=completed
+packages=1
+effects=0
+findings=5
+'.agents/memory/emerging/observations/_observations.md' is excluded by workspace removal settings. Edit .agents/open-forge.json to restore it before installing this file.
+'.agents/memory/working/handoffs/_handoffs.md' is excluded by workspace removal settings. Edit .agents/open-forge.json to restore it before installing this file.
+'.agents/templates/observations-and-handoffs/_observations-and-handoffs.md' is excluded by workspace removal settings. Edit .agents/open-forge.json to restore it before installing this file.
+'.agents/templates/observations-and-handoffs/handoff.md' is excluded by workspace removal settings. Edit .agents/open-forge.json to restore it before installing this file.
+'.agents/templates/observations-and-handoffs/observation.md' is excluded by workspace removal settings. Edit .agents/open-forge.json to restore it before installing this file.

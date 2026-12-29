@@ -3,9 +3,11 @@ using OpenForge.Cli.Core.Commands.Route.Init.Models.Request;
 using OpenForge.Cli.Core.Commands.Route.Init.Models.Result;
 using OpenForge.Cli.Core.Presentation.Route.Init;
 using OpenForge.Cli.Core.Shell.Definitions;
+using OpenForge.Cli.IntegrationTests.Commands.Extension.Install;
 using OpenForge.Cli.IntegrationTests.Commands.Route.Init.Framework;
 using OpenForge.Cli.IntegrationTests.Commands.Route.Init.Generic;
 using OpenForge.Cli.IntegrationTests.Commands.Shared.Snapshots;
+using OpenForge.Cli.IntegrationTests.Commands.Shared.Snapshots.Models;
 using OpenForge.Cli.TestSupport.Snapshots;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Framework.Workspace.Shared.Paths;
@@ -161,6 +163,29 @@ public sealed class RouteInitBeforeOutputSnapshotTests
         }
 
         CommandOutputSnapshot.MatchDetailSnapshot(snapshots);
+    }
+
+    [Trait("Boundary", "Output")]
+    [Fact(DisplayName = "Route init says why the Framework cannot supply a requested route and changes nothing")]
+    public async Task FrameworkScaffoldUnavailable()
+    {
+        using var workspace = ExtensionInstallIntegrationWorkspace.Create("route-init-output-no-scaffold");
+        Assert.Equal(0, (await workspace.RunAsync(["install", "--preset", "minimal", "--route", "memory/crystallized=remove", "--automatic"])).ExitCode);
+        var before = workspace.Snapshot();
+        var snapshots = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (situation, target) in new[] { ("no-scaffold", "directives/team"), ("parent-left-out", "memory/working") })
+        {
+            await new ReadCommandOutputCapture(workspace.Path).MatchDetailsAsync(new ReadOutputScenario
+            {
+                Situation = situation,
+                Arguments = ["route", "init", target, "--framework"],
+                ExitCode = 5,
+                DiagnosticId = "route-init.framework-alignment-blocked",
+            }, snapshotCollector: snapshots);
+        }
+
+        CommandOutputSnapshot.MatchDetailSnapshot(snapshots);
+        Assert.Equal(before, workspace.Snapshot());
     }
 
     [Trait("Boundary", "Output")]

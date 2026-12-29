@@ -117,7 +117,9 @@ Without working paths, the command defers each conditioned entry it encounters
 that a loading tag would include. A deferred entry makes the result `incomplete`
 with exit 3 and a reported limitation. So does a conditioned source reached
 through a followed link. Requesting a conditioned source directly leaves it
-`pending`, but doesn't by itself make the result incomplete.
+`pending`, but doesn't by itself make the result incomplete. If that source is a
+catalogue, its entries inherit the condition, so its #LoadNow and #KeepInMind
+entries are deferred too.
 
 For example, parent `src/**` and child
 `**/*.cs` conditions apply together to `src/Order.cs`; neither `src/readme.md`
@@ -605,10 +607,10 @@ The base is emitted first. When bodies or sections include overwrite content,
 human output uses a clear boundary:
 
 ```text
+=== .agents/guidance/note.md (guidance/note) ===
 <base content>
 
-=== Overwrite ===
-
+=== .agents/guidance/note.overwrite.md (guidance/note, overwrite) ===
 <overwrite content>
 ```
 

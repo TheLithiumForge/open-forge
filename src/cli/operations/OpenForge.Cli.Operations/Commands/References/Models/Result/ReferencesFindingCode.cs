@@ -30,6 +30,7 @@ internal enum ReferencesFindingCode
     TargetUnsafe,
     TargetAmbiguous,
     TargetUnreadable,
+    FileSkipped,
     OperationFailed,
     Interrupted,
 }

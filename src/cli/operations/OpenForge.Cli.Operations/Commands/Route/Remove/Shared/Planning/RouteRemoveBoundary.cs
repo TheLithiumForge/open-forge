@@ -54,7 +54,8 @@ internal static class RouteRemoveBoundary
         CliSemanticStatus status,
         string? target,
         string cause,
-        SourceLocation? location = null)
+        SourceLocation? location = null,
+        IReadOnlyList<string>? candidatePaths = null)
     {
         ArgumentNullException.ThrowIfNull(formation);
         return formation with
@@ -68,7 +69,7 @@ internal static class RouteRemoveBoundary
                     ? RouteRemovePlanSafety.Blocked
                     : formation.Plan.Safety,
             },
-            Findings = [.. formation.Findings, new RouteRemoveFinding(code, status, target, cause, location)],
+            Findings = [.. formation.Findings, new RouteRemoveFinding(code, status, target, cause, location) { CandidatePaths = candidatePaths ?? [] }],
         };
     }
 }

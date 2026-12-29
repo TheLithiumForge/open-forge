@@ -47,14 +47,24 @@ public sealed class SourceLinkCodeFragmentTests
     public void Symbols(string source, string fragment, bool valid)
         => Check(source, fragment, valid, SourceLinkDestinationFindingCode.SymbolMissing, SourceLinkTargetResolution.SymbolMissing);
 
+    [Theory(DisplayName = "Anchors in HTML SVG XML and JSON files are not checked as code symbols"),
+        InlineData("guide.html", "getting-started"),
+        InlineData("GUIDE.HTM", "getting-started"),
+        InlineData("icon.svg", "icon-home"),
+        InlineData("feed.xml", "entry-1"),
+        InlineData("schema.json", "/definitions/name")]
+    public void OtherFormats(string path, string fragment)
+        => Check("<p id=\"other\"></p>", fragment, valid: true, SourceLinkDestinationFindingCode.SymbolMissing,
+            SourceLinkTargetResolution.SymbolMissing, path);
+
     private static void Check(string source, string fragment, bool valid,
-        SourceLinkDestinationFindingCode code, SourceLinkTargetResolution resolution)
+        SourceLinkDestinationFindingCode code, SourceLinkTargetResolution resolution, string path = "File.cs")
     {
         var target = new SourceLinkTarget
         {
             Kind = SourceLinkTargetKind.Local,
             Id = null,
-            Path = "File.cs",
+            Path = path,
             PhysicalPath = null,
             Layer = null,
             Resolution = SourceLinkTargetResolution.Complete,

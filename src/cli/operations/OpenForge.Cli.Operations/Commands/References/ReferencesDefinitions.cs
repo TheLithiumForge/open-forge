@@ -86,6 +86,7 @@ internal static class ReferencesDefinitions
             ReferencesFindingCode.TargetUnsafe => Definition(code, "references.target-unsafe", CliSemanticStatus.Blocked),
             ReferencesFindingCode.TargetAmbiguous => Definition(code, "references.target-ambiguous", CliSemanticStatus.Blocked),
             ReferencesFindingCode.TargetUnreadable => Definition(code, "references.target-unreadable", CliSemanticStatus.Incomplete),
+            ReferencesFindingCode.FileSkipped => Definition(code, "references.file-skipped", CliSemanticStatus.Complete),
             ReferencesFindingCode.OperationFailed => Definition(code, "references.operation-failed", CliSemanticStatus.Failed),
             ReferencesFindingCode.Interrupted => Definition(code, "references.interrupted", CliSemanticStatus.Interrupted),
             _ => throw new ArgumentOutOfRangeException(nameof(code), code, "The References finding code is not defined."),

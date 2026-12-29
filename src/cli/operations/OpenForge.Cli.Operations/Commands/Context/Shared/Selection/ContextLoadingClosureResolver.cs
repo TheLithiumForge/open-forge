@@ -259,9 +259,9 @@ internal sealed class ContextLoadingClosureResolver
                 continue;
             }
 
+            // Entries below a pending category inherit its condition, so reading them reports the required ones as pending.
             var parentApplicability = ReadApplicability(graph, parent);
-            if (parentApplicability is not null
-                && parentApplicability.State is not (SourceApplicabilityState.Unconditioned or SourceApplicabilityState.Matched))
+            if (parentApplicability?.State is SourceApplicabilityState.Unmatched or SourceApplicabilityState.Invalid)
             {
                 continue;
             }

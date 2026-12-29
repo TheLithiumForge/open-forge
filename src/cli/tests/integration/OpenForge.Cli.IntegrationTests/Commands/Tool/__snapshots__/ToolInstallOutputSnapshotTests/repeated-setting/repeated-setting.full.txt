@@ -2,4 +2,4 @@ tool install can't start yet.
 Workspace: <workspace>
   Error  .agents/open-forge.json  Check the tool command. [tool-install.settings-unavailable]
          .agents/open-forge.json can't be used. open-forge.json contains "tools" more than once. Combine them into one. Fix it, then run the command again.
-1 errors.
+1 error.

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 3,
+  "command": "doctor",
+  "status": "completed-with-warnings",
+  "detail": "minimal",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "current-directory"
+  },
+  "summary": {
+    "headline": "No errors. 4 warnings were recorded.",
+    "kind": "warnings"
+  },
+  "findings": [],
+  "effects": [],
+  "counts": {
+    "checks": 6,
+    "checksComplete": 6,
+    "errors": 0,
+    "warnings": 4,
+    "infos": 0,
+    "linksChecked": 52,
+    "linksValid": 51,
+    "externalLinksNotChecked": 1,
+    "imageLinks": 0,
+    "routesChecked": 22,
+    "frameworkFiles": 32,
+    "extensionsInstalled": 1,
+    "librariesRegistered": 0
+  },
+  "limitations": [],
+  "data": {},
+  "recovery": null,
+  "next": {
+    "kind": "command",
+    "command": "open-forge update",
+    "reason": "Reconcile the Framework files."
+  }
+}

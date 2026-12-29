@@ -102,8 +102,10 @@ With a missing lock, Sync reports the observation and finishes without effects.
 If the lock decodes but the Library registrations are malformed, Sync returns
 `incomplete` without applying the plan.
 
-List and Inspect keep the record state and unavailable counts. Only a
-readable, valid record with no registrations gives List a count of zero.
+List gives no counts for an unreadable or invalid record. With a missing
+lock its counts are zero and the ownership observation explains why. Inspect
+reports zero counts whenever it can't select a registration. A zero count
+alone doesn't prove that the record is empty.
 Neither command rebuilds the lock. For a valid record, an unknown ID is
 `invalid-input` for Inspect and Sync. Attach requires a new ID. Detach records the removal even without a registration.
 
@@ -130,7 +132,8 @@ The selected directory itself scopes the recursively discovered eligible files.
 
 An absent or non-directory source root is `invalid-input` for Attach. For an existing
 registration, unavailable or missing source facts make Inspect or Sync
-`incomplete`; a readable non-directory root is `invalid-input`. Unsafe containment,
+`incomplete`. A readable non-directory root is `invalid-input` for List and Inspect
+and `incomplete` for Sync. Unsafe containment,
 linked ancestry or ambiguous identity is `blocked`. List reports only bounded
 root availability and does not enumerate descendants. An incomplete source is
 never an empty source inventory.
@@ -239,13 +242,14 @@ files and the proposed and approved scopes fixed. In the typed result,
 Use the command's `library-attach.`, `library-sync.` or `library-detach.` prefix
 with `permission-required`, `permission-declined`, `permission-invalid`,
 `permission-unavailable`, `permission-changed` or `permission-write-failed`.
-Missing or declined permission blocks the whole request. Interruption uses
-`cancelled`. Changed settings under the lease invalidate approval and block
-application without merging grants. If a permission write fails, return
+Missing permission gives `blocked`. A declined prompt or an interruption gives
+`cancelled`. Each stops the whole request before content effects. Changed
+settings under the lease invalidate approval and block application without
+merging grants. If a permission write fails, return
 `failed` with the actual receipt. Never start content effects after an
 unverified write. Later failure keeps the verified grant and receipt.
 
-The catalogue adds `--automatic` in 04. Without it, keep permission approval and final plan confirmation separate. The [permission prompt](../shared/workspace-permissions/interface.md) starts on `Allow once` in key mode.
+`--automatic` skips the final plan confirmation, but it never grants permission. Without it, keep permission approval and final plan confirmation separate. The [permission prompt](../shared/workspace-permissions/interface.md) starts on `Allow once` in key mode.
 
 ### Preview and application
 

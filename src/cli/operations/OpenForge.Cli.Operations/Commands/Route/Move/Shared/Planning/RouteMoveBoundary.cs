@@ -53,7 +53,8 @@ internal static class RouteMoveBoundary
         RouteMoveFindingCode code,
         CliSemanticStatus status,
         string? target,
-        string cause)
+        string cause,
+        IReadOnlyList<string>? candidatePaths = null)
     {
         ArgumentNullException.ThrowIfNull(formation);
         return formation with
@@ -67,7 +68,7 @@ internal static class RouteMoveBoundary
                     ? RouteMovePlanSafety.Blocked
                     : formation.Plan.Safety,
             },
-            Findings = [.. formation.Findings, new RouteMoveFinding(code, status, target, cause)],
+            Findings = [.. formation.Findings, new RouteMoveFinding(code, status, target, cause) { CandidatePaths = candidatePaths ?? [] }],
         };
     }
 }

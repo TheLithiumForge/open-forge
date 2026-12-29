@@ -49,7 +49,7 @@ internal static class RecoveryResidualDoctorInspector
         {
             Kind = DoctorNextActionKind.AcceptedOperation,
             Operation = DoctorNextOperation.Cleanup,
-            Command = CommandLines.Cleanup,
+            Command = candidate.Kind == RecoveryBundleCandidateKind.Draft ? CommandLines.Cleanup + " --dry-run" : CommandLines.Cleanup,
             Reason = "Cleanup owns exact recovery-item deletion after under-lease revalidation.",
         };
         var descriptor = (candidate.Kind, candidate.Integrity) switch

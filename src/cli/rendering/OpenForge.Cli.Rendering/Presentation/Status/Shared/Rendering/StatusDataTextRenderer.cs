@@ -73,16 +73,16 @@ internal static class StatusDataTextRenderer
             AppendLine(builder, StatusWording.StartupReads(files, routedFiles, tokens));
         }
 
-        if (data.Extensions.Count > 0)
+        if (data.Extensions is { Count: > 0 } extensions)
         {
             AppendLine(builder, StatusWording.ExtensionList(
-                string.Join(", ", data.Extensions.Select(StatusWording.ExtensionName))));
+                string.Join(", ", extensions.Select(StatusWording.ExtensionName))));
         }
 
-        if (data.Libraries.Count > 0)
+        if (data.Libraries is { Count: > 0 } libraries)
         {
             AppendLine(builder, StatusWording.LibraryList(
-                string.Join(", ", data.Libraries.Select(library => StatusWording.LibraryName(library, minimal: true)))));
+                string.Join(", ", libraries.Select(library => StatusWording.LibraryName(library, minimal: true)))));
         }
     }
 
@@ -133,12 +133,12 @@ internal static class StatusDataTextRenderer
             AppendLine(builder, framework);
         }
 
-        foreach (var extension in data.Extensions)
+        foreach (var extension in data.Extensions ?? [])
         {
             AppendLine(builder, StatusWording.ExtensionSummary(extension));
         }
 
-        foreach (var library in data.Libraries)
+        foreach (var library in data.Libraries ?? [])
         {
             AppendLine(builder, StatusWording.LibrarySummary(library));
         }
@@ -179,7 +179,7 @@ internal static class StatusDataTextRenderer
                 style);
         }
 
-        foreach (var extension in data.Extensions)
+        foreach (var extension in data.Extensions ?? [])
         {
             if (extension.FileRows is not { } rows || rows.Count == 0)
             {
@@ -195,7 +195,7 @@ internal static class StatusDataTextRenderer
                 style);
         }
 
-        foreach (var library in data.Libraries)
+        foreach (var library in data.Libraries ?? [])
         {
             if (library.LinkRows is not { } rows || rows.Count == 0)
             {

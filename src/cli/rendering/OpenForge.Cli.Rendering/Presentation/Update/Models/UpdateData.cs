@@ -155,6 +155,9 @@ internal sealed record UpdateDataEffect
     internal bool IsWholeFileReplacement { get; init; }
 
     [JsonIgnore]
+    internal bool ReplacesText { get; init; }
+
+    [JsonIgnore]
     internal bool HasManagedSection { get; init; }
 
     [JsonIgnore]

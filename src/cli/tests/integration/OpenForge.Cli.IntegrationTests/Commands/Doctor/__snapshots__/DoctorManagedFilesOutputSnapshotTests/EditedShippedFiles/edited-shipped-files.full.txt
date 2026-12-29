@@ -1,0 +1,39 @@
+No errors. 4 warnings were recorded.
+Workspace: <workspace>
+Framework files
+  Warning  .agents/README.md  Framework file changed [framework.managed-changed]
+         .agents/README.md changed since it was installed.
+         use open-forge update
+         open-forge update
+         Update owns Framework managed-target reconciliation.
+         expected: da67ff4228020ac03be3e151d4e750e6d4f1bad87798172375c6ea5616880110
+         actual: 120cb759afe186c20a3c25a75f08301ff47c689988c385848dd976faca4c2daa
+         read from .agents/README.md
+Extensions
+  Warning  .agents/templates/observations-and-handoffs/handoff.md  Extension file changed [extension.managed-changed]
+         .agents/templates/observations-and-handoffs/handoff.md changed since it was installed by observations-and-handoffs.
+         use open-forge extension update observations-and-handoffs
+         open-forge extension update observations-and-handoffs
+         Extension update owns managed-target reconciliation.
+         expected: 0f75be5e874653b23726a5e69ea89a6ec2fe886b8e74bd1dc8bd989b48a85f21
+         actual: 4b8fe824b6f869a3d675919ead4a99166fae49ae0739ed1b581328b53bf2ce32
+         read from .agents/templates/observations-and-handoffs/handoff.md
+Framework files
+  Warning  Framework files  Framework files do not all match this CLI [framework.partial-lifecycle]
+         Some Framework files match the version in this CLI and others do not.
+         cannot be fixed automatically
+         open-forge update
+         Reconcile the Framework files.
+         state: incomplete
+         read from Framework installation record
+Extensions
+  Warning  installed Extensions  Extension files do not all match their packages [extension.partial-lifecycle]
+         Some installed Extension files match their packages and others do not.
+         cannot be fixed automatically
+         open-forge extension update --all
+         Reconcile the Extension files.
+         state: incomplete
+         read from Extension installation record
+  51 links valid, 1 external link not checked, 22 routes checked.
+  2 use the indicated command, 2 are blocked.
+Next: open-forge update

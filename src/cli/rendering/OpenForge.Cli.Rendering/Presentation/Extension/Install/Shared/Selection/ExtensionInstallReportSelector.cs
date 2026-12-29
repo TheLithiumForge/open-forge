@@ -895,7 +895,7 @@ internal static class ExtensionInstallReportSelector
     }
 
     private static string CategoryLabel(string category)
-        => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(category);
+        => category.Contains('/') ? category : CultureInfo.InvariantCulture.TextInfo.ToTitleCase(category);
 
     private static bool AllPackagesExcluded(ExtensionInstallResult result)
         => result.Packages.Count > 0 && result.Packages.Count == result.ExcludedPackages.Count(package => package.EntirePayloadExcluded);

@@ -17,4 +17,4 @@ Resolution order: toolkit
 Registered in
   none
 Record coverage: incomplete
-1 infos.
+1 info.

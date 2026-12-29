@@ -38,21 +38,31 @@ compare that observation. A grant revoked or changed after planning prevents
 application. Revalidation never substitutes a snapshot of the retired grant file.
 Library recovery uses current settings and never restores or widens admission.
 
-## Explicit Authored Edits
+## Order Of Checks And Writes
 
-`--allow-path` uses the existing explicit settings authoring path. It is not an
-implicit lifecycle rewrite and is not granted by `--automatic`. Author it before
-the command relies on destination admission; never write it during dry-run.
+This order applies to `--allow-path` and to an interactive `Allow always`.
+
+1. Plan the grant and count its paths as admitted while checking destinations.
+2. Ask for missing permission, then for the final confirmation.
+3. Check settings and the plan again under the workspace lease.
+4. Write and verify the grant before any content effect.
+5. Keep a verified grant, even if later content work fails.
+
+A request that is blocked, refused or cancelled before step 4 saves no grant. A
+dry run writes nothing.
+
+## Explicit Grants
+
+`--allow-path` uses the existing explicit settings authoring path, also in
+non-interactive runs. It is not an implicit lifecycle rewrite and is not granted
+by `--automatic`.
 Refuse malformed, unavailable or nonordinary settings and preserve their bytes.
 Use the settings reader's ordinary-parent/no-follow boundary and existing JSON
 object-model editing. Preserve unrelated keys and order. An atomic same-directory
 replacement uses a newly created temporary file; it never overwrites or deletes
 an unrelated fixed-name temporary file.
 
-These explicit authored edits remain distinct from the interactive mutation plan.
-They persist even if later content work cannot proceed. Their current settings
-observation then participates in normal permission revalidation. This does not
-add a second generated state record or a separate grant schema.
+An explicit grant adds no second generated state record and no separate grant schema.
 
 ## Interactive Approval
 

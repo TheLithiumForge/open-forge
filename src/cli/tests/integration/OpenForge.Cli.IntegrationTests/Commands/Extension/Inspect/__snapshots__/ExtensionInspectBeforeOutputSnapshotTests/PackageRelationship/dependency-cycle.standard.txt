@@ -10,4 +10,4 @@ Packages in this selection
 Files
   .agents/helper.md   new in the package
   .agents/toolkit.md  unchanged
-1 file unchanged, 1 file new, 1 errors, 1 warnings.
+1 file unchanged, 1 file new, 1 error, 1 warning.

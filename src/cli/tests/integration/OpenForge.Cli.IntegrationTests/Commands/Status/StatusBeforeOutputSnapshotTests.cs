@@ -40,6 +40,7 @@ public sealed class StatusBeforeOutputSnapshotTests
             ("missing-managed-file", 2),
             ("stale-entries", 2),
             ("no-ownership-record", 0),
+            ("damaged-ownership-record", 3),
             ("unreadable-entry-file", 3),
             ("library-link-missing", 2),
         })
@@ -74,6 +75,9 @@ public sealed class StatusBeforeOutputSnapshotTests
                     break;
                 case "no-ownership-record":
                     workspace.DeleteInstalledTarget(StatusIntegrationWorkspace.OwnershipPath);
+                    break;
+                case "damaged-ownership-record":
+                    workspace.OverwriteInstalledText(StatusIntegrationWorkspace.OwnershipPath, "<<<<<<< HEAD\n{ }\n");
                     break;
             }
 

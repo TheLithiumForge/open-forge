@@ -166,7 +166,6 @@ unrelated-readable-metadata proof from fresh typed facts and cannot broaden the
 excluded region. Apply dependency-first payload and generated effects, then
 publish the selected Extension ownership transition after target effects verify,
 then verify the whole operation. Preserve unrelated sections and receipts.
-A skipped lock publication reports that fact without claiming a record write.
 
 After target and lock verification, verify the retained bundle's identity
 and report its path as [previous content](interface.md#recovery-boundary).
