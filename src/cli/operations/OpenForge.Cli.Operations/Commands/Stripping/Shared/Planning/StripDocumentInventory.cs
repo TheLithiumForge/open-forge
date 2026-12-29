@@ -63,7 +63,7 @@ internal static class StripDocumentInventory
                 {
                     files.Add(child);
                 }
-                else if (StripWorkspacePath.IsRepository(nested.FullName))
+                else if (SourceIgnoredPaths.IsRepository(nested.FullName))
                 {
                     repositories.Add(child);
                 }

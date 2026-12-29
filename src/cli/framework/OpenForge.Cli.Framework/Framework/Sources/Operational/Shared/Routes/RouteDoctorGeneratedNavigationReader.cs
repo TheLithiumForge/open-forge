@@ -12,12 +12,12 @@ namespace OpenForge.Cli.Core.Framework.Sources.Operational.Shared.Routes;
 
 internal sealed class RouteDoctorGeneratedNavigationReader
 {
-    // Doctor needs every listed page to be readable before it judges a list. Without that, the rows are the ones index writes,
-    // which leaves out a page it can't read.
+    // Doctor needs every listed page to be readable before it judges a list. From the pages only, the rows are the ones index
+    // writes into an empty list, which leaves out a page it can't read.
     internal IReadOnlyList<DoctorGeneratedNavigationTargetObservation> Read(
         RouteSourceInspection inspection,
         SourceSharing? sharing,
-        bool requireReadablePages = true)
+        bool fromPagesOnly = false)
     {
         var formation = new GeneratedNavigationFormationBuilder().Build(inspection.Catalogue);
         var observations = RouteGeneratedNavigationProjection.IndexSources(inspection.Sources);
@@ -33,7 +33,7 @@ internal sealed class RouteDoctorGeneratedNavigationReader
         }
 
         regionSources = regionSources.Where(source => sharing.Includes(source.Identity.CanonicalBasePath)).ToArray();
-        var projection = RouteGeneratedNavigationProjection.Project(formation, observations, regionSources, sharing, requireReadablePages);
+        var projection = RouteGeneratedNavigationProjection.Project(formation, observations, regionSources, sharing, fromPagesOnly);
         return projection.Regions
             .OrderBy(region => region.CanonicalPath, StringComparer.Ordinal)
             .Select(region => Project(inspection.Catalogue.Layout, region, observations[region.CanonicalPath]))

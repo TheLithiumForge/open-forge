@@ -118,4 +118,25 @@ public sealed class UninstallDocumentationSiteIntegrationTests
         Assert.True(workspace.Exists(Renamed));
         Assert.False(workspace.Exists(Docs + "/guides/_guides.md"));
     }
+
+    [Theory(DisplayName = "A line the user wrote stays in their README, unless index gave its words to the page"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    [InlineData("- [Who does what](teams/README.md)", Readme, "- [Who does what](teams/README.md)\n")]
+    [InlineData("- [Always test the release](release.md) - #LoadNow", Docs + "/release.md", "description: Always test the release\n")]
+    public async Task UsersWordsStay(string line, string file, string words)
+    {
+        using var workspace = StripIntegrationWorkspace.Create("uninstall-readme-words");
+        workspace.Write(Readme, $"# Handbook\n\n## Entries\n\n{line}\n");
+        workspace.Write(Docs + "/release.md", "# Release\n");
+        workspace.Write(Docs + "/teams/README.md", "# Teams\n");
+        workspace.Write(Docs + "/teams/design.md", "# Design\n");
+        await workspace.InstallAsync();
+        await workspace.IncludeAsync(Docs);
+        Assert.Equal(CliSemanticStatus.Complete, (await workspace.RunAsync([IndexDefinitions.CommandIdentity])).Status);
+
+        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, []));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Contains(words, workspace.Read(file), StringComparison.Ordinal);
+        Assert.Equal(file == Readme, result.Kept.Any(kept => kept is { Path: Readme, Reason: StripKeptReason.OwnEntries }));
+    }
 }

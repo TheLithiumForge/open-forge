@@ -1948,7 +1948,8 @@ it with its reason, and the rest still goes. This is what uninstall keeps:
 - A catalogue, the loader or a route scaffold with a line under `Entries` that
   `index` wouldn't write there now, such as your own note, a web link or a row
   whose words you changed. In a README or an `index.md` of yours, such a line
-  keeps the list.
+  keeps the list. A line you wrote for a page that had no description counts as
+  Open Forge's, because `index` copied its words into the page.
 - A file it can't compare: this version no longer ships it, the source of its
   Extension is missing, or a folder stands in its place.
 - A host whose Open Forge section has no clear start and end. Remove that section

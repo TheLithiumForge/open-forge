@@ -272,7 +272,7 @@ internal sealed class GeneratedNavigationRegionPlanner
     {
         var projected = new List<GeneratedNavigationEntry>();
         var destinations = new HashSet<string>(StringComparer.Ordinal);
-        var listedRows = GeneratedNavigationListedRows.Read(request.Formation.Catalogue, parent, document);
+        var listedRows = request.FromPagesOnly ? null : GeneratedNavigationListedRows.Read(request.Formation.Catalogue, parent, document);
         foreach (var child in children)
         {
             if (!TryReadDestination(request, parent, child, out var destination, out var cause))
@@ -298,7 +298,7 @@ internal sealed class GeneratedNavigationRegionPlanner
                     "Every direct routed child requires complete authored source metadata or eligible observed metadata.");
             }
 
-            var rows = listedRows[child.Identity.CanonicalBasePath].ToArray();
+            var rows = listedRows?[child.Identity.CanonicalBasePath].ToArray() ?? [];
             var incomplete = metadata.State == SourceAuthoredMetadataState.Missing && !IsPartialMetadataSource(child.Base.Form);
             if (incomplete || metadata.State == SourceAuthoredMetadataState.Malformed || metadata.ApplyTo.State == ApplyToMetadataState.Invalid)
             {

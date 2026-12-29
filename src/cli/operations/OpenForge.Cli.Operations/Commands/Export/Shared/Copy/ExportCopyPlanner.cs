@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using OpenForge.Cli.Core.Commands.Export.Models.Copy;
 using OpenForge.Cli.Core.Commands.Stripping;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
+using OpenForge.Cli.Core.Framework.Sources.Inventory;
 using OpenForge.Cli.Core.Framework.Workspace.Shared.Runtime;
 
 namespace OpenForge.Cli.Core.Commands.Export.Shared.Copy;
@@ -44,7 +45,7 @@ internal static class ExportCopyPlanner
             {
                 files.Add(path);
             }
-            else if (StripWorkspacePath.IsRepository(Path.Combine(root, path)))
+            else if (SourceIgnoredPaths.IsRepository(Path.Combine(root, path)))
             {
                 // A submodule or nested repository is listed as its folder, without its files.
                 repositories.Add(path.TrimEnd('/'));
