@@ -32,7 +32,7 @@ internal sealed class RoutedMetadataCompletionPolicy
         if (protection != RoutedMetadataEligibility.Eligible) return protection;
         if (file.IsGeneratedFile || file.HasManagedAuthoredRegions) return RoutedMetadataEligibility.GeneratedContent;
         if (file.LoaderRootEntrypointPath is not { } root
-            || !SourceFormClassifier.TryClassify(context.Layout, root, out var rootForm) || !SourceFormClassifier.IsEntrypoint(rootForm)
+            || !SourceIdentity.IsRecognizedEntrypointPath(context.Layout, root)
             || !RoutedMetadataDefaults.IsAncestor(path, SourceLogicalPath.ReadParent(root)))
             return RoutedMetadataEligibility.OutsideRoot;
         if (context.Layout.TryGetMaintenanceBoundary(path, out var boundary) && boundary.Kind == WorkspaceMaintenanceBoundaryKind.Outside)

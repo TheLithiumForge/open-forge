@@ -98,7 +98,7 @@ internal sealed class RouteScaffoldChainDiscovery
 
     private static bool IsSelectedRoot(string path, SourceCatalogue catalogue)
     {
-        if (!SourceFormClassifier.TryClassify(catalogue.Layout, path, out var form) || !SourceFormClassifier.IsEntrypoint(form)) return false;
+        if (!SourceIdentity.IsRecognizedEntrypointPath(catalogue.Layout, path)) return false;
         var folder = SourceLogicalPath.ReadParent(path);
         if (catalogue.Layout.TryGetMaintenanceBoundary(path, out var boundary) && boundary.Kind == WorkspaceMaintenanceBoundaryKind.Outside)
             return folder == boundary.DirectoryPath && (path == boundary.AnchorPath

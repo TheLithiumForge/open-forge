@@ -23,6 +23,15 @@ public sealed class SourceFormClassifierTests
         Assert.False(SourceFormClassifier.TryClassify(DefaultWorkspaceLayout, "wiki/" + readme, out _));
     }
 
+    [Fact(DisplayName = "A README can be a page or its folder's catalogue, and its name alone doesn't decide it")]
+    [Trait("Boundary", "Processing"), Trait("Feature", "source-catalogue"), Trait("Evidence", "Unit")]
+    public void ReadmeMatchesBothForms()
+    {
+        Assert.True(SourceFormClassifier.Matches(DefaultWorkspaceLayout, ".agents/root/README.md", SourceDocumentForm.Markdown));
+        Assert.True(SourceFormClassifier.Matches(DefaultWorkspaceLayout, ".agents/root/README.md", SourceDocumentForm.ReadmeEntrypoint));
+        Assert.False(SourceFormClassifier.Matches(DefaultWorkspaceLayout, ".agents/root/leaf.md", SourceDocumentForm.ReadmeEntrypoint));
+    }
+
     [Fact(DisplayName = "Plain Markdown classification does not allocate parent-path facts"),
         Trait("Boundary", "Processing"), Trait("Feature", "source-catalogue"), Trait("Evidence", "Unit")]
     public void PlainMarkdownDoesNotDeriveParents()
@@ -58,7 +67,7 @@ public sealed class SourceFormClassifierTests
         InlineData(".agents/root/references.md", nameof(SourceDocumentForm.ReferencesEntrypoint)),
         InlineData(".agents/root/_references.md", nameof(SourceDocumentForm.UnderscoreReferencesEntrypoint)),
         InlineData(".agents/skills/example/SKILL.md", nameof(SourceDocumentForm.Skill)),
-        InlineData(".agents/root/ReAdMe.MD", nameof(SourceDocumentForm.ReadmeEntrypoint)),
+        InlineData(".agents/root/ReAdMe.MD", nameof(SourceDocumentForm.Markdown)),
         InlineData(SourceLogicalPath.HumanGuidePath, nameof(SourceDocumentForm.Markdown)),
         InlineData(".agents/root/leaf.md", nameof(SourceDocumentForm.Markdown)),
         InlineData(".agents/root/leaf.overwrite.md", nameof(SourceDocumentForm.OverwriteCompanion))]

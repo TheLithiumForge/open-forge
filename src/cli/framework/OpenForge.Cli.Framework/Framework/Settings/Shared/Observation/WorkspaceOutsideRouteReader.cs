@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Framework.Sources.Inventory;
 using OpenForge.Cli.Core.Framework.Filesystem.Models;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths.Models;
@@ -66,10 +66,8 @@ internal sealed partial class WorkspaceOutsideRouteReader(PhysicalPathResolver p
         var route = read.Descriptor;
         try
         {
-            var names = Directory.EnumerateFileSystemEntries(read.DirectoryResolution.GetContainedPhysicalPath())
-                .Select(entry => Path.GetFileName(entry));
-            var name = SourceFormClassifier.ExistingCatalogue(route.DirectoryPath, names);
-            if (name is not null)
+            if (SourceFolderCatalogue.Choose(route.DirectoryPath,
+                    Directory.EnumerateFileSystemEntries(read.DirectoryResolution.GetContainedPhysicalPath())) is { } name)
             {
                 route = route with { CataloguePath = route.DirectoryPath + "/" + name };
                 read = read with { Descriptor = route };

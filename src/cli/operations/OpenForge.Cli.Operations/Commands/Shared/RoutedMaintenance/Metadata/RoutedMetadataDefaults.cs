@@ -67,7 +67,7 @@ internal static class RoutedMetadataDefaults
 
         foreach (var entrypoint in file.RouteEntrypointPaths.OrderBy(path => path.Length))
         {
-            if (!SourceFormClassifier.TryClassify(roots, entrypoint, out var form) || !SourceFormClassifier.IsEntrypoint(form)) continue;
+            if (!SourceIdentity.IsRecognizedEntrypointPath(roots, entrypoint)) continue;
             var stateDirectory = SourceLogicalPath.ReadParent(entrypoint);
             if (stateDirectory.StartsWith($"{directory}/", StringComparison.Ordinal)
                 && IsAncestor(file.CanonicalPath, stateDirectory)

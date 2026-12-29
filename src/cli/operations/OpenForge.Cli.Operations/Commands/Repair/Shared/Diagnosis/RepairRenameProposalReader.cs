@@ -32,7 +32,7 @@ internal sealed class RepairRenameProposalReader(WorkspaceLayout layout, Physica
             var canonical = RenameCanonicalEntrypointEvidence.Read(layout, evidence).FirstOrDefault(item => item.Proof.NewPath == currentPath);
             var finalPath = currentPath;
             if (canonical is not null && !evidence.Facts.Candidates.Any(candidate => SourceLogicalPath.ReadParent(candidate.Path) == SourceLogicalPath.ReadParent(currentPath)
-                && SourceFormClassifier.TryClassify(layout, candidate.Path, out var form) && SourceFormClassifier.IsEntrypoint(form))) finalPath = canonical.CanonicalPath;
+                && SourceIdentity.IsRecognizedEntrypointPath(layout, candidate.Path))) finalPath = canonical.CanonicalPath;
             if (facts.Target.Resolution != SourceLinkTargetResolution.Complete && facts.CanonicalFragment is null)
             {
                 if (facts.Target.Resolution != SourceLinkTargetResolution.FragmentMissing) return null;

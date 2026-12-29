@@ -101,7 +101,9 @@ The catalogue reader picks one entrypoint per folder by the
 [filename order](../../framework/markdown/compatibility.md#accepted-new-cli-entrypoint-filenames)
 and treats every other file as a page, so later steps see one entrypoint. An
 intended topology that adds a second entrypoint to a folder is still ambiguous.
-In a maintained route with no stronger name, use a README in any letter case. A README alone does not start a primary route. Use the loader row to recognize that root. If a README has no tags, keep the existing tagged loader row. Doctor compares against that same row. A README beside another catalogue is a sibling page. Inside a native Skill, keep README files as pages throughout the package.
+In a maintained route with no stronger name, use a README in any letter case. A README alone does not start a primary route. Use the loader row to recognize that root. If a README has no tags, keep the existing tagged loader row. Doctor compares against that same row. A README beside another catalogue is a sibling page. Inside a native Skill, keep README files as pages throughout the package. A README that is a link stays a page too, so nothing is ever written through it.
+
+The name of a README doesn't say which role it has. Classification by path answers "page", and only the catalogue reader makes a README its folder's catalogue. A step that has no catalogue, such as Library eligibility, therefore treats every README as a page.
 
 Only physical aliases proven on the current host may collapse, and only when
 their route and document-form identities are compatible. Proven incompatible

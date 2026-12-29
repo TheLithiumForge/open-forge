@@ -68,13 +68,14 @@ internal static class SourceIdentity
         return id.Split('/', StringSplitOptions.None).All(SourceLogicalPath.IsCanonicalSegment);
     }
 
+    /// <summary>Whether the file's name is one that a folder's catalogue can have. The source catalogue knows which file it is.</summary>
     internal static bool IsRecognizedEntrypointPath(WorkspaceLayout layout, string canonicalPath)
-        => SourceFormClassifier.TryClassify(layout, canonicalPath, out var form)
-            && SourceFormClassifier.IsEntrypoint(form);
+        => SourceFormClassifier.TryClassify(layout, canonicalPath, out var form) && CanBeEntrypoint(layout.MainRoot, canonicalPath, form);
 
     internal static bool IsRecognizedEntrypointPath(SourceContentRoots roots, string canonicalPath)
-    {
-        return SourceFormClassifier.TryClassify(roots, canonicalPath, out var form)
-            && SourceFormClassifier.IsEntrypoint(form);
-    }
+        => SourceFormClassifier.TryClassify(roots, canonicalPath, out var form) && CanBeEntrypoint(roots.MainRoot, canonicalPath, form);
+
+    private static bool CanBeEntrypoint(string mainRoot, string canonicalPath, SourceDocumentForm form)
+        => SourceFormClassifier.IsEntrypoint(form)
+            || SourceFormClassifier.IsReadme(SourceLogicalPath.ReadFileName(canonicalPath)) && SourceLogicalPath.ReadParent(canonicalPath) != mainRoot;
 }

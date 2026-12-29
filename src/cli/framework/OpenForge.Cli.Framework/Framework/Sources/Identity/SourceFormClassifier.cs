@@ -56,10 +56,10 @@ internal static class SourceFormClassifier
             return true;
         }
 
+        // Its name doesn't say whether a README is its folder's catalogue. The catalogue reader decides that.
         if (IsReadme(fileName))
         {
-            form = SourceLogicalPath.ReadParent(canonicalPath) == mainRoot
-                ? SourceDocumentForm.Markdown : SourceDocumentForm.ReadmeEntrypoint;
+            form = SourceDocumentForm.Markdown;
             return true;
         }
 
@@ -87,14 +87,15 @@ internal static class SourceFormClassifier
     }
 
     internal static bool Matches(WorkspaceLayout layout, string canonicalPath, SourceDocumentForm form)
-        => TryClassify(layout, canonicalPath, out var classified) && Matches(classified, form);
+        => TryClassify(layout, canonicalPath, out var classified) && Matches(canonicalPath, classified, form);
 
     internal static bool Matches(SourceContentRoots roots, string canonicalPath, SourceDocumentForm form)
-        => TryClassify(roots, canonicalPath, out var classified) && Matches(classified, form);
+        => TryClassify(roots, canonicalPath, out var classified) && Matches(canonicalPath, classified, form);
 
-    // Next to the folder's catalogue, an older catalogue name is an ordinary page.
-    private static bool Matches(SourceDocumentForm classified, SourceDocumentForm form)
-        => classified == form || form == SourceDocumentForm.Markdown && IsCompatibilityEntrypoint(classified);
+    // Next to the folder's catalogue, an older catalogue name is an ordinary page. A README can be either.
+    private static bool Matches(string canonicalPath, SourceDocumentForm classified, SourceDocumentForm form)
+        => classified == form || form == SourceDocumentForm.Markdown && IsCompatibilityEntrypoint(classified)
+            || form == SourceDocumentForm.ReadmeEntrypoint && IsReadme(SourceLogicalPath.ReadFileName(canonicalPath));
 
     internal static bool IsEntryDocument(WorkspaceLayout layout, [NotNullWhen(true)] string? canonicalPath)
         => IsEntryDocument(new SourceContentRoots(layout), canonicalPath);

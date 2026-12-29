@@ -134,9 +134,8 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                 .ThenBy(entry => entry, StringComparer.Ordinal)
                 .ToArray();
             // A folder has one catalogue. Any other file with a catalogue name is an ordinary page.
-            var names = entries.Select(entry => Path.GetFileName(entry)).ToArray();
-            var catalogueName = SourceFormClassifier.ExistingCatalogue(directory.CanonicalPath, names);
-            var inSkill = directory.InSkill || (names.Contains(SourceFormClassifier.NativeSkillFileName, StringComparer.Ordinal)
+            var catalogueName = SourceFolderCatalogue.Choose(directory.CanonicalPath, entries);
+            var inSkill = directory.InSkill || (entries.Any(entry => Path.GetFileName(entry) == SourceFormClassifier.NativeSkillFileName)
                 && SourceFormClassifier.TryClassify(state.Layout, directory.CanonicalPath + "/" + SourceFormClassifier.NativeSkillFileName, out var skill)
                 && skill == SourceDocumentForm.Skill);
             // A stray README must not turn an unlisted folder into a new route.
@@ -169,9 +168,10 @@ internal sealed class SourceCatalogueReader(PhysicalPathResolver? physicalPaths 
                     continue;
                 }
                 var recognized = SourceFormClassifier.TryClassify(state.Layout, canonicalPath, out var form);
-                if (recognized && SourceFormClassifier.IsEntrypoint(form)
-                    && (name != catalogueName || form == SourceDocumentForm.ReadmeEntrypoint && (!maintained || inSkill)))
+                if (recognized && SourceFormClassifier.IsEntrypoint(form) && name != catalogueName)
                     form = SourceDocumentForm.Markdown;
+                else if (name == catalogueName && SourceFormClassifier.IsReadme(name) && maintained && !inSkill)
+                    form = SourceDocumentForm.ReadmeEntrypoint;
                 var resolution = Resolve(state, canonicalPath);
                 if (resolution.State != PhysicalPathState.Contained)
                 {

@@ -37,7 +37,7 @@ internal sealed record IndexLogicalSource
         if (!SourceLogicalPath.IsCanonicalSource(path)
             || !(string.Equals(SourceIdentity.DeriveId(layout, path), id, StringComparison.Ordinal)
                 || SourceFormClassifier.IsReadme(SourceLogicalPath.ReadFileName(path))
-                && SourceIdentity.DeriveId(layout, path, SourceDocumentForm.Markdown) == id))
+                && SourceIdentity.DeriveId(layout, path, SourceDocumentForm.ReadmeEntrypoint) == id))
         {
             throw new ArgumentException(
                 "An Index logical source requires its canonical source path and derived source ID.",
