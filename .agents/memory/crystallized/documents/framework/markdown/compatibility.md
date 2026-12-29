@@ -95,8 +95,11 @@ Recognition is contextual to the containing folder. For example, `_index.md`
 is canonical inside a folder named `index` and a compatibility name elsewhere.
 The same rule applies to `_references.md` inside a folder named `references`.
 
-When exactly one canonical or compatibility entrypoint exists in a folder, the
-new CLI:
+A folder has one entrypoint. The canonical name wins. Without it, the first
+existing name in the order above wins. Every other file with one of these names
+is an ordinary page with its own source ID, and the entrypoint lists it. At the
+top of the main root such a file is a page too, because the Loader stands for that
+folder. For the folder's entrypoint, the new CLI:
 
 - Treats its automatic source ID as the containing folder ID.
 - Reads and validates it as that folder's entrypoint.
@@ -108,13 +111,6 @@ new CLI:
 The CLI does not rename, copy, or migrate a compatibility entrypoint merely to
 normalize its filename. A later explicit move or migration operation requires
 its own authority and complete reference plan.
-
-When a folder contains more than one recognized entrypoint, the route is
-structurally ambiguous. An exact path may select one file for read-only
-inspection, but indexing, route initialization, route mutation, and other
-operations that require valid route meaning block until one recognized
-entrypoint remains. The CLI never chooses by canonical preference, file age,
-generated order, or likely intent.
 
 Compatibility recognition is input-only. Generated source files, Templates,
 examples, and newly initialized entrypoints use the canonical filename. A

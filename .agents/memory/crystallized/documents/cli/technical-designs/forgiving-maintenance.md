@@ -64,6 +64,8 @@ coordinates as well as files, while file effect formation still excludes
 directories. Rewrites preserve the authored trailing-slash choice. Verification
 freshly resolves the resulting folder target through the ordinary resolver.
 
+A registered outside folder leaves out what the workspace's `.gitignore` files name below it, and every maintained folder leaves out `node_modules`. Such pages are never completed, listed or scaffolded. Registering a folder that is itself ignored still maintains its pages, because a person chose it. Other folders that start with a dot are ordinary folders.
+
 When an affected Loader or catalogue lacks the entire section, the shared navigation planner can append `## Entries`. It parses a copy first so an open code fence cannot hide the new heading. Index leaves ambiguous files unchanged and warns once per file. Repair checks missing sections as stale navigation and only rebuilds routes affected by the chosen repairs.
 
 Index and Repair use `Commands/Shared/RoutedMaintenance` for eligible metadata, missing chains and affected Entries. Route Init and Route Create share `Commands/Shared/RouteScaffolding` for entrypoint composition and intended membership. Init retains its explicit draft defaults and restoration rules.
@@ -143,9 +145,9 @@ A readable malformed ordinary frontmatter block stays byte-exact. Emit exactly o
 <path> has invalid frontmatter. It was left unchanged. Other files were indexed.
 ```
 
-Preview substitutes `Other files would be indexed.` Include the parser cause at standard detail without another finding. Exclude that source's row from the expected generated projection until its metadata is valid. Do not retain stale Entries as authoritative metadata or remove the file. Valid siblings in the same parent still get their rows. A malformed entrypoint keeps its own generated region untouched, and dependent projection through it remains unavailable. Independent branches continue. Count skipped sources once and list dependent limitations separately.
+Preview substitutes `Other files would be indexed.` Include the parser cause at standard detail without another finding. Exclude that source's row from the expected generated projection until its metadata is valid. Do not retain stale Entries as authoritative metadata or remove the file. Valid siblings in the same parent still get their rows. A malformed entrypoint keeps its own generated region untouched, and its parent keeps the row it already has for it. Independent branches continue. Count skipped sources once and list dependent limitations separately.
 
-This narrow exclusion makes Index `incomplete`, exit 3, even if no independent write is needed. It replaces the old malformed-only block and the requirement for an independent changed region before skipping. Native Skill validation, unreadable inputs, unsafe identities and ambiguous generated boundaries retain their strict existing limits. Next is `Fix the frontmatter in <path>, then run open-forge index.` Doctor uses the same source and precise action.
+This narrow exclusion makes Index `incomplete`, exit 3, even if no independent write is needed. It replaces the old malformed-only block and the requirement for an independent changed region before skipping. A page that is not UTF-8 text follows the same rule with the text `<path> is not UTF-8 text.` and the next step `Save <path> as UTF-8, then run open-forge index.` A native Skill whose metadata is missing or invalid is skipped with a warning. Unreadable inputs, unsafe identities and ambiguous generated boundaries retain their strict existing limits. Next is `Fix the frontmatter in <path>, then run open-forge index.` Doctor uses the same source and precise action.
 
 ## Entrypoint Chain Completion in Index
 
