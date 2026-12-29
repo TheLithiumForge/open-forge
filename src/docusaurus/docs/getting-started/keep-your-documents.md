@@ -81,12 +81,12 @@ The copy holds your project as it would look after uninstall. Take care, it's no
 
 Open Forge keeps a few things in your documents that only it needs. `--strip` takes them out, and it works with both commands:
 
-| Part          | What goes                                                                           |
-| ------------- | ----------------------------------------------------------------------------------- |
-| `metadata`    | Open Forge's keys at the top of a document, such as `description` and `applyTo`     |
-| `frontmatter` | The whole block at the top, with the keys of other tools                            |
-| `entrypoints` | The lists that Open Forge wrote for each folder, such as `_docs.md`                 |
-| `links`       | Links between documents, which become plain text. Links to websites and code stay   |
+| Part          | What goes                                                                         |
+| ------------- | --------------------------------------------------------------------------------- |
+| `metadata`    | Open Forge's keys at the top of a document, such as `description` and `applyTo`   |
+| `frontmatter` | The whole block at the top, with the keys of other tools                          |
+| `entrypoints` | The lists that Open Forge wrote for each folder, such as `_docs.md`               |
+| `links`       | Links between documents, which become plain text. Links to websites and code stay |
 
 `--flatten docs` also moves the documents from the subfolders of `docs` into `docs` itself.
 
