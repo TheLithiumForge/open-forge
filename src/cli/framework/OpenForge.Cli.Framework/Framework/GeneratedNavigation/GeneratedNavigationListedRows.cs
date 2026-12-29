@@ -21,13 +21,16 @@ internal static class GeneratedNavigationListedRows
         return told.FirstOrDefault(row => row.Tags.Count > 0 || row.ApplyTo.Count > 0) ?? told.FirstOrDefault();
     }
 
-    internal static IEnumerable<MarkdownEntryRow> Read(SourceCatalogue catalogue, SourceLogicalSource list, MarkdownDocumentFacts document, string path)
+    /// <summary>The rows of a list by the page each one leads to. A large folder has many of both, so the list is read once.</summary>
+    internal static ILookup<string, MarkdownEntryRow> Read(SourceCatalogue catalogue, SourceLogicalSource list, MarkdownDocumentFacts document)
     {
-        if (document.GeneratedRegion.EntriesBlock is not { Exists: true } block) yield break;
-        foreach (var line in ReadLines(document, block))
+        var rows = new List<(string Page, MarkdownEntryRow Row)>();
+        foreach (var line in document.GeneratedRegion.EntriesBlock is { Exists: true } block ? ReadLines(document, block) : [])
         {
-            if (MarkdownEntryRowParser.TryParse(line, out var row, out _) && ReadPage(catalogue, list, row.Destination) == path) yield return row;
+            if (MarkdownEntryRowParser.TryParse(line, out var row, out _) && ReadPage(catalogue, list, row.Destination) is { } page) rows.Add((page, row));
         }
+
+        return rows.ToLookup(item => item.Page, item => item.Row, StringComparer.Ordinal);
     }
 
     /// <summary>The page of the folder that a link in its list leads to, also through a link to the same file.</summary>
