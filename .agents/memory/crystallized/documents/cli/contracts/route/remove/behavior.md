@@ -237,8 +237,9 @@ and no mutation path. The source value is the resolved source ID when available,
 otherwise the requested identity. If the source is missing but one of these
 proofs is unavailable, invalid, incomplete, or blocked, result formation keeps
 that applicable status. Exclusions record future manager behavior, not proof that
-a previous remove caused the absence. A verified absent subject without its
-required exclusion still needs the settings change before it becomes a no-op.
+a previous remove caused the absence. A verified absent subject in primary
+content is a no-op even without an exclusion. An absent outside subject also
+needs its exclusion.
 
 Outside absence uses exact base, companion and category coordinates, never
 primary ID expansion or a leaf's whole parent directory. Require current

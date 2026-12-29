@@ -115,7 +115,7 @@ collision, containment, and overwrite rules remain in [CLI Source References](..
 | `--template <template-reference>` | Selection of starting body content | One automatic Template ID or exact `./<workspace-path>` path for an existing routed Markdown Template | No Template body is selected                          | Singleton. Any repetition is invalid, even when the repeated reference is equal. No last-wins behavior.                                                     |
 | `--dry-run`                       | Write policy                       | Boolean flag with no value                                                                            | Application is selected                               | Repetition is accepted and idempotent; it does not add authority or precedence.                                                                             |
 
-Reject a second `--description`, `--responsibility`, `--clear-apply-to` or `--template` even with the same value. Repeated `--tag` values form one complete replacement list in argument order.
+Reject a second `--description`, `--responsibility` or `--template` even with the same value. Repeating `--clear-apply-to` has no further effect. Repeated `--tag` values form one complete replacement list in argument order.
 
 ### Metadata flag effects
 

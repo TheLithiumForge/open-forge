@@ -113,7 +113,7 @@ Tests must show that links in ignored dependency or build trees don't block the 
 
 Move and Remove use the same request after validation, workspace and source resolution, full inventory, ownership checks, reference scan, intended bytes, generated navigation, ordered plan, expected states and preflight for preview and application. Combine compatible changes to one physical file into one complete-file effect. Repeat the final file checks at preflight. Both modes report the same blockers.
 
-Preview shows every planned path and exact effect, including selected and category-relative paths, generated diffs and required recovery facts. Show every move, creation, removal, rewrite, detachment and generated change in the plan. Move shows destinations and old and new reference literals. Remove shows deleted paths and the content before and after each detachment. Stop before any write, including recovery preparation. Show `No files changed (--dry-run)` in text and the equivalent typed evidence in JSON. Don't report planned bytes as verified on disk.
+Preview shows every planned path and exact effect, including selected and category-relative paths, generated diffs and required recovery facts. Show every move, creation, removal, rewrite, detachment and generated change in the plan. Move shows destinations and old and new reference literals. Remove shows deleted paths and the content before and after each detachment. Stop before any write, including recovery preparation. End the text report with `No files were changed.` and give the equivalent typed evidence in JSON. Don't report planned bytes as verified on disk.
 
 ### Structural application
 
@@ -155,7 +155,7 @@ Shared flags keep their usual meanings. Neither command prompts or accepts a con
 
 ### Registration results
 
-Include and Exclude use the shared exit mapping. Valid previews, verified changes and verified no-ops return `completed`. A verified result with a known retained recovery artifact or historical recovery warning returns `completed-with-warnings`. A successful no-op has the `nothing-to-do` headline and empty effects.
+Include and Exclude use the shared exit mapping. Valid previews, verified changes and verified no-ops return `completed`. A verified result with a known retained recovery artifact returns `completed-with-warnings`. A warning about recovery data from an earlier run doesn't change the status. A successful no-op has the `nothing-to-do` headline and empty effects.
 
 | Condition                           | Status          |
 | ----------------------------------- | --------------- |

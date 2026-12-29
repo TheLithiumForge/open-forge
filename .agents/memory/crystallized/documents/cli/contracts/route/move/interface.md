@@ -350,10 +350,6 @@ request still goes through the same canonical route and safety checks.
 
 ### Current merged behavior and open questions
 
-The catalogue assigns self-move and destination-inside-source to invalid-input
-(exit 4). The merged operation returns blocked (exit 5) for both. Maintainer
-decisions remain open.
-
 This command's identity-collision finding is error in the command catalogue but
 warning in the shared finding table. The existing error severity was preserved.
 Maintainer decision remains open.
@@ -367,9 +363,6 @@ decision remains open.
 The native path emits the ordinary move or would-move headline plus a warning
 row for ownership-unavailable; the retired renderer had a dedicated no-op
 headline. Maintainer decision remains open.
-
-At the parser boundary, a missing operand can publish data: null even though
-formed command data is an object. Maintainer decision remains open.
 
 ## Errors And Boundaries
 
