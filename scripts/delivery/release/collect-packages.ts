@@ -2,14 +2,17 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { basename, join, resolve, sep } from "node:path";
-import { MainPackageName, PlatformPackages, type SupportedRuntime } from "../package-model.ts";
+import { basename, join } from "node:path";
+import { AliasPackageName, HostArtifactCount, MainPackageName, PlatformPackages, type SupportedRuntime } from "../package-model.ts";
 import { hashArtifact } from "../manifest.ts";
 import { readPackage } from "../package-json.ts";
 import { committedVersion } from "../version.ts";
 import { sourceIdentity } from "../source.ts";
 import { inspectPackageContents } from "../package-contents.ts";
-import { resetOutput } from "../output.ts";
+import { assertSeparateDirectories, resetOutput } from "../output.ts";
+import { expectedHostWheel } from "../pypi/validate-wheel.ts";
+import { PythonPackage } from "../pypi/wheel-model.ts";
+import { aliasManifest } from "../npm/package-manifests.ts";
 
 import { parseArgs } from "node:util";
 import { AllTargets, parseTargets, readTargets, targetDependencies } from "../targets.ts";
@@ -19,6 +22,7 @@ export function collectPackages(input: string, output: string, sha: string, vers
   const dependencies = targetDependencies(version, targets);
   const selected = new Map<string, { source: string; sha256: string }>();
   let mainContents: string | undefined;
+  let aliasContents: string | undefined;
   for (const platform of targets.map((target) => PlatformPackages[target])) {
     const directory = join(input, `package-${platform.runtime}`);
     const manifest = readPackage(join(directory, "package.json"));
@@ -28,15 +32,19 @@ export function collectPackages(input: string, output: string, sha: string, vers
     assert.equal(manifest["tested"], true, "Release collection requires tested packages; --skip-tests outputs are local only.");
     assert.deepEqual(readTargets(manifest["targets"]), targets, "Package targets differ; repack every selected host with the same --targets.");
     const files = manifest["files"];
-    assert.ok(Array.isArray(files) && files.length === 3, "Incomplete packaged artifacts.");
+    assert.ok(Array.isArray(files) && files.length === HostArtifactCount, "Incomplete packaged artifacts.");
     let mainFound = false;
+    let aliasFound = false;
+    const expectedWheel = expectedHostWheel(directory, version, platform.runtime);
+    let wheelFound = false;
     let platformFound = false;
     let archiveFound = false;
     for (const value of files) {
       assert.ok(typeof value === "object" && value !== null && "path" in value && typeof value.path === "string" && "sha256" in value && typeof value.sha256 === "string");
       const path = value.path;
       assert.equal(basename(path), path);
-      assert.equal(hashArtifact(directory, path), value.sha256, "Changed package bytes.");
+      const sha256 = hashArtifact(directory, path);
+      assert.equal(sha256, value.sha256, "Changed package bytes.");
       if (path.endsWith(".tgz")) {
         const contents = inspectPackageContents(directory, path);
         assert.equal(contents.version, version);
@@ -48,12 +56,25 @@ export function collectPackages(input: string, output: string, sha: string, vers
           if (mainContents === undefined) mainContents = fingerprint;
           else assert.equal(fingerprint, mainContents, "Main package contents differ across platforms.");
           if (platform.runtime !== targets[0]) continue;
+        } else if (contents.name === AliasPackageName) {
+          assert.equal(aliasFound, false, "Duplicate alias package.");
+          aliasFound = true;
+          assert.deepEqual(contents.manifest, aliasManifest(version));
+          const fingerprint = JSON.stringify(contents.files);
+          if (aliasContents === undefined) aliasContents = fingerprint;
+          else assert.equal(fingerprint, aliasContents, "Alias contents differ across platforms.");
+          if (platform.runtime !== targets[0]) continue;
         } else {
           assert.equal(platformFound, false, "Duplicate platform package.");
           platformFound = true;
           assert.equal(contents.name, platform.packageName);
           assert.equal(contents.files.find((file) => file.path === `bin/${platform.nativeFileName}`)?.sha256, manifest["nativeSha256"], "Packed native identity mismatch.");
         }
+      } else if (path.endsWith(PythonPackage.suffix)) {
+        assert.equal(path, expectedWheel.name, "Unexpected wheel in host artifacts.");
+        assert.equal(wheelFound, false, "Repeated host wheel.");
+        wheelFound = true;
+        assert.equal(sha256, expectedWheel.sha256, `Wheel ${join(directory, path)} differs from the staged native release.`);
       } else {
         assert.equal(path, `open-forge-${version}-${platform.runtime}.tar.gz`);
         assert.equal(archiveFound, false);
@@ -64,7 +85,7 @@ export function collectPackages(input: string, output: string, sha: string, vers
       assert.equal(selected.has(path), false, "Repeated release artifact.");
       selected.set(path, { source: join(directory, path), sha256: value.sha256 });
     }
-    assert.ok(mainFound && platformFound && archiveFound, "Incomplete platform package graph.");
+    assert.ok(mainFound && aliasFound && platformFound && archiveFound && wheelFound, "Incomplete platform package graph.");
   }
   mkdirSync(output, { recursive: true });
   const checksums: string[] = [];
@@ -85,12 +106,7 @@ if (import.meta.main) {
   const source = sourceIdentity(process.cwd());
   assert.equal(source.dirty, false, "Release collection requires committed source.");
   const version = committedVersion(process.cwd());
-  const inputPath = resolve(input);
-  const outputPath = resolve(output);
-  assert.ok(
-    inputPath !== outputPath && !inputPath.startsWith(`${outputPath}${sep}`) && !outputPath.startsWith(`${inputPath}${sep}`),
-    "Release input and output directories must be separate.",
-  );
+  assertSeparateDirectories(input, output);
   resetOutput(process.cwd(), output);
   collectPackages(input, output, source.sha, version, targets);
 }
