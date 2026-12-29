@@ -123,6 +123,7 @@
 
 .featureLinks {
   margin: 1.5rem 0 0;
+  font-weight: 600;
 }
 
 /* Sections */
@@ -184,6 +185,32 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: 3rem;
   align-items: center;
+}
+
+/* One scene per idea: text beside real output, and the sides alternate. */
+
+.scenes {
+  display: grid;
+  gap: 5rem;
+}
+
+.scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 3.5rem;
+  align-items: center;
+}
+
+.scene:nth-child(even) {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+.scene:nth-child(even) .sceneText {
+  order: 1;
+}
+
+.sceneText .sectionLead {
+  margin-bottom: 1rem;
 }
 
 .stats {
@@ -308,5 +335,19 @@
   .split {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
+  }
+
+  .scenes {
+    gap: 3.5rem;
+  }
+
+  .scene,
+  .scene:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .scene:nth-child(even) .sceneText {
+    order: 0;
   }
 }

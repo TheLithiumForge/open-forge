@@ -12,49 +12,49 @@ interface Feature {
 
 const features: readonly Feature[] = [
   {
-    title: "A context folder you choose",
+    title: "Works in your agent tool",
     body: (
       <>
-        Keep the Framework in <code>.agents</code>, or pick another folder, such as <code>docs</code>, at first installation. Skills, settings and ownership stay in{" "}
-        <code>.agents</code>.
+        Every tool that reads <code>AGENTS.md</code> or <code>CLAUDE.md</code> can follow it. In Claude Code, Codex and GitHub Copilot, an optional plugin brings the right files on
+        its own.
       </>
     ),
-    link: "/docs/getting-started/installation#choose-the-context-folder",
-    linkLabel: "Choose the context folder",
+    link: "/docs/plugin",
+    linkLabel: "Set up the plugin",
   },
   {
-    title: "Plain Markdown you own",
-    body: "No hidden database, no agent runtime, nothing tied to one vendor. Read it, diff it, and version it with the rest of your project.",
-    link: "/docs/concepts/customizing",
-    linkLabel: "Make it yours",
-  },
-  {
-    title: "Grows without bloating context",
-    body: "Frontend rules live in a frontend scope, database rules in a database scope. A scope loads only when a task selects it, so new knowledge doesn't add to every task.",
-    link: "/docs/concepts/scopes",
-    linkLabel: "Scopes",
-  },
-  {
-    title: "Memory with clear trust levels",
-    body: "Working, Emerging, Crystallized, and Archived keep temporary state, unconfirmed findings, accepted knowledge, and history apart.",
+    title: "Memory you can trust",
+    body: "Temporary notes, unconfirmed findings, accepted knowledge and history each have their own place, so an agent knows what it can rely on.",
     link: "/docs/concepts/memory",
-    linkLabel: "The Memory model",
+    linkLabel: "How Memory works",
   },
   {
-    title: "Optional Extensions",
-    body: "Packages for planning, project documents, development workflows, and task coordination. Install the ones that fit, and leave out the rest.",
-    link: "/docs/extensions",
-    linkLabel: "Browse packages",
+    title: "Code linked to its reasons",
+    body: "A comment can name the document that explains the code. The CLI tells you when a link breaks and repairs it after a move.",
+    link: "/docs/getting-started/link-code-and-docs",
+    linkLabel: "Link code and docs",
   },
   {
-    title: "An optional CLI",
+    title: "A preview for every change",
     body: (
       <>
-        It finds context, keeps navigation correct, and previews every change with <code>--dry-run</code>. Everything it does, you can do by editing files.
+        Every command that changes files shows its plan with <code>--dry-run</code>. The CLI is optional, because it's all plain Markdown that you can edit yourself.
       </>
     ),
     link: "/docs/cli",
     linkLabel: "Working with the CLI",
+  },
+  {
+    title: "Code search if you want it",
+    body: "Install a supported code search tool with one command. You see what its installer changes before you agree.",
+    link: "/docs/cli/tools",
+    linkLabel: "Add code search",
+  },
+  {
+    title: "Optional Extensions",
+    body: "Ready-made files for planning, project documents, reviews and debugging. Install the ones that fit, and leave out the rest.",
+    link: "/docs/extensions",
+    linkLabel: "Browse Extensions",
   },
 ];
 
@@ -62,6 +62,9 @@ export default function Features(): ReactNode {
   return (
     <section className={styles.section}>
       <div className="container">
+        <Heading as="h2" className={styles.sectionTitle}>
+          More to use
+        </Heading>
         <div className={styles.featureGrid}>
           {features.map((feature) => (
             <article key={feature.title} className={styles.card}>
@@ -76,7 +79,7 @@ export default function Features(): ReactNode {
           ))}
         </div>
         <p className={styles.featureLinks}>
-          <Link to="/docs/extensions">Explore extensions</Link>
+          <Link to="/docs/highlights">Find what fits your work →</Link>
         </p>
       </div>
     </section>

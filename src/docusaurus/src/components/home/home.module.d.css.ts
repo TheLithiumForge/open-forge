@@ -22,6 +22,9 @@ interface HomeStyles {
   readonly pathGrid: string;
   readonly pathLinks: string;
   readonly pathPoints: string;
+  readonly scene: string;
+  readonly scenes: string;
+  readonly sceneText: string;
   readonly section: string;
   readonly sectionAlt: string;
   readonly sectionLead: string;

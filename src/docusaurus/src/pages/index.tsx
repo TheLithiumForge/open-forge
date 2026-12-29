@@ -4,7 +4,7 @@ import Hero from "@site/src/components/home/Hero";
 import HowItFits from "@site/src/components/home/HowItFits";
 import StartingPoint from "@site/src/components/home/StartingPoint";
 import Features from "@site/src/components/home/Features";
-import Pillars from "@site/src/components/home/Pillars";
+import SeeItWork from "@site/src/components/home/SeeItWork";
 import SharingLevels from "@site/src/components/home/SharingLevels";
 import BaseFramework from "@site/src/components/home/BaseFramework";
 
@@ -16,7 +16,7 @@ export default function Home(): ReactNode {
     >
       <Hero />
       <main>
-        <Pillars />
+        <SeeItWork />
         <StartingPoint />
         <SharingLevels />
         <BaseFramework />

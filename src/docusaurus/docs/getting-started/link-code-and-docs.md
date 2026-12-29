@@ -16,7 +16,7 @@ Put `@open-forge` and the path at the start of a comment. What follows says why 
 ```ts title="src/export/csv.ts"
 // @open-forge .agents/memory/crystallized/csv-format.md#separator why it's a semicolon
 export function toCsv(rows: readonly string[][]): string {
-  return rows.map((row) => row.join(";")).join("\n");
+  // ...
 }
 ```
 
