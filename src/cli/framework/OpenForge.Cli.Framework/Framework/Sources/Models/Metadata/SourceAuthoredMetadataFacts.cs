@@ -19,6 +19,9 @@ internal sealed record SourceAuthoredMetadataFacts
 
     internal ApplyToMetadataFacts ApplyTo { get; init; } = ApplyToMetadataFacts.Absent;
 
+    /// <summary>The page has no description of its own, so this one is its heading. A line that lists the page may know better.</summary>
+    internal bool IsDescriptionDerived { get; init; }
+
     private SourceAuthoredMetadataFacts(
         SourceAuthoredMetadataState state,
         string? description,

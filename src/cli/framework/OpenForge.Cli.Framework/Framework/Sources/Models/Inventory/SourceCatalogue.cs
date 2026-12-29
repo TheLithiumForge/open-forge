@@ -154,6 +154,9 @@ internal sealed class SourceCatalogue
 
     internal IReadOnlyDictionary<string, string> Aliases { get; }
 
+    /// <summary>The Git repositories inside registered folders. Their files are left out.</summary>
+    internal IReadOnlyList<string> Repositories { get; init; } = [];
+
     /// <summary>The page itself is a link, in a folder that is no link. It's listed like any other page, but never changed.</summary>
     internal bool IsLinked(SourceLogicalSource source)
     {

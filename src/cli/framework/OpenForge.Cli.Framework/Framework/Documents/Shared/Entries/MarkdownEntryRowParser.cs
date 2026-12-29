@@ -16,8 +16,8 @@ internal static class MarkdownEntryRowParser
 
     /// <summary>
     /// Tells whether a list line is a person's own text instead of a row: it has no link, it links to a web page or a
-    /// heading, or only words follow its link. A broken row, for example one whose tags can't be read, is not own text,
-    /// because skipping it could unload a rule.
+    /// heading, or it says something else after its link. A line that tries to give its page tags or conditions is not own
+    /// text, because skipping it could unload a rule.
     /// </summary>
     internal static bool IsOwnText(string line)
     {
@@ -26,16 +26,59 @@ internal static class MarkdownEntryRowParser
         var link = line.StartsWith(RowStart, StringComparison.Ordinal) ? line.IndexOf("](", StringComparison.Ordinal) : -1;
         if (link < 0) return true;
         var linkEnd = line.IndexOf(')', link);
-        return linkEnd >= 0
-            && line.IndexOf('#', linkEnd) < 0
-            && line.IndexOf(ApplyToLabel, linkEnd, StringComparison.Ordinal) < 0;
+        return linkEnd >= 0 && !line[linkEnd..].Contains(ApplyToLabel + '`', StringComparison.Ordinal) && !HasTags(ReadWords(line[(linkEnd + 1)..]));
     }
 
     /// <summary>Reads the destination of a line that starts with a link, whatever follows the link.</summary>
     internal static string? ReadDestination(string line)
         => TryReadLink(line, out var link, out _) ? link.Destination : null;
 
+    /// <summary>
+    /// Reads a row. A person's line doesn't have to be written exactly like one:
+    /// <c>- [Rule](rule.md) #LoadNow, #Team applies to src/**</c> says the same.
+    /// </summary>
     internal static bool TryParse(
+        string line,
+        [NotNullWhen(true)] out MarkdownEntryRow? row,
+        [NotNullWhen(false)] out string? cause)
+    {
+        if (TryParseRow(line, out row, out cause)) return true;
+        row = ReadLoosely(line);
+        return row is not null;
+    }
+
+    private static MarkdownEntryRow? ReadLoosely(string line)
+    {
+        if (!TryReadLink(line, out var link, out _)) return null;
+        var limit = link.Suffix.IndexOf(ApplyToLabel, StringComparison.Ordinal);
+        var words = ReadWords(limit < 0 ? link.Suffix : link.Suffix[..limit]);
+        if (!HasTags(words)) return null;
+        var patterns = limit < 0 ? [] : link.Suffix[(limit + ApplyToLabel.Length)..].Split(',').Select(text => text.Trim()).Where(text => text.Length > 0).Select(ReadPattern).ToArray();
+        if (patterns.Contains(null) || limit >= 0 && patterns.Length == 0) return null;
+        // Words beside a tag that loads the page belong to its label.
+        var sentence = string.Join(' ', words.Where(word => word[0] != '#'));
+        return new MarkdownEntryRow(sentence.Length > 0 ? $"{link.Label}: {sentence}" : link.Label, link.Destination,
+            words.Where(IsTag).Select(word => word[1..]).Distinct(StringComparer.Ordinal), patterns.OfType<ApplyToPattern>());
+    }
+
+    // Other words make it a person's sentence, unless a tag in it loads the page.
+    private static bool HasTags(string[] words)
+        => words.Length > 0 && words.All(word => word[0] == '#') || words.Any(word => IsTag(word) && FrameworkDocumentMetadataTagGrammar.IsRequired(word[1..]));
+
+    private static bool IsTag(string word) => word[0] == '#' && FrameworkDocumentMetadataTagGrammar.IsValid(word[1..]);
+
+    // Without backticks, only something that looks like a path is a pattern.
+    private static ApplyToPattern? ReadPattern(string text)
+    {
+        var pattern = text.Trim('`');
+        var looksLikePath = !pattern.Contains(' ') && pattern.AsSpan().IndexOfAny('/', '*', '.') >= 0;
+        return !pattern.Contains('`') && (pattern.Length < text.Length || looksLikePath) ? ApplyToPatternMatcher.Parse(pattern).Pattern : null;
+    }
+
+    private static string[] ReadWords(string text)
+        => text.Split([' ', ',', ';', '(', ')'], StringSplitOptions.RemoveEmptyEntries).Where(word => word.Trim('-', '–', '—', ':').Length > 0).ToArray();
+
+    private static bool TryParseRow(
         string line,
         [NotNullWhen(true)] out MarkdownEntryRow? row,
         [NotNullWhen(false)] out string? cause)
@@ -124,14 +167,24 @@ internal static class MarkdownEntryRowParser
 
         var label = new StringBuilder();
         var end = RowStart.Length;
-        for (; end < line.Length && line[end] is not (']' or '['); end++)
+        var nested = false;
+        for (var depth = 0; end < line.Length && (line[end] != ']' || depth > 0); end++)
         {
-            // MarkdownEntryRowFormatter escapes exactly these characters in a label.
-            if (line[end] == '\\' && end + 1 < line.Length && line[end + 1] is '\\' or '[' or ']') end++;
+            // Markdown lets a person escape any punctuation and nest brackets. MarkdownEntryRowFormatter escapes backslashes and brackets.
+            if (line[end] == '\\' && end + 1 < line.Length && char.IsAscii(line[end + 1]) && (char.IsPunctuation(line[end + 1]) || char.IsSymbol(line[end + 1]))) end++;
+            else if (line[end] == '[') depth++;
+            else if (line[end] == ']')
+            {
+                depth--;
+                nested |= line.AsSpan(end).StartsWith("](", StringComparison.Ordinal);
+            }
+
             label.Append(line[end]);
         }
 
+        // A label with a link or a picture of its own isn't a row's label.
         if (!line.AsSpan(end).StartsWith("](", StringComparison.Ordinal)
+            || nested
             || string.IsNullOrWhiteSpace(label.ToString())
             || label.ToString().Any(char.IsControl))
         {

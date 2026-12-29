@@ -180,7 +180,7 @@ public sealed class RouteRemoveOutsideReviewIntegrationTests
         var host = ordinaryCatalogue ? RouteRemoveOutsideWorkspace.DirectoryPath + "/reading.md" : fixture.Anchor;
         SeedAbsentLeaf(fixture, ignoredProse, ignoredPath: host);
         var authored = RouteRemoveOutsideWorkspace.Entry(RouteRemoveOutsideWorkspace.RemovedRow
-            + "- [Malformed survivor](keep.md) - #Fixture unsupported suffix\r\n");
+            + "- [Malformed survivor](keep.md) - #Fixture - applies to `../outside`\r\n");
         Assert.Equal(SourceGeneratedEntriesState.Unavailable, SourceGeneratedEntriesParser.Parse(new MarkdownDocumentParser().Parse(authored)).State);
         fixture.Inner.WriteText(host, authored);
         if (ordinaryCatalogue) fixture.Inner.WriteText(fixture.Anchor, RouteRemoveOutsideWorkspace.Entry(
@@ -204,7 +204,7 @@ public sealed class RouteRemoveOutsideReviewIntegrationTests
         SeedAbsentLeaf(fixture, false, [RouteRemoveOutsideWorkspace.DirectoryPath, "docs/other"]);
         fixture.Inner.WriteText(fixture.Anchor, RouteRemoveOutsideWorkspace.Entry(MarkdownEntriesSectionReader.EmptyEntry));
         fixture.Inner.WriteText("ordinary.md", "Ordinary source without Entries\n");
-        var malformed = RouteRemoveOutsideWorkspace.Entry("- [Other](missing.md) - #Fixture unsupported suffix");
+        var malformed = RouteRemoveOutsideWorkspace.Entry("- [Other](missing.md) - #Fixture - applies to `../outside`");
         fixture.Inner.WriteText(fixture.Layout.SourcePath("unrelated/_unrelated.md"), malformed);
         fixture.Inner.WriteText(WorkspaceRoutePath.CanonicalEntrypointPath("docs/other"), malformed);
         var before = fixture.Inner.SnapshotHashes();

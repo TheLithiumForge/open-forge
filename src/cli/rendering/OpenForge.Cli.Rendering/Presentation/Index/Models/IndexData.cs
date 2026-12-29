@@ -21,6 +21,10 @@ internal sealed record IndexData
     public IReadOnlyList<IndexDataLeftOutTags>? LeftOutTags { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<IndexDataFormerList>? FormerLists { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<IndexDataLostFromLine>? LostFromLines { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? LeftOutRepositories { get; init; }
     [JsonIgnore] internal IReadOnlyList<IndexDataRegion> TextRegions { get; init; } = [];
     [JsonIgnore] internal IndexRecovery Recovery { get; init; } = IndexRecovery.NotRequired;
     [JsonIgnore] public bool NothingWritten { get; init; }
@@ -35,10 +39,15 @@ internal sealed record IndexDataChange(string Path, int? Before, int? After)
     public IReadOnlyList<string>? Diff { get; init; }
 }
 internal sealed record IndexDataPath(string Path);
-internal sealed record IndexDataMetadata(string Path, IReadOnlyList<string> Fields, string? Description, IReadOnlyList<string>? Tags, string Outcome);
+internal sealed record IndexDataMetadata(string Path, IReadOnlyList<string> Fields, string? Description, IReadOnlyList<string>? Tags, string Outcome)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? ApplyTo { get; init; }
+}
 internal sealed record IndexDataEntrypoint(string Path, string Outcome);
 internal sealed record IndexDataLeftOutTags(string Path, IReadOnlyList<string> Tags);
 internal sealed record IndexDataFormerList(string Folder, string Listed);
+internal sealed record IndexDataLostFromLine(string Path, IReadOnlyList<string> Tags, IReadOnlyList<string> ApplyTo);
 internal sealed record IndexDataSource(string Id, string Path);
 internal sealed record IndexDataSelection(string Origin, string Scope, IReadOnlyList<IndexDataSource> Sources);
 internal sealed record IndexDataRegion(string Path, string Action, string Outcome)

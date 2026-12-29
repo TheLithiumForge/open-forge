@@ -415,7 +415,8 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         using var workspace = InstallOperationWorkspace.Create("install-category-preservation");
         const string path = ".agents/guidance/_guidance.md";
         const string overwritePath = ".agents/guidance/_guidance.overwrite.md";
-        const string authored = "# My notes\r\n\r\nKeep café and [guide](guide.md).\r\n";
+        const string authored = "# My notes\r\n\r\nKeep café and [guide](guide.md).\r\n\r\n## Entries\r\n\r\n- Nurse on call is Ann.\r\n"
+            + "- [First call Joe on 1234](guide.md)\r\n\r\nAlso page Sid even after 10.\r\n\r\n## Emergencies\r\n\r\nNotify the team.\r\n";
         const string previousOverwrite = "# Local exception\r\n\r\nThis exception stays last.\r\n";
         workspace.WriteText(path, authored);
         workspace.WriteText(".agents/guidance/guide.md", "# Guide\n\nMy guidance.\n");

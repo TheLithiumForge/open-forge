@@ -67,10 +67,10 @@ public sealed class MarkdownEntriesBlockTests
     }
 
     [Trait("Boundary", "Processing")]
-    [Theory(DisplayName = "Generated Entries rejects malformed ApplyTo suffixes"),
+    [Theory(DisplayName = "A line whose condition nobody can read is reported, because skipping it could unload a rule"),
         InlineData("- [C# rules](rules.md) - #Guide - applies to `../secret`"),
-        InlineData("- [C# rules](rules.md) - #Guide - applies to `**/*.cs, other.cs"),
-        InlineData("- [C# rules](rules.md) - #Guide - applies to `**/*.cs`, ")]
+        InlineData("- [Rules](rules/_rules.md) - #LoadNow - applies to `../secret`"),
+        InlineData("- [Rules](rules/_rules.md) #LoadNow applies to ")]
     [Trait("Feature", "source-catalogue"), Trait("Evidence", "Unit")]
     public void MalformedApplyToRowsAreUnavailable(string line)
     {
@@ -90,7 +90,10 @@ public sealed class MarkdownEntriesBlockTests
         InlineData("- [Wiki](https://wiki.example/x)"),
         InlineData("- [Wiki](https://wiki.example/x) - our wiki"),
         InlineData("- [Setup](#setup)"),
-        InlineData("- [Guide](guide.md): how to start")]
+        InlineData("- [Guide](guide.md): how to start"),
+        InlineData("- [Release](release.md) - ask in #releases before you ship"),
+        InlineData("- [Release](release.md) - see issue #42"),
+        InlineData("- [![icon](i.png) Docs](docs.md)")]
     [Trait("Feature", "source-catalogue"), Trait("Evidence", "Unit")]
     public void OwnLinesDeclareNothing(string line)
     {
@@ -106,17 +109,21 @@ public sealed class MarkdownEntriesBlockTests
     }
 
     [Trait("Boundary", "Processing")]
-    [Theory(DisplayName = "A row whose tags or conditions can't be read is reported, because skipping it could unload a rule"),
-        InlineData("- [Rules](rules/_rules.md) #LoadNow"),
-        InlineData("- [Rules [v2]](rules/_rules.md) - #LoadNow"),
-        InlineData("- [Rules](rules/_rules.md) - #LoadNow - applies to **/*.cs")]
+    [Theory(DisplayName = "A person's row doesn't have to be written exactly like a generated one"),
+        InlineData("- [Rules](rules/_rules.md) #LoadNow", "Rules", "LoadNow", ""),
+        InlineData("- [Rules](rules/_rules.md) - #LoadNow, #Team", "Rules", "LoadNow Team", ""),
+        InlineData("- [Rules [v2]](rules/_rules.md) - #LoadNow", "Rules [v2]", "LoadNow", ""),
+        InlineData("- [snake\\_case](rules/_rules.md) - #Guide", "snake_case", "Guide", ""),
+        InlineData("- [Rules](rules/_rules.md) - #LoadNow - applies to **/*.cs", "Rules", "LoadNow", "**/*.cs"),
+        InlineData("- [Rules](rules/_rules.md) - #Guide - applies to `**/*.cs, other.cs", "Rules", "Guide", "**/*.cs other.cs"),
+        InlineData("- [Rules](rules/_rules.md) #LoadNow - read before every release", "Rules: read before every release", "LoadNow", "")]
     [Trait("Feature", "source-catalogue"), Trait("Evidence", "Unit")]
-    public void BrokenRowsAreReported(string line)
+    public void LooseRowsAreRead(string line, string label, string tags, string applyTo)
     {
-        Assert.Equal(SourceGeneratedEntriesState.Unavailable,
-            SourceGeneratedEntriesParser.Parse(new MarkdownDocumentParser().Parse(LoaderContents(line))).State);
-        Assert.Equal(SourceLoaderEntriesParseState.Malformed,
-            SourceLoaderEntriesParser.Parse(DefaultWorkspaceLayout, LoaderContents(line)).State);
+        var entry = Assert.Single(SourceGeneratedEntriesParser.Parse(new MarkdownDocumentParser().Parse(LoaderContents(line))).Entries);
+
+        Assert.Equal((label, tags, applyTo), (entry.Description, string.Join(' ', entry.Tags), string.Join(' ', entry.ApplyTo.Select(pattern => pattern.Text))));
+        Assert.Equal(SourceLoaderEntriesParseState.Valid, SourceLoaderEntriesParser.Parse(DefaultWorkspaceLayout, LoaderContents(line)).State);
     }
 
     [Trait("Boundary", "Input")]

@@ -3,6 +3,7 @@ using System.Text;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
+using OpenForge.Cli.Core.Framework.Documents.Metadata;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Applicability.Models;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Completion;
 using OpenForge.Cli.Core.Framework.Documents.Shared.Entries;
@@ -62,7 +63,8 @@ internal sealed class GeneratedNavigationRegionPlanner
                 childProjection.ReadCause());
         }
 
-        var entryProjection = BuildEntries(request, input.Source, document.ReadValue(), childProjection.ReadValue());
+        var observedLoader = ReadObservedLoader(request, input.Source);
+        var entryProjection = BuildEntries(request, input.Source, observedLoader ?? document.ReadValue(), childProjection.ReadValue());
         if (!entryProjection.IsComplete)
         {
             return GeneratedNavigationRegion.Unavailable(
@@ -71,7 +73,7 @@ internal sealed class GeneratedNavigationRegionPlanner
                 entryProjection.ReadCause());
         }
 
-        return BuildRegion(request.Formation.Catalogue.Layout, input.Source, document.ReadValue(), entryProjection.ReadValue(), ReadObservedLoader(request, input.Source),
+        return BuildRegion(request.Formation.Catalogue.Layout, input.Source, document.ReadValue(), entryProjection.ReadValue(), observedLoader,
             request, append ? original : null);
     }
 
@@ -165,6 +167,7 @@ internal sealed class GeneratedNavigationRegionPlanner
             return GeneratedNavigationRegion.Available(source, entries, change) with
             {
                 AuthoredLinkCount = authoredLines.TakeWhile(line => line.Length > 0).Count(line => !MarkdownEntryRowParser.IsOwnText(line)),
+                AuthoredLines = authoredLines,
             };
         }
         catch (ArgumentException exception)
@@ -206,11 +209,9 @@ internal sealed class GeneratedNavigationRegionPlanner
             .ToArray();
     }
 
-    internal static bool IsRegionSource(SourceLogicalSource source)
-    {
-        return source.Base.Form == SourceDocumentForm.Loader
-            || SourceFormClassifier.IsEntrypoint(source.Base.Form);
-    }
+    internal static bool IsRegionSource(SourceLogicalSource source) => IsRegionForm(source.Base.Form);
+
+    internal static bool IsRegionForm(SourceDocumentForm form) => form == SourceDocumentForm.Loader || SourceFormClassifier.IsEntrypoint(form);
 
     private static GeneratedNavigationProjectionStage<IReadOnlyList<SourceLogicalSource>> ReadChildren(
         GeneratedNavigationProjectionRequest request,
@@ -271,6 +272,7 @@ internal sealed class GeneratedNavigationRegionPlanner
     {
         var projected = new List<GeneratedNavigationEntry>();
         var destinations = new HashSet<string>(StringComparer.Ordinal);
+        var listedRows = GeneratedNavigationListedRows.Read(request.Formation.Catalogue, parent, document);
         foreach (var child in children)
         {
             if (!TryReadDestination(request, parent, child, out var destination, out var cause))
@@ -287,9 +289,8 @@ internal sealed class GeneratedNavigationRegionPlanner
                     "Direct routed children produce a duplicate generated navigation destination.");
             }
 
-            var metadata = request.Formation.Catalogue.ShowsOnlyName(child)
-                ? SourceAuthoredMetadataFacts.Complete(FrameworkMetadataDescriptionDeriver.ReadFileName(child.Identity.CanonicalBasePath), [])
-                : request.FindMetadata(child);
+            var showsOnlyName = request.Formation.Catalogue.ShowsOnlyName(child);
+            var metadata = showsOnlyName ? SourceAuthoredMetadataFacts.WithoutValues(SourceAuthoredMetadataState.Missing) : request.FindMetadata(child);
             if (metadata is null || metadata.State == SourceAuthoredMetadataState.NotApplicable)
             {
                 return GeneratedNavigationProjectionStage<IReadOnlyList<GeneratedNavigationEntry>>.Unavailable(
@@ -297,6 +298,7 @@ internal sealed class GeneratedNavigationRegionPlanner
                     "Every direct routed child requires complete authored source metadata or eligible observed metadata.");
             }
 
+            var rows = listedRows[child.Identity.CanonicalBasePath].ToArray();
             var incomplete = metadata.State == SourceAuthoredMetadataState.Missing && !IsPartialMetadataSource(child.Base.Form);
             if (incomplete || metadata.State == SourceAuthoredMetadataState.Malformed || metadata.ApplyTo.State == ApplyToMetadataState.Invalid)
             {
@@ -308,45 +310,40 @@ internal sealed class GeneratedNavigationRegionPlanner
                 }
 
                 // A page whose metadata can't be read never stops the other rows. It keeps the row it has.
-                if (ReadListedEntry(document, child, destination) is { } listed) projected.Add(listed);
+                if ((GeneratedNavigationListedRows.Choose(rows, child) ?? rows.FirstOrDefault()) is { } kept) projected.Add(FormEntry(child, destination, kept.Description, kept.Tags, kept.ApplyTo));
                 continue;
             }
 
+            // The page's own description, tags and conditions win. What it doesn't say comes from the line that already lists it.
             var complete = metadata.State == SourceAuthoredMetadataState.Complete;
-            var description = MarkdownEntryRowFormatter.ToOneLine((complete ? metadata.Description : metadata.ObservedDescription) ?? string.Empty);
+            var listed = GeneratedNavigationListedRows.Choose(rows, child);
+            var description = MarkdownEntryRowFormatter.ToOneLine((metadata.IsDescriptionDerived ? null : metadata.ObservedDescription)
+                ?? listed?.Description ?? metadata.Description ?? string.Empty);
             if (description.Length == 0)
-                description = metadata.FrameworkMetadata?.HasUnusableField == true || request.Formation.Catalogue.IsLinked(child)
+                description = metadata.FrameworkMetadata?.HasUnusableField == true || showsOnlyName || request.Formation.Catalogue.IsLinked(child)
                     ? FrameworkMetadataDescriptionDeriver.ReadFileName(child.Identity.CanonicalBasePath) : child.Identity.AutomaticId;
-            var applyTo = metadata.ApplyTo.Patterns;
+            // Index never writes metadata into a README, so its line keeps saying what the README doesn't.
+            var open = !complete || child.Base.Form == SourceDocumentForm.ReadmeEntrypoint && metadata.FrameworkMetadata?.HasUnusableField != true;
+            var applyTo = !open || listed is null || metadata.ApplyTo.State != ApplyToMetadataState.Absent ? metadata.ApplyTo.Patterns : listed.ApplyTo;
             var tags = complete ? metadata.Tags : metadata.ObservedTags;
+            if (open && tags.Count == 0 && listed is not null) tags = listed.Tags;
             if (complete && child.Base.Form == SourceDocumentForm.Skill) tags = ["Skill"];
 
             // An existing primary Loader row needs tags. A protected catalogue without
-            // metadata cannot supply them, so keep its last valid declaration.
-            if ((request.AddMissingEntries || child.Base.Form == SourceDocumentForm.ReadmeEntrypoint)
-                && parent.Base.Form == SourceDocumentForm.Loader && tags.Count == 0
-                && ReadListedEntry(document, child, destination) is { Tags.Count: > 0 } existing)
+            // usable tags cannot supply them, so keep its last valid declaration.
+            if (request.AddMissingEntries && parent.Base.Form == SourceDocumentForm.Loader && tags.Count == 0 && listed is { Tags.Count: > 0 })
             {
-                projected.Add(existing);
+                projected.Add(FormEntry(child, destination, listed.Description, listed.Tags, listed.ApplyTo));
                 continue;
             }
             if (parent.Base.Form == SourceDocumentForm.Loader && tags.Count == 0) tags = [LoaderRowTag];
 
-            var label = MarkdownEntryRowFormatter.FormatLabel(description);
-            var tagsSuffix = tags.Count == 0
-                ? string.Empty
-                : $" - {string.Join(' ', tags.Select(tag => $"#{tag}"))}";
-            var line = $"- [{label}]({destination}){tagsSuffix}"
-                + MarkdownEntryRowFormatter.FormatApplyToSuffix(applyTo);
-            projected.Add(new GeneratedNavigationEntry(
-                source: child,
-                description: description,
-                destination: destination,
-                tags: tags,
-                line: line)
+            projected.Add(FormEntry(child, destination, description, tags, applyTo) with
             {
-                ApplyTo = applyTo,
+                ListedAs = listed?.Description,
                 UnusableTags = metadata.FrameworkMetadata?.UnusableTags ?? [],
+                LostTags = [.. rows.SelectMany(row => row.Tags).Where(FrameworkDocumentMetadataTagGrammar.IsRequired).Distinct(StringComparer.Ordinal).Except(tags, StringComparer.Ordinal)],
+                LostApplyTo = applyTo.Count > 0 ? [] : [.. rows.SelectMany(row => row.ApplyTo).Select(pattern => pattern.Text).Distinct(StringComparer.Ordinal)],
             });
         }
 
@@ -357,16 +354,15 @@ internal sealed class GeneratedNavigationRegionPlanner
         return GeneratedNavigationProjectionStage<IReadOnlyList<GeneratedNavigationEntry>>.Complete(entries);
     }
 
-    private static GeneratedNavigationEntry? ReadListedEntry(
-        MarkdownDocumentFacts document, SourceLogicalSource child, string destination)
+    private static GeneratedNavigationEntry FormEntry(
+        SourceLogicalSource child, string destination, string description, IReadOnlyList<string> tags, IReadOnlyList<ApplyToPattern> applyTo)
     {
-        if (document.GeneratedRegion.EntriesBlock is not { Exists: true } block) return null;
-        foreach (var line in ReadLines(document, block))
+        var tagsSuffix = tags.Count == 0 ? string.Empty : $" - {string.Join(' ', tags.Select(tag => $"#{tag}"))}";
+        return new GeneratedNavigationEntry(child, description, destination, tags,
+            line: $"- [{MarkdownEntryRowFormatter.FormatLabel(description)}]({destination}){tagsSuffix}{MarkdownEntryRowFormatter.FormatApplyToSuffix(applyTo)}")
         {
-            if (MarkdownEntryRowParser.TryParse(line, out var row, out _) && row.Destination == destination)
-                return new GeneratedNavigationEntry(child, row.Description, destination, row.Tags, line) { ApplyTo = row.ApplyTo };
-        }
-        return null;
+            ApplyTo = applyTo,
+        };
     }
 
     private static bool IsPartialMetadataSource(SourceDocumentForm form)
@@ -462,12 +458,9 @@ internal sealed class GeneratedNavigationRegionPlanner
         if (document.GeneratedRegion.EntriesBlock is not { Exists: true } block
             || block.Span.End == document.Source.Length
             || document.Source[block.Span.End] is not (' ' or '\t')) return authoredLines;
-        var firstLine = ReadLines(document, block)[^1];
+        var firstLine = GeneratedNavigationListedRows.ReadLines(document, block)[^1];
         return authoredLines.LastOrDefault() == firstLine ? authoredLines : [.. authoredLines, string.Empty, firstLine];
     }
-
-    private static string[] ReadLines(MarkdownDocumentFacts document, MarkdownEntriesBlock block)
-        => document.Source[block.Span.Start..block.Span.End].Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
 
     // Every line a person wrote stays as written, after the generated rows and in its original order.
     private static IReadOnlyList<string> ReadAuthoredLines(
@@ -484,11 +477,11 @@ internal sealed class GeneratedNavigationRegionPlanner
         }
 
         var authored = new List<string>();
-        var generatedPaths = entries.Select(entry => entry.CanonicalPath).ToHashSet(StringComparer.Ordinal);
+        var generated = entries.ToDictionary(entry => entry.CanonicalPath, StringComparer.Ordinal);
         var aliases = request?.Formation.Catalogue.Aliases ?? new Dictionary<string, string>(StringComparer.Ordinal);
         var outside = SourceLogicalPath.IsOutsideSource(layout, source.Base.CanonicalPath);
         var isLoader = source.Base.Form == SourceDocumentForm.Loader;
-        foreach (var line in ReadLines(document, block))
+        foreach (var line in GeneratedNavigationListedRows.ReadLines(document, block))
         {
             if (string.IsNullOrWhiteSpace(line) || line == MarkdownEntriesSectionReader.EmptyEntry
                 || MarkdownEntriesSectionReader.IsRetiredGuard(line)) continue;
@@ -502,15 +495,18 @@ internal sealed class GeneratedNavigationRegionPlanner
             // child, directly or through a proven physical alias, is that child's generated row.
             // Every other row there, including a link that leaves the folder, is authored.
             // The same goes anywhere for a row that can't be read.
-            if (!MarkdownEntryRowParser.TryParse(line, out var row, out _) || outside)
+            var readable = MarkdownEntryRowParser.TryParse(line, out var row, out _);
+            var page = ReadGeneratedRow(row?.Destination ?? MarkdownEntryRowParser.ReadDestination(line));
+            // One line becomes the row of its page. Another plain link to that page, with a label of its own, stays.
+            var second = page?.ListedAs is { } label && row is { Tags.Count: 0, ApplyTo.Count: 0 }
+                && row.Description != label && row.Description != page.Description && row.Description != page.Source.Identity.AutomaticId;
+            if (second || page is null && (!readable || outside))
             {
-                if (!ReachesGeneratedRow(row?.Destination ?? MarkdownEntryRowParser.ReadDestination(line)))
-                {
-                    authored.Add(line);
-                }
-
+                authored.Add(line);
                 continue;
             }
+
+            if (row is null || outside) continue;
 
             var path = isLoader
                 ? SourceGeneratedDestinationResolver.Resolve(roots, source.Identity.CanonicalBasePath, true, row.Destination)
@@ -520,7 +516,7 @@ internal sealed class GeneratedNavigationRegionPlanner
             // Structural topology does not generate them or acquire their metadata.
             // Generated rows only point to Markdown files, so any other link is authored too.
             if (!SourceGeneratedDestinationResolver.IsMarkdown(row.Destination)
-                || path is not null && !generatedPaths.Contains(path) && RetainNestedCatalogue(roots, path, request)
+                || path is not null && !generated.ContainsKey(path) && RetainNestedCatalogue(roots, path, request)
                 || SourceGeneratedDestinationResolver.IsAuthoredLink(row.Destination)
                 && (roots.IsDefault || !isLoader || path is null))
             {
@@ -530,10 +526,10 @@ internal sealed class GeneratedNavigationRegionPlanner
 
         return authored;
 
-        bool ReachesGeneratedRow(string? destination)
+        GeneratedNavigationEntry? ReadGeneratedRow(string? destination)
             => destination is not null
                 && SourceGeneratedDestinationResolver.Resolve(layout, source.Base.CanonicalPath, isLoader, destination) is { } reached
-                && generatedPaths.Contains(aliases.GetValueOrDefault(reached) ?? reached);
+                ? generated.GetValueOrDefault(aliases.GetValueOrDefault(reached) ?? reached) : null;
     }
 
     private static bool RetainNestedCatalogue(SourceContentRoots roots, string path, GeneratedNavigationProjectionRequest? request)

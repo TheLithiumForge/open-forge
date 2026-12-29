@@ -61,9 +61,7 @@ internal sealed record InstallWorkspaceAdoptionDocumentInput
 
     public required IReadOnlyDictionary<string, byte[]> ObservedBytes { get; init; }
 
-    public required IReadOnlyDictionary<string, byte[]> PreservedEntrypointBytes { get; init; }
-
-    public required IReadOnlyDictionary<string, byte[]> ExistingOverwriteBytes { get; init; }
+    public required IReadOnlyCollection<string> PreservedEntrypointPaths { get; init; }
 }
 
 internal sealed record InstallWorkspaceAdoptionDocumentPlan

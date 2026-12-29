@@ -55,6 +55,7 @@ internal sealed class SourceAuthoredMetadataParser
         {
             ApplyTo = facts.ApplyTo,
             FrameworkMetadata = facts.FrameworkMetadata,
+            IsDescriptionDerived = facts.ObservedDescription is null,
         };
     }
 
@@ -62,7 +63,12 @@ internal sealed class SourceAuthoredMetadataParser
     {
         if (facts is { State: SourceOpenForgeMetadataState.Missing, FrameworkMetadata.HasUnusableField: true }
             && (facts.ObservedDescription ?? FrameworkMetadataDescriptionDeriver.ReadHeading(document)) is { Length: > 0 } description)
-            return SourceAuthoredMetadataFacts.Complete(description, facts.ObservedTags) with { ApplyTo = facts.ApplyTo, FrameworkMetadata = facts.FrameworkMetadata };
+            return SourceAuthoredMetadataFacts.Complete(description, facts.ObservedTags) with
+            {
+                ApplyTo = facts.ApplyTo,
+                FrameworkMetadata = facts.FrameworkMetadata,
+                IsDescriptionDerived = facts.ObservedDescription is null,
+            };
         return facts.State switch
         {
             SourceOpenForgeMetadataState.Complete => SourceAuthoredMetadataFacts.Complete(

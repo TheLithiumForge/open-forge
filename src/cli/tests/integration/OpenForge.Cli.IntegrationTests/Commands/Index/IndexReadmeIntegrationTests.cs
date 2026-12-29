@@ -50,7 +50,7 @@ public sealed class IndexReadmeIntegrationTests
         var update = await CliHostCapture.RunAsync([PublishedTokens.Route.Command, PublishedTokens.RouteUpdate.Command,
             SourceWorkspaceRelativePath.LiteralReferencePrefix + Root, PublishedTokens.RouteUpdate.Description, "Other title"], site.Files.Path);
         Assert.NotEqual(0, update.ExitCode);
-        Assert.Contains("Edit the heading or add frontmatter", update.Error + update.Output, StringComparison.Ordinal);
+        Assert.Contains("Change its line in the list that shows it, or add frontmatter yourself.", update.Error + update.Output, StringComparison.Ordinal);
         var removal = await CliHostCapture.RunAsync([PublishedTokens.Route.Command, PublishedTokens.RouteRemove.Command,
             SourceWorkspaceRelativePath.LiteralReferencePrefix + Nested, PublishedTokens.RouteRemove.DryRun], site.Files.Path);
         Assert.Equal(5, removal.ExitCode);
@@ -268,6 +268,49 @@ public sealed class IndexReadmeIntegrationTests
         await Execute(site, "index");
         await Execute(site, "doctor");
         Assert.Contains("(README.md)", File.ReadAllText(site.Combine(named)), StringComparison.Ordinal);
+    }
+
+    [Theory(DisplayName = "A person's own list in a README or index page keeps its lines and loads the same after index")]
+    [InlineData("README.md"), InlineData("index.md")]
+    public async Task OwnList(string name)
+    {
+        using var site = InstallOperationWorkspace.Create("own-readme-list");
+        var list = "docs/" + name;
+        string[] own =
+        [
+            "- [Always test the release](release.md) - #LoadNow",
+            "- [Who does what](teams/README.md) - #LoadNow - applies to `src/**`",
+            "- [Ask Mia before you call](shared.md) - #LoadNow",
+            "- [Plan](plan.txt) - #LoadNow",
+            "- [Manual](manual.pdf)",
+            "- [Contact](teams/README.md#contact)",
+            "- Nurse on call is Ann.",
+        ];
+        site.WriteText(list, "# Handbook\n\n## Entries\n\n" + string.Join('\n', own) + "\n");
+        site.WriteText("docs/release.md", "# Release\n\nMARKER release\n");
+        site.WriteText("docs/teams/README.md", "# Teams\n\nMARKER teams\n\n## Contact\n");
+        site.WriteText("docs/teams/design.md", "# Design\n");
+        site.WriteText("docs/plan.txt", "MARKER plan\n");
+        site.WriteText("docs/manual.pdf", "%PDF\0");
+        site.WriteText("packages/shared.md", "---\ndescription: Private words\n---\nMARKER shared\n");
+        File.CreateSymbolicLink(site.Combine("docs/shared.md"), Path.Combine("..", "packages", "shared.md"));
+        await Execute(site, "install", "--automatic");
+        await Execute(site, "route", "include", "docs");
+        var before = await Loaded();
+        Assert.Equal(["plan", "release", "shared", "teams"], before);
+
+        await Execute(site, "index");
+        Assert.Equal(before, await Loaded());
+        Assert.Equal(own.Order(StringComparer.Ordinal), File.ReadAllLines(site.Combine(list)).Where(line => line.StartsWith("- ", StringComparison.Ordinal)).Order(StringComparer.Ordinal));
+        Assert.StartsWith("# Teams\n\nMARKER teams\n\n## Contact\n", File.ReadAllText(site.Combine("docs/teams/README.md")), StringComparison.Ordinal);
+        foreach (var command in new[] { "index", "doctor", "status" }) await Execute(site, command);
+        File.Delete(site.Combine("docs/shared.md"));
+
+        async Task<string[]> Loaded()
+        {
+            var context = await CliHostCapture.RunAsync(["context", "./" + list, "--for", "src/app.cs"], site.PhysicalPath);
+            return [.. context.Output.Split('\n').Where(line => line.StartsWith("MARKER ", StringComparison.Ordinal)).Select(line => line[7..].TrimEnd('\r')).Order(StringComparer.Ordinal)];
+        }
     }
 
     [Theory(DisplayName = "A list never says anything about a private file behind a link")]

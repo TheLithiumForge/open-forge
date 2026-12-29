@@ -190,6 +190,6 @@ internal sealed class SourceIncludedEntryReader
                 aliases[alias] = firstPath;
             if (alias == aliases[alias]) aliases.Remove(alias);
         }
-        return new SourceCatalogue(catalogue.Layout, catalogue.Candidates, retainedSources, catalogue.Issues, catalogue.IsCancelled, aliases, retainedRows);
+        return new SourceCatalogue(catalogue.Layout, catalogue.Candidates, retainedSources, catalogue.Issues, catalogue.IsCancelled, aliases, retainedRows) { Repositories = catalogue.Repositories };
     }
 }
