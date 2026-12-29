@@ -53,11 +53,11 @@ Removes Open Forge frontmatter keys and keeps every other key and the body bytes
 - Without an `open-forge:` key, the part removes the root `description`, `tags`, `responsibility` and `applyTo` keys.
 - A native `SKILL.md` keeps its Skill keys, such as `name` and `description`. Only `open-forge:`, `applyTo`, `tags` and `responsibility` go.
 
-Removal takes whole lines, from the key's line to the last line of its value. A comment between a removed list and the next key stays. When no keys remain, the part removes the whole frontmatter block, its delimiters and the line ending after the closing `---`, so the file starts with the first body byte. Comments inside a frontmatter block without keys go with it. If the closing `---` is missing, the YAML is malformed, `open-forge` appears twice or a removable key shares a line with a kept one, the part keeps this document's frontmatter, reports `<command>.frontmatter-kept` and continues.
+Removal takes whole lines, from the key's line to the last line of its value. A comment between a removed list and the next key stays. When no keys remain, the part removes the whole frontmatter block: its delimiters, the line ending after the closing `---` and one empty line right below it. `index` puts that empty line there when it adds a block, so a page that had no frontmatter before `index` completed it gets its exact bytes back. Comments inside a frontmatter block without keys go with it. If the closing `---` is missing, the YAML is malformed, `open-forge` appears twice or a removable key shares a line with a kept one, the part keeps this document's frontmatter, reports `<command>.frontmatter-kept` and continues.
 
 ### `frontmatter`
 
-If the opening block contains a YAML mapping, the part removes all its keys, both delimiters and the line ending after the closing `---`. The file then starts with the first body byte. If the closing line is missing or the text doesn't parse as a YAML mapping, the part keeps the text, reports `<command>.frontmatter-kept` and continues. A native `SKILL.md` keeps its Skill keys and loses only Open Forge's, exactly as with `metadata`, because the Skill format needs its frontmatter.
+If the opening block contains a YAML mapping, the part removes all its keys, both delimiters, the line ending after the closing `---` and one empty line right below it. If the closing line is missing or the text doesn't parse as a YAML mapping, the part keeps the text, reports `<command>.frontmatter-kept` and continues. A native `SKILL.md` keeps its Skill keys and loses only Open Forge's, exactly as with `metadata`, because the Skill format needs its frontmatter.
 
 ### `entrypoints`
 
@@ -194,6 +194,7 @@ Two exports of a routed workspace with scoped documents and scoped metadata have
 Where the harness's own stripping code disagrees with Open Forge's rules, this contract follows Open Forge:
 
 - `frontmatter.ts` serializes the remaining YAML again, which turns its line endings into LF and can change quoting. `metadata` keeps the remaining lines byte for byte.
+- `frontmatter.ts` keeps an empty line below the block it removes. `metadata` takes one along, because `index` puts one there.
 - `frontmatter.ts` reads only the `open-forge:` form. `metadata` also removes root-form keys and a root `applyTo`.
 - `frontmatter.ts` rejects duplicate keys and a sequence root. `metadata` removes only Open Forge keys, so it leaves such foreign YAML byte for byte. The harness also rejects malformed YAML, a missing closing `---` line and bytes that are not UTF-8. `metadata` leaves these documents as they are and reports them.
 - `plain-links.ts` matches links with a regular expression. It strips links inside code spans, turns an image `![alt](x.png)` into `!alt` and strips links to files that are not documents. It toggles fences on any line starting with three backticks or tildes, so a longer or mismatched fence ends a block early, and it treats indented code blocks and HTML blocks as text. It misses reference links, titles, angle-bracket destinations and labels that contain brackets. `links` reads links through the Markdown parser, so code stays code and only document links lose their targets.

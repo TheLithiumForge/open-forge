@@ -67,15 +67,16 @@ public sealed class ExportHarnessParityIntegrationTests
             ""), workspace.ReadExport(Note));
     }
 
-    [Theory(DisplayName = "Strip metadata keeps the exact UTF-8 body bytes from the eval harness cases"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
-    [InlineData("# Game\nFind the pairs.\n")]
-    [InlineData("\r\n# Café\r\nKeep these bytes.\r\n")]
-    [InlineData("# Cards\n🙂\n\n")]
-    [InlineData("# No final newline")]
-    public async Task MetadataKeepsTheBody(string body)
+    // The harness keeps an empty line below the block. Open Forge takes it along, because index puts it there.
+    [Theory(DisplayName = "Strip metadata keeps the exact UTF-8 body bytes from the eval harness cases, without the empty line below the block"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    [InlineData("", "# Game\nFind the pairs.\n")]
+    [InlineData("\r\n", "# Café\r\nKeep these bytes.\r\n")]
+    [InlineData("", "# Cards\n🙂\n\n")]
+    [InlineData("", "# No final newline")]
+    public async Task MetadataKeepsTheBody(string emptyLine, string body)
     {
         using var workspace = StripIntegrationWorkspace.Create("strip-metadata-body");
-        workspace.Write(Note, "---\nopen-forge:\n  description: Game requirements\n  tags: [LoadNow, Game]\n---\n" + body);
+        workspace.Write(Note, "---\nopen-forge:\n  description: Game requirements\n  tags: [LoadNow, Game]\n---\n" + emptyLine + body);
 
         var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Metadata]));
 

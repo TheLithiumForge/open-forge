@@ -56,8 +56,9 @@ internal static class StripDocumentShapes
             return StripEntrypointShape.Uncertain;
         }
 
+        // One edit that reaches the body takes the whole block, so it holds nothing but Open Forge's keys.
         var frontmatter = StripMetadataEdits.Read(document.Path, facts);
-        if (frontmatter.Edits is not [{ End: var end }] || end != bodyStart)
+        if (frontmatter.Edits is not [{ End: var end }] || end < bodyStart)
         {
             return StripEntrypointShape.Uncertain;
         }
