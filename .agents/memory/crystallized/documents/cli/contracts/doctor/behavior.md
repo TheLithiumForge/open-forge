@@ -269,7 +269,8 @@ description, tags and `applyTo` separately. Only suggest Index for an entry
 when the route and authored metadata are valid. A README catalogue can use its
 heading and have no tags. Missing frontmatter alone needs no repair, and neither
 does a README that starts with a logo or an HTML title instead of a level-1
-heading.
+heading. A private note needs no metadata at all: no list shows it, and Index
+leaves it alone.
 
 Compare generated regions only on the Loader and recognized entrypoints.
 Keep findings for malformed or unavailable hosts. Ordinary Markdown leaves
