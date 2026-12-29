@@ -272,6 +272,11 @@ Compare generated regions only on the Loader and recognized entrypoints.
 Keep findings for malformed or unavailable hosts. Ordinary Markdown leaves
 provide child metadata and reference facts without requiring a generated region.
 
+Take from the shared planner which lines are a person's own, and compare only the
+others. Index keeps a person's line, so a finding that sends them back to Index
+would never end. If the file such a line links to is missing, report a broken link.
+A list that Index keeps although one line can't be read is malformed. Name that line.
+
 Only Index handles generated drift. Route operations or manual decisions
 handle route authoring, topology, metadata and overwrite intent. Repair never
 takes on these findings, including missing or duplicate Entries headings.

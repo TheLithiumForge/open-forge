@@ -350,9 +350,9 @@ Each region records `source`, `action`, optional `beforeEntryCount`, optional
 A region with action `not-established` has no counts or change and outcome
 `not-established`; `unchanged` has both counts, no change, and
 `already-current`; `update` has a non-null expected count and a change. Its
-before count is the sole generated-Entries parser's count when the entire
-bounded interior parses, and is null for a valid replaceable but unparseable
-interior; human output renders that fact as `unknown`, never `0`. Dry-run updates are
+before count is the number of lines with a link, including one that can't be read.
+It is null when there was no section to count; human output renders that as
+`unknown`, never `0`. Dry-run updates are
 `not-requested`; an apply stopped before a target is `not-started`; known applied
 but unverified is `applied`; known applied and verified is `verified`; and
 unprovable disposition is `unknown`. Counts are exactly `regions`, `updates`,

@@ -20,7 +20,7 @@ public sealed class RouteUpdateOutsideRowPolicyIntegrationTests
     private const string Rows = $"- [First independent label]({TargetDestination}) - #{SourceLoadingClosureResolver.LoadNowTag} #Fixture - applies to `src/**`\n"
         + $"- [Foreign independent label]({ForeignDestination}) - #Fixture - applies to `docs/**`\n"
         + $"- [Second independent label]({SourceWorkspaceRelativePath.LiteralReferencePrefix}{TargetDestination}) - #{SourceLoadingClosureResolver.KeepInMindTag} #Fixture - applies to `tests/**`";
-    private const string MalformedRow = "- [Keep this label](note.md) - Independent row policy - #Fixture";
+    private const string MalformedRow = "- [Keep this label](note.md) - #Fixture - applies to `../outside`";
 
     [Theory(DisplayName = "Outside Update rebuilds repeated target rows from metadata, keeps leaving rows and leaves foreign inputs unchanged")]
     [InlineData(WorkspaceLayout.DefaultMainRoot, null, true), InlineData(WorkspaceLayout.DefaultMainRoot, null, false)]

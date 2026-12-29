@@ -84,46 +84,17 @@ internal static class DoctorResultBuilder
     private static RouteDoctorView RouteInputs(DoctorObservation observation,
         out IReadOnlySet<LocalReferenceObservation> retainedAuthoredMissingTargets)
     {
-        var missing = new HashSet<LocalReferenceObservation>(ReferenceEqualityComparer.Instance);
-        retainedAuthoredMissingTargets = missing;
-        if (observation.OutsideRoutes is not { Inspection: { } inspection } outside) return observation.Routes;
-        var rows = outside.Routes.Where(route => route.Directory.State == WorkspaceOutsideRouteReadState.Available)
-            .SelectMany(route => route.Rows.Where(row => row.ParentPath.StartsWith(route.Directory.Descriptor.DirectoryPath + "/", StringComparison.Ordinal)))
-            .ToLookup(row => row.ParentPath, StringComparer.Ordinal);
-        var navigation = observation.Routes.GeneratedNavigation.Select(target =>
-        {
-            if (target.State is not (OperationalGeneratedNavigationState.Current or OperationalGeneratedNavigationState.Changed)
-                || !rows.Contains(target.Path)) return target;
-            var host = inspection.Sources.SingleOrDefault(source => source.Source.Base.CanonicalPath == target.Path);
-            if (host?.Layers[0].Text is not { } text) return target;
-            var locations = new Utf8SourceMap(text);
-            var comparisons = target.Content.EntryComparisons.Where(comparison =>
-            {
-                if (comparison.Kind != RouteGeneratedEntryComparisonKind.Extra) return true;
-                var row = rows[target.Path].FirstOrDefault(row => row.Entry.Destination == comparison.Actual
-                    && target.Content.CurrentEntries.Entries.Any(entry => entry.Destination == row.Entry.Destination
-                        && entry.Span.Start == row.Entry.Span.Start && entry.Span.Length == row.Entry.Span.Length)
-                    && locations.Map(row.Entry.Span.Start, row.Entry.Span.Length) is { } location
-                    && comparison.Location is { } observed && observed.Line == location.Line && observed.Column == location.Column);
-                if (row is null) return true;
-                if (row.PhysicalState is PhysicalPathState.Contained or PhysicalPathState.Missing && row.AliasOf is null
-                    && locations.Map(row.Entry.Span.Start, row.Entry.Span.Length) is { } rowLocation)
-                    foreach (var reference in observation.LocalReferences.References.Where(reference =>
-                        reference.SourcePath == target.Path && reference.Destination == row.Entry.Destination
-                        && reference.Facts.Target.Resolution == SourceLinkTargetResolution.Missing
-                        && reference.Location is { } occurrence && occurrence.ByteOffset >= rowLocation.ByteOffset
-                        && occurrence.ByteOffset + occurrence.ByteLength <= rowLocation.ByteOffset + rowLocation.ByteLength))
-                        missing.Add(reference);
-                return false;
-            }).ToArray();
-            if (comparisons.Length == target.Content.EntryComparisons.Count) return target;
-            return DoctorGeneratedNavigationTargetObservation.Available(target.Path, target.State,
-                target.Content with { EntryComparisons = comparisons });
-        }).ToArray();
+        // A line that stays as the person wrote it can lead to a missing file. That's a broken link, and no row that Index updates.
+        var lists = observation.Routes.GeneratedNavigation.Where(target => target.Path != observation.Routes.Catalogue?.Layout.LoaderPath)
+            .ToDictionary(target => target.Path, target => target.Content.AuthoredLines, StringComparer.Ordinal);
+        retainedAuthoredMissingTargets = observation.LocalReferences.References.Where(reference =>
+            reference.Facts.Target.Resolution == SourceLinkTargetResolution.Missing && reference.Location is { } place
+            && lists.TryGetValue(reference.SourcePath, out var lines) && lines.Any(line => place.ByteOffset >= line.ByteOffset
+                && place.ByteOffset + place.ByteLength <= line.ByteOffset + line.ByteLength)).ToHashSet<LocalReferenceObservation>(ReferenceEqualityComparer.Instance);
+        if (observation.OutsideRoutes is not { Inspection: not null } outside) return observation.Routes;
         var admitted = ReadOutsideStructure(observation, outside);
         return observation.Routes with
         {
-            GeneratedNavigation = navigation,
             Shape = observation.Routes.Shape.Where(shape =>
                 shape.Kind is not (RouteShapeObservationKind.Detached or RouteShapeObservationKind.Unreachable)
                 || !admitted.Contains(shape.Path)).ToArray(),

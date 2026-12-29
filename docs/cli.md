@@ -1231,7 +1231,7 @@ subtrees. This updates navigation without changing runtime loading or
 activating a Skill. Selecting a native `SKILL.md` alone still selects only its
 exposing parent.
 
-Under `## Entries`, Index writes its own rows first and keeps your other lines after them, such as a plain list or links to other places. A description becomes one line, whatever it contains.
+Under `## Entries`, Index writes its own rows first and keeps your other lines after them, such as a plain list, links to other places or to a heading. A description becomes one line, whatever it contains.
 
 If you already listed a page yourself, that line stays. For example, `- [Always test the release](release.md) - #LoadNow` for a page without metadata gives the page that description and that tag, so the rule still loads. A page with its own description and tags wins over the line. If that takes `#LoadNow`, `#KeepInMind` or an `applyTo` away, Index says so and names what to add to the page.
 

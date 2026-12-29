@@ -92,7 +92,9 @@ directly or through a proven physical alias, is that child's generated row.
 Links that leave the folder, links to deeper descendants and stale targets
 stay authored and retain their bytes.
 
-For a page without a description or tags, the
+The region planner decides alone whether a line is a person's own, and returns
+those lines with the region. Writing keeps them, and Doctor leaves them out of its
+comparison, so both always agree. For a page without a description or tags, the
 planner takes them from the row that already lists it. A completion in the same
 plan writes the same values into the page.
 

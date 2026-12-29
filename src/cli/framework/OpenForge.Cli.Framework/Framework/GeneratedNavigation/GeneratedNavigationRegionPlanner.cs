@@ -163,6 +163,7 @@ internal sealed class GeneratedNavigationRegionPlanner
             return GeneratedNavigationRegion.Available(source, entries, change) with
             {
                 AuthoredLinkCount = authoredLines.TakeWhile(line => line.Length > 0).Count(line => !MarkdownEntryRowParser.IsOwnText(line)),
+                AuthoredLines = authoredLines,
             };
         }
         catch (ArgumentException exception)

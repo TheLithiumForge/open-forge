@@ -385,6 +385,19 @@ comments found there. Separate maintenance effects insert absent metadata,
 create missing entrypoints or rename a proven old navigation file. Missing or stale route rows inside an established body
 are replaced with the expected entries. Lines a person wrote stay after them.
 
+These lines are a person's own:
+
+- text without a link
+- a link to a web page, a heading, or a place outside the folder
+- a link with a title or a heading, such as `[Steps](guide.md#steps)`
+- a link with other words after it, such as `[Release](release.md) - ask Ann first`
+- a second line for a page that already has a row
+
+A row doesn't have to look exactly like a generated one. A missing dash, commas
+between tags or a condition without backticks are read as they are meant. Only a
+condition that nobody can read, such as `../secret`, makes the list unreadable.
+Index keeps such a line, and Doctor names it.
+
 ### What a line already says
 
 When Index completes a page without a description or tags, it takes them from the

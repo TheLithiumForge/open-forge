@@ -232,14 +232,14 @@ public sealed class IndexProjectionBuilderTests
             parser.Parse(OpenForgeDocumentSeed.GeneratedEntries("- none - No entries - #Empty")));
         var unparseable = IndexProjectionRegionInput.FromDocument(
             source,
-            parser.Parse(OpenForgeDocumentSeed.GeneratedEntries("- [Broken row](stale.md) #Old")));
+            parser.Parse(OpenForgeDocumentSeed.GeneratedEntries("- [Alpha](alpha.md) - #Docs\n- [Broken row](stale.md) - #Old - applies to `../secret`")));
         var missing = IndexProjectionRegionInput.FromDocument(
             source,
             parser.Parse("# Root\n"));
 
         Assert.Equal(2, complete.BeforeEntryCount);
         Assert.Equal(0, empty.BeforeEntryCount);
-        Assert.Null(unparseable.BeforeEntryCount);
+        Assert.Equal(2, unparseable.BeforeEntryCount);
         Assert.Null(missing.BeforeEntryCount);
     }
 

@@ -20,6 +20,8 @@ public sealed class IndexOwnListIntegrationTests
         ];
         string[] own =
         [
+            "- [How to set up](setup.md)",
+            "- [Ship](release.md) - ask in #releases first",
             "- Nurse on call is Ann.",
         ];
         site.WriteText(List, "# Local rules\n\n## Entries\n\n" + string.Join('\n', [.. rows, .. own]) + "\n");
@@ -87,6 +89,56 @@ public sealed class IndexOwnListIntegrationTests
         Assert.DoesNotContain("docs/plain.md  its line", index, StringComparison.Ordinal);
         Assert.Contains("- [Page release](release.md) - #Docs", File.ReadAllText(site.Combine(List)), StringComparison.Ordinal);
         Assert.DoesNotContain("its line", await Execute(site, "index"), StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "Index keeps a line whose condition nobody can read, and Doctor names it")]
+    public async Task UnreadableConditionIsNamed()
+    {
+        using var site = InstallOperationWorkspace.Create("own-list-unreadable");
+        const string line = "- [Old wiki](../wiki/notes.md) - #LoadNow - applies to `../secret`";
+        site.WriteText(List, "# Local rules\n\n## Entries\n\n" + line + "\n");
+        site.WriteText("wiki/notes.md", "# Notes\n");
+        site.WriteText("docs/setup.md", "# Setup\n");
+        await Execute(site, "install", "--automatic");
+        await Execute(site, "route", "include", "docs");
+        for (var run = 0; run < 2; run++) await Execute(site, "index");
+        Assert.Contains(line, File.ReadAllLines(site.Combine(List)));
+        var doctor = await CliHostCapture.RunAsync(["doctor"], site.PhysicalPath);
+        Assert.Equal(2, doctor.ExitCode);
+        Assert.Contains("docs/_docs.md has a line under Entries that can't be read, so nothing in that list loads by itself.", doctor.Output, StringComparison.Ordinal);
+        Assert.Contains(line, doctor.Output, StringComparison.Ordinal);
+    }
+
+    [Theory(DisplayName = "Index and Doctor agree about links that aren't a plain page")]
+    [InlineData(List), InlineData(".agents/guidance/_guidance.md")]
+    public async Task OwnLinksAreNoRows(string list)
+    {
+        using var site = InstallOperationWorkspace.Create("own-links");
+        var folder = list[..list.LastIndexOf('/')];
+        string[] own =
+        [
+            "- [Steps](guide.md#steps)",
+            "- [Today](guide.md \"Monday\")",
+            "- [Mail us](mailto:team@example.invalid)",
+            "- [Spaces](<my page.md>)",
+        ];
+        site.WriteText(folder + "/guide.md", "# Guide\n\n## Steps\n");
+        site.WriteText(folder + "/my page.md", "# Mine\n");
+        if (list == List) site.WriteText(list, "# Docs\n\n## Entries\n\n");
+        await Execute(site, "install", "--automatic");
+        if (list == List) await Execute(site, "route", "include", "docs");
+        site.ReplaceInstalledText(list, File.ReadAllText(site.Combine(list)).ReplaceLineEndings("\n")
+            .Replace("## Entries\n\n", "## Entries\n\n" + string.Join('\n', own) + "\n", StringComparison.Ordinal));
+
+        await Execute(site, "index");
+        await Execute(site, "doctor");
+        Assert.Contains("Nothing to do.", await Execute(site, "index"), StringComparison.Ordinal);
+        Assert.All(own, line => Assert.Contains(line, File.ReadAllLines(site.Combine(list))));
+
+        File.Delete(site.Combine(folder + "/guide.md"));
+        var doctor = await CliHostCapture.RunAsync(["doctor"], site.PhysicalPath);
+        Assert.Contains("Broken link", doctor.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("Entry has no file", doctor.Output, StringComparison.Ordinal);
     }
 
     private static async Task<string> Execute(InstallOperationWorkspace site, params string[] arguments)
