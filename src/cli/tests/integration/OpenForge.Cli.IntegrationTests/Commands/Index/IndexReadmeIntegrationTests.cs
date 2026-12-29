@@ -177,6 +177,23 @@ public sealed class IndexReadmeIntegrationTests
         }
     }
 
+    [Fact(DisplayName = "A deleted list comes back with the next index")]
+    public async Task DeletedList()
+    {
+        using var site = InstallOperationWorkspace.Create("deleted-list");
+        site.WriteText("docs/page.md", "# Page\n");
+        await Execute(site, "install", "--automatic");
+        await Execute(site, "route", "include", "docs");
+        await Execute(site, "index");
+        var catalogue = site.Combine("docs/_docs.md");
+        var listed = File.ReadAllText(catalogue);
+        File.Delete(catalogue);
+        await Execute(site, "index");
+        Assert.Equal(listed, File.ReadAllText(catalogue));
+        await Execute(site, "doctor");
+        File.Delete(catalogue);
+    }
+
     [Fact(DisplayName = "Index says when the loader still names an earlier list, and Include moves the row along")]
     public async Task FolderGetsAnotherList()
     {
