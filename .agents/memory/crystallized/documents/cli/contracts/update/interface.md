@@ -265,7 +265,9 @@ retained. A refreshed section in an existing file says what changed instead.
 
 Dry-run rows use the preview form, such as `would be replaced`,
 `Entries would be updated` and `ownership record would be updated`. Each
-section edit appears once. Replacement counts include only planned
+section edit appears once. If Update replaces text outside the `Entries` section
+of a catalogue, the row says `replaced`, even when its `Entries` change too.
+Replacement counts include only planned
 replacements in a preview and verified replacements after application.
 When a recovery bundle is retained, every detail level says
 `Previous content is in the recovery bundle at <actual path>.`
