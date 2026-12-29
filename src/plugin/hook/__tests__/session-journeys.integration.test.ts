@@ -123,6 +123,20 @@ journey("files read together bring their rule once, and later files don't bring 
   assert.equal(session.read(shop, join(shop, "src/c.ts")), "");
 });
 
+journey("a README that the agent read first doesn't cost it the rules for a file, not even one that Git ignores", (session) => {
+  const shop = session.workspace("shop", {
+    ".agents/open-forge.json": JSON.stringify({ outsideRoutes: ["docs"] }),
+    "docs/README.md": "# Handbook\n",
+    "docs/ignored/README.md": "# Drafts\n",
+  });
+  session.start(shop);
+  session.read(shop, join(shop, "docs/README.md"), join(shop, "docs/ignored/README.md"));
+  const rules = session.read(shop, join(shop, "src/a.ts"));
+  assert.equal(count(rules, typescriptRule), 1);
+  assert.equal(count(rules, "# Handbook"), 0);
+  assert.equal(session.read(shop, join(shop, "src/b.ts")), "");
+});
+
 journey("a second worktree with the same rules costs one line, and one with a changed rule brings only that", (session) => {
   const shop = session.workspace("shop");
   const feature = session.workspace("feature");
