@@ -115,6 +115,7 @@ Both commands use the shared schema-3 report with the command's own name. The JS
 | `destination` | `export` only: the destination folder's full path                                                                  |
 | `plan`        | Ordered entries with `action`, `path`, optional `to`, `reason`, `parts`, `before` and `after` hashes and `outcome` |
 | `kept`        | Paths left in place with their reason                                                                              |
+| `ownFiles`    | How many of the user's own files stay in the folders Open Forge works in                                           |
 | `collisions`  | Flatten destinations with their source paths                                                                       |
 | `verified`    | Whether every applied effect verified                                                                              |
 
@@ -124,11 +125,13 @@ Both commands use the shared schema-3 report with the command's own name. The JS
 
 Text output shows the plan at three levels:
 
-- `minimal`, the default, counts the untouched files Open Forge installed and the folders left empty in one line. Every other change has its own line. A kept item follows with its reason, then what the user can do about it, then one line for each opening block, document, comment or link that was skipped.
-- `standard` lists every entry.
+- `minimal`, the default, counts the untouched files Open Forge installed and the folders left empty in one line. Every other change has its own line. One line then counts the user's own files that stay, by folder. A kept item follows with its reason, then what the user can do about it, then one line for each opening block, document, comment or link that was skipped.
+- `standard` lists every entry and each of the user's own files that stay.
 - `full` adds the SHA-256 hashes and lists the information findings. An explicit severity filter controls which findings appear.
 
-An export says `leave out` where uninstall says `delete`. A file that goes only because `--remove-edited` names it says so. Counts use singular labels for one, such as `1 file moved`. A run that stopped gives no counts.
+The user's own files are the ones Open Forge didn't install, below the main root, the native Skills folder and each registered outside route. Items in `kept` don't count, and a moved file counts at its new place. The line is absent when there are none.
+
+Text says in plain words why each change is in the plan. The `reason` and `parts` names are for JSON. An export says `leave out` where uninstall says `delete`, and a folder's line says `delete` too. A file that goes only because `--remove-edited` names it says so. Counts use singular labels for one, such as `1 file moved`. A run that stopped gives no counts.
 
 ### Kept Reasons
 

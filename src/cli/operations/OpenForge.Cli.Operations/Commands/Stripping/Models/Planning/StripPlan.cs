@@ -13,6 +13,9 @@ internal sealed record StripFileEffect(PlannedFileChange Change, FileStateSnapsh
 
 internal sealed record StripDirectoryEffect(FileExpectation Expectation, int Entry);
 
+/// <summary>The user's own files that stay in one folder Open Forge works in, by the path they have afterwards.</summary>
+internal sealed record StripOwnFiles(string Folder, ImmutableArray<string> Paths);
+
 internal sealed record StripPlan
 {
     public required StripRequest Request { get; init; }
@@ -27,6 +30,8 @@ internal sealed record StripPlan
     public required ImmutableArray<StripDirectoryEffect> Directories { get; init; }
 
     public ImmutableArray<StripKeptFile> Kept { get; init; } = [];
+
+    public ImmutableArray<StripOwnFiles> OwnFiles { get; init; } = [];
 
     public ImmutableArray<StripFinding> Findings { get; init; } = [];
 

@@ -204,9 +204,9 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
     // Uninstall covers every target. An export only decides about the files it would copy.
     private static bool IsCopied(StripRemovalInput input, string path) => input.Files is null || input.Files.Contains(path);
 
-    private static string SettingsPath => WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.SettingsFileName;
+    internal static string SettingsPath => WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.SettingsFileName;
 
-    private static string OwnershipPath => WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.OwnershipFileName;
+    internal static string OwnershipPath => WorkspaceLayout.DefaultMainRoot + "/" + WorkspaceLayoutNames.OwnershipFileName;
 
     private static string Normalize(string value)
     {

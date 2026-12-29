@@ -29,6 +29,12 @@ internal sealed record StripData
     [JsonIgnore]
     public IReadOnlyList<string> Notices { get; init; } = [];
 
+    public required int OwnFiles { get; init; }
+
+    // Text only: the folders with the user's own files and the paths in them.
+    [JsonIgnore]
+    public IReadOnlyList<StripDataOwnFiles> OwnFolders { get; init; } = [];
+
     public required IReadOnlyList<StripDataCollision> Collisions { get; init; }
 
     public required bool Verified { get; init; }
@@ -55,9 +61,9 @@ internal sealed record StripDataPlanEntry
 
     public required string Outcome { get; init; }
 
-    // Text only: it isn't what Open Forge installed, and goes only because the request named it.
+    // Text only: why the change is in the plan, in plain words.
     [JsonIgnore]
-    public bool Named { get; init; }
+    public string? Because { get; init; }
 
     // Text only: an untouched file Open Forge installed, or a folder left empty. The default detail counts these.
     [JsonIgnore]
@@ -65,5 +71,7 @@ internal sealed record StripDataPlanEntry
 }
 
 internal sealed record StripDataKept(string Path, string Reason, [property: JsonIgnore] string Because);
+
+internal sealed record StripDataOwnFiles(string Folder, IReadOnlyList<string> Paths);
 
 internal sealed record StripDataCollision(string Path, IReadOnlyList<string> Sources);

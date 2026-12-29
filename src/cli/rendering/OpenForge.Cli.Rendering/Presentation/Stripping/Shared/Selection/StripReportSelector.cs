@@ -5,6 +5,7 @@ using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 using OpenForge.Cli.Core.Presentation.Shared.Models;
 using OpenForge.Cli.Core.Presentation.Shared.Selection.Models;
 using OpenForge.Cli.Core.Presentation.Stripping.Models;
+using OpenForge.Cli.Core.Presentation.Stripping.Shared.Wording;
 using OpenForge.Cli.Core.Presentation.Shared.Wording;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.Core.Shell.Pipeline.Models.Operation;
@@ -60,13 +61,15 @@ internal static class StripReportSelector
                     Before = entry.Before,
                     After = entry.After,
                     Outcome = OutcomeName(result.Outcome),
-                    Named = entry.Named,
+                    Because = StripPlanWording.Because(entry),
                     IsExpected = !entry.Named && entry.Reason is StripPlanReason.Framework or StripPlanReason.Extension or StripPlanReason.EmptyFolder,
                 })],
                 PlanHeading = result.Plan.IsEmpty || result.Status is CliSemanticStatus.Complete or CliSemanticStatus.Attention
                     ? null : StripText.PlannedHeading(result.Outcome == StripRunOutcome.Unknown),
                 Kept = [.. result.Kept.Select(kept => new StripDataKept(kept.Path, StripWireVocabulary.KeptReasonName(kept.Reason), StripResultFactory.KeptBecause(kept)))],
                 KeptHints = StripKeptHints.Read(result),
+                OwnFiles = result.OwnFiles.Sum(folder => folder.Paths.Length),
+                OwnFolders = [.. result.OwnFiles.Select(folder => new StripDataOwnFiles(folder.Folder, folder.Paths))],
                 // The shared report lists information findings at full detail or with an explicit filter.
                 Notices = !full && selection.Filter is null
                     ? [.. result.Findings.Where(finding => finding.Code is StripFindingCode.FrontmatterKept or StripFindingCode.DocumentUnsupported

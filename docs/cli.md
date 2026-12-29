@@ -1908,12 +1908,13 @@ Uninstall stops before any write when the settings or the lock can't be read,
 when a Library is attached or when `--flatten` would give two files one name.
 Detach Libraries first.
 
-The preview counts the untouched files Open Forge installed and lists everything
-else. `--detail standard` lists every file, and `--detail full` adds hashes. The
-same workspace and options give the same bytes. A file that changed after the
-plan stops the run. A run that stops part way says how many changes it made and
-keeps its recovery bundle. Run the same command again to finish it. Without an
-installation record uninstall changes nothing and says so. The
+The preview counts the untouched files Open Forge installed and your own files
+that stay in its folders. It lists everything else. `--detail standard` lists
+every file, and `--detail full` adds hashes. The same workspace and options give
+the same bytes. A file that changed after the plan stops the run. A run that
+stops part way says how many changes it made and keeps its recovery bundle. Run
+the same command again to finish it. Without an installation record uninstall
+changes nothing and says so. The
 [Uninstall contract](../.agents/memory/crystallized/documents/cli/contracts/uninstall/_uninstall.md)
 defines the complete boundary.
 

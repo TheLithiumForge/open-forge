@@ -1,5 +1,4 @@
 using System.Text;
-using OpenForge.Cli.Core.Commands.Stripping;
 using OpenForge.Cli.Core.Presentation.Shared.Selection.Models;
 using OpenForge.Cli.Core.Presentation.Stripping.Models;
 using OpenForge.Cli.Core.Presentation.Shared.Text;
@@ -33,12 +32,24 @@ internal static class StripDataTextRenderer
 
         foreach (var entry in listed)
         {
-            var detail = entry.Parts.Count == 0 ? entry.Reason : string.Join(", ", entry.Parts);
-            text.AppendLine(StripText.PlanLine(StripText.ActionLabel(entry.Action, export), CliText.Escape(entry.Path), entry.To is null ? null : CliText.Escape(entry.To),
-                entry.Named ? $"{detail}, {StrippingDefinitions.RemoveEditedOption}" : detail));
+            text.AppendLine(StripText.PlanLine(StripText.ActionLabel(entry.Action, export), CliText.Escape(entry.Path), entry.To is null ? null : CliText.Escape(entry.To), entry.Because));
             if (selection.Detail >= CliDetail.Full && (entry.Before is not null || entry.After is not null))
             {
                 text.AppendLine(StripText.HashLine(entry.Before, entry.After));
+            }
+        }
+
+        // Without this line a short Kept list would read as if everything else goes.
+        if (data.OwnFiles > 0 && selection.Detail == CliDetail.Minimal)
+        {
+            text.AppendLine(StripText.OwnFilesLine(export, string.Join(", ", data.OwnFolders.Select(folder => StripText.OwnFolder(folder.Paths.Count, CliText.Escape(folder.Folder))))));
+        }
+        else if (data.OwnFiles > 0)
+        {
+            text.AppendLine(StripText.OwnFilesHeading(export));
+            foreach (var path in data.OwnFolders.SelectMany(folder => folder.Paths))
+            {
+                text.AppendLine(StripText.OwnFileLine(CliText.Escape(path)));
             }
         }
 

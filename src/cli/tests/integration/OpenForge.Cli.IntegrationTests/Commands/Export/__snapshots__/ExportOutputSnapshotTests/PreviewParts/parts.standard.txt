@@ -1,9 +1,14 @@
 Would write 6 files to <destination>.
 Workspace: <workspace>
-  rewrite          .agents/docs/README.md  (frontmatter, links)
-  leave out        .agents/docs/game/_game.md  (entrypoints)
-  move             .agents/docs/game/moves.md -> .agents/docs/moves.md  (frontmatter, links)
-  move             .agents/docs/game/rules.md -> .agents/docs/rules.md  (frontmatter, links)
+  rewrite   .agents/docs/README.md  (frontmatter removed, links turned into text)
+  leave out .agents/docs/game/_game.md  (Open Forge generated it)
+  move      .agents/docs/game/moves.md -> .agents/docs/moves.md  (frontmatter removed, links turned into text)
+  move      .agents/docs/game/rules.md -> .agents/docs/rules.md  (frontmatter removed, links turned into text)
+Your own files are in the copy:
+  .agents/docs/README.md
+  .agents/docs/intro.md
+  .agents/docs/moves.md
+  .agents/docs/rules.md
 Kept:
   .agents/docs/ui/index.md because Open Forge can't confirm it wrote the file
 Kept the opening text in '.agents/docs/intro.md' because it isn't a complete YAML mapping.

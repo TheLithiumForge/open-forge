@@ -217,6 +217,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             Files = [.. effects],
             Directories = [.. folders.Select((item, index) => new StripDirectoryEffect(item.Expectation!, lines.Count + index))],
             Kept = kept,
+            OwnFiles = ReadOwnFiles(layout, inventory.Files.Where(path => !decided.Contains(path) && (files is null || files.Contains(path))).Select(Moved)),
             Findings = findings,
             RemovesRuntimeFolder = runtime is not null,
         });
@@ -244,6 +245,12 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
 
         return (documents.ToImmutable(), unread);
     }
+
+    // Grouped by the outermost folder Open Forge works in, because the native Skills folder can lie inside the main root.
+    private static ImmutableArray<StripOwnFiles> ReadOwnFiles(WorkspaceLayout layout, IEnumerable<string> paths)
+        => [.. paths.Order(StringComparer.Ordinal)
+            .GroupBy(path => layout.InventoryRoots.OrderBy(root => root.Length).First(root => path.StartsWith(root + "/", StringComparison.Ordinal)), StringComparer.Ordinal)
+            .Select(folder => new StripOwnFiles(folder.Key, [.. folder]))];
 
     private static void AddEffects(List<PlannedLine> lines, List<StripFileEffect> effects, EffectStage stage)
     {

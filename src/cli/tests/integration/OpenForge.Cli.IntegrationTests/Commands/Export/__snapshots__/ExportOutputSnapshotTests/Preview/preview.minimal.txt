@@ -1,7 +1,8 @@
 Would write 3 files to <destination>.
 Workspace: <workspace>
-  rewrite          .agents/docs/README.md  (metadata, links)
-  move             .agents/docs/game/rules.md -> .agents/docs/rules.md  (metadata, links)
+  rewrite   .agents/docs/README.md  (metadata removed, links turned into text)
+  move      .agents/docs/game/rules.md -> .agents/docs/rules.md  (metadata removed, links turned into text)
+Your own files are in the copy: 2 under .agents  (--detail standard lists them)
 No files were changed.
 1 file copied, 1 file rewritten, 1 file moved.
 Next: open-forge export <destination> --strip metadata --strip links --flatten .agents/docs --workspace <workspace>

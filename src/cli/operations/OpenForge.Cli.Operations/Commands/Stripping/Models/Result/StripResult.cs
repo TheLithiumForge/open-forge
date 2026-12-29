@@ -55,6 +55,9 @@ internal sealed record StripResult : ICliCommandResult
 
     internal ImmutableArray<StripCollision> Collisions { get; init; } = [];
 
+    // Next to the kept items, which Open Forge wrote, these are the files it never wrote.
+    internal ImmutableArray<StripOwnFiles> OwnFiles { get; init; } = [];
+
     internal ImmutableArray<StripFinding> Findings { get; init; } = [];
 
     // False when no installation record says what Open Forge installed.

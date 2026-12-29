@@ -35,6 +35,7 @@ public sealed partial class UninstallOutputSnapshotTests
         using var workspace = await UninstallIntegrationTests.InstalledAsync("uninstall-output-kept");
         await UninstallKeptItemsIntegrationTests.InstallPackageAsync(workspace);
         workspace.Write("docs/team/notes.md", "# Notes\n");
+        workspace.Write(WorkspaceLayout.DefaultMainRoot + "/patterns/layers.svg", "<svg/>\n");
         await workspace.IncludeAsync("docs");
         workspace.Write("docs/_docs.md", workspace.Read("docs/_docs.md").TrimEnd() + "\n- [Release steps](https://wiki.example/release)\n");
         var section = workspace.Read(WorkspaceLayoutNames.ClaudeHostFileName);

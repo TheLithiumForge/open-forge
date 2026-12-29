@@ -54,17 +54,46 @@ internal static class StripText
     internal static string CollisionsHeading() => "Collisions:";
     internal static string LinkedHeading() => "Skipped links:";
     internal static string NoFilesChanged() => "No files were changed.";
-    // In a copy nothing is deleted. The file is only left out.
-    internal static string ActionLabel(string action, bool export) => export && action == "delete" ? "leave out" : action;
+    internal static string OwnFilesHeading(bool export) => export ? "Your own files are in the copy:" : "Your own files stay:";
+    internal static string OwnFilesLine(bool export, string folders) => $"{OwnFilesHeading(export)} {folders}  (--detail standard lists them)";
+    internal static string OwnFolder(int files, string folder) => $"{files} under {folder}";
+    internal static string OwnFileLine(string path) => $"  {path}";
+
+    // A folder is deleted like a file. In a copy nothing is deleted, the file is only left out.
+    internal static string ActionLabel(string action, bool export)
+        => action switch
+        {
+            "delete" or "delete-directory" => export ? "leave out" : "delete",
+            _ => action,
+        };
     internal static string ExpectedLine(bool export, int files, int folders)
     {
         var installed = files == 1 ? "1 unchanged file Open Forge installed" : $"{files} unchanged files Open Forge installed";
         var emptied = folders == 1 ? " and 1 folder left empty" : $" and {folders} folders left empty";
-        return $"  {ActionLabel("delete", export),-16} {installed}{(folders == 0 ? string.Empty : emptied)}  (--detail standard lists them)";
+        return $"  {ActionLabel("delete", export),-9} {installed}{(folders == 0 ? string.Empty : emptied)}  (--detail standard lists them)";
     }
 
-    internal static string PlanLine(string action, string path, string? to, string detail)
-        => to is null ? $"  {action,-16} {path}  ({detail})" : $"  {action,-16} {path} -> {to}  ({detail})";
+    internal static string BecauseInstalled() => "Open Forge installed it";
+    internal static string BecauseExtension() => "an Extension installed it";
+    internal static string BecauseGenerated() => "Open Forge generated it";
+    internal static string BecauseHostIsEmpty() => "nothing else was in it";
+    internal static string BecauseFolderIsEmpty() => "left empty";
+    internal static string BecauseSettings() => "Open Forge's settings";
+    internal static string BecauseRecord() => "Open Forge's record of what it installed";
+    internal static string BecauseRuntime() => "Open Forge's runtime data";
+    internal static string BecauseNamed(string option) => $"named with {option}";
+    internal static string PartMetadata() => "metadata removed";
+    internal static string PartFrontmatter() => "frontmatter removed";
+    internal static string PartLinks() => "links turned into text";
+    internal static string PartRelink() => "links updated";
+    internal static string PartManagedSection() => "only Open Forge's section goes, your text stays";
+    internal static string PlanLine(string action, string path, string? to, string? because)
+    {
+        var target = to is null ? string.Empty : $" -> {to}";
+        var reason = because is null ? string.Empty : $"  ({because})";
+        return $"  {action,-9} {path}{target}{reason}";
+    }
+
     internal static string HashLine(string? before, string? after)
         => $"      before {before ?? "-"}  after {after ?? "-"}";
     internal static string KeptLine(string path, string because) => $"  {path} because {because}";

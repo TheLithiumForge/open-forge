@@ -1,13 +1,14 @@
 Would remove Open Forge with 11 changes.
 Workspace: <workspace>
-  delete           4 unchanged files Open Forge installed  (--detail standard lists them)
-  rewrite          .agents/directives/_directives.md  (metadata)
-  rewrite          .agents/memory/crystallized/project.md  (metadata)
-  delete           .agents/open-forge.json  (state)
-  delete           .agents/open-forge.lock.json  (state)
-  rewrite          AGENTS.md  (managed-section)
-  delete           CLAUDE.md  (root-host)
-  delete-directory .open-forge-state  (state)
+  delete    4 unchanged files Open Forge installed  (--detail standard lists them)
+  rewrite   .agents/directives/_directives.md  (metadata removed)
+  rewrite   .agents/memory/crystallized/project.md  (metadata removed)
+  delete    .agents/open-forge.json  (Open Forge's settings)
+  delete    .agents/open-forge.lock.json  (Open Forge's record of what it installed)
+  rewrite   AGENTS.md  (only Open Forge's section goes, your text stays)
+  delete    CLAUDE.md  (nothing else was in it)
+  delete    .open-forge-state  (Open Forge's runtime data)
+Your own files stay: 1 under .agents  (--detail standard lists them)
 Kept:
   .agents/directives/_directives.md because it differs from what this version installs
 Where it differs, you edited it or another version installed it.

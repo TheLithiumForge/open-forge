@@ -5,17 +5,21 @@ using OpenForge.Cli.Core.Framework.Workspace.Shared.Runtime;
 
 namespace OpenForge.Cli.Core.Commands.Stripping.Shared.Planning;
 
-internal sealed record StripInventory(ImmutableArray<string> Documents, ImmutableArray<string> Linked);
+internal sealed record StripInventory(ImmutableArray<string> Files, ImmutableArray<string> Linked)
+{
+    // The parts and flatten only ever work on Markdown files.
+    internal IEnumerable<string> Documents => Files.Where(path => path.EndsWith(SourceFormClassifier.MarkdownExtension, StringComparison.Ordinal));
+}
 
 /// <summary>
-/// Lists the Markdown files below the layout's inventory roots in ordinal order,
+/// Lists the files below the layout's inventory roots in ordinal order,
 /// without entering Git metadata, runtime storage or any symbolic link.
 /// </summary>
 internal static class StripDocumentInventory
 {
     internal static StripInventory Read(WorkspaceLayout layout, CancellationToken token)
     {
-        var documents = new SortedSet<string>(StringComparer.Ordinal);
+        var files = new SortedSet<string>(StringComparer.Ordinal);
         var linked = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var root in layout.InventoryRoots.Distinct(StringComparer.Ordinal))
         {
@@ -29,18 +33,18 @@ internal static class StripDocumentInventory
             if (exists)
             {
                 var directory = new DirectoryInfo(SourceLogicalPath.ToLexicalPath(layout.Workspace.LexicalRoot, root));
-                Walk(directory, root, documents, linked, token);
+                Walk(directory, root, files, linked, token);
             }
         }
 
-        return new StripInventory([.. documents], [.. linked]);
+        return new StripInventory([.. files], [.. linked]);
     }
 
     internal static bool IsSkippedDirectory(string name)
         => string.Equals(name, WorkspaceLayoutNames.GitMetadataDirectoryName, StringComparison.OrdinalIgnoreCase)
             || string.Equals(name, WorkspaceRuntimePaths.DirectoryName, StringComparison.OrdinalIgnoreCase);
 
-    private static void Walk(DirectoryInfo directory, string path, SortedSet<string> documents, SortedSet<string> linked, CancellationToken token)
+    private static void Walk(DirectoryInfo directory, string path, SortedSet<string> files, SortedSet<string> linked, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         foreach (var entry in directory.EnumerateFileSystemInfos())
@@ -54,12 +58,12 @@ internal static class StripDocumentInventory
             {
                 if (!IsSkippedDirectory(entry.Name))
                 {
-                    Walk(nested, child, documents, linked, token);
+                    Walk(nested, child, files, linked, token);
                 }
             }
-            else if (entry.Name.EndsWith(SourceFormClassifier.MarkdownExtension, StringComparison.Ordinal))
+            else
             {
-                documents.Add(child);
+                files.Add(child);
             }
         }
     }

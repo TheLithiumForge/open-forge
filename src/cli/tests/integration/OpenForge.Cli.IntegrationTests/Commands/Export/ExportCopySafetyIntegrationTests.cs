@@ -60,7 +60,7 @@ public sealed class ExportCopySafetyIntegrationTests
     }
 
     // Private notes that Git ignores are common in Working Memory. The list below is Git's, so it doesn't hold them.
-    [Fact(DisplayName = "An ignored file neither collides with a flattened name nor stops the export"), Trait("Feature", "export"), Trait("Evidence", "Integration")]
+    [Fact(DisplayName = "An ignored file neither collides with a flattened name nor stops the export nor counts as copied"), Trait("Feature", "export"), Trait("Evidence", "Integration")]
     public async Task IgnoredFilesDoNotShapeTheCopy()
     {
         const string Shared = WorkspaceLayout.DefaultMainRoot + "/shared/plan.md";
@@ -75,6 +75,7 @@ public sealed class ExportCopySafetyIntegrationTests
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
         Assert.Empty(result.Findings);
         Assert.Equal([WorkspaceLayout.DefaultMainRoot + "/plan.md"], workspace.ExportFiles());
+        Assert.Equal(workspace.ExportFiles(), Assert.Single(result.OwnFiles).Paths);
     }
 
     // The .gitignore walk misses Git's own exclude files, so a Git work tree without a working Git has no safe list.

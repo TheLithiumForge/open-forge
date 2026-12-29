@@ -2,27 +2,29 @@ Would remove Open Forge with 11 changes.
 Workspace: <workspace>
   Info  .agents/directives/_directives.md  File that differs stays [uninstall.edited-kept]
          Kept '.agents/directives/_directives.md' because it differs from what this version installs.
-  delete           .agents/README.md  (framework)
+  delete    .agents/README.md  (Open Forge installed it)
       before <sha256>  after -
-  rewrite          .agents/directives/_directives.md  (metadata)
+  rewrite   .agents/directives/_directives.md  (metadata removed)
       before <sha256>  after <sha256>
-  delete           .agents/loader.md  (framework)
+  delete    .agents/loader.md  (Open Forge installed it)
       before <sha256>  after -
-  delete           .agents/memory/_memory.md  (framework)
+  delete    .agents/memory/_memory.md  (Open Forge installed it)
       before <sha256>  after -
-  delete           .agents/memory/crystallized/_crystallized.md  (framework)
+  delete    .agents/memory/crystallized/_crystallized.md  (Open Forge installed it)
       before <sha256>  after -
-  rewrite          .agents/memory/crystallized/project.md  (metadata)
+  rewrite   .agents/memory/crystallized/project.md  (metadata removed)
       before <sha256>  after <sha256>
-  delete           .agents/open-forge.json  (state)
+  delete    .agents/open-forge.json  (Open Forge's settings)
       before <sha256>  after -
-  delete           .agents/open-forge.lock.json  (state)
+  delete    .agents/open-forge.lock.json  (Open Forge's record of what it installed)
       before <sha256>  after -
-  rewrite          AGENTS.md  (managed-section)
+  rewrite   AGENTS.md  (only Open Forge's section goes, your text stays)
       before <sha256>  after <sha256>
-  delete           CLAUDE.md  (root-host)
+  delete    CLAUDE.md  (nothing else was in it)
       before <sha256>  after -
-  delete-directory .open-forge-state  (state)
+  delete    .open-forge-state  (Open Forge's runtime data)
+Your own files stay:
+  .agents/memory/crystallized/project.md
 Kept:
   .agents/directives/_directives.md because it differs from what this version installs
 Where it differs, you edited it or another version installed it.

@@ -64,6 +64,7 @@
     "destination": "<destination>",
     "plan": [],
     "kept": [],
+    "ownFiles": 0,
     "collisions": [
       {
         "path": ".agents/docs/notes.md",

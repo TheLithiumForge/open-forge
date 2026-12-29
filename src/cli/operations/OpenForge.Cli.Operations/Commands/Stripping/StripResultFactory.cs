@@ -54,6 +54,7 @@ internal static class StripResultFactory
             Flatten = plan.Request.Flatten,
             Plan = plan.Entries,
             Kept = plan.Kept,
+            OwnFiles = plan.OwnFiles,
             Findings = plan.Findings,
             Recorded = plan.LayoutRead.Ownership.State != WorkspaceOwnershipReadState.Absent,
             Verified = !plan.Request.DryRun && plan.IsNoOp,
@@ -95,7 +96,7 @@ internal static class StripResultFactory
             StripKeptReason.Differs => kept.Source == StripPlanReason.RootHost
                 ? "its Open Forge section differs from what this version installs"
                 : "it differs from what this version installs",
-            StripKeptReason.OwnEntries => "it has a line under Entries that open-forge index wouldn't write",
+            StripKeptReason.OwnEntries => "it has a line under Entries that Open Forge wouldn't write",
             StripKeptReason.NotCompared => kept.Extension is { } extension
                 ? $"the source of the Extension '{extension}' is missing or no longer has it"
                 : "this version of Open Forge no longer ships it",

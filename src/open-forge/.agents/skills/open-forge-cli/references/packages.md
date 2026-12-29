@@ -127,7 +127,7 @@ Removal retains eligible removed bytes in recovery data. Use [Cleanup](routes.md
 
 ## `uninstall`
 
-Remove Open Forge from the workspace. Uninstall deletes the Framework and Extension files that still match what Open Forge installed, its sections in `AGENTS.md` and `CLAUDE.md`, route scaffolds, settings, the lock and folders left empty. Its last step removes `.open-forge-state/`. User files stay.
+Remove Open Forge from the workspace. Uninstall deletes the Framework and Extension files that still match what Open Forge installed, its sections in `AGENTS.md` and `CLAUDE.md`, route scaffolds, settings, the lock and folders left empty. Its last step removes `.open-forge-state/`. User files stay. `data.ownFiles` counts the ones in the folders Open Forge works in.
 
 An item uninstall can't judge stays too, and the rest still goes. The result lists each one under `Kept:` (`data.kept` in JSON) with its reason: it differs from what this version installs, it has a line under `Entries` that `index` wouldn't write, it can't be compared or read, or it can't be deleted. Name one with `--remove-edited` only when the user agreed to lose its edits, and before applying, because afterwards nothing is recorded. Don't run `update` to make kept files match. It replaces the user's edits.
 

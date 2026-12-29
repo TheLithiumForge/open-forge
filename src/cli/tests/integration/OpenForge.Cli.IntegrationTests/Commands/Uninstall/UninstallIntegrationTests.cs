@@ -29,6 +29,7 @@ public sealed class UninstallIntegrationTests
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
         Assert.True(result.Verified);
         Assert.Equal(Directives, Assert.Single(result.Kept).Path);
+        Assert.Equal([Note], Assert.Single(result.OwnFiles).Paths);
         Assert.Contains(result.Findings, finding => finding.Code == StripFindingCode.EditedKept && finding.Path == Directives);
         Assert.True(workspace.Exists(Directives));
         Assert.Equal(NoteBytes, workspace.Read(Note));
