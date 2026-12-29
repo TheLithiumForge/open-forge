@@ -1,5 +1,7 @@
-Cannot remove docs/guide: The ID docs/guide matches more than one file. Use the exact path.
+Cannot remove docs/guide: The ID docs/guide matches more than one file: .agents/docs/guide.md and .agents/docs/guide/_guide.md. Use the exact path.
 Workspace: <workspace>
   Error  docs/guide  Identity collision [route-remove.identity-collision]
-         The ID docs/guide matches more than one file. Use the exact path.
+         The ID docs/guide matches more than one file: .agents/docs/guide.md and .agents/docs/guide/_guide.md. Use the exact path.
+         .agents/docs/guide.md: matches the requested source reference
+         .agents/docs/guide/_guide.md: matches the requested source reference
   Scanned 0 files and found 0 links.

@@ -69,7 +69,7 @@ For Update, Move and Remove, you can see the result of checking the last compone
 
 ### Move and Remove
 
-Move and Remove each take one [source reference](../shared/source-references/interface.md). The prefixes `.agents/` and `./` request exact paths. All other values are automatic source IDs. Never guess from rank, basename or route proximity. In JSON and other non-interactive use, an ID collision returns `blocked` with every candidate path and no selection. An exact path can identify the physical source. It can't resolve ambiguity in the route, overwrite pair or category inventory.
+Move and Remove each take one [source reference](../shared/source-references/interface.md). The prefixes `.agents/` and `./` request exact paths. All other values are automatic source IDs. Never guess from rank, basename or route proximity. In JSON and other non-interactive use, an ID collision returns `blocked` with every candidate path and no selection. The message names the paths at every detail level, and `candidates` lists them at `full`. An exact path can identify the physical source. It can't resolve ambiguity in the route, overwrite pair or category inventory.
 
 Keep the requested form, resolved automatic ID and canonical workspace-relative path. If the reference names an overwrite, resolve it to its base only for a complete, unambiguous pair. Apply [route sharing](../../shared-operation-contract.md#route-sharing) without relaxing ownership, topology or safety checks. A trusted sharing policy can omit a source from generated Entries while keeping it locally available by its complete filesystem route identity. Refuse unexposed public leaves.
 

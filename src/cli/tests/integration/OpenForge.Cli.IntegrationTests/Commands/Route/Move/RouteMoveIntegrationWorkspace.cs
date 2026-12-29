@@ -40,6 +40,7 @@ internal sealed class RouteMoveIntegrationWorkspace : IDisposable
     internal const string LeafId = "guidance/old guide";
     internal const string LeafPath = ".agents/guidance/old guide.md";
     internal const string OverwritePath = ".agents/guidance/old guide.overwrite.md";
+    internal const string CollidingPath = ".agents/guidance/old guide/_old guide.md";
     internal const string LeafDestination = ".agents/guidance/new guide.md";
     internal const string CrossRouteDestination = ".agents/archive/new guide.md";
     internal const string CategoryId = "guidance/topics";
@@ -221,7 +222,7 @@ internal sealed class RouteMoveIntegrationWorkspace : IDisposable
                 WriteText(".agents/guidance/index.md", Entrypoint("Guidance compatibility", "- none - No entries - #Empty"));
                 return;
             case "identity-collision":
-                WriteText(".agents/guidance/old guide/_old guide.md", Entrypoint("Collision", "- none - No entries - #Empty"));
+                WriteText(CollidingPath, Entrypoint("Collision", "- none - No entries - #Empty"));
                 return;
             case "missing-parent":
             case "id-like-destination":

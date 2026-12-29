@@ -133,12 +133,13 @@ internal sealed partial class RouteRemoveSubjectSelector
                 resolution.State,
                 "The source-reference state is not defined."),
         };
-        return Boundary(
+        return RouteRemoveBoundary.Stop(
             formation,
             code,
             status,
             resolution.CanonicalPath ?? resolution.Value,
-            resolution.Cause ?? "The Route Remove source could not be resolved.");
+            resolution.Cause ?? "The Route Remove source could not be resolved.",
+            candidatePaths: resolution.Candidates.Select(candidate => candidate.Identity.CanonicalBasePath).Order(StringComparer.Ordinal).ToArray());
     }
 
     private static RouteRemoveResultFormation FromRouteState(

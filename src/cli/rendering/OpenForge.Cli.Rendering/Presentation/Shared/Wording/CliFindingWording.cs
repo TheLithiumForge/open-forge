@@ -176,6 +176,7 @@ internal static class CliFindingWording
     internal static string PermissionWriteFailed() => global::OpenForge.Cli.OutputText.Shared.SharedText.MessageTheGrantCouldNotBeSavedToAgentsOpenForgeJson();
 
     internal static string IdentityCollision(string id) => global::OpenForge.Cli.OutputText.Shared.CliFindingWording.IdentityCollision(id);
+    internal static string IdentityCollision(string id, IReadOnlyList<string> paths) => global::OpenForge.Cli.OutputText.Shared.CliFindingWording.IdentityCollision(id, paths);
     internal static string RouteAmbiguous(string id) => global::OpenForge.Cli.OutputText.Shared.CliFindingWording.RouteAmbiguous(id);
     internal static string SelectorAmbiguous(string value) => global::OpenForge.Cli.OutputText.Shared.CliFindingWording.SelectorAmbiguous(value);
     internal static string SelectorUnsafe(string value) => global::OpenForge.Cli.OutputText.Shared.CliFindingWording.SelectorUnsafe(value);

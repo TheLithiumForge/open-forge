@@ -258,6 +258,8 @@ internal static class RouteRemoveReportSelector
             Message = Message(result, finding),
             Subject = subject,
             Actions = action is null ? [] : [action],
+            Candidates = finding.CandidatePaths.Select(path => new CliCandidate(new CliSubject(CliSubjectKind.Source, path),
+                [global::OpenForge.Cli.OutputText.Route.Shared.RouteSharedText.LabelMatchesTheRequestedSourceReference()])).ToArray(),
         };
     }
 
@@ -327,7 +329,7 @@ internal static class RouteRemoveReportSelector
             RouteRemoveFindingCode.RouteAmbiguous
                 => CliFindingWording.RouteAmbiguous(result.Source.Id ?? reference),
             RouteRemoveFindingCode.IdentityCollision
-                => CliFindingWording.IdentityCollision(result.Source.Id ?? reference),
+                => CliFindingWording.IdentityCollision(result.Source.Id ?? reference, finding.CandidatePaths),
             RouteRemoveFindingCode.OverwriteAmbiguous
                 => RouteRemoveWording.OverwriteAmbiguous(FileName(path)),
             RouteRemoveFindingCode.CategoryUnsafe
