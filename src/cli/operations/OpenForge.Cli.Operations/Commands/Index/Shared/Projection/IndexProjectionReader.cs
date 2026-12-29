@@ -23,6 +23,7 @@ using OpenForge.Cli.Core.Framework.Settings.Shared.Observation;
 using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Framework.Settings.Shared.Planning;
 using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
+using OpenForge.Cli.Core.Framework.Ownership;
 using OpenForge.Cli.Core.Framework.Ownership.Models.Observation;
 
 namespace OpenForge.Cli.Core.Commands.Index.Shared.Projection;
@@ -66,7 +67,7 @@ internal sealed class IndexProjectionReader
             return IndexProjectionReadResult.SelectionIncomplete(new IndexSelectionResolution(
                 IndexSelection.NotEstablished(request.HasExplicitSources ? IndexSelectionOrigin.ExplicitSources : IndexSelectionOrigin.AutomaticLoader),
                 [], [new IndexFinding(IndexFindingCode.SourceUnsafe, sourceOccurrence: null, source: null,
-                    cause: "The route-sharing lock is unreadable or invalid. Restore it before indexing shared navigation.", candidates: [])]));
+                    cause: $"{WorkspaceOwnershipDefinitions.RelativePath} cannot be read, so Index cannot tell which routes stay out of shared files. Restore it from version control, or resolve its merge conflict.", candidates: [])]));
         var session = await new SourceReadSessionReader(_paths).ReadIncludedAsync(layout, cancellationToken).ConfigureAwait(false);
         var catalogue = session.Catalogue;
         if (catalogue.IsCancelled)

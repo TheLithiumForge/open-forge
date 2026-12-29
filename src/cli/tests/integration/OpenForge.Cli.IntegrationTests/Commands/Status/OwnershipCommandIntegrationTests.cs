@@ -7,7 +7,7 @@ namespace OpenForge.Cli.IntegrationTests.Commands.Status;
 public sealed class OwnershipCommandIntegrationTests
 {
     [Trait("Boundary", "Host")]
-    [Theory(DisplayName = "Status and Doctor name a damaged ownership record once, report the rest and never read an older record")]
+    [Theory(DisplayName = "Status, Doctor and Index name a damaged ownership record once and never read an older record")]
     [InlineData("missing"), InlineData("malformed"), InlineData("folder")]
     public async Task MissingOrMalformedOwnershipPreservesTheOwnershipBoundary(string condition)
     {
@@ -51,6 +51,12 @@ public sealed class OwnershipCommandIntegrationTests
         {
             Assert.Single(findings, finding => finding.GetProperty("code").GetString() == "framework.lifecycle-evidence-unavailable");
             Assert.DoesNotContain(findings, finding => finding.GetProperty("code").GetString()!.EndsWith("ownership-observation", StringComparison.Ordinal));
+
+            var indexRun = await StatusIntegrationApplication.RunAsync(workspace, "index", "--dry-run", "--workspace", workspace.Path, "--format", "json");
+            Assert.Equal(5, indexRun.ExitCode);
+            using var index = JsonDocument.Parse(indexRun.StandardOutput);
+            Assert.Contains(WorkspaceOwnershipDefinitions.RelativePath,
+                Assert.Single(index.RootElement.GetProperty("findings").EnumerateArray()).GetProperty("message").GetString(), StringComparison.Ordinal);
         }
         else
         {
