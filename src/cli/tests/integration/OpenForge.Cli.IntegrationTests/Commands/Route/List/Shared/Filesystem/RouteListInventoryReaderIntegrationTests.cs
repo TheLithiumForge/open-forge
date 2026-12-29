@@ -64,10 +64,10 @@ public sealed class RouteListInventoryReaderIntegrationTests
         Assert.Equal(RouteSourceKind.Loader, loader.Source.Kind);
         Assert.Equal(RouteSourceMetadataState.NotApplicable, loader.Source.Metadata.State);
         var canonical = facts.Sources.Single(source => source.Source.Base.Form == SourceDocumentForm.CanonicalEntrypoint);
-        var compatibility = facts.Sources.Single(source => source.Source.Base.Form == SourceDocumentForm.IndexEntrypoint);
-        Assert.True(canonical.Source.IsRouteAmbiguous);
-        Assert.True(compatibility.Source.IsRouteAmbiguous);
-        Assert.True(compatibility.Source.Metadata.IsCompatibilityEntrypoint);
+        Assert.False(canonical.Source.IsRouteAmbiguous);
+        Assert.Equal(
+            RouteSourceKind.Markdown,
+            facts.Sources.Single(source => source.Source.CanonicalPath == ".agents/root/index.md").Source.Kind);
 
         var leaf = facts.Sources.Single(source => source.Source.CanonicalPath == ".agents/root/leaf.md");
         Assert.Equal(RouteSourceKind.Markdown, leaf.Source.Kind);
@@ -89,10 +89,7 @@ public sealed class RouteListInventoryReaderIntegrationTests
         Assert.Equal(
             RouteSourceKind.Markdown,
             facts.Sources.Single(source => source.Source.CanonicalPath == ".agents/root/missing.md").Source.Kind);
-        Assert.Contains(
-            facts.Findings,
-            finding => finding.Code == RouteListFindingCode.AuthoredForm
-                && finding.CanonicalLogicalSubject == ".agents/root/index.md");
+        Assert.DoesNotContain(facts.Findings, finding => finding.CanonicalLogicalSubject == ".agents/root/index.md");
         Assert.Contains(
             facts.Findings,
             finding => finding.Code == RouteListFindingCode.AuthoredForm

@@ -266,23 +266,20 @@ public sealed class LoaderDestinationResolverIntegrationTests
     }
 
     [Trait("Boundary", "OS")]
-    [Fact(DisplayName = "Route-list Loader blocks a root whose route identity is ambiguous")]
+    [Fact(DisplayName = "Route-list Loader resolves a root beside a page with another catalogue name")]
     [Trait("Feature", "route-list"), Trait("Evidence", "Integration")]
-    public async Task AmbiguousRootIsBlocked()
+    public async Task RootBesideAnotherCatalogueNameResolves()
     {
         using var workspace = RouteListSelectionIntegrationWorkspace.Create();
         const string destination = "root/_root.md";
         workspace.WriteLoader($"- [Root]({destination}) - #Root");
-        workspace.Write(".agents/root/_root.md", "ambiguous");
-        workspace.Write(".agents/root/index.md", "ambiguous compatibility entrypoint");
+        workspace.Write(".agents/root/_root.md", "root");
+        workspace.Write(".agents/root/index.md", "page");
 
         var result = await ResolveLoaderAsync(workspace);
 
-        AssertLoaderState(RouteListSelectionResolutionState.Blocked, result);
-        var issue = Assert.Single(result.Issues);
-        Assert.Equal(RouteListFindingCode.RouteAmbiguous, issue.Code);
-        Assert.Equal(destination, issue.Subject);
-        Assert.Empty(result.SelectedSources);
+        AssertLoaderState(RouteListSelectionResolutionState.Resolved, result);
+        Assert.Equal(".agents/root/_root.md", Assert.Single(result.SelectedSources).CanonicalPath);
     }
 
     [Trait("Boundary", "OS")]

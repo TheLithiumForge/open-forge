@@ -44,7 +44,6 @@ public sealed class RouteListBeforeOutputSnapshotTests
             ("empty-subtree", 0),
             ("unknown-source", 4),
             ("invalid-depth", 4),
-            ("ambiguous-source", 5),
             ("metadata-missing", 2),
             ("unreadable-entrypoint", 3),
             ("loader-malformed", 5),
@@ -60,16 +59,12 @@ public sealed class RouteListBeforeOutputSnapshotTests
                 "empty-subtree" => ["docs/reference"],
                 "unknown-source" => ["missing/source"],
                 "invalid-depth" => ["--depth", "-1"],
-                "ambiguous-source" => ["docs"],
                 "metadata-missing" => ["--depth", "all"],
                 "unreadable-entrypoint" or "loader-malformed" => [],
                 _ => throw new ArgumentOutOfRangeException(nameof(situation)),
             };
             switch (situation)
             {
-                case "ambiguous-source":
-                    workspace.AmbiguousRoot();
-                    break;
                 case "metadata-missing":
                     workspace.Replace(".agents/docs/guide.md", "# Guide without metadata\n");
                     break;
