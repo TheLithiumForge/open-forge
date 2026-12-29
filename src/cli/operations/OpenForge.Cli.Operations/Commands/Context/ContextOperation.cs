@@ -6,6 +6,7 @@ using OpenForge.Cli.Core.Commands.Context.Shared.Links;
 using OpenForge.Cli.Core.Commands.Context.Shared.Projection;
 using OpenForge.Cli.Core.Commands.Context.Shared.Result;
 using OpenForge.Cli.Core.Commands.Context.Shared.Selection;
+using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Framework.Workspace.Models;
 
 namespace OpenForge.Cli.Core.Commands.Context;
@@ -48,6 +49,10 @@ internal sealed class ContextOperation
         catch (OperationCanceledException)
         {
             return _resultBuilder.Event(request, interrupted: true);
+        }
+        catch (WorkspaceLayoutException exception)
+        {
+            return _resultBuilder.Event(request, interrupted: false, exception.Message);
         }
         catch (Exception)
         {

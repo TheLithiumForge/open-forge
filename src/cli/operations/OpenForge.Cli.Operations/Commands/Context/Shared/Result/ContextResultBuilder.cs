@@ -65,7 +65,7 @@ internal sealed class ContextResultBuilder
             counts: counts);
     }
 
-    internal ContextResult Event(ContextRequest request, bool interrupted)
+    internal ContextResult Event(ContextRequest request, bool interrupted, string? failure = null)
     {
         ArgumentNullException.ThrowIfNull(request);
         var status = interrupted ? CliSemanticStatus.Interrupted : CliSemanticStatus.Failed;
@@ -97,7 +97,7 @@ internal sealed class ContextResultBuilder
                 subject: null,
                 cause: interrupted
                     ? "Context resolution was interrupted before completion."
-                    : "Context resolution failed before a normal result could be formed.",
+                    : failure ?? "Context resolution failed before a normal result could be formed.",
                 reference: null,
                 source: null,
                 layer: null,

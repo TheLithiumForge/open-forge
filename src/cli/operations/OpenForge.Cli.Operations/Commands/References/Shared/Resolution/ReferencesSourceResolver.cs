@@ -44,7 +44,7 @@ internal sealed class ReferencesSourceResolver
         bool includeCommentSources = true)
     {
         var observation = await _layoutRead(workspace, cancellationToken).ConfigureAwait(false);
-        var layout = observation.Layout ?? throw new InvalidOperationException("The workspace layout is unavailable.");
+        var layout = observation.RequireLayout();
         var session = await _sourceSessionRead(layout, cancellationToken).ConfigureAwait(false);
         if (!includeCommentSources) return session;
         var comments = await SourceCommentSourceReader.ReadAsync(session, cancellationToken, listFiles: _listCommentFiles).ConfigureAwait(false);

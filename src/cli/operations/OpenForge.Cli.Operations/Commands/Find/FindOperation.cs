@@ -12,6 +12,7 @@ using OpenForge.Cli.Core.Commands.Find.Shared.Matching;
 using OpenForge.Cli.Core.Commands.Find.Shared.Projection;
 using OpenForge.Cli.Core.Commands.Find.Shared.Selection;
 using OpenForge.Cli.Core.Commands.Find.Shared.Result;
+using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Models.Reading;
 using OpenForge.Cli.Core.Framework.Sources.Models.Routing;
@@ -78,6 +79,12 @@ internal sealed class FindOperation(
         {
             terminalEvent = CreateInterruptedEvent();
             matchingCoverage = FindCoverageState.Interrupted;
+        }
+        catch (WorkspaceLayoutException exception)
+        {
+            findings.Add(FindResultFindingBuilder.CreateAggregateFinding(FindFindingCode.OperationFailed, exception.Message));
+            terminalEvent = CreateFailedEvent();
+            matchingCoverage = FindCoverageState.Failed;
         }
         catch (Exception)
         {
