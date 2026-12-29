@@ -139,6 +139,24 @@ public sealed class InstallWorkspaceAdoptionIntegrationTests
         File.Delete(workspace.Combine("docs/guidance/review/_review.md"));
     }
 
+    [Fact(DisplayName = "A page and a folder with the same name are an ordinary layout for every command that looks at the workspace")]
+    [Trait("Feature", "install-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
+    public async Task PageAndFolderShareAName()
+    {
+        using var workspace = InstallOperationWorkspace.Create("page-and-folder-share-a-name");
+        foreach (var path in new[] { ".agents/guidance/api.md", ".agents/guidance/api/index.md" }) workspace.WriteText(path, "# Api\n");
+        foreach (var arguments in new string[][]
+        {
+            ["install", "--automatic"], ["index"], ["status"], ["doctor"], ["repair", "--automatic", "--dry-run"],
+        })
+        {
+            var result = await CliHostCapture.RunAsync(arguments, workspace.PhysicalPath);
+            Assert.True(result.ExitCode == 0, string.Join(' ', arguments) + "\n" + result.Output + result.Error);
+        }
+        var list = await CliHostCapture.RunAsync(["route", "list", "guidance"], workspace.PhysicalPath);
+        Assert.Equal(2, list.ExitCode);
+    }
+
     [Fact(DisplayName = "Odd pages beside it do not stop the commands that work on a folder after Install")]
     [Trait("Feature", "install-command"), Trait("Evidence", "Integration"), Trait("Boundary", "Host")]
     public async Task OddPagesDoNotStopLaterCommands()

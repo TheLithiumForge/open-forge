@@ -70,7 +70,7 @@ internal sealed class RouteListTopologySelectionFindings
             _state.AddFinding(
                 new RouteListFinding(
                     RouteListFindingCode.IdentityCollision,
-                    CliSemanticStatus.Blocked,
+                    CliSemanticStatus.Attention,
                     source.CanonicalPath,
                     $"The selected route ID also identifies {firstPath}."),
                 relativeDepth);
