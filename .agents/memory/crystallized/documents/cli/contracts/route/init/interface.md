@@ -701,5 +701,4 @@ CLI help syntax: [`route.init.help.syntax`](../../../../../../../../src/cli/outp
 <!-- @OpenForgeTextRef route.init.help.syntax -->
 <!-- @OpenForgeTextRef route.init.message.agents-loader-md-could-not-be-verified-safely -->
 <!-- @OpenForgeTextRef route.init.message.the-framework-scaffold-needs-an-installed-framework -->
-<!-- @OpenForgeTextRef route.init.message.the-installed-framework-does-not-match-the-version-this-cli-ships-so-the-framework-scaffold-cannot-be-used -->
 <!-- @OpenForgeTextRef route.init.message.the-installed-framework-is-older-than-the-one-this-cli-ships -->
