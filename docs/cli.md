@@ -439,8 +439,9 @@ sources reached through a followed link, as pending. Either case returns
 `incomplete`, exit 3, until you provide working paths. If you request a
 conditioned source directly, Context includes it. Standard and more detailed JSON
 show its `applicability.state` as `pending`, but the request alone doesn't make the
-result incomplete. Other conditioned entries stay on demand and aren't reported
-as pending. The CLI does not infer paths from Git or discover code
+result incomplete. A requested catalogue passes its condition on to its entries,
+so its #LoadNow and #KeepInMind entries are reported as pending. Other conditioned
+entries stay on demand and aren't reported as pending. The CLI does not infer paths from Git or discover code
 dependencies. Repeat `--for` for the full working set, including planned files
 and related callers or tests. Reading a Markdown source only to obtain context
 does not add that source to the working set. A source passes the filter when at
