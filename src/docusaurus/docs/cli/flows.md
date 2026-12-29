@@ -98,13 +98,13 @@ Start with an existing ordinary `docs` directory inside this workspace. Preview 
 open-forge route include docs --dry-run
 ```
 
-Review the settings registration, Loader row and any missing canonical catalogue create, then apply:
+Review the settings registration, the Loader row and the catalogue, then apply:
 
 ```sh
 open-forge route include docs
 ```
 
-The catalogue is `docs/_docs.md`. Use exact source references with filenames, such as `./docs/_docs.md`, when previewing Index or another supported route command.
+The catalogue is the list your folder already has, such as `docs/index.md` or `docs/README.md`. If there is none, Include creates `docs/_docs.md`. Then run `open-forge index` to list the folder's documents. Use exact source references with filenames, such as `./docs/_docs.md`, when previewing Index or another supported route command.
 
 If you delete the Loader row, the folder stays registered but unlisted. Bare Index then leaves that tree alone, while `open-forge index ./docs/_docs.md --dry-run` previews explicit maintenance without relisting it. To stop maintaining the folder, run `open-forge route exclude docs`, which deletes no content.
 
