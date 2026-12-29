@@ -17,7 +17,7 @@
       "severity": "error",
       "code": "tool-install.command-failed",
       "title": "Check the tool command.",
-      "message": "`codegraph install --yes --location local` failed. Read its output above, fix the problem it names, then run the same Open Forge command again.",
+      "message": "`codegraph install --yes --location local` failed. Read its output, fix the problem it names, then run the same Open Forge command again.",
       "subject": {
         "kind": "identifier",
         "path": null,

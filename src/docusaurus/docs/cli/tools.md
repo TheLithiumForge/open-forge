@@ -22,7 +22,7 @@ Each row shows the tool's ID, how it installs (`npm` or `script`), whether this 
 
 ## Install a tool
 
-Preview first. Nothing runs and nothing changes:
+Preview first. Open Forge only checks which versions you have and changes nothing:
 
 ```sh
 open-forge tool install codegraph --dry-run

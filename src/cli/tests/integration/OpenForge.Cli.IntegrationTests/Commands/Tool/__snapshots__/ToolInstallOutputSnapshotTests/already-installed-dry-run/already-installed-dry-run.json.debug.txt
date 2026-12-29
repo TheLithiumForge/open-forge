@@ -9,7 +9,7 @@
     "selectedBy": "current-directory"
   },
   "summary": {
-    "headline": "Previewed tool install. Nothing was run or changed.",
+    "headline": "Previewed tool install. Nothing was changed.",
     "kind": "preview"
   },
   "findings": [],

@@ -88,7 +88,7 @@ Evidence, checked on 17 November 2026 at tag v0.12.1. What the installer adds to
 
 ## Requirements
 
-`npm` is present when `npm --version` exits 0. `script` is present when `curl --version` and `bash --version` exit 0 on Linux and macOS, and when PowerShell starts on Windows.
+`npm` is present when `npm --version` exits 0. `script` is present when `curl --version` and `bash --version` exit 0 on Linux and macOS, and when the PowerShell that runs the install starts on Windows.
 
 ## Process host
 

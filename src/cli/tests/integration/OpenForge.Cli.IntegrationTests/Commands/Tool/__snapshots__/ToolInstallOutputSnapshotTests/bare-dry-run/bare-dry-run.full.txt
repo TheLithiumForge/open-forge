@@ -1,4 +1,4 @@
-Previewed tool install. Nothing was run or changed.
+Previewed tool install. Nothing was changed.
 Workspace: <workspace>
 CodeGraph 1.6.2 is already installed. To update it, run codegraph upgrade.
 Open Forge will run these commands to install Codebase Memory:

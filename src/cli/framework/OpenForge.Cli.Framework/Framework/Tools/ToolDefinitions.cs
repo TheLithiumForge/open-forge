@@ -54,7 +54,8 @@ internal static class ToolDefinitions
 
     internal static ToolCommand Probe(ToolRequirement requirement) => requirement switch
     {
-        ToolRequirement.PowerShell => new("powershell -NoProfile -NonInteractive -Command exit"),
+        // The same shell as the install, so the check finds PowerShell exactly when the install would.
+        ToolRequirement.PowerShell => new("exit", ToolShell.PowerShell),
         _ => new($"{RequirementName(requirement)} --version"),
     };
 }

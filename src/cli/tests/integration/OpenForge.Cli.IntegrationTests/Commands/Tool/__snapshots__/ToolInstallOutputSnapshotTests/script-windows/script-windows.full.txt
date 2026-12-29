@@ -1,4 +1,4 @@
-Previewed tool install. Nothing was run or changed.
+Previewed tool install. Nothing was changed.
 Workspace: <workspace>
 Open Forge will run these commands to install Codebase Memory:
   irm https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.ps1 | iex

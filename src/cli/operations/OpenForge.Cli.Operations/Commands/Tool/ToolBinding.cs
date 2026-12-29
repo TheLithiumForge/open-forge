@@ -51,7 +51,7 @@ internal static class ToolBinding
                 : "Run without showing the plan or asking. Each command is still named when it starts.",
             Arity = ArgumentArity.Zero,
         };
-        var dryRun = new Option<bool>(ToolCommandDefinitions.DryRunOption) { Description = "Show the plan without running or changing anything.", Arity = ArgumentArity.Zero };
+        var dryRun = new Option<bool>(ToolCommandDefinitions.DryRunOption) { Description = "Show the plan and change nothing.", Arity = ArgumentArity.Zero };
         command.Arguments.Add(id);
         command.Options.Add(yes);
         command.Options.Add(dryRun);

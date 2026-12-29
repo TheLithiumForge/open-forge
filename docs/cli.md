@@ -2651,7 +2651,7 @@ open-forge tool install
 #### Options
 
 - `--yes` runs without showing the plan or asking. Open Forge still names each command when it starts. To read the plan first, use `--dry-run`.
-- `--dry-run` shows the plan and runs or changes nothing.
+- `--dry-run` shows the plan and changes nothing. It only checks which versions are installed.
 
 #### Behavior notes
 

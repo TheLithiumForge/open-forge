@@ -28,7 +28,7 @@ Arguments:
 Options:
   --yes      Run without showing the plan or asking. Each command is still named
              when it starts.
-  --dry-run  Show the plan without running or changing anything.
+  --dry-run  Show the plan and change nothing.
 
 Global options: --workspace, --format, --detail, --detail-filter, --help,
 --version. See open-forge --help.

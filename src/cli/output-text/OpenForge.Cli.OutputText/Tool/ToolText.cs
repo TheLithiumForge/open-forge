@@ -167,7 +167,7 @@ internal static class ToolText
     internal static string Yes() => "Yes, run its uninstall";
 
     // @OpenForgeText tool.write.previewed
-    internal static string Previewed(string command) => $"Previewed {command}. Nothing was run or changed.";
+    internal static string Previewed(string command) => $"Previewed {command}. Nothing was changed.";
 
     // @OpenForgeText tool.write.review-plan
     internal static string ReviewPlan(string command) => $"Review the {command} plan.";
@@ -209,7 +209,7 @@ internal static class ToolText
     internal static string CommandFailed(string command) => $"`{command}` failed.";
 
     // @OpenForgeText tool.finding.command-failed-next
-    internal static string CommandFailedNext() => "Read its output above, fix the problem it names, then run the same Open Forge command again.";
+    internal static string CommandFailedNext() => "Read its output, fix the problem it names, then run the same Open Forge command again.";
 
     // @OpenForgeText tool.finding.plan-changed
     internal static string PlanChanged(string path)

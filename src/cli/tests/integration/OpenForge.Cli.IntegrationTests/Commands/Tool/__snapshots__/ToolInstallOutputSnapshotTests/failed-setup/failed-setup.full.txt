@@ -1,7 +1,7 @@
 tool install stopped at a failure.
 Workspace: <workspace>
   Error  codegraph  Check the tool command. [tool-install.command-failed]
-         `codegraph install --yes --location local` failed. Read its output above, fix the problem it names, then run the same Open Forge command again.
+         `codegraph install --yes --location local` failed. Read its output, fix the problem it names, then run the same Open Forge command again.
 Open Forge ran these commands for CodeGraph:
   npm i -g @colbymchenry/codegraph@1.6.2  (done)
       Installs the codegraph command on this machine, for every project

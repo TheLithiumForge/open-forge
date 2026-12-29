@@ -7,7 +7,7 @@ open-forge:
 # Tool interface
 
 Tool interface is the shared input, consent and report shape of the three tool commands.
-For example, `tool install codegraph --dry-run` shows the exact commands and file changes without running anything.
+For example, `tool install codegraph --dry-run` shows the exact commands and file changes and makes none of them.
 
 Status: Lean design decided on 17 November 2026.
 

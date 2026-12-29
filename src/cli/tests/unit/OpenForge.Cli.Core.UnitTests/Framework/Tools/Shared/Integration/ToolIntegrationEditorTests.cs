@@ -101,6 +101,15 @@ public sealed class ToolIntegrationEditorTests
         Assert.Equal(ToolIntegrationState.Conflict, ToolIntegrationEditor.Read(union, Encoding.UTF8.GetBytes(repeated), Archive).State);
     }
 
+    [Fact(DisplayName = "The check for PowerShell uses the shell that runs the install, so both find the same program")]
+    public void ChecksTheShellThatInstalls()
+    {
+        var entry = CodebaseMemoryEntry.Create(ToolPlatform.Windows);
+        var requirement = Assert.Single(ToolDefinitions.Requirements(entry.Method, ToolPlatform.Windows));
+
+        Assert.Equal(Assert.Single(entry.Install.Commands).Shell, ToolDefinitions.Probe(requirement).Shell);
+    }
+
     [Fact(DisplayName = "Detection reads the first version number a tool prints")]
     public void ReadsVersion()
     {
