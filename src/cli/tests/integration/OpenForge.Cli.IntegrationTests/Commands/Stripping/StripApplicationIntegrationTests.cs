@@ -1,4 +1,3 @@
-using OpenForge.Cli.Core.Commands.Shared;
 using OpenForge.Cli.Core.Commands.Stripping;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
@@ -60,12 +59,43 @@ public sealed class StripApplicationIntegrationTests
         Assert.Equal(CliSemanticStatus.Failed, result.Status);
         Assert.Equal(StripFindingCode.TargetChangedDuringApply, result.Findings[0].Code);
         Assert.Equal(Other, result.Findings[0].Path);
-        Assert.Equal(CommandLines.Doctor, result.Next?.Command);
+        Assert.Equal(StripResultFactory.RetryCommand(request, automatic: true, dryRun: false), result.Next?.Command);
         Assert.Equal(StripRunOutcome.Unknown, result.Outcome);
         Assert.Equal(StripRecoveryState.Retained, result.Recovery);
         Assert.True(Path.Exists(result.RecoveryPath));
         Assert.Equal(plan.Entries.Single(entry => entry.Path == Note).After, Hash(workspace, Note));
         Assert.Equal(changed, workspace.Read(Other));
+
+        // The suggested command finishes what the first run left.
+        var rerun = await workspace.UninstallAsync(request);
+        Assert.Equal(CliSemanticStatus.Complete, rerun.Status);
+        Assert.Equal([Note, Other], Directory.GetFiles(workspace.Combine(WorkspaceLayout.DefaultMainRoot), "*", SearchOption.AllDirectories)
+            .Select(file => Path.GetRelativePath(workspace.Path, file).Replace(Path.DirectorySeparatorChar, '/')).Order(StringComparer.Ordinal));
+    }
+
+    // A folder can't be deleted while a terminal is open in it or a new file lands in it. Every file is gone by then.
+    [Fact(DisplayName = "Uninstall finishes and keeps a folder it can't delete"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    public async Task FolderThatCannotBeDeletedStays()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("strip-folder-kept");
+        await workspace.InstallAsync();
+        const string Folder = WorkspaceLayout.DefaultMainRoot + "/memory/crystallized";
+        var (request, builder, plan) = await PlanAsync(workspace, null);
+        Assert.Contains(plan.Entries, entry => entry.Path == Folder && entry.Action == StripPlanAction.DeleteDirectory);
+
+        var result = await Application(workspace).ApplyAsync(plan, async token =>
+            {
+                var rebuilt = await builder.BuildAsync(request, token);
+                workspace.Write(Folder + "/late.txt", "Written while uninstall runs.\n");
+                return rebuilt;
+            }, TestContext.Current.CancellationToken);
+
+        Assert.Equal((CliSemanticStatus.Complete, StripRunOutcome.Done), (result.Status, result.Outcome));
+        Assert.Equal((Folder, StripKeptReason.NotDeleted), (Assert.Single(result.Kept).Path, result.Kept[0].Reason));
+        Assert.DoesNotContain(result.Plan, entry => Folder.StartsWith(entry.Path, StringComparison.Ordinal));
+        Assert.Equal([Folder + "/late.txt"], Directory.GetFiles(workspace.Combine(WorkspaceLayout.DefaultMainRoot), "*", SearchOption.AllDirectories)
+            .Select(file => Path.GetRelativePath(workspace.Path, file).Replace(Path.DirectorySeparatorChar, '/')));
+        Assert.False(workspace.Exists(StripRuntimeFolder.Path));
     }
 
     [Fact(DisplayName = "Uninstall reports an interruption before its first effect and writes nothing"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]

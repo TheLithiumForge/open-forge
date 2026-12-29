@@ -16,6 +16,10 @@ internal sealed record StripData
 
     public required IReadOnlyList<StripDataPlanEntry> Plan { get; init; }
 
+    // Text only: the heading over a plan that was not carried out completely.
+    [JsonIgnore]
+    public string? PlanHeading { get; init; }
+
     public required IReadOnlyList<StripDataKept> Kept { get; init; }
 
     // Text only: what the user can do about the kept items, and what the plan skipped.

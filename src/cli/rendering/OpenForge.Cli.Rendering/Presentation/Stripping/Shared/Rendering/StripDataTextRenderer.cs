@@ -16,6 +16,11 @@ internal static class StripDataTextRenderer
     internal static CliTextDocument Render(StripData data, CliSelection selection, CliTextStyle style)
     {
         var text = new StringBuilder();
+        if (data.PlanHeading is { } heading)
+        {
+            text.AppendLine(heading);
+        }
+
         foreach (var entry in data.Plan)
         {
             var detail = entry.Parts.Count == 0 ? entry.Reason : string.Join(", ", entry.Parts);

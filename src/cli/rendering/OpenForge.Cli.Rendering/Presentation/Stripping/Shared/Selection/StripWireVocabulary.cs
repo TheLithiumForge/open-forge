@@ -51,6 +51,7 @@ internal static class StripWireVocabulary
             StripKeptReason.UnclearSection => "unclear-section",
             StripKeptReason.Unconfirmed => "unconfirmed",
             StripKeptReason.Unreadable => "unreadable",
+            StripKeptReason.NotDeleted => "not-deleted",
             StripKeptReason.RecoveryData => "recovery-data",
             StripKeptReason.Link => "link",
             _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "The strip kept reason is not defined."),
@@ -83,6 +84,7 @@ internal static class StripWireVocabulary
             StripFindingCode.LibraryAttached => "library-attached",
             StripFindingCode.TargetUnavailable => "target-unavailable",
             StripFindingCode.EditedKept => "edited-kept",
+            StripFindingCode.FolderKept => "folder-kept",
             StripFindingCode.RuntimeRetained => "runtime-retained",
             _ => throw new ArgumentOutOfRangeException(nameof(code), code, "The strip finding code is not defined."),
         };

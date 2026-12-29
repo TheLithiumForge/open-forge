@@ -115,7 +115,9 @@ internal sealed class StripApplication(PhysicalPathResolver resolver, WorkspaceL
                         targets[index].RequiresRecovery ? preparation : null, token).ConfigureAwait(false);
                     if (receipt.EffectState != FilesystemEffectState.Applied || receipt.VerificationState != FilesystemVerificationState.Verified)
                     {
-                        return Failed(plan, result, StripFindingCode.WriteFailed, WriteFailed(path, applied, total, result.RecoveryPath), path);
+                        return Failed(plan, result, StripFindingCode.WriteFailed,
+                            string.Join(' ', new[] { $"Writing {path} failed. Another program may have it open.", receipt.Cause, $"Stopped after {applied} of {total} changes.",
+                                result.RecoveryPath is { } recovery ? $"Recovery data: {recovery}." : null }.OfType<string>()), path);
                     }
 
                     applied++;
@@ -123,35 +125,34 @@ internal sealed class StripApplication(PhysicalPathResolver resolver, WorkspaceL
                 }
 
                 var directoryApplier = new DirectoryDeletionApplier(revalidator, validator);
+                var retained = new List<string>();
                 foreach (var directory in plan.Directories)
                 {
                     var path = plan.Entries[directory.Entry].Path;
                     var deletion = PlannedDirectoryDeletion.DeleteIfEmpty(directory.Expectation);
                     var check = await validator.ValidateAsync(plan.Request.Workspace, deletion.Expectation, token).ConfigureAwait(false);
-                    if (check.State != FileExpectationValidationState.Matched || check.Actual is null)
-                    {
-                        return ChangedBeforeEffect(plan, result, path, applied, total);
-                    }
-
                     result = result with { Outcome = StripRunOutcome.Unknown };
-                    var receipt = await directoryApplier.ApplyAsync(lease, deletion, check, token).ConfigureAwait(false);
-                    if (receipt.State.Disposition != DirectoryDeletionDisposition.Removed)
+                    if (check.State == FileExpectationValidationState.Matched && check.Actual is not null
+                        && (await directoryApplier.ApplyAsync(lease, deletion, check, token).ConfigureAwait(false)).State.Disposition == DirectoryDeletionDisposition.Removed)
                     {
-                        return Failed(plan, result, StripFindingCode.WriteFailed, WriteFailed(path, applied, total, result.RecoveryPath), path);
+                        applied++;
+                    }
+                    else
+                    {
+                        retained.Add(path);
                     }
 
-                    applied++;
                     token.ThrowIfCancellationRequested();
                 }
 
-                result = result with { Outcome = StripRunOutcome.Done, Verified = true };
+                result = WithRetainedFolders(result, retained) with { Outcome = StripRunOutcome.Done, Verified = true };
                 if (preparation is not null)
                 {
                     result = await RemoveRecoveryAsync(result, lease, preparation, token).ConfigureAwait(false);
                 }
             }
 
-            return plan.RuntimeFolderEntry is { } runtime ? RemoveRuntimeFolder(plan, result, runtime) : WithKeptNext(plan, result);
+            return plan.RemovesRuntimeFolder ? RemoveRuntimeFolder(plan, result) : WithKeptNext(plan, result);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -167,9 +168,23 @@ internal sealed class StripApplication(PhysicalPathResolver resolver, WorkspaceL
         }
     }
 
+    // Every file is gone by now, so a folder that can't be deleted, for example because a terminal is open in it, is
+    // no reason to fail. It leaves the plan and is listed as kept. The folders above it stay with it and need no line.
+    private static StripResult WithRetainedFolders(StripResult result, List<string> retained)
+    {
+        var kept = retained.Where(folder => !retained.Any(other => other.StartsWith(folder + "/", StringComparison.Ordinal)))
+            .Select(folder => new StripKeptFile(folder, StripKeptReason.NotDeleted)).ToArray();
+        return result with
+        {
+            Plan = result.Plan.RemoveAll(entry => entry.Action == StripPlanAction.DeleteDirectory && retained.Contains(entry.Path)),
+            Kept = [.. result.Kept, .. kept],
+            Findings = [.. result.Findings, .. kept.Select(folder => StripResultFactory.Kept(StripFindingCode.FolderKept, folder))],
+        };
+    }
+
     // The runtime folder holds the lease's lock file, so its removal runs once the lease is released and is verified by its absence.
     // A folder that must stay leaves the plan and is listed as kept with its reason.
-    private static StripResult RemoveRuntimeFolder(StripPlan plan, StripResult result, int entry)
+    private static StripResult RemoveRuntimeFolder(StripPlan plan, StripResult result)
     {
         if (result.Status != CliSemanticStatus.Complete)
         {
@@ -186,10 +201,10 @@ internal sealed class StripApplication(PhysicalPathResolver resolver, WorkspaceL
         return result with
         {
             Status = CliSemanticStatus.Attention,
-            Plan = result.Plan.RemoveAt(entry),
+            Plan = result.Plan.RemoveAll(entry => entry.Path == StripRuntimeFolder.Path),
             Kept = [.. result.Kept, new StripKeptFile(StripRuntimeFolder.Path, StripRuntimeFolder.KeptReason(removal))],
             Findings = [StripResultFactory.Warning(StripFindingCode.RuntimeRetained, StripRuntimeFolder.Retained(removal), StripRuntimeFolder.Path), .. result.Findings],
-            Next = recoveryData ? ReviewRecovery() : new CliNextAction(CommandLines.Doctor, "Check the workspace."),
+            Next = recoveryData ? ReviewRecovery() : null,
         };
     }
 
@@ -215,11 +230,6 @@ internal sealed class StripApplication(PhysicalPathResolver resolver, WorkspaceL
         var entry = plan.Entries[effect.Entry];
         return effect.Change.Kind == PlannedFileChangeKind.Create && entry.To is { } to ? to : entry.Path;
     }
-
-    private static string WriteFailed(string path, int applied, int total, string? recovery)
-        => recovery is null
-            ? $"Writing {path} failed. Stopped after {applied} of {total} changes."
-            : $"Writing {path} failed. Stopped after {applied} of {total} changes. Recovery data: {recovery}.";
 
     private static string? FirstDifference(StripPlan plan, StripPlan? current)
     {

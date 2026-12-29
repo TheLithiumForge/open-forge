@@ -62,6 +62,8 @@ internal static class StripReportSelector
                     Outcome = OutcomeName(result.Outcome),
                     Named = entry.Named,
                 })],
+                PlanHeading = result.Plan.IsEmpty || result.Status is CliSemanticStatus.Complete or CliSemanticStatus.Attention
+                    ? null : StripText.PlannedHeading(result.Outcome == StripRunOutcome.Unknown),
                 Kept = [.. result.Kept.Select(kept => new StripDataKept(kept.Path, StripWireVocabulary.KeptReasonName(kept.Reason), StripResultFactory.KeptBecause(kept)))],
                 KeptHints = StripKeptHints.Read(result),
                 // The shared report lists information findings at full detail or with an explicit filter.
@@ -212,7 +214,9 @@ internal static class StripReportSelector
 
     private static IReadOnlyList<CliCount> Counts(StripResult result)
     {
-        if (result.Plan.IsEmpty && result.Kept.IsEmpty && result.Copied == 0)
+        // A run that stopped says how far it came in its headline. The plan's totals would claim work it didn't do.
+        if (result.Status is not (CliSemanticStatus.Complete or CliSemanticStatus.Attention)
+            || result.Plan.IsEmpty && result.Kept.IsEmpty && result.Copied == 0)
         {
             return [];
         }

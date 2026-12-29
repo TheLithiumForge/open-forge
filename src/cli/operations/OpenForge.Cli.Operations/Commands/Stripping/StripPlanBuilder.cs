@@ -196,7 +196,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             Directories = [.. folders.Select((item, index) => new StripDirectoryEffect(item.Expectation!, lines.Count + index))],
             Kept = kept,
             Findings = findings,
-            RuntimeFolderEntry = runtime is null ? null : entries.Length - 1,
+            RemovesRuntimeFolder = runtime is not null,
         });
     }
 

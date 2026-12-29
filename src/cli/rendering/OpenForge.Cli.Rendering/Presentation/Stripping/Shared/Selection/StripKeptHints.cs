@@ -39,6 +39,11 @@ internal static class StripKeptHints
         hints.AddRange(result.Kept
             .Where(kept => kept.Reason == StripKeptReason.UnclearSection || applied && kept.Source == StripPlanReason.RootHost)
             .Select(kept => StripText.KeptSection(kept.Path)));
+        if (result.Kept.Any(kept => kept.Reason == StripKeptReason.NotDeleted))
+        {
+            hints.Add(StripText.KeptFolder());
+        }
+
         if (applied && result.Kept.FirstOrDefault(kept => kept.Reason == StripKeptReason.RecoveryData) is { } recovery)
         {
             hints.Add(StripText.KeptRecovery(recovery.Path));

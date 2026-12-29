@@ -30,10 +30,10 @@ internal sealed record StripPlan
 
     public ImmutableArray<StripFinding> Findings { get; init; } = [];
 
-    // The last entry when uninstall removes the runtime folder. It runs once the lease is released.
-    public int? RuntimeFolderEntry { get; init; }
+    // The runtime folder is then the last entry. Its removal runs once the lease is released.
+    public bool RemovesRuntimeFolder { get; init; }
 
-    internal int EffectCount => Files.Length + Directories.Length + (RuntimeFolderEntry is null ? 0 : 1);
+    internal int EffectCount => Files.Length + Directories.Length + (RemovesRuntimeFolder ? 1 : 0);
 
     internal bool IsNoOp => Entries.IsEmpty;
 

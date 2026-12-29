@@ -18,7 +18,7 @@ internal static class StripRuntimeFolder
         {
             StripRuntimeFolderState.HoldsRecoveryData => StripKeptReason.RecoveryData,
             StripRuntimeFolderState.Link => StripKeptReason.Link,
-            StripRuntimeFolderState.Failed => StripKeptReason.Unreadable,
+            StripRuntimeFolderState.Failed => StripKeptReason.NotDeleted,
             _ => throw new ArgumentOutOfRangeException(nameof(removal), removal.State, "Only a retained runtime folder has a kept reason."),
         };
 

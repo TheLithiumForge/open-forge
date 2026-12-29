@@ -27,6 +27,7 @@ internal enum StripFindingCode
     LibraryAttached,
     TargetUnavailable,
     EditedKept,
+    FolderKept,
     RuntimeRetained,
 }
 
@@ -62,6 +63,7 @@ internal enum StripKeptReason
     UnclearSection,
     Unconfirmed,
     Unreadable,
+    NotDeleted,
     RecoveryData,
     Link,
 }

@@ -103,6 +103,7 @@ public sealed class StrippingVocabularyTests
             [StripKeptReason.UnclearSection] = "unclear-section",
             [StripKeptReason.Unconfirmed] = "unconfirmed",
             [StripKeptReason.Unreadable] = "unreadable",
+            [StripKeptReason.NotDeleted] = "not-deleted",
             [StripKeptReason.RecoveryData] = "recovery-data",
             [StripKeptReason.Link] = "link",
         });
@@ -129,6 +130,7 @@ public sealed class StrippingVocabularyTests
             [StripFindingCode.LibraryAttached] = "library-attached",
             [StripFindingCode.TargetUnavailable] = "target-unavailable",
             [StripFindingCode.EditedKept] = "edited-kept",
+            [StripFindingCode.FolderKept] = "folder-kept",
             [StripFindingCode.RuntimeRetained] = "runtime-retained",
         });
     }

@@ -102,6 +102,7 @@ internal static class StripResultFactory
             StripKeptReason.UnclearSection => "its Open Forge section has no clear start and end",
             StripKeptReason.Unconfirmed => "Open Forge can't confirm it wrote the file",
             StripKeptReason.Unreadable => "it can't be read as a text file",
+            StripKeptReason.NotDeleted => "it couldn't be deleted",
             StripKeptReason.RecoveryData => "it holds recovery data",
             StripKeptReason.Link => "it is a link or holds one",
             _ => throw new ArgumentOutOfRangeException(nameof(kept), kept.Reason, "The strip kept reason is not defined."),
@@ -151,10 +152,9 @@ internal static class StripResultFactory
         => finding.Code switch
         {
             StripFindingCode.ConfirmationRequired => new CliNextAction(RetryCommand(request, automatic: true, dryRun: false), "Apply the reviewed plan without a prompt.") { AppliesRequest = true },
-            StripFindingCode.TargetChanged or StripFindingCode.Interrupted
+            // A run that stopped part way still has its installation record, so the same command finishes the rest.
+            StripFindingCode.TargetChanged or StripFindingCode.Interrupted or StripFindingCode.WriteFailed or StripFindingCode.TargetChangedDuringApply
                 => new CliNextAction(RetryCommand(request, automatic: request.Automatic, dryRun: request.DryRun), "Run the same command again."),
-            StripFindingCode.WriteFailed or StripFindingCode.TargetChangedDuringApply
-                => new CliNextAction(CommandLines.Doctor, "Check the workspace before changing it again."),
             StripFindingCode.RecoveryArtifactRetained
                 => new CliNextAction(CommandLines.Cleanup, "Review the retained recovery data."),
             StripFindingCode.LibraryAttached when finding.Identifier is { } library
