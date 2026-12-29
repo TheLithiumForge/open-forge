@@ -12,7 +12,9 @@ const matching = files.filter((file) => file.startsWith("src/") && file.endsWith
 
 appendFileSync(process.env.STAND_IN_LOG, `${command}\n`);
 if (existsSync(process.env.STAND_IN_BROKEN)) {
-  console.error("The stand-in CLI is broken.");
+  // A CLI that can't start prints an error. One that can't read its settings answers in JSON that it failed.
+  const failure = readFileSync(process.env.STAND_IN_BROKEN, "utf8");
+  console[failure.startsWith("{") ? "log" : "error"](failure);
   process.exit(1);
 }
 

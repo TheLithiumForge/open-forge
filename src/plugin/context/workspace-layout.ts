@@ -6,6 +6,8 @@ import { agentsFolder, insideWorkspace } from "../workspace-path.ts";
 /** Settings stay in `.agents` also when the context folder is another one. */
 export const settingsPath = `${agentsFolder}open-forge.json`;
 export const loaderName = "loader.md";
+/** The CLI's record of what it installed. */
+const lockPath = `${agentsFolder}open-forge.lock.json`;
 const mainRootSetting = "mainRoot";
 const outsideRoutesSetting = "outsideRoutes";
 
@@ -39,6 +41,10 @@ function readSettings(directory: string): { readonly mainRoot: string; readonly 
   };
 }
 
+function hasAny(directory: string, paths: readonly string[]): boolean {
+  return paths.some((path) => existsSync(join(directory, path)));
+}
+
 /**
  * The layout of a folder where Open Forge is installed: one with a settings
  * file, or with a loader in `.agents` when it was set up by hand. An
@@ -46,7 +52,7 @@ function readSettings(directory: string): { readonly mainRoot: string; readonly 
  * the rules of another project above it.
  */
 function layoutAt(directory: string): WorkspaceLayout | undefined {
-  if (![settingsPath, agentsFolder + loaderName].some((path) => existsSync(join(directory, path)))) {
+  if (!hasAny(directory, [settingsPath, lockPath, agentsFolder + loaderName])) {
     return undefined;
   }
   const { mainRoot, outsideRoutes } = readSettings(directory);
@@ -58,4 +64,17 @@ export function findWorkspace(directory: string): WorkspaceLayout | undefined {
   const current = resolve(directory);
   const parent = dirname(current);
   return layoutAt(current) ?? (parent === current ? undefined : findWorkspace(parent));
+}
+
+/**
+ * The nearest workspace from `directory` up to, but without, the folder `outer`.
+ * Only a folder with the CLI's own files counts, because a project can hold a
+ * loader as a template or a test fixture that isn't meant for its agents.
+ */
+export function findNestedWorkspace(directory: string, outer: string): WorkspaceLayout | undefined {
+  const current = resolve(directory);
+  if (insideWorkspace(outer, current) === undefined) {
+    return undefined;
+  }
+  return hasAny(current, [settingsPath, lockPath]) ? layoutAt(current) : findNestedWorkspace(dirname(current), outer);
 }

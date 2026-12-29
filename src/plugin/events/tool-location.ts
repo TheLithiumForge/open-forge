@@ -7,7 +7,7 @@ export type ToolLocation = Pick<Workspace, "directory" | "sourceFolders" | "read
   readonly cwd: string;
 };
 
-const markdownExtension = ".md";
+const markdownExtension = /\.md$/iu;
 /** Git Bash writes a Windows drive as /d/ and WSL as /mnt/d/. */
 const posixDrivePath = /^\/(?:mnt\/)?(?<drive>[a-z])\/(?<rest>.*)$/iu;
 
@@ -15,7 +15,7 @@ export const isOutsideAgentsFolder = (path: string): boolean => !path.startsWith
 
 /** The Markdown files among `paths` that the loader can route: those under .agents, the context folder, or a registered outside route. */
 export function sourcePaths({ sourceFolders }: Pick<ToolLocation, "sourceFolders">, paths: readonly string[]): string[] {
-  return paths.filter((path) => path.endsWith(markdownExtension) && sourceFolders.some((folder) => path.startsWith(folder)));
+  return paths.filter((path) => markdownExtension.test(path) && sourceFolders.some((folder) => path.startsWith(folder)));
 }
 
 /** The Windows form of a Git Bash or WSL drive path, or undefined for any other path or platform. */

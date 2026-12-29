@@ -9,13 +9,15 @@ function countRereads(ledger: Ledger, workspace: Workspace, readSources: readonl
 }
 
 /**
- * Record what the agent read or edited, with each source's current hash. An
- * edited source can change navigation and applyTo conditions, so both are
- * checked again later.
+ * Record the sources the agent read in full, with their current hashes. An edit
+ * shows the agent only its own change, so it updates a source only when the
+ * agent had its current text before. An edited source can change navigation and
+ * applyTo conditions, so both are checked again later.
  */
 export function recordToolEffects(workspace: Workspace, ledger: Ledger, effects: ToolEffects): Ledger {
   const rereads = ledger.rereads + countRereads(ledger, workspace, effects.readSources);
-  const touched = [...effects.readSources, ...effects.editedSources];
-  const recorded = addSources({ ...ledger, rereads }, hashSources(workspace, touched), SourceOrigin.read);
+  const read = addSources({ ...ledger, rereads }, hashSources(workspace, effects.readSources), SourceOrigin.read);
+  const known = effects.editedSources.filter((path) => read.sources[path]?.reported === null);
+  const recorded = addSources(read, hashSources(workspace, known), SourceOrigin.read);
   return effects.editedSources.length === 0 ? recorded : forgetConditions({ ...recorded, sourcesEdited: true });
 }

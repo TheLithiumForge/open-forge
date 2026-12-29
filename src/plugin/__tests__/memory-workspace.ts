@@ -4,7 +4,7 @@ import type { OnDemandMatch } from "../context/on-demand-matches.ts";
 import type { ContextRequest } from "../context/open-forge-cli.ts";
 import { candidateSources } from "../context/pattern-prefilter.ts";
 import { hashText } from "../context/source-files.ts";
-import type { Workspace } from "../events/workspace.ts";
+import type { EventResult, Workspace } from "../events/workspace.ts";
 import { agentsFolder } from "../workspace-path.ts";
 
 /** Paths and contents shaped like a small Open Forge workspace. */
@@ -56,6 +56,11 @@ export const tinyBudget = 10;
 
 export const startupPaths: readonly string[] = [SourcePath.agents, SourcePath.loader, SourcePath.directives, SourcePath.memory];
 
+/** Everything an event adds to its message, in order. */
+export function messageOf(result: EventResult): readonly string[] {
+  return [...result.sources, ...result.notices];
+}
+
 export type MemoryWorkspace = Workspace & {
   /** Mutable file contents, so a test can change or delete a source between events. */
   readonly files: Map<string, string>;
@@ -70,6 +75,7 @@ type Options = {
   /** Sources the harness loads elsewhere but not for this agent. */
   readonly last?: readonly string[];
   readonly visited?: boolean;
+  readonly prompt?: number;
   /** What the session read in its other workspaces, by path. */
   readonly readElsewhere?: ReadonlyMap<string, string>;
   readonly budget?: number;
@@ -107,6 +113,7 @@ export function memoryWorkspace(options: Options = {}): MemoryWorkspace {
     directory: workspaceDirectory,
     sourceFolders: [agentsFolder],
     budget: options.budget ?? generousBudget,
+    prompt: options.prompt ?? 0,
     natives: new Set(options.natives ?? [SourcePath.agents]),
     last: new Set(options.last),
     visited: options.visited ?? false,

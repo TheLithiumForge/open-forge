@@ -13,13 +13,15 @@ The [plugin architecture](architecture.md) defines the events, the delivery tabl
 
 - **Source:** a file returned as context by the CLI, or a Markdown file that the agent reads or edits in a source folder. Source folders are `.agents/`, the context folder that `mainRoot` names in `.agents/open-forge.json`, and each folder in `outsideRoutes`. Other paths, including a root `AGENTS.md` or `CLAUDE.md`, can trigger a rule check for the file.
 - **Startup set:** what `open-forge context` returns without arguments, in loading order.
-- **Natively loaded:** what the harness puts in context on its own, in the workspace where the session started. In Claude Code that's every file `CLAUDE.md` imports with a standalone `@path` line. In Codex and Copilot it's `AGENTS.md`. The plugin never delivers these. Claude Code's Explore and Plan agents start without `CLAUDE.md`, and no harness loads these files for a workspace the session reaches later. There the plugin delivers them too, after the other sources, so a long loader never pushes out the rules.
-- **Loaded source:** a source the ledger records as in context, with one of three origins:
+- **Natively loaded:** what the harness puts in context on its own, in the workspace where the session started. In Claude Code that's every file `CLAUDE.md` imports with a standalone `@path` line. In Codex and Copilot it's `AGENTS.md`. The plugin never delivers these. Claude Code also loads them for a project below the folder where the session started, once a file tool opens something there. In every other workspace that a session reaches later, and in Claude Code's Explore and Plan agents, which start without `CLAUDE.md`, nobody loads them. There the plugin delivers them too, after the other sources, so a long loader never pushes out the rules.
+- **Loaded source:** a source whose whole text the agent has, with one of three origins:
   - `startup`, delivered from the startup set or already loaded by the harness
-  - `read`, first recorded when the agent read or edited the source through a tool
+  - `read`, first recorded when a tool showed the agent all of the source, or the agent wrote all of it
   - `rule`, delivered because a working file matched its `applyTo` condition
 
-  A source named only because its text didn't fit is recorded as listed. Reading or editing that source records it as loaded. A listed rule can be offered again if its contents change or after compaction.
+  The ledger keeps the version the agent has. When the file changes on disk, the agent still has the old version until it reads the new one.
+
+  A source named only because its text didn't fit is recorded as listed. Reading that source in full records it as loaded. A listed rule can be offered again if its contents change or after compaction.
 
 - **Working file:** a file the agent creates or edits. That includes sources: editing one is work on its Markdown file, so a `**/*.md` rule applies, and the edit also counts as a source change.
 - **Read file:** a file outside `.agents/` that the agent reads, or that a shell command names. The plugin checks its rules early because a read usually comes before an edit. That doesn't make it a working file in the loader's sense, since reading a file for context doesn't make it one.
@@ -34,7 +36,7 @@ What happens depends on why the session started:
 | Source           | Ledger                                                                                           | Delivered                                                                             |
 | ---------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
 | `startup`, `new` | New ledger with the startup set                                                                  | The startup set                                                                       |
-| `clear`          | Replaced by a new ledger with the startup set                                                    | The startup set                                                                       |
+| `clear`          | A new record with the startup set                                                                | The startup set                                                                       |
 | `compact`        | Rebuilds the ledger from the startup set and task sources first loaded during the latest prompt. | The startup set, then those task sources, then the paths of earlier task sources      |
 | `resume`, `fork` | Kept when it exists                                                                              | With a ledger: the startup paths and any change notices. Without one: the startup set |
 
@@ -42,16 +44,18 @@ With a ledger on resume, the earlier context is still in the conversation, so th
 
 Wherever the startup set is delivered in full, after a start, a compaction, or for a subagent, a short notice follows it with the required rules that wait for a working file. It names each one's path and patterns from the CLI's `pendingConditions` and asks the agent to read it before changing a matching file. That covers a question about a file answered without any tool call, where no rule check runs.
 
-Every start also removes ledgers untouched for 14 days.
+When the CLI fails, the start says so. A resumed conversation keeps its ledger. After any other start, the ledger is empty, so the next tool call with a working CLI delivers the startup set. After a compaction, the notice also names the task's sources by path, because the summary dropped their text.
+
+Every start also removes records untouched for 14 days.
 
 ## Prompt
 
-Each prompt starts a new prompt number in the ledger. Then the plugin checks every loaded source against the file on disk:
+Each prompt starts a new prompt number for the whole session. Then the plugin checks every loaded source of the agent's current workspace against the file on disk:
 
 - **Changed** since it was loaded: the notice names it and asks the agent to read it again. This is the loader's #KeepInMind recheck, done for every loaded source.
 - **Gone:** the notice names it and says to disregard it. The ledger drops it. A source whose real path now leaves the workspace, through a symbolic link or junction, counts as gone, as the [architecture](architecture.md#failure-behavior) defines.
 
-The ledger stores the new hashes, so each change is reported once. Pending notices go out with these.
+The ledger remembers which version it reported, so each change is reported once. Pending notices go out with these.
 
 When the agent edited a source since the last check, the plugin also runs `open-forge index --dry-run`. If Index would change any file, the notice lists them and points to `open-forge index`, because generated `Entries` come from source frontmatter. The check runs once per prompt that follows such edits, so it costs nothing in sessions that don't change sources. When the dry run fails, the check stays pending for the next prompt.
 
@@ -61,13 +65,13 @@ Copilot ignores context on this event. There, the plugin still counts the prompt
 
 ### Tracking Reads
 
-After a tool runs, the plugin records every source the agent read:
+After a tool runs, the plugin records every source whose lines all appear in what the tool showed the agent. A failed read shows none of them and a partial one misses some, so neither counts. Line numbers in front of the lines don't matter:
 
 - **File read tools:** Claude Code's `Read`, Copilot's `view`, and Copilot's `str_replace_editor` with its `view` command, when the path is a source.
-- **Shell commands** (`Bash`, `PowerShell`, `bash`, `powershell`): every source the command names whose whole text its output shows. A command that only names a source, such as `git status -- <path>`, doesn't read it.
+- **Shell commands** (`Bash`, `PowerShell`, `bash`, `powershell`): every source the command names. A command that only names a source, such as `git status -- <path>`, doesn't show its lines.
 - **`open-forge context` output:** the `.agents/` Markdown paths in source headers or the JSON `sources` array. An entry reported only in `onDemandMatches` stays a pointer.
 
-A source the agent edits itself gets a new hash without a change notice.
+A source the agent edits itself gets a new hash without a change notice when the agent had its current text before. Writing a whole source counts as reading it. Editing one the agent hasn't read in full doesn't.
 
 A read of a source that's already loaded with the same content counts as a reread. The ledger keeps the count for measuring duplicate reads, and the plugin doesn't act on it.
 
@@ -78,7 +82,7 @@ When the agent reads a file outside `.agents/`, or edits any file, the plugin as
 1. The first check in a session reads the conditioned sources with `open-forge find --detail standard`, and the ledger keeps them. An edit to a source clears them, and so does a prompt that finds a loaded source changed or gone. The next check reads them again, also for files it checked before.
 2. For each file, the plugin looks for conditioned sources that aren't loaded yet and whose every condition could match the file. When there are none, the file is marked checked without a CLI run. The [architecture](architecture.md#cli-calls) defines this test.
 3. For the remaining files, it runs `open-forge context` with one `--for` per file. It also passes existing `read` or `rule` sources that can be a folder's catalogue as selected catalogues: files whose name starts with `_`, and `README.md`, `index.md` or `references.md`. It skips paths that it can't pass safely to the CLI.
-4. Sources in the result that aren't loaded yet are the additions. They're delivered in full, packed within the budget. The notice names the working files each one applies to, from the CLI's `applicability.matchingPaths`, so one batch never labels a rule with another file's match. An addition that matched no file itself, such as a required child of a selected scope, says why the CLI included it instead.
+4. Sources in the result that aren't loaded yet are the additions. They're delivered in full, packed within the room that the message has left. A source goes out whole or as a path, never cut. The notice names the working files each one applies to, from the CLI's `applicability.matchingPaths`, so one batch never labels a rule with another file's match. An addition that matched no file itself, such as a required child of a selected scope, says why the CLI included it instead.
 5. The ledger records each addition delivered in full with the `rule` origin. It records the rest as listed and marks the files checked. If a prompt finds a listed rule has changed, the ledger drops its listing so a later check can deliver it again.
 6. The on-demand matches in the same result become pointers. After the rule notice, or alone when no rule was added, a separate notice says these on-demand sources also match the files through `applyTo`, that they aren't loaded, and that the agent can read one when the change needs it. Each line names a source's path, its description, and the files it matches. A source the session has, loaded or listed, gets no pointer, and a pointer names only files that no earlier pointer named for that source. The ledger records each pointed source with its files. A pointer is never loaded or listed. The rule notice leaves room for it within the budget, and when it still doesn't fit, it waits like any other notice.
 
@@ -102,10 +106,11 @@ When a tool event finds no startup sources in the ledger, because the plugin was
 
 A session can reach more than one workspace, such as two worktrees of a project. Each has a ledger of its own.
 
-- **Which workspace counts.** An event belongs to the workspace around the agent's current folder. When a tool names a file outside it, the event belongs to that file's own workspace, because its rules are the ones that apply. A file inside the current workspace always belongs to it.
+- **Which workspace counts.** An event belongs to the workspace around the agent's current folder. When a read, an edit or a patch names a file outside it, that file belongs to its own workspace, because its rules are the ones that apply. A file in a project installed inside the current workspace belongs to both, so the outer rules still cover it. Only a folder with the CLI's settings or lock file counts as such a project, because a loader alone can be a template or a test fixture. A shell command counts for the agent's folder only.
 - **Moving to a workspace.** When the agent's folder moves there, or it works outside every workspace and touches a file there, the startup set arrives as at a session start. Sources with the same path and text that the session already read in another workspace count as read here too. When that covers the whole set, one line says so. Otherwise only the sources that differ arrive.
-- **Touching a file from another workspace.** The agent keeps the startup set of the workspace it works in. A notice names the startup sources that differ in the file's workspace, without their text, and the file's `applyTo` rules arrive as usual.
-- **Rules.** An `applyTo` rule whose text the session already read in another workspace is named with the files it applies to, without its text.
+- **Touching a file from another workspace.** The agent keeps the startup set of the workspace it works in. A notice names the startup sources that differ in the file's workspace, without their text, and the file's `applyTo` rules arrive as usual. When the agent later starts to work there, the sources it hasn't read yet arrive.
+- **Coming back.** When the work returns to a workspace, its loaded sources are checked for changes first, because a prompt checks only the current one.
+- **Rules.** An `applyTo` rule whose text the session already read in another workspace is named with the files it applies to, without its text. Only a text that reached the agent counts, and only in the version it read.
 - **Paths.** Paths in notices are relative, so a notice about another workspace than the agent's says where they start.
 - **Compaction and clear.** They empty the conversation, so everything read in the other workspaces counts as unread afterward.
 
