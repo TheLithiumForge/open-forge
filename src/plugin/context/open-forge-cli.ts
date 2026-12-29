@@ -2,7 +2,7 @@ import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { windowsPlatform } from "../workspace-path.ts";
 import { parseConditionedSources, type ConditionedSource } from "./applicability.ts";
 import { hasFailed } from "./cli-result.ts";
-import { parseContextResult, type ContextResult } from "./context-result.ts";
+import { parseContextResult, parseRefusedPaths, type ContextResult } from "./context-result.ts";
 import { parseIndexPlan } from "./index-plan.ts";
 
 const cliName = "open-forge";
@@ -32,7 +32,7 @@ export function isSafeCliArgument(value: string, platform: string = process.plat
   return platform === windowsPlatform ? windowsArgument.test(value) : !controlCharacter.test(value);
 }
 
-/** Startup context and the context for selected sources and working files. */
+/** Startup context and the context for selected sources and working files, both as workspace-relative paths. */
 export type ContextRequest = {
   readonly sources: readonly string[];
   readonly workingFiles: readonly string[];
@@ -47,9 +47,12 @@ function commandLine(cliArguments: readonly string[]): string {
   return [cliName, ...cliArguments.map((argument) => `"${argument}"`)].join(" ");
 }
 
+/** An exact reference. Without `./`, the CLI reads the path of a page outside the context folder as an ID that it doesn't know. */
+const exactReference = (path: string): string => `./${path}`;
+
 function requestArguments(request: ContextRequest): readonly string[] | undefined {
   const values = [...request.sources, ...request.workingFiles];
-  const requested = [...contextArguments, ...request.sources, ...request.workingFiles.flatMap((file) => [forOption, file])];
+  const requested = [...contextArguments, ...request.sources.map(exactReference), ...request.workingFiles.flatMap((file) => [forOption, file])];
   return values.every((value) => isSafeCliArgument(value)) && commandLine(requested).length <= maxCommandLength ? requested : undefined;
 }
 
@@ -120,9 +123,21 @@ export function openForgeCli(directory: string, paused: boolean): OpenForgeCli {
     const stdout = cliArguments === undefined ? undefined : answer(cliArguments);
     return stdout === undefined ? undefined : parse(stdout);
   };
+  // One page that isn't a source must not cost the agent its rules, so it's left out and the CLI is asked again.
+  const readSelected = (request: ContextRequest): ContextResult | undefined => {
+    const cliArguments = requestArguments(request);
+    const stdout = cliArguments === undefined ? undefined : answer(cliArguments);
+    const result = stdout === undefined ? undefined : parseContextResult(stdout);
+    if (result !== undefined || stdout === undefined || request.sources.length === 0) {
+      return result;
+    }
+    const refused = parseRefusedPaths(stdout);
+    const known = request.sources.filter((source) => !refused.includes(source));
+    return readSelected({ ...request, sources: known.length < request.sources.length ? known : [] });
+  };
   return {
     readContext: (request = startupRequest) => {
-      const result = read(requestArguments(request), parseContextResult);
+      const result = readSelected(request);
       // One file or source can spoil its own request. The startup set has no such excuse.
       failed ||= result === undefined && request === startupRequest;
       return result;

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { parseConditionedSources } from "../applicability.ts";
-import { parseContextResult } from "../context-result.ts";
+import { parseContextResult, parseRefusedPaths } from "../context-result.ts";
 import { parseIndexPlan } from "../index-plan.ts";
 
 /**
@@ -26,6 +26,12 @@ test("the plugin reads what the CLI prints for the startup set and the rules tha
   );
   assert.ok(result?.sources.every((source) => source.text !== ""));
   assert.ok((result?.pendingConditions.length ?? 0) > 0);
+});
+
+test("the plugin reads which selected source the CLI refuses, so it can ask again without it", () => {
+  const output = cliOutput("Context", "ContextBeforeOutputSnapshotTests", "Selection", "unknown-source.json.standard.txt");
+  assert.equal(parseContextResult(output), undefined);
+  assert.deepEqual(parseRefusedPaths(output), ["missing/source"]);
 });
 
 test("the plugin reads the on-demand sources the CLI names for a file", () => {
