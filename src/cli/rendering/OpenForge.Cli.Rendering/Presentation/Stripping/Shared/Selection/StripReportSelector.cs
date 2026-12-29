@@ -61,6 +61,7 @@ internal static class StripReportSelector
                     After = entry.After,
                     Outcome = OutcomeName(result.Outcome),
                     Because = StripPlanWording.Because(entry),
+                    IsExpected = !entry.Named && entry.Reason is StripPlanReason.Framework or StripPlanReason.Extension or StripPlanReason.EmptyFolder,
                 })],
                 PlanHeading = result.Plan.IsEmpty || result.Status is CliSemanticStatus.Complete or CliSemanticStatus.Attention
                     ? null : StripText.PlannedHeading(result.Outcome == StripRunOutcome.Unknown),

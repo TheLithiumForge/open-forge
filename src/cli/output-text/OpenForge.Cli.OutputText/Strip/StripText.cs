@@ -66,6 +66,19 @@ internal static class StripText
             "delete" or "delete-directory" => export ? "leave out" : "delete",
             _ => action,
         };
+    internal static string ExpectedLine(bool export, int files, int folders)
+    {
+        var installed = files == 1 ? "1 unchanged file Open Forge installed" : $"{files} unchanged files Open Forge installed";
+        var emptied = folders == 1 ? "1 folder left empty" : $"{folders} folders left empty";
+        var counted = (files, folders) switch
+        {
+            (0, _) => emptied,
+            (_, 0) => installed,
+            _ => $"{installed} and {emptied}",
+        };
+        return $"  {ActionLabel("delete", export),-9} {counted}  (--detail standard lists them)";
+    }
+
     internal static string BecauseInstalled() => "Open Forge installed it";
     internal static string BecauseExtension() => "an Extension installed it";
     internal static string BecauseGenerated() => "Open Forge generated it";
