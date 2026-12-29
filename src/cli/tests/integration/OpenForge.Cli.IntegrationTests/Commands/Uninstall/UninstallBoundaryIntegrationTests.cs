@@ -57,6 +57,24 @@ public sealed class UninstallBoundaryIntegrationTests
         Assert.False(workspace.Exists(WorkspaceLayoutNames.AgentHostFileName));
     }
 
+    [Theory(DisplayName = "Uninstall gives AGENTS.md and CLAUDE.md back byte for byte with either line ending"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public async Task RootHostsComeBackByteForByte(string newline)
+    {
+        using var workspace = StripIntegrationWorkspace.Create("uninstall-root-host-bytes");
+        var text = Heading.ReplaceLineEndings(newline);
+        workspace.Write(WorkspaceLayoutNames.AgentHostFileName, text);
+        workspace.Write(WorkspaceLayoutNames.ClaudeHostFileName, text);
+        await workspace.InstallAsync();
+        Assert.NotEqual(text, workspace.Read(WorkspaceLayoutNames.AgentHostFileName));
+
+        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, []));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal((text, text), (workspace.Read(WorkspaceLayoutNames.AgentHostFileName), workspace.Read(WorkspaceLayoutNames.ClaudeHostFileName)));
+    }
+
     [Fact(DisplayName = "Uninstall plans no effect for an owned target that is already missing"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
     public async Task MissingTargetNeedsNoEffect()
     {

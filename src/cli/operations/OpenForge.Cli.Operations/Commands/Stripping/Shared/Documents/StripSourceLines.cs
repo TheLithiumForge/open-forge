@@ -6,6 +6,12 @@ internal static class StripSourceLines
     internal static int LineStart(string source, int position)
     {
         var index = Math.Min(position, source.Length);
+        // The \n of a \r\n ends the same line as its \r. It is not a blank line of its own.
+        if (index > 0 && index < source.Length && source[index] == '\n' && source[index - 1] == '\r')
+        {
+            index--;
+        }
+
         while (index > 0 && source[index - 1] is not ('\n' or '\r'))
         {
             index--;
@@ -38,6 +44,10 @@ internal static class StripSourceLines
 
         return index;
     }
+
+    // Counted from 1, as an editor shows it.
+    internal static int LineNumber(string source, int position)
+        => source.AsSpan(0, position).Count('\n') + 1;
 
     internal static bool IsBlank(string source, int start, int end)
         => source.AsSpan(start, end - start).IsWhiteSpace();
