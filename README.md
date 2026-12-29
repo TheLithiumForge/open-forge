@@ -118,7 +118,7 @@ Startup rules + relevant links
 Work, keep useful outcomes
 ```
 
-Each context folder has an `entrypoint`, a short Markdown file named `_{folder-name}.md` that lists what's inside under `Entries`. Startup reads the loader and the entrypoints tagged to load, plus the files their tags or rules require. The rest opens when a task needs it. Reading an entrypoint doesn't open the files it lists.
+Each context folder has an `entrypoint`, a short Markdown file that lists what's inside under `Entries`. Open Forge names a new one `_{folder-name}.md` and can use the `index.md` or `README.md` you already have. Startup reads the loader and the entrypoints tagged to load, plus the files their tags or rules require. The rest opens when a task needs it. Reading an entrypoint doesn't open the files it lists.
 
 Scopes keep specialized context with the work it applies to. Put frontend conventions in a frontend scope and database rules in a database scope. A task selects the branches it needs, and a task that spans both follows both on purpose. There's no fixed limit on how many scopes you add or how deep they go. Active context follows the selected routes and their links, so adding knowledge doesn't mean every task reads more of it.
 

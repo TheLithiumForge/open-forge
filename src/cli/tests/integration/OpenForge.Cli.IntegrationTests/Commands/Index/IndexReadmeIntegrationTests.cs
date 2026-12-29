@@ -194,6 +194,25 @@ public sealed class IndexReadmeIntegrationTests
         File.Delete(catalogue);
     }
 
+    [Fact(DisplayName = "A page and a folder can be created right after a folder is included, and its README can start with an HTML title")]
+    public async Task CreateAfterInclude()
+    {
+        using var site = InstallOperationWorkspace.Create("readme-create");
+        const string readme = "docs/README.md";
+        const string htmlTitle = "<h1 align=\"center\">Team notes</h1>\n\nKeep this paragraph.\n";
+        site.WriteText(readme, htmlTitle);
+        await Execute(site, "install", "--automatic");
+        await Execute(site, "route", "include", "docs");
+        await Execute(site, "route", "create", "./docs/setup.md", "--description", "Setup", "--tag", "Docs");
+        await Execute(site, "route", "init", "./docs/api/_api.md", "--description", "API", "--tag", "Docs");
+        await Execute(site, "route", "create", "./docs/api/rest.md", "--description", "REST", "--tag", "Docs");
+        await Execute(site, "doctor");
+        var text = File.ReadAllText(site.Combine(readme));
+        Assert.StartsWith(htmlTitle, text, StringComparison.Ordinal);
+        Assert.All(new[] { "(setup.md)", "(api/_api.md)" }, row => Assert.Contains(row, text, StringComparison.Ordinal));
+        Directory.Delete(site.Combine("docs"), recursive: true);
+    }
+
     [Fact(DisplayName = "Index says when the loader still names an earlier list, and Include moves the row along")]
     public async Task FolderGetsAnotherList()
     {

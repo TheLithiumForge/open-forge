@@ -150,7 +150,7 @@ internal sealed class RouteInspectResultBuilder
             }
         }
 
-        if (identity.Form == RouteInspectSourceForm.CompatibilityEntrypoint)
+        if (identity.HasOlderName)
         {
             observations.Add(new RouteInspectObservation(
                 RouteInspectObservationCode.CompatibilityEntrypoint,
