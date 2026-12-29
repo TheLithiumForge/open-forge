@@ -25,19 +25,28 @@ function namedFiles(location: ToolLocation, command: string): string[] {
 }
 
 /**
+ * Whether a tool's output shows every line of a source. A failed read shows
+ * none and a partial one misses some. Readers may number the lines, so each
+ * line is looked for by itself.
+ */
+export function showsWhole(source: string | undefined, output: string): boolean {
+  const lines = plainText(source ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "");
+  return lines.length > 0 && lines.every((line) => output.includes(line));
+}
+
+/**
  * Sources a shell command named and whose whole text its output shows. Naming a
  * source, as `git status -- <path>` does, doesn't put it in context.
  */
 function shownSources(location: ToolLocation, command: string, response: string): string[] {
-  const output = plainText(response);
   const named = workspacePaths(
     location,
     [...command.matchAll(markdownInText)].map((match) => match[0]),
   );
-  return sourcePaths(location, named).filter((path) => {
-    const text = plainText(location.readFile(path) ?? "");
-    return text !== "" && output.includes(text);
-  });
+  return sourcePaths(location, named).filter((path) => showsWhole(location.readFile(path), response));
 }
 
 /** Sources an `open-forge context` run printed, in text or JSON form. */

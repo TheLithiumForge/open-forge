@@ -2,12 +2,12 @@ import { claudeFile, nativelyLoadedPaths, readsInstructionFiles } from "../conte
 import { openForgeCli, type OpenForgeCli } from "../context/open-forge-cli.ts";
 import { isWorkspaceFile, readWorkspaceFile } from "../context/source-files.ts";
 import { SessionSource } from "../events/session-start.ts";
-import { toolFile } from "../events/tool-paths.ts";
-import type { Workspace } from "../events/workspace.ts";
+import { toolFiles } from "../events/tool-paths.ts";
+import type { EventResult, Workspace } from "../events/workspace.ts";
 import { Harness, parseHarness, parsePluginEvent, PluginEvent } from "../harness.ts";
 import { queueNotices, takePending, type Ledger } from "../ledger/ledger.ts";
 import { ledgerFile, ledgerFolder, loadSession, pruneLedgers, saveSession } from "../ledger/ledger-store.ts";
-import { emptySession, isReadElsewhere, ledgerFor, onlyWorkspace, withLedger, type SessionRecord } from "../ledger/session-record.ts";
+import { emptySession, isReadElsewhere, ledgerFor, onlyWorkspace, withLedger, workspaceKey, type SessionRecord } from "../ledger/session-record.ts";
 import { fitNotices } from "../notices/fit-notices.ts";
 import { messageSize } from "../notices/message-size.ts";
 import { elsewhereNotice, joinNotices, noticeSeparator } from "../notices/notice-text.ts";
@@ -54,17 +54,18 @@ function hasInstructionFiles(harness: Harness, { layout, visited, tools }: Event
   if (startedIn === null || isAtOrBelow(startedIn, layout.directory)) {
     return true;
   }
-  return harness === Harness.claude && isAtOrBelow(layout.directory, startedIn) && tools.some((tool) => toolFile(tool) !== undefined);
+  return harness === Harness.claude && isAtOrBelow(layout.directory, startedIn) && tools.some((tool) => toolFiles(tool).length > 0);
 }
 
-function openWorkspace(harness: Harness, place: EventPlace, session: SessionRecord, subagentType: string | undefined, cli: OpenForgeCli): Workspace {
+function openWorkspace(harness: Harness, place: EventPlace, session: SessionRecord, subagentType: string | undefined, cli: OpenForgeCli, budget: number): Workspace {
   const { directory, sourceFolders } = place.layout;
   const instructionFiles = nativelyLoadedPaths(harness, readWorkspaceFile(directory, claudeFile));
   const areLoaded = hasInstructionFiles(harness, place, session, subagentType);
   return {
     directory,
     sourceFolders,
-    budget: ContextBudget[harness],
+    budget,
+    prompt: session.prompt,
     natives: areLoaded ? instructionFiles : new Set(),
     last: areLoaded ? new Set() : instructionFiles,
     visited: place.visited,
@@ -78,26 +79,24 @@ function openWorkspace(harness: Harness, place: EventPlace, session: SessionReco
 }
 
 /**
- * Deliver pending and new notices within `budget`, or keep them for the next
+ * Put an event's result into its message. Whole sources always go out, because
+ * they were packed to fit and the ledger counts them as read. Notices that
+ * waited come next, then the new ones, and what doesn't fit waits for the next
  * event that delivers. Pre-compact output goes to the summarizer, so the queue
  * stays put.
  */
-function settle(harness: Harness, event: PluginEvent, ledger: Ledger, notices: readonly string[], budget: number): { ledger: Ledger; text: string } {
+function settle(harness: Harness, event: PluginEvent, result: EventResult, budget: number): { ledger: Ledger; text: string } {
   if (event === PluginEvent.preCompact) {
-    return { ledger, text: joinNotices(notices) };
+    return { ledger: result.ledger, text: joinNotices(result.notices) };
   }
+  const notices = result.notices.filter((notice) => notice !== "");
   if (!deliversContext[harness][event]) {
-    return {
-      ledger: queueNotices(
-        ledger,
-        notices.filter((notice) => notice !== ""),
-      ),
-      text: "",
-    };
+    return { ledger: queueNotices(result.ledger, notices), text: "" };
   }
-  const pending = takePending(ledger);
-  const fitted = fitNotices([...pending.notices, ...notices], budget);
-  return { ledger: queueNotices(pending.ledger, fitted.waiting), text: joinNotices(fitted.delivered) };
+  const pending = takePending(result.ledger);
+  const sources = joinNotices(result.sources);
+  const fitted = fitNotices([...pending.notices, ...notices], sources === "" ? budget : budget - messageSize(sources + noticeSeparator));
+  return { ledger: queueNotices(pending.ledger, fitted.waiting), text: joinNotices([sources, ...fitted.delivered]) };
 }
 
 type SessionFiles = { readonly read: string | undefined; readonly save: string | undefined };
@@ -123,11 +122,26 @@ function sessionAtStart(session: SessionRecord | undefined, { source, cwd }: Hoo
     case SessionSource.resume:
     case SessionSource.fork:
       return session ?? emptySession();
-    case SessionSource.clear:
     case SessionSource.compact:
       return onlyWorkspace(session ?? emptySession(), directory);
     default:
       return emptySession(cwd);
+  }
+}
+
+/** The session as an event finds it. Every prompt counts for the whole session. */
+function sessionAt(event: PluginEvent, loaded: SessionRecord | undefined, input: HookInput, directory: string | undefined): SessionRecord {
+  const session = loaded ?? emptySession();
+  switch (event) {
+    case PluginEvent.sessionStart:
+      return sessionAtStart(loaded, input, directory);
+    case PluginEvent.prompt:
+      return { ...session, prompt: session.prompt + 1 };
+    case PluginEvent.subagent:
+      // A subagent starts with an empty conversation, so nothing its parent read counts as read.
+      return { ...emptySession(session.startedIn), prompt: session.prompt };
+    default:
+      return session;
   }
 }
 
@@ -137,46 +151,37 @@ function handle(harness: Harness, event: PluginEvent, stdin: string): string {
   const input = parseHookInput(stdin, process.cwd());
   // The harness reports the agent's current folder, which a `cd` can move below the workspace root or into another workspace.
   const places = eventPlaces(input);
-  const folder = ledgerFolder(process.env);
-  const files = sessionFiles(folder, input, event);
-  const loaded = files.read === undefined ? undefined : loadSession(files.read);
-  const session = event === PluginEvent.sessionStart ? sessionAtStart(loaded, input, places[0]?.layout.directory) : (loaded ?? emptySession());
   if (places.length === 0 && event !== PluginEvent.sessionStart) {
     return "";
   }
+  const folder = ledgerFolder(process.env);
   if (folder !== undefined && event === PluginEvent.sessionStart) {
     pruneLedgers(folder, Date.now());
   }
-  const paused = toolEvents.has(event) && session.cliPausedUntil > Date.now();
-  let cliPausedUntil = paused ? session.cliPausedUntil : 0;
-  // A subagent starts with an empty conversation, so nothing its parent read counts as read.
-  let current = event === PluginEvent.subagent ? emptySession(session.startedIn) : session;
+  const files = sessionFiles(folder, input, event);
+  const loaded = files.read === undefined ? undefined : loadSession(files.read);
+  let session = sessionAt(event, loaded, input, places[0]?.layout.directory);
   let text = "";
   for (const place of places) {
     const { directory } = place.layout;
-    const cli = openForgeCli(directory, paused);
-    const result = runEvent(
-      event,
-      harness,
-      input,
-      place.tools,
-      openWorkspace(harness, place, current, input.subagentType, cli),
-      ledgerFor(session, directory),
-      folder !== undefined,
-    );
+    // At a subagent's start, the ledger is its parent's, which says what the parent read for its task.
+    const ledger = ledgerFor(event === PluginEvent.subagent && loaded !== undefined ? loaded : session, directory);
+    const isPaused = toolEvents.has(event) && ledger !== undefined && ledger.cliPausedUntil > Date.now();
+    const cli = openForgeCli(directory, isPaused);
     const start = place.elsewhere ? elsewhereNotice(directory) : "";
-    const used = messageSize(joinNotices([text, start]) + noticeSeparator);
-    const settled = settle(harness, event, result.ledger, result.notices, ContextBudget[harness] - used);
+    const used = joinNotices([text, start]);
+    const budget = used === "" ? ContextBudget[harness] : ContextBudget[harness] - messageSize(used + noticeSeparator);
+    const isReturning = ledger !== undefined && session.latest !== workspaceKey(directory);
+    const workspace = openWorkspace(harness, place, session, input.subagentType, cli, budget);
+    const settled = settle(harness, event, runEvent({ event, harness, input, tools: place.tools, isReturning }, workspace, ledger, folder !== undefined), budget);
     // A notice about the workspace itself already names its folder.
     text = settled.text === "" ? text : joinNotices([text, settled.text.includes(directory) ? "" : start, settled.text]);
-    current = withLedger(current, directory, settled.ledger);
-    if (cli.failed()) {
-      cliPausedUntil = Date.now() + cliPauseMilliseconds;
-    }
+    const cliPausedUntil = cli.failed() ? Date.now() + cliPauseMilliseconds : isPaused ? ledger.cliPausedUntil : 0;
+    session = withLedger(session, directory, { ...settled.ledger, cliPausedUntil });
   }
   if (files.save !== undefined) {
     // A record that can't be saved costs a duplicate or missing notice later, never this delivery.
-    saveSession(files.save, { ...current, cliPausedUntil });
+    saveSession(files.save, session);
   }
   return text;
 }

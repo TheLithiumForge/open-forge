@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { csharpConditions, SourcePath, WorkingFile, workspaceDirectory } from "../../__tests__/memory-workspace.ts";
-import { addSources, emptyLedger, listSources, queueNotices, SourceOrigin, takePending, updateHashes } from "../ledger.ts";
+import { addSources, emptyLedger, listSources, markReported, queueNotices, SourceOrigin, takePending } from "../ledger.ts";
 import { recordPointers } from "../pointers.ts";
 import { markChecked, needsRuleCheck, withConditions } from "../rule-checks.ts";
 import { parseSession } from "../ledger-file.ts";
@@ -22,8 +22,17 @@ test("adding a new source raises the generation, adding a loaded one only update
   const twice = addSources(once, [{ path: SourcePath.memory, hash: secondHash }], SourceOrigin.rule);
   assert.equal(once.generation, 1);
   assert.equal(twice.generation, 1);
-  assert.deepEqual(twice.sources[SourcePath.memory], { origin: SourceOrigin.read, prompt: 0, hash: secondHash });
-  assert.equal(updateHashes(twice, [{ path: SourcePath.loader, hash: firstHash }]).sources[SourcePath.loader], undefined);
+  assert.deepEqual(twice.sources[SourcePath.memory], { origin: SourceOrigin.read, prompt: 0, hash: secondHash, reported: null });
+});
+
+test("a reported change keeps the version the agent read, until it reads the new one", () => {
+  const read = addSources(emptyLedger(), [{ path: SourcePath.memory, hash: firstHash }], SourceOrigin.read);
+  const reported = markReported(read, [
+    { path: SourcePath.memory, hash: secondHash },
+    { path: SourcePath.loader, hash: secondHash },
+  ]);
+  assert.deepEqual(reported.sources, { [SourcePath.memory]: { origin: SourceOrigin.read, prompt: 0, hash: firstHash, reported: secondHash } });
+  assert.equal(addSources(reported, [{ path: SourcePath.memory, hash: secondHash }], SourceOrigin.read).sources[SourcePath.memory]?.reported, null);
 });
 
 test("listing a source loads nothing, and loading a listed source moves it out of the list", () => {

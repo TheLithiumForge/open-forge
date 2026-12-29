@@ -1,10 +1,10 @@
 import { dirname, resolve } from "node:path";
-import { findWorkspace, type WorkspaceLayout } from "../context/workspace-layout.ts";
-import { toolFile, type ToolCall } from "../events/tool-paths.ts";
+import { findNestedWorkspace, findWorkspace, type WorkspaceLayout } from "../context/workspace-layout.ts";
+import { toolFiles, type ToolCall } from "../events/tool-paths.ts";
 import { insideWorkspace } from "../workspace-path.ts";
 import type { HookInput } from "./hook-input.ts";
 
-/** One workspace an event reached, with the tool calls that belong to it. */
+/** One workspace an event reached, with the tool calls that touched it. */
 export type EventPlace = {
   readonly layout: WorkspaceLayout;
   readonly tools: readonly ToolCall[];
@@ -15,20 +15,20 @@ export type EventPlace = {
 };
 
 /**
- * The workspace of the file a tool touched. An absolute path can reach a
+ * The workspaces whose rules apply to a file. An absolute path can reach a
  * second worktree while the agent's folder stays where it was. Then the file's
- * own workspace counts, because its rules are the ones that apply to the file.
+ * own workspace counts. A file in a project installed inside the current
+ * workspace belongs to both, because the outer rules cover the inner files too.
  */
-function touchedWorkspace(tool: ToolCall, cwd: string, current: WorkspaceLayout | undefined): WorkspaceLayout | undefined {
-  const file = toolFile(tool);
-  const touched = file === undefined ? undefined : resolve(cwd, file);
-  if (touched === undefined || (current !== undefined && insideWorkspace(current.directory, touched) !== undefined)) {
-    return current;
+function fileWorkspaces(file: string, cwd: string, current: WorkspaceLayout | undefined): readonly WorkspaceLayout[] {
+  const folder = dirname(resolve(cwd, file));
+  if (current === undefined || insideWorkspace(current.directory, resolve(cwd, file)) === undefined) {
+    return [findWorkspace(folder) ?? current].filter((layout) => layout !== undefined);
   }
-  return findWorkspace(dirname(touched)) ?? current;
+  return [current, findNestedWorkspace(folder, current.directory)].filter((layout) => layout !== undefined);
 }
 
-/** The workspaces an event belongs to: the one around the agent's folder, or those its tool calls touched. */
+/** The workspaces an event belongs to: the one around the agent's folder, and those its tool calls touched. */
 export function eventPlaces({ cwd, tools }: Pick<HookInput, "cwd" | "tools">): readonly EventPlace[] {
   const current = findWorkspace(cwd);
   if (tools.length === 0) {
@@ -36,8 +36,9 @@ export function eventPlaces({ cwd, tools }: Pick<HookInput, "cwd" | "tools">): r
   }
   const places = new Map<string, EventPlace>();
   for (const tool of tools) {
-    const layout = touchedWorkspace(tool, cwd, current);
-    if (layout !== undefined) {
+    const files = toolFiles(tool);
+    const touched = files.length === 0 ? [current].filter((layout) => layout !== undefined) : files.flatMap((file) => fileWorkspaces(file, cwd, current));
+    for (const layout of new Map(touched.map((found) => [found.directory, found])).values()) {
       const elsewhere = layout.directory !== current?.directory;
       const earlier = places.get(layout.directory)?.tools ?? [];
       places.set(layout.directory, { layout, tools: [...earlier, tool], elsewhere, visited: elsewhere && current !== undefined });

@@ -122,7 +122,7 @@ The plugin counts UTF-8 bytes. That stays within all three limits, also for text
 
 The plugin packs sources in loading order. Each source goes in whole while it fits. The sources that don't fit follow as an ordered list of paths for the agent to read.
 
-The budget covers the whole hook message, not one notice. Notices go out whole and in order while they fit, and the rest wait in the session ledger for the next event that delivers. A list of paths that is too long for one message is cut and says so.
+The budget covers the whole hook message, not one notice. Whole sources are packed into the room the message has left and always go out with their event, because the ledger counts them as read. Notices that hold only facts or paths follow, whole and in order while they fit, and the rest wait in the session ledger for the next event that delivers. So nothing that waits holds a source's text, and no source is cut. A list of paths that is too long for one message is cut and says so.
 
 For sources packed into a notice, the ledger records whole bodies as loaded and the rest as listed. A path cut from an overflowing list also counts as listed, and the notice says the list is incomplete. Reading a listed source makes it loaded. A listed startup source stays out of rule notices. A listed rule becomes eligible again if it changes or after compaction.
 
@@ -131,9 +131,11 @@ For sources packed into a notice, the ledger records whole bodies as loaded and 
 The ledger is the plugin's only state. It records which Open Forge sources entered the session's context and how, so later events can tell what's already loaded, what changed, and what compaction removed.
 
 - **Location:** `<plugin data>/sessions/<session id>.json`, where the plugin data folder is the harness's `PLUGIN_DATA`, `CLAUDE_PLUGIN_DATA`, or `COPILOT_PLUGIN_DATA`. Events inside a subagent use a separate ledger, `<session id>--<agent id>.json`, keyed by the agent ID that Claude Code and Copilot report. Claude Code documents its data folder as `~/.claude/plugins/data/open-forge-open-forge/` and deletes it when the plugin is uninstalled. Codex and Copilot don't document a fixed path.
-- **Several workspaces:** the file holds one ledger per workspace the session reached, and the folder the session started in, which decides where the harness loads instruction files by itself. The [session behavior](session-behavior.md#several-workspaces) defines how they work together. It also holds the time until which a failed CLI is left alone.
+- **Several workspaces:** the file holds one ledger per workspace the session reached, and the folder the session started in, which decides where the harness loads instruction files by itself. The [session behavior](session-behavior.md#several-workspaces) defines how they work together. It also holds the current prompt number and the workspace of the latest event.
 - **Content of one ledger:** the prompt count, a generation number that grows whenever a source is added, and one entry per source with its origin, the prompt it arrived in, and a hash of its content at that time. Sources a notice listed only by path have their own entries, with the origin of the delivery that listed them and their hash. It also holds:
-  - pending notices
+  - pending notices, which hold facts and paths but no source text
+  - whether the startup set went out for work in this workspace, or only for a file touched from another one
+  - the time until which this workspace's failed CLI is left alone
   - the working files already checked for `applyTo` rules at a given generation
   - the on-demand sources a notice pointed at, each with the working files it named, cleared by compaction and a clear
   - the workspace's conditioned sources from Find, once read, cleared when the agent edits a source or a prompt finds a loaded source changed
@@ -154,7 +156,7 @@ A hook exits successfully when it can't provide context. The fallback depends on
 - Unreadable hook input uses the process's working directory and the session ID `unknown`.
 - The plugin reads or hashes a file only when its real path stays inside the workspace's real root, as the CLI requires. A source that now resolves through a symbolic link or junction to a place outside the workspace counts as missing, so compaction never restores it and the next prompt reports it gone.
 - A CLI result counts only when its `status` says the request was answered: `completed`, `completed-with-warnings`, or `incomplete`, exit codes 0, 2, and 3. A `failed`, `invalid-input`, `blocked`, or `cancelled` result, exit codes 1, 4, 5, and 130, is a failed lookup even when its `data` looks like an empty answer. So is a run that can't start, times out, or prints more than 16 MiB. The plugin caches nothing from a failed lookup.
-- After a run that couldn't start, timed out or printed no JSON, tool calls leave the CLI alone for five minutes. The next prompt or session event tries it again at once. A refused request is an answer, so it doesn't pause anything.
+- After a run that couldn't start, timed out, printed no JSON or reports `failed`, and after a startup set it couldn't give, tool calls leave the CLI alone in that workspace for five minutes. The next prompt or session event tries it again at once. A refused request for one file or source doesn't pause anything, because the next one may work.
 
 ## Evidence
 

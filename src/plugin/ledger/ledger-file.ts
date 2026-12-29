@@ -9,16 +9,18 @@ function isNumberRecord(value: unknown): value is Readonly<Record<string, number
   return isRecord(value) && Object.values(value).every((entry) => typeof entry === "number");
 }
 
+const isStringOrNull = (value: unknown): value is string | null => value === null || isString(value);
+
 function isStringList(value: unknown): value is readonly string[] {
   return Array.isArray(value) && value.every(isString);
 }
 
 function loadedSource(value: unknown): LoadedSource | undefined {
-  if (!isRecord(value) || typeof value["prompt"] !== "number" || typeof value["hash"] !== "string") {
+  if (!isRecord(value) || typeof value["prompt"] !== "number" || typeof value["hash"] !== "string" || !isStringOrNull(value["reported"])) {
     return undefined;
   }
   const origin = origins.find((candidate) => candidate === value["origin"]);
-  return origin === undefined ? undefined : { origin, prompt: value["prompt"], hash: value["hash"] };
+  return origin === undefined ? undefined : { origin, prompt: value["prompt"], hash: value["hash"], reported: value["reported"] };
 }
 
 function listedSource(value: unknown): ListedSource | undefined {
@@ -59,18 +61,21 @@ function parseLedger(value: unknown): Ledger | undefined {
   if (!isRecord(value)) {
     return undefined;
   }
-  const { prompt, generation, sources, listed, pointed, checked, conditions, rereads, pending, sourcesEdited } = value;
+  const { prompt, generation, sources, listed, pointed, checked, conditions, rereads, pending, sourcesEdited, arrived, cliPausedUntil } = value;
   if (typeof prompt !== "number" || typeof generation !== "number" || typeof rereads !== "number" || !isRecord(sources) || !isNumberRecord(checked)) {
     return undefined;
   }
-  if (!isConditions(conditions) || !isStringList(pending) || typeof sourcesEdited !== "boolean" || !isPointed(pointed)) {
+  if (!isConditions(conditions) || !isStringList(pending) || !isPointed(pointed)) {
+    return undefined;
+  }
+  if (typeof sourcesEdited !== "boolean" || typeof arrived !== "boolean" || typeof cliPausedUntil !== "number") {
     return undefined;
   }
   const parsedSources = loadedSources(sources);
   const parsedListed = listedSources(listed);
   return parsedSources === undefined || parsedListed === undefined
     ? undefined
-    : { prompt, generation, sources: parsedSources, listed: parsedListed, pointed, checked, conditions, rereads, pending, sourcesEdited };
+    : { prompt, generation, sources: parsedSources, listed: parsedListed, pointed, checked, conditions, rereads, pending, sourcesEdited, arrived, cliPausedUntil };
 }
 
 /** Read a session file's JSON. Anything unexpected yields undefined, and the session starts fresh. */
@@ -78,11 +83,11 @@ export function parseSession(value: unknown): SessionRecord | undefined {
   if (!isRecord(value) || value["schemaVersion"] !== sessionSchemaVersion || !isRecord(value["workspaces"])) {
     return undefined;
   }
-  const { startedIn, cliPausedUntil } = value;
-  if ((startedIn !== null && !isString(startedIn)) || typeof cliPausedUntil !== "number") {
+  const { startedIn, prompt, latest } = value;
+  if (!isStringOrNull(startedIn) || !isStringOrNull(latest) || typeof prompt !== "number") {
     return undefined;
   }
   const entries = Object.entries(value["workspaces"]).map(([directory, ledger]) => [directory, parseLedger(ledger)] as const);
   const workspaces = entries.flatMap(([directory, ledger]) => (ledger === undefined ? [] : [[directory, ledger] as const]));
-  return workspaces.length === entries.length ? { schemaVersion: sessionSchemaVersion, startedIn, workspaces: Object.fromEntries(workspaces), cliPausedUntil } : undefined;
+  return workspaces.length === entries.length ? { schemaVersion: sessionSchemaVersion, startedIn, prompt, latest, workspaces: Object.fromEntries(workspaces) } : undefined;
 }

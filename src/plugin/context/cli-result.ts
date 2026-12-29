@@ -19,6 +19,12 @@ export type CliStatus = (typeof CliStatus)[keyof typeof CliStatus];
 
 const answeredStatuses: ReadonlySet<unknown> = new Set<CliStatus>([CliStatus.completed, CliStatus.completedWithWarnings, CliStatus.incomplete]);
 
+/** Whether the CLI itself failed, as with settings it can't read. A refused request is something else: the next one may work. */
+export function hasFailed(stdout: string): boolean {
+  const result = parseJson(stdout);
+  return !isRecord(result) || result["status"] === CliStatus.failed;
+}
+
 /** The `data` of a CLI JSON result from `command` that answered the request, or undefined for anything else. */
 export function answeredData(stdout: string, command: string): JsonRecord | undefined {
   const result = parseJson(stdout);

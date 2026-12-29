@@ -50,7 +50,7 @@ Inside a Copilot session, `/plugin marketplace add` and `/plugin install` do the
 
 ## Check that it works
 
-Start a new session in an Open Forge workspace and ask the agent which Open Forge sources it received when the session started. With the plugin working, it names the startup sources without reading them, because the first notice says they're already read. In Claude Code and Codex, `/hooks` also lists the plugin's hooks.
+Start a new session in an Open Forge workspace and ask the agent which Open Forge sources it received when the session started. With the plugin working, it names the startup sources without opening them, because their text came with the first message. In Claude Code and Codex, `/hooks` also lists the plugin's hooks.
 
 Then ask the agent to read a file that an `applyTo` rule covers. The rule arrives with the read's result, once.
 
@@ -70,7 +70,7 @@ The change applies from the next session. To remove the marketplace too, run `cl
 
 ## What you get
 
-- **Startup context.** The startup set arrives already read when a session starts. The plugin leaves out what the harness loads by itself. A short list follows it with the required rules that wait for a matching file, so the agent knows to read one before it changes such a file, even without a tool call.
+- **Startup context.** The startup set arrives when a session starts, whole files first. In a large workspace, the ones that don't fit in one message follow as a list the agent reads next. The plugin leaves out what the harness loads by itself. A short list follows it with the required rules that wait for a matching file, so the agent knows to read one before it changes such a file, even without a tool call.
 - **`applyTo` rules when work reaches a file.** When the agent reads or edits a file, the plugin asks the CLI which rules apply and delivers the new ones once, each labeled with the files it applies to. Editing a source counts too, so a rule for `**/*.md` reaches an agent that edits workspace Markdown. When an on-demand source, such as an untagged scope, also matches the file, the plugin names it with its description instead of sending it, and the agent reads it when the change needs it. A read usually comes before an edit, so the rules are usually in context before the agent changes anything.
 - **Change notices.** The agent hears which sources it read have changed or been deleted since, so it doesn't keep following an old version.
 - **Stale navigation.** After the agent edits sources, the plugin reports generated `Entries` that `open-forge index` would still change.

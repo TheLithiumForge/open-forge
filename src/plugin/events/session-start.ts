@@ -1,4 +1,4 @@
-import { emptyLedger, listSources, SourceOrigin, type Ledger } from "../ledger/ledger.ts";
+import { addSources, emptyLedger, listSources, SourceOrigin, type Ledger, type LoadedSource } from "../ledger/ledger.ts";
 import {
   arrivalIntroduction,
   compactionIntroduction,
@@ -11,7 +11,7 @@ import {
 } from "../notices/notice-text.ts";
 import { checkSourceChanges } from "./source-changes.ts";
 import { loadStartupSet, packStartup, withStartupSet, type StartupSet } from "./startup-set.ts";
-import { hashSources, readSources, splitReadElsewhere, type EventResult, type Workspace } from "./workspace.ts";
+import { hashSources, readSources, splitAlreadyRead, type EventResult, type Workspace } from "./workspace.ts";
 
 /** Why a session started, as Claude Code, Codex, and Copilot report it. */
 export const SessionSource = {
@@ -25,19 +25,19 @@ export const SessionSource = {
 
 /**
  * Deliver the startup set and the rules waiting for a working file, and record
- * what went out in full. Sources the session already read with the same text
- * in another workspace count as read here too. When that covers all of them,
+ * what went out in full. Sources whose current text the session already read,
+ * here or in another workspace, aren't repeated. When that covers all of them,
  * one line says so.
  */
 export function freshStart(workspace: Workspace, startup: StartupSet, base?: Ledger): EventResult {
-  const { known, fresh } = splitReadElsewhere(workspace, startup.deliverable);
+  const { known, fresh } = splitAlreadyRead(workspace, base, startup.deliverable);
   const knownPaths = known.map((source) => source.path);
   if (fresh.length === 0 && known.length > 0) {
-    return { ledger: withStartupSet(workspace, startup, { included: knownPaths, listed: [] }, base), notices: [sameStartupNotice(workspace.directory)] };
+    return { ledger: withStartupSet(workspace, startup, { included: knownPaths, listed: [] }, base), sources: [], notices: [sameStartupNotice(workspace.directory)] };
   }
   const delivery = packStartup(workspace, startup, known.length === 0 ? startupIntroduction : arrivalIntroduction(workspace.directory), fresh, []);
   const packed = { included: [...knownPaths, ...delivery.packed.included], listed: delivery.packed.listed };
-  return { ledger: withStartupSet(workspace, startup, packed, base), notices: delivery.notices };
+  return { ledger: withStartupSet(workspace, startup, packed, base), sources: delivery.sources, notices: delivery.notices };
 }
 
 /**
@@ -45,9 +45,14 @@ export function freshStart(workspace: Workspace, startup: StartupSet, base?: Led
  * that workspace's startup set, so only the paths that differ here are named.
  */
 export function visit(workspace: Workspace, startup: StartupSet, base?: Ledger): EventResult {
-  const { known, fresh } = splitReadElsewhere(workspace, startup.deliverable);
+  const { known, fresh } = splitAlreadyRead(workspace, base, startup.deliverable);
   const packed = { included: known.map((source) => source.path), listed: fresh.map((source) => source.path) };
-  return { ledger: withStartupSet(workspace, startup, packed, base), notices: [visitNotice(workspace.directory, packed.listed)] };
+  return { ledger: withStartupSet(workspace, startup, packed, base), sources: [], notices: [visitNotice(workspace.directory, packed.listed)] };
+}
+
+/** The sources the task loaded beyond the startup set, with their record. */
+function taskSources(existing: Ledger, startupPaths: ReadonlySet<string>): [string, LoadedSource][] {
+  return Object.entries(existing.sources).filter(([path, source]) => source.origin !== SourceOrigin.startup && !startupPaths.has(path));
 }
 
 /**
@@ -56,10 +61,9 @@ export function visit(workspace: Workspace, startup: StartupSet, base?: Ledger):
  * Only what goes out in full stays recorded as loaded.
  */
 function afterCompaction(workspace: Workspace, startup: StartupSet, existing: Ledger): EventResult {
-  const startupPaths = new Set(startup.sources.map((source) => source.path));
-  const taskSources = Object.entries(existing.sources).filter(([path, source]) => source.origin !== SourceOrigin.startup && !startupPaths.has(path));
-  const latest = taskSources.filter(([, source]) => source.prompt === existing.prompt);
-  const released = releasedNotice(taskSources.filter(([, source]) => source.prompt !== existing.prompt).map(([path]) => path));
+  const loaded = taskSources(existing, new Set(startup.sources.map((source) => source.path)));
+  const latest = loaded.filter(([, source]) => source.prompt === existing.prompt);
+  const released = releasedNotice(loaded.filter(([, source]) => source.prompt !== existing.prompt).map(([path]) => path));
   const restored = [
     ...startup.deliverable,
     ...readSources(
@@ -69,27 +73,38 @@ function afterCompaction(workspace: Workspace, startup: StartupSet, existing: Le
   ];
   const delivery = packStartup(workspace, startup, compactionIntroduction, restored, [released]);
   const { included, listed } = delivery.packed;
-  const kept = latest.filter(([path]) => included.includes(path));
-  const base: Ledger = { ...existing, sources: Object.fromEntries(kept), listed: {}, pointed: {}, checked: {}, generation: existing.generation + 1 };
-  const withLatestListed = latest
-    .filter(([path]) => listed.includes(path))
-    .reduce((ledger, [path, source]) => listSources(ledger, hashSources(workspace, [path]), source.origin), base);
-  return { ledger: withStartupSet(workspace, startup, delivery.packed, withLatestListed), notices: delivery.notices };
+  const base: Ledger = { ...emptyLedger(existing.prompt), generation: existing.generation + 1, pending: existing.pending, sourcesEdited: existing.sourcesEdited };
+  const withLatest = latest.reduce((ledger, [path, source]) => {
+    const current = hashSources(workspace, [path]);
+    return included.includes(path) ? addSources(ledger, current, source.origin) : listed.includes(path) ? listSources(ledger, current, source.origin) : ledger;
+  }, base);
+  return { ledger: withStartupSet(workspace, startup, delivery.packed, withLatest), sources: delivery.sources, notices: delivery.notices };
 }
 
 /** The earlier context is still in the conversation, so only the startup paths and changes are delivered. */
 function afterResume(workspace: Workspace, startup: StartupSet, existing: Ledger): EventResult {
   const changes = checkSourceChanges(workspace, existing);
-  return {
-    ledger: changes.ledger,
-    notices: [resumeNotice(startup.deliverable.map((source) => source.path)), ...changes.notices],
-  };
+  return { ledger: changes.ledger, sources: [], notices: [resumeNotice(startup.deliverable.map((source) => source.path)), ...changes.notices] };
+}
+
+/**
+ * The CLI failed. A resumed conversation still holds what it read. A new, a
+ * cleared or a compacted one doesn't, so its ledger starts empty, and the next
+ * tool call with a working CLI delivers the startup set. After a compaction the
+ * task's sources are named, because nothing else would bring them back.
+ */
+function withoutCli(workspace: Workspace, source: string | undefined, existing: Ledger | undefined): EventResult {
+  if (existing !== undefined && (source === SessionSource.resume || source === SessionSource.fork)) {
+    return { ledger: existing, sources: [], notices: [unavailableNotice] };
+  }
+  const lost = source === SessionSource.compact && existing !== undefined ? taskSources(existing, new Set()).map(([path]) => path) : [];
+  return { ledger: emptyLedger(workspace.prompt), sources: [], notices: [unavailableNotice, releasedNotice(lost)] };
 }
 
 export function startSession(workspace: Workspace, source: string | undefined, existing: Ledger | undefined): EventResult {
   const startup = loadStartupSet(workspace);
   if (startup === undefined) {
-    return { ledger: existing ?? emptyLedger(), notices: [unavailableNotice] };
+    return withoutCli(workspace, source, existing);
   }
   if (existing === undefined || source === SessionSource.clear) {
     return freshStart(workspace, startup);

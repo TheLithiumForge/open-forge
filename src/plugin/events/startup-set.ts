@@ -1,9 +1,9 @@
 import type { ContextSource, PendingCondition } from "../context/context-result.ts";
 import { addSources, emptyLedger, listSources, SourceOrigin, type Ledger } from "../ledger/ledger.ts";
 import { budgetBeside } from "../notices/fit-notices.ts";
-import { joinNotices, pendingRulesNotice } from "../notices/notice-text.ts";
-import { packSources, type PackedSources } from "../notices/pack-sources.ts";
-import { hashSources, type Workspace } from "./workspace.ts";
+import { joinNotices, pendingRulesNotice, startupTooLongIntroduction } from "../notices/notice-text.ts";
+import { packedParts, packSources, type PackedSources } from "../notices/pack-sources.ts";
+import { hashSources, type EventResult, type Workspace } from "./workspace.ts";
 
 export type StartupSet = {
   /** Every startup source, in loading order. */
@@ -25,20 +25,20 @@ export function loadStartupSet(workspace: Workspace): StartupSet | undefined {
   return { sources: result.sources, deliverable, pending: result.pendingConditions };
 }
 
-/** A startup delivery: the notices in order, and the packed sources, whose included paths count as loaded. */
-export type StartupDelivery = {
-  readonly notices: readonly string[];
+/** A startup delivery: its part of the message, and the packed sources, whose included paths count as loaded. */
+export type StartupDelivery = Pick<EventResult, "sources" | "notices"> & {
   readonly packed: PackedSources;
 };
 
 /**
  * Pack `sources` after `introduction`, followed by the pending rules and the
- * `companions`, all within one message's budget.
+ * `companions`, all within the event's budget.
  */
 export function packStartup(workspace: Workspace, startup: StartupSet, introduction: string, sources: readonly ContextSource[], companions: readonly string[]): StartupDelivery {
   const following = [pendingRulesNotice(startup.pending), ...companions];
-  const packed = packSources(introduction, sources, budgetBeside(workspace.budget, joinNotices(following)));
-  return { notices: [packed.text, ...following], packed };
+  const packed = packSources(introduction, sources, budgetBeside(workspace.budget, joinNotices(following)), startupTooLongIntroduction);
+  const parts = packedParts(packed);
+  return { sources: parts.sources, notices: [...parts.notices, ...following], packed };
 }
 
 /**
@@ -47,10 +47,16 @@ export function packStartup(workspace: Workspace, startup: StartupSet, introduct
  * listed by path are recorded as listed, not loaded, so no later notice
  * sends them again as rules.
  */
-export function withStartupSet(workspace: Workspace, startup: StartupSet, packed: Pick<PackedSources, "included" | "listed">, base: Ledger = emptyLedger()): Ledger {
+export function withStartupSet(
+  workspace: Workspace,
+  startup: StartupSet,
+  packed: Pick<PackedSources, "included" | "listed">,
+  base: Ledger = emptyLedger(workspace.prompt),
+): Ledger {
   const deliverable = new Set(startup.deliverable.map((source) => source.path));
   const paths = startup.sources.map((source) => source.path);
   const loaded = paths.filter((path) => !deliverable.has(path) || packed.included.includes(path));
   const listed = paths.filter((path) => packed.listed.includes(path));
-  return listSources(addSources(base, hashSources(workspace, loaded), SourceOrigin.startup), hashSources(workspace, listed), SourceOrigin.startup);
+  const recorded = listSources(addSources(base, hashSources(workspace, loaded), SourceOrigin.startup), hashSources(workspace, listed), SourceOrigin.startup);
+  return { ...recorded, arrived: base.arrived || !workspace.visited };
 }

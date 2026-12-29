@@ -1,5 +1,5 @@
 import { hashText } from "../context/source-files.ts";
-import { removeSources, SourceOrigin, updateHashes, type HashedSource, type Ledger, type ListedSource } from "../ledger/ledger.ts";
+import { markReported, removeSources, SourceOrigin, type HashedSource, type Ledger, type ListedSource } from "../ledger/ledger.ts";
 import { forgetConditions } from "../ledger/rule-checks.ts";
 import { changedNotice, goneNotice } from "../notices/notice-text.ts";
 import type { EventResult, Workspace } from "./workspace.ts";
@@ -27,23 +27,26 @@ function refreshListed(workspace: Workspace, ledger: Ledger): Ledger {
 
 /**
  * Compare every loaded source with the file on disk. A changed source is
- * reported once and gets its new hash. A missing source is reported and
- * dropped. Both can change which rules apply, so the conditions are read again.
+ * reported once, and the ledger keeps the version the agent read. A missing
+ * source is reported and dropped. Both can change which rules apply, so the
+ * conditions are read again.
  */
 export function checkSourceChanges(workspace: Workspace, ledger: Ledger): EventResult {
   const changed: HashedSource[] = [];
   const gone: string[] = [];
   for (const [path, source] of Object.entries(ledger.sources)) {
     const text = workspace.readFile(path);
-    if (text === undefined) {
+    const hash = text === undefined ? undefined : hashText(text);
+    if (hash === undefined) {
       gone.push(path);
-    } else if (hashText(text) !== source.hash) {
-      changed.push({ path, hash: hashText(text) });
+    } else if (hash !== source.hash && hash !== source.reported) {
+      changed.push({ path, hash });
     }
   }
-  const current = refreshListed(workspace, removeSources(updateHashes(ledger, changed), gone));
+  const current = refreshListed(workspace, removeSources(markReported(ledger, changed), gone));
   return {
     ledger: changed.length + gone.length === 0 ? current : forgetConditions(current),
+    sources: [],
     notices: [changedNotice(changed.map((entry) => entry.path)), goneNotice(gone)].filter((notice) => notice !== ""),
   };
 }
