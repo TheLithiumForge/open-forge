@@ -108,10 +108,23 @@ internal static class StripDocumentShapes
     internal static bool HasOnlyGeneratedEntries(StripRemovalInput input, string path, MarkdownDocumentFacts facts)
     {
         var entries = SourceGeneratedEntriesParser.Parse(facts);
-        return entries.State == SourceGeneratedEntriesState.Absent
-            || entries.State == SourceGeneratedEntriesState.Complete && entries.Entries.All(entry =>
-                input.GeneratedRows[path].Contains(facts.Source[entry.Span.Start..entry.Span.End], StringComparer.Ordinal)
-                || path == input.Layout.LoaderPath && IsRegistered(input, entry.Destination));
+        if (entries.State != SourceGeneratedEntriesState.Complete || facts.GeneratedRegion.EntriesBlock is not { } block)
+        {
+            return entries.State == SourceGeneratedEntriesState.Absent;
+        }
+
+        var rows = entries.Entries
+            .Where(entry => path == input.Layout.LoaderPath && IsRegistered(input, entry.Destination))
+            .Select(entry => facts.Source[entry.Span.Start..entry.Span.End])
+            .Concat(input.GeneratedRows[path])
+            .Append(MarkdownEntriesSectionReader.EmptyEntry)
+            .ToHashSet(StringComparer.Ordinal);
+
+        // Reading the entries may pass over a line that isn't a row. That line is the user's own, so every line counts here.
+        return facts.Source[block.Span.Start..block.Span.End]
+            .Split('\n')
+            .Select(line => line.TrimEnd('\r'))
+            .All(line => string.IsNullOrWhiteSpace(line) || rows.Contains(line));
     }
 
     // Route include writes the loader's rows for documents and folders outside the main root and registers each one.
