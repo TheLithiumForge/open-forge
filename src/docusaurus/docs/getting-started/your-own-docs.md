@@ -67,7 +67,7 @@ open-forge route include docs --dry-run
 open-forge route include docs
 ```
 
-This registers a safe existing directory in settings v5 `outsideRoutes`. Include lists the folder's [catalogue](../concepts/routing.md#entrypoints) and keeps its bytes. If the folder has only `docs/README.md`, the loader points there. Run `open-forge index --dry-run` to preview its `## Entries`. If you start without a catalogue, Include creates `docs/_docs.md`. The separate `roots` list stays files only.
+This registers a safe existing directory under `outsideRoutes` in the settings. Include lists the folder's [catalogue](../concepts/routing.md#entrypoints) and keeps its bytes. If the folder has only `docs/README.md`, the loader points there. Run `open-forge index --dry-run` to preview its `## Entries`. If you start without a catalogue, Include creates `docs/_docs.md`. The separate `roots` list stays files only.
 
 Include never edits your documents, so the catalogue doesn't list them yet. Run `open-forge index` next:
 
@@ -111,7 +111,7 @@ Route create, init, update, move and remove, Index and Repair all work within th
 
 `status` reports each registered directory's availability and whether the loader lists it directly. `doctor` diagnoses the folder's structure and suggests only maintenance it can check.
 
-Install, configure, frontmatter conversion and Update keep your registrations and the rows you wrote for them, and they don't relist or restore an outside catalogue. Directory registrations need settings v5 support, so an older CLI doesn't maintain outside routes.
+Install, configure, frontmatter conversion and Update keep your registrations and the rows you wrote for them, and they don't relist or restore an outside catalogue. An older CLI that doesn't know directory registrations doesn't maintain outside routes.
 
 [Outside routes](/guides/cli#outside-routes) in the CLI reference covers exact paths, unlisted folders and the safety limits.
 

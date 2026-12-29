@@ -52,7 +52,7 @@ Settings store the directory. Its initial catalogue path is `_{folder-name}.md`.
 
 `InventoryRoots` combines primary source roots and outside directories in declaration order. It conveys discovery scope. `TryGetMaintenanceBoundary` classifies paths ordinally, checking native Skills before the encompassing default main root. An outside boundary ends at its registered directory and uses the observed catalogue as its anchor. Existing command restrictions, ownership, physical safety and explicit permissions remain separate checks.
 
-Adding a registration declares settings v5. Removing the last one retains an empty array and keeps the existing declaration. Both mutations return no change when the requested state already holds. Unrelated properties and their order survive rewrites. `WorkspaceRoutePath` owns canonical catalogue construction for layout and source classification.
+Adding a registration writes the current settings version. Removing the last one retains an empty array and keeps the existing declaration. Both mutations return no change when the requested state already holds. Unrelated properties and their order survive rewrites. `WorkspaceRoutePath` owns canonical catalogue construction for layout and source classification.
 
 ## Pure Mapping
 
