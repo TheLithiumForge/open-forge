@@ -126,6 +126,18 @@ internal static class StripResultFactory
             : Info(StripFindingCode.DocumentUnsupported, $"Kept '{path}' as it is because it can't be read.", path);
     }
 
+    // One line for all of them, with the documents that hold them.
+    internal static StripFinding LinksWithoutTarget(StripCommandKind command, IReadOnlyList<(string Path, int Links)> documents)
+    {
+        const int Named = 5;
+        var total = documents.Sum(document => document.Links);
+        var named = string.Join(", ", documents.Take(Named).Select(document => $"{document.Links} in '{document.Path}'"));
+        var others = documents.Count > Named ? $" and more in {documents.Count - Named} other documents" : string.Empty;
+        return Info(StripFindingCode.LinksWithoutTarget,
+            $"{total} {(total == 1 ? "link leads" : "links lead")} to a file or folder that {(command == StripCommandKind.Export ? "the copy leaves out" : "uninstall removes")}: {named}{others}.",
+            documents[0].Path);
+    }
+
     internal static string RetryCommand(StripRequest request, bool automatic, bool dryRun)
     {
         var arguments = new List<string> { StrippingDefinitions.CommandIdentity(request.Command) };

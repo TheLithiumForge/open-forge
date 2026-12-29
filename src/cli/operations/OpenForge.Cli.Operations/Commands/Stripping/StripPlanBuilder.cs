@@ -128,8 +128,17 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             .Select(path => (Path: path, Expectation: _files.ReadDirectory(request.Workspace, path)))
             .Where(item => item.Expectation is not null)
             .ToArray();
-        string Moved(string path) => flattenPlan.Moves.TryGetValue(path, out var to) ? to : path;
+        var gone = deleted.Concat(folders.Select(item => item.Path)).ToHashSet(StringComparer.Ordinal);
+
+        // A folder that flatten emptied lives on in the flatten folder, together with its documents.
+        string Moved(string path)
+        {
+            if (flattenPlan.Moves.TryGetValue(path, out var to)) return to;
+            return folder is not null && gone.Contains(path) && flattenPlan.Moves.Keys.Any(moved => moved.StartsWith(path + "/", StringComparison.Ordinal)) ? folder : path;
+        }
+
         var editor = new StripDocumentEditor();
+        var withoutTarget = new List<(string Path, int Links)>();
         foreach (var document in remaining)
         {
             token.ThrowIfCancellationRequested();
@@ -139,8 +148,14 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
                 Path = document.Path,
                 StripLinks = request.Includes(StripPart.Links),
                 Moved = Moved,
+                IsGone = gone.Contains,
             });
             documentFindings.AddRange(rewrite.Findings);
+            if (rewrite.LinksWithoutTarget > 0 && !decided.Contains(document.Path))
+            {
+                withoutTarget.Add((document.Path, rewrite.LinksWithoutTarget));
+            }
+
             if (flattenPlan.Moves.TryGetValue(document.Path, out var destination))
             {
                 lines.Add(PlannedLine.Move(document.Path, destination, rewrite.Parts, document.Snapshot, rewrite.Bytes,
@@ -150,6 +165,11 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
             {
                 lines.Add(PlannedLine.Rewrite(document.Path, StripPlanReason.Strip, rewrite.Parts, document.Snapshot, rewrite.Bytes));
             }
+        }
+
+        if (withoutTarget.Count > 0)
+        {
+            documentFindings.Add(StripResultFactory.LinksWithoutTarget(request.Command, withoutTarget));
         }
 
         // The runtime folder is the last step: it goes only when it holds nothing but the lease's own files.

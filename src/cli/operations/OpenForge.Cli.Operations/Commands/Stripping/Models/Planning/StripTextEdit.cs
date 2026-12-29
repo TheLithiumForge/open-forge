@@ -15,4 +15,7 @@ internal sealed record StripTextEdit(int Start, int End, string Replacement, Str
 internal sealed record StripDocumentEdits(IReadOnlyList<StripTextEdit> Edits, ImmutableArray<StripFinding> Findings)
 {
     internal static StripDocumentEdits None { get; } = new([], []);
+
+    // Links that stay although this plan removes what they lead to.
+    internal int LinksWithoutTarget { get; init; }
 }

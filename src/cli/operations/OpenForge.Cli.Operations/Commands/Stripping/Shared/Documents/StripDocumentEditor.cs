@@ -11,6 +11,8 @@ namespace OpenForge.Cli.Core.Commands.Stripping.Shared.Documents;
 internal sealed record StripDocumentRewrite(ImmutableArray<byte> Bytes, ImmutableArray<StripRewritePart> Parts, ImmutableArray<StripFinding> Findings)
 {
     internal bool Changed => !Parts.IsEmpty;
+
+    internal int LinksWithoutTarget { get; init; }
 }
 
 /// <summary>
@@ -46,7 +48,7 @@ internal sealed class StripDocumentEditor
             kept.Add(edit);
         }
 
-        var unchanged = new StripDocumentRewrite(document.Snapshot.Bytes, [], findings);
+        var unchanged = new StripDocumentRewrite(document.Snapshot.Bytes, [], findings) { LinksWithoutTarget = parts.Sum(part => part.LinksWithoutTarget) };
         if (kept.Count == 0)
         {
             return unchanged;

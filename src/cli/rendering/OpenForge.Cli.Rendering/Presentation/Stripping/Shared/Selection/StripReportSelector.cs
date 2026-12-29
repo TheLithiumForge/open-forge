@@ -69,7 +69,7 @@ internal static class StripReportSelector
                 // The shared report lists information findings at full detail or with an explicit filter.
                 Notices = !full && selection.Filter is null
                     ? [.. result.Findings.Where(finding => finding.Code is StripFindingCode.FrontmatterKept or StripFindingCode.DocumentUnsupported
-                            or StripFindingCode.LinkedFileSkipped or StripFindingCode.NestedRepositorySkipped or StripFindingCode.RecordMissing)
+                            or StripFindingCode.LinksWithoutTarget or StripFindingCode.LinkedFileSkipped or StripFindingCode.NestedRepositorySkipped or StripFindingCode.RecordMissing)
                         .Select(finding => finding.Message)]
                     : [],
                 Collisions = [.. result.Collisions.Select(collision => new StripDataCollision(collision.Path, collision.Sources))],

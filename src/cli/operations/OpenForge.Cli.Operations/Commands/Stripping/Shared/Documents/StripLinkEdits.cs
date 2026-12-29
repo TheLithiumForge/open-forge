@@ -21,6 +21,9 @@ internal sealed record StripLinkContext
 
     // Maps a canonical path to where it lives after flatten. Unmoved paths map to themselves.
     public required Func<string, string> Moved { get; init; }
+
+    // Whether the plan removes the file or folder at a canonical path.
+    public required Func<string, bool> IsGone { get; init; }
 }
 
 /// <summary>
@@ -132,7 +135,7 @@ internal static class StripLinkEdits
         }
 
         // Several links in one comment that stays are one line in the report.
-        return new StripDocumentEdits(edits, [.. findings.DistinctBy(finding => finding.Message)]);
+        return new StripDocumentEdits(edits, [.. findings.DistinctBy(finding => finding.Message)]) { LinksWithoutTarget = kept.WithoutTarget };
     }
 
     private static bool IsDocumentLink(StripLinkContext context, string raw)
@@ -159,10 +162,12 @@ internal static class StripLinkEdits
         return slash < 0 ? string.Empty : path[..slash];
     }
 
-    // Points each kept link at the place its target has after flatten.
+    // Points each kept link at the place its target has after flatten, and counts those whose target the plan removes.
     private sealed class KeptLinks(StripLinkContext context, string source, List<StripTextEdit> edits)
     {
         private readonly HashSet<int> _seen = [];
+
+        internal int WithoutTarget { get; private set; }
 
         internal void Rebase(MarkdownLinkFact link, bool isComment)
         {
@@ -179,6 +184,11 @@ internal static class StripLinkEdits
 
             var from = context.Moved(context.Path);
             var to = context.Moved(target);
+            if (context.IsGone(to))
+            {
+                WithoutTarget++;
+            }
+
             if (from == context.Path && to == target)
             {
                 return;

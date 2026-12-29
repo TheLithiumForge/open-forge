@@ -20,6 +20,7 @@ internal static class StripText
         "document-unsupported" => "Part of a document kept",
         "frontmatter-kept" => "Opening text kept",
         "entrypoint-kept" => "Entrypoint kept",
+        "links-without-target" => "Links without a target",
         "flatten-collision" => "Flattened names collide",
         "linked-file-skipped" => "Link left unchanged",
         "nested-repository-skipped" => "Repository left out",

@@ -115,6 +115,24 @@ public sealed class ExportHarnessParityIntegrationTests
         Assert.Equal([Root + "/docs/README.md", Root + "/docs/game/board.png", Root + "/docs/input.md", Root + "/docs/rules.md"], workspace.ExportFiles());
     }
 
+    // The rules moved into docs, so the folder link leads there now. Nothing takes the place of the removed catalogue.
+    [Fact(DisplayName = "Strip flatten points a link to an emptied folder at the flatten folder and reports a link to a removed file"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    public async Task LinksToRemovedTargets()
+    {
+        using var workspace = StripIntegrationWorkspace.Create("strip-links-without-target");
+        const string Page = Root + "/docs/page.md";
+        workspace.Write(Page, "See [the rules](rules/) and [the list](rules/_rules.md).\n");
+        workspace.Write(Root + "/docs/rules/_rules.md", "---\nopen-forge:\n  description: Rules\n  tags: [Docs]\n---\n# Rules\n\n## Entries\n\n- [First](first.md) - #Docs\n");
+        workspace.Write(Root + "/docs/rules/first.md", "---\nopen-forge:\n  description: First\n  tags: [Docs]\n---\n# First\n");
+
+        var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Entrypoints], flatten: Root + "/docs"));
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal("See [the rules](../docs/) and [the list](rules/_rules.md).\n", workspace.ReadExport(Page));
+        Assert.Equal((StripFindingCode.LinksWithoutTarget, Page), (Assert.Single(result.Findings).Code, result.Findings[0].Path));
+        Assert.True(File.Exists(Path.Combine(workspace.Destination, Root, "docs", "first.md")));
+    }
+
     [Fact(DisplayName = "Strip flatten reports every name collision and writes nothing"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
     public async Task FlattenCollisionWritesNothing()
     {
