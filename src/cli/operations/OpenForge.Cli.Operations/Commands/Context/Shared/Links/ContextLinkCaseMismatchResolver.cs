@@ -23,7 +23,8 @@ internal static class ContextLinkCaseMismatchResolver
                 or SourceLinkTargetResolution.Missing
                 or SourceLinkTargetResolution.FragmentMissing
                 or SourceLinkTargetResolution.LineOutOfRange or SourceLinkTargetResolution.SymbolMissing)
-            || initial.Target.Path is not { } attemptedPath
+            || SourceLinkDestinationResolver.ReadLocalDestination(
+                input.Workspace.LexicalRoot, input.SourceCanonicalPath, input.RawDestination, input.IsComment).CanonicalPath is not { } attemptedPath
             || TryReadActualPath(input.Workspace, attemptedPath, cancellationToken) is not { } actualPath)
         {
             return new ContextLinkDestinationResolution

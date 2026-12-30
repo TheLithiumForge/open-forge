@@ -399,6 +399,12 @@ internal sealed class SourceLinkDestinationResolver
             };
         }
 
+        // Windows opens a file whatever the letter case of its link. The link still leads to this source, under its own path.
+        if (layerMatches is [var opened] && PhysicalIdentityTracker.PathComparer.Equals(opened.Layer.CanonicalPath, canonicalPath))
+        {
+            canonicalPath = opened.Layer.CanonicalPath;
+        }
+
         var canonicalSource = input.Catalogue.FindByPath(canonicalPath);
         var matchedLayer = canonicalSource is null
             ? null
