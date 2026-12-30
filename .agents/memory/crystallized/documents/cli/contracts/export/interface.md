@@ -54,7 +54,7 @@ The copy starts from the project's files. They are selected before anything is p
 - In a Git work tree, Git's own file list: tracked files plus untracked files that Git does not ignore. When a `.git` entry is at or above the project folder but Git cannot list the files, export stops as `export.workspace-unavailable` and writes nothing.
 - Outside a Git work tree, the same walk that [comment discovery](../shared/source-references/interface.md#comment-links) uses: every file except `.git` and nested Git repositories, applying the workspace's `.gitignore` rules.
 - Never `.open-forge-state/`, a symbolic link, a junction or anything inside them. The first link on a path below the project root is reported once as `export.linked-file-skipped`, even when it leads to a registered route.
-- Never a submodule or another Git repository inside the project, because Git lists only its folder. Each one is reported once as `export.nested-repository-skipped`.
+- Never a submodule or another Git repository inside the project. Git lists only its folder. If the repository's `.git` file leads nowhere, Git lists its files as if they were the project's own, so export checks each folder too. Each repository is reported once as `export.nested-repository-skipped`.
 
 The plan then shapes the copy. In the copy, its actions mean:
 

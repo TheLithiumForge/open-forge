@@ -23,6 +23,7 @@ internal static class StripReportSelector
     {
         var error = result.Findings.FirstOrDefault(finding => finding.Severity == StripFindingSeverity.Error);
         var full = selection.Detail >= CliDetail.Full;
+        var included = result.Findings.FirstOrDefault(finding => finding.Code == StripFindingCode.IncludedLines);
         return new CliReport<StripData>
         {
             Command = result.Command,
@@ -72,17 +73,20 @@ internal static class StripReportSelector
                 // The shared report lists information findings at full detail or with an explicit filter. Otherwise each one
                 // the Kept list doesn't show already gets its line here.
                 Notices = !full && selection.Filter is null
-                    ? [.. result.Findings.Where(finding => finding.Severity == StripFindingSeverity.Info && !IsInKeptList(finding.Code)).Select(finding => finding.Message)]
+                    ? [.. result.Findings.Where(finding => finding.Severity == StripFindingSeverity.Info && !HasItsOwnPart(finding.Code)).Select(finding => finding.Message)]
                     : [],
+                IncludedLines = included is null ? null : [.. included.IncludedLines.Select(line => new StripDataIncludedLine(line.Path, line.Line))],
+                IncludedIn = included?.Path,
                 Collisions = [.. result.Collisions.Select(collision => new StripDataCollision(collision.Path, collision.Sources))],
                 Verified = result.Verified,
             },
         };
     }
 
-    private static bool IsInKeptList(StripFindingCode code)
+    // The Kept list and the list of included lines show these already.
+    private static bool HasItsOwnPart(StripFindingCode code)
         => code is StripFindingCode.EditedKept or StripFindingCode.EntrypointKept or StripFindingCode.TargetUnavailable
-            or StripFindingCode.FolderKept or StripFindingCode.RuntimeRetained;
+            or StripFindingCode.FolderKept or StripFindingCode.RuntimeRetained or StripFindingCode.IncludedLines;
 
     private static CliHeadline Headline(StripResult result, StripFinding? error)
     {

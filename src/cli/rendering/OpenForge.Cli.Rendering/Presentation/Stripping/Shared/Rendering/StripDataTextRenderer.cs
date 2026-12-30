@@ -12,6 +12,7 @@ internal static class StripDataTextRenderer
 {
     private const string DryRunMode = "dry-run";
     private const string DeleteDirectoryAction = "delete-directory";
+    private const int IncludedLineLimit = 5;
 
     internal static CliTextDocument Render(StripData data, CliSelection selection, CliTextStyle style)
     {
@@ -65,6 +66,23 @@ internal static class StripDataTextRenderer
         foreach (var line in data.KeptHints.Concat(data.Notices))
         {
             text.AppendLine(CliText.Escape(line));
+        }
+
+        if (data is { IncludedLines: { } included, IncludedIn: { } loader })
+        {
+            // Once uninstall is done, the loader is gone. This is the last place that shows its lines, so none is left out.
+            var done = !export && data.Mode != DryRunMode && data.PlanHeading is null;
+            var shown = selection.Detail == CliDetail.Minimal && !done ? [.. included.Take(IncludedLineLimit)] : included;
+            text.AppendLine(StripText.IncludedHeading(export, done, CliText.Escape(loader)));
+            foreach (var line in shown)
+            {
+                text.AppendLine(StripText.IncludedLine(CliText.Escape(line.Line)));
+            }
+
+            if (shown.Count < included.Count)
+            {
+                text.AppendLine(StripText.MoreIncludedLines(included.Count - shown.Count));
+            }
         }
 
         if (data.Collisions.Count > 0)

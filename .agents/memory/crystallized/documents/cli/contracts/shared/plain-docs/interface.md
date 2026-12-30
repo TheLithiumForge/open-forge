@@ -111,17 +111,18 @@ Two documents that would land on the same name, or a document that would land on
 
 Both commands use the shared schema-3 report with the command's own name. The JSON `data` holds the complete plan at every detail level:
 
-| Field         | Meaning                                                                                                            |
-| ------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `mode`        | `dry-run` or `apply`                                                                                               |
-| `strip`       | The selected parts in fixed order                                                                                  |
-| `flatten`     | The canonical flatten folder, or `null`                                                                            |
-| `destination` | `export` only: the destination folder's full path                                                                  |
-| `plan`        | Ordered entries with `action`, `path`, optional `to`, `reason`, `parts`, `before` and `after` hashes and `outcome` |
-| `kept`        | Paths left in place with their reason                                                                              |
-| `ownFiles`    | How many of the user's own files stay in the folders Open Forge works in                                           |
-| `collisions`  | Flatten destinations with their source paths                                                                       |
-| `verified`    | Whether every applied effect verified                                                                              |
+| Field           | Meaning                                                                                                                             |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`          | `dry-run` or `apply`                                                                                                                |
+| `strip`         | The selected parts in fixed order                                                                                                   |
+| `flatten`       | The canonical flatten folder, or `null`                                                                                             |
+| `destination`   | `export` only: the destination folder's full path                                                                                   |
+| `plan`          | Ordered entries with `action`, `path`, optional `to`, `reason`, `parts`, `before` and `after` hashes and `outcome`                  |
+| `kept`          | Paths left in place with their reason                                                                                               |
+| `ownFiles`      | How many of the user's own files stay in the folders Open Forge works in                                                            |
+| `includedLines` | The loader's lines with the user's words, tags or conditions, each with its `path` and the exact `line`. Absent when there are none |
+| `collisions`    | Flatten destinations with their source paths                                                                                        |
+| `verified`      | Whether every applied effect verified                                                                                               |
 
 `action` is `delete`, `rewrite`, `move` or `delete-directory`. Each command's Interface says what the actions mean for its output. `reason` says why an entry exists. The shared values are `strip` for a document the parts rewrite or, with `entrypoints`, delete, `flatten` for a moved document and `empty-folder` for a folder the plan leaves empty. [`uninstall`](../../uninstall/interface.md#results) adds the selection's values.
 

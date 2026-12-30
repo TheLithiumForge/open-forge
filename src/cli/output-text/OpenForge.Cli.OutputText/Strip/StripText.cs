@@ -67,6 +67,12 @@ internal static class StripText
     internal static string OwnFolder(int files, string folder) => $"{files} under {folder}";
     internal static string OwnFileLine(string path) => $"  {path}";
 
+    internal static string IncludedHeading(bool export, bool done, string loader)
+        => export ? $"The copy leaves out {loader} with these lines for what you included:"
+            : $"These lines for what you included {(done ? "went" : "go")} with {loader}. Copy the ones you want to keep:";
+    internal static string IncludedLine(string line) => $"  {line}";
+    internal static string MoreIncludedLines(int count) => $"  and {count} more  (--detail standard lists them)";
+
     // A folder is deleted like a file. In a copy nothing is deleted, the file is only left out.
     internal static string ActionLabel(string action, bool export)
         => action switch
