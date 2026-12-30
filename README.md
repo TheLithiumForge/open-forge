@@ -32,7 +32,7 @@ Each task gets the rules and knowledge that apply to it:
 
 ### CLI
 
-You can use Open Forge without the CLI, because you can edit the files yourself. The CLI is one native executable for Linux, macOS and Windows on x64 and Arm64, from [npm or GitHub releases](#install). Every command that changes files can show its plan first with `--dry-run`:
+You can use Open Forge without the CLI, because you can edit the files yourself. The CLI is one native executable for Linux and Windows on x64 and Arm64, and for Macs with an Apple chip, from [npm or GitHub releases](#install). Every command that changes files can show its plan first with `--dry-run`:
 
 - Setup - `install` sets up Minimal, Essentials, Full Core or your own selection. `update` brings the files to the current version and lists every file it replaces, so local edits are never replaced silently.
 - Navigation - `index` fills missing frontmatter and updates the lists agents navigate by.

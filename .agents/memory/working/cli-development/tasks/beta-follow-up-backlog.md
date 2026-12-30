@@ -129,9 +129,9 @@ These were recorded as later work. They are not automatically beta blockers.
       nothing.
 - [ ] **Shorten the managed public test suite.** Recorded on 2026-10-15. The
       beta14 Build's suite notices show the public suite against the managed
-      CLI taking 6 to 18 minutes per runner, 18.1 on osx-x64 against a 30-minute
-      stop, while the same tests against the native CLI take under 2. Decide
-      whether to reduce what the managed run repeats or keep it and the limit.
+      CLI taking 6 to 18 minutes per runner against a 30-minute stop, while the
+      same tests against the native CLI take under 2. Decide whether to reduce
+      what the managed run repeats or keep it and the limit.
 - [ ] **Treat an unknown option as an option in every command.** Recorded on
       2026-10-16. `open-forge index --bogus` answers "No source has the ID
       --bogus." and suggests Route List, while `open-forge status --bogus`

@@ -91,7 +91,7 @@ version and cannot be uploaded to PyPI. Unsupported prerelease shapes fail
 before packing instead of mapping two versions to one.
 
 The Linux tags use glibc 2.39, matching the current Ubuntu 24.04 build hosts.
-The macOS tags use macOS 15, matching the current build hosts. These tags make
+The macOS tag uses macOS 15, matching the current build host. These tags make
 no lower support-floor promise. Windows uses `win_amd64` and `win_arm64`. An
 x64 Python on ARM64 Windows installs the x64 wheel, whose executable runs under
 emulation. Every wheel uses the generic Python 3 tag and no Python ABI
