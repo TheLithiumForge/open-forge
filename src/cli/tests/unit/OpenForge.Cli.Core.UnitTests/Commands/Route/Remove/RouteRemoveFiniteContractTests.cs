@@ -113,6 +113,7 @@ public sealed class RouteRemoveFiniteContractTests
                 "route-remove.settings-unavailable",
                 "route-remove.protected-target",
                 "route-remove.comment-remains",
+                "route-remove.file-skipped",
             ],
             Enum.GetValues<RouteRemoveFindingCode>().Select(RouteRemoveDefinitions.ReadMachineName));
     }
