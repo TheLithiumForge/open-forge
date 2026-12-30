@@ -63,7 +63,9 @@ open-forge uninstall --remove-edited .agents/patterns/_patterns.md --dry-run
 
 ### A connected docs folder
 
-If a README or an `index.md` of yours became the folder's list, uninstall keeps the file and takes out only the `## Entries` section that Open Forge added. If you wrote a line of your own in that section, it stays, and the result says so.
+If a README or an `index.md` of yours became the folder's list, uninstall keeps the file and takes out only the `## Entries` section. If that section has a line Open Forge wouldn't write, such as a note of yours, the whole section stays, and the result says so.
+
+A line you wrote for a page goes with the list once `open-forge index` has copied its words into that page. The words stay in the page.
 
 When you connected your docs, `open-forge index` also added a short block with a `description` and `tags` to the pages that had none. Uninstall with `--strip metadata` to take it out again:
 
@@ -71,7 +73,7 @@ When you connected your docs, `open-forge index` also added a short block with a
 open-forge uninstall --strip metadata --dry-run
 ```
 
-A page that started without such a block is then exactly as it was before. If your pages had one from the beginning, read [Plain files](#plain-files) first.
+A page that started without such a block is then exactly as it was before. Words that Index had copied from your list go with the block, so copy the list first if you want to keep it. If your pages had one from the beginning, read [Plain files](#plain-files) first.
 
 ## Export
 

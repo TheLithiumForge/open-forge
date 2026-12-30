@@ -75,20 +75,23 @@ If you change your mind, `open-forge route exclude docs` disconnects the folder.
 
 If the folder itself has no list, Include creates one, such as `docs/_docs.md`. After that, Index keeps your text and changes only what the lists need:
 
-| In your folder                                               | What Index does                                                                   |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| A README or an `index.md`                                    | Uses it as the folder's list and adds only `## Entries` at the end                |
-| A subfolder without a list                                   | Creates one named after the folder, such as `docs/api/_api.md`                    |
-| A page without a description                                 | Adds a short block at the top, with a description from the title and a tag        |
-| Your own lines under `## Entries`                            | Keeps them below its own                                                          |
-| A README that is alone in its folder                         | Leaves it alone until there's a page to list                                      |
-| A page it can't read, such as one with broken frontmatter    | Leaves it alone, names it and lists the rest                                      |
-| `node_modules` and whatever your `.gitignore` files name     | Leaves them out                                                                   |
-| A page that is a link, such as `docs/tool.md`                | Lists it by its file name and never writes through the link                       |
-| `tags: [Docs, getting started]` from your documentation site | Lists the page with `#Docs` and names the other tag, because a tag has no spaces |
+| In your folder                                                                   | What Index does                                                                  |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| A README or an `index.md`                                                        | Uses it as the folder's list and adds only `## Entries` at the end               |
+| A subfolder without a list                                                       | Creates one named after the folder, such as `docs/api/_api.md`                   |
+| A page without a description                                                     | Adds a short block at the top, with a description from the title and a tag       |
+| A line you wrote for a page, such as `[Test the release](release.md) - #LoadNow` | Keeps it. A page without a description takes your words and tags from it         |
+| Your other lines under `## Entries`, such as notes or a link to a PDF            | Keeps them below the pages                                                       |
+| A README that is alone in its folder                                             | Leaves it alone until there's a page to list                                     |
+| A page it can't read, such as one with broken frontmatter                        | Leaves it alone, names it and lists the rest                                     |
+| `node_modules` and whatever your `.gitignore` files name                         | Leaves them out                                                                  |
+| Another Git repository in the folder, such as a submodule                        | Leaves it alone and names it                                                     |
+| A page that is a link, such as `docs/tool.md`                                    | Lists it by its file name and never writes through the link                      |
+| `tags: [Docs, getting started]` from your documentation site                     | Lists the page with `#Docs` and names the other tag, because a tag has no spaces |
 
-Two things are up to you later:
+Three things are up to you later:
 
+- If a page has its own description and tags, those win over the line you wrote for it. When that takes `#LoadNow` or a condition away, Index says what to add to the page.
 - When you delete a page, delete its line in the list too. Doctor names the page and the list.
 - When the folder gets another list, e.g. you add `docs/_docs.md` beside the README, run `open-forge route include docs` again. The loader's line moves to it with its label, tags and conditions.
 
@@ -155,7 +158,7 @@ open-forge index ./docs/README.md --dry-run
 
 Route create, init, update, move and remove, Index and Repair all work inside an included folder, with these rules:
 
-- Index writes each line from the description, tags and `applyTo` in the page, so change them there.
+- Index writes each line from the description, tags and `applyTo` in the page, so change them there. For a README without them, change the line itself.
 - A folder has one catalogue. Next to `docs/_docs.md`, an `index.md`, `references.md` or `README.md` is a normal page. [Routing](../concepts/routing.md#entrypoints) has the full order.
 - Move stays inside one included folder. The folder itself and its catalogue can't be moved or removed.
 - If a Move or Remove would need to change a file outside the folder, it stops before it writes anything.
