@@ -305,13 +305,13 @@ internal sealed class GeneratedNavigationRegionPlanner
                 }
 
                 // A page whose metadata can't be read never stops the other rows. It keeps the row it has.
-                if ((GeneratedNavigationListedRows.Choose(rows, child) ?? rows.FirstOrDefault()) is { } kept) projected.Add(FormEntry(child, destination, kept.Description, kept.Tags, kept.ApplyTo));
+                if ((GeneratedNavigationListedRows.Combine(rows, child) ?? rows.FirstOrDefault()) is { } kept) projected.Add(FormEntry(child, destination, kept.Description, kept.Tags, kept.ApplyTo));
                 continue;
             }
 
             // The page's own description, tags and conditions win. What it doesn't say comes from the line that already lists it.
             var complete = metadata.State == SourceAuthoredMetadataState.Complete;
-            var listed = GeneratedNavigationListedRows.Choose(rows, child);
+            var listed = GeneratedNavigationListedRows.Combine(rows, child);
             var description = MarkdownEntryRowFormatter.ToOneLine((metadata.IsDescriptionDerived ? null : metadata.ObservedDescription)
                 ?? listed?.Description ?? metadata.Description ?? string.Empty);
             if (description.Length == 0)
@@ -336,8 +336,7 @@ internal sealed class GeneratedNavigationRegionPlanner
             {
                 ListedAs = listed?.Description,
                 UnusableTags = metadata.FrameworkMetadata?.UnusableTags ?? [],
-                LostTags = [.. rows.SelectMany(row => row.Tags).Where(FrameworkDocumentMetadataTagGrammar.IsRequired).Distinct(StringComparer.Ordinal).Except(tags, StringComparer.Ordinal)],
-                LostApplyTo = applyTo.Count > 0 ? [] : [.. rows.SelectMany(row => row.ApplyTo).Select(pattern => pattern.Text).Distinct(StringComparer.Ordinal)],
+                Lost = GeneratedNavigationListedRows.ReadLoss(rows, tags, applyTo),
             });
         }
 

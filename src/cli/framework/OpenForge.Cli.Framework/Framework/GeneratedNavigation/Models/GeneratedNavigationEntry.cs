@@ -48,11 +48,8 @@ internal sealed record GeneratedNavigationEntry
     /// <summary>What the page has as tags, but the row can't say.</summary>
     internal IReadOnlyList<string> UnusableTags { get; init; } = [];
 
-    /// <summary>The required tags of a line that already listed the page, when the page's own tags don't have them.</summary>
-    internal IReadOnlyList<string> LostTags { get; init; } = [];
-
-    /// <summary>The conditions of a line that already listed the page, when the page itself has none.</summary>
-    internal IReadOnlyList<string> LostApplyTo { get; init; } = [];
+    /// <summary>What the lines that already listed the page said about when it loads, and this row doesn't.</summary>
+    internal GeneratedNavigationLineLoss? Lost { get; init; }
 
     internal string Line { get; }
 
