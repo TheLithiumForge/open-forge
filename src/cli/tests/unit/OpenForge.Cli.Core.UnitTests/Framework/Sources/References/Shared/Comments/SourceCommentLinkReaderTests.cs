@@ -8,14 +8,19 @@ namespace OpenForge.Cli.Core.UnitTests.Framework.Sources.References.Shared.Comme
 public sealed class SourceCommentLinkReaderTests
 {
     private const string Target = "../docs/rules.md#choice";
+    private static readonly string[] Markers =
+    [
+        SourceCommentLinkReader.OpenForgeMarker, SourceCommentLinkReader.OpenForgePascalMarker, SourceCommentLinkReader.OpenForgeCamelMarker,
+        SourceCommentLinkReader.OpenForgeSnakeMarker, SourceCommentLinkReader.RuneMarker
+    ];
 
-    [Theory(DisplayName = "Both markers use one target word in common comment styles"),
+    [Theory(DisplayName = "Every marker spelling uses one target word in common comment styles"),
         InlineData("sample.cs", "//", ""), InlineData("sample.cs", "///", ""), InlineData("sample.py", "#", ""), InlineData("sample.sql", "--", ""),
         InlineData("sample.ini", ";", ""), InlineData("sample.vb", "'", ""), InlineData("sample.tex", "%", ""), InlineData("sample.cs", "/*", "*/"),
         InlineData("sample.cs", "/**", "*/"), InlineData("sample.html", "<!--", "-->")]
     public void CommentStyles(string path, string open, string close)
     {
-        foreach (var marker in new[] { SourceCommentLinkReader.OpenForgeMarker, SourceCommentLinkReader.RuneMarker })
+        foreach (var marker in Markers)
         {
             var source = $"{open} {marker} {Target} explains this choice {close}";
             var link = Assert.Single(SourceCommentLinkReader.Read(path, source));
@@ -35,6 +40,10 @@ public sealed class SourceCommentLinkReaderTests
         Assert.All(links, link => Assert.Equal(link.RawDestination,
             source[link.DestinationSpan!.Start..link.DestinationSpan.End]));
     }
+
+    [Fact(DisplayName = "A longer word that starts like a marker is not a comment link")]
+    public void LongerWords()
+        => Assert.All(Markers, marker => Assert.Empty(SourceCommentLinkReader.Read("sample.cs", $"// {marker}Text {Target} reason")));
 
     [Fact(DisplayName = "Prose mentions and quoted comment examples produce no occurrences")]
     public void Mentions()

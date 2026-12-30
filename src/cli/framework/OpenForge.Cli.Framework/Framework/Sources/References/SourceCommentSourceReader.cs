@@ -61,8 +61,7 @@ internal static class SourceCommentSourceReader
             if (text.Contains('\0')) continue;
             if (!SourceCommentDiscoveryPolicy.Allows(text)) continue;
             textFiles.Add(path, text);
-            if (!text.Contains(SourceCommentLinkReader.OpenForgeMarker, StringComparison.Ordinal)
-                && !text.Contains(SourceCommentLinkReader.RuneMarker, StringComparison.Ordinal)) continue;
+            if (!SourceCommentLinkReader.MentionsMarker(text)) continue;
             var document = session.DocumentReader.ParseDocument(text);
             if (SourceAuthoredLinkReader.Read(path, document).All(link => !link.IsComment)) continue;
             sources.Add(new SourceLogicalSource(new SourceLogicalIdentity(SourceWorkspaceRelativePath.LiteralReferencePrefix + path, path), layer));

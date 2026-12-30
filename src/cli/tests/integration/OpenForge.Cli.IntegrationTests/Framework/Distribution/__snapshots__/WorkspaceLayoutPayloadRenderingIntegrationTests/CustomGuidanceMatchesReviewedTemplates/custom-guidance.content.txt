@@ -304,7 +304,7 @@ Outside folders are registered separately under `outsideRoutes` in the settings.
 
 ## Comment links
 
-A comment link connects code and docs with `@open-forge <path> <explanation>` at the start of a comment.
+A comment link connects code and docs with `@open-forge <path> <explanation>` at the start of a comment. `@OpenForge`, `@openForge` and `@open_forge` work too, so keep the spelling a project already uses.
 
 Illustrative:
 

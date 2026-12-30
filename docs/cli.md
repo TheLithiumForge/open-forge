@@ -2743,7 +2743,7 @@ physical aliases.
 
 ### Comment links
 
-A comment link connects code and docs with `@open-forge <path> <any other text>`. Put the marker first in the comment or on a line inside a block comment. Text after the target explains the relationship.
+A comment link connects code and docs with `@open-forge <path> <any other text>`. Put the marker first in the comment or on a line inside a block comment. Text after the target explains the relationship. If your code uses another naming style, `@OpenForge`, `@openForge` and `@open_forge` work too.
 
 Plain paths start at the repository root. Paths starting with `./` or `../` start next to the file holding the comment. Inside comments, `./` means next to that file. In CLI operands, `./` keeps its repository-root meaning.
 

@@ -50,6 +50,6 @@ Entries sections
   .agents/skills/_skills.md                     current
   .agents/templates/_templates.md               current
 Recovery data: none
-19 routed files, 7 startup files, 3981 startup tokens, 1 may-load-again files, 243 may-load-again tokens, 31422 all routed tokens, 12.669467252243650945197632232 startup share, 7 root categories, 12 current Entries sections, 19 current Framework files, 1 changed Framework files, 1 warning.
+19 routed files, 7 startup files, 3981 startup tokens, 1 may-load-again files, 243 may-load-again tokens, 31447 all routed tokens, 12.659395172830476675040544408 startup share, 7 root categories, 12 current Entries sections, 19 current Framework files, 1 changed Framework files, 1 warning.
   Update the Framework files that need attention.
 Next: open-forge update

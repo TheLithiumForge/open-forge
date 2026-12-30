@@ -75,6 +75,20 @@ public sealed class CommentLinkIntegrationTests
         Assert.Equal(GuidePath, Assert.Single(code.Outgoing?.Occurrences ?? []).Target.Path);
     }
 
+    [Fact(DisplayName = "References finds a file whose only comment link uses another spelling of the marker")]
+    public async Task MarkerSpellings()
+    {
+        using var workspace = TemporaryWorkspace.Create("comment-spellings");
+        workspace.WriteText(GuidePath, "# Guide\n");
+        workspace.WriteText("src/camel.ts", $"// {SourceCommentLinkReader.OpenForgeCamelMarker} {GuidePath} explains this choice\n");
+        workspace.WriteText("src/pascal.cs", $"// {SourceCommentLinkReader.OpenForgePascalMarker} {GuidePath} explains this choice\n");
+        workspace.WriteText("src/snake.py", $"# {SourceCommentLinkReader.OpenForgeSnakeMarker} {GuidePath} explains this choice\n");
+        var result = await Read(workspace, "guide", ReferencesDirection.In);
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Equal(["src/camel.ts", "src/pascal.cs", "src/snake.py"], result.Incoming?.Occurrences.Select(item => item.Source.Path));
+    }
+
     [Fact(DisplayName = "Comment dot paths resolve beside the code file and keep target kinds distinct")]
     public async Task FileRelativePaths()
     {

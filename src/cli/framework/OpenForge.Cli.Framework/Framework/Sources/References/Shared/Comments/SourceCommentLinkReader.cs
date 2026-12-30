@@ -1,3 +1,4 @@
+using System.Buffers;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Inline;
 using OpenForge.Cli.Core.Framework.Sources.Models.References;
@@ -8,15 +9,23 @@ namespace OpenForge.Cli.Core.Framework.Sources.References.Shared.Comments;
 internal static class SourceCommentLinkReader
 {
     internal const string OpenForgeMarker = "@open-forge";
+    internal const string OpenForgePascalMarker = "@OpenForge";
+    internal const string OpenForgeCamelMarker = "@openForge";
+    internal const string OpenForgeSnakeMarker = "@open_forge";
     internal const string RuneMarker = "@rune";
     internal const string HtmlOpen = "<!--";
     internal const string HtmlClose = "-->";
     private const string BlockOpen = "/*";
     private const string BlockClose = "*/";
+    private static readonly string[] Markers = [OpenForgeMarker, OpenForgePascalMarker, OpenForgeCamelMarker, OpenForgeSnakeMarker, RuneMarker];
+    private static readonly SearchValues<string> MarkerSearch = SearchValues.Create(Markers, StringComparison.Ordinal);
+
+    // A quick look before parsing. Only Read decides whether a mention is a comment link.
+    internal static bool MentionsMarker(string source) => source.AsSpan().ContainsAny(MarkerSearch);
 
     internal static IReadOnlyList<SourceAuthoredLink> Read(string path, string source, MarkdownDocumentFacts? markdown = null)
     {
-        if (!source.Contains(OpenForgeMarker, StringComparison.Ordinal) && !source.Contains(RuneMarker, StringComparison.Ordinal)) return [];
+        if (!MentionsMarker(source)) return [];
         var links = new List<SourceAuthoredLink>();
         var syntax = SourceCommentSyntax.Read(path);
         string? blockEnd = null;
@@ -106,7 +115,7 @@ internal static class SourceCommentLinkReader
                 if (close >= 0 && close < end) end = close;
             }
             while (offset < end && (char.IsWhiteSpace(source[offset]) || source[offset] == '*')) offset++;
-            var marker = new[] { OpenForgeMarker, RuneMarker }.FirstOrDefault(value =>
+            var marker = Markers.FirstOrDefault(value =>
                 source.AsSpan(offset, end - offset).StartsWith(value, StringComparison.Ordinal)
                 && offset + value.Length < end && char.IsWhiteSpace(source[offset + value.Length]));
             if (marker is null) return;

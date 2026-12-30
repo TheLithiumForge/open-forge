@@ -22,6 +22,8 @@ export function toCsv(rows: readonly string[][]): string {
 
 The path starts at the root of your repository. A path with `./` or `../` starts next to the file. The part after `#` is a heading in the document. It works in any language with comments, and in Markdown as an HTML comment.
 
+If your code uses another naming style, you can also write `@OpenForge`, `@openForge` or `@open_forge`. They all do the same.
+
 ## Link from a document
 
 Use a normal Markdown link, and name the function, class or member after `#`:

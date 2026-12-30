@@ -113,7 +113,7 @@ spelling edits when the original bytes do not match the parsed destination.
 
 ## Comment Links
 
-A comment link is a path reference that connects code and documentation at the place where the relationship matters. It uses `@open-forge <path> <any other text>`. The `@rune` marker is also recognised and has the same meaning. Examples use `@open-forge`.
+A comment link is a path reference that connects code and documentation at the place where the relationship matters. It uses `@open-forge <path> <any other text>`. `@OpenForge`, `@openForge` and `@open_forge` are the same marker in other naming styles, so a comment can follow the style of its code. The `@rune` marker is also recognised and has the same meaning. A marker matches one of these spellings exactly and ends at whitespace, so `@OpenForgeText` and `@openforge` are not markers. Examples use `@open-forge`.
 
 The marker is the first word of a comment or a line inside a block comment. Recognized comment delimiters include `//`, `///`, `#`, `--`, `;`, `'`, `%`, `/* ... */`, `/** ... */` and `<!-- ... -->`. Select delimiters using the file's comment syntax. Trailing comments count too. E.g. a VB apostrophe or a TeX percent starts a trailing comment, while a C# decrement operator doesn't. A block line can start with `*`. A marker mentioned inside prose or a string is not a link. In Markdown, use an HTML comment outside code spans and fences. Native Markdown links and images keep their existing meaning only in Markdown files.
 
