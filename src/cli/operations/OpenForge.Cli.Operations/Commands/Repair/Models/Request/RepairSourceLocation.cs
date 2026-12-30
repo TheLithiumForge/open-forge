@@ -6,6 +6,8 @@ namespace OpenForge.Cli.Core.Commands.Repair.Models.Request;
 
 internal sealed partial record RepairSourceLocation
 {
+    private const string RootPrefix = "./";
+
     internal RepairSourceLocation(string sourceCanonicalPath, int line, int column)
     {
         SourceCanonicalPath = RepairPathValidation.ValidateSourcePath(
@@ -37,7 +39,8 @@ internal sealed partial record RepairSourceLocation
 
     internal int Column { get; }
 
-    // Repair writes path@line:column. Doctor and References print path:line:column, so that form can be pasted here too.
+    // Repair writes path@line:column. Doctor and References print path:line:column, References with a leading ./ for code.
+    // Every one of them can be pasted here.
     internal static RepairSourceLocation Parse(string value)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value);
@@ -53,7 +56,8 @@ internal sealed partial record RepairSourceLocation
                 nameof(value));
         }
 
-        return new RepairSourceLocation(match.Groups["path"].Value, line, column);
+        var path = match.Groups["path"].Value;
+        return new RepairSourceLocation(path.StartsWith(RootPrefix, StringComparison.Ordinal) ? path[RootPrefix.Length..] : path, line, column);
     }
 
     // The path itself can hold an @. A third number after an @ position belongs to neither form.

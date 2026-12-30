@@ -17,11 +17,11 @@ internal static class RepairWording
     internal static string WouldRepair(int count)
         => global::OpenForge.Cli.OutputText.Repair.RepairPhrases.FormatWouldRepair(string.Create(global::System.Globalization.CultureInfo.InvariantCulture, $"{count}"), string.Create(global::System.Globalization.CultureInfo.InvariantCulture, $"{CliText.Plural(count, "link")}"));
 
-    internal static string RepairedWithRemaining(int repaired, int choices, int edits)
-        => Repaired(repaired) + " " + global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.Remainder(choices, edits);
+    internal static string RepairedWithRemaining(int repaired, int choices, int edits, int automatic = 0)
+        => Repaired(repaired) + " " + global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.Remainder(choices, edits, automatic);
 
-    internal static string WouldRepairWithRemaining(int repaired, int choices, int edits)
-        => WouldRepair(repaired) + " " + global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.Remainder(choices, edits);
+    internal static string WouldRepairWithRemaining(int repaired, int choices, int edits, int automatic = 0)
+        => WouldRepair(repaired) + " " + global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.Remainder(choices, edits, automatic);
 
     internal static string NothingAutomatic(int choices, int edits)
         => global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.NothingAutomatic(choices, edits);

@@ -28,11 +28,12 @@ internal static class RepairMaintenanceText
     internal static string UniqueSlug() => "unique heading slug (weak)";
     internal static string ChooseTarget() => "Choose a target above, then run its command.";
     internal static string NothingAutomatic(int choices, int edits) => "Nothing could be repaired automatically. " + Remainder(choices, edits);
-    internal static string Remainder(int choices, int edits)
+    internal static string Remainder(int choices, int edits, int automatic = 0)
     {
         var parts = new List<string>();
         if (choices > 0) parts.Add(string.Create(CultureInfo.InvariantCulture, $"{choices} {(choices == 1 ? "problem needs" : "problems need")} a choice"));
         if (edits > 0) parts.Add(string.Create(CultureInfo.InvariantCulture, $"{edits} {(edits == 1 ? "problem needs" : "problems need")} an edit"));
+        if (automatic > 0) parts.Add(string.Create(CultureInfo.InvariantCulture, $"{automatic} {(automatic == 1 ? "link" : "links")} can be repaired with --automatic"));
         return string.Join(" and ", parts) + ".";
     }
     internal static string Navigation(bool preview) => preview ? "Entries would be updated" : "Entries updated";
@@ -43,6 +44,7 @@ internal static class RepairMaintenanceText
     internal static string EntrypointsCreatedCount() => "Entrypoints created";
     internal static string FilesSkippedCount() => "Files skipped";
     internal static string ApplyPreviewReason() => "Apply the previewed repairs.";
+    internal static string RepairRestReason() => "Repair the links that need no choice.";
     internal static string CompleteIndexReason() => "Complete the remaining navigation and metadata.";
     internal static string VerifyDoctorReason() => "Verify the workspace after Repair.";
     internal static string NoReplacementReason() => "No replacement was proven.";

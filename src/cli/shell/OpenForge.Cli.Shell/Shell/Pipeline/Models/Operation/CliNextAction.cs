@@ -19,6 +19,9 @@ internal sealed record CliNextAction
     internal bool AppliesRequest { get; init; }
 
     internal bool UsesInteractiveRequest { get; init; }
+
+    // The command isn't the finished request again, so none of its arguments carry over.
+    internal bool StartsNewRequest { get; init; }
 }
 
 internal enum CliNextActionKind { Command, Sentence }
