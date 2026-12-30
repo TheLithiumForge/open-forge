@@ -1391,7 +1391,7 @@ recovery of leftover Workspace Library state. Preview the selected repairs befor
 
 Without `--automatic` or `--relink`, Repair asks which repairs to apply in an
 interactive terminal. When it cannot ask, it lists possible targets with
-copyable `--relink ... --automatic` commands. `--automatic` selects every current safe-exact
+copyable `--relink` commands. Each one repairs only its link. `--automatic` selects every current safe-exact
 repair without prompting. An explicit relink can select one source occurrence,
 expected destination, and target path:
 
@@ -1417,16 +1417,14 @@ or leave all recovery steps out. Repair checks the selected step against its
 current recovery record, link identity, and destination permission. Recovery
 steps have their own counts, separate from rewritten links.
 
-A relink source location has the form `path@line:column`, with one-based numbers
-at the start of the link destination. Doctor's displayed location points to the
-link and cannot be copied directly as a relink location. Inspect the current
-source, or use Repair's reported destination location, before constructing the
-request. The expected destination must be the exact current authored value, and
-the target must be an admitted reported candidate.
+Copy the source location from Doctor, References or Repair. Both
+`path:line:column` and `path@line:column` work, and the column can be the start
+of the link or the start of its destination. The expected destination must be
+the exact current authored value, and the target must be an admitted reported
+candidate.
 
 For `[Rule](../working/order-rule.md)` at the start of line 7, the destination
-begins at column 8. With that occurrence and reported candidate, preview and
-review the selected occurrence before applying:
+begins at column 8. Preview the repair before applying it:
 
 ```sh
 open-forge repair --relink \
@@ -1435,13 +1433,14 @@ open-forge repair --relink \
 # Review the plan before applying it.
 open-forge repair --relink \
   ".agents/memory/crystallized/repair-note.md@7:8" \
-  "../working/order-rule.md" ".agents/memory/crystallized/order-rule.md" --automatic
+  "../working/order-rule.md" ".agents/memory/crystallized/order-rule.md"
 ```
 
 When Repair cannot ask, each candidate appears once under its link, with its proof or reason and a copyable relink command. Explicit workspace coordinates are retained. Renamed navigation files appear as one rename row, and newly created entrypoints have no duplicate Entries row.
 
-Plain `repair --dry-run` still needs an interactive selection when guided repairs
-are available. Use the automatic form for a preview limited to safe selections.
+Plain `repair --dry-run` asks for your choices in a terminal. Without one, and with
+`--format json`, it shows what `--automatic` would do and lists the links that
+need a choice.
 
 #### Next step
 

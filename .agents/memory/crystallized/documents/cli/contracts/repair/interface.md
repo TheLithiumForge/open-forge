@@ -44,7 +44,7 @@ The purpose sentence is: Apply verified corrections or explicitly chosen repairs
 open-forge repair [options]
 ```
 
-Details explains `path@line:column` with one-based numbers at the start of the link destination. Doctor's displayed link location cannot be copied directly. For `[Rule](../working/order-rule.md)` at the start of line 7, the destination starts at column 8. The expected value must match the current authored destination, and the target must be an admitted reported candidate. The worked example remains one logical command line:
+Details explains that a location can be copied from Doctor, References or Repair. For `[Rule](../working/order-rule.md)` at the start of line 7, columns 1 and 8 name the same link. The expected value must match the current authored destination, and the target must be an admitted reported candidate. The worked example remains one logical command line:
 
 ```text
 open-forge repair --relink ".agents/memory/crystallized/repair-note.md@7:8" "../working/order-rule.md" ".agents/memory/crystallized/order-rule.md" --dry-run
@@ -109,7 +109,7 @@ Each listed candidate's complete relink command also appears at every detail in 
 | Navigation preview              | `<path>  Entries would be updated`                                                                                                                                                                                                       |
 | Several strong candidates       | `<old-path> is missing. More than one file looks like its new location.`                                                                                                                                                                 |
 | Only weak candidates            | `<old-path> is missing. Its new location could not be proven.`                                                                                                                                                                           |
-| One candidate command           | `To use <link-relative-path> (<strongest-reason>):`, then an indented, unwrapped `open-forge repair --relink <source-path>@<line>:<column> <expected-destination> <target-path> --automatic` with the request's workspace                |
+| One candidate command           | `To use <link-relative-path> (<strongest-reason>):`, then an indented, unwrapped `open-forge repair --relink <source-path>@<line>:<column> <expected-destination> <target-path>` with the request's workspace. It repairs this one link and nothing else                |
 | Candidate reason                | `same content`, `content is <S>% unchanged` or `recorded description and tags match` when strong evidence exists, otherwise `same file name`, `same title` or the readable weak reason                                                   |
 | Non-interactive choice headline | `Repair cannot ask for a choice in this session. Nothing was changed.` The human report omits the duplicate selection-required row and trailing count and advice lines. JSON keeps `repair.selection-required`, and exit 5 is unchanged. |
 | Other guided link               | `1 possible target.` or `<N> possible targets.`, beneath its `Broken link` finding at `<path>:<line>:<column>`                                                                                                                           |
@@ -133,7 +133,9 @@ for metadata, entrypoint creation and navigation renames. A created entrypoint
 has only its creation row.
 
 When the session can't ask or `--automatic` is set, list every guided candidate
-with its reason and command. A dry run points to the matching apply command.
+with its reason and command. A dry run points to the matching apply command,
+which has exactly the effects the preview showed. After a preview of explicit
+relinks it repeats those relinks without `--automatic`.
 For the same state, preview and application choose the same single [next action](#next-rules).
 
 Schema 3 adds `renames`, `navigation`, completion arrays and counts with the exact [wire inventory](../../technical-designs/forgiving-maintenance.md#safety-and-wire-inventory). Existing link, file, section and directory effect kinds suffice. Existing repair counts remain link-occurrence counts. The envelope, exits, streams, Library recovery, explicit tuples and interactive final confirmation remain unchanged.
@@ -215,10 +217,12 @@ occurrence in the current source. This value is not a source ID, opaque token, o
 finding code. A source outside the primary content locations is admitted only when Doctor's accepted
 contained local-reference boundary includes it.
 
-The location is parsed from the terminal `@<line>:<column>` suffix. An `@`
-inside the path remains part of the path unless the remaining terminal text is
-one valid positive line-and-column suffix. The line and column identify the
-start of the authored destination token for the supported reference occurrence.
+The location ends with a one-based line and column, written as
+`<path>:<line>:<column>`, the way Doctor and References print it, or as
+`<path>@<line>:<column>`, the way Repair's own commands write it. An `@` inside
+the path stays part of the path. The position is the start of the link or the
+start of its authored destination, and both name the same occurrence. Two
+relinks that name one link with different targets block the plan.
 
 An exact location can name a Markdown link or a [comment link](../shared/source-references/interface.md#comment-links)
 in code or Markdown. Repair excludes links inside generated `Entries` from
@@ -357,14 +361,14 @@ substitutes a recommendation or another path.
 JSON is always non-interactive and follows this table. A text run that cannot
 prompt follows the same rows when you supply a selection. Without one, it never
 writes. If safe repairs are available, it returns `invalid-input` and asks for
-`--automatic`, or previews them with `--dry-run`. If a link needs a choice, it
-returns `blocked`. If only manual findings remain, it returns
-`completed-with-warnings`:
+`--automatic`. If a link needs a choice, it returns `blocked`. If only manual
+findings remain, it returns `completed-with-warnings`. With `--dry-run`, text
+and JSON show the same preview:
 
 | Request                                                             | Result and required next action                                                                                                  |
 | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | No `--automatic`, no `--relink`, no `--dry-run` selection authority | `blocked`; use the interactive wizard, `--automatic`, or one or more explicit relinks.                                           |
-| No `--automatic`, no `--relink`, with `--dry-run`                   | `blocked`; dry-run is preview policy, not selection authority. Use `--automatic --dry-run` or explicit relinks with `--dry-run`. |
+| No `--automatic`, no `--relink`, with `--dry-run`                   | Preview the automatic selection and list the links that need a choice. It writes nothing, and applying still needs a selection.  |
 | `--automatic` without `--dry-run`                                   | Apply the automatic selection without prompting.                                                                                 |
 | `--automatic --dry-run`                                             | Preview the automatic selection without prompting.                                                                               |
 | One or more `--relink` values without `--dry-run`                   | Resolve and apply only the explicit relinks without prompting.                                                                   |
@@ -600,9 +604,10 @@ same totals. Current diagnosis still determines status and exit.
 - After safety, recovery and safe automatic repairs, listed choices take priority over Index. Use `Choose a target above, then run its command.`
 - For guided authored links without listed choices, use `open-forge repair`. Never repeat the automatic command when only guided choices remain.
 - With no selection, use `open-forge repair --automatic`.
+- When only links without a possible target remain, name the edit to make by hand. Never send the reader back to Doctor for it.
 - After a relink, point to the next listed choice, guided Repair, the named manual edit, Index for unrelated completion or `open-forge doctor` for verification as applicable.
 - For Library problems alone, use `open-forge doctor`. For mixed problems, keep the Repair action for authored links and explain Doctor for the Library diagnosis.
-- After a completed run, including one with nothing to repair, use `open-forge index` if navigation or metadata still needs work. Otherwise use `open-forge doctor`. A completed preview with planned changes points to `open-forge repair --automatic`.
+- After a completed run, including one with nothing to repair, use `open-forge index` if navigation or metadata still needs work. Otherwise use `open-forge doctor`. A completed preview with planned changes points to the command that applies exactly those changes.
 
 Never use `verified` in the output.
 

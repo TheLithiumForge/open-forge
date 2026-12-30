@@ -30,12 +30,17 @@ internal static class DoctorNextActionSelector
         if (index.FirstOrDefault() is { } indexFinding) return DoctorWording.Actions(indexFinding).FirstOrDefault();
         var targeted = ordered.FirstOrDefault(finding => finding.Resolution == DoctorResolutionLane.TargetedOperation);
         if (targeted is not null && DoctorWording.Actions(targeted).FirstOrDefault() is { } targetedAction) return targetedAction;
-        if (ordered.Any(finding => finding.Resolution == DoctorResolutionLane.GuidedChoice))
+        if (ordered.Any(finding => finding.Resolution == DoctorResolutionLane.GuidedChoice && !NeedsHandEdit(finding)))
             return new("open-forge repair", global::OpenForge.Cli.OutputText.Doctor.DoctorText.MessageReviewTheFindingsAndChooseARepair());
-        var manual = ordered.FirstOrDefault(finding => finding.Resolution == DoctorResolutionLane.ManualDecision);
+        var manual = ordered.FirstOrDefault(finding => finding.Resolution == DoctorResolutionLane.ManualDecision || NeedsHandEdit(finding));
         if (manual is not null) return DoctorWording.Actions(manual).FirstOrDefault() ?? ManualBoundary(manual);
         return null;
     }
+
+    // Repair has nothing to offer for a broken link without a possible target.
+    private static bool NeedsHandEdit(DoctorFinding finding)
+        => finding.Kind is DoctorFindingKind.ReferenceTargetMissing or DoctorFindingKind.ReferenceFragmentMissing
+            && finding.Candidates is not { Items.Count: > 0 };
 
     private static CliNextAction ManualBoundary(DoctorFinding finding)
     {

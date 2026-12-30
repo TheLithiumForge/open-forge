@@ -102,7 +102,7 @@ public sealed class F08RepairRenamedReferenceJourneyTests
         var selected = candidates[chosen];
         var expectedDestination = PublishedMaintenanceJourney.Quote("billing/rounding.md#rounding");
         var selectedTarget = PublishedMaintenanceJourney.Quote(selected + "#rounding");
-        Assert.Equal($"open-forge repair --relink {PublishedMaintenanceJourney.Quote(location)} {expectedDestination} {selectedTarget} --automatic {journey.WorkspaceFlag}", command);
+        Assert.Equal($"open-forge repair --relink {PublishedMaintenanceJourney.Quote(location)} {expectedDestination} {selectedTarget} {journey.WorkspaceFlag}", command);
         Assert.Contains(command, automatic.StandardOutput + guided.StandardOutput + guided.StandardError, StringComparison.Ordinal);
         await journey.CopyCommandAsync(command, 0);
         var name = System.IO.Path.GetFileName(selected);

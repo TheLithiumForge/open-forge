@@ -672,7 +672,7 @@ internal static class RepairReportSelector
         var label = global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.ToUse(relativePath,
             RepairWording.StrongestCandidateReason(proposal.SourceCanonicalPath, candidate));
         var source = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{proposal.SourceCanonicalPath}@{proposal.OccurrenceView.Line}:{proposal.OccurrenceView.Column}");
-        var arguments = new List<string> { "repair", "--relink", source, proposal.ExpectedDestination, target, "--automatic" };
+        var arguments = new List<string> { "repair", "--relink", source, proposal.ExpectedDestination, target };
         if (result.WorkspaceExplicit) CliRetryCommand.Add(arguments, "--workspace", result.WorkspacePath);
         return new(label, CliRetryCommand.Build(arguments));
     }
@@ -782,7 +782,7 @@ internal static class RepairReportSelector
         if (result.Mode == RepairMode.DryRun && result.Plan is { IsBlocked: false } safePreview && !safePreview.IsNoOp
             && result.Findings.All(finding => finding.Status is CliSemanticStatus.Complete or CliSemanticStatus.Attention
                 || finding.Code == global::OpenForge.Cli.Core.Commands.Repair.RepairFindingCode.MetadataSkipped))
-            return new("open-forge repair --automatic", global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.ApplyPreviewReason()) { AppliesRequest = true };
+            return ApplyPreview(result);
         if (result.ReportFindings.FirstOrDefault(finding => finding.Protection) is { } protection) return ProtectionAction(protection);
         if (CannotAsk(result)
             && result.Findings.Count > 0
@@ -796,7 +796,7 @@ internal static class RepairReportSelector
                 return new("open-forge index", global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.CompleteIndexReason());
             if (result.Counts.Guided > 0)
                 return new(global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.ChooseTarget(), RepairWording.NextAttentionReason()) { Kind = CliNextActionKind.Sentence };
-            var manual = result.PostDiagnosis.Proposals.FirstOrDefault(proposal => proposal.MissingPath is not null);
+            var manual = result.PostDiagnosis.Proposals.FirstOrDefault(proposal => !proposal.IsGuided && !proposal.IsSafeExact);
             if (manual is not null)
                 return new(global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.ManualEdit(manual.SourceCanonicalPath, manual.OccurrenceView.Line, manual.OccurrenceView.Column), global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.NoReplacementReason()) { Kind = CliNextActionKind.Sentence };
             if (FolderManualAction(result) is { } folderAction) return folderAction;
@@ -812,7 +812,7 @@ internal static class RepairReportSelector
             return result.Next;
         if (result.Mode == RepairMode.DryRun && result.Plan is { IsBlocked: false } preview
             && !preview.IsNoOp)
-            return new("open-forge repair --automatic", global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.ApplyPreviewReason()) { AppliesRequest = true };
+            return ApplyPreview(result);
         if (ListsCopyableChoices(result)) return ChoiceNext();
         if (result.Status is CliSemanticStatus.Complete or CliSemanticStatus.Attention
             && result.Recovery.ResidualPath is null && result.PostDiagnosis.NeedsIndex)
@@ -853,7 +853,7 @@ internal static class RepairReportSelector
             && attention.Command == "open-forge repair")
         {
             var manual = (result.PostDiagnosis.State == RepairPostDiagnosisState.NotRequested ? result.Selection?.Unselected : result.PostDiagnosis.Proposals)?
-                .FirstOrDefault(proposal => !proposal.IsGuided && proposal.MissingPath is not null);
+                .FirstOrDefault(proposal => !proposal.IsGuided && !proposal.IsSafeExact);
             if (result.Counts.Guided == 0 && manual is not null)
                 return new(global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.ManualEdit(manual.SourceCanonicalPath, manual.OccurrenceView.Line, manual.OccurrenceView.Column),
                     global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.NoReplacementReason())
@@ -868,6 +868,12 @@ internal static class RepairReportSelector
 
         return result.Next;
     }
+
+    // Applies what the preview showed. Adding --automatic to chosen links would repair more than that.
+    private static CliNextAction ApplyPreview(RepairResult result)
+        => new(result.SelectionMode == RepairSelectionMode.ExplicitRelinks ? "open-forge repair" : "open-forge repair --automatic",
+            global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.ApplyPreviewReason())
+        { AppliesRequest = true };
 
     private static CliNextAction? FolderManualAction(RepairResult result)
     {

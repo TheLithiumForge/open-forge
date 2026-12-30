@@ -242,7 +242,7 @@ public sealed class RepairRenameIntegrationTests
         Assert.All(commands, line =>
         {
             Assert.StartsWith("           open-forge repair --relink", line);
-            Assert.Contains(" --automatic", line);
+            Assert.DoesNotContain(" --automatic", line);
         });
         Assert.Contains("To use alternate-rounding.md (same content):", text);
         Assert.Contains("To use money-rounding.md (same content):", text);

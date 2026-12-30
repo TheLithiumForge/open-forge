@@ -47,13 +47,15 @@ internal sealed class RepairRequestBinder(RepairSymbols symbols)
                         "The selected workspace is unavailable.")));
         }
 
-        var allowInteraction = invocation.Presentation.Format == CliFormat.Text
-            && !input.Automatic
-            && relinks.Count == 0;
+        var hasSelection = input.Automatic || relinks.Count != 0;
+        var allowInteraction = invocation.Presentation.Format == CliFormat.Text && !hasSelection;
+        // A preview writes nothing, so a JSON request without a selection shows what --automatic would do.
+        var automatic = input.Automatic
+            || (!hasSelection && !allowInteraction && input.Mode == RepairMode.DryRun);
         try
         {
             return CliBindResult<RepairRequest, RepairResult>.Bound(
-                new RepairRequest(workspace, input.Mode, input.Automatic, relinks, allowInteraction));
+                new RepairRequest(workspace, input.Mode, automatic, relinks, allowInteraction));
         }
         catch (ArgumentException exception)
         {

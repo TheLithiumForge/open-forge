@@ -155,7 +155,7 @@ internal sealed class RepairOperation
                 cancellationToken).ConfigureAwait(false);
             if (answer.State == CliPromptState.Unavailable)
             {
-                return await BoundaryAsync(facts, SelectionUnavailableFinding())
+                return await SelectionUnavailableAsync(facts, cancellationToken)
                     .ConfigureAwait(false);
             }
 
@@ -180,7 +180,7 @@ internal sealed class RepairOperation
                 cancellationToken).ConfigureAwait(false);
             if (answer.State == CliPromptState.Unavailable)
             {
-                return await BoundaryAsync(facts, SelectionUnavailableFinding())
+                return await SelectionUnavailableAsync(facts, cancellationToken)
                     .ConfigureAwait(false);
             }
 
@@ -367,6 +367,21 @@ internal sealed class RepairOperation
 
     private static int CountChanges(RepairPlan plan)
         => plan.Selection.Selected.Count;
+
+    // A preview writes nothing, so without an answer it shows what --automatic would do and lists the open choices.
+    private async ValueTask<RepairResult> SelectionUnavailableAsync(
+        RepairInteractionFacts facts,
+        CancellationToken cancellationToken)
+    {
+        if (facts.Request.Mode != RepairMode.DryRun)
+        {
+            return await BoundaryAsync(facts, SelectionUnavailableFinding()).ConfigureAwait(false);
+        }
+
+        var request = new RepairRequest(facts.Request.Workspace, RepairMode.DryRun, automatic: true, relinks: [], allowInteraction: false);
+        var automatic = new RepairInteractionFacts(request, facts.Coverage, facts.Catalogue, facts.LibraryProposals, facts.InitialFindings);
+        return await CompletePlanAsync(automatic, BuildAuthorizedPlan(automatic), cancellationToken).ConfigureAwait(false);
+    }
 
     private async ValueTask<RepairResult> BoundaryAsync(
         RepairInteractionFacts facts,

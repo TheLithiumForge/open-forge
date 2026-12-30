@@ -5,7 +5,7 @@ Workspace: <workspace>
   Warning  .agents/docs/source.md:9:10  Broken link
          1 possible target.
          To use replacement.md (same title):
-           open-forge repair --relink '.agents/docs/source.md@9:10' missing.md .agents/docs/replacement.md --automatic --workspace <workspace>
+           open-forge repair --relink '.agents/docs/source.md@9:10' missing.md .agents/docs/replacement.md --workspace <workspace>
 1 problem remaining, 1 problem needing a choice, 2 warnings.
   Inspect unavailable Repair diagnosis or recovery facts before relying on this result.
 Next: open-forge doctor --detail standard --workspace <workspace>

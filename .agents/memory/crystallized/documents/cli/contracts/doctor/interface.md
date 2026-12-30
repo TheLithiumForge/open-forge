@@ -722,8 +722,9 @@ line order. Compare paths in ordinal order.
 4. For targeted Index findings, prefer the first copyable command.
    Otherwise use the first finding's instruction.
 5. For another targeted operation, use its first action when available.
-6. For a guided choice, use `open-forge repair`.
-7. For a manual decision, use its first action or a manual review instruction.
+6. For a guided choice with a possible target, use `open-forge repair`.
+7. For a manual decision or a broken link without a possible target, use its
+   first action or a manual review instruction.
 
 For manual review, name the path, then fall back to the identifier or
 `the reported file`.
