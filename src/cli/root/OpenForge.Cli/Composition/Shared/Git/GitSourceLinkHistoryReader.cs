@@ -49,7 +49,8 @@ internal sealed class GitSourceLinkHistoryReader(Action<ProcessStartInfo>? confi
                     var old = await Run(["show", $"{commit}:{prefix}{oldPath}"]);
                     if (!moves.TryGetValue(commit, out var diff))
                     {
-                        var read = await Run(["diff", "--relative", "--name-status", "-z", "--find-renames", commit, "HEAD", "--"]);
+                        // Compared with the working files, so a move that is staged but not committed counts too.
+                        var read = await Run(["diff", "--relative", "--name-status", "-z", "--find-renames", commit, "--"]);
                         diff = (read.ExitCode, read.Output);
                         moves.Add(commit, diff);
                     }

@@ -74,6 +74,27 @@ public sealed class CommentLinkRepairIntegrationTests
         Assert.Null(fresh.Facts.Finding);
     }
 
+    [Theory(DisplayName = "A code file moved with Git is offered as the new target of a link, committed or only staged"), InlineData(true), InlineData(false)]
+    public async Task MovedCodeFile(bool committed)
+    {
+        using var repository = new RenameEvidenceGitWorkspace();
+        await repository.InitializeAsync(unborn: true);
+        Seed(repository);
+        const string movedPath = "src/orders/CustomerOrder.cs";
+        repository.Write(CodePath, "class Order { int Number; }\n");
+        repository.Write(GuidePath, Document($"# Guide\n\n## Rule\n\n[The code](../../{CodePath})\n"));
+        await Commit(repository);
+        repository.Move(CodePath, movedPath);
+        await repository.GitAsync("add", "--all");
+        if (committed) await Commit(repository);
+
+        var view = await Read(repository);
+
+        var suggestion = Assert.Single(view.Candidates, item => item.SourcePath == GuidePath
+            && item.Bases.Any(basis => basis.Kind == LocalReferenceCandidateBasisKind.GitRename));
+        Assert.Equal(movedPath, suggestion.Candidate.Path);
+    }
+
     [Theory(DisplayName = "Repair is complete and changes nothing when every comment link works"), InlineData(CodePath), InlineData("README.md")]
     public async Task WorkingComment(string sourcePath)
     {
