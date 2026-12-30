@@ -1,0 +1,13 @@
+Would move guidance/old guide to .agents/archive/new guide.md
+Workspace: <workspace>
+  Warning  src/locked.ts  File was skipped
+         src/locked.ts could not be read, so its comment links were not checked.
+  .agents/archive/_archive.md  Entries would be updated
+  .agents/guidance/_guidance.md  Entries would be updated
+  Would update 5 links that point to the old path:
+  .agents/guidance/topics/child.md:8:13
+  .agents/guidance/topics/child.overwrite.md:1:35
+  README.md:3:13
+  README.md:5:23
+  notes.md:3:11
+No files were changed.

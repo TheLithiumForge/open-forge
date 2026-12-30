@@ -184,4 +184,7 @@ internal sealed record RouteMarkdownCatalogue
     internal ImmutableArray<string> SelectedPaths { get; }
 
     internal ImmutableArray<RouteMarkdownCatalogueFinding> Findings { get; }
+
+    // Files that could hold a comment link and couldn't be searched. They don't stop a plan, but its result names them.
+    internal ImmutableArray<SourceCommentSkippedFile> SkippedFiles { get; init; } = [];
 }

@@ -1,6 +1,7 @@
 using OpenForge.Cli.Core.Commands.Route.Shared.Models.References;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Framework.Sources.Models.References;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 
 namespace OpenForge.Cli.Core.Commands.Route.Shared.References;
@@ -18,6 +19,7 @@ internal sealed partial class RouteMarkdownCatalogueReader
         private readonly List<RouteMarkdownCatalogueFinding> _findings = [];
         private readonly HashSet<string> _ignoredPaths = new(PhysicalIdentityTracker.PathComparer);
         private readonly HashSet<string> _gitIgnoredPaths = new(PhysicalIdentityTracker.PathComparer);
+        private readonly List<SourceCommentSkippedFile> _skippedFiles = [];
         private HashSet<string>? _commentFiles;
         private bool _interrupted;
 
@@ -50,6 +52,8 @@ internal sealed partial class RouteMarkdownCatalogueReader
                 || excluded == ".");
 
         internal void AddSelected(string path) => _selectedPaths.Add(path);
+
+        internal void AddSkipped(SourceCommentSkippedFile file) => _skippedFiles.Add(file);
 
         private bool IsContentTraversalPath(string path)
         {
@@ -111,7 +115,10 @@ internal sealed partial class RouteMarkdownCatalogueReader
                 : _findings.Count > 0
                     ? RouteMarkdownCatalogueCoverage.Incomplete
                     : RouteMarkdownCatalogueCoverage.Complete;
-            return new RouteMarkdownCatalogue(coverage, _selectedPaths, _findings, _ignoredPaths.Count);
+            return new RouteMarkdownCatalogue(coverage, _selectedPaths, _findings, _ignoredPaths.Count)
+            {
+                SkippedFiles = [.. _skippedFiles.OrderBy(file => file.Path, StringComparer.Ordinal)],
+            };
         }
     }
 }

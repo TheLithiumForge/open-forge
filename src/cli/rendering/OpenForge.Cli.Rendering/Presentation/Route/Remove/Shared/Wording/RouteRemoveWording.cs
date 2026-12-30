@@ -182,6 +182,7 @@ internal static class RouteRemoveWording
         RouteRemoveFindingCode.SettingsUnavailable => global::OpenForge.Cli.OutputText.Route.Remove.RouteRemoveText.TitleRemovalSettingsAreUnavailable(),
         RouteRemoveFindingCode.ProtectedTarget => global::OpenForge.Cli.OutputText.Route.Remove.RouteRemoveText.TitleRouteTargetIsProtected(),
         RouteRemoveFindingCode.CommentRemains => global::OpenForge.Cli.OutputText.Route.Remove.RouteRemoveText.TitleCommentRemains(),
+        RouteRemoveFindingCode.FileSkipped => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleFileWasSkipped(),
         RouteRemoveFindingCode.OwnershipClaimed => global::OpenForge.Cli.OutputText.Route.Shared.RouteSharedText.TitleSourceIsManaged(),
         RouteRemoveFindingCode.ReferenceUnsafe => global::OpenForge.Cli.OutputText.Route.Remove.RouteRemoveText.TitleLinkCannotBeDetachedSafely(),
         RouteRemoveFindingCode.GeneratedRegionUnsafe => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleEntriesSectionIsUnsafe(),

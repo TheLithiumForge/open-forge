@@ -77,6 +77,20 @@ public sealed class SourceCommentLinkReaderTests
         Assert.All(links, link => Assert.Equal(Target, link.RawDestination));
     }
 
+    [Fact(DisplayName = "A marker in a document's frontmatter is part of a value, not a comment link")]
+    public void Frontmatter()
+    {
+        var comment = $"<!-- {SourceCommentLinkReader.OpenForgeMarker} {Target} reason -->";
+        var source = $"---\ndescription: \"{comment}\"\n---\n\n{comment}\n";
+        var link = Assert.Single(SourceAuthoredLinkReader.Read("guide.md", new MarkdownDocumentParser().Parse(source)));
+        Assert.Equal(source.LastIndexOf(Target, StringComparison.Ordinal), link.DestinationSpan!.Start);
+    }
+
+    [Theory(DisplayName = "A comment in a script inside another file counts"),
+        InlineData("release.yml", "run: |\n  ./build.sh\n  "), InlineData("setup.sh", "cat > app.conf <<END\n")]
+    public void EmbeddedScript(string path, string before)
+        => Assert.Single(SourceCommentLinkReader.Read(path, $"{before}# {SourceCommentLinkReader.OpenForgeMarker} {Target} reason\n"));
+
     [Fact(DisplayName = "Sources marked as generated do not contribute comment links")]
     public void GeneratedSources()
     {

@@ -1,0 +1,13 @@
+status=completed-with-warnings
+mode=apply
+source=guidance/old guide
+destination=archive/new guide
+subject=leaf
+completeness=complete
+safety=safe
+effects=10
+recovery=removed
+verification=verified
+findings=2
+finding=route-move.file-skipped:target=src/large.csv:cause=src/large.csv is larger than 5 MB, so its comment links were not checked.
+finding=route-move.file-skipped:target=src/locked.ts:cause=src/locked.ts could not be read, so its comment links were not checked.

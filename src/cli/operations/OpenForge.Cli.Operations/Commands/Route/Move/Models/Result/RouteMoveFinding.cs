@@ -27,7 +27,7 @@ internal sealed record RouteMoveFinding
         }
 
         _ = CliStatusDefinitions.Read(status);
-        if (status == CliSemanticStatus.Complete && code != RouteMoveFindingCode.OwnershipUnavailable)
+        if (status == CliSemanticStatus.Complete && code is not (RouteMoveFindingCode.OwnershipUnavailable or RouteMoveFindingCode.FileSkipped))
         {
             throw new ArgumentException(
                 "A Route Move finding cannot carry complete status.",

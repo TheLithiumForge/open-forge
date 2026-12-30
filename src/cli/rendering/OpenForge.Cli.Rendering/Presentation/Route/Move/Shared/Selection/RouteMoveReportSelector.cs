@@ -278,6 +278,8 @@ internal static class RouteMoveReportSelector
                 => new(RouteMoveWording.WouldMove(id, DestinationForHeadline(result)), CliHeadlineKind.Preview),
             CliSemanticStatus.Complete
                 => CompleteHeadline(result, id, path, CliHeadlineKind.Done),
+            CliSemanticStatus.Attention when result.Mode == RouteMoveMode.DryRun
+                => new(RouteMoveWording.WouldMove(id, DestinationForHeadline(result)), CliHeadlineKind.Warnings),
             CliSemanticStatus.Attention
                 => CompleteHeadline(result, id, path, CliHeadlineKind.Warnings),
             CliSemanticStatus.Incomplete
@@ -307,16 +309,15 @@ internal static class RouteMoveReportSelector
 
     private static string? HeadlineFindingCode(RouteMoveResult result)
     {
-        if (result.Findings.Length != 1)
+        if (result.Status is not (CliSemanticStatus.Invalid
+            or CliSemanticStatus.Blocked
+            or CliSemanticStatus.Incomplete))
         {
             return null;
         }
 
-        return result.Status is CliSemanticStatus.Invalid
-            or CliSemanticStatus.Blocked
-            or CliSemanticStatus.Incomplete
-            ? RouteMoveWireVocabulary.Name(result.Findings[0].Code)
-            : null;
+        var findings = result.Findings.Where(finding => finding.Status == result.Status).ToArray();
+        return findings.Length == 1 ? RouteMoveWireVocabulary.Name(findings[0].Code) : null;
     }
 
     private static CliFinding Finding(RouteMoveResult result, RouteMoveFinding finding)
@@ -457,6 +458,7 @@ internal static class RouteMoveReportSelector
             RouteMoveFindingCode.CategoryInventoryIncomplete => RouteMoveWording.CategoryInventoryIncomplete(
                 ParentFolder(target)),
             RouteMoveFindingCode.ReferenceCoverageIncomplete => RouteMoveWording.FileCouldNotBeCheckedForLinks(target),
+            RouteMoveFindingCode.FileSkipped => finding.Cause,
             RouteMoveFindingCode.ProjectionIncomplete => CliFindingWording.ProjectionUnavailable(
                 target,
                 global::OpenForge.Cli.OutputText.Route.Move.RouteMoveText.LabelChildMetadataCouldNotBeRead()),
@@ -527,6 +529,8 @@ internal static class RouteMoveReportSelector
                     global::OpenForge.Cli.OutputText.Route.Move.RouteMoveText.MessageInitializeTheExactMissingDestinationParentRouteThenRerunRouteMove()),
             RouteMoveFindingCode.OwnershipClaimed
                 => OwnershipAction(result, finding),
+            RouteMoveFindingCode.FileSkipped
+                => RouteNextCommand.ForSkippedFile(finding.Status, applied: result.Mode == RouteMoveMode.Apply),
             RouteMoveFindingCode.ReferenceUnsafe
                 or RouteMoveFindingCode.OverwriteAmbiguous
                 => new CliNextAction(
@@ -560,6 +564,13 @@ internal static class RouteMoveReportSelector
 
     private static CliNextAction? Next(RouteMoveResult result)
     {
+        if (result.Status == CliSemanticStatus.Attention && result.Recovery.ResidualPath is not null)
+        {
+            return new CliNextAction(
+                "open-forge cleanup",
+                global::OpenForge.Cli.OutputText.Route.Move.RouteMoveText.MessageReviewAndRemoveTheReportedRecoveryArtifactAfterConfirmingTheVerifiedRouteMoveResult());
+        }
+
         var first = FirstFinding(result);
         if (first is not null && Action(result, first) is { } action)
         {
@@ -573,10 +584,7 @@ internal static class RouteMoveReportSelector
 
         return result.Status switch
         {
-            CliSemanticStatus.Complete => null,
-            CliSemanticStatus.Attention => new CliNextAction(
-                "open-forge cleanup",
-                global::OpenForge.Cli.OutputText.Route.Move.RouteMoveText.MessageReviewAndRemoveTheReportedRecoveryArtifactAfterConfirmingTheVerifiedRouteMoveResult()),
+            CliSemanticStatus.Complete or CliSemanticStatus.Attention => null,
             CliSemanticStatus.Incomplete => new CliNextAction(
                 "open-forge doctor",
                 global::OpenForge.Cli.OutputText.Route.Move.RouteMoveText.MessageInspectTheUnavailableInventoryReferenceProjectionOrRecoveryFactsBeforeRelyingOnThisRouteMoveResult()),

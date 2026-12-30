@@ -6,8 +6,11 @@ internal static class RouteMovePhrases
 {
     // @OpenForgeText route.move.phrase.reference-changes
     internal static string RewriteHeading(int count, string noun, string oldPath, bool preview)
-        => string.Create(global::System.Globalization.CultureInfo.InvariantCulture,
-            $"{(preview ? "Would update" : "Updated")} {count} {noun} that {(preview ? "point" : "pointed")} to the {oldPath}:");
+    {
+        var present = count == 1 ? "points" : "point";
+        return string.Create(global::System.Globalization.CultureInfo.InvariantCulture,
+            $"{(preview ? "Would update" : "Updated")} {count} {noun} that {(preview ? present : "pointed")} to the {oldPath}:");
+    }
 
     // @OpenForgeText route.move.phrase.reference-changes-not-started
     internal static string RewriteNotStartedHeading(int count, string noun, string oldPath)

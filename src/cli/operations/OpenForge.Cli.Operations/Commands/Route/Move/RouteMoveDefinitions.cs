@@ -277,6 +277,7 @@ internal static class RouteMoveDefinitions
             RouteMoveFindingCode.RecoveryFailed => RouteMoveFindingCodes.RecoveryFailed,
             RouteMoveFindingCode.OperationFailed => RouteMoveFindingCodes.OperationFailed,
             RouteMoveFindingCode.Interrupted => RouteMoveFindingCodes.Interrupted,
+            RouteMoveFindingCode.FileSkipped => RouteMoveFindingCodes.FileSkipped,
             _ => Undefined(nameof(code), code),
         };
 
@@ -326,6 +327,7 @@ internal static class RouteMoveFindingCodes
     internal const string RecoveryFailed = "route-move.recovery-failed";
     internal const string OperationFailed = "route-move.operation-failed";
     internal const string Interrupted = "route-move.interrupted";
+    internal const string FileSkipped = "route-move.file-skipped";
 }
 
 internal static class RouteMoveNextActions

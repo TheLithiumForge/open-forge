@@ -151,6 +151,7 @@ internal static class RouteMoveWording
             RouteMoveFindingCode.RecoveryFailed => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleRecoveryStateIsUnknown(),
             RouteMoveFindingCode.OperationFailed => global::OpenForge.Cli.OutputText.Route.Move.RouteMoveText.TitleRouteMoveFailed(),
             RouteMoveFindingCode.Interrupted => global::OpenForge.Cli.OutputText.Route.Move.RouteMoveText.TitleRouteMoveWasCancelled(),
+            RouteMoveFindingCode.FileSkipped => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleFileWasSkipped(),
             _ => throw new ArgumentOutOfRangeException(nameof(code), code, "The Route Move finding code is not defined."),
         };
 

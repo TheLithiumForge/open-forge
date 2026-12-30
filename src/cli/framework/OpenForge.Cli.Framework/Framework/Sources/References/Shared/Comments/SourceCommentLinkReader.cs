@@ -23,6 +23,16 @@ internal static class SourceCommentLinkReader
     // A quick look before parsing. Only Read decides whether a mention is a comment link.
     internal static bool MentionsMarker(string source) => source.AsSpan().ContainsAny(MarkerSearch);
 
+    // The marker that a comment line starts with, behind its spaces and stars.
+    internal static MarkdownTextSpan? FindMarker(string source, int offset, int end)
+    {
+        while (offset < end && (char.IsWhiteSpace(source[offset]) || source[offset] == '*')) offset++;
+        var marker = Markers.FirstOrDefault(value =>
+            source.AsSpan(offset, end - offset).StartsWith(value, StringComparison.Ordinal)
+            && offset + value.Length < end && char.IsWhiteSpace(source[offset + value.Length]));
+        return marker is null ? null : new MarkdownTextSpan(offset, marker.Length);
+    }
+
     internal static IReadOnlyList<SourceAuthoredLink> Read(string path, string source, MarkdownDocumentFacts? markdown = null)
     {
         if (!MentionsMarker(source)) return [];
@@ -33,7 +43,8 @@ internal static class SourceCommentLinkReader
         var quoteWidth = 0;
         var verbatim = false;
         var lineStart = true;
-        for (var index = 0; index < source.Length; index++)
+        // Frontmatter holds values, not comments.
+        for (var index = markdown?.BodySpan?.Start ?? 0; index < source.Length; index++)
         {
             if (markdown?.OpaqueSpans.Any(span => span.IsCode && index >= span.Span.Start && index < span.Span.End) == true)
                 continue;
@@ -114,12 +125,9 @@ internal static class SourceCommentLinkReader
                 var close = source.IndexOf(terminator, offset, StringComparison.Ordinal);
                 if (close >= 0 && close < end) end = close;
             }
-            while (offset < end && (char.IsWhiteSpace(source[offset]) || source[offset] == '*')) offset++;
-            var marker = Markers.FirstOrDefault(value =>
-                source.AsSpan(offset, end - offset).StartsWith(value, StringComparison.Ordinal)
-                && offset + value.Length < end && char.IsWhiteSpace(source[offset + value.Length]));
-            if (marker is null) return;
-            var start = offset + marker.Length;
+            if (FindMarker(source, offset, end) is not { } marker) return;
+            offset = marker.Start;
+            var start = marker.End;
             while (start < end && char.IsWhiteSpace(source[start])) start++;
             var targetEnd = start;
             while (targetEnd < end && !char.IsWhiteSpace(source[targetEnd])) targetEnd++;

@@ -14,7 +14,7 @@ internal static class SourceCommentDetachment
 
     internal static bool HasWords(SourceAuthoredLink link) => link.Label.State == MarkdownLinkLabelState.Supported;
 
-    // The marker, the path and the space before the words. Null when the words would become a marker of their own.
+    // The marker, the path and the space before the words. Null when the words would be read as a link of their own.
     internal static MarkdownTextSpan? Read(string source, SourceAuthoredLink link)
     {
         if (link.DestinationSpan is not { } destination)
@@ -33,7 +33,7 @@ internal static class SourceCommentDetachment
             words++;
         }
 
-        return source[words] == SourceCommentLinkReader.OpenForgeMarker[0]
+        return SourceCommentLinkReader.FindMarker(source, words, link.Span.End) is not null
             ? null
             : new MarkdownTextSpan(link.Span.Start, words - link.Span.Start);
     }

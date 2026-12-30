@@ -136,7 +136,7 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver, SourceComm
             .Select(path => (Path: path, Expectation: _files.ReadDirectory(request.Workspace, path)))
             .Where(item => item.Expectation is not null)
             .ToArray();
-        var gone = deleted.Concat(folders.Select(item => item.Path)).ToHashSet(StringComparer.Ordinal);
+        var gone = deleted.Concat(folders.Select(item => item.Path)).ToHashSet(PhysicalIdentityTracker.PathComparer);
 
         // A folder that flatten emptied lives on in the flatten folder, together with its documents.
         string Moved(string path)

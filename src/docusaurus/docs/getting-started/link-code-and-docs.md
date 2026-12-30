@@ -20,7 +20,7 @@ export function toCsv(rows: readonly string[][]): string {
 }
 ```
 
-The path starts at the root of your repository. A path with `./` or `../` starts next to the file. The part after `#` is a heading in the document. It works in any language with comments, and in Markdown as an HTML comment.
+The path starts at the root of your repository. A path with `./` or `../` starts next to the file. The part after `#` is a heading in the document. It works in the usual comment styles, such as `//`, `#`, `--` and `/* */`, and in Markdown as an HTML comment.
 
 If your code uses another naming style, you can also write `@OpenForge`, `@openForge` or `@open_forge`. They all do the same.
 
@@ -120,9 +120,10 @@ Then run `open-forge repair --automatic` to apply it.
 
 ## Limits
 
-Two things to know:
+Three things to know:
 
 - The name check looks for the word. `#Type.Member` passes when both words appear anywhere in the file, also in a comment or a string.
+- A line counts when it looks like a comment, also in sample code inside a web page. `route move --dry-run` shows every line it would change.
 - Files that Git ignores and generated files are skipped.
 
 The [command reference](/guides/cli#comment-links) covers every comment style and the rules for repairs.

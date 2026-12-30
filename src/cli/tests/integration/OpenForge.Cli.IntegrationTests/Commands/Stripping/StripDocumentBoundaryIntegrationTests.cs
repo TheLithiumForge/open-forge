@@ -33,6 +33,7 @@ public sealed class StripDocumentBoundaryIntegrationTests
         { "---\n# Note\n\nSee [the other](other.md).\n", StrippingDefinitions.PartName(StripPart.Links) },
         // Without its own marker and path, the first link's words would become a link of their own.
         { "<!-- @open-forge ./other.md @open-forge ./third.md explains this -->\n", StrippingDefinitions.PartName(StripPart.Links) },
+        { "<!-- @open-forge ./other.md * @rune ./third.md explains this -->\n", StrippingDefinitions.PartName(StripPart.Links) },
     };
 
     // The failure cases of the harness's frontmatter.test.ts at 6edb7de66. Strip leaves each document as it is, and says so
@@ -240,6 +241,7 @@ public sealed class StripDocumentBoundaryIntegrationTests
     [Theory(DisplayName = "Strip links takes the marker and the path out of a comment and keeps every word"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
     [InlineData("<!--\nSigned off by Alice\n@open-forge ./other.md explains this\nDo not release before Monday\n-->\n", "<!--\nSigned off by Alice\nexplains this\nDo not release before Monday\n-->\n")]
     [InlineData("<!--\r\n@open-forge ./other.md\r\n\r\nDo not release before Monday\r\n-->\r\n", "<!--\r\n\r\nDo not release before Monday\r\n-->\r\n")]
+    [InlineData("<!-- @open-forge ./other.md @alice please check -->\n", "<!-- @alice please check -->\n")]
     public async Task TextNextToACommentLinkStays(string document, string expected)
     {
         using var workspace = StripIntegrationWorkspace.Create("strip-comment-text");
@@ -278,6 +280,21 @@ public sealed class StripDocumentBoundaryIntegrationTests
 
         Assert.Equal((code, code), (workspace.ReadExport(Code), workspace.Read(Code)));
         Assert.True(workspace.Exists(Notes + "/dates.md"));
+    }
+
+    [Fact(DisplayName = "On Windows, flatten follows a link and a comment whose letter case differs from the document's name"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    public async Task OtherLetterCase()
+    {
+        if (!OperatingSystem.IsWindows()) Assert.Skip("This physical path comparison requires Windows.");
+        using var workspace = StripIntegrationWorkspace.Create("strip-letter-case");
+        workspace.Write(Notes + "/formats/dates.md", "# Dates\n");
+        workspace.Write(Note, $"[Dates](formats/Dates.md)\n\n<!-- {SourceCommentLinkReader.OpenForgeMarker} ./formats/Dates.md why -->\n");
+        workspace.Write("src/dates.ts", $"// {SourceCommentLinkReader.OpenForgeMarker} {Notes}/formats/Dates.md why\n");
+
+        var result = await workspace.ExportAsync(workspace.ExportRequest([], flatten: Notes));
+
+        Assert.Equal($"[Dates](dates.md)\n\n<!-- {SourceCommentLinkReader.OpenForgeMarker} ./dates.md why -->\n", workspace.ReadExport(Note));
+        Assert.Single(result.Findings, finding => finding.Code == StripFindingCode.CommentsOutdated);
     }
 
     [Fact(DisplayName = "Strip links keeps a definition an image still uses"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]

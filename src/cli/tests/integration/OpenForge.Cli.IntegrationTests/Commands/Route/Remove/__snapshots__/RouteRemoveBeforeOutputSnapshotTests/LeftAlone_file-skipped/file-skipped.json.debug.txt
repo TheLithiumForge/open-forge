@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 3,
+  "command": "route remove",
+  "status": "completed-with-warnings",
+  "detail": "debug",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "explicit-workspace"
+  },
+  "summary": {
+    "headline": "Removed .agents/guidance/old guide.md",
+    "kind": "warnings"
+  },
+  "findings": [
+    {
+      "severity": "warning",
+      "code": "route-remove.file-skipped",
+      "title": "File was skipped",
+      "message": "src/Order.cs could not be read, so its comment links were not checked.",
+      "subject": {
+        "kind": "file",
+        "path": "src/Order.cs",
+        "id": null,
+        "location": null
+      },
+      "category": null,
+      "resolution": null,
+      "actions": [
+        {
+          "kind": "command",
+          "command": "open-forge doctor --workspace <workspace>",
+          "reason": "Check the links in the files that were skipped."
+        }
+      ],
+      "candidates": [],
+      "evidence": [],
+      "provenance": null
+    },
+    {
+      "severity": "info",
+      "code": "route-remove.file-skipped",
+      "title": "File was skipped",
+      "message": "src/large.csv is larger than 5 MB, so its comment links were not checked.",
+      "subject": {
+        "kind": "file",
+        "path": "src/large.csv",
+        "id": null,
+        "location": null
+      },
+      "category": null,
+      "resolution": null,
+      "actions": [],
+      "candidates": [],
+      "evidence": [],
+      "provenance": null
+    }
+  ],
+  "effects": [
+    {
+      "path": ".agents/guidance/_guidance.md",
+      "kind": "section",
+      "action": "rewritten",
+      "outcome": "done",
+      "reason": null,
+      "owner": null,
+      "before": "<sha256>",
+      "after": "<sha256>"
+    },
+    {
+      "path": "README.md",
+      "kind": "link",
+      "action": "detached",
+      "outcome": "done",
+      "reason": null,
+      "owner": null,
+      "before": "<sha256>",
+      "after": "<sha256>"
+    },
+    {
+      "path": ".agents/guidance/old guide.md",
+      "kind": "file",
+      "action": "deleted",
+      "outcome": "done",
+      "reason": null,
+      "owner": null,
+      "before": "<sha256>",
+      "after": null
+    },
+    {
+      "path": ".agents/guidance/old guide.overwrite.md",
+      "kind": "file",
+      "action": "deleted",
+      "outcome": "done",
+      "reason": null,
+      "owner": null,
+      "before": "<sha256>",
+      "after": null
+    }
+  ],
+  "counts": {
+    "filesRemoved": 2,
+    "sectionsUpdated": 1,
+    "linksDetached": 1,
+    "filesScanned": 11,
+    "warnings": 1,
+    "infos": 1
+  },
+  "limitations": [],
+  "data": {
+    "mode": "apply",
+    "subject": "file",
+    "source": {
+      "id": "guidance/old guide",
+      "path": ".agents/guidance/old guide.md"
+    },
+    "removed": [
+      ".agents/guidance/old guide.md",
+      ".agents/guidance/old guide.overwrite.md"
+    ],
+    "detachedLinks": [
+      {
+        "path": "README.md",
+        "location": "1:8",
+        "before": "Prefix [Old guide](.agents/guidance/old%20guide.md#part) suffix.",
+        "after": "Prefix Old guide suffix."
+      }
+    ],
+    "settings": {
+      "outcome": "applied",
+      "path": ".agents/open-forge.json",
+      "categories": [],
+      "files": [
+        ".agents/guidance/old guide.md",
+        ".agents/guidance/old guide.overwrite.md"
+      ],
+      "directories": []
+    },
+    "ownershipRelease": {
+      "outcome": "unchanged",
+      "claims": []
+    },
+    "scan": {
+      "filesScanned": 11,
+      "occurrences": 2
+    }
+  },
+  "recovery": null,
+  "next": {
+    "kind": "command",
+    "command": "open-forge doctor --workspace <workspace>",
+    "reason": "Check the links in the files that were skipped."
+  }
+}

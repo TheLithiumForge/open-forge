@@ -762,7 +762,7 @@ Registration supplies discovery and bounded maintenance, while Loader and catalo
 
 Ordinary Install, configure, frontmatter conversion and root Update preserve outside registrations, independent file includes, exact unlisted state and authored row bytes, conditions, aliases, mutual order and first-reaching policy. Stale targets remain authored, and these operations do not relist or restore outside anchors. Generated primary rows keep their own ordering, so absolute mixed-row positions can change. Registration still grants no package ownership or permission.
 
-Move and Remove protect the registered directory and its catalogue. Other pages beside the catalogue, such as `index.md` next to `_docs.md`, can be moved and removed. Outside moves cannot cross registrations or enter or leave primary/native content. Readable foreign links establish impact, not write permission. A required surviving foreign rewrite blocks the complete plan unless existing authored link scope excludes it.
+Move and Remove protect the registered directory and its catalogue. Other pages beside the catalogue, such as `index.md` next to `_docs.md`, can be moved and removed. Outside moves cannot cross registrations or enter or leave primary/native content. Readable foreign links establish impact, not write permission. A required surviving foreign rewrite blocks the complete plan unless existing authored link scope excludes it. [Comment links](#comment-links) are the exception. Move updates their paths everywhere, also in the loader. Remove leaves comments outside the registration as they are and names them.
 
 Preview before applying. Writes retain expected-state checks, a workspace lease and recovery under the fixed workspace-root `.open-forge-state`. Registration grants neither package ownership nor an implicit Extension or Library destination. Existing explicit grants and source/ownership protections still apply.
 
@@ -1201,7 +1201,8 @@ See [global options](#global-options) for shared flags.
 its file ownership and records the removal choice. Supported links that point
 at the removed file are detached: each keeps its visible text as plain text.
 A [comment link](#comment-links) in Markdown loses its marker and path and keeps its
-explanation. Comments in your code stay as they are. The result names each one that
+explanation. Comments in your code stay as they are, and so do comments outside a
+registered folder when you remove something inside it. The result names each one that
 still points to the removed file, so you can change it.
 If a category contains a README catalogue, move the README out first. To stop maintaining an outside folder and keep all its files, use [`route exclude`](#route-exclude).
 The root [`remove`](#remove) command also handles ordinary
@@ -1226,7 +1227,9 @@ excluded. It counts skipped files and pruned directory roots, not their
 unvisited descendants. Root `remove` uses the same scan for routed subjects.
 
 The scan includes comment links in code. A broken link to another place doesn't stop
-either command. When a file can't be checked, the result names it and nothing changes.
+either command. When a Markdown file can't be checked, the result names it and nothing
+changes. A code file that can't be read is named too, and the rest goes on. Its links may
+still lead to the old place, so run [`doctor`](#doctor) once the file is free again.
 
 ## Generated navigation and repair
 
@@ -2771,7 +2774,9 @@ Illustrative:
 <!-- @open-forge src/Order.cs#Order.Save implements this rule -->
 ```
 
-The target is the first word after the marker. Encode spaces in filenames. Markdown targets use heading slugs. Code targets use names or line ranges. Prefer a name, such as `Order.cs#Order.Save`, because it still points to the right place after lines move. A line range keeps passing the check when the code above it changes, as long as those lines exist. Use one only in files without names, such as JSON or YAML. Delimiters follow the file's comment syntax, including trailing comments. Common comment styles include `//`, `///`, `#`, `--`, `;`, `'`, `%`, block comments and HTML comments. In Markdown, use HTML comments outside code spans and fences. Ordinary Markdown links still work.
+The target is the first word after the marker. Encode spaces in filenames. Markdown targets use heading slugs. Code targets use names or line ranges. Prefer a name, such as `Order.cs#Order.Save`, because it still points to the right place after lines move. A line range keeps passing the check when the code above it changes, as long as those lines exist. Use one only in files without names, such as JSON or YAML. Delimiters follow the file's comment syntax, including trailing comments. Common comment styles include `//`, `///`, `#`, `--`, `;`, `'`, `%`, block comments and HTML comments. In Markdown, use HTML comments outside the frontmatter, code spans and fences. Ordinary Markdown links still work.
+
+A line counts when it looks like a comment in that file. So a comment inside a workflow's `run` step counts, and so does sample code inside a web page. `route move --dry-run` lists every line it would change.
 
 References lists comment links in both directions and accepts exact code paths. Context checks them when you request link expansion. Doctor reports missing targets and failed fragments. Comment links need no IDs or frontmatter. In a Git repository, files that Git ignores are skipped. Outside Git, every file except `.git` and nested Git repositories is read, still applying `.gitignore` rules. A file whose first 1,024 characters contain `<auto-generated` or `@generated` counts as generated and is skipped.
 

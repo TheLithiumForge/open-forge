@@ -125,10 +125,11 @@ internal sealed partial class RouteMarkdownCatalogueReader
                         physicalPath,
                         cancellationToken).ConfigureAwait(false);
                 }
-                else if (state.CanHoldCommentLink(canonicalPath)
-                    && (await SourceCommentSourceReader.ReadFileAsync(canonicalPath, physicalPath, cancellationToken).ConfigureAwait(false)).Count > 0)
+                else if (state.CanHoldCommentLink(canonicalPath))
                 {
-                    state.AddSelected(canonicalPath);
+                    var (links, skipped) = await SourceCommentSourceReader.ReadFileAsync(canonicalPath, physicalPath, cancellationToken).ConfigureAwait(false);
+                    if (links.Count > 0) state.AddSelected(canonicalPath);
+                    if (skipped is not null) state.AddSkipped(skipped);
                 }
             }
         }

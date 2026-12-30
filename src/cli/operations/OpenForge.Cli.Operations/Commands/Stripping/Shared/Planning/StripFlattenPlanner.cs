@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
+using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
@@ -41,7 +42,7 @@ internal static class StripFlattenPlanner
                 occupied.Contains(group.Key)))
             .OrderBy(collision => collision.Path, StringComparer.Ordinal)
             .ToImmutableArray();
-        return new StripFlattenPlan(moves.ToImmutableDictionary(StringComparer.Ordinal), collisions);
+        return new StripFlattenPlan(moves.ToImmutableDictionary(PhysicalIdentityTracker.PathComparer), collisions);
     }
 
     // Where flatten puts the document. Null when it stays where it is.

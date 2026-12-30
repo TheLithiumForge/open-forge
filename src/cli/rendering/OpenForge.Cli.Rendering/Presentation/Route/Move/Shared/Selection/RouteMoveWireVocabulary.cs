@@ -243,6 +243,7 @@ internal static class RouteMoveWireVocabulary
             RouteMoveFindingCode.RecoveryFailed => "route-move.recovery-failed",
             RouteMoveFindingCode.OperationFailed => "route-move.operation-failed",
             RouteMoveFindingCode.Interrupted => "route-move.interrupted",
+            RouteMoveFindingCode.FileSkipped => "route-move.file-skipped",
             _ => Undefined(nameof(code), code),
         };
 

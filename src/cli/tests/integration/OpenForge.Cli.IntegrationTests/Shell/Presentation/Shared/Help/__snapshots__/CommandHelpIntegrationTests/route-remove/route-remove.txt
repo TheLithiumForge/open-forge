@@ -39,7 +39,8 @@ Details:
   whole removal.
   References and restoration: Supported incoming links outside the subject
   become their visible labels. A comment link in Markdown keeps its explanation.
-  Comments in code stay, and the result names each one that still points to the
+  Comments in code stay, and so do comments outside a registered folder when the
+  subject is inside it. The result names each one that still points to the
   removed content. Apply locks the workspace, rechecks files, releases matching
   managed claims after verification, and updates generated Entries. Removal
   records file or directory exclusions. To restore content, clear every covering

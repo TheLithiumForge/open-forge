@@ -110,7 +110,7 @@ internal sealed class RouteRemoveReferenceScanner(
                         && RouteRemoveOutsideBoundaryInspector.ValidateEffect(input.Request.Subject, sourcePath, cancellationToken) is null)
                     {
                         var line = ReadLine(read.Value.Text, detached);
-                        edits.Add(new LineEdit(line.Start, line.Text.Length, line.Text, authored, detached, string.Empty));
+                        edits.Add(new LineEdit(line.Start, line.Text.Length, authored, detached, string.Empty));
                     }
                     else
                     {
@@ -158,7 +158,7 @@ internal sealed class RouteRemoveReferenceScanner(
                         sourcePath, referenceCause, map.Map(link.Span.Start, link.Span.Length));
 
                 var (start, text) = ReadLine(read.Value.Text, link.Span);
-                edits.Add(new LineEdit(start, text.Length, text, authored, link.Span, visibleLabel));
+                edits.Add(new LineEdit(start, text.Length, authored, link.Span, visibleLabel));
             }
 
             if (edits.Count == 0 && rows.IsEmpty && input.Request.Subject.OutsideRoute is null)
@@ -166,7 +166,7 @@ internal sealed class RouteRemoveReferenceScanner(
                 continue;
             }
 
-            var coalesced = Coalesce(edits);
+            var coalesced = Coalesce(read.Value.Text, edits);
             var intended = Apply(read.Value.Text, coalesced);
             ImmutableArray<RouteRemoveReferenceDocumentEdit> documentEdits = [.. coalesced.Select(edit => new RouteRemoveReferenceDocumentEdit
             {
@@ -511,26 +511,32 @@ internal sealed class RouteRemoveReferenceScanner(
         return (start, text[start..end]);
     }
 
-    private static CoalescedLineEdit[] Coalesce(IEnumerable<LineEdit> edits)
-        => [.. edits.GroupBy(edit => (edit.Start, edit.Length))
-            .Select(group =>
-            {
-                var ordered = group.OrderByDescending(edit => edit.Link.Span.Start).ToArray();
-                var expected = group.First().Before;
-                foreach (var edit in ordered)
-                {
-                    var offset = edit.Replaced.Start - edit.Start;
-                    expected = expected.Remove(offset, edit.Replaced.Length).Insert(offset, edit.VisibleLabel);
-                }
+    // A link can span lines, and another link or a comment can stand on one of them. Edits that share a line become one.
+    private static CoalescedLineEdit[] Coalesce(string source, IEnumerable<LineEdit> edits)
+    {
+        var groups = new List<List<LineEdit>>();
+        var end = -1;
+        foreach (var edit in edits.OrderBy(edit => edit.Start))
+        {
+            if (edit.Start > end) groups.Add([]);
+            groups[^1].Add(edit);
+            end = Math.Max(end, edit.Start + edit.Length);
+        }
 
-                return new CoalescedLineEdit(
-                    group.Key.Start,
-                    group.Key.Length,
-                    group.First().Before,
-                    expected,
-                    [.. group.Select(edit => (edit.Link, edit.VisibleLabel))]);
-            })
-            .OrderBy(edit => edit.Start)];
+        return [.. groups.Select(group =>
+        {
+            var start = group[0].Start;
+            var before = source[start..group.Max(edit => edit.Start + edit.Length)];
+            var expected = before;
+            foreach (var edit in group.OrderByDescending(edit => edit.Replaced.Start))
+            {
+                var offset = edit.Replaced.Start - start;
+                expected = expected.Remove(offset, edit.Replaced.Length).Insert(offset, edit.VisibleLabel);
+            }
+
+            return new CoalescedLineEdit(start, before.Length, before, expected, [.. group.Select(edit => (edit.Link, edit.VisibleLabel))]);
+        })];
+    }
 
     private static string Apply(string source, IReadOnlyList<CoalescedLineEdit> edits)
     {
@@ -593,7 +599,6 @@ internal sealed class RouteRemoveReferenceScanner(
     private sealed record LineEdit(
         int Start,
         int Length,
-        string Before,
         SourceAuthoredLink Link,
         MarkdownTextSpan Replaced,
         string VisibleLabel);

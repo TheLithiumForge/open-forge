@@ -30,7 +30,7 @@ internal sealed record RouteRemoveFinding
         }
 
         _ = CliStatusDefinitions.Read(status);
-        if (status == CliSemanticStatus.Complete && code != RouteRemoveFindingCode.OwnershipUnavailable)
+        if (status == CliSemanticStatus.Complete && code is not (RouteRemoveFindingCode.OwnershipUnavailable or RouteRemoveFindingCode.FileSkipped))
         {
             throw new ArgumentException(
                 "A Route Remove finding cannot carry complete status.",

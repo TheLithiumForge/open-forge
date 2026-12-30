@@ -1,0 +1,24 @@
+Removed .agents/guidance/old guide.md
+Workspace: <workspace>
+  Warning  src/Order.cs  File was skipped [route-remove.file-skipped]
+         src/Order.cs could not be read, so its comment links were not checked.
+         open-forge doctor --workspace <workspace>
+         Check the links in the files that were skipped.
+  Info  src/large.csv  File was skipped [route-remove.file-skipped]
+         src/large.csv is larger than 5 MB, so its comment links were not checked.
+  Removed .agents/guidance/old guide.overwrite.md
+  Entry removed from .agents/guidance/_guidance.md
+  Recorded persistent route removal for file .agents/guidance/old guide.md, file .agents/guidance/old guide.overwrite.md in .agents/open-forge.json.
+  No managed content ownership claims needed release.
+  Detached 1 link that pointed at it; the link text was kept:
+    README.md:1:8
+    [Old guide](.agents/guidance/old%20guide.md#part) -> Old guide
+    Before: <sha256>
+    After: <sha256>
+    Before: <sha256>
+    After: <sha256>
+    Before: <sha256>
+    Before: <sha256>
+  Scanned 11 files and found 2 links.
+  Check the links in the files that were skipped.
+Next: open-forge doctor --workspace <workspace>

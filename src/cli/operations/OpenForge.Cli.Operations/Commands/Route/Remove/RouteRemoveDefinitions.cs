@@ -287,6 +287,7 @@ internal static class RouteRemoveDefinitions
             RouteRemoveFindingCode.SettingsUnavailable => RouteRemoveFindingCodes.SettingsUnavailable,
             RouteRemoveFindingCode.ProtectedTarget => RouteRemoveFindingCodes.ProtectedTarget,
             RouteRemoveFindingCode.CommentRemains => RouteRemoveFindingCodes.CommentRemains,
+            RouteRemoveFindingCode.FileSkipped => RouteRemoveFindingCodes.FileSkipped,
             _ => Undefined(nameof(code), code),
         };
 
@@ -301,6 +302,7 @@ internal static class RouteRemoveDefinitions
 internal static class RouteRemoveFindingCodes
 {
     internal const string CommentRemains = "route-remove.comment-remains";
+    internal const string FileSkipped = "route-remove.file-skipped";
     internal const string InvalidInput = "route-remove.invalid-input";
     internal const string ConfirmationRequired = "route-remove.confirmation-required";
     internal const string InvalidSource = "route-remove.invalid-source";

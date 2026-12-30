@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using OpenForge.Cli.Core.Commands.Route.Move.Models.Planning;
 using OpenForge.Cli.Core.Commands.Route.Move.Models.Result;
 using OpenForge.Cli.Core.Framework.Mutation.Models.Filesystem.Files;
+using OpenForge.Cli.Core.Shell.Definitions;
 
 namespace OpenForge.Cli.Core.Commands.Route.Move.Shared.Planning;
 
@@ -23,6 +24,8 @@ internal static class RouteMovePlanProjector
                 input.Ownership,
                 destination.Inventory.Subject),
             References = input.References.References,
+            Findings = [.. input.References.Catalogue.SkippedFiles.Select(file => new RouteMoveFinding(
+                RouteMoveFindingCode.FileSkipped, file.IsUnreadable ? CliSemanticStatus.Attention : CliSemanticStatus.Complete, file.Path, file.Cause))],
             GeneratedNavigation = input.Navigation.GeneratedNavigation,
             Plan = new RouteMovePlanFacts
             {

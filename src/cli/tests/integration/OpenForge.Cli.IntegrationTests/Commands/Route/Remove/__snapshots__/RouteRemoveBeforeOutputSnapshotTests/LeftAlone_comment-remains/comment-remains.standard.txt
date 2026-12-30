@@ -1,0 +1,14 @@
+Removed .agents/guidance/old guide.md
+Workspace: <workspace>
+  Warning  src/Order.cs:1:4  Comment points to the removed file
+         It points to .agents/guidance/old%20guide.md.
+         Update or remove this link in src/Order.cs at line 1, column 4.
+  Removed .agents/guidance/old guide.overwrite.md
+  Entry removed from .agents/guidance/_guidance.md
+  Recorded persistent route removal for file .agents/guidance/old guide.md, file .agents/guidance/old guide.overwrite.md in .agents/open-forge.json.
+  No managed content ownership claims needed release.
+  Detached 1 link that pointed at it; the link text was kept:
+    README.md:1:8
+    [Old guide](.agents/guidance/old%20guide.md#part) -> Old guide
+  Update or remove this link in src/Order.cs at line 1, column 4.
+Next: Update or remove this link in src/Order.cs at line 1, column 4.

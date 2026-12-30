@@ -33,6 +33,21 @@ public sealed class RouteRemoveCommentLinkIntegrationTests
             (finding.GetProperty("code").GetString(), finding.GetProperty("subject").GetProperty("path").GetString()));
     }
 
+    [Theory(DisplayName = "Links and comments that share a line all go, and every other word stays")]
+    [InlineData($"See <!-- {SourceCommentLinkReader.RuneMarker} {OldPath} why --> [the guide](\n{OldPath}) and keep the invoices.\n\nNotes.\n", "See <!-- why --> the guide and keep the invoices.\n\nNotes.\n")]
+    [InlineData($"See [the guide](\n{OldPath}) <!-- {SourceCommentLinkReader.RuneMarker} {OldPath} why --> and keep the invoices.\n\nNotes.\n", "See the guide <!-- why --> and keep the invoices.\n\nNotes.\n")]
+    [InlineData($"[One](\n{OldPath}) and [two](\n{OldPath}) and [three]({OldPath}) end.\n\nNotes.\n", "One and two and three end.\n\nNotes.\n")]
+    public async Task SharedLines(string document, string expected)
+    {
+        using var workspace = RouteRemoveIntegrationWorkspace.Create("route-remove-shared-lines");
+        workspace.WriteText("shared.md", document);
+
+        var (exitCode, _) = await RunAsync(workspace, "route", "remove", RouteRemoveIntegrationWorkspace.LeafId, "--automatic");
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal(expected, workspace.ReadText("shared.md"));
+    }
+
     [Fact(DisplayName = "Doctor and Repair treat a link to a removed document as an ordinary broken link and ask for the same edit")]
     public async Task RemovedTarget()
     {

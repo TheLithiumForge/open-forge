@@ -348,6 +348,7 @@ internal static class RouteRemoveReportSelector
                     : CliFindingWording.CauseSentence(finding.Cause),
             RouteRemoveFindingCode.CommentRemains
                 => global::OpenForge.Cli.OutputText.Route.Remove.RouteRemovePhrases.CommentRemains(finding.Cause),
+            RouteRemoveFindingCode.FileSkipped => finding.Cause,
             RouteRemoveFindingCode.GeneratedRegionUnsafe
                 => CliFindingWording.GeneratedRegionUnsafe(path, TrimSentence(finding.Cause)),
             RouteRemoveFindingCode.WorkspaceLockUnavailable
@@ -441,6 +442,8 @@ internal static class RouteRemoveReportSelector
                 => OwnershipAction(result, finding),
             RouteRemoveFindingCode.CommentRemains
                 => CommentAction(finding),
+            RouteRemoveFindingCode.FileSkipped
+                => RouteNextCommand.ForSkippedFile(finding.Status, applied: result.Mode == RouteRemoveMode.Apply),
             RouteRemoveFindingCode.OverwriteAmbiguous
                 or RouteRemoveFindingCode.ReferenceUnsafe
                 => ManualAction(),

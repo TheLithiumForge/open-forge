@@ -26,7 +26,7 @@ internal sealed class StripCodeComments(SourceCommentFileListRead? listCommentFi
                 continue;
             }
 
-            var links = await SourceCommentSourceReader.ReadFileAsync(path, SourceLogicalPath.ToLexicalPath(workspace.LexicalRoot, path), token).ConfigureAwait(false);
+            var (links, _) = await SourceCommentSourceReader.ReadFileAsync(path, SourceLogicalPath.ToLexicalPath(workspace.LexicalRoot, path), token).ConfigureAwait(false);
             var count = links.Count(link => SourceLinkDestinationResolver.ReadLocalDestination(workspace.LexicalRoot, path, link.RawDestination, isComment: true)
                 is { CanonicalPath: { } target } && changed(target));
             if (count > 0)

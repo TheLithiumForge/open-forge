@@ -46,16 +46,14 @@ internal static class SourceCommentSourceReader
             {
                 if (IsLargerThanLimit(layer.PhysicalPath))
                 {
-                    if (!StartsLikeBinary(layer.PhysicalPath))
-                        skippedFiles.Add(new(path, $"{path} is larger than {MaximumMegabytes} MB, so its comment links were not checked."));
+                    if (!StartsLikeBinary(layer.PhysicalPath)) skippedFiles.Add(TooLarge(path));
                     continue;
                 }
                 var read = await session.DocumentReader.ReadAsync(layer, token).ConfigureAwait(false);
                 token.ThrowIfCancellationRequested();
                 if (read.Read is not { State: FileReadState.Complete, Value: { } currentText })
                 {
-                    if (CouldHoldCommentLinks(read))
-                        skippedFiles.Add(new(path, $"{path} could not be read, so its comment links were not checked."));
+                    if (CouldHoldCommentLinks(read)) skippedFiles.Add(Unreadable(path));
                     continue;
                 }
                 text = currentText;
@@ -73,20 +71,35 @@ internal static class SourceCommentSourceReader
         { TextFiles = textFiles, SkippedFiles = skippedFiles };
     }
 
-    // The comment links of one file that isn't Markdown. A file that can't be searched has none.
-    internal static async ValueTask<IReadOnlyList<SourceAuthoredLink>> ReadFileAsync(string path, string physicalPath, CancellationToken token)
+    // The comment links of one file that isn't Markdown, or why it couldn't be searched. The same files count as in ReadAsync.
+    internal static async ValueTask<(IReadOnlyList<SourceAuthoredLink> Links, SourceCommentSkippedFile? Skipped)> ReadFileAsync(
+        string path, string physicalPath, CancellationToken token)
     {
         try
         {
-            if (IsLargerThanLimit(physicalPath)) return [];
-            var text = StrictUtf8.GetString(await File.ReadAllBytesAsync(physicalPath, token).ConfigureAwait(false));
-            return text.Contains('\0') || !SourceCommentDiscoveryPolicy.Allows(text) ? [] : SourceCommentLinkReader.Read(path, text);
+            if (IsLargerThanLimit(physicalPath)) return ([], StartsLikeBinary(physicalPath) ? null : TooLarge(path));
+            // Another program can be writing the file, such as the shell that sends this command's output to it.
+            await using var file = new FileStream(physicalPath, new FileStreamOptions { Share = FileShare.ReadWrite | FileShare.Delete });
+            using var bytes = new MemoryStream();
+            await file.CopyToAsync(bytes, token).ConfigureAwait(false);
+            var text = StrictUtf8.GetString(bytes.GetBuffer(), 0, (int)bytes.Length);
+            return (text.Contains('\0') || !SourceCommentDiscoveryPolicy.Allows(text) ? [] : SourceCommentLinkReader.Read(path, text), null);
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or DecoderFallbackException)
+        catch (Exception error) when (error is DecoderFallbackException or FileNotFoundException or DirectoryNotFoundException)
         {
-            return [];
+            return ([], null);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            return ([], Unreadable(path));
         }
     }
+
+    private static SourceCommentSkippedFile TooLarge(string path)
+        => new(path, $"{path} is larger than {MaximumMegabytes} MB, so its comment links were not checked.");
+
+    private static SourceCommentSkippedFile Unreadable(string path)
+        => new(path, $"{path} could not be read, so its comment links were not checked.") { IsUnreadable = true };
 
     // A file deleted from disk, one outside the workspace, the CLI's runtime folder and text in another encoding hold no
     // comment links. A link to another place inside the workspace is searched there, under its own path.

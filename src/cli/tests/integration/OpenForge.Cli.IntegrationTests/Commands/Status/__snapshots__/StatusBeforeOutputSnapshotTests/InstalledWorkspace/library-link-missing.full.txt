@@ -55,6 +55,6 @@ Library team-knowledge links
   .agents/resources/data.json
     missing (expected ../../shared/team-knowledge/.agents/resources/data.json)
 Recovery data: none
-19 routed files, 7 startup files, 3981 startup tokens, 1 may-load-again files, 243 may-load-again tokens, 31499 all routed tokens, 12.63849646020508587574208705 startup share, 7 root categories, 12 current Entries sections, 20 current Framework files, 1 registered Libraries, 1 missing Library links, 1 warning.
+19 routed files, 7 startup files, 3981 startup tokens, 1 may-load-again files, 243 may-load-again tokens, 31529 all routed tokens, 12.626370750969337995670686743 startup share, 7 root categories, 12 current Entries sections, 20 current Framework files, 1 registered Libraries, 1 missing Library links, 1 warning.
   Synchronize the missing Library link.
 Next: open-forge library sync team-knowledge

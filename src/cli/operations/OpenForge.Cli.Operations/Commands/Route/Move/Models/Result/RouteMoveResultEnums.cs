@@ -189,4 +189,5 @@ internal enum RouteMoveFindingCode
     RecoveryFailed,
     OperationFailed,
     Interrupted,
+    FileSkipped,
 }

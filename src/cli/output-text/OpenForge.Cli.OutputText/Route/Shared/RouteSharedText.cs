@@ -20,6 +20,8 @@ internal static class RouteSharedText
     internal static string NextRecoveryConflictReason()
         => "Review the recovery file and preview what cleanup would remove before deleting anything.";
 
+    internal static string NextFileSkippedReason() => "Check the links in the files that were skipped.";
+
     // @OpenForgeText route.shared.title.invalid-target
     internal static string TitleInvalidTarget()
         => "Invalid target";

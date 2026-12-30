@@ -1,0 +1,10 @@
+status=completed-with-warnings
+mode=apply
+source=guidance/old guide
+subject=file
+effects=4
+removed=2
+detached=1
+findings=2
+src/Order.cs could not be read, so its comment links were not checked.
+src/large.csv is larger than 5 MB, so its comment links were not checked.

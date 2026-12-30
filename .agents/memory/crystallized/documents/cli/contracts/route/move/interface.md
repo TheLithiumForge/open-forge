@@ -31,7 +31,7 @@ open-forge route move <source-reference> <destination-target> [options]
 
 Move honors the [shared link scope](../../../shared-operation-contract.md#link-scope). Ignored authored links retain their exact bytes, including inside moved files. Entries naming the moved path or a descendant follow the move in the same expected-state and recovery plan.
 
-For an outside move, readable foreign references establish impact without granting write authority. A required content rewrite outside the selected registration prevents the complete move unless existing authored link scope excludes it. [Comment links](#comment-links) are the exception. Loader bytes and registration remain unchanged. Existing link-scope settings may follow the move, while removal exclusions keep their literal coordinates.
+For an outside move, readable foreign references establish impact without granting write authority. A required content rewrite outside the selected registration prevents the complete move unless existing authored link scope excludes it. [Comment links](#comment-links) are the exception, also in the Loader. All other Loader bytes and the registration remain unchanged. Existing link-scope settings may follow the move, while removal exclusions keep their literal coordinates.
 
 `route move` moves one eligible ordinary unmanaged logical leaf or one eligible
 ordinary unmanaged category to one exact destination. It preserves the selected
@@ -229,7 +229,7 @@ The command never silently leaves a supported reference stale.
 
 A [comment link](../../shared/source-references/interface.md#comment-links) to a moved item follows it in every file, code included. Move replaces only the path. The marker, fragment, explanation and every other byte stay. The path keeps its author's form: one that starts at the repository root still does, and a `./` or `../` path gets a new relative path.
 
-The marker asks Open Forge to keep this path right, so Move also updates comment links outside the selected registration. It changes nothing else there.
+The marker asks Open Forge to keep this path right, so Move also updates comment links outside the selected registration, in the Loader too. It changes nothing else there. A line that only looks like a comment gets its new path as well, and the preview lists every line that Move would change.
 
 ## Generated Navigation
 
@@ -347,7 +347,7 @@ request still goes through the same canonical route and safety checks.
 | completed               | leaf moved                                                                       | `Moved <id> to <new path>`                                    |    0 | stdout |
 | completed               | category moved                                                                   | `Moved the route <id> to <new folder>  (<N> files)`           |    0 | stdout |
 | completed (dry run)     | planned                                                                          | `Would move <id> to <new path>`                               |    0 | stdout |
-| completed-with-warnings | recovery bundle retained                                                         | + family row                                                  |    2 | stdout |
+| completed-with-warnings | recovery bundle retained, or a file could not be read for comment links          | + family row                                                  |    2 | stdout |
 | incomplete              | catalogue, reference scan or record unreadable                                   | `<id> could not be moved: <limitation>. Nothing was changed.` |    3 | stdout |
 | invalid-input           | bad source or destination, self move, destination inside source, consumed source | `Cannot move <ref>: <problem>.`                               |    4 | stderr |
 | blocked                 | destination exists, managed source, unsafe, lock                                 | `Cannot move <id>: <reason>.`                                 |    5 | stderr |
@@ -407,6 +407,7 @@ The finding catalogue is:
 | route-move.recovery-unavailable          | warning  | recovery-unavailable          |                                                                                                                                                                                                                                                                                                                                                               |                                     |
 | route-move.recovery-history              | warning  | recovery-history              | Recovery data from an earlier run remains at {path}. It does not block this operation.                                                                                                                                                                                                                                                                        |                                     |
 | route-move.recovery-coverage-unavailable | warning  | recovery-coverage-unavailable | Recovery history at {path} could not be checked completely: {cause}. Current workspace validation still applies.                                                                                                                                                                                                                                              |                                     |
+| route-move.file-skipped                  | warning  | local                         | `<file> could not be read, so its comment links were not checked.` As info: `<file> is larger than 5 MB, so its comment links were not checked.`                                                                                                                                                                                                              | `open-forge doctor` after a move    |
 | route-move.recovery-artifact-retained    | warning  | recovery-artifact-retained    |                                                                                                                                                                                                                                                                                                                                                               |                                     |
 | route-move.target-changed-during-apply   | error    | target-changed-during-apply   |                                                                                                                                                                                                                                                                                                                                                               |                                     |
 | route-move.write-failed                  | error    | write-failed                  |                                                                                                                                                                                                                                                                                                                                                               |                                     |
@@ -427,7 +428,7 @@ Counts are:
 `destination-exists` (blocked), `destination-inside-source` (invalid),
 `self-move` (invalid), `managed-source` (blocked), `source-not-found`,
 `ambiguous-source-prompt`, `reference-scan-incomplete` (incomplete),
-`lock-held`, `write-failed-partial`, `cancelled`.
+`file-skipped`, `lock-held`, `write-failed-partial`, `cancelled`.
 
 Prompt rules from the catalogue:
 

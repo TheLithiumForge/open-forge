@@ -195,4 +195,5 @@ internal enum RouteRemoveFindingCode
     SettingsUnavailable,
     ProtectedTarget,
     CommentRemains,
+    FileSkipped,
 }

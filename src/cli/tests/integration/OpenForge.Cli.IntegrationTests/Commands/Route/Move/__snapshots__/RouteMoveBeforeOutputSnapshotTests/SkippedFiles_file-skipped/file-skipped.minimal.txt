@@ -1,0 +1,14 @@
+Moved guidance/old guide to .agents/archive/new guide.md
+Workspace: <workspace>
+  Warning  src/locked.ts  File was skipped
+         src/locked.ts could not be read, so its comment links were not checked.
+         open-forge doctor --workspace <workspace>
+  .agents/archive/_archive.md  Entries updated
+  .agents/guidance/_guidance.md  Entries updated
+  Updated 5 links that pointed to the old path:
+  .agents/guidance/topics/child.md:8:13
+  .agents/guidance/topics/child.overwrite.md:1:35
+  README.md:3:13
+  README.md:5:23
+  notes.md:3:11
+Next: open-forge doctor --workspace <workspace>

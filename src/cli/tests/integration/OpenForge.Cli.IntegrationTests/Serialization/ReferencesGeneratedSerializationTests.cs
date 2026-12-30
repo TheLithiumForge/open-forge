@@ -52,12 +52,12 @@ public sealed class ReferencesGeneratedSerializationTests
         Assert.Equal(["beta"], commandResult.GetProperty("filters").GetProperty("exclude").EnumerateArray().Select(value => value.GetString()));
 
         var incoming = commandResult.GetProperty("incoming").EnumerateArray().First();
-        AssertPropertyOrder(incoming, "path", "location", "layer");
+        AssertPropertyOrder(incoming, "path", "location", "state", "text", "layer");
         Assert.Equal(".agents/alpha.md", incoming.GetProperty("path").GetString());
         Assert.Equal("base", incoming.GetProperty("layer").GetString());
 
         var outgoing = commandResult.GetProperty("outgoing").EnumerateArray().First();
-        AssertPropertyOrder(outgoing, "location", "destination", "resolvedPath", "state", "layer");
+        AssertPropertyOrder(outgoing, "location", "destination", "resolvedPath", "state", "text", "layer");
         Assert.Equal("target.md#overview", outgoing.GetProperty("destination").GetString());
         Assert.Equal(".agents/target.md", outgoing.GetProperty("resolvedPath").GetString());
         Assert.Equal("complete", outgoing.GetProperty("state").GetString());

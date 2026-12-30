@@ -105,6 +105,8 @@ In a Git work tree, leave files ignored by Git's standard rules unchanged. Prune
 
 The scan also covers [comment links](../shared/source-references/interface.md#comment-links), in these Markdown files and in every other file, such as code. Git names the tracked files that hold a marker, whatever their attributes or the ignore rules say. Every untracked file that Git doesn't ignore is searched too. Without an answer from Git, search every file that comment discovery reads. A comment link that leads somewhere else never stops the plan, whatever is wrong with it.
 
+A file that comment discovery skips because it can't be read or is too large doesn't stop the plan either. The result names it once in a `file-skipped` finding. A file that can't be read gives a warning, because its links can still lead to the old place. After a change, the next step is then `open-forge doctor`. A file above the size limit gives information only. A file that another program is still writing can be read, so a result sent to a file inside the workspace is not a finding.
+
 Before planning a rewrite or detachment, record complete coverage. For each supported authored local Markdown reference, record source path and layer, authored location, raw destination, fragment, target identity and path and the exact resolution state. If you can't enumerate the whole catalogue or read a required source, return `incomplete` without writing, and name the first file that stopped the scan. Unsafe containment or physical identity returns `blocked`.
 
 A broken link to a definite place outside the moved or removed files doesn't stop either command. The link stays as it is. The place is definite when its path is contained and every existing folder on the way is an ordinary one.

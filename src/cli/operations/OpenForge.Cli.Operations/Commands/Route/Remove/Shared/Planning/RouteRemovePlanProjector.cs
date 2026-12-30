@@ -52,8 +52,13 @@ internal static class RouteRemovePlanProjector
             },
             Ownership = RouteRemoveOwnershipProjector.Project(input.Ownership, input.Subject),
             References = input.References.References,
-            Findings = [.. input.References.References.RemainingComments.Select(comment => new RouteRemoveFinding(
-                RouteRemoveFindingCode.CommentRemains, CliSemanticStatus.Attention, comment.SourcePath, comment.Destination, comment.Location))],
+            Findings =
+            [
+                .. input.References.References.RemainingComments.Select(comment => new RouteRemoveFinding(
+                    RouteRemoveFindingCode.CommentRemains, CliSemanticStatus.Attention, comment.SourcePath, comment.Destination, comment.Location)),
+                .. input.References.Catalogue.SkippedFiles.Select(file => new RouteRemoveFinding(
+                    RouteRemoveFindingCode.FileSkipped, file.IsUnreadable ? CliSemanticStatus.Attention : CliSemanticStatus.Complete, file.Path, file.Cause)),
+            ],
             GeneratedNavigation = input.Navigation.GeneratedNavigation,
             Plan = new RouteRemovePlanFacts
             {

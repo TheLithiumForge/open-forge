@@ -47,6 +47,7 @@ public sealed class RouteMoveFiniteContractTests
         { (int)RouteMoveFindingCode.RecoveryFailed, "route-move.recovery-failed" },
         { (int)RouteMoveFindingCode.OperationFailed, "route-move.operation-failed" },
         { (int)RouteMoveFindingCode.Interrupted, "route-move.interrupted" },
+        { (int)RouteMoveFindingCode.FileSkipped, "route-move.file-skipped" },
     };
 
     [Trait("Boundary", "Processing")]

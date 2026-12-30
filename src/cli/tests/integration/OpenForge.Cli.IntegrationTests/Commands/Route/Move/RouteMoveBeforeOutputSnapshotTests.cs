@@ -1,6 +1,7 @@
 using OpenForge.Cli.Core.Commands.Route.Move;
 using OpenForge.Cli.Core.Commands.Route.Move.Models.Request;
 using OpenForge.Cli.Core.Commands.Route.Move.Models.Result;
+using OpenForge.Cli.Core.Framework.Sources.References;
 using OpenForge.Cli.Core.Presentation.Route.Move;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.IntegrationTests.Commands.Shared.Snapshots;
@@ -113,6 +114,37 @@ public sealed class RouteMoveBeforeOutputSnapshotTests
         }
 
         CommandOutputSnapshot.MatchDetailSnapshot(snapshots, testName: nameof(Move));
+    }
+
+    [Trait("Boundary", "Output")]
+    [Theory(DisplayName = "Route move output names the files it couldn't search and says what to do after the move")]
+    [InlineData("file-skipped", (int)RouteMoveMode.Apply)]
+    [InlineData("file-skipped-dry-run", (int)RouteMoveMode.DryRun)]
+    public async Task SkippedFiles(string situation, int mode)
+    {
+        const string LargePath = "src/large.csv";
+        const string LockedPath = "src/locked.ts";
+        const string LogPath = "move.log";
+        using var workspace = RouteMoveIntegrationWorkspace.Create("route-move-output-skipped");
+        workspace.WriteText(LargePath, new string(' ', (SourceCommentSourceReader.MaximumMegabytes * 1024 * 1024) + 1));
+        workspace.WriteText(LockedPath, "locked\n");
+        workspace.WriteText(LogPath, "log\n");
+        workspace.OwnLeafDestination(crossRoute: true);
+        RouteMoveResult result;
+        // Another program keeps one file to itself. The log is open the way a shell writes a command's output, and doesn't count.
+        using (new FileStream(workspace.Absolute(LockedPath), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        using (new FileStream(workspace.Absolute(LogPath), FileMode.Open, FileAccess.Write, FileShare.Read))
+        {
+            result = await RouteMoveOperationFactory.Create(workspace.LockStoreRoot).ExecuteAsync(
+                workspace.Request(RouteMoveIntegrationWorkspace.LeafId, RouteMoveIntegrationWorkspace.CrossRouteDestination, (RouteMoveMode)mode),
+                TestContext.Current.CancellationToken);
+        }
+
+        Assert.Equal(CliSemanticStatus.Attention, result.Status);
+        Assert.All(result.Findings, finding => Assert.Equal(RouteMoveFindingCode.FileSkipped, finding.Code));
+        Assert.Equal([(LargePath, CliSemanticStatus.Complete), (LockedPath, CliSemanticStatus.Attention)], result.Findings.Select(finding => (finding.Target, finding.Status)));
+        CaptureRecovery(workspace, result);
+        Renderers.MatchDetails(result, situation, result.Recovery.ResidualPath, testName: $"{nameof(SkippedFiles)}_{situation}");
     }
 
     [Trait("Boundary", "Output")]

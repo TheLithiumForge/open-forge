@@ -1,4 +1,6 @@
 using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Framework.Sources.References;
+using OpenForge.Cli.Core.Framework.Sources.References.Shared.Comments;
 using OpenForge.Cli.Core.Commands.Route.Remove;
 using OpenForge.Cli.Core.Commands.Route.Remove.Models.Request;
 using OpenForge.Cli.Core.Commands.Route.Remove.Models.Result;
@@ -96,6 +98,35 @@ public sealed class RouteRemoveBeforeOutputSnapshotTests
         Renderers.MatchDetails(result, situation, result.Recovery.ResidualPath,
             testName: $"{nameof(Removal)}_{situation}",
             lockFailurePath: result.Findings.FirstOrDefault(finding => finding.LockFailure is not null)?.LockFailure?.Path);
+    }
+
+    [Trait("Boundary", "Output")]
+    [Theory(DisplayName = "Route remove output names a comment in code that stays and a file it couldn't search")]
+    [InlineData("comment-remains")]
+    [InlineData("file-skipped")]
+    public async Task LeftAlone(string situation)
+    {
+        const string CodePath = "src/Order.cs";
+        const string LargePath = "src/large.csv";
+        using var workspace = RouteRemoveIntegrationWorkspace.Create("route-remove-output-left");
+        workspace.WriteText(CodePath, $"// {SourceCommentLinkReader.OpenForgeMarker} .agents/guidance/old%20guide.md why the order matters\n");
+        if (situation == "file-skipped") workspace.WriteText(LargePath, new string(' ', (SourceCommentSourceReader.MaximumMegabytes * 1024 * 1024) + 1));
+        RouteRemoveResult result;
+        using (situation == "file-skipped" ? new FileStream(workspace.Combine(CodePath), FileMode.Open, FileAccess.ReadWrite, FileShare.None) : null)
+        {
+            result = await RouteRemoveOperationFactory.Create(workspace.LockStoreRoot).ExecuteAsync(
+                new RouteRemoveRequest(workspace.Workspace, RouteRemoveIntegrationWorkspace.LeafId, RouteRemoveMode.Apply, automatic: true),
+                TestContext.Current.CancellationToken);
+        }
+
+        Assert.Equal(CliSemanticStatus.Attention, result.Status);
+        Assert.Equal(situation == "file-skipped"
+            ? [(RouteRemoveFindingCode.FileSkipped, CodePath, CliSemanticStatus.Attention), (RouteRemoveFindingCode.FileSkipped, LargePath, CliSemanticStatus.Complete)]
+            : [(RouteRemoveFindingCode.CommentRemains, CodePath, CliSemanticStatus.Attention)],
+            result.Findings.Select(finding => (finding.Code, finding.Target, finding.Status)));
+        Assert.False(File.Exists(workspace.Combine(RouteRemoveIntegrationWorkspace.LeafPath)));
+        AssertRecovery(result);
+        Renderers.MatchDetails(result, situation, result.Recovery.ResidualPath, testName: $"{nameof(LeftAlone)}_{situation}");
     }
 
     [Trait("Boundary", "Output")]

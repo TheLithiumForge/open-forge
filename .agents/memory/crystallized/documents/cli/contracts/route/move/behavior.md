@@ -196,7 +196,8 @@ boundary blocks the complete plan. A
 generated planning failure occurs before any authored move or reference rewrite.
 
 For an outside move, select only affected admitted parents and moved
-entrypoints inside the registration. Preserve Loader bytes and unlisted state.
+entrypoints inside the registration. Preserve unlisted state and the Loader's
+bytes, apart from the path of a [comment link](interface.md#comment-links).
 Project retained authored row destinations through the moved-path map, keeping
 labels, conditions, metadata, aliases and order. Compose these changes with the
 generated body from the same original snapshot, then combine disjoint authored
