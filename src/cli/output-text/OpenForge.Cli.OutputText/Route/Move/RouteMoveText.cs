@@ -226,5 +226,5 @@ internal static class RouteMoveText
         ];
     // @OpenForgeText route.move.help.details-1
     internal static string HelpSourceAndDestinationDetails()
-        => "Use an exact ID, base path, or overwrite path for an ordinary Markdown leaf, or the recognized entrypoint for a complete category. Destination is one exact workspace-relative path in the selected layout or the same registered outside route. Registered directories and root entrypoints stay protected. Leaf and category forms must match the subject. Apply locks the workspace and revalidates the move, references, and generated navigation. Move never invokes Index.";
+        => "Use an exact ID, base path, or overwrite path for an ordinary Markdown leaf, or the recognized entrypoint for a complete category. Destination is one exact workspace-relative path in the selected layout or the same registered outside route. Registered directories and root entrypoints stay protected. Leaf and category forms must match the subject. Links to the moved content follow, including comment links in code. Apply locks the workspace and revalidates the move, references, and generated navigation. Move never invokes Index.";
 }

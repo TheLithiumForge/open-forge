@@ -158,6 +158,12 @@ completely enumerated or inspected, the result is `incomplete` and no write
 begins. The command never silently leaves a supported incoming link pointing at
 the removed subject.
 
+### Comment Links
+
+In a Markdown file, Remove takes the marker and the path of a [comment link](../../shared/source-references/interface.md#comment-links) to the removed subject out and keeps its explanation in the comment. A comment on one line that holds nothing else goes completely. The report lists these with the detached links.
+
+Remove never edits a comment in code, because text in a string or a data block can look like a comment. It also leaves a Markdown comment outside the selected registration and one whose explanation would become a comment link of its own. The result names each of them as `route-remove.comment-remains` and finishes as `completed-with-warnings`.
+
 ## Generated Navigation
 
 Remove projects generated navigation against the hypothetical post-remove
@@ -271,7 +277,7 @@ workspace write or recovery bundle.
 | completed               | leaf removed                                                                                       | `Removed <path>`                                                   |    0 | stdout |
 | completed               | category removed                                                                                   | `Removed the route <id>  (<N> files)`                              |    0 | stdout |
 | completed (dry run)     | planned                                                                                            | `Would remove <path>` / `Would remove the route <id>  (<N> files)` |    0 | stdout |
-| completed-with-warnings | recovery bundle retained after success                                                             | + family row                                                       |    2 | stdout |
+| completed-with-warnings | recovery bundle retained after success, or a comment still points to the removed file              | + family row                                                       |    2 | stdout |
 | incomplete              | catalogue, scan or record unreadable                                                               | `<id> could not be removed: <limitation>. Nothing was changed.`    |    3 | stdout |
 | invalid-input           | bad source, the Loader, an orphan overwrite file, or missing source without complete absence proof | `Cannot remove <ref>: <problem>.`                                  |    4 | stderr |
 | blocked                 | unavailable required ownership, a link that cannot be detached safely, unsafe path, lock           | `Cannot remove <id>: <reason>.`                                    |    5 | stderr |
@@ -322,6 +328,7 @@ The finding catalogue is:
 | route-remove.recovery-unavailable          | warning  | recovery-unavailable          |                                                                                                                                                                                                                                                                                                                                                                     |                                                                                        |
 | route-remove.recovery-history              | warning  | recovery-history              | Recovery data from an earlier run remains at {path}. It does not block this operation.                                                                                                                                                                                                                                                                              |                                                                                        |
 | route-remove.recovery-coverage-unavailable | warning  | recovery-coverage-unavailable | Recovery history at {path} could not be checked completely: {cause}. Current workspace validation still applies.                                                                                                                                                                                                                                                    |                                                                                        |
+| route-remove.comment-remains               | warning  | local                         | `It points to <destination>.`                                                                                                                                                                                                                                                                                                                                       | `Update or remove this link in <path> at line <line>, column <column>.`                |
 | route-remove.recovery-artifact-retained    | warning  | recovery-artifact-retained    |                                                                                                                                                                                                                                                                                                                                                                     |                                                                                        |
 | route-remove.target-changed-during-apply   | error    | target-changed-during-apply   |                                                                                                                                                                                                                                                                                                                                                                     |                                                                                        |
 | route-remove.write-failed                  | error    | write-failed                  |                                                                                                                                                                                                                                                                                                                                                                     |                                                                                        |
@@ -337,7 +344,7 @@ The finding catalogue is:
 ## Scenarios
 
 `leaf-removed`, `leaf-with-detached-links`, `category-removed`, `dry-run`,
-`source-not-found` (proven absence -> completed no-op; otherwise refusal),
+`source-not-found` (proven absence -> completed no-op; otherwise refusal), `comment-remains`,
 `managed-source` (removed with persistent exclusion and claim release), `unsafe-link-detach`
 (blocked), `ambiguous-source-prompt`, `reference-scan-incomplete`, `lock-held`,
 `write-failed-partial`, `cancelled`.
@@ -371,7 +378,7 @@ Removed .agents/guidance/old guide.md
 ### incomplete
 
 ```text
-guidance/old guide could not be removed: Some files could not be scanned for links to .agents/guidance/old guide.md, so the removal was not planned. Nothing was changed.
+guidance/old guide could not be removed: unreadable.md could not be checked for links, so the removal was not planned. Nothing was changed.
 Next: open-forge doctor
 ```
 

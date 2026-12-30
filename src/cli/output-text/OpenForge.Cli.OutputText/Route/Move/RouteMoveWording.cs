@@ -55,7 +55,6 @@ internal static class RouteMoveWording
     internal static string CategoryInventoryIncomplete(string folder)
         => $"Some files under {folder} could not be listed, so the move was not planned.";
 
-    // @OpenForgeText route.move.wording.some-files-could-not-be-scanned-for-links-to-so-the-move-was-not-planned
-    internal static string ReferenceCoverageIncomplete(string path)
-        => $"Some files could not be scanned for links to {path}, so the move was not planned.";
+    internal static string FileCouldNotBeCheckedForLinks(string file)
+        => $"{file} could not be checked for links, so the move was not planned.";
 }

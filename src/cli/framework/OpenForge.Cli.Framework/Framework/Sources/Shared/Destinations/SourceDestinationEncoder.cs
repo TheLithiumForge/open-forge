@@ -5,7 +5,12 @@ namespace OpenForge.Cli.Core.Framework.Sources.Shared.Destinations;
 
 internal static class SourceDestinationEncoder
 {
+    private const string Reserved = "()<>%#?\\";
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+
+    // Leaves a path as its author would type it, unless a character in it would end the destination or change its meaning.
+    internal static string EncodeWhenNeeded(string path)
+        => path.Any(character => char.IsWhiteSpace(character) || Reserved.Contains(character)) ? EncodePath(path) : path;
 
     // Authored local-destination spelling is shared with generated navigation.
     internal static string EncodePath(string path)

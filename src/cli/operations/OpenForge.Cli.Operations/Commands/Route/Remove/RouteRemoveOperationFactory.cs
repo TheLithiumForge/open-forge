@@ -18,6 +18,7 @@ using OpenForge.Cli.Core.Framework.Mutation.Locking.Models;
 using OpenForge.Cli.Core.Framework.Mutation.Validation;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Inventory;
+using OpenForge.Cli.Core.Framework.Sources.Models.References;
 using OpenForge.Cli.Core.Framework.Sources.References;
 using OpenForge.Cli.Core.Framework.Sources.Routing;
 using OpenForge.Cli.Core.Shell.Definitions;
@@ -31,11 +32,12 @@ internal static class RouteRemoveOperationFactory
         WorkspaceLockStoreRoot? lockStoreRoot = null,
         CliPrompt<RouteRemoveSourceSelectionQuestion, string>? sourceSelectionPrompt = null,
         CliPlanConfirmation<RouteRemoveResult, RouteRemoveConfirmationQuestion>? confirmation = null,
-        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator = null)
+        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator = null,
+        SourceCommentFileListRead? listCommentFiles = null)
     {
         var physicalPathResolver = new PhysicalPathResolver();
         var expectationValidator = new FileExpectationValidator(physicalPathResolver);
-        var planBuilder = CreatePlanBuilder(physicalPathResolver, expectationValidator, sourceSelectionPrompt, ignoredPathEnumerator);
+        var planBuilder = CreatePlanBuilder(physicalPathResolver, expectationValidator, sourceSelectionPrompt, ignoredPathEnumerator, listCommentFiles);
         var resultBuilder = new RouteRemoveResultBuilder();
         var applicationOperation = CreateApplicationOperation(
             planBuilder,
@@ -46,7 +48,8 @@ internal static class RouteRemoveOperationFactory
 
     internal static RouteRemovePlanBuilder CreatePlanBuilder(
         CliPrompt<RouteRemoveSourceSelectionQuestion, string>? sourceSelectionPrompt = null,
-        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator = null)
+        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator = null,
+        SourceCommentFileListRead? listCommentFiles = null)
     {
         var physical = new PhysicalPathResolver();
         var expectation = new FileExpectationValidator(physical);
@@ -76,7 +79,7 @@ internal static class RouteRemoveOperationFactory
             StrictUtf8FileReader.ReadAsync,
             markdown.Parse);
         var references = new RouteRemoveReferencePlanner(
-            new RouteMarkdownCatalogueReader(physical, ignoredPathEnumerator),
+            new RouteMarkdownCatalogueReader(physical, ignoredPathEnumerator, listCommentFiles),
             markdown,
             destinationResolver,
             expectation);
@@ -139,12 +142,14 @@ internal static class RouteRemoveOperationFactory
         PhysicalPathResolver physicalPathResolver,
         FileExpectationValidator expectationValidator,
         CliPrompt<RouteRemoveSourceSelectionQuestion, string>? sourceSelectionPrompt = null,
-        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator = null)
+        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator = null,
+        SourceCommentFileListRead? listCommentFiles = null)
     {
         var referencePlanner = CreateReferencePlanner(
             physicalPathResolver,
             expectationValidator,
-            ignoredPathEnumerator);
+            ignoredPathEnumerator,
+            listCommentFiles);
         var navigationPlanner = CreateNavigationPlanner();
         return new RouteRemovePlanBuilder(
             CreateSubjectResolver(physicalPathResolver, expectationValidator, sourceSelectionPrompt),
@@ -188,7 +193,8 @@ internal static class RouteRemoveOperationFactory
     private static RouteRemoveReferencePlanner CreateReferencePlanner(
         PhysicalPathResolver physicalPathResolver,
         FileExpectationValidator expectationValidator,
-        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator)
+        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator,
+        SourceCommentFileListRead? listCommentFiles)
     {
         var markdownParser = new MarkdownDocumentParser();
         var destinationResolver = new SourceLinkDestinationResolver(
@@ -199,7 +205,7 @@ internal static class RouteRemoveOperationFactory
             StrictUtf8FileReader.ReadAsync,
             markdownParser.Parse);
         return new RouteRemoveReferencePlanner(
-            new RouteMarkdownCatalogueReader(physicalPathResolver, ignoredPathEnumerator),
+            new RouteMarkdownCatalogueReader(physicalPathResolver, ignoredPathEnumerator, listCommentFiles),
             markdownParser,
             destinationResolver,
             expectationValidator);

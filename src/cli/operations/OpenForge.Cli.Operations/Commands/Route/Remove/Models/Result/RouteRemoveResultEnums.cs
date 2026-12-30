@@ -194,4 +194,5 @@ internal enum RouteRemoveFindingCode
     Interrupted,
     SettingsUnavailable,
     ProtectedTarget,
+    CommentRemains,
 }

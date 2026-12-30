@@ -179,7 +179,7 @@ Next: open-forge route move --help
 ## route remove Minimal Text
 Cannot remove guidance/old guide: cannot open the lock at <workspace>/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq/.open-forge-state/workspace.lock: access denied. Nothing was changed.
 Workspace: <workspace>
-  Detached 1 link that pointed at it; the link text was kept:
+  Would detach 1 link that pointed at it; the link text would be kept:
     README.md:3:5
 Next: open-forge route remove --help
 
@@ -194,7 +194,7 @@ Workspace: <workspace>
          Cannot open the lock at <workspace>/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq/.open-forge-state/workspace.lock: access denied. Nothing was changed.
          open-forge route remove --help
          Wait for the blocking condition or inspect the changed target, then rerun Route Remove from a fresh plan.
-  Detached 1 link that pointed at it; the link text was kept:
+  Would detach 1 link that pointed at it; the link text would be kept:
     README.md:3:5
     [Old guide](.agents/guidance/old%20guide.md#part) -> Old guide
   Wait for the blocking condition or inspect the changed target, then rerun Route Remove from a fresh plan.
@@ -211,7 +211,7 @@ Workspace: <workspace>
          Cannot open the lock at <workspace>/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq/.open-forge-state/workspace.lock: access denied. Nothing was changed.
          open-forge route remove --help
          Wait for the blocking condition or inspect the changed target, then rerun Route Remove from a fresh plan.
-  Detached 1 link that pointed at it; the link text was kept:
+  Would detach 1 link that pointed at it; the link text would be kept:
     README.md:3:5
     [Old guide](.agents/guidance/old%20guide.md#part) -> Old guide
   Scanned 4 files and found 1 link.
@@ -229,7 +229,7 @@ Workspace: <workspace>
          Cannot open the lock at <workspace>/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq/.open-forge-state/workspace.lock: access denied. Nothing was changed.
          open-forge route remove --help
          Wait for the blocking condition or inspect the changed target, then rerun Route Remove from a fresh plan.
-  Detached 1 link that pointed at it; the link text was kept:
+  Would detach 1 link that pointed at it; the link text would be kept:
     README.md:3:5
     [Old guide](.agents/guidance/old%20guide.md#part) -> Old guide
   Scanned 4 files and found 1 link.

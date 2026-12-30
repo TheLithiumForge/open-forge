@@ -49,7 +49,7 @@ public sealed class RouteMoveApplicationIntegrationTests
     [Theory(DisplayName = "Composed Route Move safety failures retain exact human status and finding"),
      InlineData("occupied-destination", 5, "Cannot move guidance/old guide: .agents/guidance/new guide.md already exists.", "Next: choose another destination"),
      InlineData("ownership-missing", 0, "Moved guidance/old guide to .agents/guidance/new guide.md", "Ownership could not be read"),
-     InlineData("invalid-utf8", 3, "guidance/old guide could not be moved: Some files could not be scanned for links to invalid.md", "Next: open-forge doctor"),
+     InlineData("invalid-utf8", 3, "guidance/old guide could not be moved: invalid.md could not be checked for links", "Next: open-forge doctor"),
      Trait("Feature", "route-move"), Trait("Evidence", "Integration")]
     public static async Task SafetyFailuresRenderExactStatusAndFinding(
         string scenario,

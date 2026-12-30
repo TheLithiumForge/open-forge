@@ -17,6 +17,7 @@ using OpenForge.Cli.Core.Framework.Mutation.Locking.Models;
 using OpenForge.Cli.Core.Framework.Mutation.Validation;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Inventory;
+using OpenForge.Cli.Core.Framework.Sources.Models.References;
 using OpenForge.Cli.Core.Framework.Sources.References;
 using OpenForge.Cli.Core.Framework.Sources.Routing;
 using OpenForge.Cli.Core.Shell.Definitions;
@@ -29,18 +30,20 @@ internal static class RouteMoveOperationFactory
     internal static RouteMoveOperation Create(
         WorkspaceLockStoreRoot? lockStoreRoot = null,
         CliPrompt<RouteMoveSourceSelectionQuestion, string>? sourceSelectionPrompt = null,
-        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator = null)
+        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator = null,
+        SourceCommentFileListRead? listCommentFiles = null)
     {
         var physicalPathResolver = new PhysicalPathResolver();
         var expectationValidator = new FileExpectationValidator(physicalPathResolver);
-        var planBuilder = CreatePlanBuilder(physicalPathResolver, expectationValidator, sourceSelectionPrompt, ignoredPathEnumerator);
+        var planBuilder = CreatePlanBuilder(physicalPathResolver, expectationValidator, sourceSelectionPrompt, ignoredPathEnumerator, listCommentFiles);
         var resultBuilder = new RouteMoveResultBuilder();
         var applicationOperation = CreateApplicationOperation(
             planBuilder,
             physicalPathResolver,
             expectationValidator,
             lockStoreRoot,
-            ignoredPathEnumerator);
+            ignoredPathEnumerator,
+            listCommentFiles);
         return new RouteMoveOperation(planBuilder, applicationOperation, resultBuilder);
     }
 
@@ -48,12 +51,13 @@ internal static class RouteMoveOperationFactory
         PhysicalPathResolver physicalPathResolver,
         FileExpectationValidator expectationValidator,
         CliPrompt<RouteMoveSourceSelectionQuestion, string>? sourceSelectionPrompt = null,
-        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator = null)
+        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator = null,
+        SourceCommentFileListRead? listCommentFiles = null)
         => new(
             CreateSubjectResolver(physicalPathResolver, expectationValidator, sourceSelectionPrompt),
             CreateInventoryReader(physicalPathResolver, expectationValidator),
             new RouteMoveDestinationResolver(expectationValidator),
-            CreateReferencePlanner(physicalPathResolver, expectationValidator, ignoredPathEnumerator),
+            CreateReferencePlanner(physicalPathResolver, expectationValidator, ignoredPathEnumerator, listCommentFiles),
             CreateNavigationPlanner());
 
     private static RouteMoveSubjectResolver CreateSubjectResolver(
@@ -85,7 +89,8 @@ internal static class RouteMoveOperationFactory
     private static RouteMoveReferencePlanner CreateReferencePlanner(
         PhysicalPathResolver physicalPathResolver,
         FileExpectationValidator expectationValidator,
-        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator)
+        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator,
+        SourceCommentFileListRead? listCommentFiles)
     {
         var markdownParser = new MarkdownDocumentParser();
         var destinationResolver = new SourceLinkDestinationResolver(
@@ -96,7 +101,7 @@ internal static class RouteMoveOperationFactory
             StrictUtf8FileReader.ReadAsync,
             markdownParser.Parse);
         return new RouteMoveReferencePlanner(
-            new RouteMarkdownCatalogueReader(physicalPathResolver, ignoredPathEnumerator),
+            new RouteMarkdownCatalogueReader(physicalPathResolver, ignoredPathEnumerator, listCommentFiles),
             markdownParser,
             destinationResolver,
             expectationValidator);
@@ -113,10 +118,11 @@ internal static class RouteMoveOperationFactory
         PhysicalPathResolver physicalPathResolver,
         FileExpectationValidator expectationValidator,
         WorkspaceLockStoreRoot? lockStoreRoot,
-        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator)
+        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator,
+        SourceCommentFileListRead? listCommentFiles)
     {
         var appliedVerifier = new RouteMoveAppliedVerifier(
-            CreatePostMoveObserver(physicalPathResolver, expectationValidator, ignoredPathEnumerator),
+            CreatePostMoveObserver(physicalPathResolver, expectationValidator, ignoredPathEnumerator, listCommentFiles),
             expectationValidator);
         return new RouteMoveApplicationOperation(
             CreateLockManager(lockStoreRoot),
@@ -128,11 +134,12 @@ internal static class RouteMoveOperationFactory
     private static RouteMovePostMoveObserver CreatePostMoveObserver(
         PhysicalPathResolver physicalPathResolver,
         FileExpectationValidator expectationValidator,
-        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator)
+        RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator,
+        SourceCommentFileListRead? listCommentFiles)
         => new(
             CreateSubjectResolver(physicalPathResolver, expectationValidator),
             CreateInventoryReader(physicalPathResolver, expectationValidator),
-            CreateReferencePlanner(physicalPathResolver, expectationValidator, ignoredPathEnumerator),
+            CreateReferencePlanner(physicalPathResolver, expectationValidator, ignoredPathEnumerator, listCommentFiles),
             CreateNavigationPlanner(),
             expectationValidator);
 

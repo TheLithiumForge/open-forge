@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Text;
 using OpenForge.Cli.Core.Commands.Route.Move.Models.Planning;
 using OpenForge.Cli.Core.Commands.Route.Move.Models.Result;
+using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Mutation.Models.Filesystem.Files;
 
 namespace OpenForge.Cli.Core.Commands.Route.Move.Shared.References;
@@ -11,7 +12,8 @@ internal static class RouteMoveReferenceChangeProjector
     internal static IReadOnlyDictionary<string, string> BuildMovedPathMap(
         RouteMoveResolvedDestination destination)
     {
-        var map = ImmutableDictionary.CreateBuilder<string, string>(StringComparer.Ordinal);
+        // Windows opens a folder or resource whatever the letter case of its link, so there such a link follows too.
+        var map = ImmutableDictionary.CreateBuilder<string, string>(PhysicalIdentityTracker.PathComparer);
         foreach (var layer in destination.Subject.Layers)
         {
             map.Add(layer.SourcePath, layer.DestinationPath);

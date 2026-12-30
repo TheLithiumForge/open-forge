@@ -107,6 +107,8 @@ A protected local-reference finding keeps its original severity, kind, code,
 title and link-fact or canonical-spelling message. It uses manual-decision
 resolution, no exact proposal, and one action:
 `Correct this link in <source-path> at line <line>, column <column> through the owner of <protected-path>.`
+A missing target that the settings record as removed isn't protected. No owner is
+left to ask, so the link gets the wording and action of any other broken link.
 Ownership alone does not turn a valid target into a missing one or prove that
 Update would correct the link. Framework and Extension lifecycle checks retain
 their own evidence-backed restoration guidance.

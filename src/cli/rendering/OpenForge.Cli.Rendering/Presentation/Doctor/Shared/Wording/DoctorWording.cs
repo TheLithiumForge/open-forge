@@ -372,7 +372,7 @@ internal static class DoctorWording
         {
             var location = finding.Subject.LocationView;
             var action = folder.IsMissing
-                ? global::OpenForge.Cli.OutputText.Doctor.DoctorMaintenanceText.EditLink(path, location?.Line, location?.Column)
+                ? global::OpenForge.Cli.OutputText.Shared.SharedPhrases.UpdateOrRemoveLink(path, location?.Line, location?.Column)
                 : global::OpenForge.Cli.OutputText.Shared.SharedPhrases.RemoveFolderHeadingFragment(path, location?.Line, location?.Column);
             return [Sentence(action)];
         }

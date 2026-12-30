@@ -8,6 +8,7 @@ using OpenForge.Cli.Core.Framework.Ownership.Models.Observation;
 using OpenForge.Cli.Core.Framework.Ownership.Shared.Observation;
 using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Framework.Settings.Shared.Observation;
+using OpenForge.Cli.Core.Framework.Sources.Models.References;
 using OpenForge.Cli.Core.Framework.Workspace.Models;
 
 namespace OpenForge.Cli.Core.Commands.Shared.ReferenceMaintenance;
@@ -47,6 +48,11 @@ internal sealed class ReferenceProtectionReader(PhysicalPathResolver paths)
     internal static bool AllowsAuthoredFile(string path, RoutedMetadataPolicyContext policy)
         => ProtectionPolicy.ReferenceProtection(path, policy)
             is RoutedMetadataEligibility.Eligible or RoutedMetadataEligibility.LibraryProjection;
+
+    /// <summary>A file that was removed on purpose has no owner left to ask, so a link to it is an ordinary broken link.</summary>
+    internal static bool IsRemoved(SourceLinkTarget target, RoutedMetadataPolicyContext policy)
+        => target is { Resolution: SourceLinkTargetResolution.Missing, Path: { } path }
+            && ProtectionPolicy.ReferenceProtection(path, policy) == RoutedMetadataEligibility.SettingsExcluded;
 
     internal static ReferenceProtection Read(string path, RoutedMetadataPolicyContext policy)
         => new(ProtectionPolicy.Protection(path, policy),

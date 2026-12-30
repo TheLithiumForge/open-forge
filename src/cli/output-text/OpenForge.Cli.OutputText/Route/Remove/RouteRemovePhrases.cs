@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace OpenForge.Cli.OutputText.Route.Remove;
 
 internal static class RouteRemovePhrases
@@ -11,9 +9,11 @@ internal static class RouteRemovePhrases
     internal static string FormatSomeFilesUnderCouldNotBeListedSoTheRemovalWasNotPlanned(string categoryFolderText)
         => $"Some files under {categoryFolderText} could not be listed, so the removal was not planned.";
 
-    // @OpenForgeText route.remove.phrase.some-files-could-not-be-scanned-for-links-to-so-the-removal-was-not-planned
-    internal static string FormatSomeFilesCouldNotBeScannedForLinksToSoTheRemovalWasNotPlanned(string valueText)
-        => $"Some files could not be scanned for links to {valueText}, so the removal was not planned.";
+    internal static string CommentRemains(string destination)
+        => $"It points to {destination}.";
+
+    internal static string FileCouldNotBeCheckedForLinks(string file)
+        => $"{file} could not be checked for links, so the removal was not planned.";
 
     // @OpenForgeText route.remove.phrase.removed-the-route
     internal static string FormatRemovedTheRoute(string idText, string countText, string pluralText)

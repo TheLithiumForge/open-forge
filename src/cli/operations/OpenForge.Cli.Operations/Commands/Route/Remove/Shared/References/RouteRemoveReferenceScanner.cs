@@ -4,6 +4,7 @@ using OpenForge.Cli.Core.Commands.Route.Remove.Models.Planning;
 using OpenForge.Cli.Core.Commands.Route.Remove.Models.Result;
 using OpenForge.Cli.Core.Commands.Route.Remove.Shared.Planning;
 using OpenForge.Cli.Core.Commands.Route.Shared.Models.References;
+using OpenForge.Cli.Core.Commands.Route.Shared.References;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Inline;
@@ -11,11 +12,13 @@ using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths.Models;
 using OpenForge.Cli.Core.Framework.Mutation.Models.Filesystem.Files;
 using OpenForge.Cli.Core.Framework.Mutation.Validation;
 using OpenForge.Cli.Core.Framework.Mutation.Validation.Models;
+using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Locations;
 using OpenForge.Cli.Core.Framework.Sources.Models.Locations;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Models.References;
 using OpenForge.Cli.Core.Framework.Sources.References;
+using OpenForge.Cli.Core.Framework.Sources.References.Shared.Comments;
 using OpenForge.Cli.Core.Framework.Sources.Loading;
 using OpenForge.Cli.Core.Framework.Sources.Models.Loading;
 using OpenForge.Cli.Core.Framework.Workspace.Models;
@@ -45,6 +48,7 @@ internal sealed class RouteRemoveReferenceScanner(
     {
         var documents = new List<RouteRemoveReferenceDocumentPlan>();
         var detachments = new List<RouteRemoveReferenceDetachment>();
+        var comments = new List<RouteRemoveRemainingComment>();
         var occurrenceCount = 0;
         var removed = RemovedPaths(input.Request, inventory);
         foreach (var sourcePath in input.Catalogue.SelectedPaths)
@@ -72,7 +76,8 @@ internal sealed class RouteRemoveReferenceScanner(
                     sourcePath, "One Markdown reference source could not retain an exact readable snapshot.");
             }
 
-            var facts = _markdownParser.Parse(read.Value.Text);
+            var scanned = RouteScannedLinks.Read(_markdownParser, sourcePath, read.Value.Text);
+            var facts = scanned.Facts;
             var map = new Utf8SourceMap(read.Value.Text);
             var edits = new List<LineEdit>();
             var parsedRows = input.Request.Subject.OutsideRoute is null ? null : SourceGeneratedEntriesParser.Parse(facts);
@@ -84,23 +89,45 @@ internal sealed class RouteRemoveReferenceScanner(
             {
                 foreach (var link in facts.Links.Where(link => !IsAuthoredLink(facts, link)))
                 {
-                    var target = await ResolveAsync(input, sourcePath, link, cancellationToken).ConfigureAwait(false);
+                    var target = await ResolveAsync(input, sourcePath, new SourceAuthoredLink(link), cancellationToken).ConfigureAwait(false);
                     if (TargetsRemoved(target, removed))
                         return Boundary(input, RouteRemoveFindingCode.ReferenceUnsafe, CliSemanticStatus.Blocked, sourcePath,
                             "A required outside Entries row has malformed or uncertain meaning.");
                 }
             }
-            foreach (var link in facts.Links.Where(link => !ignoredSource && IsAuthoredLink(facts, link)))
+            foreach (var authored in scanned.Links.Where(authored => !ignoredSource && IsAuthoredLink(facts, authored.Link)))
             {
                 occurrenceCount++;
-                var destination = await ResolveAsync(input, sourcePath, link, cancellationToken).ConfigureAwait(false);
+                var link = authored.Link;
+                var destination = await ResolveAsync(input, sourcePath, authored, cancellationToken).ConfigureAwait(false);
                 if (WorkspaceLinkScope.IgnoresTarget(inventory.Settings.Document, destination.Target.Path)) continue;
+                if (authored.IsComment)
+                {
+                    // A comment link to another place can be broken or unsafe without concerning this removal.
+                    if (!TargetsRemoved(destination, removed)) continue;
+                    if (scanned.IsMarkdown
+                        && SourceCommentDetachment.Read(read.Value.Text, authored) is { } detached
+                        && RouteRemoveOutsideBoundaryInspector.ValidateEffect(input.Request.Subject, sourcePath, cancellationToken) is null)
+                    {
+                        var line = ReadLine(read.Value.Text, detached);
+                        edits.Add(new LineEdit(line.Start, line.Text.Length, line.Text, authored, detached, string.Empty));
+                    }
+                    else
+                    {
+                        // The reader can take data in code for a comment, so a removal names such a comment and never edits it.
+                        comments.Add(new RouteRemoveRemainingComment(sourcePath, map.Map(link.Span.Start, link.Span.Length), link.RawDestination));
+                    }
+
+                    continue;
+                }
+
                 if (!TargetsRemoved(destination, removed))
                 {
                     if (destination.Target.Kind != SourceLinkTargetKind.External
                         && destination.Finding is { } unrelatedFinding
                         && destination.Target.Resolution is not (SourceLinkTargetResolution.FragmentMissing
-                            or SourceLinkTargetResolution.LineOutOfRange or SourceLinkTargetResolution.SymbolMissing))
+                            or SourceLinkTargetResolution.LineOutOfRange or SourceLinkTargetResolution.SymbolMissing)
+                        && !IsUnaffectedMissing(input.Request.Subject, destination, cancellationToken))
                     {
                         var blocked = unrelatedFinding.Code is SourceLinkDestinationFindingCode.TargetUnsafe
                             or SourceLinkDestinationFindingCode.IdentityCollision;
@@ -131,7 +158,7 @@ internal sealed class RouteRemoveReferenceScanner(
                         sourcePath, referenceCause, map.Map(link.Span.Start, link.Span.Length));
 
                 var (start, text) = ReadLine(read.Value.Text, link.Span);
-                edits.Add(new LineEdit(start, text.Length, text, link, visibleLabel));
+                edits.Add(new LineEdit(start, text.Length, text, authored, link.Span, visibleLabel));
             }
 
             if (edits.Count == 0 && rows.IsEmpty && input.Request.Subject.OutsideRoute is null)
@@ -156,6 +183,7 @@ internal sealed class RouteRemoveReferenceScanner(
                 Expected = edit.Expected,
                 OriginalDestination = link.Link.RawDestination,
                 VisibleLabel = link.VisibleLabel,
+                IsComment = link.Link.IsComment,
             })));
             documents.Add(new RouteRemoveReferenceDocumentPlan
             {
@@ -174,6 +202,7 @@ internal sealed class RouteRemoveReferenceScanner(
                 Detachments = [.. detachments
                     .OrderBy(item => item.SourcePath, StringComparer.Ordinal)
                     .ThenBy(item => item.Location.ByteOffset)],
+                RemainingComments = [.. comments],
                 OccurrenceCount = occurrenceCount,
             },
             boundary: null);
@@ -230,7 +259,8 @@ internal sealed class RouteRemoveReferenceScanner(
                     "One Markdown source could not retain an exact readable absence-proof snapshot.");
             }
 
-            var facts = _markdownParser.Parse(read.Value.Text);
+            var scanned = RouteScannedLinks.Read(_markdownParser, sourcePath, read.Value.Text);
+            var facts = scanned.Facts;
             var map = new Utf8SourceMap(read.Value.Text);
             if (scope.OutsideRoute is not null)
             {
@@ -244,7 +274,7 @@ internal sealed class RouteRemoveReferenceScanner(
                     foreach (var link in facts.Links.Where(link => !IsAuthoredLink(facts, link)
                         || facts.GeneratedRegion.EntriesBlock is null))
                     {
-                        var destination = await ResolveAsync(scope.Request.Workspace, sourceCatalogue, sourcePath, link, cancellationToken).ConfigureAwait(false);
+                        var destination = await ResolveAsync(scope.Request.Workspace, sourceCatalogue, sourcePath, new SourceAuthoredLink(link), cancellationToken).ConfigureAwait(false);
                         if (destination.Target.Kind == SourceLinkTargetKind.Local && destination.Target.Path is { } path && scope.Contains(path))
                             return AbsenceBoundary(RouteRemoveFindingCode.GeneratedRegionUnsafe, CliSemanticStatus.Blocked, sourcePath,
                                 "A required outside Entries row has malformed or uncertain meaning during absence proof.");
@@ -255,14 +285,17 @@ internal sealed class RouteRemoveReferenceScanner(
                     return AbsenceBoundary(RouteRemoveFindingCode.GeneratedRegionUnsafe, CliSemanticStatus.Blocked, sourcePath,
                         "An authored Entries row still selects the exact outside removal boundary.");
             }
-            foreach (var link in facts.Links.Where(link => !ignoredSource && IsAuthoredLink(facts, link)))
+            foreach (var authored in scanned.Links.Where(authored => !ignoredSource && IsAuthoredLink(facts, authored.Link)))
             {
                 occurrenceCount++;
+                // The plan has named every comment that stays, so a comment never disproves the removal.
+                if (authored.IsComment) continue;
+                var link = authored.Link;
                 var destination = await ResolveAsync(
                     scope.Request.Workspace,
                     sourceCatalogue,
                     sourcePath,
-                    link,
+                    authored,
                     cancellationToken).ConfigureAwait(false);
                 if (WorkspaceLinkScope.IgnoresTarget(linkScope, destination.Target.Path)) continue;
                 if (destination.Target.Kind == SourceLinkTargetKind.Local
@@ -291,7 +324,8 @@ internal sealed class RouteRemoveReferenceScanner(
                 if (destination.Target.Kind != SourceLinkTargetKind.External
                     && destination.Finding is { } unrelatedFinding
                     && destination.Target.Resolution is not (SourceLinkTargetResolution.FragmentMissing
-                            or SourceLinkTargetResolution.LineOutOfRange or SourceLinkTargetResolution.SymbolMissing))
+                            or SourceLinkTargetResolution.LineOutOfRange or SourceLinkTargetResolution.SymbolMissing)
+                    && !IsDefinitelyMissing(scope.Request.Workspace, destination, cancellationToken))
                 {
                     var blocked = unrelatedFinding.Code is SourceLinkDestinationFindingCode.TargetUnsafe
                         or SourceLinkDestinationFindingCode.IdentityCollision;
@@ -370,7 +404,7 @@ internal sealed class RouteRemoveReferenceScanner(
     private async ValueTask<SourceLinkDestinationFacts> ResolveAsync(
         RouteRemoveReferenceScanInput input,
         string sourcePath,
-        MarkdownLinkFact link,
+        SourceAuthoredLink link,
         CancellationToken cancellationToken)
         => await ResolveAsync(
             input.Request.Subject.Request.Workspace,
@@ -383,7 +417,7 @@ internal sealed class RouteRemoveReferenceScanner(
         CliWorkspace workspace,
         SourceCatalogue catalogue,
         string sourcePath,
-        MarkdownLinkFact link,
+        SourceAuthoredLink link,
         CancellationToken cancellationToken)
         => await _destinationResolver.ResolveAsync(
             new SourceLinkDestinationInput
@@ -392,6 +426,7 @@ internal sealed class RouteRemoveReferenceScanner(
                 Catalogue = catalogue,
                 SourceCanonicalPath = sourcePath,
                 RawDestination = link.RawDestination,
+                IsComment = link.IsComment,
             },
             cancellationToken).ConfigureAwait(false);
 
@@ -430,6 +465,28 @@ internal sealed class RouteRemoveReferenceScanner(
             && destination.Target.Path is { } path
             && removed.Contains(path);
 
+    // A broken link to a place outside the removed files says nothing about whether the removal is safe.
+    private static bool IsUnaffectedMissing(
+        RouteRemoveResolvedSubject subject,
+        SourceLinkDestinationFacts destination,
+        CancellationToken cancellationToken)
+    {
+        var basePath = subject.SelectedSource.Base.CanonicalPath;
+        var affected = destination.Target.Path is { } path && (subject.Kind == RouteRemoveSubjectKind.Category
+            ? $"{path}/".StartsWith($"{SourceLogicalPath.ReadParent(basePath)}/", StringComparison.OrdinalIgnoreCase)
+            : string.Equals(path, basePath, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(path, SourceOverwritePath.ReadAdjacentPath(basePath), StringComparison.OrdinalIgnoreCase));
+        return !affected && IsDefinitelyMissing(subject.Request.Workspace, destination, cancellationToken);
+    }
+
+    private static bool IsDefinitelyMissing(
+        CliWorkspace workspace,
+        SourceLinkDestinationFacts destination,
+        CancellationToken cancellationToken)
+        => destination.Finding?.Code == SourceLinkDestinationFindingCode.TargetMissing
+            && destination.Target is { Kind: SourceLinkTargetKind.Local, Resolution: SourceLinkTargetResolution.Missing, Path: { } path }
+            && RouteMissingTarget.HasOrdinaryAncestry(workspace.PhysicalRoot, path, cancellationToken);
+
     private static HashSet<string> RemovedPaths(
         RouteRemoveReferencePlanningRequest request,
         RouteRemoveCategoryInventory inventory)
@@ -438,7 +495,7 @@ internal sealed class RouteRemoveReferenceScanner(
                     request.Subject.Request.Workspace.LexicalRoot,
                     item.SourcePath)
                 .Replace(Path.DirectorySeparatorChar, '/'))
-            .ToHashSet(StringComparer.Ordinal);
+            .ToHashSet(PhysicalIdentityTracker.PathComparer);
 
     private static bool IsAuthoredLink(MarkdownDocumentFacts facts, MarkdownLinkFact link)
         => facts.GeneratedRegion.EntriesBlock?.Span is not { } generated
@@ -462,8 +519,8 @@ internal sealed class RouteRemoveReferenceScanner(
                 var expected = group.First().Before;
                 foreach (var edit in ordered)
                 {
-                    var offset = edit.Link.Span.Start - edit.Start;
-                    expected = expected.Remove(offset, edit.Link.Span.Length).Insert(offset, edit.VisibleLabel);
+                    var offset = edit.Replaced.Start - edit.Start;
+                    expected = expected.Remove(offset, edit.Replaced.Length).Insert(offset, edit.VisibleLabel);
                 }
 
                 return new CoalescedLineEdit(
@@ -537,7 +594,8 @@ internal sealed class RouteRemoveReferenceScanner(
         int Start,
         int Length,
         string Before,
-        MarkdownLinkFact Link,
+        SourceAuthoredLink Link,
+        MarkdownTextSpan Replaced,
         string VisibleLabel);
 
     private sealed record CoalescedLineEdit(
@@ -545,5 +603,5 @@ internal sealed class RouteRemoveReferenceScanner(
         int Length,
         string Before,
         string Expected,
-        (MarkdownLinkFact Link, string VisibleLabel)[] Links);
+        (SourceAuthoredLink Link, string VisibleLabel)[] Links);
 }

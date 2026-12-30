@@ -1,6 +1,8 @@
+using System.Text;
 using OpenForge.Cli.Composition.Shared.Git;
 using OpenForge.Cli.Composition.Shared.RouteInspectMatchingFiles;
 using OpenForge.Cli.Core.Commands.Route.Inspect.Models.Result;
+using OpenForge.Cli.Core.Framework.Sources.References.Shared.Comments;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 
 namespace OpenForge.Cli.Composition.Shared.WorkspaceFiles;
@@ -8,8 +10,8 @@ namespace OpenForge.Cli.Composition.Shared.WorkspaceFiles;
 /// <summary>
 /// The one host helper that lists a workspace's files. Git's own list holds tracked files plus untracked files Git
 /// does not ignore, and outside Git the workspace walk applies the .gitignore rules. Route inspect reads it through
-/// its enumerator, and comment discovery and export read that enumerator's result. The shared GitOutput rules read
-/// Git's answer.
+/// its enumerator, and comment discovery and export read that enumerator's result. A command that only needs the files
+/// with comment links lets Git find them. The shared GitOutput rules read Git's answer.
 /// </summary>
 internal static class WorkspaceFileList
 {
@@ -18,6 +20,38 @@ internal static class WorkspaceFileList
     {
         var files = await new RouteInspectGitFileEnumerator().EnumerateAsync(workspaceRoot, cancellationToken).ConfigureAwait(false);
         return files.Failure is null ? files.Paths : null;
+    }
+
+    // Move, remove, uninstall and export: only the files that can hold a comment link. Git finds the marked tracked files
+    // much faster than opening every file here would. It reads them as text whatever their attributes say, and an ignore
+    // rule doesn't hide a tracked file. Any untracked file can hold one, and so can every file when Git has no answer.
+    internal static ValueTask<IReadOnlyList<string>?> ReadMarkedAsync(string workspaceRoot, CancellationToken cancellationToken)
+        => ReadMarkedAsync(new GitProcessRunner("git"), workspaceRoot, cancellationToken);
+
+    internal static async ValueTask<IReadOnlyList<string>?> ReadMarkedAsync(GitProcessRunner git, string workspaceRoot, CancellationToken cancellationToken)
+    {
+        string[] markers = [.. SourceCommentLinkReader.Markers.SelectMany(marker => new[] { "-e", marker })];
+        // Without a match git grep exits with 1.
+        var tracked = await RunAsync(lastSuccess: 1,
+            ["-c", "grep.fullName=false", "grep", "--no-recurse-submodules", "--no-color", "-a", "-l", "-z", "-F", .. markers, "--", "."]).ConfigureAwait(false);
+        var untracked = tracked is null ? null
+            : await RunAsync(lastSuccess: 0, ["ls-files", "--others", "--exclude-standard", "-z", "--", "."]).ConfigureAwait(false);
+        return untracked is null ? await ReadAsync(workspaceRoot, cancellationToken).ConfigureAwait(false) : [.. tracked!, .. untracked];
+
+        async Task<IReadOnlyList<string>?> RunAsync(int lastSuccess, string[] arguments)
+        {
+            try
+            {
+                var run = await new GitInvocationDeadline().RunAsync(token => git.RunAsync(workspaceRoot, arguments, token), cancellationToken).ConfigureAwait(false);
+                return run is { } files && files.ExitCode >= 0 && files.ExitCode <= lastSuccess && string.IsNullOrWhiteSpace(files.Error)
+                    ? GitOutput.ReadNulEntries(files.Output) : null;
+            }
+            catch (Exception exception) when (!cancellationToken.IsCancellationRequested
+                && exception is OperationCanceledException or DecoderFallbackException or IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
     }
 
     // Export: the same list, except that a Git work tree needs Git's own list. The walk misses Git's exclude files, so

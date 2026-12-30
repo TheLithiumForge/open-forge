@@ -863,7 +863,7 @@
     },
     {
       "code": "route-move.reference-coverage-incomplete",
-      "forms": ["Some files could not be scanned for links to <path>, so the move was not planned."]
+      "forms": ["<file> could not be checked for links, so the move was not planned."]
     },
     {
       "code": "route-remove.invalid-source",
@@ -891,7 +891,7 @@
     },
     {
       "code": "route-remove.reference-coverage-incomplete",
-      "forms": ["Some files could not be scanned for links to <path>, so the removal was not planned."]
+      "forms": ["<file> could not be checked for links, so the removal was not planned."]
     },
     {
       "code": "route-update.invalid-patch",

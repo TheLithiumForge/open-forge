@@ -157,9 +157,10 @@ internal sealed record RouteMarkdownCatalogue
         IgnoredPathCount = ignoredPathCount;
         Coverage = coverage;
         SelectedPaths = selectedPaths
-            .Select(path => SourceWorkspaceRelativePath.ValidateMarkdown(
+            .Select(path => SourceWorkspaceRelativePath.Validate(
                 path,
-                nameof(selectedPaths)))
+                nameof(selectedPaths),
+                allowWorkspaceRoot: false))
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal)
             .ToImmutableArray();
@@ -179,6 +180,7 @@ internal sealed record RouteMarkdownCatalogue
 
     internal int IgnoredPathCount { get; }
 
+    // Every Markdown document, and every other file that holds a comment link.
     internal ImmutableArray<string> SelectedPaths { get; }
 
     internal ImmutableArray<RouteMarkdownCatalogueFinding> Findings { get; }

@@ -9,7 +9,7 @@
     "selectedBy": "explicit-workspace"
   },
   "summary": {
-    "headline": "guidance/old guide could not be moved: Some files could not be scanned for links to invalid.md, so the move was not planned. Nothing was changed.",
+    "headline": "guidance/old guide could not be moved: invalid.md could not be checked for links, so the move was not planned. Nothing was changed.",
     "kind": "incomplete"
   },
   "findings": [
@@ -17,7 +17,7 @@
       "severity": "warning",
       "code": "route-move.reference-coverage-incomplete",
       "title": "Reference scan is incomplete",
-      "message": "Some files could not be scanned for links to invalid.md, so the move was not planned.",
+      "message": "invalid.md could not be checked for links, so the move was not planned.",
       "subject": {
         "kind": "file",
         "path": "invalid.md",

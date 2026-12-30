@@ -42,11 +42,6 @@ internal static class DoctorMaintenanceText
         => string.IsNullOrWhiteSpace(cause) ? $"{path} has invalid frontmatter." : $"{path} has invalid frontmatter. {cause}";
     internal static string FixFrontmatter(string path, string command)
         => $"Fix the frontmatter in {path}, then run {command}.";
-    internal static string EditLink(string path, int? line, int? column)
-    {
-        if (line is { } number) return $"Update or remove this link in {path} at line {number}, column {column}.";
-        return $"Update or remove this link in {path}.";
-    }
     internal static string OldNavigation(string path)
         => $"{path} looks like this folder's old navigation file.";
     internal static string KeepOldRules(string path, string canonicalName, string command)

@@ -93,10 +93,10 @@ internal static class RouteRemoveReportSelector
             rows.Add(group.Summary);
             foreach (var detachment in group.Detachments)
             {
-                details.Add($"  {detachment.SourcePath}:{Location(detachment)}");
+                rows.Add($"  {detachment.SourcePath}:{Location(detachment)}");
                 if (detail >= CliDetail.Standard)
                 {
-                    details.Add($"  {LinkText(detachment)}");
+                    rows.Add($"  {LinkText(detachment)}");
                 }
             }
         }
@@ -346,6 +346,8 @@ internal static class RouteRemoveReportSelector
                 => finding.LocationView is { } location
                     ? RouteRemoveWording.ReferenceUnsafe(path, location.Line, location.Column, finding.Cause)
                     : CliFindingWording.CauseSentence(finding.Cause),
+            RouteRemoveFindingCode.CommentRemains
+                => global::OpenForge.Cli.OutputText.Route.Remove.RouteRemovePhrases.CommentRemains(finding.Cause),
             RouteRemoveFindingCode.GeneratedRegionUnsafe
                 => CliFindingWording.GeneratedRegionUnsafe(path, TrimSentence(finding.Cause)),
             RouteRemoveFindingCode.WorkspaceLockUnavailable
@@ -357,7 +359,8 @@ internal static class RouteRemoveReportSelector
             RouteRemoveFindingCode.CategoryInventoryIncomplete
                 => global::OpenForge.Cli.OutputText.Route.Remove.RouteRemovePhrases.FormatSomeFilesUnderCouldNotBeListedSoTheRemovalWasNotPlanned($"{CategoryFolder(path)}"),
             RouteRemoveFindingCode.ReferenceCoverageIncomplete
-                => global::OpenForge.Cli.OutputText.Route.Remove.RouteRemovePhrases.FormatSomeFilesCouldNotBeScannedForLinksToSoTheRemovalWasNotPlanned($"{result.Source.Path ?? path}"),
+                => global::OpenForge.Cli.OutputText.Route.Remove.RouteRemovePhrases.FileCouldNotBeCheckedForLinks(finding.LocationView is { } linkLocation
+                    ? $"{path}:{linkLocation.Line}:{linkLocation.Column}" : path),
             RouteRemoveFindingCode.ProjectionIncomplete
                 => CliFindingWording.ProjectionUnavailable(path, TrimSentence(finding.Cause)),
             RouteRemoveFindingCode.RecoveryUnavailable
@@ -436,6 +439,8 @@ internal static class RouteRemoveReportSelector
                 => new CliNextAction("open-forge doctor", RouteRemoveWording.DoctorReason()),
             RouteRemoveFindingCode.OwnershipClaimed
                 => OwnershipAction(result, finding),
+            RouteRemoveFindingCode.CommentRemains
+                => CommentAction(finding),
             RouteRemoveFindingCode.OverwriteAmbiguous
                 or RouteRemoveFindingCode.ReferenceUnsafe
                 => ManualAction(),
@@ -447,6 +452,13 @@ internal static class RouteRemoveReportSelector
                 => new CliNextAction(result.RequestCommand ?? "open-forge route remove --help", RouteRemoveWording.DebugReason()),
             _ => null,
         };
+
+    private static CliNextAction? CommentAction(RouteRemoveFinding finding)
+    {
+        if (finding is not { Target: { } path, LocationView: { } location }) return null;
+        var text = global::OpenForge.Cli.OutputText.Shared.SharedPhrases.UpdateOrRemoveLink(path, location.Line, location.Column);
+        return new CliNextAction(text, text) { Kind = CliNextActionKind.Sentence };
+    }
 
     private static CliNextAction? Next(RouteRemoveResult result)
     {
@@ -588,29 +600,27 @@ internal static class RouteRemoveReportSelector
             _ => throw new ArgumentOutOfRangeException(nameof(effect), effect.Outcome, "The Route Remove effect outcome is not defined."),
         };
 
+    // One line for the links that were detached and one for those that weren't, however many files hold them.
     private static IEnumerable<DetachmentGroup> DetachmentGroups(RouteRemoveResult result)
     {
-        foreach (var group in result.References.Detachments.GroupBy(
-                     detachment => detachment.SourcePath,
-                     StringComparer.Ordinal))
-        {
-            var effect = result.Effects.FirstOrDefault(candidate =>
-                candidate.Kind == RouteRemoveEffectKind.ReferenceSource
-                && candidate.Path == group.Key);
-            var planned = result.Mode == RouteRemoveMode.DryRun
-                || effect?.Outcome == RouteRemoveEffectOutcome.Planned;
-            yield return new DetachmentGroup(
-                planned
-                    ? RouteRemoveWording.WouldDetachLinks(group.Count())
-                    : RouteRemoveWording.DetachedLinks(group.Count()),
-                group.OrderBy(detachment => detachment.LocationView.ByteOffset));
-        }
+        var written = result.Effects
+            .Where(effect => result.Mode == RouteRemoveMode.Apply
+                && effect is { Kind: RouteRemoveEffectKind.ReferenceSource, Outcome: RouteRemoveEffectOutcome.Verified })
+            .Select(effect => effect.Path)
+            .ToHashSet(StringComparer.Ordinal);
+        return result.References.Detachments
+            .GroupBy(detachment => written.Contains(detachment.SourcePath))
+            .Select(group => new DetachmentGroup(
+                group.Key ? RouteRemoveWording.DetachedLinks(group.Count()) : RouteRemoveWording.WouldDetachLinks(group.Count()),
+                group));
     }
 
     private static string LinkText(RouteRemoveReferenceDetachment detachment)
-        => RouteRemoveWording.LinkText(
-            $"[{detachment.VisibleLabel}]({detachment.OriginalDestination})",
-            detachment.VisibleLabel);
+        => detachment.IsComment
+            ? RouteRemoveWording.LinkText(detachment.Before.Trim(), detachment.Expected.Trim())
+            : RouteRemoveWording.LinkText(
+                $"[{detachment.VisibleLabel}]({detachment.OriginalDestination})",
+                detachment.VisibleLabel);
 
     private static string Location(RouteRemoveReferenceDetachment detachment)
         => string.Create(

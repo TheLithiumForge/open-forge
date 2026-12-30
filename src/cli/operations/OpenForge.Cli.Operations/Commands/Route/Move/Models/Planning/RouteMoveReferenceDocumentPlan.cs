@@ -13,7 +13,10 @@ internal sealed record RouteMoveReferenceDocument
 {
     public required string Text { get; init; }
 
+    // Empty for a file that isn't Markdown. Such a file is only read for its comment links.
     public required MarkdownDocumentFacts Facts { get; init; }
+
+    public required IReadOnlyList<SourceAuthoredLink> Links { get; init; }
 
     public required FileStateSnapshot Snapshot { get; init; }
 }
@@ -31,6 +34,8 @@ internal sealed record RouteMoveReferenceReplacement
     public required string NewTarget { get; init; }
 
     public SourceLayerKind? Layer { get; init; }
+
+    public bool IsComment { get; init; }
 }
 
 internal sealed record RouteMoveReferenceTargetMove
@@ -66,6 +71,8 @@ internal sealed record RouteMoveReferenceDocumentPlan
     public ImmutableArray<RouteMoveReferenceMeaning> Meanings { get; init; } = [];
 
     public ImmutableArray<string> IgnoredDestinations { get; init; } = [];
+
+    internal bool RewritesOnlyComments => !Edits.IsEmpty && Edits.All(edit => edit.IsComment);
 }
 
 internal sealed record RouteMoveReferenceMeaning
@@ -88,6 +95,8 @@ internal sealed record RouteMoveReferenceDocumentEdit
     public required string Before { get; init; }
 
     public required string Expected { get; init; }
+
+    public bool IsComment { get; init; }
 }
 
 internal sealed record RouteMoveReferenceDocumentInspection

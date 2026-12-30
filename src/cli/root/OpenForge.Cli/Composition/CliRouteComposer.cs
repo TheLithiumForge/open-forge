@@ -1,6 +1,7 @@
 using OpenForge.Cli.Composition.Shared.RouteReferences;
 using OpenForge.Cli.Composition.Models;
 using OpenForge.Cli.Composition.Shared.RouteInspectMatchingFiles;
+using OpenForge.Cli.Composition.Shared.WorkspaceFiles;
 using OpenForge.Cli.Core.Commands.Route;
 using OpenForge.Cli.Core.Commands.Route.Create;
 using OpenForge.Cli.Core.Commands.Route.Include;
@@ -171,7 +172,8 @@ internal static class CliRouteComposer
                 Operation = RouteMoveOperationFactory.Create(
                     lockStoreRoot,
                     RouteMoveSourceSelectionPrompt.Create(prompts),
-                    new RouteGitIgnoredPathEnumerator().EnumerateAsync),
+                    new RouteGitIgnoredPathEnumerator().EnumerateAsync,
+                    WorkspaceFileList.ReadMarkedAsync),
             }), RouteMovePresentation.Rendering);
 
     private static ICliCommandBinding BuildRemove(
@@ -188,6 +190,7 @@ internal static class CliRouteComposer
                     lockStoreRoot,
                     RouteRemoveSourceSelectionPrompt.Create(prompts),
                     RouteRemoveConfirmationPrompt.Create(prompts),
-                    new RouteGitIgnoredPathEnumerator().EnumerateAsync),
+                    new RouteGitIgnoredPathEnumerator().EnumerateAsync,
+                    WorkspaceFileList.ReadMarkedAsync),
             }), RouteRemovePresentation.Rendering);
 }

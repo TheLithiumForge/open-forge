@@ -2,12 +2,14 @@ using System.Text;
 using OpenForge.Cli.Core.Commands.Route.Shared.Models.References;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths.Models;
+using OpenForge.Cli.Core.Framework.Sources.Models.References;
 
 namespace OpenForge.Cli.Core.Commands.Route.Shared.References;
 
 internal sealed partial class RouteMarkdownCatalogueReader(
     PhysicalPathResolver physicalPathResolver,
-    RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator = null)
+    RouteMarkdownIgnoredPathEnumerator? ignoredPathEnumerator = null,
+    SourceCommentFileListRead? listCommentFiles = null)
 {
     private static readonly UTF8Encoding StrictUtf8 = new(
         encoderShouldEmitUTF8Identifier: false,
@@ -30,17 +32,22 @@ internal sealed partial class RouteMarkdownCatalogueReader(
             return state.Form(interrupted: false);
         }
 
-        if (ignoredPathEnumerator is not null)
+        try
         {
-            try
+            if (ignoredPathEnumerator is not null)
             {
                 state.SetGitIgnoredPaths(await ignoredPathEnumerator(
                     request.Workspace.LexicalRoot, cancellationToken).ConfigureAwait(false) ?? []);
             }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+
+            if (listCommentFiles is not null)
             {
-                return state.Form(interrupted: true);
+                state.SetCommentFiles(await listCommentFiles(request.Workspace.LexicalRoot, cancellationToken).ConfigureAwait(false));
             }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return state.Form(interrupted: true);
         }
 
         foreach (var includedRoot in request.IncludedRoots)

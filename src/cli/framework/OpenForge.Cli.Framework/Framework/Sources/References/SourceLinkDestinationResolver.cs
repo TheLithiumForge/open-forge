@@ -590,7 +590,8 @@ internal sealed class SourceLinkDestinationResolver
             : SourceLocalDestination.Unresolved;
     }
 
-    private static string ReadCommentRelativeDestination(string sourceCanonicalPath, string raw)
+    // The path of a comment link as a path beside its file, the way a Markdown link is written.
+    internal static string ReadCommentRelativeDestination(string sourceCanonicalPath, string raw)
     {
         if (raw.StartsWith("./", StringComparison.Ordinal) || raw.StartsWith("../", StringComparison.Ordinal))
         {

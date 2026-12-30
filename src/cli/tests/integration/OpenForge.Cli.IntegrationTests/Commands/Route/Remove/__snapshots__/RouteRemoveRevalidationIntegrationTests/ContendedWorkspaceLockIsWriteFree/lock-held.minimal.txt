@@ -4,6 +4,6 @@ Workspace: <workspace>
   .agents/guidance/old guide.overwrite.md  not started
   .agents/guidance/_guidance.md  not started
   Did not record persistent route removal for file .agents/guidance/old guide.md, file .agents/guidance/old guide.overwrite.md in .agents/open-forge.json.
-  Detached 1 link that pointed at it; the link text was kept:
+  Would detach 1 link that pointed at it; the link text would be kept:
     README.md:1:8
 Next: open-forge route remove 'guidance/old guide' --automatic --detail minimal

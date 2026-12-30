@@ -65,7 +65,7 @@ public sealed class RouteRemoveDefinitionsAndBindingContractTests
 
         Assert.Equal(values, RouteRemoveDefinitions.FindingCodes);
         Assert.Equal(values.Length, RouteRemoveDefinitions.FindingCodes.Distinct().Count());
-        Assert.Equal(33, values.Length);
+        Assert.Equal(34, values.Length);
     }
 
     [Trait("Boundary", "Input")]

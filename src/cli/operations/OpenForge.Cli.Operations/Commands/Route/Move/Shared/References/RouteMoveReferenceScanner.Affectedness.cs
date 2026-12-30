@@ -1,7 +1,6 @@
 using OpenForge.Cli.Core.Commands.Route.Move.Models.Planning;
 using OpenForge.Cli.Core.Commands.Route.Move.Models.Result;
-using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
-using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths.Models;
+using OpenForge.Cli.Core.Commands.Route.Shared.References;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.References;
 
@@ -30,7 +29,7 @@ internal sealed partial class RouteMoveReferenceScanner
             return false;
         }
 
-        return HasProvenOrdinaryAncestry(
+        return RouteMissingTarget.HasOrdinaryAncestry(
             input.Request.Destination.Inventory.Subject.Request.Workspace.PhysicalRoot,
             targetPath,
             cancellationToken);
@@ -100,63 +99,4 @@ internal sealed partial class RouteMoveReferenceScanner
 
     private static bool IsSameCoordinate(string targetPath, string coordinate)
         => string.Equals(targetPath, coordinate, StringComparison.OrdinalIgnoreCase);
-
-    private static bool HasProvenOrdinaryAncestry(
-        string physicalRoot,
-        string targetPath,
-        CancellationToken cancellationToken)
-    {
-        if (!IsCanonicalWorkspacePath(targetPath))
-        {
-            return false;
-        }
-
-        try
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var current = physicalRoot;
-            if (!IsOrdinaryDirectory(LinkTargetReader.Read(current)))
-            {
-                return false;
-            }
-
-            foreach (var segment in targetPath.Split('/', StringSplitOptions.None))
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                current = Path.Combine(current, segment);
-                var component = LinkTargetReader.Read(current);
-                if (component.State == PathComponentState.Missing)
-                {
-                    return true;
-                }
-
-                if (!IsOrdinaryDirectory(component))
-                {
-                    return false;
-                }
-            }
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception)
-        {
-            return false;
-        }
-
-        return false;
-    }
-
-    private static bool IsCanonicalWorkspacePath(string path)
-        => !string.IsNullOrEmpty(path)
-            && path != "."
-            && path.Split('/', StringSplitOptions.None)
-                .All(SourceLogicalPath.IsCanonicalSegment);
-
-    private static bool IsOrdinaryDirectory(PathComponent component)
-        => component.State == PathComponentState.Ordinary
-            && component.Attributes is { } attributes
-            && (attributes & FileAttributes.Directory) != 0
-            && (attributes & (FileAttributes.ReparsePoint | FileAttributes.Device)) == 0;
 }

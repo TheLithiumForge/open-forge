@@ -18,11 +18,17 @@ internal sealed partial class RouteMarkdownCatalogueReader
         private readonly List<RouteMarkdownCatalogueFinding> _findings = [];
         private readonly HashSet<string> _ignoredPaths = new(PhysicalIdentityTracker.PathComparer);
         private readonly HashSet<string> _gitIgnoredPaths = new(PhysicalIdentityTracker.PathComparer);
+        private HashSet<string>? _commentFiles;
         private bool _interrupted;
 
         internal RouteMarkdownCatalogueRequest Request { get; } = request;
 
         internal void SetGitIgnoredPaths(IEnumerable<string> paths) => _gitIgnoredPaths.UnionWith(paths);
+
+        internal void SetCommentFiles(IEnumerable<string>? paths) => _commentFiles = paths?.ToHashSet(PhysicalIdentityTracker.PathComparer);
+
+        // Without a list, any file can hold a comment link.
+        internal bool CanHoldCommentLink(string path) => _commentFiles?.Contains(path) ?? true;
 
         internal bool HasBlockedFinding => _findings.Any(finding => finding.Code is
             RouteMarkdownCatalogueFindingCode.IncludedRootUnsafe

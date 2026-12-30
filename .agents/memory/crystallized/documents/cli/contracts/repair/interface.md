@@ -76,7 +76,8 @@ A folder fragment uses
 `Remove the heading fragment from this link in <source-path> at line <line>, column <column>.`
 When only these manual folder findings remain, Next names that same edit instead
 of suggesting target selection or another Repair invocation. Protected containing
-sources retain their managing Update or protected-content advice.
+sources retain their managing Update or protected-content advice. A link to a file
+that the settings record as removed is an ordinary broken link.
 
 Task 79 adds uniquely identified manual renames and moves to the automatic catalogue.
 The same flags and confirmation modes apply.

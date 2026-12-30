@@ -1,3 +1,4 @@
+using OpenForge.Cli.Composition.Shared.Git;
 using OpenForge.Cli.Composition.Shared.WorkspaceFiles;
 using OpenForge.Cli.Core.Commands.References;
 using OpenForge.Cli.Core.Framework.Libraries.Shared.GitIgnore;
@@ -118,6 +119,36 @@ public sealed class CommentLinkIntegrationTests
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
         Assert.Equal(CodePath, Assert.Single(result.Incoming?.Occurrences ?? []).Source.Path);
+    }
+
+    [Fact(DisplayName = "The list for moving and removing holds every tracked file with a comment link and every untracked file Git shows")]
+    public async Task MarkedFiles()
+    {
+        using var repository = new RenameEvidenceGitWorkspace();
+        await repository.InitializeAsync(unborn: true);
+        var comment = $"// {SourceCommentLinkReader.OpenForgeSnakeMarker} {GuidePath} explains this choice\n";
+        const string plain = "src/Plain.cs";
+        const string binaryByRule = "src/generated.cs";
+        const string trackedButIgnored = "ignored/kept.cs";
+        const string untracked = "src/new file.cs";
+        repository.Write(".gitattributes", $"{binaryByRule} -diff\n");
+        repository.Write(LibraryGitIgnoreSection.Path, "ignored/\n");
+        foreach (var path in new[] { CodePath, binaryByRule, trackedButIgnored, "ignored/skipped.cs" }) repository.Write(path, comment);
+        repository.Write(plain, "class Plain {}\n");
+        await repository.GitAsync("add", ".gitattributes", LibraryGitIgnoreSection.Path, "src");
+        await repository.GitAsync("add", "--force", trackedButIgnored);
+        await repository.GitAsync("config", "color.ui", "always");
+        repository.Write(untracked, "class New {}\n");
+
+        var marked = await ReadAsync(new GitProcessRunner("git", repository.Configure));
+        // Without an answer from Git, every file it lists can hold one.
+        var all = await ReadAsync(new GitProcessRunner(repository.PathFor("missing-git")));
+
+        Assert.Equal(new[] { CodePath, binaryByRule, trackedButIgnored, untracked }.Order(StringComparer.Ordinal), marked);
+        Assert.Contains(plain, all);
+
+        async Task<string[]> ReadAsync(GitProcessRunner git)
+            => [.. (await WorkspaceFileList.ReadMarkedAsync(git, repository.Root, TestContext.Current.CancellationToken) ?? []).Order(StringComparer.Ordinal)];
     }
 
     [Fact(DisplayName = "A file with merge conflicts is searched once")]

@@ -17,8 +17,8 @@ internal static class SourceCommentLinkReader
     internal const string HtmlClose = "-->";
     private const string BlockOpen = "/*";
     private const string BlockClose = "*/";
-    private static readonly string[] Markers = [OpenForgeMarker, OpenForgePascalMarker, OpenForgeCamelMarker, OpenForgeSnakeMarker, RuneMarker];
-    private static readonly SearchValues<string> MarkerSearch = SearchValues.Create(Markers, StringComparison.Ordinal);
+    internal static readonly IReadOnlyList<string> Markers = [OpenForgeMarker, OpenForgePascalMarker, OpenForgeCamelMarker, OpenForgeSnakeMarker, RuneMarker];
+    private static readonly SearchValues<string> MarkerSearch = SearchValues.Create([.. Markers], StringComparison.Ordinal);
 
     // A quick look before parsing. Only Read decides whether a mention is a comment link.
     internal static bool MentionsMarker(string source) => source.AsSpan().ContainsAny(MarkerSearch);

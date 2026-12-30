@@ -456,7 +456,7 @@ internal static class RouteMoveReportSelector
             RouteMoveFindingCode.InspectionIncomplete => CliFindingWording.InspectionIncomplete(target),
             RouteMoveFindingCode.CategoryInventoryIncomplete => RouteMoveWording.CategoryInventoryIncomplete(
                 ParentFolder(target)),
-            RouteMoveFindingCode.ReferenceCoverageIncomplete => RouteMoveWording.ReferenceCoverageIncomplete(target),
+            RouteMoveFindingCode.ReferenceCoverageIncomplete => RouteMoveWording.FileCouldNotBeCheckedForLinks(target),
             RouteMoveFindingCode.ProjectionIncomplete => CliFindingWording.ProjectionUnavailable(
                 target,
                 global::OpenForge.Cli.OutputText.Route.Move.RouteMoveText.LabelChildMetadataCouldNotBeRead()),

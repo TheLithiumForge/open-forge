@@ -105,7 +105,7 @@ internal static class RouteRemoveWording
     internal static string WouldDetachLinks(int count)
         => global::OpenForge.Cli.OutputText.Route.Remove.RouteRemovePhrases.FormatWouldDetachThatPointedAtItTheLinkTextWouldBeKept(string.Create(global::System.Globalization.CultureInfo.InvariantCulture, $"{count}"), string.Create(global::System.Globalization.CultureInfo.InvariantCulture, $"{CliText.Plural(count, "link")}"));
 
-    internal static string LinkText(string before, string after) => $"{before} -> {after}";
+    internal static string LinkText(string before, string after) => after.Length == 0 ? before : $"{before} -> {after}";
 
     internal static string Recovery(int count, string path)
         => count == 1
@@ -181,6 +181,7 @@ internal static class RouteRemoveWording
         RouteRemoveFindingCode.OwnershipUnavailable => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleOwnershipRecordIsUnavailable(),
         RouteRemoveFindingCode.SettingsUnavailable => global::OpenForge.Cli.OutputText.Route.Remove.RouteRemoveText.TitleRemovalSettingsAreUnavailable(),
         RouteRemoveFindingCode.ProtectedTarget => global::OpenForge.Cli.OutputText.Route.Remove.RouteRemoveText.TitleRouteTargetIsProtected(),
+        RouteRemoveFindingCode.CommentRemains => global::OpenForge.Cli.OutputText.Route.Remove.RouteRemoveText.TitleCommentRemains(),
         RouteRemoveFindingCode.OwnershipClaimed => global::OpenForge.Cli.OutputText.Route.Shared.RouteSharedText.TitleSourceIsManaged(),
         RouteRemoveFindingCode.ReferenceUnsafe => global::OpenForge.Cli.OutputText.Route.Remove.RouteRemoveText.TitleLinkCannotBeDetachedSafely(),
         RouteRemoveFindingCode.GeneratedRegionUnsafe => global::OpenForge.Cli.OutputText.Shared.SharedText.TitleEntriesSectionIsUnsafe(),

@@ -5,6 +5,7 @@ using OpenForge.Cli.Core.Commands.Route.Remove.Models.Request;
 using OpenForge.Cli.Core.Commands.Route.Remove.Models.Result;
 using OpenForge.Cli.Core.Framework.Mutation.Models.Filesystem.Files;
 using OpenForge.Cli.Core.Framework.Settings;
+using OpenForge.Cli.Core.Shell.Definitions;
 
 namespace OpenForge.Cli.Core.Commands.Route.Remove.Shared.Planning;
 
@@ -51,6 +52,8 @@ internal static class RouteRemovePlanProjector
             },
             Ownership = RouteRemoveOwnershipProjector.Project(input.Ownership, input.Subject),
             References = input.References.References,
+            Findings = [.. input.References.References.RemainingComments.Select(comment => new RouteRemoveFinding(
+                RouteRemoveFindingCode.CommentRemains, CliSemanticStatus.Attention, comment.SourcePath, comment.Destination, comment.Location))],
             GeneratedNavigation = input.Navigation.GeneratedNavigation,
             Plan = new RouteRemovePlanFacts
             {

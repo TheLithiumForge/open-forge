@@ -115,6 +115,7 @@ internal sealed partial class RouteMoveEffectApplication
                 return FileExpectationValidationResult.Blocked(expectation, "An outside effect's settings or ownership observation changed.");
             }
             if (path != WorkspaceSettingsDefinitions.RelativePath
+                && !plan.Projection.References.Documents.Any(document => document.SourcePath == path && document.RewritesOnlyComments)
                 && (!RouteMoveMaintenanceBoundaryInspector.SameBoundary(subject.Catalogue.Layout, subject.SelectedSource.Base.CanonicalPath, path)
                     || RouteMoveMaintenanceBoundaryInspector.ReadPathProblem(plan.LayoutRead, path, true) is not null))
                 return FileExpectationValidationResult.Blocked(expectation, "The outside effect no longer retains its selected physical boundary.");

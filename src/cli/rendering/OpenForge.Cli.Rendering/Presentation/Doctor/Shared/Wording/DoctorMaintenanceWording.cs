@@ -53,10 +53,10 @@ internal static class DoctorMaintenanceWording
         var sentence = advice.Condition switch
         {
             DoctorMaintenanceCondition.OutsideFolders => DoctorMaintenanceText.MoveIntoRoute(path, advice.GuidanceDirectory, advice.LoaderPath),
-            DoctorMaintenanceCondition.NoCandidate => DoctorMaintenanceText.EditLink(path, finding.Subject.LocationView?.Line, finding.Subject.LocationView?.Column),
+            DoctorMaintenanceCondition.NoCandidate => global::OpenForge.Cli.OutputText.Shared.SharedPhrases.UpdateOrRemoveLink(path, finding.Subject.LocationView?.Line, finding.Subject.LocationView?.Column),
             DoctorMaintenanceCondition.MalformedFrontmatter => DoctorMaintenanceText.FixFrontmatter(path, advice.IndexCommand ?? "open-forge index"),
             DoctorMaintenanceCondition.OldNavigation => OldRulesAction(path, advice),
-            DoctorMaintenanceCondition.ProtectedReference => DoctorMaintenanceText.EditLink(path, finding.Subject.LocationView?.Line, finding.Subject.LocationView?.Column),
+            DoctorMaintenanceCondition.ProtectedReference => global::OpenForge.Cli.OutputText.Shared.SharedPhrases.UpdateOrRemoveLink(path, finding.Subject.LocationView?.Line, finding.Subject.LocationView?.Column),
             _ => message,
         };
         return [new(sentence, sentence) { Kind = CliNextActionKind.Sentence }];

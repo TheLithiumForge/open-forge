@@ -39,7 +39,8 @@ internal static class DoctorReferenceProtectionFindingFactory
         var sourceAllowed = reference.IsComment ? ReferenceProtectionReader.AllowsAuthoredFile(reference.SourcePath, policy)
             : ReferenceProtectionReader.Allows(reference.SourcePath, policy);
         if (!sourceAllowed) return reference.SourcePath;
-        if (!reference.Facts.IsFolder && reference.Facts.Target.Path is { } target && !ReferenceProtectionReader.AllowsAuthoredFile(target, policy)) return target;
+        if (!reference.Facts.IsFolder && reference.Facts.Target.Path is { } target && !ReferenceProtectionReader.AllowsAuthoredFile(target, policy)
+            && !ReferenceProtectionReader.IsRemoved(reference.Facts.Target, policy)) return target;
         return null;
     }
 }

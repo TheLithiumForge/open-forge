@@ -19,6 +19,7 @@ using OpenForge.Cli.Core.Framework.Workspace.Models;
 using OpenForge.Cli.Core.Commands.Doctor.Models.Observation;
 using OpenForge.Cli.Core.Framework.Sources.Shared.Acquisition;
 using OpenForge.Cli.Core.Framework.Sources.Operational.Shared.RenameEvidence;
+using OpenForge.Cli.Core.Commands.Shared.ReferenceMaintenance;
 using OpenForge.Cli.Core.Commands.Shared.RoutedMaintenance.Metadata.Models;
 
 namespace OpenForge.Cli.Core.Commands.Repair.Shared.Diagnosis;
@@ -94,7 +95,8 @@ internal sealed class RepairCatalogueReader(PhysicalPathResolver physicalPathRes
             }
             if (reference.Facts.IsFolder || !snapshots.TryGetValue(reference.SourcePath, out var snapshot)) return;
             var referenceView = view with { Candidates = candidatesByOccurrence[(reference.SourcePath, reference.Destination)].ToArray() };
-            if (reference.Facts.Target.Path is { } originalTarget && !RepairProtectionReader.Allows(originalTarget, policy))
+            if (reference.Facts.Target.Path is { } originalTarget && !RepairProtectionReader.Allows(originalTarget, policy)
+                && !ReferenceProtectionReader.IsRemoved(reference.Facts.Target, policy))
             {
                 if (RepairRemainingFindingReader.Read([reference]).Any())
                     proposalFindings[index] = RepairProtectionReader.Finding(reference.SourcePath, reference.DestinationLocation, originalTarget, policy);

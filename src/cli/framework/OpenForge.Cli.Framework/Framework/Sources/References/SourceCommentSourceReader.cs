@@ -1,3 +1,4 @@
+using System.Text;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Filesystem.TypedReads.Models;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths.Models;
@@ -17,6 +18,7 @@ internal static class SourceCommentSourceReader
     internal const int MaximumMegabytes = 5;
     private const long MaximumBytes = MaximumMegabytes * 1024L * 1024L;
     private const int BinaryProbeBytes = 8000;
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
     internal static async ValueTask<SourceCommentScan> ReadAsync(SourceReadSession session, CancellationToken token,
         IReadOnlyDictionary<string, string>? retainedText = null, SourceCommentFileListRead? listFiles = null)
@@ -69,6 +71,21 @@ internal static class SourceCommentSourceReader
         }
         return new SourceCommentScan(sources.OrderBy(source => source.Base.CanonicalPath, StringComparer.Ordinal).ToArray(), documents, complete)
         { TextFiles = textFiles, SkippedFiles = skippedFiles };
+    }
+
+    // The comment links of one file that isn't Markdown. A file that can't be searched has none.
+    internal static async ValueTask<IReadOnlyList<SourceAuthoredLink>> ReadFileAsync(string path, string physicalPath, CancellationToken token)
+    {
+        try
+        {
+            if (IsLargerThanLimit(physicalPath)) return [];
+            var text = StrictUtf8.GetString(await File.ReadAllBytesAsync(physicalPath, token).ConfigureAwait(false));
+            return text.Contains('\0') || !SourceCommentDiscoveryPolicy.Allows(text) ? [] : SourceCommentLinkReader.Read(path, text);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or DecoderFallbackException)
+        {
+            return [];
+        }
     }
 
     // A file deleted from disk, one outside the workspace, the CLI's runtime folder and text in another encoding hold no

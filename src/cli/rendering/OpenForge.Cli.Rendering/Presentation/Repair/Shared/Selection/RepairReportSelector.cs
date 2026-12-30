@@ -402,7 +402,7 @@ internal static class RepairReportSelector
                     : assessment;
                 rows.Add(new RepairDataTextRow(location, wording));
                 if (proposal is { IsGuided: false, MissingPath: not null, RenameEvidenceTimedOut: false })
-                    rows.Add(new("", global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.ManualEdit(proposal.SourceCanonicalPath, proposal.OccurrenceView.Line, proposal.OccurrenceView.Column)));
+                    rows.Add(new("", global::OpenForge.Cli.OutputText.Shared.SharedPhrases.UpdateOrRemoveLink(proposal.SourceCanonicalPath, proposal.OccurrenceView.Line, proposal.OccurrenceView.Column)));
             }
         }
 
@@ -663,7 +663,7 @@ internal static class RepairReportSelector
     private static string ManualFindingAction(RepairFinding finding, string path, int line, int column)
         => finding.FolderReference is { IsMissing: false }
             ? global::OpenForge.Cli.OutputText.Shared.SharedPhrases.RemoveFolderHeadingFragment(path, line, column)
-            : global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.ManualEdit(path, line, column);
+            : global::OpenForge.Cli.OutputText.Shared.SharedPhrases.UpdateOrRemoveLink(path, line, column);
 
     private static CliFindingTextChoice TextChoice(RepairResult result, RepairProposal proposal, RepairCandidate candidate)
     {
@@ -798,7 +798,7 @@ internal static class RepairReportSelector
                 return new(global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.ChooseTarget(), RepairWording.NextAttentionReason()) { Kind = CliNextActionKind.Sentence };
             var manual = result.PostDiagnosis.Proposals.FirstOrDefault(proposal => !proposal.IsGuided && !proposal.IsSafeExact);
             if (manual is not null)
-                return new(global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.ManualEdit(manual.SourceCanonicalPath, manual.OccurrenceView.Line, manual.OccurrenceView.Column), global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.NoReplacementReason()) { Kind = CliNextActionKind.Sentence };
+                return new(global::OpenForge.Cli.OutputText.Shared.SharedPhrases.UpdateOrRemoveLink(manual.SourceCanonicalPath, manual.OccurrenceView.Line, manual.OccurrenceView.Column), global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.NoReplacementReason()) { Kind = CliNextActionKind.Sentence };
             if (FolderManualAction(result) is { } folderAction) return folderAction;
         }
         if (result.Recovery.ResidualPath is null && result.Status == CliSemanticStatus.Incomplete
@@ -855,7 +855,7 @@ internal static class RepairReportSelector
             var manual = (result.PostDiagnosis.State == RepairPostDiagnosisState.NotRequested ? result.Selection?.Unselected : result.PostDiagnosis.Proposals)?
                 .FirstOrDefault(proposal => !proposal.IsGuided && !proposal.IsSafeExact);
             if (result.Counts.Guided == 0 && manual is not null)
-                return new(global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.ManualEdit(manual.SourceCanonicalPath, manual.OccurrenceView.Line, manual.OccurrenceView.Column),
+                return new(global::OpenForge.Cli.OutputText.Shared.SharedPhrases.UpdateOrRemoveLink(manual.SourceCanonicalPath, manual.OccurrenceView.Line, manual.OccurrenceView.Column),
                     global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.NoReplacementReason())
                 { Kind = CliNextActionKind.Sentence };
             if (result.Counts.Guided == 0 && FolderManualAction(result) is { } folderAction) return folderAction;
@@ -921,7 +921,7 @@ internal static class RepairReportSelector
         if (finding.OwnerAction is { } owner) return new(owner.Command, global::OpenForge.Cli.OutputText.Repair.RepairProtectionText.ManagingUpdateReason());
         var text = ProtectionMessage(finding);
         if (finding.ProtectionKind == RepairProtectionKind.UnsupportedForm && finding.SourceCanonicalPath is { } path && finding.OccurrenceView is { } location)
-            text = global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.ManualEdit(path, location.Line, location.Column);
+            text = global::OpenForge.Cli.OutputText.Shared.SharedPhrases.UpdateOrRemoveLink(path, location.Line, location.Column);
         return new(text, text) { Kind = CliNextActionKind.Sentence };
     }
 

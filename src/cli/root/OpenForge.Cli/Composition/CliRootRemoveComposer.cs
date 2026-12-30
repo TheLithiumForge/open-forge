@@ -1,4 +1,5 @@
 using OpenForge.Cli.Composition.Shared.RouteReferences;
+using OpenForge.Cli.Composition.Shared.WorkspaceFiles;
 using OpenForge.Cli.Core.Commands.Extension.Remove;
 using OpenForge.Cli.Core.Commands.Extension.Remove.Models.Interaction;
 using OpenForge.Cli.Core.Commands.Extension.Remove.Models.Result;
@@ -50,7 +51,8 @@ internal static class CliRootRemoveComposer
             lockStoreRoot,
             RouteRemoveSourceSelectionPrompt.Create(interaction.Prompts),
             RouteRemoveConfirmationPrompt.Create(interaction.Prompts),
-            new RouteGitIgnoredPathEnumerator().EnumerateAsync);
+            new RouteGitIgnoredPathEnumerator().EnumerateAsync,
+            WorkspaceFileList.ReadMarkedAsync);
         var extensionConfirmation = interaction.Prompts.PlanConfirmation<
             ExtensionRemoveResult,
             ExtensionRemoveData,

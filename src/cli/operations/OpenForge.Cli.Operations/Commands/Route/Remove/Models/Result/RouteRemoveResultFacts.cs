@@ -83,7 +83,12 @@ internal sealed record RouteRemoveReferenceDetachment
     public required string OriginalDestination { get; init; }
 
     public required string VisibleLabel { get; init; }
+
+    internal bool IsComment { get; init; }
 }
+
+/// <summary>A comment link in code that still points to a removed file. The person who knows the code decides about it.</summary>
+internal sealed record RouteRemoveRemainingComment(string SourcePath, SourceLocation Location, string Destination);
 
 internal sealed record RouteRemoveReferences
 {
@@ -98,6 +103,8 @@ internal sealed record RouteRemoveReferences
     public required int OccurrenceCount { get; init; }
 
     public ImmutableArray<RouteRemoveReferenceDetachment> Detachments { get; init; } = [];
+
+    public ImmutableArray<RouteRemoveRemainingComment> RemainingComments { get; init; } = [];
 }
 
 internal sealed record RouteRemoveGeneratedRegion

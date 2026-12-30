@@ -5,6 +5,7 @@ using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths.Models;
 using OpenForge.Cli.Core.Framework.Filesystem.TypedReads;
 using OpenForge.Cli.Core.Framework.Filesystem.TypedReads.Models;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Framework.Sources.References;
 using OpenForge.Cli.Core.Framework.Workspace.Shared.Runtime;
 
 namespace OpenForge.Cli.Core.Commands.Route.Shared.References;
@@ -123,6 +124,11 @@ internal sealed partial class RouteMarkdownCatalogueReader
                         canonicalPath,
                         physicalPath,
                         cancellationToken).ConfigureAwait(false);
+                }
+                else if (state.CanHoldCommentLink(canonicalPath)
+                    && (await SourceCommentSourceReader.ReadFileAsync(canonicalPath, physicalPath, cancellationToken).ConfigureAwait(false)).Count > 0)
+                {
+                    state.AddSelected(canonicalPath);
                 }
             }
         }

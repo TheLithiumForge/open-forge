@@ -24,6 +24,13 @@ internal static class SharedPhrases
         return $"Remove the heading fragment from this link in {path}.";
     }
 
+    internal static string UpdateOrRemoveLink(string path, int? line, int? column)
+    {
+        if (line is { } number)
+            return string.Create(CultureInfo.InvariantCulture, $"Update or remove this link in {path} at line {number}, column {column}.");
+        return $"Update or remove this link in {path}.";
+    }
+
     // @OpenForgeText shared.phrase.from
     internal static string FormatFrom(string originText)
         => $" from {originText}";

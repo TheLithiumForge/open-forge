@@ -2,7 +2,9 @@ using System.Text;
 using OpenForge.Cli.Core.Commands.Route.Move.Models.Planning;
 using OpenForge.Cli.Core.Commands.Route.Move.Models.Result;
 using OpenForge.Cli.Core.Commands.Route.Move.Shared.Planning;
+using OpenForge.Cli.Core.Commands.Route.Shared.References;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
+using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Inline;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths.Models;
 using OpenForge.Cli.Core.Framework.Mutation.Models.Filesystem.Files;
@@ -174,10 +176,12 @@ internal sealed partial class RouteMoveReferenceScanner(
                 return null;
             }
 
+            var scanned = RouteScannedLinks.Read(_markdownParser, sourcePath, text);
             return new RouteMoveReferenceDocument
             {
                 Text = text,
-                Facts = _markdownParser.Parse(text),
+                Facts = scanned.Facts,
+                Links = [.. scanned.Links.Where(link => IsAuthoredLink(scanned.Facts, link))],
                 Snapshot = snapshot,
             };
         }
@@ -203,11 +207,11 @@ internal sealed partial class RouteMoveReferenceScanner(
         var settings = input.Request.Destination.Inventory.Settings?.Document ?? WorkspaceSettingsDocument.Empty;
         if (WorkspaceLinkScope.IgnoresSource(settings, sourcePath))
             return Complete(document, new Dictionary<(int Start, int Length), RouteMoveReferenceReplacement>(), [],
-                document.Facts.Links.Where(link => IsAuthoredLink(document, link)).Select(link => link.RawDestination));
+                document.Links.Select(link => link.RawDestination));
         var replacements = new Dictionary<(int Start, int Length), RouteMoveReferenceReplacement>();
         var meanings = new List<RouteMoveReferenceMeaning>();
         var ignored = new List<string>();
-        foreach (var link in document.Facts.Links.Where(link => IsAuthoredLink(document, link)))
+        foreach (var link in document.Links)
         {
             var projected = await InspectLinkAsync(
                 input,
@@ -239,19 +243,17 @@ internal sealed partial class RouteMoveReferenceScanner(
         RouteMoveReferenceScanInput input,
         string sourcePath,
         string intendedSourcePath,
-        MarkdownLinkFact link,
+        SourceAuthoredLink link,
         CancellationToken cancellationToken)
     {
         var facts = await ResolveLinkAsync(input, sourcePath, link, cancellationToken)
             .ConfigureAwait(false);
         if (WorkspaceLinkScope.IgnoresTarget(input.Request.Destination.Inventory.Settings?.Document ?? WorkspaceSettingsDocument.Empty, facts.Target.Path))
             return new RouteMoveReferenceReplacementProjection { Ignored = true };
-        var boundary = IsProvenUnaffectedMissing(
-            input,
-            sourcePath,
-            intendedSourcePath,
-            facts,
-            cancellationToken)
+        // A comment link in code that doesn't point at a moved file can be broken or unsafe without concerning this move.
+        var unaffected = link.IsComment && (facts.Target.Path is not { } target || !input.MovedPaths.ContainsKey(target))
+            || IsProvenUnaffectedMissing(input, sourcePath, intendedSourcePath, facts, cancellationToken);
+        var boundary = unaffected
             ? null
             : ReadLinkBoundary(input, sourcePath, facts);
         return boundary is null
@@ -295,15 +297,15 @@ internal sealed partial class RouteMoveReferenceScanner(
                 Replacements = [.. replacements.Values],
                 Meanings = [.. meanings],
                 IgnoredDestinations = [.. ignored.Distinct(StringComparer.Ordinal)],
-                OccurrenceCount = document.Facts.Links.Count(link => IsAuthoredLink(document, link)),
+                OccurrenceCount = document.Links.Count,
             },
             boundary: null);
 
     private static bool IsAuthoredLink(
-        RouteMoveReferenceDocument document,
-        MarkdownLinkFact link)
+        MarkdownDocumentFacts facts,
+        SourceAuthoredLink link)
     {
-        if (document.Facts.GeneratedRegion.EntriesBlock?.Span is not { } generated
+        if (facts.GeneratedRegion.EntriesBlock?.Span is not { } generated
             || link.DestinationSpan is not { } destination)
         {
             return true;
@@ -315,7 +317,7 @@ internal sealed partial class RouteMoveReferenceScanner(
     private async ValueTask<SourceLinkDestinationFacts> ResolveLinkAsync(
         RouteMoveReferenceScanInput input,
         string sourcePath,
-        MarkdownLinkFact link,
+        SourceAuthoredLink link,
         CancellationToken cancellationToken)
         => await _destinationResolver.ResolveAsync(
             new SourceLinkDestinationInput
@@ -324,6 +326,7 @@ internal sealed partial class RouteMoveReferenceScanner(
                 Catalogue = input.Request.Destination.Inventory.Subject.Catalogue,
                 SourceCanonicalPath = sourcePath,
                 RawDestination = link.RawDestination,
+                IsComment = link.IsComment,
             },
             cancellationToken).ConfigureAwait(false);
 

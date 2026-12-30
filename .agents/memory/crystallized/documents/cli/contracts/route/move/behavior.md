@@ -171,7 +171,8 @@ recovery boundary.
 
 Outside reference coverage remains workspace-wide. A stationary source outside
 the selected registration may be read, but a required replacement there blocks
-the complete move unless the original authored link scope excludes it. Existing
+the complete move unless the original authored link scope excludes it or the
+replacement is a [comment link](interface.md#comment-links). Existing
 link-scope remapping is a separate control-record effect. Registration and
 removal exclusions remain unchanged.
 

@@ -28,8 +28,6 @@ internal static class RepairMaintenanceText
     internal static string UniqueSlug() => "unique heading slug (weak)";
     internal static string ChooseTarget() => "Choose a target above, then run its command.";
     internal static string NothingAutomatic(int choices, int edits) => "Nothing could be repaired automatically. " + Remainder(choices, edits);
-    internal static string ManualEdit(string source, int line, int column)
-        => string.Create(CultureInfo.InvariantCulture, $"Update or remove this link in {source} at line {line}, column {column}.");
     internal static string Remainder(int choices, int edits)
     {
         var parts = new List<string>();
@@ -47,7 +45,6 @@ internal static class RepairMaintenanceText
     internal static string ApplyPreviewReason() => "Apply the previewed repairs.";
     internal static string CompleteIndexReason() => "Complete the remaining navigation and metadata.";
     internal static string VerifyDoctorReason() => "Verify the workspace after Repair.";
-    internal static string ManualEdit(string location) => $"Update or remove this link in {location}.";
     internal static string NoReplacementReason() => "No replacement was proven.";
     internal static string CorrectMetadata(string path, string command) => $"Fix the frontmatter in {path}, then run {command}.";
     internal static string IncompleteWork() => "Some files could not be checked.";

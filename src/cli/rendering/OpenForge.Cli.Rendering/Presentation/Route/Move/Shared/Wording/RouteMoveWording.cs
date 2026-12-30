@@ -109,8 +109,8 @@ internal static class RouteMoveWording
     internal static string CategoryInventoryIncomplete(string folder)
         => global::OpenForge.Cli.OutputText.Route.Move.RouteMoveWording.CategoryInventoryIncomplete(folder);
 
-    internal static string ReferenceCoverageIncomplete(string path)
-        => global::OpenForge.Cli.OutputText.Route.Move.RouteMoveWording.ReferenceCoverageIncomplete(path);
+    internal static string FileCouldNotBeCheckedForLinks(string file)
+        => global::OpenForge.Cli.OutputText.Route.Move.RouteMoveWording.FileCouldNotBeCheckedForLinks(file);
 
     internal static string FindingTitle(RouteMoveFindingCode code)
         => code switch

@@ -62,6 +62,8 @@ internal sealed record RouteRemoveReferenceScan
 
     public ImmutableArray<RouteRemoveReferenceDetachment> Detachments { get; init; } = [];
 
+    public ImmutableArray<RouteRemoveRemainingComment> RemainingComments { get; init; } = [];
+
     public required int OccurrenceCount { get; init; }
 }
 

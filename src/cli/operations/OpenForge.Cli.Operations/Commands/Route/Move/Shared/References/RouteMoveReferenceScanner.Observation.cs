@@ -129,7 +129,7 @@ internal sealed partial class RouteMoveReferenceScanner
     {
         var values = new List<RouteMoveReferenceMeaning>();
         var sourcePath = expected.DestinationSourcePath;
-        foreach (var link in document.Facts.Links.Where(link => IsAuthoredLink(document, link)))
+        foreach (var link in document.Links)
         {
             if (expected.IgnoredDestinations.Contains(link.RawDestination, StringComparer.Ordinal)) continue;
             var facts = await _destinationResolver.ResolveAsync(
@@ -139,6 +139,7 @@ internal sealed partial class RouteMoveReferenceScanner
                     Catalogue = sourceCatalogue,
                     SourceCanonicalPath = sourcePath,
                     RawDestination = link.RawDestination,
+                    IsComment = link.IsComment,
                 },
                 cancellationToken).ConfigureAwait(false);
             if (facts.Target.Kind == SourceLinkTargetKind.Local

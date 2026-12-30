@@ -89,6 +89,7 @@ internal sealed class RouteRemoveReferencePlanner
                     InspectedSourceCount = catalogue.SelectedPaths.Length,
                     OccurrenceCount = scan.OccurrenceCount,
                     Detachments = scan.Detachments,
+                    RemainingComments = scan.RemainingComments,
                 },
                 Documents = scan.Documents,
                 FileChanges = RouteRemoveReferenceChangeProjector.BuildFileChanges(scan.Documents),

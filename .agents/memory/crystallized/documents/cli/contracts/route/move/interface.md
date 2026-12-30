@@ -31,7 +31,7 @@ open-forge route move <source-reference> <destination-target> [options]
 
 Move honors the [shared link scope](../../../shared-operation-contract.md#link-scope). Ignored authored links retain their exact bytes, including inside moved files. Entries naming the moved path or a descendant follow the move in the same expected-state and recovery plan.
 
-For an outside move, readable foreign references establish impact without granting write authority. A required content rewrite outside the selected registration prevents the complete move unless existing authored link scope excludes it. Loader bytes and registration remain unchanged. Existing link-scope settings may follow the move, while removal exclusions keep their literal coordinates.
+For an outside move, readable foreign references establish impact without granting write authority. A required content rewrite outside the selected registration prevents the complete move unless existing authored link scope excludes it. [Comment links](#comment-links) are the exception. Loader bytes and registration remain unchanged. Existing link-scope settings may follow the move, while removal exclusions keep their literal coordinates.
 
 `route move` moves one eligible ordinary unmanaged logical leaf or one eligible
 ordinary unmanaged category to one exact destination. It preserves the selected
@@ -224,6 +224,12 @@ Markdown source cannot be inspected completely, or a potentially applicable
 reference is unsupported or ambiguous, the result is `incomplete` and no write
 begins. An unsafe path, physical alias, or containment boundary is `blocked`.
 The command never silently leaves a supported reference stale.
+
+### Comment Links
+
+A [comment link](../../shared/source-references/interface.md#comment-links) to a moved item follows it in every file, code included. Move replaces only the path. The marker, fragment, explanation and every other byte stay. The path keeps its author's form: one that starts at the repository root still does, and a `./` or `../` path gets a new relative path.
+
+The marker asks Open Forge to keep this path right, so Move also updates comment links outside the selected registration. It changes nothing else there.
 
 ## Generated Navigation
 
@@ -454,7 +460,7 @@ Moved guidance/old guide to .agents/guidance/new guide.md
 ### incomplete
 
 ```text
-guidance/old guide could not be moved: Some files could not be scanned for links to invalid.md, so the move was not planned. Nothing was changed.
+guidance/old guide could not be moved: invalid.md could not be checked for links, so the move was not planned. Nothing was changed.
 Workspace: <workspace>
   .agents/guidance/old guide.md -> .agents/guidance/new guide.md
 Next: open-forge doctor

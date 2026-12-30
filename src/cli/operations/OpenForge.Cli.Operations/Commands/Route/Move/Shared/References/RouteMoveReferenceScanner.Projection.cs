@@ -8,6 +8,7 @@ using OpenForge.Cli.Core.Framework.Sources.Locations;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
 using OpenForge.Cli.Core.Framework.Sources.Models.References;
 using OpenForge.Cli.Core.Framework.Sources.References;
+using OpenForge.Cli.Core.Framework.Sources.References.Shared.Comments;
 using OpenForge.Cli.Core.Framework.Sources.Shared.Destinations;
 
 namespace OpenForge.Cli.Core.Commands.Route.Move.Shared.References;
@@ -54,13 +55,14 @@ internal sealed partial class RouteMoveReferenceScanner
                 Location = map.Map(replacement.Span.Start, replacement.Span.Length),
                 Before = replacement.Before,
                 Expected = replacement.Expected,
+                IsComment = replacement.IsComment,
             })];
 
     private static RouteMoveReferenceReplacementProjection ProjectReplacement(
         RouteMoveReferenceScanInput input,
         string sourcePath,
         string intendedSourcePath,
-        MarkdownLinkFact link,
+        SourceAuthoredLink link,
         SourceLinkDestinationFacts facts)
     {
         var move = ReadTargetMove(input, sourcePath, intendedSourcePath, facts);
@@ -86,26 +88,29 @@ internal sealed partial class RouteMoveReferenceScanner
         if (SourceLinkDestinationResolver.ResolvesToCanonicalPath(
                 workspace,
                 intendedSourcePath,
-                link.RawDestination,
+                link.IsComment ? SourceLinkDestinationResolver.ReadCommentRelativeDestination(intendedSourcePath, link.RawDestination) : link.RawDestination,
                 move.NewPath))
         {
             return new RouteMoveReferenceReplacementProjection();
         }
 
-        var expected = BuildDestination(
-            sourcePath: intendedSourcePath,
-            targetPath: move.NewPath,
-            rawDestination: link.RawDestination,
-            angleEnclosed: IsAngleEnclosed(link),
-            folder: facts.IsFolder);
-        var before = ReadDestinationLiteral(link);
+        var expected = link.IsComment
+            ? SourceCommentDestination.Write(intendedSourcePath, move.NewPath, link.RawDestination)
+            : BuildDestination(
+                sourcePath: intendedSourcePath,
+                targetPath: move.NewPath,
+                rawDestination: link.RawDestination,
+                angleEnclosed: IsAngleEnclosed(link.Link),
+                folder: facts.IsFolder);
+        var before = ReadDestinationLiteral(link.Link);
         if (string.Equals(before, expected, StringComparison.Ordinal))
         {
             return new RouteMoveReferenceReplacementProjection();
         }
 
         var subject = input.Request.Destination.Inventory.Subject;
-        if (RouteMoveMaintenanceBoundaryInspector.IsOutside(subject.Catalogue, subject.SelectedSource.Base.CanonicalPath)
+        // The marker asks Open Forge to keep this path right, so a comment link may change outside the registered folder too.
+        if (!link.IsComment && RouteMoveMaintenanceBoundaryInspector.IsOutside(subject.Catalogue, subject.SelectedSource.Base.CanonicalPath)
             && (!RouteMoveMaintenanceBoundaryInspector.SameBoundary(subject.Catalogue.Layout, subject.SelectedSource.Base.CanonicalPath, sourcePath)
                 || RouteMoveMaintenanceBoundaryInspector.ReadPathProblem(subject.LayoutRead, sourcePath, false) is not null))
             return new RouteMoveReferenceReplacementProjection
@@ -124,6 +129,7 @@ internal sealed partial class RouteMoveReferenceScanner
                 OldTarget = move.OldPath,
                 NewTarget = move.NewPath,
                 Layer = facts.Target.Layer,
+                IsComment = link.IsComment,
             },
         };
     }

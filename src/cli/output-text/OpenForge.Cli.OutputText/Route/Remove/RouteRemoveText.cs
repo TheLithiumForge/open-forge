@@ -142,5 +142,7 @@ internal static class RouteRemoveText
 
     // @OpenForgeText route.remove.help.details-2
     internal static string HelpReferencesAndRestorationDetails()
-        => "Supported incoming links outside the subject become their visible labels. Apply locks the workspace, rechecks files, releases matching managed claims after verification, and updates generated Entries. Removal records file or directory exclusions. To restore content, clear every covering exclusion in .agents/open-forge.json and explicitly run the relevant installer or updater. Remove never follows links or invokes another command.";
+        => "Supported incoming links outside the subject become their visible labels. A comment link in Markdown keeps its explanation. Comments in code stay, and the result names each one that still points to the removed content. Apply locks the workspace, rechecks files, releases matching managed claims after verification, and updates generated Entries. Removal records file or directory exclusions. To restore content, clear every covering exclusion in .agents/open-forge.json and explicitly run the relevant installer or updater. Remove never follows links or invokes another command.";
+
+    internal static string TitleCommentRemains() => "Comment points to the removed file";
 }
