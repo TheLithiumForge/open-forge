@@ -213,6 +213,9 @@ internal sealed record ReferencesOccurrence
 
     internal string? Fragment { get; }
 
+    // The words of the link: a Markdown link's text, or what a comment link says after its path.
+    internal string? Text { get; init; }
+
     internal ReferencesTarget Target { get; }
 
     internal ReferencesProvenance Provenance { get; }

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 3,
+  "command": "references",
+  "status": "completed",
+  "detail": "minimal",
+  "filter": null,
+  "workspace": {
+    "path": "<workspace>",
+    "selectedBy": "current-directory"
+  },
+  "summary": {
+    "headline": ".agents/docs/guide.md",
+    "kind": "done"
+  },
+  "findings": [],
+  "effects": [],
+  "counts": {
+    "incoming": 3,
+    "outgoing": null,
+    "sourcesScanned": 6
+  },
+  "limitations": [],
+  "data": {
+    "source": {
+      "id": "docs/guide",
+      "path": ".agents/docs/guide.md"
+    },
+    "direction": "in",
+    "incoming": [
+      {
+        "id": "./clean.py",
+        "path": "clean.py",
+        "location": ":1:3",
+        "state": "complete"
+      },
+      {
+        "id": "./src/Order.cs",
+        "path": "src/Order.cs",
+        "location": ":1:4",
+        "fragment": "rules",
+        "state": "complete"
+      },
+      {
+        "id": "./src/Order.cs",
+        "path": "src/Order.cs",
+        "location": ":2:4",
+        "fragment": "no-such-heading",
+        "state": "fragment-missing"
+      }
+    ]
+  },
+  "recovery": null,
+  "next": null
+}

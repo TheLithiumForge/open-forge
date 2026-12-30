@@ -30,17 +30,21 @@
       {
         "id": "./docs/team/links.md",
         "path": "docs/team/links.md",
-        "location": ":3:1"
+        "location": ":3:1",
+        "state": "complete"
       },
       {
         "id": "./docs/team/links.md",
         "path": "docs/team/links.md",
-        "location": ":3:26"
+        "location": ":3:26",
+        "fragment": "details",
+        "state": "complete"
       },
       {
         "id": "./docs/team/unlisted.md",
         "path": "docs/team/unlisted.md",
-        "location": ":3:1"
+        "location": ":3:1",
+        "state": "complete"
       }
     ]
   },

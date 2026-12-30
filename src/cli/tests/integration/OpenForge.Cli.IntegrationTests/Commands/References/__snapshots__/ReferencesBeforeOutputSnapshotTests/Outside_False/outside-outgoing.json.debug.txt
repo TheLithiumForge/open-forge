@@ -32,6 +32,7 @@
         "destination": "../../target.md",
         "resolvedPath": "target.md",
         "state": "complete",
+        "text": "First",
         "layer": "base"
       },
       {
@@ -39,6 +40,7 @@
         "destination": "../../target.md#details",
         "resolvedPath": "target.md",
         "state": "complete",
+        "text": "Again",
         "layer": "base"
       }
     ],

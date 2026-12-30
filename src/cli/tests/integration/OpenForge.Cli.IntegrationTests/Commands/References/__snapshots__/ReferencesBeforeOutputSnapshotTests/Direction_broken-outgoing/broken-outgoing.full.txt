@@ -2,7 +2,7 @@
 Workspace: <workspace>
   Warning  .agents/docs/guide.md:8:1  Link target is missing [references.target-missing]
          .agents/docs/guide.md:8:1  missing
-  out  :8:1   missing.md -> .agents/docs/missing.md   missing   base
+  out  :8:1   missing.md -> .agents/docs/missing.md   missing   base   Linked
 0 in, 1 out
 The incoming scan used every source.
 Scanned 4 sources for incoming links.

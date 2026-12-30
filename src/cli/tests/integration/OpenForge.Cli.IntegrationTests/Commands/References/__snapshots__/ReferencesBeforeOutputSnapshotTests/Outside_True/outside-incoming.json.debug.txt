@@ -31,18 +31,25 @@
         "id": "./docs/team/links.md",
         "path": "docs/team/links.md",
         "location": ":3:1",
+        "state": "complete",
+        "text": "First",
         "layer": "base"
       },
       {
         "id": "./docs/team/links.md",
         "path": "docs/team/links.md",
         "location": ":3:26",
+        "fragment": "details",
+        "state": "complete",
+        "text": "Again",
         "layer": "base"
       },
       {
         "id": "./docs/team/unlisted.md",
         "path": "docs/team/unlisted.md",
         "location": ":3:1",
+        "state": "complete",
+        "text": "Incoming",
         "layer": "base"
       }
     ],

@@ -12,6 +12,8 @@ internal sealed record ReferencesAuthoredLink
 {
     internal bool IsComment { get; init; }
 
+    internal string? Text { get; init; }
+
     internal ReferencesAuthoredLink(
         ReferencesDirection direction,
         ReferencesSource source,

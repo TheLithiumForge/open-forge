@@ -31,7 +31,8 @@
         "location": ":1:4",
         "destination": ".agents/docs/guide.md#rules",
         "resolvedPath": ".agents/docs/guide.md",
-        "state": "complete"
+        "state": "complete",
+        "text": "explains the rule"
       }
     ],
     "coverage": {

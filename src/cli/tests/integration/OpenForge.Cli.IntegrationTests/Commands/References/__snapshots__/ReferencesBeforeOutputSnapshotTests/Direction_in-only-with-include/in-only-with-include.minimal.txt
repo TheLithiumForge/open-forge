@@ -1,2 +1,2 @@
 .agents/docs/reference.md
-  in   .agents/docs/guide.md:10:10
+  in   .agents/docs/guide.md:10:10   #details

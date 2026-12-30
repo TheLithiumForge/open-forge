@@ -81,13 +81,15 @@
         "location": ":8:6",
         "destination": "Code.cs#Type.Missing",
         "resolvedPath": "Code.cs",
-        "state": "symbol-missing"
+        "state": "symbol-missing",
+        "text": "explains this symbol"
       },
       {
         "location": ":9:6",
         "destination": "../../Code.cs#L4-L5",
         "resolvedPath": "Code.cs",
-        "state": "line-out-of-range"
+        "state": "line-out-of-range",
+        "text": "explains these lines"
       }
     ],
     "coverage": {

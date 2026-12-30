@@ -30,6 +30,9 @@
       {
         "path": ".agents/docs/guide.md",
         "location": ":10:10",
+        "fragment": "details",
+        "state": "complete",
+        "text": "Reference",
         "layer": "base"
       }
     ],

@@ -300,16 +300,17 @@ recognized comment links under the shared comment rules.
 .agents/memory/_memory.md
   in   .agents/loader.md:104:3
   in   .agents/maps/_maps.md:12:3
+  in   ./src/Order.cs:8:4   #current-state
   out  :52:3   archived/_archived.md
   out  :53:3   crystallized/_crystallized.md
   out  :60:1   https://example.org/guide   not checked
   out  :61:3   ../old.md   missing
 ```
 
-`in` rows name where the link is written. `out` rows give the location inside
-the source and the destination as written, followed by a state word only when
-the link is not fine: `missing`, `heading not found`, `not checked`
-(external), `not followed` (unsupported kind).
+`in` rows name where the link is written and the part of the source it leads
+to. `out` rows give the location inside the source and the destination as
+written. Both end with a state word only when the link is not fine: `missing`,
+`heading not found`, `not checked` (external), `not followed` (unsupported kind).
 
 `minimal`, none:
 
@@ -318,8 +319,9 @@ the link is not fine: `missing`, `heading not found`, `not checked`
 ```
 
 `standard` adds `Workspace:`, the resolved path after each `out` destination
-(`-> .agents/memory/archived/_archived.md`), the counts sentence (`2 in, 4
-out`), and the filters used for the incoming scan.
+(`-> .agents/memory/archived/_archived.md`), the words of each link at the end of
+its row, the counts sentence (`2 in, 4 out`), and the filters used for the
+incoming scan.
 
 `full` adds the sources that were scanned for incoming links and the layer
 of each occurrence.
@@ -358,13 +360,16 @@ Incoming rows from an included file outside the primary content locations also c
 exact `./path` reference. Their `path` remains workspace-relative. Text uses that
 exact reference so it can be passed to another read command.
 
+`text` holds the words of a link: a Markdown link's visible text, or the explanation
+of a comment link. It and `fragment` are absent when the link has none.
+
 ### JSON data by level
 
-| Level    | `data`                                                                                                                               |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| minimal  | `{ source { id, path }, direction, incoming: [ { path, location } ], outgoing: [ { location, destination, resolvedPath, state } ] }` |
-| standard | + `coverage { incoming, outgoing }`, `filters { include, exclude }`                                                                  |
-| full     | + `scanned: [ { id, path, layer } ]`, per occurrence `layer`                                                                         |
+| Level    | `data`                                                                                                                                                |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| minimal  | `{ source { id, path }, direction, incoming: [ { path, location, fragment, state } ], outgoing: [ { location, destination, resolvedPath, state } ] }` |
+| standard | + `coverage { incoming, outgoing }`, `filters { include, exclude }`, per occurrence `text`                                                            |
+| full     | + `scanned: [ { id, path, layer } ]`, per occurrence `layer`                                                                                          |
 
 ## Semantic Results
 

@@ -32,6 +32,7 @@
         "destination": ".agents/docs/guide.md#rules",
         "resolvedPath": ".agents/docs/guide.md",
         "state": "complete",
+        "text": "explains the rule",
         "layer": "base"
       }
     ],

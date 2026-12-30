@@ -529,7 +529,10 @@ internal sealed class ReferencesOperation
             authored.RawDestination,
             authored.Fragment,
             target,
-            authored.Provenance);
+            authored.Provenance)
+        {
+            Text = authored.Text,
+        };
 
     private static ReferencesIncomingSelection CreateIncomingSelection(
         SourceUniverseFilterResolution resolution,

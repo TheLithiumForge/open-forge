@@ -29,7 +29,10 @@
     "incoming": [
       {
         "path": ".agents/docs/guide.md",
-        "location": ":10:10"
+        "location": ":10:10",
+        "fragment": "details",
+        "state": "complete",
+        "text": "Reference"
       }
     ],
     "coverage": {

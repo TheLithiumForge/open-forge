@@ -30,7 +30,7 @@ internal sealed record ReferencesData
     [JsonIgnore]
     internal string? SourcePath { get; init; }
 
-    /// <summary>`standard` and above resolve each outgoing destination and name the filters.</summary>
+    /// <summary>`standard` and above resolve each outgoing destination, give the words of each link and name the filters.</summary>
     [JsonIgnore]
     internal bool ShowResolvedTargets { get; init; }
 
@@ -56,7 +56,19 @@ internal sealed record ReferencesDataIncoming
     public required string Location { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Fragment { get; init; }
+
+    public required string State { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Text { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Layer { get; init; }
+
+    /// <summary>The row state word, absent when the link is fine.</summary>
+    [JsonIgnore]
+    internal string? RowState { get; init; }
 }
 
 internal sealed record ReferencesDataOutgoing
@@ -69,6 +81,9 @@ internal sealed record ReferencesDataOutgoing
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? State { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Text { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Layer { get; init; }

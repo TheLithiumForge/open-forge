@@ -1,0 +1,7 @@
+.agents/docs/guide.md
+Workspace: <workspace>
+  in   ./clean.py:1:3   how long files stay
+  in   ./src/Order.cs:1:4   #rules   why orders keep their number
+  in   ./src/Order.cs:2:4   #no-such-heading   heading not found
+3 in, 0 out
+The incoming scan used every source.

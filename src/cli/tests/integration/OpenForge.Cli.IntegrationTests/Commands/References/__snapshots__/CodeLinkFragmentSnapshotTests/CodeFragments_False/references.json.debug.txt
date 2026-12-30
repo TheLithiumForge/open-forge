@@ -88,6 +88,7 @@
         "destination": "../../Code.cs",
         "resolvedPath": "Code.cs",
         "state": "complete",
+        "text": "File",
         "layer": "base"
       },
       {
@@ -95,6 +96,7 @@
         "destination": "../../Code.cs#L2-L4",
         "resolvedPath": "Code.cs",
         "state": "complete",
+        "text": "Lines",
         "layer": "base"
       },
       {
@@ -102,6 +104,7 @@
         "destination": "../../Code.cs#Type.Member",
         "resolvedPath": "Code.cs",
         "state": "complete",
+        "text": "Symbol",
         "layer": "base"
       },
       {
@@ -109,6 +112,7 @@
         "destination": "../../Code.cs#Type.Missing",
         "resolvedPath": "Code.cs",
         "state": "symbol-missing",
+        "text": "Missing symbol",
         "layer": "base"
       },
       {
@@ -116,6 +120,7 @@
         "destination": "../../Code.cs#L4-L5",
         "resolvedPath": "Code.cs",
         "state": "line-out-of-range",
+        "text": "Outside lines",
         "layer": "base"
       },
       {
@@ -123,6 +128,7 @@
         "destination": "reference.md#details",
         "resolvedPath": ".agents/docs/reference.md",
         "state": "complete",
+        "text": "Heading",
         "layer": "base"
       }
     ],

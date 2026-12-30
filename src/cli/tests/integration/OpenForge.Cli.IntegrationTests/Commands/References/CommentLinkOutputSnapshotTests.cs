@@ -31,6 +31,23 @@ public sealed class CommentLinkOutputSnapshotTests
         Assert.Equal(before, workspace.Snapshot());
     }
 
+    [Fact(DisplayName = "References names the heading, its state and the words of each comment that leads to a document")]
+    public async Task IncomingComments()
+    {
+        using var workspace = new RoutedOutputWorkspace();
+        SetLoader(workspace);
+        var guide = $"{WorkspaceLayout.DefaultMainRoot}/docs/guide.md";
+        workspace.Write("src/Order.cs", $"// {SourceCommentLinkReader.OpenForgePascalMarker} {guide}#rules why orders keep their number\n"
+            + $"// {SourceCommentLinkReader.OpenForgeMarker} {guide}#no-such-heading\nclass Order {{}}\n");
+        workspace.Write("clean.py", $"# {SourceCommentLinkReader.OpenForgeSnakeMarker} {guide} how long files stay\n");
+        await new ReadCommandOutputCapture(workspace.Path).MatchDetailsAsync(new ReadOutputScenario
+        {
+            Situation = "references-incoming-comments",
+            Arguments = [ReferencesDefinitions.CommandIdentity, guide, ReferencesDefinitions.Direction.Name, ReferencesDefinitions.In],
+            ExitCode = 0,
+        });
+    }
+
     [Fact(DisplayName = "Doctor lists a weak heading suggestion with its target fragment")]
     public async Task HeadingSuggestion()
     {

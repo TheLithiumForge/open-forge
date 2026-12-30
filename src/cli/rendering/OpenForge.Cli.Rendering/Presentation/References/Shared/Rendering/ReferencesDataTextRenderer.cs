@@ -39,12 +39,7 @@ internal static class ReferencesDataTextRenderer
             builder.Append("  in   ")
                 .Append(style.Subject(CliText.Escape(row.Id ?? row.Path)))
                 .Append(CliText.Escape(row.Location));
-            if (row.Layer is { } layer)
-            {
-                builder.Append("   ").Append(CliText.Escape(layer));
-            }
-
-            builder.Append('\n');
+            AppendColumns(builder, row.Fragment is { Length: > 0 } fragment ? $"#{fragment}" : null, row.RowState, row.Layer, row.Text);
         }
     }
 
@@ -66,18 +61,22 @@ internal static class ReferencesDataTextRenderer
                 builder.Append(" -> ").Append(CliText.Escape(resolved));
             }
 
-            if (row.RowState is { } state)
-            {
-                builder.Append("   ").Append(CliText.Escape(state));
-            }
-
-            if (row.Layer is { } layer)
-            {
-                builder.Append("   ").Append(CliText.Escape(layer));
-            }
-
-            builder.Append('\n');
+            AppendColumns(builder, row.RowState, row.Layer, row.Text);
         }
+    }
+
+    // The words of a link come last, because they can hold anything.
+    private static void AppendColumns(StringBuilder builder, params ReadOnlySpan<string?> columns)
+    {
+        foreach (var column in columns)
+        {
+            if (!string.IsNullOrEmpty(column))
+            {
+                builder.Append("   ").Append(CliText.Escape(column));
+            }
+        }
+
+        builder.Append('\n');
     }
 
     private static void AppendTrailers(StringBuilder builder, ReferencesData data)

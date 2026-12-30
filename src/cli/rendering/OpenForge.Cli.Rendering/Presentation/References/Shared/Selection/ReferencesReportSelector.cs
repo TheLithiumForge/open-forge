@@ -22,6 +22,7 @@ internal static class ReferencesReportSelector
         ArgumentNullException.ThrowIfNull(selection);
         var showResolvedTargets = selection.Detail >= CliDetail.Standard;
         var showLayers = selection.Detail >= CliDetail.Full;
+        string? Text(ReferencesOccurrence occurrence) => showResolvedTargets ? occurrence.Text : null;
         var data = new ReferencesData
         {
             Source = result.Source is { } source
@@ -31,10 +32,10 @@ internal static class ReferencesReportSelector
                 ? ReferencesWording.WireDirection(direction)
                 : null,
             Incoming = result.Incoming is { } incoming
-                ? incoming.Occurrences.Select(occurrence => Incoming(occurrence, showLayers)).ToArray()
+                ? incoming.Occurrences.Select(occurrence => Incoming(occurrence, Text(occurrence), showLayers)).ToArray()
                 : null,
             Outgoing = result.Outgoing is { } outgoing
-                ? outgoing.Occurrences.Select(occurrence => Outgoing(occurrence, showLayers)).ToArray()
+                ? outgoing.Occurrences.Select(occurrence => Outgoing(occurrence, Text(occurrence), showLayers)).ToArray()
                 : null,
             Coverage = showResolvedTargets ? Coverage(result) : null,
             Filters = showResolvedTargets ? Filters(result.IncomingSelection) : null,
@@ -62,17 +63,22 @@ internal static class ReferencesReportSelector
         };
     }
 
-    private static ReferencesDataIncoming Incoming(ReferencesOccurrence occurrence, bool showLayers)
+    private static ReferencesDataIncoming Incoming(ReferencesOccurrence occurrence, string? text, bool showLayers)
         => new()
         {
             Id = occurrence.Source.Id?.StartsWith("./", StringComparison.Ordinal) == true ? occurrence.Source.Id : null,
             Path = occurrence.Source.Path,
             Location = Location(occurrence.LocationView.Line, occurrence.LocationView.Column),
+            Fragment = occurrence.Fragment,
+            State = ReferencesWording.WireResolution(occurrence.Target.Resolution),
+            Text = text,
             Layer = showLayers ? ReferencesWording.WireLayer(occurrence.Source.LayerKind) : null,
+            RowState = ReferencesWording.RowState(occurrence.Target.Resolution),
         };
 
     private static ReferencesDataOutgoing Outgoing(
         ReferencesOccurrence occurrence,
+        string? text,
         bool showLayers)
         => new()
         {
@@ -82,6 +88,7 @@ internal static class ReferencesReportSelector
             // carries it. Only the text renderer waits until `standard` to print it.
             ResolvedPath = occurrence.Target.Path,
             State = ReferencesWording.WireResolution(occurrence.Target.Resolution),
+            Text = text,
             Layer = showLayers ? ReferencesWording.WireLayer(occurrence.Source.LayerKind) : null,
             RowState = ReferencesWording.RowState(occurrence.Target.Resolution),
             TargetKind = occurrence.Target.Kind,

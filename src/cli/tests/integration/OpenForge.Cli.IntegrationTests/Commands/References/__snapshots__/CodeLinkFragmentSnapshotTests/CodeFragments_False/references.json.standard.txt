@@ -81,37 +81,43 @@
         "location": ":8:1",
         "destination": "../../Code.cs",
         "resolvedPath": "Code.cs",
-        "state": "complete"
+        "state": "complete",
+        "text": "File"
       },
       {
         "location": ":9:1",
         "destination": "../../Code.cs#L2-L4",
         "resolvedPath": "Code.cs",
-        "state": "complete"
+        "state": "complete",
+        "text": "Lines"
       },
       {
         "location": ":10:1",
         "destination": "../../Code.cs#Type.Member",
         "resolvedPath": "Code.cs",
-        "state": "complete"
+        "state": "complete",
+        "text": "Symbol"
       },
       {
         "location": ":11:1",
         "destination": "../../Code.cs#Type.Missing",
         "resolvedPath": "Code.cs",
-        "state": "symbol-missing"
+        "state": "symbol-missing",
+        "text": "Missing symbol"
       },
       {
         "location": ":12:1",
         "destination": "../../Code.cs#L4-L5",
         "resolvedPath": "Code.cs",
-        "state": "line-out-of-range"
+        "state": "line-out-of-range",
+        "text": "Outside lines"
       },
       {
         "location": ":13:1",
         "destination": "reference.md#details",
         "resolvedPath": ".agents/docs/reference.md",
-        "state": "complete"
+        "state": "complete",
+        "text": "Heading"
       }
     ],
     "coverage": {

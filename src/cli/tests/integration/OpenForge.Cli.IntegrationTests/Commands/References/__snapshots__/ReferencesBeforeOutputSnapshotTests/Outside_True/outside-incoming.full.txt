@@ -1,8 +1,8 @@
 ./target.md
 Workspace: <workspace>
-  in   ./docs/team/links.md:3:1   base
-  in   ./docs/team/links.md:3:26   base
-  in   ./docs/team/unlisted.md:3:1   base
+  in   ./docs/team/links.md:3:1   base   First
+  in   ./docs/team/links.md:3:26   #details   base   Again
+  in   ./docs/team/unlisted.md:3:1   base   Incoming
 3 in, 0 out
 The incoming scan used every source.
 Scanned 6 sources for incoming links.

@@ -52,7 +52,7 @@ public sealed class ReferencesApplicationIntegrationTests
         var plainRow = plainData.GetProperty("outgoing").EnumerateArray().First();
         var verboseRow = verboseData.GetProperty("outgoing").EnumerateArray().First();
         Assert.Equal(["location", "destination", "resolvedPath", "state"], plainRow.EnumerateObject().Select(member => member.Name));
-        Assert.Equal(["location", "destination", "resolvedPath", "state", "layer"], verboseRow.EnumerateObject().Select(member => member.Name));
+        Assert.Equal(["location", "destination", "resolvedPath", "state", "text", "layer"], verboseRow.EnumerateObject().Select(member => member.Name));
         Assert.All(
             new[] { "location", "destination", "resolvedPath", "state" },
             member => Assert.Equal(plainRow.GetProperty(member).GetRawText(), verboseRow.GetProperty(member).GetRawText()));

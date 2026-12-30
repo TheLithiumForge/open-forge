@@ -33,6 +33,7 @@
         "destination": "reference.md#details",
         "resolvedPath": ".agents/docs/reference.md",
         "state": "complete",
+        "text": "Reference",
         "layer": "base"
       }
     ],

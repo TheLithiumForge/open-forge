@@ -1,4 +1,4 @@
 .agents/docs/guide.md
 Workspace: <workspace>
-  out  :10:10   reference.md#details -> .agents/docs/reference.md   base
+  out  :10:10   reference.md#details -> .agents/docs/reference.md   base   Reference
 0 in, 1 out

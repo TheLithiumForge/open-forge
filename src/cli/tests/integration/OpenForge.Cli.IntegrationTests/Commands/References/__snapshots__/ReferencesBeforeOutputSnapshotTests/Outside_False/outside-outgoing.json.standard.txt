@@ -31,13 +31,15 @@
         "location": ":3:1",
         "destination": "../../target.md",
         "resolvedPath": "target.md",
-        "state": "complete"
+        "state": "complete",
+        "text": "First"
       },
       {
         "location": ":3:26",
         "destination": "../../target.md#details",
         "resolvedPath": "target.md",
-        "state": "complete"
+        "state": "complete",
+        "text": "Again"
       }
     ],
     "coverage": {

@@ -31,7 +31,8 @@
         "location": ":10:10",
         "destination": "reference.md#details",
         "resolvedPath": ".agents/docs/reference.md",
-        "state": "complete"
+        "state": "complete",
+        "text": "Reference"
       }
     ],
     "coverage": {

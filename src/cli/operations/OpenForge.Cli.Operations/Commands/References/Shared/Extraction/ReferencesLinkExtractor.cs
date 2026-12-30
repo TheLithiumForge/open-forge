@@ -97,7 +97,10 @@ internal sealed class ReferencesLinkExtractor
                 link.RawDestination,
                 fragment,
                 provenance)
-            { IsComment = link.IsComment });
+            {
+                IsComment = link.IsComment,
+                Text = link.Label.Text,
+            });
         }
 
         return new ReferencesInspectionFacts(

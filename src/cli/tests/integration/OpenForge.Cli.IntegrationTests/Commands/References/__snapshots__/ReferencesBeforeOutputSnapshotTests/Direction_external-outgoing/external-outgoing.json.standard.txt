@@ -31,7 +31,8 @@
       {
         "location": ":8:1",
         "destination": "https://example.com/guide",
-        "state": "external-unchecked"
+        "state": "external-unchecked",
+        "text": "Linked"
       }
     ],
     "coverage": {

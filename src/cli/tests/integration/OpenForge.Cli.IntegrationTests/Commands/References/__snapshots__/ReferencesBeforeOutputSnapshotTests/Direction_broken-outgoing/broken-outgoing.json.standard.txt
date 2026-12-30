@@ -52,7 +52,8 @@
         "location": ":8:1",
         "destination": "missing.md",
         "resolvedPath": ".agents/docs/missing.md",
-        "state": "missing"
+        "state": "missing",
+        "text": "Linked"
       }
     ],
     "coverage": {
