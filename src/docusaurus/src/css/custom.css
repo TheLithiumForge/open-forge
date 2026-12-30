@@ -108,6 +108,14 @@
   width: 100%;
 }
 
+/* On a phone, a wide table scrolls by itself instead of moving the whole page. */
+@media (max-width: 768px) {
+  .markdown table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
 .markdown th {
   background: var(--ifm-background-surface-color);
   border-bottom: 2px solid var(--ifm-color-primary);
