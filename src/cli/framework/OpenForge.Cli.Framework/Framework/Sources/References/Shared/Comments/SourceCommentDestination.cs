@@ -10,6 +10,7 @@ internal static class SourceCommentDestination
 {
     private const string CurrentPrefix = "./";
     private const string ParentPrefix = "../";
+    private const string PlainPunctuation = "/._-+@";
 
     internal static string Write(string sourcePath, string targetPath, string authored)
     {
@@ -17,10 +18,14 @@ internal static class SourceCommentDestination
         var authoredPath = fragmentAt < 0 ? authored : authored[..fragmentAt];
         var fragment = fragmentAt < 0 ? string.Empty : authored[fragmentAt..];
         var closing = authoredPath.EndsWith('/') && !targetPath.EndsWith('/') ? "/" : string.Empty;
-        // A line in a text that only looks like a comment can stand between apostrophes, such as in SQL. One more would end that text.
-        var path = SourceDestinationEncoder.EncodeWhenNeeded(WritePath(sourcePath, targetPath, authoredPath)).Replace("'", "%27", StringComparison.Ordinal);
-        return $"{path}{closing}{fragment}";
+        var path = WritePath(sourcePath, targetPath, authoredPath);
+        return $"{(path.All(IsPlain) ? path : SourceDestinationEncoder.EncodePath(path))}{closing}{fragment}";
     }
+
+    // A comment can stand in any language, and a line that only looks like one can stand inside a quoted text. A path stays as
+    // its author would type it only when none of its characters can end either of them.
+    private static bool IsPlain(char character)
+        => char.IsAscii(character) ? char.IsAsciiLetterOrDigit(character) || PlainPunctuation.Contains(character) : !char.IsWhiteSpace(character);
 
     private static string WritePath(string sourcePath, string targetPath, string authoredPath)
     {
