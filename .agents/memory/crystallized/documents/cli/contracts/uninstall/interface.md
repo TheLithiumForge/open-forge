@@ -87,7 +87,7 @@ Its frontmatter can hold only Open Forge keys. The file needs an `Entries` secti
 
 ## Rows Under Entries
 
-A row counts as generated only when it is exactly the line `index` would write into an empty list now, or one this version ships in that file. The shipped row matters when its target is already gone. In the loader, a row for a document or folder that `route include` registered counts too. Its words can still be the user's, so `uninstall.included-lines` names each such row that goes with the loader. A row that only has the folder's own description isn't named. Every other line is the user's, and one is enough to keep the file, or the list in the user's own file:
+A row counts as generated only when it is exactly the line `index` would write into an empty list now, or one this version ships in that file. The shipped row matters when its target is already gone. In the loader, a row for a document or folder that `route include` registered counts too. Its words, tags and conditions can still be the user's, so the result shows each such row that goes with the loader, exactly as it is there, and `data.includedLines` has them too. A preview lists the first five at the default detail and all of them from `--detail standard` on. The result of a finished uninstall always lists all, because the loader is gone by then. A row that only has the folder's own description isn't shown. Every other line is the user's, and one is enough to keep the file, or the list in the user's own file:
 
 - a plain bullet, or a link to a web address or another folder
 - a handwritten row for a document in the same folder
@@ -95,7 +95,7 @@ A row counts as generated only when it is exactly the line `index` would write i
 
 A row that is only out of date looks the same as a changed one, so it keeps the file too. A page with metadata that can't be read never keeps the other rows from being recognized. Its own row counts as the user's, because `index` keeps such a row without looking at who wrote it. When `index` couldn't write the list at all, no row counts as generated.
 
-For a page without a description, `index` copies the words of the user's line into the page. From then on that line looks like any generated row, so it goes with the list. Its words stay in the page's metadata, unless the run strips that too. `index` writes nothing into a README or through a link, so a line for one of those that says something else than the file itself still counts as the user's.
+For a page without a description, `index` copies the words of the user's line into the page. From then on that line looks like any generated row, so it goes with the list. Its words stay in the page's metadata. When the run strips that too, `uninstall.last-descriptions` names each list of the user's own files with a description that neither the page's heading nor its file name gives. `index` writes nothing into a README or through a link, so a line for one of those that says something else than the file itself still counts as the user's.
 
 ## Strip And Flatten
 
@@ -125,6 +125,7 @@ Uninstall uses the [shared plain-docs codes](../shared/plain-docs/interface.md#s
 | `uninstall.recovery-artifact-retained`  | The changes verified, but the recovery bundle could not be removed.                                     |
 | `uninstall.record-missing`              | Information. Open Forge files are still there, but no lock says what was installed. Nothing changes.    |
 | `uninstall.included-lines`              | Information. The loader goes with rows that have the user's words, tags or conditions.                  |
+| `uninstall.last-descriptions`           | Information. A list goes together with the only other copy of its descriptions, the pages' metadata.    |
 | `uninstall.folder-kept`                 | Information. An empty folder could not be deleted, for example because a terminal is open in it.        |
 | `uninstall.runtime-retained`            | `.open-forge-state/` stays. The message names why: recovery data, a link, or a read or removal failure. |
 | `uninstall.ignore-rules-kept`           | Information. Open Forge's block in `.gitignore` stays.                                                  |

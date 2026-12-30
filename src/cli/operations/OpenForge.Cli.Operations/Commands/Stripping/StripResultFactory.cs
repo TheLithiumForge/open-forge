@@ -102,13 +102,20 @@ internal static class StripResultFactory
             documents[0]);
     }
 
-    // The words in these lines can be the user's own, from route include or by hand, so the loader never takes them along
-    // without a word.
-    internal static StripFinding IncludedLines(StripCommandKind command, string loader, IReadOnlyList<StripIncludedLine> lines)
+    // The words, tags and conditions in these lines can be the user's own, from route include or by hand, so the loader never
+    // takes them along without showing them.
+    internal static StripFinding IncludedLines(StripCommandKind command, string loader, ImmutableArray<StripIncludedLine> lines)
         => Info(StripFindingCode.IncludedLines,
-            $"'{loader}' {(command == StripCommandKind.Export ? "is left out" : "goes")} together with the {(lines.Count == 1 ? "line" : "lines")} for what you included: "
-                + $"{NameFirst([.. lines.Select(line => $"\"{line.Description}\" ({line.Path})")], others => $"{others} more")}.",
-            loader);
+            $"'{loader}' {(command == StripCommandKind.Export ? "is left out" : "goes")} together with {(lines.Length == 1 ? "1 line" : $"{lines.Length} lines")} for what you included.",
+            loader) with
+        { IncludedLines = lines };
+
+    // Index copies the words of a line into a page without a description, and uninstall can't tell afterwards which was first.
+    internal static StripFinding LastDescriptions(IReadOnlyList<string> lists)
+        => Info(StripFindingCode.LastDescriptions,
+            $"Some descriptions are only in the {(lists.Count == 1 ? "list" : "lists")} of {NameFirst([.. lists.Select(list => $"'{list}'")], others => $"{others} more")} and in the metadata of the pages. "
+                + $"Both go. Copy the {(lists.Count == 1 ? "list" : "lists")} first if you want to keep them.",
+            lists[0]);
 
     internal static StripFinding Kept(StripFindingCode code, StripKeptFile kept)
         => Info(code, $"Kept {(kept.IsOwnFile ? "the list in " : string.Empty)}'{kept.Path}' because {kept.Because}.", kept.Path);

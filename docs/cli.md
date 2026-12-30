@@ -1263,7 +1263,7 @@ exposing parent.
 
 Under `## Entries`, Index writes its own rows first and keeps your other lines after them, such as a plain list, links to other places, to a heading or to a file that isn't Markdown. A description becomes one line, whatever it contains. In a registered outside folder, the line of a deleted page stays until you delete it, and Doctor names the page and the catalogue.
 
-If you already listed a page yourself, that line stays. For example, `- [Always test the release](release.md) - #LoadNow` for a page without metadata gives the page that description and that tag, so the rule still loads. A page with its own description and tags wins over the line. If that takes `#LoadNow`, `#KeepInMind` or an `applyTo` away, Index says so and names what to add to the page.
+If you already listed a page yourself, that line stays. For example, `- [Always test the release](release.md) - #LoadNow` for a page without metadata gives the page that description and that tag, so the rule still loads. A page with its own description and tags wins over the line. If that changes whether or for which files the page loads, Index says so and names what to change in the page.
 
 If the loader or a catalogue has no `## Entries` section, Index adds it at the end and keeps the existing text. If it finds two sections or can't safely add one, Index warns and skips that file. It still updates the other files. Unsafe paths and files that change during the command still stop the write.
 
@@ -1949,7 +1949,8 @@ it with its reason, and the rest still goes. This is what uninstall keeps:
   `index` wouldn't write there now, such as your own note, a web link or a row
   whose words you changed. In a README or an `index.md` of yours, such a line
   keeps the list. A line you wrote for a page that had no description counts as
-  Open Forge's, because `index` copied its words into the page.
+  Open Forge's, because `index` copied its words into the page. With
+  `--strip metadata` they go from there too, and the plan says so.
 - A file it can't compare: this version no longer ships it, the source of its
   Extension is missing, or a folder stands in its place.
 - A host whose Open Forge section has no clear start and end. Remove that section
@@ -1969,7 +1970,8 @@ apply. After uninstall nothing is recorded any more, so you delete what you don'
 need by hand.
 
 The loader goes with the lines for what you included. If such a line has your own
-words, tags or conditions, the result repeats it, so you can keep them elsewhere.
+words, tags or conditions, the plan and the result show it exactly as it is, so
+you can keep it elsewhere.
 
 Uninstall stops before any write when the settings or the lock can't be read,
 when a Library is attached or when `--flatten` would give two files one name.

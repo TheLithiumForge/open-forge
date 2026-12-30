@@ -1,11 +1,16 @@
+using System.Text.Json;
+using OpenForge.Cli.Core.Commands.Export;
 using OpenForge.Cli.Core.Commands.Install;
 using OpenForge.Cli.Core.Commands.Install.Models.Configuration;
 using OpenForge.Cli.Core.Commands.Install.Shared.Configuration;
 using OpenForge.Cli.Core.Commands.Route;
 using OpenForge.Cli.Core.Commands.Route.Include;
+using OpenForge.Cli.Core.Commands.Stripping;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
+using OpenForge.Cli.Core.Commands.Uninstall;
+using OpenForge.Cli.Core.Framework.Sources.Loading;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.IntegrationTests.Commands.Stripping;
@@ -67,24 +72,43 @@ public sealed class UninstallSafetyIntegrationTests
             Assert.Single(result.Findings, finding => finding.Code == StripFindingCode.NestedRepositorySkipped).Message);
     }
 
-    [Fact(DisplayName = "Uninstall names the lines for included documents that go with the loader, in the user's words"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
-    public async Task IncludedLinesAreNamed()
+    [Fact(DisplayName = "Uninstall and export show every line for an included document that goes with the loader, exactly as it is there"), Trait("Feature", "uninstall"), Trait("Evidence", "Integration")]
+    public async Task IncludedLinesAreShown()
     {
         using var workspace = StripIntegrationWorkspace.Create("uninstall-included-lines");
-        const string Rules = "CONTRIBUTING.md";
-        workspace.Write(Rules, "# Contributing\n");
+        string[] files = [.. Enumerable.Range(1, 6).Select(number => $"rules-{number}.md")];
+        foreach (var file in files) workspace.Write(file, "# Rules\n");
         await workspace.InstallAsync();
-        Assert.Equal(CliSemanticStatus.Complete, (await workspace.RunAsync([RouteDefinitions.RouteGroup.Name, RouteIncludeDefinitions.Command.Name, Rules,
-            RouteIncludeDefinitions.Description.Name, "Call Ann before you deploy"])).Status);
+        foreach (var file in files)
+        {
+            Assert.Equal(CliSemanticStatus.Complete, (await workspace.RunAsync([RouteDefinitions.RouteGroup.Name, RouteIncludeDefinitions.Command.Name, file,
+                RouteIncludeDefinitions.Description.Name, $"Call Ann about {file}", RouteIncludeDefinitions.Tag.Name, SourceLoadingClosureResolver.LoadNowTag, RouteIncludeDefinitions.ApplyTo.Name, "src/**"])).Status);
+        }
 
-        var export = await workspace.ExportAsync(workspace.ExportRequest([], dryRun: true));
-        var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, []));
+        string[] lines = [.. files.Select(file => $"- [Call Ann about {file}](../{file}) - #LoadNow - applies to `src/**`")];
+        var loader = workspace.Read(Loader);
+        Assert.All(lines, line => Assert.Contains(line + "\n", loader.ReplaceLineEndings("\n"), StringComparison.Ordinal));
 
-        Assert.Equal(CliSemanticStatus.Complete, result.Status);
-        Assert.Contains(result.Plan, entry => entry.Path == Loader && entry.Action == StripPlanAction.Delete);
-        const string Line = $"the line for what you included: \"Call Ann before you deploy\" ({Rules}).";
-        Assert.Equal([$"'{Loader}' is left out together with {Line}", $"'{Loader}' goes together with {Line}"],
-            new[] { export, result }.Select(run => Assert.Single(run.Findings, finding => finding.Code == StripFindingCode.IncludedLines).Message));
-        Assert.True(workspace.Exists(Rules));
+        var preview = await OutputAsync(UninstallDefinitions.CommandIdentity, StrippingDefinitions.DryRunOption);
+        Assert.Contains($"These lines for what you included go with {Loader}. Copy the ones you want to keep:\n{Listed(lines[..5])}  and 1 more  (--detail standard lists them)\n", preview, StringComparison.Ordinal);
+        Assert.Contains(Listed(lines), await OutputAsync(UninstallDefinitions.CommandIdentity, StrippingDefinitions.DryRunOption, CliSyntaxDefinitions.Detail.Name, CliPresentationDefinitions.Standard), StringComparison.Ordinal);
+        Assert.Contains($"The copy leaves out {Loader} with these lines for what you included:\n{Listed(lines)}",
+            await OutputAsync(ExportDefinitions.CommandIdentity, workspace.Destination, StrippingDefinitions.DryRunOption, CliSyntaxDefinitions.Detail.Name, CliPresentationDefinitions.Standard), StringComparison.Ordinal);
+        using var json = JsonDocument.Parse(await OutputAsync(UninstallDefinitions.CommandIdentity, StrippingDefinitions.DryRunOption, CliSyntaxDefinitions.Format.Name, CliPresentationDefinitions.JsonFormat));
+        Assert.Equal(files.Zip(lines), json.RootElement.GetProperty("data").GetProperty("includedLines").EnumerateArray()
+            .Select(line => (line.GetProperty("path").GetString()!, line.GetProperty("line").GetString()!)));
+
+        var applied = await OutputAsync(UninstallDefinitions.CommandIdentity, StrippingDefinitions.AutomaticOption);
+        Assert.Contains($"These lines for what you included went with {Loader}. Copy the ones you want to keep:\n{Listed(lines)}", applied, StringComparison.Ordinal);
+        Assert.False(workspace.Exists(Loader));
+        Assert.All(files, file => Assert.True(workspace.Exists(file)));
+
+        static string Listed(IEnumerable<string> lines) => string.Concat(lines.Select(line => $"  {line}\n"));
+        async Task<string> OutputAsync(params string[] arguments)
+        {
+            var (completion, output, _) = await workspace.RunWithOutputAsync(arguments);
+            Assert.Equal(CliSemanticStatus.Complete, completion.Status);
+            return output.ReplaceLineEndings("\n");
+        }
     }
 }

@@ -18,6 +18,7 @@ internal enum StripFindingCode
     NestedRepositorySkipped,
     IgnoredKept,
     IncludedLines,
+    LastDescriptions,
     TargetChanged,
     TargetChangedDuringApply,
     WorkspaceLockUnavailable,
@@ -59,7 +60,13 @@ internal sealed record StripFinding
     public string? Identifier { get; init; }
 
     public WorkspaceLockFailureInfo? LockFailure { get; init; }
+
+    // Every line of the user's that goes with the loader, so the report can show all of them.
+    public ImmutableArray<StripIncludedLine> IncludedLines { get; init; } = [];
 }
+
+/// <summary>A line in the loader for a document or folder that the user included, exactly as it is there.</summary>
+internal sealed record StripIncludedLine(string Path, string Line);
 
 // Why an item stays that uninstall would otherwise remove.
 internal enum StripKeptReason

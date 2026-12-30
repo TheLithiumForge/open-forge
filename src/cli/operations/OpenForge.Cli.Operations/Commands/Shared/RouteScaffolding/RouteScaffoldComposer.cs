@@ -2,6 +2,8 @@ using System.Collections.Immutable;
 using OpenForge.Cli.Core.Commands.Shared.RouteScaffolding.Models.Composition;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Metadata.Models;
+using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 
 namespace OpenForge.Cli.Core.Commands.Shared.RouteScaffolding;
 
@@ -38,6 +40,13 @@ internal sealed class RouteScaffoldComposer
 
     /// <summary>What a folder's list says until somebody describes it.</summary>
     internal static string DefaultDescription(string folderId) => $"Notes in {folderId}";
+
+    internal static string DefaultDescription(WorkspaceLayout layout, string folder) => DefaultDescription(ReadFolderId(layout, folder));
+
+    /// <summary>What a folder is called in texts: its ID below the main root, and its path outside it.</summary>
+    internal static string ReadFolderId(WorkspaceLayout layout, string folder)
+        => SourceLogicalPath.IsPrimarySource(layout, folder) ? SourceLogicalPath.ReadSourceCoordinate(layout, folder)
+            : SourceWorkspaceRelativePath.LiteralReferencePrefix + folder;
 
     internal static RouteScaffoldDocument FolderDocument(
         string folderId,

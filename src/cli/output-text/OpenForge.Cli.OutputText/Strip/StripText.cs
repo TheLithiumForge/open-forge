@@ -27,6 +27,7 @@ internal static class StripText
         "nested-repository-skipped" => "Repository left alone",
         "ignored-kept" => "Ignored documents stay in place",
         "included-lines" => "Lines for included documents",
+        "last-descriptions" => "Last copy of some descriptions",
         "target-changed" => "File changed after the preview",
         "target-changed-during-apply" => "File changed while writing",
         "confirmation-required" => "Confirmation is required",
@@ -67,6 +68,12 @@ internal static class StripText
     internal static string OwnFolder(int files, string folder) => $"{files} under {folder}";
     internal static string OwnFileLine(string path) => $"  {path}";
 
+    internal static string IncludedHeading(bool export, bool done, string loader)
+        => export ? $"The copy leaves out {loader} with these lines for what you included:"
+            : $"These lines for what you included {(done ? "went" : "go")} with {loader}. Copy the ones you want to keep:";
+    internal static string IncludedLine(string line) => $"  {line}";
+    internal static string MoreIncludedLines(int count) => $"  and {count} more  (--detail standard lists them)";
+
     // A folder is deleted like a file. In a copy nothing is deleted, the file is only left out.
     internal static string ActionLabel(string action, bool export)
         => action switch
@@ -104,7 +111,7 @@ internal static class StripText
     internal static string PartLinks() => "links turned into text";
     internal static string PartRelink() => "links updated";
     internal static string PartManagedSection() => "only Open Forge's section goes, your text stays";
-    internal static string PartList() => "only Open Forge's list goes, your text stays";
+    internal static string PartList() => "only the Entries section goes, the rest stays";
     internal static string PlanLine(string action, string path, string? to, string? because)
     {
         var target = to is null ? string.Empty : $" -> {to}";

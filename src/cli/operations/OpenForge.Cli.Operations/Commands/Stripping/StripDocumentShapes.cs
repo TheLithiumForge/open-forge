@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Text;
 using OpenForge.Cli.Core.Commands.Shared.RouteScaffolding;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
+using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 using OpenForge.Cli.Core.Commands.Stripping.Shared.Documents;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
@@ -160,17 +161,17 @@ internal static class StripDocumentShapes
     }
 
     /// <summary>The loader's lines for what the user included, as far as their words or conditions come from the user.</summary>
-    internal static IReadOnlyList<StripIncludedLine> ReadIncludedLines(StripRemovalInput input, string loader)
+    internal static ImmutableArray<StripIncludedLine> ReadIncludedLines(StripRemovalInput input, string loader)
         => [.. SourceGeneratedEntriesParser.Parse(new MarkdownDocumentParser().Parse(loader)).Entries
             .Select(entry => (Entry: entry, Path: ReadRegistered(input, entry.Destination)))
             .Where(line => line.Path is not null && HasOwnWords(input, line.Entry, line.Path))
-            .Select(line => new StripIncludedLine(line.Entry.Description, line.Path!))];
+            .Select(line => new StripIncludedLine(line.Path!, loader[line.Entry.Span.Start..line.Entry.Span.End]))];
 
     // Without options, route include takes the words for a folder from its list, or says which folder it is.
     private static bool HasOwnWords(StripRemovalInput input, SourceGeneratedEntry entry, string path)
         => entry.Tags.Count > 0 || entry.ApplyTo.Count > 0
             || entry.Description != input.Lists.Descriptions.GetValueOrDefault(path)
-                && entry.Description != RouteScaffoldComposer.DefaultDescription(SourceWorkspaceRelativePath.LiteralReferencePrefix + SourceLogicalPath.ReadParent(path));
+                && entry.Description != RouteScaffoldComposer.DefaultDescription(input.Layout, SourceLogicalPath.ReadParent(path));
 
     // Route include writes the loader's rows for documents and folders outside the main root and registers each one.
     private static string? ReadRegistered(StripRemovalInput input, string rawDestination)

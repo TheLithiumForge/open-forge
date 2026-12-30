@@ -232,7 +232,7 @@ internal sealed class RoutedMaintenancePlanner(PhysicalPathResolver paths, IRout
                         : (await reader.ReadAsync(layer, token).ConfigureAwait(false)).Read?.Value;
                     lists.Add(layer.CanonicalPath, rows = text is null ? null : GeneratedNavigationListedRows.Read(catalogue, list, _parser.Parse(text)));
                 }
-                if (rows is not null && GeneratedNavigationListedRows.Choose(rows[page.Identity.CanonicalBasePath], page) is { } row) return row;
+                if (rows is not null && GeneratedNavigationListedRows.Combine(rows[page.Identity.CanonicalBasePath], page) is { } row) return row;
             }
             return null;
         }

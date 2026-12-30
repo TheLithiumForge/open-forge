@@ -42,12 +42,20 @@ internal sealed record IndexChange
     /// <summary>The newly listed pages with tags that a row can't say.</summary>
     internal IReadOnlyList<IndexLeftOutTags> LeftOutTags { get; init; } = [];
 
-    /// <summary>What a line said that makes its page load, and the page itself doesn't.</summary>
+    /// <summary>The pages whose own metadata changes when they load, compared with their lines.</summary>
     internal IReadOnlyList<IndexLostFromLine> LostFromLines { get; init; } = [];
 }
 
 internal sealed record IndexLeftOutTags(string Path, IReadOnlyList<string> Tags);
-internal sealed record IndexLostFromLine(string Path, IReadOnlyList<string> Tags, IReadOnlyList<string> ApplyTo);
+
+/// <summary>What a page's line said about when it loads: required tags, patterns, or that it loads for every file.</summary>
+internal sealed record IndexLostFromLine(string Path, IReadOnlyList<string> Tags, IReadOnlyList<string> ApplyTo)
+{
+    internal bool EveryFile { get; init; }
+
+    /// <summary>The page has patterns of its own, so these are missing there.</summary>
+    internal bool IsLimited { get; init; }
+}
 
 internal sealed record IndexRegion
 {

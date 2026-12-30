@@ -29,6 +29,14 @@ internal sealed record StripData
     [JsonIgnore]
     public IReadOnlyList<string> Notices { get; init; } = [];
 
+    // The user's lines that go with the loader, for documents and folders they included.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<StripDataIncludedLine>? IncludedLines { get; init; }
+
+    // Text only: the file these lines are in.
+    [JsonIgnore]
+    public string? IncludedIn { get; init; }
+
     public required int OwnFiles { get; init; }
 
     // Text only: the folders with the user's own files and the paths in them.
@@ -72,6 +80,8 @@ internal sealed record StripDataPlanEntry
 
 // Text only: why the item stays, and whether only the list in the user's own file is meant.
 internal sealed record StripDataKept(string Path, string Reason, [property: JsonIgnore] string Because, [property: JsonIgnore] bool IsOwnFile);
+
+internal sealed record StripDataIncludedLine(string Path, string Line);
 
 internal sealed record StripDataOwnFiles(string Folder, IReadOnlyList<string> Paths);
 

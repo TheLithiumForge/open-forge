@@ -55,6 +55,13 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
             SelectEntrypoints(input, owned, selection);
         }
 
+        // A copy takes nothing away from the project, so an export needs no such line.
+        if (input.Request is { Command: StripCommandKind.Uninstall, RemovesDescriptions: true }
+            && selection.Lists.Keys.Where(input.Lists.RepeatsMetadata.Contains).ToArray() is { Length: > 0 } lists)
+        {
+            selection.Findings.Add(StripResultFactory.LastDescriptions(lists));
+        }
+
         if (selection.Unused is { } unused)
         {
             return Stop(StripResultFactory.Error(StripFindingCode.InvalidInput, StripResultFactory.Cannot(input.Request.Command,
@@ -160,7 +167,7 @@ internal sealed class StripRemovalSource(PhysicalPathResolver resolver)
         }
 
         selection.Removals[target.Path] = new StripRemoval { Path = target.Path, Reason = target.Reason, Before = file, After = after, Named = kept is not null };
-        if (target.Path == input.Layout.LoaderPath && source is not null && StripDocumentShapes.ReadIncludedLines(input, source) is { Count: > 0 } lines)
+        if (target.Path == input.Layout.LoaderPath && source is not null && StripDocumentShapes.ReadIncludedLines(input, source) is { IsEmpty: false } lines)
         {
             selection.Findings.Add(StripResultFactory.IncludedLines(input.Request.Command, target.Path, lines));
         }
