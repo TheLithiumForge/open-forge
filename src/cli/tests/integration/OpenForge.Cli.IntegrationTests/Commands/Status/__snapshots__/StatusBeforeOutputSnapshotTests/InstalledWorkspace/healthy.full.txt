@@ -44,4 +44,4 @@ Entries sections
   .agents/skills/_skills.md                     current
   .agents/templates/_templates.md               current
 Recovery data: none
-19 routed files, 7 startup files, 3977 startup tokens, 1 may-load-again files, 243 may-load-again tokens, 29196 all routed tokens, 13.620872722290724756816002192 startup share, 7 root categories, 12 current Entries sections, 20 current Framework files.
+19 routed files, 7 startup files, 3977 startup tokens, 1 may-load-again files, 243 may-load-again tokens, 29195 all routed tokens, 13.621455912450012416616001165 startup share, 7 root categories, 12 current Entries sections, 20 current Framework files.
