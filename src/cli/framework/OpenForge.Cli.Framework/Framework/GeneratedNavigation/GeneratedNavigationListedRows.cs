@@ -32,10 +32,12 @@ internal static class GeneratedNavigationListedRows
     /// <summary>What the lines said about when the page loads and its new row doesn't. Null when the row says all of it.</summary>
     internal static GeneratedNavigationLineLoss? ReadLoss(IReadOnlyCollection<MarkdownEntryRow> rows, IReadOnlyList<string> tags, IReadOnlyList<ApplyToPattern> applyTo)
     {
-        var everyFile = applyTo.Count > 0 && rows.Any(LoadsForEveryFile);
+        // Next to a line without a condition, the patterns of another line never limited anything.
+        var unlimited = rows.Any(LoadsForEveryFile);
+        var everyFile = unlimited && applyTo.Count > 0;
         var loss = new GeneratedNavigationLineLoss(
             [.. rows.SelectMany(row => row.Tags).Where(FrameworkDocumentMetadataTagGrammar.IsRequired).Distinct(StringComparer.Ordinal).Except(tags, StringComparer.Ordinal)],
-            everyFile ? [] : [.. rows.SelectMany(row => row.ApplyTo).Select(pattern => pattern.Text).Distinct(StringComparer.OrdinalIgnoreCase)
+            unlimited ? [] : [.. rows.SelectMany(row => row.ApplyTo).Select(pattern => pattern.Text).Distinct(StringComparer.OrdinalIgnoreCase)
                 .Except(applyTo.Select(pattern => pattern.Text), StringComparer.OrdinalIgnoreCase)])
         {
             EveryFile = everyFile,

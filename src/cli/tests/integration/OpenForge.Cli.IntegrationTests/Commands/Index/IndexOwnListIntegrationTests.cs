@@ -84,7 +84,7 @@ public sealed class IndexOwnListIntegrationTests
         await Execute(site, "install", "--automatic");
         await Execute(site, "route", "include", "docs");
 
-        await Execute(site, "index");
+        Assert.DoesNotContain("  its line", await Execute(site, "index"), StringComparison.Ordinal);
         foreach (var (file, pages) in new[] { ("src/app.cs", "ask release"), ("api/app.cs", "ask release"), ("test/app.cs", "ask") }) Assert.Equal(pages, await Loaded(file));
         Assert.EndsWith("## Entries\n\n- [Ask first](ask.md) - #LoadNow\n- [Before you ship](release.md) - #LoadNow #KeepInMind - applies to `api/**`, `src/**`\n", File.ReadAllText(site.Combine(List)), StringComparison.Ordinal);
         Assert.Contains("Nothing to do.", await Execute(site, "index"), StringComparison.Ordinal);
