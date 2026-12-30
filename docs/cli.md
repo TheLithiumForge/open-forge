@@ -567,6 +567,8 @@ See [global options](#global-options) for shared flags.
 
 `references` reports direct authored Markdown links and [comment links](#comment-links) for one source. Active included Markdown files and eligible comment-bearing code files also participate. Loader rows stay navigation.
 
+An incoming row names the heading that the link leads to. `--detail standard` adds the words of each link, such as the explanation in a comment. Read them before you change that part of a document.
+
 Combining `--include` or `--exclude` with `--direction=out` is invalid input. Links listed under `Entries` are generated navigation, so they aren't
 counted as references.
 
@@ -1160,7 +1162,9 @@ Select a category by its entrypoint path. The destination's parent route must
 already exist, so run `route init` first when it doesn't. Review the
 destination's scope and inherited rules when choosing the new location.
 
-For an outside source, choose an exact destination within the same available registration. Its directory and root entrypoints stay protected. A required foreign content rewrite blocks the whole move. See [Outside routes](#outside-routes).
+For an outside source, choose an exact destination within the same available registration. Its directory and root entrypoints stay protected. When a Markdown link outside that registration would need a new path, the whole move stops. Comment links follow from anywhere. See [Outside routes](#outside-routes).
+
+Links to what you moved follow, and so do [comment links](#comment-links) in your code. Only the path in a comment changes.
 
 Both commands can be blocked by ambiguous routes, changed targets, unsafe
 generated regions or incomplete evidence. `route move` still refuses managed
@@ -1196,6 +1200,9 @@ See [global options](#global-options) for shared flags.
 `route remove` removes one eligible routed source or complete category, releases
 its file ownership and records the removal choice. Supported links that point
 at the removed file are detached: each keeps its visible text as plain text.
+A [comment link](#comment-links) in Markdown loses its marker and path and keeps its
+explanation. Comments in your code stay as they are. The result names each one that
+still points to the removed file, so you can change it.
 If a category contains a README catalogue, move the README out first. To stop maintaining an outside folder and keep all its files, use [`route exclude`](#route-exclude).
 The root [`remove`](#remove) command also handles ordinary
 files, directories, packages and Libraries.
@@ -1217,6 +1224,9 @@ private routes. Without a usable Git inventory, they keep the complete scan.
 `--detail debug` reports `gitIgnoredPaths=<count>` on stderr when paths were
 excluded. It counts skipped files and pruned directory roots, not their
 unvisited descendants. Root `remove` uses the same scan for routed subjects.
+
+The scan includes comment links in code. A broken link to another place doesn't stop
+either command. When a file can't be checked, the result names it and nothing changes.
 
 ## Generated navigation and repair
 
@@ -2058,7 +2068,7 @@ it out of the copy.
 
 The parts edit Markdown files below the main root, the native Skills folder
 and each registered outside route. They leave out `node_modules`, and in an outside
-route whatever your `.gitignore` files name. Source code is never read. Every byte
+route whatever your `.gitignore` files name. Source code is never changed. Every byte
 outside the selected edits stays. When a part can't edit something safely, it leaves that
 frontmatter, comment, link or document as it is, reports it in one line and goes
 on. A document that isn't UTF-8 text stays as it is.
@@ -2066,7 +2076,7 @@ on. A document that isn't UTF-8 text stays as it is.
 - `metadata` removes Open Forge frontmatter keys in either form and keeps other keys, comments and the body. When no key is left, the whole block goes with one empty line below it, so a page that had no frontmatter before is exactly as it was. Leave `metadata` out if your documentation site uses `description` or `tags`, because Open Forge can't tell your keys from its own. Tags it can't have written, such as `getting started`, always stay. If it can't read a page's `description` or `tags`, the whole block stays.
 - `frontmatter` removes the whole opening block only when the text between the two `---` lines is a YAML mapping, such as `title: Notes`. Otherwise it keeps the text and reports the file. With `metadata`, `frontmatter` wins.
 - `entrypoints` removes the entrypoints Open Forge generated. An entrypoint you edited stays unless you name it with `--remove-edited`. If Open Forge can't tell that it generated a file, it keeps the file and reports it. For example, a handwritten `index.md` stays even beside `_guide.md`. In a README or an `index.md` of yours, only the list Open Forge wrote goes.
-- `links` turns links to documents into their text, `Entries` lists included, and removes `@open-forge` and `@rune` comment links. A comment that holds nothing else goes completely, and your own text in a comment stays. External links, images, links to other files and code stay.
+- `links` turns links to documents into their text, `Entries` lists included, and takes comment links out of their comments. The words in a comment stay, also the explanation after the path. A comment without any words goes completely. External links, images, links to other files and code stay.
 - A `SKILL.md` keeps its normal Skill frontmatter under `metadata` and `frontmatter`. Only Open Forge's keys go.
 
 The parts run in a fixed order: `frontmatter` or `metadata`, then `entrypoints`, then `links`, then flatten.
@@ -2074,10 +2084,11 @@ The parts run in a fixed order: `frontmatter` or `metadata`, then `entrypoints`,
 `--flatten` is for categories, subcategories and custom routes. It keeps each
 file name. `SKILL.md` files stay where they are, and so do entrypoints that are
 not deleted. A private note that Git ignores stays in its folder too, because Git
-could show it in another one. Kept links follow the documents that moved. A link to a file or
-folder that is gone stays, and one line gives the number of such links and where
-they are. A name two files would share stops the run before any write, and each
-such name is reported with the files that would land there. The
+could show it in another one. Kept links follow the documents that moved. A link
+to a file or folder that is gone stays, and one line gives the number of such links
+and where they are. Another line names the code files with a comment that leads to
+a document that moved or is gone. A name two files would share stops the run before
+any write, and each such name is reported with the files that would land there. The
 [plain-docs contract](../.agents/memory/crystallized/documents/cli/contracts/shared/plain-docs/_plain-docs.md)
 defines the parts and the setups the evals compare.
 
@@ -2766,10 +2777,10 @@ References lists comment links in both directions and accepts exact code paths. 
 
 A file that can't be read is skipped too, such as the report you are writing with `open-forge doctor > report.txt`. So is a text file above 5 MB. Doctor and References name each one as an info finding, which `--detail full` lists, and the result stays complete.
 
-When a target moves, Doctor and Repair look for its new place:
+[`route move`](#route-move) updates the comment links to a document while it moves it. When a target moved another way, Doctor and Repair look for its new place:
 
 - A document that Open Forge lists: run Repair before you commit the move. It compares the document with its last committed version and repairs the link when the content still matches.
-- A code file, or a move that's already committed: Repair offers the new place that Git recorded, and you choose it. A code file that moved but isn't committed yet gets no suggestion.
+- A code file, or a move that's already committed: Repair offers the new place that Git recorded, and you choose it. Git knows about a move after `git mv`, or after `git add` for both places.
 - A renamed or moved heading: Repair offers the heading that replaced it, the section that holds the same content, or a heading with the same name when only one document has it. You choose here too.
 
 To apply a choice without the prompt, run the `repair --relink` command that Repair prints. Preview it with `--dry-run` first. Repair changes only the path and keeps the marker and your explanation. It writes the path from the repository root and encodes spaces, so `docs/new guide.md#rule` becomes `docs/new%20guide.md#rule`.

@@ -89,7 +89,7 @@ Include and exclude each take one exact source reference per occurrence. Unresol
 
 ## `references <source-reference>`
 
-References also lists [comment links](common.md#comment-links) in code and Markdown. Use an exact `./path` operand for a code file.
+References also lists [comment links](common.md#comment-links) in code and Markdown. Use an exact `./path` operand for a code file. An incoming row names the heading it leads to, and `--detail standard` adds the explanation. Check both before changing a section that code points to.
 
 Show direct incoming impact and outgoing dependencies before changing a source.
 

@@ -15,5 +15,6 @@ The workspace's own Memory rules decide what to save and where. This Skill only 
    - Working: temporary context needed to resume unfinished work
 4. Look for an existing record first with `open-forge route list memory` and `open-forge find --tag <tag>`. Update a suitable record instead of creating a second one.
 5. Otherwise, create a Markdown file in the narrowest suitable route. Give it `description` and `tags` frontmatter in the form `.agents/open-forge.json` declares. State the source and any uncertainty that affects trust.
-6. Preview generated navigation with `open-forge index --dry-run`, then run `open-forge index`.
-7. Tell the user which file you saved and why it belongs there. Accepted rules for future agent behavior belong in a Directive, not Memory, so suggest that instead when it fits.
+6. When an accepted outcome explains code you're already changing, link to its heading from the narrowest place that needs the explanation, such as `// @open-forge <path>#<heading> <why>`. Skip it when a nearby comment already leads there.
+7. Preview generated navigation with `open-forge index --dry-run`, then run `open-forge index`.
+8. Tell the user which file you saved and why it belongs there. Accepted rules for future agent behavior belong in a Directive, not Memory, so suggest that instead when it fits.

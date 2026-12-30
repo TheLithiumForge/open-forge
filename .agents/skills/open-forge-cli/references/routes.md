@@ -140,13 +140,13 @@ Repeated `--tag` replaces the complete ordered tag list, and `--apply-to` replac
 
 Relocate an unmanaged routed leaf or complete category, updating affected references and generated navigation. The destination is an exact workspace-relative `./...` path under an existing routable parent in the context folder, native Skills or the same registered outside route, and must match the source's leaf or category form.
 
-Its only command flag is `--dry-run`. Inspect the move and all reference changes. Move does not relocate lifecycle-managed content, create a missing parent route, or overwrite a destination.
+Its only command flag is `--dry-run`. Inspect the move and all reference changes. Comment links in code follow too. Move does not relocate lifecycle-managed content, create a missing parent route, or overwrite a destination.
 
 Moving the context folder of an established installation is not available yet. Route Move changes content within the existing layout.
 
 ## `route remove <source-reference>`
 
-Remove one routed file or category, record the persistent exclusion, release selected claims, detach references, and update navigation.
+Remove one routed file or category, record the persistent exclusion, release selected claims, detach references, and update navigation. Remove never edits comments in code. It names each one that still points to the removed content, so change or delete those yourself.
 
 Eligible Framework- and Extension-managed content can be removed, including edited files. A category selection removes its whole routed category, including native and binary resources. The loader and `.agents` root stay protected. A native Skill or non-Markdown resource is not a removable routed leaf. Links, incomplete scans, unsafe references, and nested Git repositories block category removal.
 

@@ -34,7 +34,7 @@ Illustrative:
 // @open-forge .agents/guidance/style.md#naming explains this choice
 ```
 
-Plain paths start at the repository root, and `./` or `../` start next to the commented file. Markdown targets use heading slugs, code targets use names or line ranges, and Markdown files use HTML comments. References, Context and Doctor check comment links, and `repair --relink` updates a moved target.
+Plain paths start at the repository root, and `./` or `../` start next to the commented file. Markdown targets use heading slugs, code targets use names or line ranges, and Markdown files use HTML comments. References, Context and Doctor check comment links. `route move` updates them with the document, and `repair --relink` updates a target that moved another way.
 
 Prefer a name for code, such as `src/Order.cs#Order.Save`. A line range such as `#L10-L20` keeps passing the check after lines move, but then points at other code. Use one only in files without names, such as JSON or YAML. The name check looks for the words anywhere in the file, also in comments.
 

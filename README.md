@@ -37,7 +37,7 @@ You can use Open Forge without the CLI, because you can edit the files yourself.
 - Setup - `install` sets up Minimal, Essentials, Full Core or your own selection. `update` brings the files to the current version and lists every file it replaces, so local edits are never replaced silently.
 - Navigation - `index` fills missing frontmatter and updates the lists agents navigate by.
 - Checks and repairs - `status` and `doctor` find broken links and stale navigation. `repair` fixes the renames and moves it can confirm, with evidence from Git.
-- Comment links - an `@open-forge <path>` comment links code to a doc. `references` lists these links in both directions, and `doctor` reports broken ones.
+- Comment links - an `@open-forge <path>` comment links code to a doc. `references` lists these links in both directions, `route move` updates them, and `doctor` reports broken ones.
 - Context for agents - `context` shows what a task needs to read, and `find` searches by tags and headings. `--format json` returns output for scripts and agents.
 - [Extensions](#extensions) - `extension install` adds packaged methods such as Planning, and `extension create` packages your own.
 - [Libraries](#library) - `library attach` links a shared folder, such as a Git submodule, into place. [Share with your team](#share-with-your-team) compares the ways to share.

@@ -1,6 +1,6 @@
 ---
 title: Link code and docs
-description: Point from code to the document that explains it and back, and let the CLI tell you when one of them moves or changes its name.
+description: Point from code to the document that explains it and back, and let the CLI keep the links right when one of them moves.
 ---
 
 # Link code and docs
@@ -47,14 +47,22 @@ Prefer a name over line numbers. `csv.ts#toCsv` still works after someone adds t
 
 ## See the links
 
-`references` lists the links of one file in both directions:
+`references` lists the links of one file in both directions. A line that comes in names the heading it leads to:
 
 ```text
 $ open-forge references .agents/memory/crystallized/csv-format.md
 .agents/memory/crystallized/csv-format.md
-  in   ./src/export/csv.ts:1:4
+  in   ./src/export/csv.ts:1:4   #separator
   out  :10:92   ../../../src/export/csv.ts#toCsv
 ```
+
+Before you change a document, add `--detail standard`. Each line then ends with the reason somebody wrote down:
+
+```text
+  in   ./src/export/csv.ts:1:4   #separator   why it's a semicolon
+```
+
+So you know what depends on that section, and why.
 
 ## Catch broken links
 
@@ -70,16 +78,32 @@ Next: Fix the link by hand.
 
 `doctor` returns a nonzero exit code for warnings, so it can check your links in CI.
 
-## Move a file
+## Move a document
 
-When you move a file, `repair` finds the links that pointed to it. It looks for the old version in Git, so commit your files before you move one. If you followed the example above, change the name back to `toCsv` first.
+Move a document with `route move`. Every link to it follows, in your documents and in your code:
+
+```text
+$ open-forge route move memory/crystallized/csv-format .agents/memory/crystallized/export-format.md
+Moved memory/crystallized/csv-format to .agents/memory/crystallized/export-format.md
+  .agents/memory/crystallized/_crystallized.md  Entries updated
+  Updated 1 link that pointed to the old path:
+  src/export/csv.ts:1:16
+```
+
+It changes only the path in the comment and keeps your words as you wrote them.
+
+When you remove a document with `route remove`, the links in your other documents turn into plain text. Your code stays as it is, but the command names every comment that still leads to the removed document, so you can change it.
+
+## Files moved by hand
+
+Files also move with `git mv` or in an editor. Then `repair` finds the links that pointed to the old place. It looks for the old version in Git, so commit your files before you move one.
 
 What comes next depends on the file:
 
-- A document that Open Forge lists - move it, and run `repair` before you commit the move. It compares the document with its last committed version, so it recognizes the document even after small edits.
-- A code file - move it and commit. Then `repair` offers the new place that Git recorded, and you choose it.
+- A document that Open Forge lists - run `repair` before you commit the move. It compares the document with its last committed version, so it recognizes the document even after small edits.
+- A code file - `repair` offers the new place that Git recorded, and you choose it. Git knows about the move after `git mv`, or after `git add` for both places.
 
-Here the document got a new name:
+Here somebody renamed the document in an editor:
 
 ```text
 $ open-forge repair --dry-run
@@ -92,7 +116,7 @@ Would repair 1 link.
   .agents/memory/crystallized/_crystallized.md  Entries would be updated
 ```
 
-Then run `open-forge repair --automatic` to apply it. It changes only the path and keeps your comment as you wrote it.
+Then run `open-forge repair --automatic` to apply it.
 
 ## Limits
 

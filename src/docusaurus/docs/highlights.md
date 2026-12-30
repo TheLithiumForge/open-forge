@@ -58,7 +58,7 @@ In Claude Code, Codex and GitHub Copilot, the optional plugin does the reading s
 
 ## Linked code: the reason beside it
 
-A comment in your code can name the document that explains it, so the next person or agent sees why a line looks the way it does. `open-forge doctor` tells you when a link breaks, and `open-forge repair` fixes it after a move. See [Link code and docs](getting-started/link-code-and-docs.md).
+A comment in your code can name the document that explains it, so the next person or agent sees why a line looks the way it does. Move the document with `open-forge route move`, and the comment follows. `open-forge doctor` tells you when a link breaks, and `open-forge repair` fixes it after a move by hand. See [Link code and docs](getting-started/link-code-and-docs.md).
 
 ## Code search: set up in one step
 
