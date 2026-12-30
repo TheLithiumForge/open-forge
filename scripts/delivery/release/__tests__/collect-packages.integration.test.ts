@@ -27,7 +27,7 @@ const repository = fileURLToPath(new URL("../../../../", import.meta.url));
 const version = "0.1.0-beta.1";
 const sha = "a".repeat(40);
 
-for (const targets of [AllTargets, ["osx-arm64", "win-x64"]] as const)
+for (const targets of [AllTargets, ["win-x64", "osx-arm64"]] as const)
   test(`release collection preserves the exact ${targets.join(",")} graph and native archives`, (context) => {
     const root = mkdtempSync(join(tmpdir(), "open-forge-collection-"));
     context.after(() => rmSync(root, { recursive: true, force: true }));
