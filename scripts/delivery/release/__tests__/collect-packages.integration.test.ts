@@ -155,7 +155,7 @@ for (const targets of [AllTargets, ["win-x64", "osx-arm64"]] as const)
     );
     writeFileSync(metadata, originalMetadata);
     writeFileSync(join(last, inputWheel), originalInputWheel);
-    const nativePack = readdirSync(last).find((file) => file.endsWith(".tgz") && file.includes(targets.at(-1) ?? "missing"));
+    const nativePack = readdirSync(last).find((file) => file.endsWith(".tgz") && file.includes(PlatformPackages[lastTarget].directoryName));
     assert.ok(nativePack);
     writeFileSync(join(last, nativePack), "changed tarball");
     assert.throws(() => collectPackages(input, join(root, "changed"), sha, version, targets));
