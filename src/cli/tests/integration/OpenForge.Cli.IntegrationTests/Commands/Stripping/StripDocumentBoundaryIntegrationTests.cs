@@ -5,6 +5,7 @@ using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
+using OpenForge.Cli.Core.Framework.Sources.References.Shared.Comments;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Shell.Definitions;
 
@@ -30,8 +31,8 @@ public sealed class StripDocumentBoundaryIntegrationTests
         { "---\ndescription: &title Note\ntitle: *title\n---\n# Note\n", StrippingDefinitions.PartName(StripPart.Metadata) },
         { "# Note\n\n<!-- @open-forge ./other.md explains this\n", StrippingDefinitions.PartName(StripPart.Links) },
         { "---\n# Note\n\nSee [the other](other.md).\n", StrippingDefinitions.PartName(StripPart.Links) },
-        // The line below the marker can be the rest of its description or the user's own text.
-        { "<!--\nSigned off by Alice\n@open-forge ./other.md explains this\nDo not release before Monday\n-->\n", StrippingDefinitions.PartName(StripPart.Links) },
+        // Without its own marker and path, the first link's words would become a link of their own.
+        { "<!-- @open-forge ./other.md @open-forge ./third.md explains this -->\n", StrippingDefinitions.PartName(StripPart.Links) },
     };
 
     // The failure cases of the harness's frontmatter.test.ts at 6edb7de66. Strip leaves each document as it is, and says so
@@ -133,21 +134,21 @@ public sealed class StripDocumentBoundaryIntegrationTests
         Assert.Equal("# Other\n", workspace.ReadExport(Other));
     }
 
-    // Links between documents go everywhere, generated Entries lists included, and so does the whole comment around a
-    // comment link. A comment alone on its lines takes those lines with it.
-    [Fact(DisplayName = "Strip links removes links in Entries lists and the whole comment around each comment link"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    // Links between documents go everywhere, generated Entries lists included. A comment link leaves its words behind, and
+    // a comment without any goes completely. Alone on its lines, it takes those lines with it.
+    [Fact(DisplayName = "Strip links removes links in Entries lists and comment links, and keeps the words of a comment"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
     public async Task LinksRemoveEntriesListsAndComments()
     {
         using var workspace = StripIntegrationWorkspace.Create("strip-links-comments");
         workspace.Write(Notes + "/other.md", "# Other\n");
         workspace.Write(Notes + "/_notes.md", "# Notes\n\n## Entries\n\n- [Other](other.md) - #Docs\n");
-        workspace.Write(Note, "# Note\n\n<!-- @open-forge ./other.md explains this -->\nKept text <!-- @rune other.md defines it --> stays.\n<!--\n  @open-forge ./other.md first\n  @rune ./other.md second\n-->\nEnd.\n");
+        workspace.Write(Note, "# Note\n\n<!-- @open-forge ./other.md explains this -->\nKept text <!-- @rune other.md --> stays.\n<!--\n  @OpenForge ./other.md\n  @rune ./other.md\n-->\nEnd.\n");
 
         var result = await workspace.ExportAsync(workspace.ExportRequest([StripPart.Links]));
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
         Assert.Equal("# Notes\n\n## Entries\n\n- Other - #Docs\n", workspace.ReadExport(Notes + "/_notes.md"));
-        Assert.Equal("# Note\n\nKept text  stays.\nEnd.\n", workspace.ReadExport(Note));
+        Assert.Equal("# Note\n\n<!-- explains this -->\nKept text  stays.\nEnd.\n", workspace.ReadExport(Note));
     }
 
     [Fact(DisplayName = "Strip links removes a link to a folder, which reads as its entrypoint, and keeps a link to another file"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
@@ -236,10 +237,9 @@ public sealed class StripDocumentBoundaryIntegrationTests
         Assert.Equal(before, workspace.ReadBytes(Note));
     }
 
-    // A comment holds more than its link when another line stands next to it. Only the marker's own line goes then.
-    [Theory(DisplayName = "Strip links removes a comment link and keeps the other text in its comment"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
-    [InlineData("<!--\nSigned off by Alice\n@open-forge ./other.md explains this\n-->\n", "<!--\nSigned off by Alice\n-->\n")]
-    [InlineData("<!--\r\n@open-forge ./other.md explains this\r\n\r\nDo not release before Monday\r\n-->\r\n", "<!--\r\n\r\nDo not release before Monday\r\n-->\r\n")]
+    [Theory(DisplayName = "Strip links takes the marker and the path out of a comment and keeps every word"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    [InlineData("<!--\nSigned off by Alice\n@open-forge ./other.md explains this\nDo not release before Monday\n-->\n", "<!--\nSigned off by Alice\nexplains this\nDo not release before Monday\n-->\n")]
+    [InlineData("<!--\r\n@open-forge ./other.md\r\n\r\nDo not release before Monday\r\n-->\r\n", "<!--\r\n\r\nDo not release before Monday\r\n-->\r\n")]
     public async Task TextNextToACommentLinkStays(string document, string expected)
     {
         using var workspace = StripIntegrationWorkspace.Create("strip-comment-text");
@@ -250,6 +250,34 @@ public sealed class StripDocumentBoundaryIntegrationTests
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
         Assert.Equal(expected, workspace.ReadExport(Note));
+    }
+
+    [Fact(DisplayName = "Uninstall and export name the comments in code that lead to a moved document and leave the code alone"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]
+    public async Task CommentsInCode()
+    {
+        const string Nested = Notes + "/formats/dates.md";
+        const string Code = "src/dates.ts";
+        using var workspace = StripIntegrationWorkspace.Create("strip-code-comments");
+        await workspace.InstallAsync();
+        workspace.Write(Nested, "# Dates\n");
+        workspace.Write(Note, "# Note\n");
+        var code = $"// {SourceCommentLinkReader.OpenForgeMarker} {Nested} why\n// {SourceCommentLinkReader.OpenForgeMarker} {Note} stays where it is\n";
+        workspace.Write(Code, code);
+        workspace.Write("src/other.ts", "export const other = 1;\n");
+
+        var export = await workspace.ExportAsync(workspace.ExportRequest([], flatten: Notes));
+        var uninstall = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [], flatten: Notes));
+
+        foreach (var result in new[] { export, uninstall })
+        {
+            Assert.Equal(CliSemanticStatus.Complete, result.Status);
+            var finding = Assert.Single(result.Findings, finding => finding.Code == StripFindingCode.CommentsOutdated);
+            Assert.StartsWith("1 comment in code leads to a document that", finding.Message, StringComparison.Ordinal);
+            Assert.EndsWith($": 1 in '{Code}'.", finding.Message, StringComparison.Ordinal);
+        }
+
+        Assert.Equal((code, code), (workspace.ReadExport(Code), workspace.Read(Code)));
+        Assert.True(workspace.Exists(Notes + "/dates.md"));
     }
 
     [Fact(DisplayName = "Strip links keeps a definition an image still uses"), Trait("Feature", "strip"), Trait("Evidence", "Integration")]

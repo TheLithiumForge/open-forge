@@ -4,6 +4,7 @@ using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 using OpenForge.Cli.Core.Commands.Stripping.Shared.Application;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
 using OpenForge.Cli.Core.Framework.Mutation.Locking.Models;
+using OpenForge.Cli.Core.Framework.Sources.Models.References;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.Core.Shell.Interaction.Models;
 
@@ -16,7 +17,8 @@ internal sealed class StripOperationRunner(
     StripFileList files,
     WorkspaceLockStoreRoot? lockStoreRoot,
     CliPlanConfirmation<StripResult, CliConfirmQuestion>? confirmation,
-    Func<StripPlan, CliConfirmQuestion> question)
+    Func<StripPlan, CliConfirmQuestion> question,
+    SourceCommentFileListRead? listCommentFiles = null)
 {
     private readonly PhysicalPathResolver _resolver = new();
 
@@ -34,7 +36,7 @@ internal sealed class StripOperationRunner(
             }
         }
 
-        var builder = new StripPlanBuilder(_resolver);
+        var builder = new StripPlanBuilder(_resolver, listCommentFiles);
         var built = await builder.BuildAsync(request, token, shown).ConfigureAwait(false);
         if (built.Plan is not { } plan)
         {

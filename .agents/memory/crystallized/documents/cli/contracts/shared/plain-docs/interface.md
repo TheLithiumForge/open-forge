@@ -37,7 +37,7 @@ The plan starts from uninstall's selection, which the [uninstall Interface](../.
 
 The parts read every Markdown file below the main root, the native Skills folder and each registered outside route. These are the layout's inventory roots. A file counts when its name ends in `.md`, including overwrite companions. The plan never enters `.open-forge-state/`, Git metadata, another Git repository or a symbolic link. A folder below a root that has a `.git` folder or file is another repository. Each one is reported once as `<command>.nested-repository-skipped`. The plan also leaves out what `index` leaves out: `node_modules`, and below an outside route the paths that `.gitignore` files name. Starting below the workspace root, the plan checks each path component, including the parents of inventory roots and the flatten folder. It reports the first symbolic link or junction as `<command>.linked-file-skipped` and skips everything reached through it. Uninstall leaves the link in place. Export leaves it out of the copy. Files outside these roots, such as a root `README.md`, are not documents and keep their bytes.
 
-Edited managed files that the selection keeps are documents like any other, because Open Forge no longer reads them. Only Markdown documents are read. Source code and other files outside this set stay untouched by every part, including the comment links they hold.
+Edited managed files that the selection keeps are documents like any other, because Open Forge no longer reads them. The parts edit only these documents. Source code and every other file keep their bytes. The plan reads the comment links in code only to [name the ones it leaves outdated](#--flatten-folder).
 
 A document the request doesn't change can't stop or clutter it. Without a part that edits documents and without flatten, only entrypoints matter. When a document that matters isn't UTF-8 text, it stays as it is and the plan reports `<command>.document-unsupported`. The same holds for uninstall when another program holds the document open. `export` stops there as `export.workspace-unavailable`, because the copy would miss the file.
 
@@ -85,9 +85,9 @@ These stay unchanged:
 
 ### Comment Links
 
-`links` also removes [comment links](../source-references/interface.md#comment-links), `@open-forge` and `@rune` alike, in the documents the plan reads. A marker with its description is one line. A comment that holds nothing but comment links goes completely, such as `<!-- @open-forge ./rules.md explains this -->`. When it is alone on its lines, those lines go too.
+`links` also removes [comment links](../source-references/interface.md#comment-links), with any of their markers, in the documents the plan reads. The marker and the path go. The explanation stays in the comment, because it can be written nowhere else, so `<!-- @open-forge ./rules.md explains this -->` becomes `<!-- explains this -->`. A comment that holds no words goes completely. When it is alone on its lines, those lines go too.
 
-A comment can also hold the user's own text. Then only the marker's line goes. It has to stand on a line of its own, with a blank line, another marker or the end of the comment below it. Other text right below could be the rest of the description, so the whole comment stays and the plan reports `<command>.document-unsupported` once. A comment without its closing `-->` stays too, with the same code. Comment links in source code stay, because code files are outside the document set.
+A comment stays as it is when it has no closing `-->` or when its explanation would become a comment link of its own. The plan reports `<command>.document-unsupported` once for it. Comment links in source code stay, because code files are outside the document set.
 
 Without `links`, comment links stay. When `--flatten` moves a document, they are rebased like other kept links.
 
@@ -103,7 +103,7 @@ Without `links`, comment links stay. When `--flatten` moves a document, they are
 - Kept links in every document are rewritten when their source or target moved, so they still resolve. A link to a folder that flatten emptied then leads to `<folder>`, where its documents are now. The new destination is the plain relative path from the document's new folder, with the original fragment. A comment link keeps its form. A root-relative target stays root-relative, and a `./` or `../` target gets a new relative path.
 - Links in files outside the document set, such as a root `README.md`, are not rewritten.
 
-With or without flatten, a link in one of the user's documents can lead to a file or folder the plan removes. It keeps its text, and one `<command>.links-without-target` line gives the number of such links and the documents that hold them.
+With or without flatten, a link in one of the user's documents can lead to a file or folder the plan removes. It keeps its text, and one `<command>.links-without-target` line gives the number of such links and the documents that hold them. A comment link in code can lead to a document the plan moves or removes. The code stays as it is, and one `<command>.comments-outdated` line gives the number of these comments and the files that hold them.
 
 Two documents that would land on the same name, or a document that would land on a file already in the folder, is a collision. That includes a file the plan would remove, such as the installed loader, because one plan never creates and deletes the same path. Names match without regard to case, so the result works on every platform. The plan reports each collision as its own `<command>.flatten-collision` finding that names the destination and its sources, then stops before any write. It never overwrites a file.
 
@@ -171,6 +171,7 @@ These codes carry the command's prefix, `uninstall.` or `export.`:
 | `frontmatter-kept`          | Information. The opening text can't be read as YAML or edited safely and stays.  |
 | `entrypoint-kept`           | Information. The entrypoint has handwritten entries or its source is uncertain.  |
 | `links-without-target`      | Information. Links that stay lead to files or folders the plan removes.          |
+| `comments-outdated`         | Information. Comments in code lead to documents the plan moves or removes.       |
 | `tags-kept`                 | Information. Tags that Open Forge can't have written stay.                       |
 | `ignored-kept`              | Information. Flatten left documents that Git ignores in their folders.           |
 | `linked-file-skipped`       | Information. A symbolic link or junction was left unchanged.                     |
@@ -225,7 +226,7 @@ The maintainer accepted these:
 These defaults are recorded for the maintainer to confirm:
 
 - `entrypoints` keeps an edited managed entrypoint unless `--remove-edited` names it. It deleted such a file before.
-- A comment that holds the user's text next to a comment link keeps that text. `links` removed the whole comment before.
+- A comment keeps every word that isn't a marker or its path, including the explanation of a comment link. `links` removed the explanation before, and at first the whole comment.
 - A document a part can't edit safely stays, and the plan goes on. It stopped the whole run before.
 - `metadata` removes a root `description` and usable `tags` even when the user wrote them for a documentation site, because nothing records who wrote a key. Only tags Open Forge can't have written stay.
 - Strip is opt-in. The issue's proposed `uninstall --keep` is not added, because without `--strip` everything stays.

@@ -6,6 +6,7 @@ using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.References;
 using OpenForge.Cli.Core.Framework.Sources.References;
+using OpenForge.Cli.Core.Framework.Sources.References.Shared.Comments;
 using OpenForge.Cli.Core.Framework.Sources.Shared.Destinations;
 
 namespace OpenForge.Cli.Core.Commands.Stripping.Shared.Documents;
@@ -30,14 +31,13 @@ internal sealed record StripLinkContext
 }
 
 /// <summary>
-/// Turns links to documents into their text, removes the comments that hold comment links, and
+/// Turns links to documents into their text, takes comment links out of their comments, and
 /// rebases kept links whose source or target moved. The plain-docs Interface contract's links part and
 /// flatten define all three.
 /// </summary>
 internal static class StripLinkEdits
 {
     private const string ParentPrefix = "../";
-    private const string CurrentPrefix = "./";
 
     internal static StripDocumentEdits Read(StripLinkContext context, MarkdownDocumentFacts facts)
     {
@@ -53,7 +53,7 @@ internal static class StripLinkEdits
         var definitionUses = new Dictionary<int, DefinitionUse>();
         var kept = new KeptLinks(context, facts.Source, edits);
         var links = SourceAuthoredLinkReader.Read(context.Path, facts);
-        var markers = links.Where(link => link.IsComment).Select(link => link.Span.Start).ToHashSet();
+        var wordless = links.Where(link => link.IsComment && !SourceCommentDetachment.HasWords(link)).Select(link => link.Span.Start).ToHashSet();
         foreach (var link in links)
         {
             if (context.Removed is { } removed && link.Span.Start >= removed.Start && link.Span.End <= removed.End)
@@ -65,7 +65,7 @@ internal static class StripLinkEdits
             {
                 if (context.StripLinks)
                 {
-                    var comment = StripCommentEdits.Read(context.Path, facts.Source, link.Span.Start, markers);
+                    var comment = StripCommentEdits.Read(context.Path, facts.Source, link, wordless);
                     edits.AddRange(comment.Edits);
                     findings.AddRange(comment.Findings);
                     if (comment.Findings.IsEmpty)
@@ -159,11 +159,6 @@ internal static class StripLinkEdits
             || destination.LexicalPath is { } lexical && Directory.Exists(lexical);
     }
 
-    private static string Encode(string path)
-        => path.Any(character => char.IsWhiteSpace(character) || character is '(' or ')' or '<' or '>' or '%' or '#' or '?' or '\\')
-            ? SourceDestinationEncoder.EncodePath(path)
-            : path;
-
     private static string Parent(string path)
     {
         var slash = path.LastIndexOf('/');
@@ -202,24 +197,10 @@ internal static class StripLinkEdits
                 return;
             }
 
-            var rootRelative = isComment
-                && !link.RawDestination.StartsWith(CurrentPrefix, StringComparison.Ordinal)
-                && !link.RawDestination.StartsWith(ParentPrefix, StringComparison.Ordinal);
-            var path = rootRelative ? to : RelativePath(Parent(from), to);
-            if (isComment && !rootRelative && !path.StartsWith(ParentPrefix, StringComparison.Ordinal))
-            {
-                path = CurrentPrefix + path;
-            }
-
-            var hash = link.RawDestination.IndexOf('#');
-            var rawPath = hash >= 0 ? link.RawDestination[..hash] : link.RawDestination;
-            if (rawPath.EndsWith('/') && !path.EndsWith('/'))
-            {
-                path += "/";
-            }
-
             var original = source[span.Start..span.End];
-            var replacement = Encode(path) + destination.Suffix;
+            var replacement = isComment
+                ? SourceCommentDestination.Write(from, to, link.RawDestination)
+                : WriteLink(from, to, link.RawDestination, destination.Suffix);
             if (original.Length >= 2 && original[0] == '<' && original[^1] == '>')
             {
                 replacement = $"<{replacement}>";
@@ -229,6 +210,14 @@ internal static class StripLinkEdits
             {
                 edits.Add(new StripTextEdit(span.Start, span.End, replacement, StripRewritePart.Relink));
             }
+        }
+
+        private static string WriteLink(string from, string to, string authored, string suffix)
+        {
+            var path = RelativePath(Parent(from), to);
+            var hash = authored.IndexOf('#');
+            var closing = (hash >= 0 ? authored[..hash] : authored).EndsWith('/') && !path.EndsWith('/') ? "/" : string.Empty;
+            return SourceDestinationEncoder.EncodeWhenNeeded(path + closing) + suffix;
         }
     }
 

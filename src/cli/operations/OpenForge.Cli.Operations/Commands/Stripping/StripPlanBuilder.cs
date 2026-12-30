@@ -14,6 +14,7 @@ using OpenForge.Cli.Core.Framework.Ownership.Models.Observation;
 using OpenForge.Cli.Core.Framework.Settings;
 using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Framework.Settings.Shared.Observation;
+using OpenForge.Cli.Core.Framework.Sources.Models.References;
 using OpenForge.Cli.Core.Framework.Workspace.Models;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.Core.Shell.Definitions;
@@ -25,7 +26,7 @@ namespace OpenForge.Cli.Core.Commands.Stripping;
 /// parts, then flatten. It is the family's public planning entry, because uninstall and export both call it.
 /// The plain-docs Behavior contract defines the order of reads, edits and effects.
 /// </summary>
-internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
+internal sealed class StripPlanBuilder(PhysicalPathResolver resolver, SourceCommentFileListRead? listCommentFiles = null)
 {
     private const string CurrentDirectoryPrefix = "./";
 
@@ -187,6 +188,16 @@ internal sealed class StripPlanBuilder(PhysicalPathResolver resolver)
         if (hidden.Length > 0)
         {
             documentFindings.Add(StripResultFactory.HiddenKept(hidden));
+        }
+
+        if (gone.Count > 0 || !flattenPlan.Moves.IsEmpty)
+        {
+            var outdated = await new StripCodeComments(listCommentFiles).ReadAsync(
+                request.Workspace, path => gone.Contains(path) || flattenPlan.Moves.ContainsKey(path), files, token).ConfigureAwait(false);
+            if (outdated.Count > 0)
+            {
+                documentFindings.Add(StripResultFactory.CommentsOutdated(request.Command, outdated));
+            }
         }
 
         if (withoutTarget.Count > 0)

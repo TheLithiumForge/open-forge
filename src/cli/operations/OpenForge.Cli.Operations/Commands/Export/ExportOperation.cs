@@ -5,6 +5,7 @@ using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Request;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Result;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
+using OpenForge.Cli.Core.Framework.Sources.Models.References;
 using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.Core.Shell.Pipeline.Models.Operation;
 
@@ -14,7 +15,7 @@ namespace OpenForge.Cli.Core.Commands.Export;
 /// Writes the shared plan to a destination folder and never changes the project. The export
 /// Interface and Behavior contracts define the destination, the copy and what a failed write leaves.
 /// </summary>
-internal sealed class ExportOperation(StripFileList files)
+internal sealed class ExportOperation(StripFileList files, SourceCommentFileListRead? listCommentFiles = null)
 {
     private readonly PhysicalPathResolver _resolver = new();
 
@@ -50,7 +51,7 @@ internal sealed class ExportOperation(StripFileList files)
             { Destination = destination };
         }
 
-        var built = await new StripPlanBuilder(_resolver).BuildAsync(request, token, selection.Files).ConfigureAwait(false);
+        var built = await new StripPlanBuilder(_resolver, listCommentFiles).BuildAsync(request, token, selection.Files).ConfigureAwait(false);
         if (built.Plan is not { } plan)
         {
             return (built.Stopped ?? throw new InvalidOperationException("A stopped plan needs its result.")) with { Destination = destination };

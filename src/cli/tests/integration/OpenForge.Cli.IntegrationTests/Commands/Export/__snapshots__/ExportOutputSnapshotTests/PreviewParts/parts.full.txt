@@ -9,7 +9,7 @@ Workspace: <workspace>
   leave out .agents/docs/game/_game.md  (Open Forge generated it)
       before cc6af30c0cea4c01815ef10cc3939e59c9f68c0dc55558e3b29bde2412e8312e  after -
   move      .agents/docs/game/moves.md -> .agents/docs/moves.md  (frontmatter removed, links turned into text)
-      before 9808b16a8e443baa45e76c413090423e42da0200e2265a93d41c053f3518c350  after 2d52b84edeadbf5c95e289e76256d7459c571148e95e3ee67277d4fcb34f2f47
+      before 9808b16a8e443baa45e76c413090423e42da0200e2265a93d41c053f3518c350  after 0b44bc52a24152a8ce4b078e490f10c7ddd9b20ef1b77caa2fdc358e8f2e82cd
   move      .agents/docs/game/rules.md -> .agents/docs/rules.md  (frontmatter removed, links turned into text)
       before cdafc9dc11867b8cd4acca9c167acd3688d70450aaa56645ed8742cdf78d5cd1  after d1d6b2445ff35da75677ec776cbe4060f49472f74bcba0cbe921700a7bd98298
 Your own files are in the copy:

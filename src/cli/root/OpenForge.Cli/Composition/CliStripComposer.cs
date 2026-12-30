@@ -25,7 +25,7 @@ internal static class CliStripComposer
         ArgumentNullException.ThrowIfNull(interaction);
         var confirmation = interaction.Prompts.PlanConfirmation<StripResult, StripData, CliConfirmQuestion>(
             StripPresentation.Rendering, static question => question);
-        var runner = new StripOperationRunner(WorkspaceFileList.ReadForExportAsync, lockStoreRoot, confirmation, Question);
+        var runner = new StripOperationRunner(WorkspaceFileList.ReadForExportAsync, lockStoreRoot, confirmation, Question, WorkspaceFileList.ReadMarkedAsync);
         return new CliStripComposition
         {
             UninstallBinding = CliReportBinding.Close(UninstallBinding.CreateRequestBinding(UninstallBinding.CreateSymbols(), new UninstallBindingComponents
@@ -36,7 +36,7 @@ internal static class CliStripComposer
             ExportBinding = CliReportBinding.Close(ExportBinding.CreateRequestBinding(ExportBinding.CreateSymbols(), new ExportBindingComponents
             {
                 Help = ExportHelp.Create(),
-                Operation = new ExportOperation(WorkspaceFileList.ReadForExportAsync),
+                Operation = new ExportOperation(WorkspaceFileList.ReadForExportAsync, WorkspaceFileList.ReadMarkedAsync),
             }), StripPresentation.Rendering),
         };
     }

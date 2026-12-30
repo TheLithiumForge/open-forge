@@ -133,7 +133,8 @@ internal sealed class StripIntegrationWorkspace : IDisposable
         };
 
     internal StripOperationRunner Runner()
-        => new(WorkspaceFileList.ReadForExportAsync, _lockStore.StoreRoot, null, static _ => throw new InvalidOperationException("Automatic runs never ask."));
+        => new(WorkspaceFileList.ReadForExportAsync, _lockStore.StoreRoot, null, static _ => throw new InvalidOperationException("Automatic runs never ask."),
+            WorkspaceFileList.ReadMarkedAsync);
 
     // An empty folder outside the workspace that this fixture owns and deletes.
     internal string Destination => (_destination ??= Directory.CreateTempSubdirectory("open-forge-export-")).FullName;
@@ -143,7 +144,7 @@ internal sealed class StripIntegrationWorkspace : IDisposable
 
     // These workspaces are not Git work trees, so export lists their files with the .gitignore-aware walk.
     internal ValueTask<StripResult> ExportAsync(StripRequest request)
-        => new ExportOperation(WorkspaceFileList.ReadForExportAsync).ExecuteAsync(request, TestContext.Current.CancellationToken);
+        => new ExportOperation(WorkspaceFileList.ReadForExportAsync, WorkspaceFileList.ReadMarkedAsync).ExecuteAsync(request, TestContext.Current.CancellationToken);
 
     internal string ReadExport(string path) => File.ReadAllText(System.IO.Path.Combine(Destination, path), Utf8);
 

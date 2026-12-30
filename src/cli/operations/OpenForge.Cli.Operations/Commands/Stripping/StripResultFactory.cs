@@ -168,6 +168,15 @@ internal static class StripResultFactory
             documents[0].Path);
     }
 
+    internal static StripFinding CommentsOutdated(StripCommandKind command, IReadOnlyList<(string Path, int Links)> files)
+    {
+        var total = files.Sum(file => file.Links);
+        return Info(StripFindingCode.CommentsOutdated,
+            $"{total} {(total == 1 ? "comment in code leads" : "comments in code lead")} to a document that {(command == StripCommandKind.Export ? "the copy moves or leaves out" : "uninstall moves or removes")}: "
+                + $"{NameFirst([.. files.Select(file => $"{file.Links} in '{file.Path}'")], others => $"more in {others} other {(others == 1 ? "file" : "files")}")}.",
+            files[0].Path);
+    }
+
     // One line for the whole run, because a documentation site can use such tags on every page.
     internal static StripFinding TagsKept(IReadOnlyList<string> documents)
         => Info(StripFindingCode.TagsKept,
