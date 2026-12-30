@@ -201,7 +201,7 @@ public sealed class F09MoveLinkedSourceJourneyTests
         workspace.LockStore.AssertNoRecoveryArtifacts(workspace.Path);
     }
 
-    [Fact(DisplayName = "F09 reports an incomplete reference scan without moving anything"),
+    [Fact(DisplayName = "F09 names a document it can't check for links and moves nothing"),
         Trait("Feature", "move-route-preserve-links"), Trait("Evidence", "EndToEnd"), Trait("Journey", "F09"),
         Trait("Scenarios", "C16-11")]
     public async Task DeniedIncomingScanLeavesTheMoveUnapplied()
@@ -241,7 +241,7 @@ public sealed class F09MoveLinkedSourceJourneyTests
             Assert.Equal(string.Empty, result.StandardError);
             Assert.NotEmpty(result.StandardOutput);
             Assert.Contains("Nothing was changed", result.StandardOutput, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("scan", result.StandardOutput, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains(IncomingPath, result.StandardOutput, StringComparison.Ordinal);
             Assert.True(File.Exists(workspace.Combine(SourcePath)));
             Assert.False(File.Exists(workspace.Combine(DestinationPath)));
         }
