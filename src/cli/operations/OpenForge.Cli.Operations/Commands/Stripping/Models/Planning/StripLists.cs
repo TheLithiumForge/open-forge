@@ -14,6 +14,9 @@ internal sealed record StripLists
     // What each listed document says about itself, by path.
     public required IReadOnlyDictionary<string, string> Descriptions { get; init; }
 
+    // The lists with a label that is otherwise only in the metadata of the page it leads to.
+    public required IReadOnlySet<string> RepeatsMetadata { get; init; }
+
     // The exact Entries rows that are Open Forge's own, by catalogue path.
     public required ILookup<string, string> GeneratedRows { get; init; }
 

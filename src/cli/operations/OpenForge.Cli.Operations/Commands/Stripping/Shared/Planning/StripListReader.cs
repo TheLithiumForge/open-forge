@@ -1,14 +1,18 @@
 using System.Text;
+using OpenForge.Cli.Core.Commands.Shared.RouteScaffolding;
 using OpenForge.Cli.Core.Commands.Stripping.Models.Planning;
 using OpenForge.Cli.Core.Framework.Distribution;
 using OpenForge.Cli.Core.Framework.Distribution.Shared.Content;
 using OpenForge.Cli.Core.Framework.Distribution.Shared.Sources;
 using OpenForge.Cli.Core.Framework.Documents.Markdown;
+using OpenForge.Cli.Core.Framework.Documents.Metadata.Shared.Completion;
 using OpenForge.Cli.Core.Framework.Filesystem.PhysicalPaths;
+using OpenForge.Cli.Core.Framework.GeneratedNavigation.Models;
 using OpenForge.Cli.Core.Framework.Settings.Models.Observation;
 using OpenForge.Cli.Core.Framework.Sources.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Loading;
 using OpenForge.Cli.Core.Framework.Sources.Operational.Shared.Routes;
+using OpenForge.Cli.Core.Framework.Sources.Operational.Shared.Routes.Models;
 using OpenForge.Cli.Core.Framework.Sources.Reading;
 using OpenForge.Cli.Core.Framework.Sources.Sharing;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
@@ -26,6 +30,8 @@ internal static class StripListReader
     {
         var inspection = await new RouteSourceInspector(new SourceReadSessionReader(resolver), resolver).ReadAsync(layout, token).ConfigureAwait(false);
         var sharing = new SourceSharing(read.Ownership.Document.Framework?.GitIgnoredRoutes ?? []);
+        var catalogues = new RouteDoctorGeneratedNavigationReader().Read(inspection, sharing, fromPagesOnly: true);
+        var pages = RouteGeneratedNavigationProjection.IndexSources(inspection.Sources);
         return new StripLists
         {
             Layout = layout,
@@ -33,12 +39,19 @@ internal static class StripListReader
                 .Select(source => source.Base.CanonicalPath).ToHashSet(StringComparer.Ordinal),
             Descriptions = inspection.Sources.Where(source => source.AuthoredMetadata.Description is not null)
                 .ToDictionary(source => source.Source.Base.CanonicalPath, source => source.AuthoredMetadata.Description!, StringComparer.Ordinal),
-            GeneratedRows = new RouteDoctorGeneratedNavigationReader().Read(inspection, sharing, fromPagesOnly: true)
-                .SelectMany(catalogue => catalogue.ExpectedEntries.Select(entry => (catalogue.Path, entry.Line)))
+            RepeatsMetadata = catalogues.Where(catalogue => catalogue.ExpectedEntries.Any(entry => IsOnlyInMetadata(layout, entry, pages[entry.CanonicalPath])))
+                .Select(catalogue => catalogue.Path).ToHashSet(StringComparer.Ordinal),
+            GeneratedRows = catalogues.SelectMany(catalogue => catalogue.ExpectedEntries.Select(entry => (catalogue.Path, entry.Line)))
                 .Concat(ReadShipped(layout, read))
                 .ToLookup(row => row.Path, row => row.Line, StringComparer.Ordinal),
         };
     }
+
+    private static bool IsOnlyInMetadata(WorkspaceLayout layout, GeneratedNavigationEntry entry, RouteSourceObservation page)
+        => page.Document is { } document
+            && entry.Description != FrameworkMetadataDescriptionDeriver.ReadHeading(document)
+            && entry.Description != FrameworkMetadataDescriptionDeriver.ReadFileName(entry.CanonicalPath)
+            && entry.Description != RouteScaffoldComposer.DefaultDescription(layout, SourceLogicalPath.ReadParent(entry.CanonicalPath));
 
     // A shipped row can lead to a file that is gone, by hand or in a run that stopped part way. Index would drop it now.
     private static IEnumerable<(string Path, string Line)> ReadShipped(WorkspaceLayout layout, WorkspaceLayoutRead read)

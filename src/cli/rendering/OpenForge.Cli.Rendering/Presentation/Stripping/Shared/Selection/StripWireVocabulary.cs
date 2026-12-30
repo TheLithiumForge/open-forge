@@ -75,6 +75,7 @@ internal static class StripWireVocabulary
             StripFindingCode.NestedRepositorySkipped => "nested-repository-skipped",
             StripFindingCode.IgnoredKept => "ignored-kept",
             StripFindingCode.IncludedLines => "included-lines",
+            StripFindingCode.LastDescriptions => "last-descriptions",
             StripFindingCode.TargetChanged => "target-changed",
             StripFindingCode.TargetChangedDuringApply => "target-changed-during-apply",
             StripFindingCode.WorkspaceLockUnavailable => "workspace-lock-unavailable",

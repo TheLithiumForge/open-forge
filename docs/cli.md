@@ -1949,7 +1949,8 @@ it with its reason, and the rest still goes. This is what uninstall keeps:
   `index` wouldn't write there now, such as your own note, a web link or a row
   whose words you changed. In a README or an `index.md` of yours, such a line
   keeps the list. A line you wrote for a page that had no description counts as
-  Open Forge's, because `index` copied its words into the page.
+  Open Forge's, because `index` copied its words into the page. With
+  `--strip metadata` they go from there too, and the plan says so.
 - A file it can't compare: this version no longer ships it, the source of its
   Extension is missing, or a folder stands in its place.
 - A host whose Open Forge section has no clear start and end. Remove that section

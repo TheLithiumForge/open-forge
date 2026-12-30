@@ -18,6 +18,7 @@ internal enum StripFindingCode
     NestedRepositorySkipped,
     IgnoredKept,
     IncludedLines,
+    LastDescriptions,
     TargetChanged,
     TargetChangedDuringApply,
     WorkspaceLockUnavailable,

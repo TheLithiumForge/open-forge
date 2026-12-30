@@ -110,7 +110,7 @@ public sealed class UninstallDocumentationSiteIntegrationTests
 
         var (completion, output, _) = await workspace.RunWithOutputAsync([UninstallDefinitions.CommandIdentity, UninstallDefinitions.Automatic.Name]);
         Assert.Equal(CliSemanticStatus.Complete, completion.Status);
-        Assert.Contains($"  rewrite   {Setup}  (only Open Forge's list goes, your text stays)", output, StringComparison.Ordinal);
+        Assert.Contains($"  rewrite   {Setup}  (only the Entries section goes, the rest stays)", output, StringComparison.Ordinal);
         Assert.Contains($"  the list in {Readme} because it has a line under Entries that Open Forge wouldn't write", output, StringComparison.Ordinal);
         Assert.Contains($"Delete the list in {Readme} by hand if you don't need it.", output, StringComparison.Ordinal);
         Assert.Contains($"1 link leads to a file or folder that uninstall removes: 1 in '{Readme}'.", output, StringComparison.Ordinal);
@@ -133,9 +133,16 @@ public sealed class UninstallDocumentationSiteIntegrationTests
         await workspace.IncludeAsync(Docs);
         Assert.Equal(CliSemanticStatus.Complete, (await workspace.RunAsync([IndexDefinitions.CommandIdentity])).Status);
 
+        // Without its metadata the page loses the words too, so the plan says that before anything happens.
+        var plan = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, [StripPart.Metadata], dryRun: true));
+        Assert.Equal(file == Readme ? [] : [$"Some descriptions are only in the list of '{Readme}' and in the metadata of the pages. Both go. Copy the list first if you want to keep them."],
+            plan.Findings.Where(finding => finding.Code == StripFindingCode.LastDescriptions).Select(finding => finding.Message));
+        Assert.DoesNotContain((await workspace.ExportAsync(workspace.ExportRequest([StripPart.Metadata], dryRun: true))).Findings, finding => finding.Code == StripFindingCode.LastDescriptions);
+
         var result = await workspace.UninstallAsync(workspace.Request(StripCommandKind.Uninstall, []));
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.DoesNotContain(result.Findings, finding => finding.Code == StripFindingCode.LastDescriptions);
         Assert.Contains(words, workspace.Read(file), StringComparison.Ordinal);
         Assert.Equal(file == Readme, result.Kept.Any(kept => kept is { Path: Readme, Reason: StripKeptReason.OwnEntries }));
     }

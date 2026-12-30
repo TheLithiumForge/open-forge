@@ -110,6 +110,13 @@ internal static class StripResultFactory
             loader) with
         { IncludedLines = lines };
 
+    // Index copies the words of a line into a page without a description, and uninstall can't tell afterwards which was first.
+    internal static StripFinding LastDescriptions(IReadOnlyList<string> lists)
+        => Info(StripFindingCode.LastDescriptions,
+            $"Some descriptions are only in the {(lists.Count == 1 ? "list" : "lists")} of {NameFirst([.. lists.Select(list => $"'{list}'")], others => $"{others} more")} and in the metadata of the pages. "
+                + $"Both go. Copy the {(lists.Count == 1 ? "list" : "lists")} first if you want to keep them.",
+            lists[0]);
+
     internal static StripFinding Kept(StripFindingCode code, StripKeptFile kept)
         => Info(code, $"Kept {(kept.IsOwnFile ? "the list in " : string.Empty)}'{kept.Path}' because {kept.Because}.", kept.Path);
 

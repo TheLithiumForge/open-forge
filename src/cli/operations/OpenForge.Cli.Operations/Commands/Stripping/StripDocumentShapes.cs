@@ -171,7 +171,7 @@ internal static class StripDocumentShapes
     private static bool HasOwnWords(StripRemovalInput input, SourceGeneratedEntry entry, string path)
         => entry.Tags.Count > 0 || entry.ApplyTo.Count > 0
             || entry.Description != input.Lists.Descriptions.GetValueOrDefault(path)
-                && entry.Description != RouteScaffoldComposer.DefaultDescription(SourceWorkspaceRelativePath.LiteralReferencePrefix + SourceLogicalPath.ReadParent(path));
+                && entry.Description != RouteScaffoldComposer.DefaultDescription(input.Layout, SourceLogicalPath.ReadParent(path));
 
     // Route include writes the loader's rows for documents and folders outside the main root and registers each one.
     private static string? ReadRegistered(StripRemovalInput input, string rawDestination)

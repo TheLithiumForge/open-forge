@@ -28,4 +28,6 @@ internal sealed record StripRequest
     public CliRetryOptions? RetryOptions { get; init; }
 
     internal bool Includes(StripPart part) => Parts.Contains(part);
+
+    internal bool RemovesDescriptions => Includes(StripPart.Metadata) || Includes(StripPart.Frontmatter);
 }
