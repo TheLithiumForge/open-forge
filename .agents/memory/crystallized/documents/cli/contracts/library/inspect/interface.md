@@ -227,6 +227,4 @@ Library inspect was cancelled.
 
 ## Executable Wording References
 
-CLI help syntax: [`library.inspect.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/Inspect/LibraryInspectText.cs).
-
-<!-- @OpenForgeTextRef library.inspect.help.syntax -->
+CLI help syntax: [`LibraryInspectText.HelpSyntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/Inspect/LibraryInspectText.cs#HelpSyntax).

@@ -751,16 +751,14 @@ three JSON counts. Field names, schemas, statuses and exits are unchanged.
 
 ## Executable Wording References
 
-CLI help syntax: [`repair.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Repair/RepairText.cs).
-
-<!-- @OpenForgeTextRef repair.help.syntax -->
+CLI help syntax: [`RepairText.HelpSyntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Repair/RepairText.cs#HelpSyntax).
 
 ## Approved Journey Wording References
 
 - [RepairPhrases.cs](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Repair/RepairPhrases.cs)
-  <!-- @OpenForgeTextRef repair.phrase.remaining-link -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Repair/RepairPhrases.cs#RemainingLink -->
 - [RepairWording.cs](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Repair/RepairWording.cs)
-  <!-- @OpenForgeTextRef repair.wording.remaining-library-diagnosis -->
-  <!-- @OpenForgeTextRef repair.wording.inspect-remaining-library-problems -->
-  <!-- @OpenForgeTextRef repair.wording.review-remaining-links-and-inspect-library-problems -->
-  <!-- @OpenForgeTextRef repair.wording.broken-destination-detail -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Repair/RepairWording.cs#RemainingLibraryDiagnosis -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Repair/RepairWording.cs#InspectRemainingLibraryProblems -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Repair/RepairWording.cs#ReviewRemainingLinksAndInspectLibraryProblems -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Repair/RepairWording.cs#BrokenDestination -->

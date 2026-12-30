@@ -433,14 +433,12 @@ sources and no runtime or shipping claim.
 
 ## Executable Wording References
 
-CLI help syntax: [`extension.install.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Extension/Install/ExtensionInstallText.cs).
-
-<!-- @OpenForgeTextRef extension.install.help.syntax -->
+CLI help syntax: [`ExtensionInstallText.HelpSyntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Extension/Install/ExtensionInstallText.cs#HelpSyntax).
 
 ## Approved Journey Wording References
 
 - [ExtensionInstallPhrases.cs](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Extension/Install/ExtensionInstallPhrases.cs)
-  <!-- @OpenForgeTextRef extension.install.phrase.ownership-conflict -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Extension/Install/ExtensionInstallPhrases.cs#FormatOwnershipConflict -->
 
 ### Excluded Package Files And Dependency Counts
 

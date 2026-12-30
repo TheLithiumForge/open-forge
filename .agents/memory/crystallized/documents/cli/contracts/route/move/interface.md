@@ -540,6 +540,4 @@ Next: open-forge route move "guidance/old guide" ".agents/guidance/new guide.md"
 
 ## Executable Wording References
 
-CLI help syntax: [`route.move.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Move/RouteMoveText.cs).
-
-<!-- @OpenForgeTextRef route.move.help.syntax -->
+CLI help syntax: [`RouteMoveText.HelpSyntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Move/RouteMoveText.cs#HelpSyntax).

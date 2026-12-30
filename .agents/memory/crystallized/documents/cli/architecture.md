@@ -208,12 +208,13 @@ vocabulary, outcome selection, escaping, layout and authored content retain thei
 existing owners. Existing Wording callables preserve their signatures and forward
 pure prose to the typed factories.
 
-Definition markers use `@OpenForgeText`; selected current contracts use
-`@OpenForgeTextRef` with factory-file links. Existing `@OpenForge` path annotations
-retain their separate meaning. Integration architecture checks validate unique
-definitions, resolved references and the BCL-only dependency boundary. Expected
-outputs remain independent of production factories; relocated contract forms and
-transcripts preserve the original reviewed evidence.
+A contract names a wording factory by its file and method, such as
+[`CleanupText.HelpSyntax`](../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Cleanup/CleanupText.cs#HelpSyntax),
+or with a [comment link](contracts/shared/source-references/interface.md#comment-links)
+where the link needn't show. The repository documentation check finds both. An
+architecture check keeps the BCL-only dependency boundary. Expected outputs remain
+independent of production factories; relocated contract forms and transcripts
+preserve the original reviewed evidence.
 
 Keep one Unit, one Integration and one EndToEnd test project initially, with
 selectable boundaries within them. Project count does not multiply test tiers.

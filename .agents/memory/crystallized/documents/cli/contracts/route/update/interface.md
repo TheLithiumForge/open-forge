@@ -589,6 +589,4 @@ Next: open-forge route update memory/project-alpha/overview --description "After
 
 ## Executable Wording References
 
-CLI help syntax: [`route.update.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Update/RouteUpdateText.cs).
-
-<!-- @OpenForgeTextRef route.update.help.syntax -->
+CLI help syntax: [`RouteUpdateText.HelpSyntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Update/RouteUpdateText.cs#HelpSyntax).

@@ -226,6 +226,4 @@ Library list was cancelled.
 
 ## Executable Wording References
 
-CLI help syntax: [`library.list.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/List/LibraryListText.cs).
-
-<!-- @OpenForgeTextRef library.list.help.syntax -->
+CLI help syntax: [`LibraryListText.HelpSyntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/List/LibraryListText.cs#HelpSyntax).

@@ -453,11 +453,9 @@ level names the manager and affected paths.
 
 ## Executable Wording References
 
-CLI help syntax: [`route.remove.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Remove/RouteRemoveText.cs).
-
-<!-- @OpenForgeTextRef route.remove.help.syntax -->
+CLI help syntax: [`RouteRemoveText.HelpSyntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Remove/RouteRemoveText.cs#HelpSyntax).
 
 ## Approved Journey Wording References
 
 - [RouteRemoveText.cs](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Remove/RouteRemoveText.cs)
-  <!-- @OpenForgeTextRef route.remove.message.nothing-to-do-for-source -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Route/Remove/RouteRemoveText.cs#MessageNothingToDoForSource -->

@@ -987,9 +987,7 @@ Conformance evidence must cover:
 
 ## Executable Wording References
 
-CLI help syntax: [`doctor.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Doctor/DoctorText.cs).
-
-<!-- @OpenForgeTextRef doctor.help.syntax -->
+CLI help syntax: [`DoctorText.HelpSyntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Doctor/DoctorText.cs#HelpSyntax).
 
 ## Targeted generated-navigation advice
 

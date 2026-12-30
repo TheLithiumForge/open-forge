@@ -1036,6 +1036,4 @@ retains the matching-files action defined above.
 
 ## Executable Wording References
 
-CLI help syntax: [`route.inspect.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Inspect/RouteInspectText.cs).
-
-<!-- @OpenForgeTextRef route.inspect.help.syntax -->
+CLI help syntax: [`RouteInspectText.HelpSyntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Inspect/RouteInspectText.cs#HelpSyntax).

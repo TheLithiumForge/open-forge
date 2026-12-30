@@ -61,7 +61,6 @@ internal static class StripText
     internal static string KeptRecovery(string folder) => $"When you no longer need the recovery data, run open-forge cleanup and delete {folder} by hand.";
     internal static string KeptFolder() => "Close the terminal or program that has the folder open, then delete it by hand.";
     internal static string CollisionsHeading() => "Collisions:";
-    internal static string LinkedHeading() => "Skipped links:";
     internal static string NoFilesChanged() => "No files were changed.";
     internal static string OwnFilesHeading(bool export) => export ? "Your own files are in the copy:" : "Your own files stay:";
     internal static string OwnFilesLine(bool export, string folders) => $"{OwnFilesHeading(export)} {folders}  (--detail standard lists them)";

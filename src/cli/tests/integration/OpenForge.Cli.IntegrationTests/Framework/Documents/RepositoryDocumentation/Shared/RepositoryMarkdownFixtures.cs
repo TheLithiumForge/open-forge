@@ -66,6 +66,15 @@ Unused definition remains unreferenced.
 [non-markdown](assets/page.html#html-heading)
 [directory](directories#anything)
 """);
+        workspace.WriteText("to-code.md", """
+[name](targets/Order.cs#Order.Save)
+[renamed](targets/Order.cs#Renamed)
+[line](targets/Order.cs#L9)
+
+<!-- @open-forge targets/Order.cs#Save keeps the order -->
+<!-- @open-forge targets/Order.cs#Gone -->
+""");
+        workspace.WriteText("targets/Order.cs", "class Order\n{\n    void Save() { }\n}\n");
         workspace.WriteText("code-cases.md", """
 Inline code: `[hidden](missing-inline-code.md)`
 

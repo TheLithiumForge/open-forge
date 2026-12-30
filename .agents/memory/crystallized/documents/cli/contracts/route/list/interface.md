@@ -422,6 +422,4 @@ Route list was cancelled.
 
 ## Executable Wording References
 
-CLI help syntax: [`route.list.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/List/RouteListText.cs).
-
-<!-- @OpenForgeTextRef route.list.help.syntax -->
+CLI help syntax: [`RouteListText.HelpSyntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/List/RouteListText.cs#HelpSyntax).

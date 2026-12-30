@@ -521,6 +521,4 @@ Conformance evidence must cover:
 
 Invalid direction values say `Invalid --direction value: other. Use in, out, or both.` Substitute the escaped supplied value and retain `Next: open-forge references --help`.
 
-CLI help syntax: [`references.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/References/ReferencesText.cs).
-
-<!-- @OpenForgeTextRef references.help.syntax -->
+CLI help syntax: [`ReferencesText.HelpSyntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/References/ReferencesText.cs#HelpSyntax).

@@ -337,6 +337,4 @@ Next: open-forge doctor
 
 ## Executable Wording References
 
-CLI help syntax: [`library.attach.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/Attach/LibraryAttachText.cs).
-
-<!-- @OpenForgeTextRef library.attach.help.syntax -->
+CLI help syntax: [`LibraryAttachText.HelpSyntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/Attach/LibraryAttachText.cs#HelpSyntax).

@@ -532,17 +532,15 @@ does not invent metadata values for the user.
 
 ## Executable Wording References
 
-CLI help syntax: [`route.create.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Create/RouteCreateText.cs).
-
-<!-- @OpenForgeTextRef route.create.help.syntax -->
+CLI help syntax: [`RouteCreateText.HelpSyntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Create/RouteCreateText.cs#HelpSyntax).
 
 ## Approved Journey Wording References
 
 - [RouteCreateWording.cs](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Route/Create/RouteCreateWording.cs)
-  <!-- @OpenForgeTextRef route.create.title.optional-metadata-is-missing -->
-  <!-- @OpenForgeTextRef route.create.message.would-create-without-optional-metadata -->
-  <!-- @OpenForgeTextRef route.create.message.created-without-optional-metadata -->
-  <!-- @OpenForgeTextRef route.create.message.current-without-optional-metadata -->
-  <!-- @OpenForgeTextRef route.create.message.optional-metadata-is-missing -->
-  <!-- @OpenForgeTextRef route.create.next.add-optional-description-or-tag -->
-  <!-- @OpenForgeTextRef route.create.next.optional-metadata-inline -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Route/Create/RouteCreateWording.cs#OptionalMetadataTitle -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Route/Create/RouteCreateWording.cs#WouldCreateWithoutOptionalMetadata -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Route/Create/RouteCreateWording.cs#CreatedWithoutOptionalMetadata -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Route/Create/RouteCreateWording.cs#CurrentWithoutOptionalMetadata -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Route/Create/RouteCreateWording.cs#OptionalMetadataMissing -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Route/Create/RouteCreateWording.cs#AddOptionalDescriptionOrTag -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Route/Create/RouteCreateWording.cs#OptionalMetadataNext -->

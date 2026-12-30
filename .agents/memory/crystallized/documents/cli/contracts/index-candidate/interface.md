@@ -725,17 +725,15 @@ mandatory evidence concerns. Eventual implementation evidence must cover:
 
 The Forgiving Maintenance section defines current maintenance wording. The linked typed factories identify the implemented wording. For everything unchanged, the [wording ownership rule](../../command-contract-set.md#executable-wording-references) applies.
 
-CLI help syntax: [`index.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Index/IndexText.cs).
-
-<!-- @OpenForgeTextRef index.help.syntax -->
+CLI help syntax: [`IndexText.HelpSyntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Index/IndexText.cs#HelpSyntax).
 
 ## Approved Journey Wording References
 
 - [IndexPhrases.cs](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Index/IndexPhrases.cs)
-  <!-- @OpenForgeTextRef index.phrase.updated-the-entries-section-in-of-other-sources-were-skipped -->
-  <!-- @OpenForgeTextRef index.phrase.would-update-the-entries-section-in-of-other-sources-were-skipped -->
-  <!-- @OpenForgeTextRef index.phrase.optional-metadata-is-missing-for-observed-values-were-used -->
-  <!-- @OpenForgeTextRef index.phrase.skipped-because-authored-metadata-is-malformed -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Index/IndexPhrases.cs#FormatUpdatedTheEntriesSectionInOfOtherSourcesWereSkipped -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Index/IndexPhrases.cs#FormatWouldUpdateTheEntriesSectionInOfOtherSourcesWereSkipped -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Index/IndexPhrases.cs#FormatOptionalMetadataIsMissingForObservedValuesWereUsed -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Index/IndexPhrases.cs#FormatSkippedBecauseAuthoredMetadataIsMalformed -->
 - [IndexText.cs](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Index/IndexText.cs)
-  <!-- @OpenForgeTextRef index.title.optional-metadata-is-missing -->
-  <!-- @OpenForgeTextRef index.title.metadata-was-skipped -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Index/IndexText.cs#TitleOptionalMetadataIsMissing -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Index/IndexText.cs#TitleMetadataWasSkipped -->

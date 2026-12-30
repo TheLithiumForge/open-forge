@@ -4,17 +4,13 @@ namespace OpenForge.Cli.OutputText.Route.Create;
 
 internal static class RouteCreateWording
 {
-    // @OpenForgeText route.create.result.created-source
     internal static string Created(string path, string id) => $"Created {path}  ({id})";
 
-    // @OpenForgeText route.create.result.would-create-source
     internal static string WouldCreate(string path, string id) => $"Would create {path}  ({id})";
 
-    // @OpenForgeText route.create.wording.already-has-the-requested-content-nothing-to-do
     internal static string AlreadyMatching(string path)
         => $"{path} already has the requested content. Nothing to do.";
 
-    // @OpenForgeText route.create.wording.route-create-stopped-after-of-changes
     internal static string Failed(int completed, int total)
         => string.Create(
             CultureInfo.InvariantCulture,
@@ -54,7 +50,6 @@ internal static class RouteCreateWording
     internal static string InvalidTemplate(string reference)
         => global::OpenForge.Cli.OutputText.Route.Shared.CanonicalPhrases.InvalidTemplate(reference);
 
-    // @OpenForgeText route.create.wording.has-no-entrypoint-so-the-file-cannot-be-listed-create-the-route-first
     internal static string ParentMissing(string folder)
         => $"{folder} has no entrypoint, so the file cannot be listed. Create the route first.";
 
@@ -70,31 +65,24 @@ internal static class RouteCreateWording
     internal static string IdentityCollision(string id)
         => global::OpenForge.Cli.OutputText.Route.Shared.CanonicalPhrases.IdentityCollision(id);
 
-    // @OpenForgeText route.create.title.optional-metadata-is-missing
     internal static string OptionalMetadataTitle()
         => "Optional metadata is missing";
 
-    // @OpenForgeText route.create.message.would-create-without-optional-metadata
     internal static string WouldCreateWithoutOptionalMetadata(string path)
         => $"Would create {path} without optional description or tags.";
 
-    // @OpenForgeText route.create.message.created-without-optional-metadata
     internal static string CreatedWithoutOptionalMetadata(string path)
         => $"Created {path} without optional description or tags.";
 
-    // @OpenForgeText route.create.message.current-without-optional-metadata
     internal static string CurrentWithoutOptionalMetadata(string path)
         => $"{path} has no optional description or tags.";
 
-    // @OpenForgeText route.create.message.optional-metadata-is-missing
     internal static string OptionalMetadataMissing(string path)
         => $"Optional metadata is missing for {path}.";
 
-    // @OpenForgeText route.create.next.add-optional-description-or-tag
     internal static string AddOptionalDescriptionOrTag()
         => "Add a description or tags when useful. See open-forge route update --help.";
 
-    // @OpenForgeText route.create.next.optional-metadata-inline
     internal static string OptionalMetadataNext(string command)
         => $"Add a description or tags when useful. See {command}.";
 }

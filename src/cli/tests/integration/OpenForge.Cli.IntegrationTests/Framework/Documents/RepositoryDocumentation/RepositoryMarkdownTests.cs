@@ -198,6 +198,18 @@ public sealed class RepositoryMarkdownTests
             StringComparison.Ordinal));
     }
 
+    [Fact(DisplayName = "Repository Markdown checker finds names and lines in code, for links and comment links alike")]
+    [Trait("Boundary", "Input"), Trait("Feature", "repository-documentation"), Trait("Evidence", "Integration")]
+    public async Task CheckerCoversLinksToCode()
+    {
+        using var workspace = RepositoryMarkdownFixtures.CreateLinkCases();
+
+        var diagnostics = await CheckAsync(workspace, "to-code.md");
+
+        Assert.Equal(["symbol-missing: targets/Order.cs#Renamed", "line-out-of-range: targets/Order.cs#L9", "symbol-missing: targets/Order.cs#Gone"],
+            diagnostics.Select(diagnostic => string.Join(": ", diagnostic.Split(": ")[^2..])));
+    }
+
     [Fact(DisplayName = "Repository Markdown checker ignores code blocks and frontmatter links")]
     [Trait("Boundary", "Input"), Trait("Feature", "repository-documentation"), Trait("Evidence", "Integration")]
     public async Task CheckerDoesNotInventLinksFromCodeOrFrontmatter()

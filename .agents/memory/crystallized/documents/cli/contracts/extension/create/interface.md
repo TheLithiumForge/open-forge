@@ -287,9 +287,7 @@ and streams, JSON parity and no workspace lifecycle effect.
 
 ## Executable Wording References
 
-CLI help syntax: [`extension.create.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Extension/Create/ExtensionCreateText.cs).
-
-<!-- @OpenForgeTextRef extension.create.help.syntax -->
+CLI help syntax: [`ExtensionCreateText.HelpSyntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Extension/Create/ExtensionCreateText.cs#HelpSyntax).
 
 ### Parent Folder Prompt
 

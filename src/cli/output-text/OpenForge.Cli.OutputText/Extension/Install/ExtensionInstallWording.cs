@@ -4,7 +4,6 @@ namespace OpenForge.Cli.OutputText.Extension.Install;
 
 internal static class ExtensionInstallWording
 {
-    // @OpenForgeText extension.install.wording.partially-excluded-files
     internal static string PartiallyExcludedFiles(string name, int count, IReadOnlyList<string> categories, bool preview)
     {
         var noun = count == 1 ? "file" : "files";
@@ -63,35 +62,28 @@ internal static class ExtensionInstallWording
     internal static string RecordedWithoutFiles(string id)
         => $"{id} is already installed without its files. Update it to add them.";
 
-    // @OpenForgeText extension.install.wording.the-extension-is-already-installed-and-matches-the-package-nothing-to-do
     internal static string AlreadyInstalled(string id)
         => $"The {id} Extension is already installed and matches the package. Nothing to do.";
 
-    // @OpenForgeText extension.install.wording.nothing-was-installed-from-the-package-has-no-content-directory
     internal static string NothingInstalled(string source)
         => $"Nothing was installed from {source}: the package has no content directory.";
 
-    // @OpenForgeText extension.install.wording.package-files-belong-under-content-agents
     internal static string NoContentRow(string source)
         => $"Package files belong under {source}/content/.agents/.";
 
-    // @OpenForgeText extension.install.wording.cannot-install-it-writes-outside-agents-and-no-grant-allows-that
     internal static string PermissionRequired(string id, string? contextFolder = null)
         => contextFolder is null
             ? $"Cannot install {id}: it writes outside .agents and no grant allows that."
             : $"Cannot install {id}: it writes outside the configured context folders and no grant allows that.";
 
-    // @OpenForgeText extension.install.wording.or-add-to-allow-install-paths-in-agents-open-forge-json
     internal static string PermissionAlternative(string path)
         => $"Or add \"{path}\" to allowInstallPaths in .agents/open-forge.json.";
 
-    // @OpenForgeText extension.install.wording.extension-install-stopped-after-of-changes
     internal static string Failed(int completed, int total)
         => string.Create(
             CultureInfo.InvariantCulture,
             $"Extension install stopped after {completed} of {total} changes.");
 
-    // @OpenForgeText extension.install.wording.the-files-or-dependencies-recorded-for-do-not-match-the-selected-source
     internal static string PackageContentsChanged(string id)
         => $"The files or dependencies recorded for {id} do not match the selected source.";
 

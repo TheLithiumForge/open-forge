@@ -869,6 +869,4 @@ implementation, test or shipping results.
 
 ## Executable Wording References
 
-CLI help syntax: [`install.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Install/InstallText.cs).
-
-<!-- @OpenForgeTextRef install.help.syntax -->
+CLI help syntax: [`InstallText.HelpSyntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Install/InstallText.cs#HelpSyntax).

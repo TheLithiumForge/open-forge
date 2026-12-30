@@ -376,6 +376,4 @@ appropriate. Managed and Native AOT checks exercise real filesystem behavior.
 
 ## Executable Wording References
 
-CLI help syntax: [`update.help.syntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Update/UpdateText.cs).
-
-<!-- @OpenForgeTextRef update.help.syntax -->
+CLI help syntax: [`UpdateText.HelpSyntax`](../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Update/UpdateText.cs#HelpSyntax).

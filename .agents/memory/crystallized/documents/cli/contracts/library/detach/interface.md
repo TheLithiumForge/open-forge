@@ -312,12 +312,10 @@ Next: open-forge library detach team-knowledge
 
 Report each changed settings file once. Say `settings updated` only for a verified settings change, and `settings would be updated` for a preview. A blocked or repeated unchanged request makes no settings-update claim. Keep the planned and observed effect facts in JSON.
 
-CLI help syntax: [`library.detach.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/Detach/LibraryDetachText.cs).
-
-<!-- @OpenForgeTextRef library.detach.help.syntax -->
+CLI help syntax: [`LibraryDetachText.HelpSyntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/Detach/LibraryDetachText.cs#HelpSyntax).
 
 ## Approved Journey Wording References
 
 - [LibraryDetachWording.cs](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/Detach/LibraryDetachWording.cs)
-  <!-- @OpenForgeTextRef library.detach.wording.registered-link-is-already-absent -->
-  <!-- @OpenForgeTextRef library.detach.wording.changed-ordinary-destination-was-kept -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Library/Detach/LibraryDetachWording.cs#RegisteredLinkMissing -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Library/Detach/LibraryDetachWording.cs#RetainedDestination -->

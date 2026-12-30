@@ -321,11 +321,9 @@ Library sync was cancelled. Nothing was changed.
 
 ## Executable Wording References
 
-CLI help syntax: [`library.sync.help.syntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/Sync/LibrarySyncText.cs).
-
-<!-- @OpenForgeTextRef library.sync.help.syntax -->
+CLI help syntax: [`LibrarySyncText.HelpSyntax`](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/Sync/LibrarySyncText.cs#HelpSyntax).
 
 ## Approved Journey Wording References
 
 - [LibrarySyncPhrases.cs](../../../../../../../../src/cli/output-text/OpenForge.Cli.OutputText/Library/Sync/LibrarySyncPhrases.cs)
-  <!-- @OpenForgeTextRef library.sync.phrase.could-not-be-fully-synchronized -->
+  <!-- @open-forge src/cli/output-text/OpenForge.Cli.OutputText/Library/Sync/LibrarySyncPhrases.cs#FormatCouldNotBeFullySynchronized -->

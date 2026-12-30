@@ -119,7 +119,8 @@ internal static class RepositoryMarkdownChecker
                 continue;
             }
 
-            foreach (var link in facts.Links.Concat(facts.Images).OrderBy(link => link.Span.Start))
+            var authoredLinks = SourceAuthoredLinkReader.Read(sourcePath, facts).Concat(facts.Images.Select(image => new SourceAuthoredLink(image)));
+            foreach (var link in authoredLinks.OrderBy(link => link.Span.Start))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (IsOutsideOfflineGate(sourcePath, link.RawDestination))
@@ -152,6 +153,7 @@ internal static class RepositoryMarkdownChecker
                         Catalogue = catalogue,
                         SourceCanonicalPath = sourcePath,
                         RawDestination = link.RawDestination,
+                        IsComment = link.IsComment,
                     },
                     cancellationToken).ConfigureAwait(false);
                 cancellationToken.ThrowIfCancellationRequested();
@@ -222,9 +224,8 @@ internal static class RepositoryMarkdownChecker
             return "target-case-mismatch";
         }
 
-        if (facts.Fragment is not null
-            && facts.Target.Path is { } targetPath
-            && !targetPath.EndsWith(".md", StringComparison.Ordinal))
+        // A name or line in code is checked. An anchor inside a format such as HTML isn't.
+        if (facts.Fragment is not null && Path.GetExtension(facts.Target.Path) is ".html" or ".htm" or ".svg" or ".xml" or ".json")
         {
             return "unverified-anchor";
         }
@@ -251,6 +252,8 @@ internal static class RepositoryMarkdownChecker
             SourceLinkDestinationFindingCode.TargetAmbiguous => "target-ambiguous",
             SourceLinkDestinationFindingCode.IdentityCollision => "identity-collision",
             SourceLinkDestinationFindingCode.FragmentMissing => "fragment-missing",
+            SourceLinkDestinationFindingCode.LineOutOfRange => "line-out-of-range",
+            SourceLinkDestinationFindingCode.SymbolMissing => "symbol-missing",
             _ => throw new ArgumentOutOfRangeException(
                 nameof(facts),
                 finding.Code,
