@@ -17,7 +17,9 @@ internal static class SourceCommentDestination
         var authoredPath = fragmentAt < 0 ? authored : authored[..fragmentAt];
         var fragment = fragmentAt < 0 ? string.Empty : authored[fragmentAt..];
         var closing = authoredPath.EndsWith('/') && !targetPath.EndsWith('/') ? "/" : string.Empty;
-        return $"{SourceDestinationEncoder.EncodeWhenNeeded(WritePath(sourcePath, targetPath, authoredPath))}{closing}{fragment}";
+        // A line in a text that only looks like a comment can stand between apostrophes, such as in SQL. One more would end that text.
+        var path = SourceDestinationEncoder.EncodeWhenNeeded(WritePath(sourcePath, targetPath, authoredPath)).Replace("'", "%27", StringComparison.Ordinal);
+        return $"{path}{closing}{fragment}";
     }
 
     private static string WritePath(string sourcePath, string targetPath, string authoredPath)

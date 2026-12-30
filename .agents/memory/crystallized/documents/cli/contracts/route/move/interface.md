@@ -227,7 +227,7 @@ The command never silently leaves a supported reference stale.
 
 ### Comment Links
 
-A [comment link](../../shared/source-references/interface.md#comment-links) to a moved item follows it in every file, code included. Move replaces only the path. The marker, fragment, explanation and every other byte stay. The path keeps its author's form: one that starts at the repository root still does, and a `./` or `../` path gets a new relative path.
+A [comment link](../../shared/source-references/interface.md#comment-links) to a moved item follows it in every file, code included. Move replaces only the path. The marker, fragment, explanation and every other byte stay. The path keeps its author's form: one that starts at the repository root still does, and a `./` or `../` path gets a new relative path. An apostrophe in the new path is written as `%27`, so it can't end a quoted text around the line.
 
 The marker asks Open Forge to keep this path right, so Move also updates comment links outside the selected registration, in the Loader too. It changes nothing else there. A line that only looks like a comment gets its new path as well, and the preview lists every line that Move would change.
 
