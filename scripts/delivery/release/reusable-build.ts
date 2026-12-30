@@ -34,7 +34,7 @@ export function chooseReusableBuild(records: readonly RecordedBuild[], repositor
         reason = error instanceof Error ? error.message : String(error);
       }
     }
-    if (!reason) return { run, reason: `Reusing Build ${run.id} for ${sha}: most recent successful exact-commit build.yml run with all six unexpired package artifacts.` };
+    if (!reason) return { run, reason: `Reusing Build ${run.id} for ${sha}: most recent successful exact-commit build.yml run with every package artifact present and unexpired.` };
     rejected.push(`Build ${run.id}: ${reason}`);
   }
   return { reason: `No reusable Build qualified for ${sha}. ${rejected.length ? rejected.join("\n") : "No build.yml runs were found."}` };

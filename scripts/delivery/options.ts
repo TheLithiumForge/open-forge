@@ -8,7 +8,7 @@ import { DeliveryOption } from "./option-names.ts";
 
 const flags = {
   rid: { type: "string", description: "Native RID; defaults to this host and must match it." },
-  targets: { type: "string", description: "Comma-separated wrapper/release RIDs; defaults to all six supported targets. Does not cross-compile." },
+  targets: { type: "string", description: "Comma-separated wrapper/release RIDs; defaults to all supported targets. Does not cross-compile." },
   sha: { type: "boolean", description: "Append the current commit SHA to the built version." },
   offline: { type: "boolean", description: "Restore using cached dependencies only; cannot combine with --no-restore." },
   "no-restore": { type: "boolean", description: "Reuse an earlier restore; cannot combine with --offline." },

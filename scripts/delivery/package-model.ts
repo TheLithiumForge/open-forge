@@ -4,14 +4,6 @@ export const AliasDirectory = "open-forge-alias";
 export const HostArtifactCount = 5;
 
 export const PlatformPackages = {
-  "osx-x64": {
-    runtime: "osx-x64",
-    packageName: "@thelithiumforge/open-forge-darwin-x64",
-    directoryName: "open-forge-darwin-x64",
-    nodePlatform: "darwin",
-    nodeArchitecture: "x64",
-    nativeFileName: "open-forge",
-  },
   "linux-x64": {
     runtime: "linux-x64",
     packageName: "@thelithiumforge/open-forge-linux-x64",

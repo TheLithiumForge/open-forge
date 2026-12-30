@@ -10,7 +10,7 @@ export async function selectBuild(connection: GithubConnection, sha: string, sup
     const run = await buildRun(connection, suppliedId);
     validateBuildRun(run, connection.repository, sha);
     validateBuildArtifacts(await buildArtifacts(connection, run.id));
-    process.stdout.write(`Reusing supplied Build ${run.id} for ${sha}: validation passed and all six package artifacts are present and unexpired.\n`);
+    process.stdout.write(`Reusing supplied Build ${run.id} for ${sha}: validation passed and every package artifact is present and unexpired.\n`);
     return suppliedId;
   }
   const records: RecordedBuild[] = [];

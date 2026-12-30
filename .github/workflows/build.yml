@@ -71,9 +71,8 @@ jobs:
     needs: [reuse, checks]
     if: needs.reuse.outputs.run == ''
     runs-on: ${{ matrix.runner }}
-    # osx-x64 sets the limit. Its job took up to 69 minutes on 2026-11-14 and reached 90 when the
-    # Intel runners slowed on 2026-11-16, so it skips native Integration (see layout.ts). Test
-    # suites stop at their own 30-minute deadline first.
+    # win-arm64 is the slowest job, with up to 69 minutes. A test suite that stalls stops at its
+    # own 30-minute deadline first.
     timeout-minutes: 120
     env:
       RID: ${{ matrix.rid }}
@@ -83,7 +82,6 @@ jobs:
         include:
           - { rid: linux-x64, runner: ubuntu-24.04, architecture: x64 }
           - { rid: linux-arm64, runner: ubuntu-24.04-arm, architecture: arm64 }
-          - { rid: osx-x64, runner: macos-15-intel, architecture: x64 }
           - { rid: osx-arm64, runner: macos-15, architecture: arm64 }
           - { rid: win-x64, runner: windows-2025, architecture: x64 }
           - { rid: win-arm64, runner: windows-11-vs2026-arm, architecture: arm64 }

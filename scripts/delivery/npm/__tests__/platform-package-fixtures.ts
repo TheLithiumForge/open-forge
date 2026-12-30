@@ -20,15 +20,6 @@ export const ExpectedPlatforms = [
     libc: "glibc",
   },
   {
-    runtime: "osx-x64",
-    packageName: "@thelithiumforge/open-forge-darwin-x64",
-    directoryName: "open-forge-darwin-x64",
-    nodePlatform: "darwin",
-    nodeArchitecture: "x64",
-    nativeFileName: "open-forge",
-    libc: undefined,
-  },
-  {
     runtime: "win-x64",
     packageName: "@thelithiumforge/open-forge-win-x64",
     directoryName: "open-forge-win-x64",
@@ -68,7 +59,6 @@ export const ExpectedPlatforms = [
 
 export const ExpectedOptionalDependencies = {
   "@thelithiumforge/open-forge-linux-x64": FixtureVersion,
-  "@thelithiumforge/open-forge-darwin-x64": FixtureVersion,
   "@thelithiumforge/open-forge-win-x64": FixtureVersion,
   "@thelithiumforge/open-forge-linux-arm64": FixtureVersion,
   "@thelithiumforge/open-forge-darwin-arm64": FixtureVersion,

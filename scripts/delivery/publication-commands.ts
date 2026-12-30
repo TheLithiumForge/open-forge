@@ -8,7 +8,7 @@ export const publicationCommands = {
       "Includes the license and exactly the selected versioned dependencies. Output: artifacts/delivery/wrapper/packages.",
       "Publish every selected native package at the same version before publishing the wrapper.",
     ],
-    examples: ["dist:wrapper --targets linux-x64,osx-x64,win-x64", "publish:wrapper --tag preview --dry-run"],
+    examples: ["dist:wrapper --targets linux-x64,osx-arm64,win-x64", "publish:wrapper --tag preview --dry-run"],
   },
   "publish:native": {
     script: "npm/publish.ts",

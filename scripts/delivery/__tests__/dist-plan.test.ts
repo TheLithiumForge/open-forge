@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { distPlan, distPlanLines } from "../dist-plan.ts";
-import { nativeTestSuites, NativeTestSuites, Projects, skippedSuiteNotice, skippedSuites, suites } from "../layout.ts";
+import { NativeTestSuites, suites } from "../layout.ts";
 import { AllTargets } from "../targets.ts";
 import { readOptions } from "../options.ts";
 import { runStage } from "../stage.ts";
@@ -32,25 +32,12 @@ test("dist routes a validated target selection to packaging only", () => {
   assert.throws(() => distPlan(rid, { targets: "linux-x64" }), /include this host/);
 });
 
-test("only osx-x64 skips a native suite, and its plan names the skip", () => {
-  const intel = "osx-x64";
-  const integration = NativeTestSuites.find((suite) => suite.project === Projects.integration)?.name;
-  assert.deepEqual(
-    skippedSuites(intel).map((skip) => skip.name),
-    [integration],
-  );
+test("every host runs every native suite and prints one line for each stage", () => {
   for (const runtime of AllTargets) {
-    const skipped = skippedSuites(runtime).map((skip) => skip.name);
-    if (runtime !== intel) assert.deepEqual(skipped, []);
-    assert.equal(nativeTestSuites(runtime).length + skipped.length, NativeTestSuites.length);
     const names = suites(runtime).map((suite) => suite.name);
-    for (const name of skipped) assert.ok(!names.includes(name));
-    for (const suite of nativeTestSuites(runtime)) assert.ok(names.includes(suite.name));
+    for (const suite of NativeTestSuites) assert.ok(names.includes(suite.name));
     const stages = distPlan(runtime, {});
-    assert.deepEqual(
-      distPlanLines(runtime, stages).slice(stages.length + 1),
-      skippedSuites(runtime).map((skip) => skippedSuiteNotice(runtime, skip)),
-    );
+    assert.equal(distPlanLines(runtime, stages).length, stages.length + 1);
   }
 });
 

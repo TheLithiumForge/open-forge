@@ -22,12 +22,12 @@ qualification and publication are recorded in release Tasks, not here.
 [Task 7](../../../archived/cli-development/tasks/delivery/01-npm-packages.md)
 defines package-graph realization, npm release, and explicit local-linking work.
 [Task 13](../../../archived/cli-development/tasks/delivery/02-native-ci.md)
-defines native CI and artifact preparation for all six accepted targets. Their records and Git retain
+defines native CI and artifact preparation for the accepted targets. Their records and Git retain
 implementation state and evidence receipts.
 
 ## Accepted Package Graph
 
-The default npm graph contains one main package, six platform packages and one
+The default npm graph contains one main package, five platform packages and one
 unscoped alias:
 
 | Package                                    | Native payload                 | npm platform metadata                        |
@@ -35,20 +35,22 @@ unscoped alias:
 | `@thelithiumforge/open-forge`              | Thin launcher only             | Platform-independent main package            |
 | `open-forge`                               | Delegates to the main launcher | Exact dependency on the main package         |
 | `@thelithiumforge/open-forge-linux-x64`    | `linux-x64` glibc executable   | `os: [linux]`, `cpu: [x64]`, `libc: glibc`   |
-| `@thelithiumforge/open-forge-darwin-x64`   | `osx-x64` executable           | `os: [darwin]`, `cpu: [x64]`                 |
 | `@thelithiumforge/open-forge-win-x64`      | `win-x64` executable           | `os: [win32]`, `cpu: [x64]`                  |
 | `@thelithiumforge/open-forge-linux-arm64`  | `linux-arm64` glibc executable | `os: [linux]`, `cpu: [arm64]`, `libc: glibc` |
 | `@thelithiumforge/open-forge-darwin-arm64` | `osx-arm64` executable         | `os: [darwin]`, `cpu: [arm64]`               |
 | `@thelithiumforge/open-forge-win-arm64`    | `win-arm64` executable         | `os: [win32]`, `cpu: [arm64]`                |
 
 The main package uses exact synchronized optional dependencies on the platforms
-selected for that version, with all six as the default. They are not peer dependencies. Every staged public manifest
+selected for that version, with all five as the default. They are not peer dependencies. Every staged public manifest
 uses the same release or development version. The main package and alias expose the
 `open-forge` executable mapping. Install one of them globally because their bin names overlap. Each platform package contains only its
 manifest, license, third-party notices, and native executable.
 
 The maintainer accepted ARM64 alongside x64 on Linux, macOS, and Windows on
-2026-09-09. Qualification of that graph is recorded below. Additional operating
+2026-09-09. macOS on x64 left the graph on 2026-12-30, because its hosts were too
+slow for the [Build](delivery-system.md#how-long-does-a-build-take) and support for
+Intel Macs is ending. `0.9.0-beta.18` is the last version for them. Qualification of
+the graph is recorded below. Additional operating
 systems, architectures, RIDs, libc variants,
 channels, or support-floor claims require a new maintainer decision.
 
@@ -176,7 +178,7 @@ tag; the pipeline does not create another source archive. A checksum pass proves
 traceable identity and integrity. Byte-for-byte reproducibility requires a
 separate repeated-build comparison and is not implied by one manifest.
 
-Task 7 owns the synchronized six-target package graph, staging and packing,
+Task 7 owns the synchronized package graph, staging and packing,
 and package-owned journeys. Task 13 owns native build and smoke, packed
 installation and invocation, checksums, and bounded artifact collection on a
 matching native host for each accepted target. It separately consumes the
@@ -198,7 +200,7 @@ compiles and packs the main wrapper without native files or .NET. The native
 and wrapper publishers each select one validated existing tarball, require an
 explicit tag, and require committed matching source for an actual upload.
 Their dry runs print an offline publication plan without registry contact.
-Wrapper manifests default to all six exact-version optional dependencies.
+Wrapper manifests default to all five exact-version optional dependencies.
 The maintainer also accepts an explicit target selection for one published
 version. `dist:wrapper`, `pack` and `dist` accept `--targets` and generate exactly
 that dependency graph. Collection requires the same selection from every
@@ -211,15 +213,15 @@ complete-release rules apply to the release coordinator.
 
 The release coordinator supports manual source-ref/commit selection and
 automatic version-tag invocation. Its destination selects GitHub, npm or all
-implemented destinations. The default Actions release prepares and tests all six targets before any
+implemented destinations. The default Actions release prepares and tests all five targets before any
 publication begins. Release reuses the most recent successful build run from
-the expected repository/workflow for the exact source commit with all six
+the expected repository/workflow for the exact source commit with all five
 package artifacts present and unexpired. A supplied run passes the same checks.
 Without a qualified run, the reusable build workflow produces the candidate
 once. Collection still checks the selected source commit and version.
 
 The Actions release uses only build.yml and release.yml. Build's one
-six-host matrix calls setup and the explicit build:native, test:built and pack
+five-host matrix calls setup and the explicit build:native, test:built and pack
 stages declared by the local dist pipeline;
 verify runs once in a shared-check job. Each host builds, tests and packages
 before uploading its finished package set. Release collection consumes those

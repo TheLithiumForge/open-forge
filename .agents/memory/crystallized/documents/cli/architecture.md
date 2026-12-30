@@ -591,7 +591,7 @@ The accepted local delivery trial adds host-detected `dist`, independent
 `dist:wrapper`, and explicit `publish:native` / `publish:wrapper` commands.
 Local publication consumes existing validated tarballs; wrapper packaging needs
 no native artifact or .NET SDK. Complete-release orchestration still checks all
-six native packages before the scoped wrapper and its unscoped alias. Authoring these commands does not
+five native packages before the scoped wrapper and its unscoped alias. Authoring these commands does not
 authorize an agent to publish. Distribution defines the package boundaries.
 
 Developer builds restore by default; explicit offline and no-restore modes
@@ -642,12 +642,12 @@ only the shipped launcher.
 Target selection is shared by wrapper generation, host packing and release
 collection. The recorded wrapper dependency graph defines that version’s
 selected platforms. Release publication validates exactly those native packages
-and publishes the scoped wrapper, then the unscoped alias. Default selection remains all six targets.
+and publishes the scoped wrapper, then the unscoped alias. Default selection remains all five targets.
 These scripts contain no CLI domain behavior or general build framework.
 `src/cli/` contains only C# implementation, projects and their required resources.
 Maintained repository agent tooling belongs under `scripts/agent-tooling/`.
 
-CI keeps one native matrix for all six accepted targets. A shared-check job
+CI keeps one native matrix for all five accepted targets. A shared-check job
 runs setup and verify once; each matrix runner runs setup and the explicit
 build:native, test:built and pack stages on that host. Local dist declares those
 stages, prints effective arguments and identifies stage failures. Explicit
@@ -683,7 +683,7 @@ package publication is accepted. The replacement becomes shipping only after
 the complete retained command set, accepted package graph and platform target,
 documentation, and release evidence are accepted together.
 
-The exact six-target package graph, platform horizon, implementation state,
+The exact five-target package graph, platform horizon, implementation state,
 synchronized versions, staging, packing, checksums, proof ownership, and complete
 publication boundary live in [CLI Distribution](distribution.md). New RIDs,
 architectures, operating systems, libc variants, channels, signatures, SBOM,

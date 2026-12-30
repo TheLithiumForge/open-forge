@@ -4,7 +4,6 @@ import type { SupportedRuntime } from "../../package-model.ts";
 export const ExpectedWheelTag = {
   "win-x64": "py3-none-win_amd64",
   "win-arm64": "py3-none-win_arm64",
-  "osx-x64": "py3-none-macosx_15_0_x86_64",
   "osx-arm64": "py3-none-macosx_15_0_arm64",
   "linux-x64": "py3-none-manylinux_2_39_x86_64",
   "linux-arm64": "py3-none-manylinux_2_39_aarch64",

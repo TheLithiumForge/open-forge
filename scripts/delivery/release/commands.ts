@@ -9,7 +9,7 @@ export const releaseCommands = {
       "Runs only inside GitHub Actions; normally called by release.yml. Reads GitHub release/build metadata.",
       "Uses GITHUB_ACTIONS, GITHUB_REPOSITORY, GITHUB_OUTPUT, GITHUB_TOKEN and GITHUB_API_URL.",
       "Optional inputs: RELEASE_TAG, RELEASE_TARGET (github/npm/all; default all), BUILD_RUN_ID. Writes selected values to GITHUB_OUTPUT.",
-      "Without BUILD_RUN_ID, reuses the newest successful exact-commit Build with all six unexpired package artifacts. Supplied runs pass the same checks.",
+      "Without BUILD_RUN_ID, reuses the newest successful exact-commit Build with every package artifact present and unexpired. Supplied runs pass the same checks.",
     ],
     examples: ["release:select --help"],
   },
@@ -45,7 +45,7 @@ export const releaseCommands = {
       "Use the same --targets when packing on each selected host. All versions, source identities, hashes and wrapper dependencies must match.",
       "Replaces the output directory with selected archives, checksums and release.json. Keep input/output separate; output must be inside artifacts/.",
     ],
-    examples: ["release:collect artifacts/release-input artifacts/release", "release:collect artifacts/release-input artifacts/release --targets osx-x64,win-x64"],
+    examples: ["release:collect artifacts/release-input artifacts/release", "release:collect artifacts/release-input artifacts/release --targets osx-arm64,win-x64"],
   },
   "publish:release": {
     script: "release/publish-release.ts",

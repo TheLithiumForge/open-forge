@@ -133,9 +133,15 @@ Needs Node.js 22.18 or later.
 npm install -g @thelithiumforge/open-forge@beta
 ```
 
+New versions need an Apple chip on a Mac. On an Intel Mac, install the last version that runs there:
+
+```sh
+npm install -g @thelithiumforge/open-forge@0.9.0-beta.18
+```
+
 ### From a GitHub release
 
-No Node.js needed. Download `open-forge-<version>-<platform>.tar.gz` from the [releases page](https://github.com/TheLithiumForge/open-forge/releases). The platform is one of `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64`, or `win-arm64`.
+No Node.js needed. Download `open-forge-<version>-<platform>.tar.gz` from the [releases page](https://github.com/TheLithiumForge/open-forge/releases). The platform is one of `linux-x64`, `linux-arm64`, `osx-arm64`, `win-x64`, or `win-arm64`.
 
 Check the archive against the release's `SHA256SUMS`, then extract it. On Linux, for example:
 

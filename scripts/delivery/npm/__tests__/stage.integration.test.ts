@@ -108,7 +108,7 @@ for (const platform of ExpectedPlatforms) {
       assert.equal(mainPack.version, FixtureVersion);
       assert.equal(nativePack.version, FixtureVersion);
       context.diagnostic(`Verified ${platform.runtime} staged bytes, manifests and both packed inventories before the complete-graph assertion.`);
-      assert.deepEqual(main["optionalDependencies"], ExpectedOptionalDependencies, "The main package must contain exactly six synchronized optional dependencies.");
+      assert.deepEqual(main["optionalDependencies"], ExpectedOptionalDependencies, "The main package must contain exactly the supported synchronized optional dependencies.");
       assert.deepEqual(Object.keys(PlatformPackages).sort(), ExpectedPlatforms.map((candidate) => candidate.runtime).sort());
     } finally {
       rmSync(temporaryRoot, { recursive: true, force: true });

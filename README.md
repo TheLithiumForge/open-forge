@@ -72,7 +72,7 @@ The other install methods are below.
 
 ### From a GitHub release
 
-Download `open-forge-<version>-<platform>.tar.gz` from the [releases page](https://github.com/TheLithiumForge/open-forge/releases). The platform is `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` or `win-arm64`. Check it against the release's `SHA256SUMS` and extract it. For example, on Linux:
+Download `open-forge-<version>-<platform>.tar.gz` from the [releases page](https://github.com/TheLithiumForge/open-forge/releases). The platform is `linux-x64`, `linux-arm64`, `osx-arm64`, `win-x64` or `win-arm64`. Check it against the release's `SHA256SUMS` and extract it. For example, on Linux:
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS

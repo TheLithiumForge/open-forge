@@ -92,18 +92,10 @@ public tests, and managed public tests against the native CLI. So unit tests run
 once, integration tests twice and public-command tests three times. Linux does
 not execute macOS or Windows tests.
 
-For now osx-x64 skips native integration, so `build:native` does not publish
-it and `test:built` runs five modes. Its native publish is too slow on the
-Intel macOS runner for the Build time limit, and osx-arm64 runs it for macOS.
-The skip is one entry in [layout.ts](layout.ts). `dist --plan`, `build:native`
-and `test:built` name it with its reason, and in GitHub Actions `test:built`
-adds a notice. The [delivery system](../../.agents/memory/crystallized/documents/cli/delivery-system.md#how-long-does-a-build-take)
-records the evidence.
-
 Native commands detect the current host. `--rid` makes that choice explicit
 and must match it, because Native AOT does not support
 [cross-OS compilation](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/cross-compile).
-The CI matrix supplies all six matching hosts. Supported RIDs are `linux-x64`, `linux-arm64`, `osx-x64`,
+The CI matrix supplies all five matching hosts. Supported RIDs are `linux-x64`, `linux-arm64`,
 `osx-arm64`, `win-x64` and `win-arm64`.
 
 ## Pack without tests
@@ -144,12 +136,12 @@ The wrapper needs Node and npm dependencies, but no .NET SDK or native artifacts
 
 ```sh
 npm ci --ignore-scripts
-npx forge dist:wrapper --targets linux-x64,osx-x64,win-x64
+npx forge dist:wrapper --targets linux-x64,osx-arm64,win-x64
 npx forge publish:wrapper --tag preview --dry-run
 ```
 
-That version lists exactly the three selected x64 packages as optional
-dependencies. Omitting `--targets` selects all six. This option changes the
+That version lists exactly the three selected packages as optional
+dependencies. Omitting `--targets` selects all five. This option changes the
 wrapper's dependency list; it does not cross-compile native executables.
 
 On each selected host, build/test/pack its native package, then preview its
@@ -185,19 +177,19 @@ Pass the same `--targets` to `pack` or `dist` on each selected host. Copy each
 host's package output into `artifacts/release-input/package-<RID>/`, then run:
 
 ```sh
-npx forge release:collect artifacts/release-input artifacts/release --targets linux-x64,osx-x64,win-x64
+npx forge release:collect artifacts/release-input artifacts/release --targets linux-x64,osx-arm64,win-x64
 npx forge publish:release --from artifacts/release --tag preview --dry-run
 ```
 
 Collection requires tested packages with matching source, version and target
 selection. It replaces the output directory and records the selection in
-`release.json`. Without `--targets`, packaging and collection select all six.
+`release.json`. Without `--targets`, packaging and collection select all five.
 Omitted target artifacts are not required. Changing the
 selection requires repacking, but not rebuilding native executables. Publication consumes
 that exact selection, checks every package before the first upload, and publishes
 the wrapper after the native packages, then the alias when its [switch](#npm-alias-setup) is on. It needs no .NET SDK, native test output or matching host.
 Uploads are not atomic; rerun the same publication to fill missing versions.
-The default Actions workflows still build and release all six targets.
+The default Actions workflows still build and release all five targets.
 
 `release:select` is a GitHub Actions helper, not a local release command.
 Its help describes the workflow environment it reads.
@@ -205,7 +197,7 @@ Its help describes the workflow environment it reads.
 ## Reuse Builds and cancel publication
 
 Release reuses the most recent successful `build.yml` run for the exact source
-commit with all six `package-<RID>` artifacts present and unexpired. Only runs
+commit with all five `package-<RID>` artifacts present and unexpired. Only runs
 started by a push or by hand in this repository count. A pull request run
 builds a merge commit and a fork can change the workflow, so neither can stand
 in for a commit's own Build. A supplied `BUILD_RUN_ID` must pass the same
@@ -318,7 +310,7 @@ To build the local packages from an existing matching-version host executable in
 npm exec --offline --call "node scripts/delivery/pypi/__tests__/smoke-local.ts artifacts/alias-smoke-source/package/bin/open-forge.exe"
 ```
 
-This Windows example reuses a previously extracted executable. It checks this host's installation only. CI qualifies real native payloads on all six hosts.
+This Windows example reuses a previously extracted executable. It checks this host's installation only. CI qualifies real native payloads on all five hosts.
 
 After a new channel publishes a version, add its flag to `npm run smoke:public -- --version <npm-version>` to check it too: `--npm-alias` for the alias, `--pypi` for the PyPI command. The default public smoke checks only the scoped npm package, so it still works for older releases. No workflow runs the new public checks before publication.
 
@@ -485,9 +477,8 @@ annotation with its exit status. Each native publish writes
 carries that log's last error and linker lines. On osx-arm64, the native
 Integration tests link with Apple's classic linker (`-Wl,-ld_classic`), because
 the default linker asserts on that large executable. The shipped CLI keeps the
-default linker. The longest suite, public, takes under half of the test step, which
-has taken up to 33 minutes on osx-x64. The 30-minute deadline is about twice
-that suite's time on the slowest host. With the slowest build and suites
+default linker. The longest suite, public, takes about 17 minutes on
+win-arm64, the slowest host, so the 30-minute deadline leaves it room. With the slowest build and suites
 observed so far, a stall in the last suite reaches its deadline inside the
 Build job limit of 120 minutes, so the diagnostics artifact is uploaded.
 

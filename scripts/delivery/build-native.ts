@@ -16,10 +16,8 @@ import {
   deliveryLog,
   DevelopmentPublish,
   nativeDirectory,
-  nativeTestSuites,
+  NativeTestSuites,
   Projects,
-  skippedSuiteNotice,
-  skippedSuites,
   suites,
   TestAssemblies,
 } from "./layout.ts";
@@ -37,8 +35,7 @@ function nativeBuild(root: string, rid: SupportedRuntime, version: string, optio
   runStage("Build managed solution", () => managedBuild(root, version, options));
   for (const [name, assembly] of Object.entries(TestAssemblies)) cpSync(join(root, "artifacts/bin", assembly, "release"), join(absolute, "build", name), { recursive: true });
   const properties = ["-p:OpenForgeSkipDevelopmentPublish=true", `-p:OpenForgeCliVersion=${version}`];
-  for (const skip of skippedSuites(rid)) process.stdout.write(`${skippedSuiteNotice(rid, skip)}\n`);
-  for (const { project, folder } of [{ project: Projects.cli, folder: CliExecutable }, ...nativeTestSuites(rid)]) {
+  for (const { project, folder } of [{ project: Projects.cli, folder: CliExecutable }, ...NativeTestSuites]) {
     // A per-project log lets a failure report the compiler's own error lines.
     const log = join(root, deliveryLog(rid, `publish-${folder}`));
     mkdirSync(dirname(log), { recursive: true });

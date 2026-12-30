@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { parseTargets } from "./targets.ts";
 import type { SupportedRuntime } from "./package-model.ts";
-import { skippedSuiteNotice, skippedSuites } from "./layout.ts";
 
 export interface DistOptions {
   sha?: boolean;
@@ -36,11 +35,10 @@ export function distPlan(rid: SupportedRuntime, options: DistOptions): DistStage
   ];
 }
 
-/** The printed plan: the target, each numbered stage, then any suite this RID skips with its reason. */
+/** The printed plan: the target, then each numbered stage. */
 export function distPlanLines(rid: SupportedRuntime, stages: readonly DistStage[]): string[] {
   return [
     `Native target: ${rid}`,
     ...stages.map((stage, index) => `${index + 1}. ${stage.name}${stage.skipped ? " [SKIPPED]" : ""}: npm run ${stage.script} -- ${stage.args.join(" ")}`),
-    ...skippedSuites(rid).map((skip) => skippedSuiteNotice(rid, skip)),
   ];
 }

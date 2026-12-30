@@ -113,7 +113,6 @@ internal sealed class PublishedExecutableTarget
             or "win-arm64"
             or "linux-x64"
             or "linux-arm64"
-            or "osx-x64"
             or "osx-arm64"))
         {
             throw new InvalidOperationException(

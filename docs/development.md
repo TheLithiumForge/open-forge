@@ -147,7 +147,7 @@ by one, and these related jobs:
 
 ### CI and releases
 
-`build.yml` checks, builds, tests and packs all six hosts. `release.yml` publishes
+`build.yml` checks, builds, tests and packs all five hosts. `release.yml` publishes
 the packages of a passed Build, and runs one itself if none qualifies. `docs.yml` builds the documentation site. The
 [Delivery System](../.agents/memory/crystallized/documents/cli/delivery-system.md) document
 explains each job and the rules behind it. The delivery guide covers operating them:
@@ -198,10 +198,10 @@ releases, or require publication credentials.
 ### Link the native CLI locally
 
 The npm tooling under `scripts/delivery/npm/` can prepare the native
-package for the current host on Linux (glibc), macOS, or Windows, on x64 or
-ARM64. The accepted distribution contains all six target packages. Qualify
+package for the current host on Linux (glibc) or Windows, on x64 or ARM64, or
+on macOS with an Apple chip. The accepted distribution contains all five target packages. Qualify
 package layout, packing, native execution, and installed-launcher journeys on
-all six matching hosts before each release.
+all five matching hosts before each release.
 See [CLI Distribution](../.agents/memory/crystallized/documents/cli/distribution.md).
 
 The root link command publishes the current host in Release mode without

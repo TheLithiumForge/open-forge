@@ -19,7 +19,6 @@ Channel: beta
 Version: ${Version}
 Source commit: ${BuildSha}
 npm packages:
-  @thelithiumforge/open-forge-darwin-x64@${Version}
   @thelithiumforge/open-forge-linux-x64@${Version}
   @thelithiumforge/open-forge-win-x64@${Version}
   @thelithiumforge/open-forge-darwin-arm64@${Version}
@@ -27,7 +26,6 @@ npm packages:
   @thelithiumforge/open-forge-win-arm64@${Version}
   @thelithiumforge/open-forge@${Version}
 GitHub release files:
-  open-forge-${Version}-osx-x64.tar.gz
   open-forge-${Version}-linux-x64.tar.gz
   open-forge-${Version}-win-x64.tar.gz
   open-forge-${Version}-osx-arm64.tar.gz

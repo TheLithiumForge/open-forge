@@ -11,7 +11,7 @@ import { publishArguments } from "../publish-packages.ts";
 import { AllTargets } from "../../targets.ts";
 import { recordWrapper } from "../wrapper-artifact.ts";
 
-for (const targets of [AllTargets, ["osx-x64", "win-x64"]] as const)
+for (const targets of [AllTargets, ["osx-arm64", "win-x64"]] as const)
   test(`wrapper publication validates a licensed ${targets.join(",")} tarball without native artifacts`, (context) => {
     const root = mkdtempSync(join(tmpdir(), "open-forge-wrapper-publication-"));
     context.after(() => rmSync(root, { recursive: true, force: true }));

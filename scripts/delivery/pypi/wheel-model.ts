@@ -32,7 +32,6 @@ export const WheelField = {
 export const WheelPlatforms = {
   "win-x64": "win_amd64",
   "win-arm64": "win_arm64",
-  "osx-x64": "macosx_15_0_x86_64",
   "osx-arm64": "macosx_15_0_arm64",
   "linux-x64": "manylinux_2_39_x86_64",
   "linux-arm64": "manylinux_2_39_aarch64",
