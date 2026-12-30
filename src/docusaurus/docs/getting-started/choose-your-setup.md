@@ -42,18 +42,18 @@ This example sets up the second row, for recording decisions and resuming work:
    open-forge route init templates --framework
    ```
 
-3. Preview the Extension:
+3. Preview the two Extensions:
 
    ```sh
-   open-forge extension install planning --dry-run
+   open-forge extension install planning observations-and-handoffs --dry-run
    ```
 
    The plan says how many files it creates and where. If it says that starter files would be skipped, a folder is still missing. The plan names the folder and the command that adds it.
 
-4. Install it, then commit the result:
+4. Install them, then commit the result:
 
    ```sh
-   open-forge extension install planning
+   open-forge extension install planning observations-and-handoffs
    ```
 
 5. Give your agent a normal task, and ask it to use what you added:

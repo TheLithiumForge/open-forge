@@ -64,7 +64,7 @@ Index and Repair preserve protected sources, including managed files. Doctor nam
 
 ## Take Open Forge back out
 
-`uninstall` takes Open Forge out of a project and keeps what you wrote. `export` writes the same result to another folder and leaves the project alone. [Export or uninstall](../getting-started/keep-your-documents.md) walks through both and says what stays.
+`uninstall` takes Open Forge out of a project and leaves your files where they are. `export` writes the same result to another folder and leaves the project alone. [Export or uninstall](../getting-started/keep-your-documents.md) walks through both and says what stays.
 
 ## Everyday habits
 

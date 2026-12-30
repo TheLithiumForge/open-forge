@@ -27,8 +27,19 @@ The path starts at the root of your repository. A path with `./` or `../` starts
 Use a normal Markdown link, and name the function, class or member after `#`:
 
 ```md title=".agents/memory/crystallized/csv-format.md"
+---
+description: Why our CSV exports use semicolons
+tags: [Memory, Crystallized]
+---
+
+# CSV format
+
+## Separator
+
 Exports use UTF-8 and semicolons, because our customers open them in Excel. The code is in [toCsv](../../../src/export/csv.ts#toCsv).
 ```
+
+Then run `open-forge index`, so agents find the document too.
 
 Prefer a name over line numbers. `csv.ts#toCsv` still works after someone adds ten lines above it. `csv.ts#L2-L4` would point at different code, and the check would still pass, because those lines exist. Use lines such as `#L10-L20` for files without names, such as JSON or YAML.
 
@@ -40,7 +51,7 @@ Prefer a name over line numbers. `csv.ts#toCsv` still works after someone adds t
 $ open-forge references .agents/memory/crystallized/csv-format.md
 .agents/memory/crystallized/csv-format.md
   in   ./src/export/csv.ts:1:4
-  out  :8:92   ../../../src/export/csv.ts#toCsv
+  out  :10:92   ../../../src/export/csv.ts#toCsv
 ```
 
 ## Catch broken links
@@ -50,7 +61,7 @@ $ open-forge references .agents/memory/crystallized/csv-format.md
 ```text
 $ open-forge doctor
 No errors. 1 warning was recorded.
-  Warning  .agents/memory/crystallized/csv-format.md:8:92  Linked symbol was not found
+  Warning  .agents/memory/crystallized/csv-format.md:10:92  Linked symbol was not found
          A dotted symbol part in ../../../src/export/csv.ts#toCsv was not found as an identifier token in the file.
 Next: Fix the link by hand.
 ```
@@ -59,12 +70,14 @@ Next: Fix the link by hand.
 
 ## Move a file
 
-When you move a file, `repair` finds the links that pointed to it. What you do first depends on the file:
+When you move a file, `repair` finds the links that pointed to it. It looks for the old version in Git, so commit your files before you move one. If you followed the example above, change the name back to `toCsv` first.
 
-- A document that Open Forge lists - run `repair` before you commit the move. It compares the document with its last committed version, so it recognizes the document even after small edits.
-- A code file - commit the move first. Then `repair` offers the new place that Git recorded, and you choose it.
+What comes next depends on the file:
 
-Preview it. Here the document moved to a new name:
+- A document that Open Forge lists - move it, and run `repair` before you commit the move. It compares the document with its last committed version, so it recognizes the document even after small edits.
+- A code file - move it and commit. Then `repair` offers the new place that Git recorded, and you choose it.
+
+Here the document got a new name:
 
 ```text
 $ open-forge repair --dry-run

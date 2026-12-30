@@ -22,15 +22,15 @@ A few Open Forge features do most of the work, and which ones matter depends on 
 | Switch between sessions, agents, or people             | [Checkpoints and Handoffs](#checkpoints-and-handoffs-resume-from-the-real-state) | Work can resume from its recorded state                                      |
 | Want reviews and debugging done the same way each time | [Development workflows](#development-workflows-evidence-first)                   | The methods ask for evidence behind findings and a cause before a fix        |
 | Care about user journeys                               | [Flows and Scenarios](#flows-and-scenarios-expected-versus-observed)             | What should happen stays apart from what did                                 |
-| Want to try it without getting stuck                   | [Export and uninstall](#export-and-uninstall-leave-with-your-files)              | Everything you wrote stays when Open Forge goes                              |
+| Want to try it without getting stuck                   | [Export and uninstall](#export-and-uninstall-leave-with-your-files)              | Your files stay when Open Forge goes                                         |
 
 Rules for matching files, Maps, scopes and overwrite companions are part of the base Framework. Linked code, code search, outside routes, Libraries, export and uninstall come with the CLI, and the harness plugin is an optional add-on to it. The others come from optional Extensions: Decisions and Checkpoints from [Planning](extensions/planning.md), Handoffs from [Observations and Handoffs](extensions/observations-and-handoffs.md), the workflows from [Development](extensions/development.md), and Flows and Scenarios from the [package of the same name](extensions/scenarios.md).
 
 ## Decisions: keep the why
 
-Decisions come from the Planning Extension, and early feedback named them as one of its most useful parts. They matter most once a codebase outlives the people who started it. Code tells you what a system does. It rarely tells you why, and the why is exactly what gets lost when a person leaves, a chat session ends, or an agent "cleans up" something that looked odd.
+Decisions come from the Planning Extension, and early feedback named them as one of its most useful parts. Code tells you what a system does. It rarely tells you why, and the why is what gets lost when a person leaves, a chat session ends, or an agent "cleans up" something that looked odd.
 
-A Decision records one choice and why it was made. You write one when the choice is made, so its reasons are still fresh:
+A Decision records one choice and why it was made:
 
 ```md title=".agents/memory/crystallized/decisions/percentage-split-rounding.md (shortened)"
 # Percentage splits keep whole cents and payer-first leftovers
@@ -44,25 +44,13 @@ Each share is its percentage of the total, rounded down to a whole cent. Leftove
 ## Context And Rationale
 
 Even splits already give the leftover cent to the payer. Rounding percentage splits differently would split the same expense two ways.
-
-## Alternatives And Tradeoffs
-
-| Alternative                              | Why it was not selected                             |
-| ---------------------------------------- | --------------------------------------------------- |
-| Give leftover cents to the largest share | Fair in its own way, but contradicts the payer rule |
 ```
 
-A Decision isn't where the current specification lives. When you accept one, the rules ask for the documents it affects to be updated too, such as the Architecture or the README section for the feature, and the two link to each other: the document to the Decision for the reason, the Decision to the document for the result. [The document flow](extensions/document-flow.md) shows the whole picture.
-
-At startup an agent sees that a Decisions category exists, because the Crystallized Memory entrypoint lists it in one line. The Decisions entrypoint and the records it lists are on demand. They open only when a task touches a past choice, so a long history adds nothing to startup beyond that line. The [brownfield demo](demos/brownfield.md) shows why Decisions matter: the app's code follows two rules, but only the author's notes explain why, and the rounding choice for its new feature is the kind of reason that gets lost.
-
-**When to write one:** when you choose between real alternatives, or when you change behavior on purpose. In an existing codebase, start with your next change. You can't decide what was already decided before you arrived, and a Map can point to wherever older reasons live.
-
-**How:** install [Planning](extensions/planning.md), then say "Record this as a Decision". A Decision records an accepted choice, so the Planning rules ask the agent to keep a choice you haven't accepted as a proposal until you do.
+Install [Planning](extensions/planning.md), and say "Record this as a Decision" when you choose between real alternatives or change behavior on purpose. In an existing codebase, start with your next change. The [brownfield demo](demos/brownfield.md) shows a codebase where only the author's notes explain why, and [The document flow](extensions/document-flow.md) shows how a Decision and your current documents fit together.
 
 ## Matching files: rules that arrive in time
 
-Add `applyTo` to a rule, and it loads only when the work reaches one of its files. Your export rules stay out of the way while an agent edits your docs, and they're there before it changes the first export file. [Rules that follow your files](getting-started/rules-for-files.md) shows how to write one and check it.
+Add `applyTo` to a rule, and it loads only when the work reaches one of its files. Your export rules stay out of the way while an agent edits your docs, and they arrive with the first export file it reads or edits. [Rules that follow your files](getting-started/rules-for-files.md) shows how to write one and check it.
 
 ## Harness plugin: context without asking
 
@@ -110,7 +98,7 @@ The Flows and Scenarios Extension separates expectation from result. Write what 
 
 ## Export and uninstall: leave with your files
 
-`open-forge uninstall` takes Open Forge out of a project and keeps what you wrote. `open-forge export` writes the same result to another folder, as plain Markdown if you want. See [Export or uninstall](getting-started/keep-your-documents.md).
+`open-forge uninstall` takes Open Forge out of a project and leaves your files where they are. `open-forge export` writes the same result to another folder, as plain Markdown if you want. See [Export or uninstall](getting-started/keep-your-documents.md).
 
 ## Also worth knowing
 

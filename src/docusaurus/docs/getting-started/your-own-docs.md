@@ -58,7 +58,7 @@ Welcome. Read this first.
 - [Testing](testing.md) - #Workspace
 ```
 
-An agent picks a page by its description, and Index can only take that from the title. So say when to open the page. Change the block that Index added at the top, then run `open-forge index` again:
+An agent picks a page by its description. Unless you wrote a line for the page yourself, Index takes the description from the title. So say when to open the page. Change the block that Index added at the top, then run `open-forge index` again:
 
 ```md title="docs/testing.md"
 ---
@@ -77,7 +77,8 @@ If the folder itself has no list, Include creates one, such as `docs/_docs.md`. 
 
 | In your folder                                                                   | What Index does                                                                  |
 | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| A README or an `index.md`                                                        | Uses it as the folder's list and adds only `## Entries` at the end               |
+| A README                                                                         | Uses it as the folder's list and adds only `## Entries` at the end               |
+| An `index.md`                                                                    | Uses it the same way, and adds a short block at the top if it has no description |
 | A subfolder without a list                                                       | Creates one named after the folder, such as `docs/api/_api.md`                   |
 | A page without a description                                                     | Adds a short block at the top, with a description from the title and a tag       |
 | A line you wrote for a page, such as `[Test the release](release.md) - #LoadNow` | Keeps it. A page without a description takes your words and tags from it         |
@@ -128,48 +129,34 @@ If you keep rules and facts in `docs/` instead of in `.agents`, say in `AGENTS.m
 
 You can also point agents at docs you don't want listed in the loader, such as a wiki, ADRs or API specs. A [Map](../concepts/core-categories.md#maps) says where each source lives and when to read it, and the sources stay the place to change those facts.
 
-## Two kinds of content
+## Work inside the folder
 
-A workspace keeps two kinds of content apart:
-
-- Main root - the context folder, `.agents` by default. It holds the loader, the Framework's rules and the agents' Memory.
-- Outside routes - the folders you include, such as `docs`. They hold your team's documents.
+A connected folder is an outside route. It lies next to the context folder, and your team's documents stay in it:
 
 ```text
 AGENTS.md
-.agents/           <- main root: loader, rules, Memory
+.agents/           <- context folder: loader, rules, Memory
 docs/              <- outside route: your own documents
   README.md        <- its catalogue, the list of what's inside
   testing.md
 ```
 
-Including a folder records it under `outsideRoutes` in the settings, while `roots` holds only files. The record lets the CLI find and maintain the files. It gives no package permission to write there, and it's separate from the [context folder you chose](installation.md#choose-the-context-folder).
-
-The loader's line still decides whether and when the folder loads. If you delete that line, the folder stays recorded but unlisted, and maintaining it never adds the line back.
-
-## Work inside the folder
-
-Once a folder is included, the CLI works there the same way as in the main root. Name each file with its path and filename:
+The CLI works there the same way as in `.agents`. Name each file with its path and filename:
 
 ```sh
-open-forge route create ./docs/testing.md --description "Team testing rules" --tag Testing --dry-run
+open-forge route create ./docs/review.md --description "How we review a change" --tag Review --dry-run
 open-forge index ./docs/README.md --dry-run
 ```
 
-Route create, init, update, move and remove, Index and Repair all work inside an included folder, with these rules:
+Keep these rules in mind:
 
 - Index writes each line from the description, tags and `applyTo` in the page, so change them there. For a README without them, change the line itself.
 - A folder has one catalogue. Next to `docs/_docs.md`, an `index.md`, `references.md` or `README.md` is a normal page. [Routing](../concepts/routing.md#entrypoints) has the full order.
-- Move stays inside one included folder. The folder itself and its catalogue can't be moved or removed.
-- If a Move or Remove would need to change a file outside the folder, it stops before it writes anything.
-- A catalogue with an older name, such as `./docs/index.md`, can stay. Its references keep the filename and get no short ID.
-- Folder names such as `memory` or `skills` have no special meaning here. A `SKILL.md` in the folder is normal Markdown.
-- The folder can hold scoped context, as [Scopes](../concepts/scopes.md) describes.
+- The loader's line decides whether and when the folder loads. If you delete it, the folder stays recorded but unlisted, and maintaining the folder never adds the line back.
+- Connecting a folder gives no package permission to write there.
 
-`open-forge status` shows whether each included folder is there and whether the loader lists it. `open-forge doctor` checks its structure and suggests only maintenance it can check.
+`open-forge status --detail standard` shows whether each folder is there and whether the loader lists it.
 
-Install, configure, frontmatter conversion and Update keep your included folders and the lines you wrote for them. They don't list a folder again or restore its catalogue. An older CLI that doesn't know included folders doesn't maintain them.
-
-[Maintain a folder where it lives](../cli/flows.md#maintain-a-folder-where-it-lives) goes through these commands step by step, and [Outside routes](/guides/cli#outside-routes) in the CLI reference has the exact paths and safety limits.
+[Maintain a folder where it lives](../cli/flows.md#maintain-a-folder-where-it-lives) goes through the commands step by step. [Outside routes](/guides/cli#outside-routes) in the command reference has every rule and limit.
 
 **Next:** [Share with your team](share-with-your-team.md) shows how several repos can use one folder through a Library, and how teams share packages through Extensions.

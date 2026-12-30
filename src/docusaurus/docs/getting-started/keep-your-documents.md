@@ -1,11 +1,11 @@
 ---
 title: Export or uninstall
-description: Take Open Forge out of a project, or write a clean copy of your documents to another folder, and keep everything you wrote.
+description: Take Open Forge out of a project and keep your files, or write a clean copy of your documents to another folder.
 ---
 
 # Export or uninstall
 
-You can take Open Forge out of a project at any time, and everything you wrote stays.
+You can take Open Forge out of a project at any time and keep your files.
 
 E.g. you tried it for a month and wrote five rules and a few notes. After `open-forge uninstall`, those files are still where you put them, and what Open Forge installed is gone. `open-forge export` writes the same result to another folder and leaves the project as it is.
 
@@ -55,10 +55,12 @@ These stay in your project:
 - Open Forge's lines in `.gitignore`. They can hide private notes from Git, so delete them once you don't need them.
 - Lines for a code-search tool, for example in `codegraph.json`. Run `open-forge tool remove codegraph` before you uninstall, or delete them by hand.
 
+The loader goes, and so do its lines for the files and folders you included. If a line has your own words, tags or conditions, the plan and the result show it, so you can copy it.
+
 If you want an edited file to go too, name it before you apply the plan. Afterwards nothing is recorded any more, and you delete it by hand:
 
 ```sh
-open-forge uninstall --remove-edited .agents/patterns/_patterns.md --dry-run
+open-forge uninstall --remove-edited .agents/directives/_directives.md --dry-run
 ```
 
 ### A connected docs folder
@@ -67,13 +69,13 @@ If a README or an `index.md` of yours became the folder's list, uninstall keeps 
 
 A line you wrote for a page goes with the list once `open-forge index` has copied its words into that page. The words stay in the page.
 
-When you connected your docs, `open-forge index` also added a short block with a `description` and `tags` to the pages that had none. Uninstall with `--strip metadata` to take it out again:
+When you connected your docs, `open-forge index` also added a short block with a `description` and `tags` to the pages that had none. `--strip metadata` takes it out again, with every description you wrote there. The plan warns you when a list has the only other copy, so copy that list first if you want to keep its words:
 
 ```sh
 open-forge uninstall --strip metadata --dry-run
 ```
 
-A page that started without such a block is then exactly as it was before. Words that Index had copied from your list go with the block, so copy the list first if you want to keep it. If your pages had one from the beginning, read [Plain files](#plain-files) first.
+A page that started without such a block is then exactly as it was before. If your pages had one from the beginning, read [Plain files](#plain-files) first.
 
 ## Export
 
@@ -96,12 +98,12 @@ The copy holds your project as it would look after uninstall. Take care, it's no
 
 Open Forge keeps a few things in your documents that only it needs. `--strip` takes them out, and it works with both commands:
 
-| Part          | What goes                                                                         |
-| ------------- | --------------------------------------------------------------------------------- |
-| `metadata`    | Open Forge's keys at the top of a document, such as `description` and `applyTo`   |
-| `frontmatter` | The whole block at the top, with the keys of other tools                          |
-| `entrypoints` | The lists that Open Forge wrote, such as `_docs.md` or the one in your README     |
-| `links`       | Links between documents, which become plain text. Links to websites and code stay |
+| Part          | What goes                                                                                 |
+| ------------- | ----------------------------------------------------------------------------------------- |
+| `metadata`    | Open Forge's keys at the top of a document, such as `description` and `applyTo`           |
+| `frontmatter` | The whole block at the top, with the keys of other tools. A `SKILL.md` keeps its own keys |
+| `entrypoints` | The lists that Open Forge wrote, such as `_docs.md` or the one in your README             |
+| `links`       | Links between documents, which become plain text. Links to websites and code stay         |
 
 `--flatten docs` also moves the documents from the subfolders of `docs` into `docs` itself.
 
@@ -129,7 +131,7 @@ Uninstall stops before it changes anything in these cases:
 
 - A [Library](share-with-your-team.md#library) is attached. Detach it first with `open-forge library detach <id>`.
 - `--flatten` would give two files the same name. The result names both.
-- The settings in `.agents/open-forge.json` can't be read. Fix the file it names.
+- The settings in `.agents/open-forge.json` or the record in `.agents/open-forge.lock.json` can't be read. Fix or restore the file it names.
 
 If it stops in the middle, for example because a file is open in another program, run the same command again.
 

@@ -50,7 +50,7 @@ const scenes: readonly Scene[] = [
     ],
   },
   {
-    title: "Leave with everything you wrote",
+    title: "Leave with your files",
     body: "Uninstall takes out what Open Forge installed. Your rules, notes and text stay. Look at the plan first, or export a clean copy to another folder.",
     link: "/docs/getting-started/keep-your-documents",
     linkLabel: "Export or uninstall",

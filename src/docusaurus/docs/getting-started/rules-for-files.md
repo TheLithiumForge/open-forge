@@ -58,14 +58,20 @@ AGENTS.md
 
 Run it again with `src/App.ts`, and `exports.md` is gone from the list. Leave out `--content paths` to see the full text the agent gets.
 
-To see it from the other side, `open-forge route inspect directives/exports --matching-files` lists the files the rule covers right now.
+To see it from the other side, ask which files the rule covers right now:
+
+```sh
+open-forge route inspect directives/exports --matching-files --for src/export/csv.ts
+```
+
+The file after `--for` is one you want to work on. The result also says whether the rule loads for it.
 
 ## How it arrives
 
 The rule reaches your agent in one of two ways:
 
 - Through the loader - the agent lists the files it will work on and runs `open-forge context --for <file>` for them, or compares the patterns itself. This works in every tool that reads `AGENTS.md`.
-- Through the plugin - in Claude Code, Codex and GitHub Copilot, the optional [harness plugin](../plugin/index.md) does it for the agent. It sees which file a tool opened and adds the rule to the result.
+- Through the plugin - in Claude Code, Codex and GitHub Copilot, the optional [harness plugin](../plugin/index.md) does it for the agent. It sees which file a tool opened and adds the rule to the result. If the agent changes a file it never opened, the rule comes right after that change.
 
 With the plugin, this follows the text of `src/export/csv.ts` when the agent opens it:
 
