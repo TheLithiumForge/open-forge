@@ -1906,7 +1906,8 @@ apply. After uninstall nothing is recorded any more, so you delete what you don'
 need by hand.
 
 The loader goes with the lines for what you included. If such a line has your own
-words, tags or conditions, the result repeats it, so you can keep them elsewhere.
+words, tags or conditions, the plan and the result show it exactly as it is, so
+you can keep it elsewhere.
 
 Uninstall stops before any write when the settings or the lock can't be read,
 when a Library is attached or when `--flatten` would give two files one name.

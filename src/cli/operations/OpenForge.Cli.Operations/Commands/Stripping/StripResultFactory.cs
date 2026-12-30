@@ -102,13 +102,13 @@ internal static class StripResultFactory
             documents[0]);
     }
 
-    // The words in these lines can be the user's own, from route include or by hand, so the loader never takes them along
-    // without a word.
-    internal static StripFinding IncludedLines(StripCommandKind command, string loader, IReadOnlyList<StripIncludedLine> lines)
+    // The words, tags and conditions in these lines can be the user's own, from route include or by hand, so the loader never
+    // takes them along without showing them.
+    internal static StripFinding IncludedLines(StripCommandKind command, string loader, ImmutableArray<StripIncludedLine> lines)
         => Info(StripFindingCode.IncludedLines,
-            $"'{loader}' {(command == StripCommandKind.Export ? "is left out" : "goes")} together with the {(lines.Count == 1 ? "line" : "lines")} for what you included: "
-                + $"{NameFirst([.. lines.Select(line => $"\"{line.Description}\" ({line.Path})")], others => $"{others} more")}.",
-            loader);
+            $"'{loader}' {(command == StripCommandKind.Export ? "is left out" : "goes")} together with {(lines.Length == 1 ? "1 line" : $"{lines.Length} lines")} for what you included.",
+            loader) with
+        { IncludedLines = lines };
 
     internal static StripFinding Kept(StripFindingCode code, StripKeptFile kept)
         => Info(code, $"Kept '{kept.Path}' because {kept.Because}.", kept.Path);

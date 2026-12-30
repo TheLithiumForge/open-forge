@@ -27,6 +27,7 @@ internal static class ExportCopyPlanner
         var files = ImmutableSortedSet.CreateBuilder<string>(StringComparer.Ordinal);
         var linked = ImmutableSortedSet.CreateBuilder<string>(StringComparer.Ordinal);
         var repositories = ImmutableSortedSet.CreateBuilder<string>(StringComparer.Ordinal);
+        var folders = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var path in listed)
         {
             token.ThrowIfCancellationRequested();
@@ -40,6 +41,10 @@ internal static class ExportCopyPlanner
             {
                 linked.Add(link);
             }
+            else if (ReadRepository(path) is { } repository)
+            {
+                repositories.Add(repository);
+            }
             else if (file)
             {
                 files.Add(path);
@@ -52,6 +57,22 @@ internal static class ExportCopyPlanner
         }
 
         return new ExportSelection(files.ToImmutable(), linked.ToImmutable(), repositories.ToImmutable());
+
+        // The outermost repository around a path. Git lists the files of one it can't open like ordinary ones, for example of
+        // a submodule whose .git file leads nowhere.
+        string? ReadRepository(string path)
+        {
+            var end = path.LastIndexOf('/');
+            if (end < 0) return null;
+            var folder = path[..end];
+            if (!folders.TryGetValue(folder, out var repository))
+            {
+                repository = ReadRepository(folder) ?? (StripWorkspacePath.IsRepository(Path.Combine(root, folder)) ? folder : null);
+                folders.Add(folder, repository);
+            }
+
+            return repository;
+        }
     }
 
     internal static ExportCopy Plan(StripPlan plan, ExportSelection selection)

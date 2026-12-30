@@ -23,6 +23,7 @@ internal static class StripReportSelector
     {
         var error = result.Findings.FirstOrDefault(finding => finding.Severity == StripFindingSeverity.Error);
         var full = selection.Detail >= CliDetail.Full;
+        var included = result.Findings.FirstOrDefault(finding => finding.Code == StripFindingCode.IncludedLines);
         return new CliReport<StripData>
         {
             Command = result.Command,
@@ -73,9 +74,11 @@ internal static class StripReportSelector
                 Notices = !full && selection.Filter is null
                     ? [.. result.Findings.Where(finding => finding.Code is StripFindingCode.FrontmatterKept or StripFindingCode.DocumentUnsupported
                             or StripFindingCode.LinksWithoutTarget or StripFindingCode.LinkedFileSkipped or StripFindingCode.NestedRepositorySkipped or StripFindingCode.IgnoredKept
-                            or StripFindingCode.IncludedLines or StripFindingCode.RecordMissing)
+                            or StripFindingCode.RecordMissing)
                         .Select(finding => finding.Message)]
                     : [],
+                IncludedLines = included is null ? null : [.. included.IncludedLines.Select(line => new StripDataIncludedLine(line.Path, line.Line))],
+                IncludedIn = included?.Path,
                 Collisions = [.. result.Collisions.Select(collision => new StripDataCollision(collision.Path, collision.Sources))],
                 Verified = result.Verified,
             },

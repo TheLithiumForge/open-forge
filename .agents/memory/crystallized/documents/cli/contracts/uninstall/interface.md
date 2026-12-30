@@ -85,7 +85,7 @@ Its frontmatter can hold only Open Forge keys. The file needs an `Entries` secti
 
 ## Rows Under Entries
 
-A row counts as generated only when it is exactly a line `index` would write for that catalogue now, or one this version ships in that file. The shipped row matters when its target is already gone. In the loader, a row for a document or folder that `route include` registered counts too. Its words can still be the user's, so `uninstall.included-lines` names each such row that goes with the loader. A row that only has the folder's own description isn't named. Every other line is the user's, and one is enough to keep the file:
+A row counts as generated only when it is exactly a line `index` would write for that catalogue now, or one this version ships in that file. The shipped row matters when its target is already gone. In the loader, a row for a document or folder that `route include` registered counts too. Its words, tags and conditions can still be the user's, so the result shows each such row that goes with the loader, exactly as it is there, and `data.includedLines` has them too. A preview lists the first five at the default detail and all of them from `--detail standard` on. The result of a finished uninstall always lists all, because the loader is gone by then. A row that only has the folder's own description isn't shown. Every other line is the user's, and one is enough to keep the file:
 
 - a plain bullet, or a link to a web address or another folder
 - a handwritten row for a document in the same folder

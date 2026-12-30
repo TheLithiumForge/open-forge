@@ -36,22 +36,26 @@ public sealed class ExportCopySafetyIntegrationTests
         Assert.Equal(LinkedFolder, Assert.Single(result.Findings, finding => finding.Code == StripFindingCode.LinkedFileSkipped).Path);
     }
 
-    // Git lists a submodule as its folder and an untracked nested repository with a slash. Outside Git the walk passes over it.
+    // Git lists a submodule as its folder and an untracked nested repository with a slash. When a .git file leads nowhere, it
+    // lists the files as if they were the project's own. Outside Git the walk passes over all of them.
     [Theory(DisplayName = "Export leaves out a submodule and a nested repository and names each one"), Trait("Feature", "export"), Trait("Evidence", "Integration")]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task NestedRepositoriesAreNamed(bool listedByGit)
+    [InlineData("nested/ vendor/sub")]
+    [InlineData("nested/ vendor/sub/.git vendor/sub/readme.md vendor/sub/src/code.cs")]
+    [InlineData(null)]
+    public async Task NestedRepositoriesAreNamed(string? listedByGit)
     {
         using var workspace = StripIntegrationWorkspace.Create("export-nested-repository");
         workspace.Write(Note, "# Note\n");
         workspace.Write("nested/.git/HEAD", "ref: refs/heads/main\n");
         workspace.Write("nested/code.cs", "// Theirs.\n");
         workspace.Write("vendor/sub/.git", "gitdir: ../../.git/modules/sub\n");
+        workspace.Write("vendor/sub/readme.md", "# Theirs\n");
+        workspace.Write("vendor/sub/src/code.cs", "// Theirs.\n");
         var request = workspace.ExportRequest([]);
 
-        var result = listedByGit
-            ? await new ExportOperation((_, _) => ValueTask.FromResult<IReadOnlyList<string>?>([Note, "nested/", "vendor/sub"])).ExecuteAsync(request, TestContext.Current.CancellationToken)
-            : await workspace.ExportAsync(request);
+        var result = listedByGit is null
+            ? await workspace.ExportAsync(request)
+            : await new ExportOperation((_, _) => ValueTask.FromResult<IReadOnlyList<string>?>([Note, .. listedByGit.Split(' ')])).ExecuteAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(CliSemanticStatus.Complete, result.Status);
         Assert.Equal([Note], workspace.ExportFiles());
