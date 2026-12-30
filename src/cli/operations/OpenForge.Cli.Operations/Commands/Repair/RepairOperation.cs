@@ -46,9 +46,7 @@ internal sealed class RepairOperation
                 new DoctorRequest(request.Workspace),
                 cancellationToken).ConfigureAwait(false);
             var coverage = RepairCoverageMapper.Read(diagnosis);
-            var initialScope = RepairAuthoredReferenceBoundary.Filter(
-                diagnosis.Observation.LocalReferences.References,
-                RepairAuthoredReferenceBoundary.ReadRouteDocuments(diagnosis.Observation.Routes.Sources));
+            var initialScope = RepairAuthoredReferenceBoundary.Filter(diagnosis.Observation.LocalReferences);
             var libraryFindings = RepairRemainingFindingReader.ReadLibrary(diagnosis.Result.Diagnosis).ToArray();
             initialFindings = [
                 .. RepairRemainingFindingReader.Read(initialScope.References),

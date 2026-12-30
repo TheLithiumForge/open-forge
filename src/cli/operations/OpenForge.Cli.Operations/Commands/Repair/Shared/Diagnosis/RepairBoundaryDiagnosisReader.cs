@@ -14,9 +14,7 @@ internal sealed class RepairBoundaryDiagnosisReader(DoctorDiagnosisReader diagno
             var read = await diagnosisReader.ReadAsync(new DoctorRequest(request.Workspace), CancellationToken.None)
                 .ConfigureAwait(false);
             var coverage = RepairCoverageMapper.Read(read);
-            var scope = RepairAuthoredReferenceBoundary.Filter(
-                read.Observation.LocalReferences.References,
-                RepairAuthoredReferenceBoundary.ReadRouteDocuments(read.Observation.Routes.Sources));
+            var scope = RepairAuthoredReferenceBoundary.Filter(read.Observation.LocalReferences);
             var findings = new List<RepairFinding>();
             var catalogue = catalogueReader is null ? null : await catalogueReader.ReadAsync(read.Observation.LayoutRead ?? throw new InvalidOperationException("Doctor must retain its layout observation."), read.Observation.LocalReferences, CancellationToken.None, maintenance: read.Observation.Maintenance).ConfigureAwait(false);
             findings.AddRange(catalogue is null ? RepairRemainingFindingReader.Read(scope.References) : RepairRemainingFindingReader.ReadCatalogue(catalogue));

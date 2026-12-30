@@ -1,44 +1,16 @@
 using OpenForge.Cli.Core.Commands.Repair.Models.Result;
-using OpenForge.Cli.Core.Framework.Documents.Markdown;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
 using OpenForge.Cli.Core.Framework.Sources.Locations;
 using OpenForge.Cli.Core.Framework.Sources.Operational.Models.References;
-using OpenForge.Cli.Core.Framework.Sources.Operational.Shared.Routes.Models;
 
 namespace OpenForge.Cli.Core.Commands.Repair.Shared.Diagnosis;
 
 internal static class RepairAuthoredReferenceBoundary
 {
-    internal static IReadOnlyDictionary<string, MarkdownDocumentFacts> ReadRouteDocuments(
-        IReadOnlyList<RouteSourceObservation> sources)
-    {
-        ArgumentNullException.ThrowIfNull(sources);
-        var parser = new MarkdownDocumentParser();
-        var documents = new Dictionary<string, MarkdownDocumentFacts>(StringComparer.Ordinal);
-        foreach (var source in sources)
-        {
-            foreach (var layer in source.Layers)
-            {
-                if (layer.Text is not { } text)
-                {
-                    continue;
-                }
-
-                var document = string.Equals(
-                        layer.Path,
-                        source.Source.Base.CanonicalPath,
-                        StringComparison.Ordinal)
-                    && source.Document is { } retainedDocument
-                    && string.Equals(retainedDocument.Source, text, StringComparison.Ordinal)
-                        ? retainedDocument
-                        : parser.Parse(text);
-                documents[layer.Path] = document;
-            }
-        }
-
-        return documents;
-    }
+    // Doctor keeps the parsed text of every file it took a link from, also of the code files that hold comment links.
+    internal static RepairAuthoredReferenceScope Filter(LocalReferenceDoctorView view)
+        => Filter(view.References, view.Documents);
 
     internal static RepairAuthoredReferenceScope Filter(
         IReadOnlyList<LocalReferenceObservation> references,

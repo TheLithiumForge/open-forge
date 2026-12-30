@@ -687,9 +687,7 @@ internal static class RepairLibraryRecoveryApplication
         DoctorDiagnosisRead read,
         RepairDiagnosisCoverage coverage)
     {
-        var scope = RepairAuthoredReferenceBoundary.Filter(
-            read.Observation.LocalReferences.References,
-            RepairAuthoredReferenceBoundary.ReadRouteDocuments(read.Observation.Routes.Sources));
+        var scope = RepairAuthoredReferenceBoundary.Filter(read.Observation.LocalReferences);
         var findings = new List<RepairFinding>();
         findings.AddRange(RepairRemainingFindingReader.Read(scope.References));
         findings.AddRange(RepairAuthoredReferenceBoundary.IncompleteFindings(scope.IncompleteSources));

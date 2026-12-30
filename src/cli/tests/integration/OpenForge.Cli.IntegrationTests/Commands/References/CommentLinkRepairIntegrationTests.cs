@@ -17,6 +17,7 @@ using OpenForge.Cli.Core.Framework.Sources.References;
 using OpenForge.Cli.Core.Framework.Sources.References.Shared.Comments;
 using OpenForge.Cli.Core.Framework.Sources.Shared.Destinations;
 using OpenForge.Cli.Core.Presentation.Repair;
+using OpenForge.Cli.Core.Shell.Definitions;
 using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 using OpenForge.Cli.IntegrationTests.Framework.Sources.Operational.Shared.RenameEvidence;
 using OpenForge.Cli.IntegrationTests.Commands.Shared.Snapshots;
@@ -64,12 +65,31 @@ public sealed class CommentLinkRepairIntegrationTests
         Assert.Equal(before, repository.Snapshot());
         var applied = await operation.ExecuteAsync(new(repository.Workspace, RepairMode.Apply, false, [relink], false), TestContext.Current.CancellationToken);
         Assert.False(applied.Plan?.IsBlocked ?? true);
+        Assert.Equal(CliSemanticStatus.Complete, applied.Status);
         Assert.Equal(RepairVerificationState.Verified, applied.Verification.ResultingBytes);
         Assert.Equal(authored.Replace(oldTarget, intended, StringComparison.Ordinal), File.ReadAllText(repository.PathFor(CodePath)));
         var fresh = Assert.Single((await Read(repository)).References, item => item.SourcePath == CodePath);
         Assert.Equal(targetPath, fresh.Facts.Target.Path);
         Assert.Equal(OldFragment, fresh.Facts.Fragment);
         Assert.Null(fresh.Facts.Finding);
+    }
+
+    [Theory(DisplayName = "Repair is complete and changes nothing when every comment link works"), InlineData(CodePath), InlineData("README.md")]
+    public async Task WorkingComment(string sourcePath)
+    {
+        using var repository = new RenameEvidenceGitWorkspace();
+        await repository.InitializeAsync(unborn: true);
+        Seed(repository);
+        var link = $"{SourceCommentLinkReader.OpenForgeMarker} {GuidePath}#{OldFragment} explains this behavior";
+        repository.Write(sourcePath, sourcePath == CodePath ? $"// {link}\nclass Order {{}}\n" : $"# Fixture\n\n<!-- {link} -->\n");
+        await Commit(repository);
+        Assert.Single((await Read(repository)).References, item => item.SourcePath == sourcePath && item.IsComment);
+        var before = repository.Snapshot();
+        var result = await new RepairOperation().ExecuteAsync(new(repository.Workspace, RepairMode.Apply, true, [], false), TestContext.Current.CancellationToken);
+
+        Assert.Equal(CliSemanticStatus.Complete, result.Status);
+        Assert.Empty(result.Findings);
+        Assert.Equal(before, repository.Snapshot());
     }
 
     [Theory(DisplayName = "Git target diff identifies a unique heading rename with a changed or empty body"), InlineData(false), InlineData(true)]
@@ -147,6 +167,7 @@ public sealed class CommentLinkRepairIntegrationTests
         Assert.Equal(before, repository.Snapshot());
         var applied = await operation.ExecuteAsync(new(repository.Workspace, RepairMode.Apply, false, [relink], false), TestContext.Current.CancellationToken);
         Assert.False(applied.Plan?.IsBlocked ?? true);
+        Assert.Equal(CliSemanticStatus.Complete, applied.Status);
         Assert.Equal(authored.Replace(oldTarget, $"{targetPath}#{fragment}", StringComparison.Ordinal),
             File.ReadAllText(repository.PathFor(CodePath)));
     }
