@@ -1,4 +1,4 @@
-import { isRecord, isString, type JsonRecord } from "../json/json-value.ts";
+import { isRecord, isString, parseJson, type JsonRecord } from "../json/json-value.ts";
 import { answeredData } from "./cli-result.ts";
 import { onDemandMatchesField, parseOnDemandMatches, type OnDemandMatch } from "./on-demand-matches.ts";
 
@@ -74,6 +74,17 @@ function parsePending(value: unknown): PendingCondition[] {
   }
   const patterns = stringList(value["patterns"]);
   return patterns.length === 0 ? [] : [{ source: value["source"], patterns }];
+}
+
+/**
+ * The paths a refused request names, such as a README that Git ignores. They
+ * can be left out, because the CLI doesn't know them as sources.
+ */
+export function parseRefusedPaths(stdout: string): readonly string[] {
+  const result = parseJson(stdout);
+  const findings = isRecord(result) ? result["findings"] : undefined;
+  const subjects = Array.isArray(findings) ? findings.map((finding: unknown) => (isRecord(finding) ? finding["subject"] : undefined)) : [];
+  return subjects.flatMap((subject) => (isRecord(subject) && typeof subject["path"] === "string" ? [subject["path"]] : []));
 }
 
 /**

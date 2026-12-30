@@ -55,6 +55,7 @@ internal sealed class SourceAuthoredMetadataParser
         {
             ApplyTo = facts.ApplyTo,
             FrameworkMetadata = facts.FrameworkMetadata,
+            IsDescriptionDerived = facts.ObservedDescription is null,
         };
     }
 
@@ -62,7 +63,12 @@ internal sealed class SourceAuthoredMetadataParser
     {
         if (facts is { State: SourceOpenForgeMetadataState.Missing, FrameworkMetadata.HasUnusableField: true }
             && (facts.ObservedDescription ?? FrameworkMetadataDescriptionDeriver.ReadHeading(document)) is { Length: > 0 } description)
-            return SourceAuthoredMetadataFacts.Complete(description, facts.ObservedTags) with { ApplyTo = facts.ApplyTo, FrameworkMetadata = facts.FrameworkMetadata };
+            return SourceAuthoredMetadataFacts.Complete(description, facts.ObservedTags) with
+            {
+                ApplyTo = facts.ApplyTo,
+                FrameworkMetadata = facts.FrameworkMetadata,
+                IsDescriptionDerived = facts.ObservedDescription is null,
+            };
         return facts.State switch
         {
             SourceOpenForgeMetadataState.Complete => SourceAuthoredMetadataFacts.Complete(
@@ -115,7 +121,7 @@ internal sealed class SourceAuthoredMetadataParser
 
         if (syntax.Root is not { Kind: YamlNodeKind.Mapping } root
             || root.ContainsUnsupportedMapping
-            || !TryCreateAnchorIndex(root, yaml, out var anchors))
+            || !TryCreateAnchorIndex(root, out var anchors))
         {
             return SourceAuthoredMetadataFacts.WithoutValues(SourceAuthoredMetadataState.Malformed) with
             {
@@ -198,15 +204,13 @@ internal sealed class SourceAuthoredMetadataParser
 
     private static bool TryCreateAnchorIndex(
         YamlNode root,
-        string yaml,
         out IReadOnlyDictionary<string, YamlNode> anchors)
     {
         var values = new Dictionary<string, YamlNode>(StringComparer.Ordinal);
         anchors = values;
-        foreach (var node in EnumerateNodes(root))
+        foreach (var node in root.Nodes)
         {
-            if (node.Scalar is null
-                || TryReadAnchorName(yaml, node.Span) is not { } anchor)
+            if (node is not { Scalar: not null, AnchorName: { } anchor })
             {
                 continue;
             }
@@ -218,39 +222,6 @@ internal sealed class SourceAuthoredMetadataParser
         }
 
         return true;
-    }
-
-    private static IEnumerable<YamlNode> EnumerateNodes(YamlNode node)
-    {
-        yield return node;
-        if (node.Sequence is { } sequence)
-        {
-            foreach (var item in sequence)
-            {
-                foreach (var descendant in EnumerateNodes(item))
-                {
-                    yield return descendant;
-                }
-            }
-        }
-
-        if (node.Mapping is not { } mapping)
-        {
-            yield break;
-        }
-
-        foreach (var entry in mapping)
-        {
-            foreach (var descendant in EnumerateNodes(entry.Key))
-            {
-                yield return descendant;
-            }
-
-            foreach (var descendant in EnumerateNodes(entry.Value))
-            {
-                yield return descendant;
-            }
-        }
     }
 
     private static bool TryResolveScalar(
@@ -267,7 +238,7 @@ internal sealed class SourceAuthoredMetadataParser
 
         value = null;
         if (node.Kind != YamlNodeKind.Alias
-            || ReadAliasName(yaml, node.Span) is not { } alias
+            || node.AnchorName is not { } alias
             || !anchors.TryGetValue(alias, out var target)
             || target.Span.Start >= node.Span.Start
             || target.Scalar is not { } targetScalar)
@@ -332,63 +303,6 @@ internal sealed class SourceAuthoredMetadataParser
         }
 
         return index;
-    }
-
-    private static string? TryReadAnchorName(string yaml, YamlTextSpan span)
-    {
-        var source = yaml.AsSpan(span.Start, span.Length);
-        var index = 0;
-        while (index < source.Length)
-        {
-            while (index < source.Length && char.IsWhiteSpace(source[index]))
-            {
-                index++;
-            }
-
-            if (index >= source.Length || source[index] is not ('!' or '&'))
-            {
-                return null;
-            }
-
-            var indicator = source[index++];
-            var start = index;
-            while (index < source.Length && !IsAnchorTokenBoundary(source[index]))
-            {
-                index++;
-            }
-
-            if (indicator == '&')
-            {
-                return index == start ? null : source[start..index].ToString();
-            }
-        }
-
-        return null;
-    }
-
-    private static string? ReadAliasName(string yaml, YamlTextSpan span)
-    {
-        var source = yaml.AsSpan(span.Start, span.Length);
-        if (source.Length < 2 || source[0] != '*')
-        {
-            return null;
-        }
-
-        var name = source[1..];
-        if (name.IsEmpty)
-        {
-            return null;
-        }
-
-        foreach (var value in name)
-        {
-            if (IsAnchorTokenBoundary(value))
-            {
-                return null;
-            }
-        }
-
-        return name.ToString();
     }
 
     private static bool IsAnchorTokenBoundary(char value)

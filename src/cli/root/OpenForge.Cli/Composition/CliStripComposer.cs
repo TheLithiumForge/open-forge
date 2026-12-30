@@ -25,7 +25,7 @@ internal static class CliStripComposer
         ArgumentNullException.ThrowIfNull(interaction);
         var confirmation = interaction.Prompts.PlanConfirmation<StripResult, StripData, CliConfirmQuestion>(
             StripPresentation.Rendering, static question => question);
-        var runner = new StripOperationRunner(lockStoreRoot, confirmation, Question);
+        var runner = new StripOperationRunner(WorkspaceFileList.ReadForExportAsync, lockStoreRoot, confirmation, Question);
         return new CliStripComposition
         {
             UninstallBinding = CliReportBinding.Close(UninstallBinding.CreateRequestBinding(UninstallBinding.CreateSymbols(), new UninstallBindingComponents

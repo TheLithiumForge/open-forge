@@ -52,10 +52,27 @@ internal static class StripMetadataEdits
             return Keep(path, "it has more than one open-forge key");
         }
 
-        var keepsTags = HoldsForeignTags(facts) && removed.RemoveWhere(entry => IsKey(entry, FrameworkMetadataFieldReader.Tags)) > 0;
+        // Index leaves a page alone whose own description or tags it can't read, so none of its keys has to be Open Forge's.
+        var metadata = new FrameworkDocumentMetadataParser().Parse(facts, FrameworkMetadataReadScope.RoutedSource);
+        if (removed.Count > 0 && metadata is { State: FrameworkDocumentMetadataState.Malformed, Syntax.AuthoredForm: FrontmatterForm.Root })
+        {
+            return Keep(path, "Open Forge can't read its description or tags");
+        }
+
+        // Open Forge never writes a tag it can't use or an empty list, and index leaves a page that has one as it is. Such
+        // tags belong to another tool, for example the user's documentation site.
+        var foreignTags = !metadata.UnusableTags.IsEmpty || metadata.ObservedTags.IsEmpty;
+        var keepsTags = foreignTags && removed.RemoveWhere(entry => IsKey(entry, FrameworkMetadataFieldReader.Tags)) > 0;
         if (removed.Count == 0)
         {
             return StripDocumentEdits.None with { KeepsTags = keepsTags };
+        }
+
+        // A YAML alias repeats a value that another key names with an anchor. Without that key the block can't be read.
+        var needed = entries.Where(entry => !removed.Contains(entry)).SelectMany(entry => entry.Aliases).ToHashSet(StringComparer.Ordinal);
+        if (removed.SelectMany(entry => entry.Anchors).Any(needed.Contains))
+        {
+            return Keep(path, "another key takes its value from an Open Forge key");
         }
 
         if (removed.Count == entries.Count)
@@ -85,14 +102,6 @@ internal static class StripMetadataEdits
         }
 
         return new StripDocumentEdits(edits, []) { KeepsTags = keepsTags };
-    }
-
-    // Open Forge never writes a tag it can't use or an empty list, and index leaves a page that has one as it is. Such
-    // tags belong to another tool, for example the user's documentation site.
-    private static bool HoldsForeignTags(MarkdownDocumentFacts facts)
-    {
-        var metadata = new FrameworkDocumentMetadataParser().Parse(facts, FrameworkMetadataReadScope.RoutedSource);
-        return metadata.State != FrameworkDocumentMetadataState.Malformed && (!metadata.UnusableTags.IsEmpty || metadata.ObservedTags.IsEmpty);
     }
 
     private static StripDocumentEdits Keep(string path, string because)

@@ -70,7 +70,7 @@ public sealed class RouteGeneratedEntryComparisonReaderTests
         var generated = parser.Parse(Encoding.UTF8.GetString(change.ExpectedDocumentBytes.AsSpan()));
         Assert.Equal([destination, externalDestination], generated.Links.Select(link => link.RawDestination));
         var comparisons = RouteGeneratedEntryComparisonReader.Read(layout, loader,
-            SourceGeneratedEntriesParser.Parse(document), region.Entries, new Utf8SourceMap(document.Source));
+            SourceGeneratedEntriesParser.Parse(document), region, document.Source);
 
         if (staleDescription)
             Assert.Equal(RouteGeneratedEntryComparisonKind.Description, Assert.Single(comparisons).Kind);

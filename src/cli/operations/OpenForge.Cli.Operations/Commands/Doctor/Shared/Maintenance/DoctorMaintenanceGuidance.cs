@@ -23,9 +23,10 @@ internal static class DoctorMaintenanceGuidance
             .Select(finding => finding.Subject.Path).OfType<string>().Concat(maintenance.MalformedMetadata.Keys).ToHashSet(StringComparer.Ordinal);
         return domains.Select(domain =>
         {
+            // No list shows a private note, and Index leaves it alone, so it needs no metadata.
             var findings = domain.Findings.Where(finding => !(finding.Kind == DoctorFindingKind.RouteMetadataRequiredMissing
                     && finding.Subject.Path is { } path && (malformed.Contains(path)
-                        || maintenance.Eligibility.GetValueOrDefault(path) == RoutedMetadataEligibility.OutsideRoot)))
+                        || maintenance.Eligibility.GetValueOrDefault(path) is RoutedMetadataEligibility.OutsideRoot or RoutedMetadataEligibility.PrivateContent)))
                 .Select(finding => Project(finding, maintenance, catalogue.Layout)).ToList();
             var malformedPaths = new HashSet<string>(StringComparer.Ordinal);
             findings.RemoveAll(finding => finding.Kind == DoctorFindingKind.WorkspaceFrontmatterMalformed
@@ -128,7 +129,7 @@ internal static class DoctorMaintenanceGuidance
             return Explain(finding, DoctorMaintenanceCondition.ManagedMetadata, finding.Message, DoctorResolutionLane.TargetedOperation,
                 maintenance.ManagingUpdates.GetValueOrDefault(path) ?? Command(DoctorNextOperation.Update, "open-forge update", "The managing operation owns this metadata."));
         }
-        if (eligibility is RoutedMetadataEligibility.SettingsExcluded or RoutedMetadataEligibility.PrivateContent)
+        if (eligibility == RoutedMetadataEligibility.SettingsExcluded)
             return Explain(finding, DoctorMaintenanceCondition.RestorationBoundary, finding.Message, DoctorResolutionLane.ManualDecision, Manual(path));
         return Explain(finding, DoctorMaintenanceCondition.UnsafeBoundary, finding.Message, DoctorResolutionLane.ManualDecision,
             Manual(path));

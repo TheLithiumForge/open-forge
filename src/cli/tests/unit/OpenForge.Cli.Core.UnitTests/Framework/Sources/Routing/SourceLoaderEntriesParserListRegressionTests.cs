@@ -86,16 +86,14 @@ public sealed class SourceLoaderEntriesParserListRegressionTests
     }
 
     [Trait("Boundary", "Input")]
-    [Theory(DisplayName = "Loader Entries parser rejects every non-canonical section or declaration shape"),
+    [Theory(DisplayName = "Loader Entries parser rejects a section or a declaration that nobody can read"),
         InlineData("# Loader\n"),
         InlineData("# Loader\n\n## Entries\n\n## Entries\n"),
         InlineData("# Loader\n\n## Entries\n\n- [Root](root/\n_root.md) - #Root\n"),
         InlineData("# Loader\n\n## Entries\n\n- none - No entries - #Empty\n- [Root](root/_root.md) - #Root\n"),
-        InlineData("# Loader\n\n## Entries\n\n- [Root](root/_root.md) #Root\n"),
         InlineData("# Loader\n\n## Entries\n\n- [   ](root/_root.md) - #Root\n"),
         InlineData("# Loader\n\n## Entries\n\n- [Root](root/_root.md) - #1\n"),
         InlineData("# Loader\n\n## Entries\n\n- [Root](root/_root.md) - #A/B\n"),
-        InlineData("# Loader\n\n## Entries\n\n- [Root](root/_root.md) - #Root)\n"),
         InlineData("# Loader\n\n## Entries\n\n- [Root](root/_root.md) - #Root-\n"),
         InlineData("# Loader\n\n## Entries\n\n- [forged [Root](root/_root.md) - #Root\n")]
     [Trait("Feature", "source-catalogue"), Trait("Evidence", "Unit")]

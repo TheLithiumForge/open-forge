@@ -16,8 +16,8 @@ using OpenForge.Cli.Core.Framework.Workspace.Models.Layout;
 namespace OpenForge.Cli.Core.Commands.Stripping.Shared.Planning;
 
 /// <summary>
-/// Reads which files list their folder, and the exact Entries rows in them that are Open Forge's own: the ones index would
-/// write now and the ones this version ships. The uninstall Interface contract's Rows Under Entries section defines both.
+/// Reads which files list their folder, and the exact Entries rows in them that are Open Forge's own: the ones the pages give
+/// now and the ones this version ships. The uninstall Interface contract's Rows Under Entries section defines both.
 /// </summary>
 internal static class StripListReader
 {
@@ -31,7 +31,9 @@ internal static class StripListReader
             Layout = layout,
             Entrypoints = inspection.Catalogue.Sources.Where(source => SourceFormClassifier.IsEntrypoint(source.Base.Form))
                 .Select(source => source.Base.CanonicalPath).ToHashSet(StringComparer.Ordinal),
-            GeneratedRows = new RouteDoctorGeneratedNavigationReader().Read(inspection, sharing)
+            Descriptions = inspection.Sources.Where(source => source.AuthoredMetadata.Description is not null)
+                .ToDictionary(source => source.Source.Base.CanonicalPath, source => source.AuthoredMetadata.Description!, StringComparer.Ordinal),
+            GeneratedRows = new RouteDoctorGeneratedNavigationReader().Read(inspection, sharing, fromPagesOnly: true)
                 .SelectMany(catalogue => catalogue.ExpectedEntries.Select(entry => (catalogue.Path, entry.Line)))
                 .Concat(ReadShipped(layout, read))
                 .ToLookup(row => row.Path, row => row.Line, StringComparer.Ordinal),

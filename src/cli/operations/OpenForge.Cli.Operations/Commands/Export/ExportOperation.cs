@@ -14,7 +14,7 @@ namespace OpenForge.Cli.Core.Commands.Export;
 /// Writes the shared plan to a destination folder and never changes the project. The export
 /// Interface and Behavior contracts define the destination, the copy and what a failed write leaves.
 /// </summary>
-internal sealed class ExportOperation(ExportFileList files)
+internal sealed class ExportOperation(StripFileList files)
 {
     private readonly PhysicalPathResolver _resolver = new();
 
@@ -65,8 +65,7 @@ internal sealed class ExportOperation(ExportFileList files)
             Copied = copy.Files.Count(file => file.Bytes is null),
             Findings = [.. plan.Findings,
                 .. selection.Linked.Where(path => !linkedDocuments.Contains(path)).Select(path => StripResultFactory.SkippedLink(request.Command, path)),
-                .. selection.Repositories.Select(path => StripResultFactory.Info(StripFindingCode.NestedRepositorySkipped,
-                    $"'{path}' is a Git repository of its own and was left out of the copy.", path))],
+                .. selection.Repositories.Select(path => StripResultFactory.SkippedRepository(request.Command, path))],
             Verified = false,
             Next = null,
         };

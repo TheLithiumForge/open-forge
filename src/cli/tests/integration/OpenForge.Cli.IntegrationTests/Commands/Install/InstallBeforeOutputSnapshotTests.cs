@@ -49,8 +49,7 @@ public sealed class InstallBeforeOutputSnapshotTests
             var document = new MarkdownDocumentParser().Parse(intended);
             var entries = Assert.IsType<MarkdownTextSpan>(document.GeneratedRegion.RegionSpan);
             Assert.StartsWith(intended[..entries.Start], preserved, StringComparison.Ordinal);
-            Assert.DoesNotContain("stale.md", preserved, StringComparison.Ordinal);
-            Assert.DoesNotContain("## Entries", preserved, StringComparison.Ordinal);
+            Assert.Contains("stale.md", preserved, StringComparison.Ordinal);
             Assert.True(File.Exists(workspace.Combine(InstallOperationWorkspace.OwnershipPath)));
             Assert.Equal(InstallResultRecoveryState.Removed, result.Facts.Recovery.State);
             Assert.Equal(0, await workspace.ReadRecoveryCandidateCountAsync(TestContext.Current.CancellationToken));

@@ -56,7 +56,16 @@
       }
     ],
     "metadata": [],
-    "entrypoints": []
+    "entrypoints": [],
+    "lostFromLines": [
+      {
+        "path": ".agents/root/_root.md",
+        "tags": [
+          "LoadNow"
+        ],
+        "applyTo": []
+      }
+    ]
   },
   "recovery": {
     "path": null,

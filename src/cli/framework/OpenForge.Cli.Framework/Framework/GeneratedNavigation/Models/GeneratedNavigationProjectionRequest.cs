@@ -96,6 +96,12 @@ internal sealed class GeneratedNavigationProjectionRequest
     internal bool RequireReadableMetadata { get; init; }
 
     /// <summary>
+    /// When true, the rows come from the pages alone. Otherwise a page takes what it doesn't say from the line that already
+    /// lists it, so a line that a person wrote would count as generated. Uninstall sets it to tell the two apart.
+    /// </summary>
+    internal bool FromPagesOnly { get; init; }
+
+    /// <summary>
     /// When true, the Loader's generated Entries keep only the roots its current Entries already list,
     /// so a root the user removed stays removed. Maintenance and read-only freshness checks set it.
     /// Operations that install a new root leave it false so the new root is added.

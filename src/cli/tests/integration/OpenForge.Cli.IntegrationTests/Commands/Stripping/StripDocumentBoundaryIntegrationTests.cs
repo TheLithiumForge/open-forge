@@ -26,6 +26,8 @@ public sealed class StripDocumentBoundaryIntegrationTests
         { "---\ntitle: Plan: phase 2\n---\n# Note\n", StrippingDefinitions.PartName(StripPart.Metadata) },
         { "---\nopen-forge:\n  description: A\nopen-forge:\n  description: B\n---\n# Note\n", StrippingDefinitions.PartName(StripPart.Metadata) },
         { "---\n{description: Note, title: Keep}\n---\n# Note\n", StrippingDefinitions.PartName(StripPart.Metadata) },
+        // The title repeats the value that description names, so the block can't be read without description.
+        { "---\ndescription: &title Note\ntitle: *title\n---\n# Note\n", StrippingDefinitions.PartName(StripPart.Metadata) },
         { "# Note\n\n<!-- @open-forge ./other.md explains this\n", StrippingDefinitions.PartName(StripPart.Links) },
         { "---\n# Note\n\nSee [the other](other.md).\n", StrippingDefinitions.PartName(StripPart.Links) },
         // The line below the marker can be the rest of its description or the user's own text.

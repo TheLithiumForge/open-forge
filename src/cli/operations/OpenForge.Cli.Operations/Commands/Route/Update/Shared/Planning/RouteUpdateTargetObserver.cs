@@ -98,7 +98,7 @@ internal sealed class RouteUpdateTargetObserver(
             if (source.Base.Form == SourceDocumentForm.ReadmeEntrypoint)
             {
                 return Stop(selection, RouteUpdateFindingCode.InvalidPatch,
-                    "This README uses its first heading as the description. Edit the heading or add frontmatter before updating metadata.");
+                    "Open Forge doesn't add metadata to a README. Change its line in the list that shows it, or add frontmatter yourself.");
             }
 
             if (!operation.Patch.Description.Requested || !operation.Patch.Tags.Requested

@@ -8,18 +8,20 @@ internal static class InstallEntrypointPreservation
 {
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
-    internal static byte[] Preserve(byte[] entrypoint, byte[]? existingOverwrite, bool keepEntries = false)
+    /// <summary>
+    /// The text to keep beside the installed entrypoint. Its Entries section only goes when the installed entrypoint has the
+    /// same rows. Any other line can be the person's own, so the section stays whole then.
+    /// </summary>
+    internal static byte[] Preserve(byte[] entrypoint, byte[]? existingOverwrite, IEnumerable<string> installedRows)
     {
         var text = StrictUtf8.GetString(entrypoint);
-        var document = new MarkdownDocumentParser().Parse(text);
-        if (!keepEntries && document.GeneratedRegion is
-            { State: MarkdownGeneratedRegionState.Complete, EntriesBlock: { } entries, RegionSpan: { } region })
+        var generated = installedRows.Append(MarkdownEntriesSectionReader.EmptyEntry).ToHashSet(StringComparer.Ordinal);
+        if (new MarkdownDocumentParser().Parse(text).GeneratedRegion is
+            { State: MarkdownGeneratedRegionState.Complete, ContentSpan: { } content, RegionSpan: { } region }
+            && text[content.Start..content.End].Split('\n').Select(line => line.TrimEnd('\r'))
+                .All(line => string.IsNullOrWhiteSpace(line) || MarkdownEntriesSectionReader.IsRetiredGuard(line) || generated.Contains(line)))
         {
-            var heading = document.Headings.Single(value => value.Span.Start == region.Start);
-            // Only generated navigation and its heading are omitted. Authored prose
-            // before, inside, or after the section retains its original text.
-            text = text.Remove(entries.Span.Start, entries.Span.Length)
-                .Remove(heading.Span.Start, heading.Span.Length);
+            text = text.Remove(region.Start, region.Length);
         }
 
         var preserved = StrictUtf8.GetBytes(text);

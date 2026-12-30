@@ -1,6 +1,7 @@
 using OpenForge.Cli.Core.Framework.GeneratedNavigation.Models;
 using OpenForge.Cli.Core.Framework.OperationalContributors.Models;
 using OpenForge.Cli.Core.Framework.Sources.Models.Loading;
+using OpenForge.Cli.Core.Framework.Sources.Models.Locations;
 
 namespace OpenForge.Cli.Core.Framework.Sources.Operational.Models.GeneratedNavigation;
 
@@ -30,7 +31,11 @@ internal sealed record GeneratedNavigationMetadataIssue
 internal sealed record DoctorGeneratedNavigationContent(
     SourceGeneratedEntriesFacts CurrentEntries,
     IReadOnlyList<GeneratedNavigationEntry> ExpectedEntries,
-    IReadOnlyList<RouteGeneratedEntryComparison> EntryComparisons);
+    IReadOnlyList<RouteGeneratedEntryComparison> EntryComparisons)
+{
+    /// <summary>The places of the lines that stay as the person wrote them.</summary>
+    internal IReadOnlyList<SourceLocation> AuthoredLines { get; init; } = [];
+}
 
 internal sealed record DoctorGeneratedNavigationUnavailability(
     GeneratedNavigationRegionUnavailableReason Reason,

@@ -146,7 +146,7 @@ internal static class StripDocumentShapes
         }
 
         var rows = entries.Entries
-            .Where(entry => path == input.Layout.LoaderPath && IsRegistered(input, entry.Destination))
+            .Where(entry => path == input.Layout.LoaderPath && ReadRegistered(input, entry.Destination) is not null)
             .Select(entry => facts.Source[entry.Span.Start..entry.Span.End])
             .Concat(input.Lists.GeneratedRows[path])
             .Append(MarkdownEntriesSectionReader.EmptyEntry)
@@ -159,12 +159,25 @@ internal static class StripDocumentShapes
             .All(line => string.IsNullOrWhiteSpace(line) || rows.Contains(line));
     }
 
+    /// <summary>The loader's lines for what the user included, as far as their words or conditions come from the user.</summary>
+    internal static IReadOnlyList<StripIncludedLine> ReadIncludedLines(StripRemovalInput input, string loader)
+        => [.. SourceGeneratedEntriesParser.Parse(new MarkdownDocumentParser().Parse(loader)).Entries
+            .Select(entry => (Entry: entry, Path: ReadRegistered(input, entry.Destination)))
+            .Where(line => line.Path is not null && HasOwnWords(input, line.Entry, line.Path))
+            .Select(line => new StripIncludedLine(line.Entry.Description, line.Path!))];
+
+    // Without options, route include takes the words for a folder from its list, or says which folder it is.
+    private static bool HasOwnWords(StripRemovalInput input, SourceGeneratedEntry entry, string path)
+        => entry.Tags.Count > 0 || entry.ApplyTo.Count > 0
+            || entry.Description != input.Lists.Descriptions.GetValueOrDefault(path)
+                && entry.Description != RouteScaffoldComposer.DefaultDescription(SourceWorkspaceRelativePath.LiteralReferencePrefix + SourceLogicalPath.ReadParent(path));
+
     // Route include writes the loader's rows for documents and folders outside the main root and registers each one.
-    private static bool IsRegistered(StripRemovalInput input, string rawDestination)
+    private static string? ReadRegistered(StripRemovalInput input, string rawDestination)
     {
         var target = SourceLinkDestinationResolver.ReadLocalDestination(input.Request.Workspace.LexicalRoot, input.Layout.LoaderPath, rawDestination).CanonicalPath;
         return target is not null && (input.LayoutRead.Settings.Document.Roots.Contains(target)
-            || input.Layout.OutsideRoutes.Any(route => route.CataloguePath == target));
+            || input.Layout.OutsideRoutes.Any(route => route.CataloguePath == target)) ? target : null;
     }
 
     internal static StripManagedSectionRemoval RemoveManagedSection(string source)

@@ -63,6 +63,9 @@ internal sealed record GeneratedNavigationRegion
     /// </summary>
     internal int AuthoredLinkCount { get; init; }
 
+    /// <summary>The lines that stay as the person wrote them. Doctor doesn't compare them with the folder's files.</summary>
+    internal IReadOnlyList<string> AuthoredLines { get; init; } = [];
+
     private GeneratedNavigationRegion(
         SourceLogicalSource source,
         GeneratedNavigationRegionUnavailableReason unavailableReason,
