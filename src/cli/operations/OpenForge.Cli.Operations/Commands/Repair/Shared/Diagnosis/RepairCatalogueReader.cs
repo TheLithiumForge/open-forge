@@ -104,6 +104,7 @@ internal sealed class RepairCatalogueReader(PhysicalPathResolver physicalPathRes
             var proposal = evidence is null ? null : await renameReader.ReadAsync(
                 workspace, reference, referenceView, evidence, token).ConfigureAwait(false);
             proposal ??= ReadProposal(reference, RepairRenameProposalReader.FilterWeak(referenceView, reference, evidence, candidateFilter));
+            if (proposal is not null) proposal = proposal with { IsComment = reference.IsComment, LinkLocation = reference.Location };
             if (proposal?.Candidates is not null)
             {
                 var protectedTarget = proposal.Candidates.Items.FirstOrDefault(candidate =>
@@ -129,7 +130,7 @@ internal sealed class RepairCatalogueReader(PhysicalPathResolver physicalPathRes
             }
 
             proposalReads[index] = new RepairProposalInput(
-                proposal with { IsComment = reference.IsComment },
+                proposal with { IsComment = reference.IsComment, LinkLocation = reference.Location },
                 new RepairOccurrenceState(
                     reference.SourcePath,
                     reference.DestinationLocation,

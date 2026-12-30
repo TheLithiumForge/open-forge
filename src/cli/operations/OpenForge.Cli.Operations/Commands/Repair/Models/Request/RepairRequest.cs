@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using OpenForge.Cli.Core.Commands.Repair.Models.Selection;
 using OpenForge.Cli.Core.Commands.Repair.Shared.Request;
+using OpenForge.Cli.Core.Framework.Sources.Models.Locations;
 using OpenForge.Cli.Core.Framework.Workspace.Models;
 
 namespace OpenForge.Cli.Core.Commands.Repair.Models.Request;
@@ -133,6 +134,13 @@ internal sealed record RepairRelinkRequest
     internal string SelectedTargetPath => Target.CanonicalTargetPath;
 
     internal string? SelectedTargetFragment => Target.TargetFragment;
+
+    // A link can be named by where it starts or by where its path starts. The expected destination still has to match.
+    internal bool Names(RepairProposal proposal)
+        => string.Equals(SourceCanonicalPath, proposal.SourceCanonicalPath, StringComparison.Ordinal)
+            && (IsAt(proposal.Occurrence) || proposal.LinkLocation is { } link && IsAt(link));
+
+    private bool IsAt(SourceLocation location) => Line == location.Line && Column == location.Column;
 
     internal static RepairRelinkRequest Parse(
         string sourceLocation,

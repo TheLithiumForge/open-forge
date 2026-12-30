@@ -26,8 +26,17 @@ internal static class RepairSelectionPlanner
         var relinks = promptRelinks ?? request.Relinks;
         foreach (var entry in entries)
         {
-            var explicitRelink = relinks.SingleOrDefault(relink =>
-                MatchesOccurrence(relink, entry.Input.Proposal));
+            var named = relinks.Where(relink => relink.Names(entry.Input.Proposal)).ToArray();
+            var explicitRelink = named.FirstOrDefault();
+            if (named.Any(relink => !MatchesTarget(relink.Target, named[0].Target)))
+            {
+                conflicts.Add(new RepairConflict(
+                    RepairConflictKind.SelectionUnmatched,
+                    entry.Input.Proposal.SourceCanonicalPath,
+                    entry.Input.Proposal.Occurrence,
+                    "Two explicit relinks name one link with different targets."));
+            }
+
             var selection = Select(request, entry.Input, explicitRelink, promptRelinks is not null);
             if (entry.Conflicts.Count != 0 || selection is null)
             {
@@ -39,10 +48,10 @@ internal static class RepairSelectionPlanner
         }
 
         foreach (var relink in relinks.Where(relink =>
-            !selected.Any(entry => MatchesOccurrence(relink, entry.Selected.Proposal))))
+            !selected.Any(entry => relink.Names(entry.Selected.Proposal))))
         {
             var proposal = entries
-                .Where(entry => MatchesOccurrence(relink, entry.Input.Proposal))
+                .Where(entry => relink.Names(entry.Input.Proposal))
                 .Select(entry => entry.Input.Proposal)
                 .SingleOrDefault();
             conflicts.Add(new RepairConflict(
@@ -144,11 +153,6 @@ internal static class RepairSelectionPlanner
             && left.OccurrenceState.ObservedFileState.Expectation
                 == right.OccurrenceState.ObservedFileState.Expectation
             && string.Equals(left.ObservedDestination, right.ObservedDestination, StringComparison.Ordinal);
-
-    private static bool MatchesOccurrence(RepairRelinkRequest relink, RepairProposal proposal)
-        => string.Equals(relink.SourceCanonicalPath, proposal.SourceCanonicalPath, StringComparison.Ordinal)
-            && relink.Line == proposal.Occurrence.Line
-            && relink.Column == proposal.Occurrence.Column;
 
     private static bool MatchesTarget(RepairTargetSelection left, RepairTargetSelection right)
         => string.Equals(left.CanonicalTargetPath, right.CanonicalTargetPath, StringComparison.Ordinal)

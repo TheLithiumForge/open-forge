@@ -30,14 +30,14 @@ Global options: --workspace, --format, --detail, --detail-filter, --help,
 --version. See open-forge --help.
 
 Details:
-  Relink coordinates: Use one-based path@line:column, with the column at the
-  start of the link destination. Doctor points to the link, so its displayed
-  location cannot be copied directly. Inspect the current source or use Repair's
-  destination location. For [Rule](../working/order-rule.md) at the start of
-  line 7, use column 8. The expected destination must equal the exact authored
-  value. The new contained target must be an admitted reported candidate. Code
-  and Markdown comments use the same coordinates. Comment relinks write an
-  encoded repository-root path and keep the surrounding comment.
+  Relink coordinates: Copy the location that Doctor, References or Repair
+  prints. Both path:line:column and path@line:column work, and the column can be
+  the start of the link or of its destination. For
+  [Rule](../working/order-rule.md) at the start of line 7, use column 1 or 8.
+  The expected destination must equal the exact authored value. The new
+  contained target must be an admitted reported candidate. Code and Markdown
+  comments use the same coordinates. Comment relinks write an encoded
+  repository-root path and keep the surrounding comment.
   Worked relink example:
   open-forge repair --relink ".agents/memory/crystallized/repair-note.md@7:8" "../working/order-rule.md" ".agents/memory/crystallized/order-rule.md" --dry-run
   open-forge repair --relink "src/Order.cs@1:16" "docs/old.md#rule" "docs/new guide.md#rule" --dry-run

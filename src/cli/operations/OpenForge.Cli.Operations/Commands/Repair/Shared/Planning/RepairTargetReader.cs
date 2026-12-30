@@ -93,8 +93,7 @@ internal sealed class RepairTargetReader(SourceCatalogue? catalogue = null, Acti
     internal async ValueTask<RepairProposal> ResolveCandidatesAsync(
         CliWorkspace workspace, RepairProposal proposal, IReadOnlyList<RepairRelinkRequest> relinks, RoutedMetadataPolicyContext policy, CancellationToken cancellationToken)
     {
-        var requested = relinks.SingleOrDefault(relink => relink.SourceCanonicalPath == proposal.SourceCanonicalPath
-            && relink.Line == proposal.Occurrence.Line && relink.Column == proposal.Occurrence.Column);
+        var requested = relinks.FirstOrDefault(relink => relink.Names(proposal));
         var candidates = new List<RepairCandidate>();
         foreach (var candidate in proposal.Candidates?.Items ?? [])
         {
@@ -122,6 +121,7 @@ internal sealed class RepairTargetReader(SourceCatalogue? catalogue = null, Acti
         return new RepairProposal(proposal.Member, proposal.SourceCanonicalPath, proposal.Occurrence,
             proposal.ExpectedDestination, new RepairCandidateSet(candidates))
         {
+            LinkLocation = proposal.LinkLocation,
             MissingPath = proposal.MissingPath,
             RenameResolution = proposal.RenameResolution,
             RenameProof = proposal.RenameProof,

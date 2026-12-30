@@ -20,8 +20,8 @@
     "startupTokens": 4153,
     "mayLoadAgainFiles": 1,
     "mayLoadAgainTokens": 315,
-    "allTokens": 48637,
-    "startupShare": 8.537312512207909697449446403,
+    "allTokens": 48591,
+    "startupShare": 8.545306744047251548640694779,
     "rootCategories": 7,
     "entriesSectionsCurrent": 26,
     "entriesSectionsStale": 0,
@@ -73,11 +73,11 @@
       },
       "allRouted": {
         "files": 59,
-        "characters": 194545,
-        "bytes": 194546,
-        "tokens": 48637
+        "characters": 194363,
+        "bytes": 194364,
+        "tokens": 48591
       },
-      "startupShare": 8.537312512207909697449446403
+      "startupShare": 8.545306744047251548640694779
     },
     "structure": {
       "rootCategories": {

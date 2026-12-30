@@ -347,6 +347,9 @@ internal sealed record RepairProposal
 
     internal SourceLocation Occurrence { get; }
 
+    // Where the whole link starts. Doctor and References print this position, and Repair prints the start of the path.
+    internal SourceLocation? LinkLocation { get; init; }
+
     internal CommandSourceLocation OccurrenceView => CommandSourceLocation.From(Occurrence);
 
     internal string ExpectedDestination { get; }

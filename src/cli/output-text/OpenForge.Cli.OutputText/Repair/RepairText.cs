@@ -341,24 +341,9 @@ internal static class RepairText
             ("index --dry-run", "Fill missing metadata and update Entries."),
         ];
 
-    // @OpenForgeText repair.repair.help.relinkcoordinates
-    internal static string HelpRelinkCoordinates()
-        => "A relink source location is path@line:column. Line and column are one-based, and the column is at the start of the link destination. Doctor points to the link, so its displayed location cannot be copied directly. Inspect the current source or use Repair's destination location.\nFor [Rule](../working/order-rule.md) at the start of line 7, the destination begins at column 8. The expected destination must be the exact current authored value. The new target must be an admitted reported candidate.";
-
-    // @OpenForgeText repair.repair.help.relinkexample
-    internal static string HelpRelinkExample()
-        => "open-forge repair --relink \".agents/memory/crystallized/repair-note.md@7:8\" \"../working/order-rule.md\" \".agents/memory/crystallized/order-rule.md\" --dry-run";
-
-    // @OpenForgeText repair.repair.help.helpheadingrelinkcoordinates
-    internal static string HelpHeadingRelinkCoordinates()
-        => "Relink coordinates";
-
-    // @OpenForgeText repair.repair.help.helpheadingrelinkexample
-    internal static string HelpHeadingRelinkExample()
-        => "Worked relink example";
     // @OpenForgeText repair.help.details-1
     internal static string HelpRelinkCoordinatesDetails()
-        => "Use one-based path@line:column, with the column at the start of the link destination. Doctor points to the link, so its displayed location cannot be copied directly. Inspect the current source or use Repair's destination location. For [Rule](../working/order-rule.md) at the start of line 7, use column 8. The expected destination must equal the exact authored value. The new contained target must be an admitted reported candidate. Code and Markdown comments use the same coordinates. Comment relinks write an encoded repository-root path and keep the surrounding comment.";
+        => "Copy the location that Doctor, References or Repair prints. Both path:line:column and path@line:column work, and the column can be the start of the link or of its destination. For [Rule](../working/order-rule.md) at the start of line 7, use column 1 or 8. The expected destination must equal the exact authored value. The new contained target must be an admitted reported candidate. Code and Markdown comments use the same coordinates. Comment relinks write an encoded repository-root path and keep the surrounding comment.";
 
     // @OpenForgeText repair.help.details-2
     internal static string HelpWorkedRelinkExampleDetails()

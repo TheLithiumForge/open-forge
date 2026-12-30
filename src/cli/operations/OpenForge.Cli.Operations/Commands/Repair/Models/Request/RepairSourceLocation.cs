@@ -1,9 +1,10 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using OpenForge.Cli.Core.Commands.Repair.Shared.Request;
 
 namespace OpenForge.Cli.Core.Commands.Repair.Models.Request;
 
-internal sealed record RepairSourceLocation
+internal sealed partial record RepairSourceLocation
 {
     internal RepairSourceLocation(string sourceCanonicalPath, int line, int column)
     {
@@ -36,46 +37,28 @@ internal sealed record RepairSourceLocation
 
     internal int Column { get; }
 
+    // Repair writes path@line:column. Doctor and References print path:line:column, so that form can be pasted here too.
     internal static RepairSourceLocation Parse(string value)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        var at = value.LastIndexOf('@');
-        if (at <= 0 || at == value.Length - 1)
-        {
-            throw new ArgumentException(
-                "A Repair source location must end with @<positive-line>:<positive-column>.",
-                nameof(value));
-        }
-
-        var suffix = value.AsSpan(at + 1);
-        var separator = suffix.IndexOf(':');
-        if (separator <= 0 || separator == suffix.Length - 1 || suffix[(separator + 1)..].Contains(':'))
-        {
-            throw new ArgumentException(
-                "A Repair source location must end with @<positive-line>:<positive-column>.",
-                nameof(value));
-        }
-
-        if (!int.TryParse(
-                suffix[..separator],
-                NumberStyles.None,
-                CultureInfo.InvariantCulture,
-                out var line)
-            || !int.TryParse(
-                suffix[(separator + 1)..],
-                NumberStyles.None,
-                CultureInfo.InvariantCulture,
-                out var column)
+        var match = Position().Match(value);
+        if (!match.Success
+            || !int.TryParse(match.Groups["line"].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture, out var line)
+            || !int.TryParse(match.Groups["column"].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture, out var column)
             || line < 1
             || column < 1)
         {
             throw new ArgumentException(
-                "A Repair source location line and column must be positive decimal integers.",
+                "A Repair source location must end with a positive line and column, such as src/a.ts:12:4.",
                 nameof(value));
         }
 
-        return new RepairSourceLocation(value[..at], line, column);
+        return new RepairSourceLocation(match.Groups["path"].Value, line, column);
     }
+
+    // The path itself can hold an @. A third number after an @ position belongs to neither form.
+    [GeneratedRegex("^(?<path>.+?)(?<!@[0-9]+)[@:](?<line>[0-9]+):(?<column>[0-9]+)$", RegexOptions.CultureInvariant)]
+    private static partial Regex Position();
 
     public override string ToString()
         => string.Create(

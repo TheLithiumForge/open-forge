@@ -188,9 +188,9 @@ Correct supported local-link issues or recover an incomplete Library operation w
 | `--automatic`                                                     | Select currently verified safe corrections. Guided choices remain unselected                            |
 | `--relink <source-location> <expected-destination> <target-path>` | Select one exact current reference occurrence and its contained destination. Repeat for more selections |
 
-Use Doctor to choose a reported target. A relink source location has the form `path@line:column`, with one-based numbers at the start of the link destination. Doctor's displayed location points to the link and cannot be copied directly as a relink location. Inspect the current source, or use Repair's reported destination location, before constructing the request. The expected destination is the exact current authored value, and the target must be an admitted reported candidate.
+Use Doctor to choose a reported target. Copy the source location from Doctor, References or Repair. Both `path:line:column` and `path@line:column` work, and the column can be the start of the link or of its destination. The expected destination is the exact current authored value, and the target must be an admitted reported candidate.
 
-For `[Rule](../working/order-rule.md)` at the start of line 7, the destination begins at column 8:
+For `[Rule](../working/order-rule.md)` at the start of line 7:
 
 ```sh
 open-forge repair --relink \
