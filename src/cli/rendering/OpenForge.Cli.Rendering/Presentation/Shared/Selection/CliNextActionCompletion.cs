@@ -24,7 +24,7 @@ internal static class CliNextActionCompletion
         var command = next.Command;
         if (command.EndsWith(" --help", StringComparison.Ordinal)) return next;
         var replaysRequest = false;
-        if (replay is not null)
+        if (replay is not null && !next.StartsNewRequest)
         {
             var selectedCommand = command;
             if (next.UsesInteractiveRequest && replay.InteractiveCommand is { } interactive) command = interactive;

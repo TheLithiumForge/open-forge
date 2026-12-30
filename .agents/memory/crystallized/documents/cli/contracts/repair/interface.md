@@ -99,27 +99,27 @@ in an affected route. Run `open-forge index` to rebuild other missing sections.
 
 Each listed candidate's complete relink command also appears at every detail in its structured finding's existing `actions` array, including the explicit workspace. JSON agents can execute these actions when Next says to choose a target. Human output keeps one command beneath each candidate label.
 
-| Result                          | Exact human text                                                                                                                                                                                                                         |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unchanged rename proof          | `<old-path> was renamed to <new-path>, same content`                                                                                                                                                                                     |
-| Across-folder proof             | `<old-path> was moved to <new-path>, same content`                                                                                                                                                                                       |
-| Edited content proof            | `<old-path> was renamed to <new-path>, content is <S>% unchanged`                                                                                                                                                                        |
-| Metadata proof                  | `<old-path> was renamed to <new-path>, recorded description and tags match`                                                                                                                                                              |
-| Navigation applied              | `<path>  Entries updated`                                                                                                                                                                                                                |
-| Navigation preview              | `<path>  Entries would be updated`                                                                                                                                                                                                       |
-| Several strong candidates       | `<old-path> is missing. More than one file looks like its new location.`                                                                                                                                                                 |
-| Only weak candidates            | `<old-path> is missing. Its new location could not be proven.`                                                                                                                                                                           |
-| One candidate command           | `To use <link-relative-path> (<strongest-reason>):`, then an indented, unwrapped `open-forge repair --relink <source-path>@<line>:<column> <expected-destination> <target-path>` with the request's workspace. It repairs this one link and nothing else                |
-| Candidate reason                | `same content`, `content is <S>% unchanged` or `recorded description and tags match` when strong evidence exists, otherwise `same file name`, `same title` or the readable weak reason                                                   |
-| Non-interactive choice headline | `Repair cannot ask for a choice in this session. Nothing was changed.` The human report omits the duplicate selection-required row and trailing count and advice lines. JSON keeps `repair.selection-required`, and exit 5 is unchanged. |
-| Other guided link               | `1 possible target.` or `<N> possible targets.`, beneath its `Broken link` finding at `<path>:<line>:<column>`                                                                                                                           |
-| Other remaining link            | `This link still needs repair.` A manual authored-link case has action `Update or remove this link in <source-path> at line <line>, column <column>.` A pending safe-exact repair keeps its retry advice.                                |
-| No successor                    | `<old-path> is missing and no replacement was found.`, action `Update or remove this link in <source-path> at line <line>, column <column>.`                                                                                             |
-| Headline remainder              | `<N> needs a choice` and `<M> needs an edit`, joined with `and`, naming only non-zero parts, for example `Nothing could be repaired automatically. 1 problem needs a choice.`                                                            |
-| Malformed affected source       | `<path> has invalid frontmatter. Fix its frontmatter, then run open-forge index --workspace <workspace>.` An incomplete preview with independent safe effects points to applying that safe plan first.                                   |
-| Git evidence timeout            | `Rename evidence did not finish in time, so renamed files could not be proven. Run the command again.` Next repeats the complete request, including the workspace. It does not advise removing a link.                                   |
-| Managed source                  | `<path> is managed. Its managing Update owns this file.` The action uses the managing Framework or Extension Update. Repair preserves the source.                                                                                        |
-| Excluded or private source      | `<path> is excluded or private. Restore its route or sharing intent before repairing this link.`                                                                                                                                         |
+| Result                          | Exact human text                                                                                                                                                                                                                                         |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unchanged rename proof          | `<old-path> was renamed to <new-path>, same content`                                                                                                                                                                                                     |
+| Across-folder proof             | `<old-path> was moved to <new-path>, same content`                                                                                                                                                                                                       |
+| Edited content proof            | `<old-path> was renamed to <new-path>, content is <S>% unchanged`                                                                                                                                                                                        |
+| Metadata proof                  | `<old-path> was renamed to <new-path>, recorded description and tags match`                                                                                                                                                                              |
+| Navigation applied              | `<path>  Entries updated`                                                                                                                                                                                                                                |
+| Navigation preview              | `<path>  Entries would be updated`                                                                                                                                                                                                                       |
+| Several strong candidates       | `<old-path> is missing. More than one file looks like its new location.`                                                                                                                                                                                 |
+| Only weak candidates            | `<old-path> is missing. Its new location could not be proven.`                                                                                                                                                                                           |
+| One candidate command           | `To use <link-relative-path> (<strongest-reason>):`, then an indented, unwrapped `open-forge repair --relink <source-path>@<line>:<column> <expected-destination> <target-path>` with the request's workspace. It repairs this one link and nothing else |
+| Candidate reason                | `same content`, `content is <S>% unchanged` or `recorded description and tags match` when strong evidence exists, otherwise `same file name`, `same title` or the readable weak reason                                                                   |
+| Non-interactive choice headline | `Repair cannot ask for a choice in this session. Nothing was changed.` The human report omits the duplicate selection-required row and trailing count and advice lines. JSON keeps `repair.selection-required`, and exit 5 is unchanged.                 |
+| Other guided link               | `1 possible target.` or `<N> possible targets.`, beneath its `Broken link` finding at `<path>:<line>:<column>`                                                                                                                                           |
+| Other remaining link            | `This link still needs repair.` A manual authored-link case has action `Update or remove this link in <source-path> at line <line>, column <column>.` A pending safe-exact repair keeps its retry advice.                                                |
+| No successor                    | `<old-path> is missing and no replacement was found.`, action `Update or remove this link in <source-path> at line <line>, column <column>.`                                                                                                             |
+| Headline remainder              | `<N> needs a choice`, `<M> needs an edit` and `<K> can be repaired with --automatic`, joined with `and`, naming only non-zero parts, for example `Repaired 1 link. 1 link can be repaired with --automatic.`                                             |
+| Malformed affected source       | `<path> has invalid frontmatter. Fix its frontmatter, then run open-forge index --workspace <workspace>.` An incomplete preview with independent safe effects points to applying that safe plan first.                                                   |
+| Git evidence timeout            | `Rename evidence did not finish in time, so renamed files could not be proven. Run the command again.` Next repeats the complete request, including the workspace. It does not advise removing a link.                                                   |
+| Managed source                  | `<path> is managed. Its managing Update owns this file.` The action uses the managing Framework or Extension Update. Repair preserves the source.                                                                                                        |
+| Excluded or private source      | `<path> is excluded or private. Restore its route or sharing intent before repairing this link.`                                                                                                                                                         |
 
 An applied incomplete result names the verified link effects and remaining
 choices or edits. It never reports that nothing changed after applying effects.
@@ -135,7 +135,8 @@ has only its creation row.
 When the session can't ask or `--automatic` is set, list every guided candidate
 with its reason and command. A dry run points to the matching apply command,
 which has exactly the effects the preview showed. After a preview of explicit
-relinks it repeats those relinks without `--automatic`.
+relinks it repeats those relinks without `--automatic`. Once they are applied, no
+next step names them again.
 For the same state, preview and application choose the same single [next action](#next-rules).
 
 Schema 3 adds `renames`, `navigation`, completion arrays and counts with the exact [wire inventory](../../technical-designs/forgiving-maintenance.md#safety-and-wire-inventory). Existing link, file, section and directory effect kinds suffice. Existing repair counts remain link-occurrence counts. The envelope, exits, streams, Library recovery, explicit tuples and interactive final confirmation remain unchanged.
@@ -195,34 +196,20 @@ that would otherwise be split:
 
 ### Source location
 
-The first value is a canonical workspace-relative authored source location with
-a one-based line and one-based column:
+The first value names one link in one file, such as `src/Order.cs:12:4`. It is a
+canonical workspace-relative path with `/` separators and an optional leading
+`./`, followed by a one-based line and column. Doctor and References print
+`<path>:<line>:<column>`, Repair's own commands write `<path>@<line>:<column>`,
+and both forms are accepted. An `@` inside the path stays part of the path.
 
-```text
-<path>@<line>:<column>
-```
+The position is the start of the link or the start of its authored destination,
+and both name the same occurrence. For an angle-enclosed destination, that is the
+first URL character inside `<...>`, and the expected destination omits those
+delimiters. Two relinks that name one link with different targets block the plan.
 
-For an angle-enclosed destination, the column identifies the first URL character
-inside `<...>`. The expected destination omits those delimiters.
-
-For example:
-
-```text
-.agents/docs/guide.md@12:8
-```
-
-The path uses canonical `/` separators and identifies the authored file
-that contains one local-reference occurrence. The line and column identify the
-occurrence in the current source. This value is not a source ID, opaque token, or
-finding code. A source outside the primary content locations is admitted only when Doctor's accepted
-contained local-reference boundary includes it.
-
-The location ends with a one-based line and column, written as
-`<path>:<line>:<column>`, the way Doctor and References print it, or as
-`<path>@<line>:<column>`, the way Repair's own commands write it. An `@` inside
-the path stays part of the path. The position is the start of the link or the
-start of its authored destination, and both name the same occurrence. Two
-relinks that name one link with different targets block the plan.
+This value is not a source ID, opaque token, or finding code. A source outside the
+primary content locations is admitted only when Doctor's accepted contained
+local-reference boundary includes it.
 
 An exact location can name a Markdown link or a [comment link](../shared/source-references/interface.md#comment-links)
 in code or Markdown. Repair excludes links inside generated `Entries` from
@@ -569,11 +556,11 @@ SHA-256 confirmation text are removed.
 
 ### JSON data by level
 
-| Level    | `data`                                                                                                                                                        |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| minimal  | `{ mode, selection: "automatic" \| "relink" \| "prompt", repairs: [ { path, location, from, to } ], remaining: [ { path, location, kind, candidates: n } ] }` |
-| standard | + `remaining[].candidates: [ { path } ]`, `libraryRecovery: [ { id, path, selected } ]`                                                                       |
-| full     | + `candidates[].reasons`, per repair `before`, `after`, `diagnosis { coverage per category }`, `verification`                                                 |
+| Level    | `data`                                                                                                                                                                                             |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| minimal  | `{ mode, selection: "automatic" \| "relink" \| "prompt", repairs: [ { path, location, from, to } ], remaining: [ { path, location, kind: "guided" \| "automatic" \| "manual", candidates: n } ] }` |
+| standard | + `remaining[].candidates: [ { path } ]`, `libraryRecovery: [ { id, path, selected } ]`                                                                                                            |
+| full     | + `candidates[].reasons`, per repair `before`, `after`, `diagnosis { coverage per category }`, `verification`                                                                                      |
 
 ## Semantic Results
 

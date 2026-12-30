@@ -16,8 +16,8 @@ public sealed class RepairChosenLinkIntegrationTests
     private const string CommentStart = "// ";
     private static readonly string Marker = SourceCommentLinkReader.OpenForgeMarker;
 
-    [Theory(DisplayName = "The command after a preview of one chosen link changes exactly that link"),
-        InlineData("{0}@1:{1}", false), InlineData("{0}:1:{1}", true)]
+    [Theory(DisplayName = "The command after a preview of one chosen link changes exactly that link, and the next step repairs the rest"),
+        InlineData("{0}@1:{1}", false), InlineData("./{0}:1:{1}", true)]
     public async Task SuggestedCommandKeepsTheChoice(string location, bool linkStart)
     {
         using var workspace = await SeedAsync();
@@ -38,6 +38,8 @@ public sealed class RepairChosenLinkIntegrationTests
         Assert.Equal([ChoicePath], Paths(result, "repairs"));
         Assert.Equal(Comment(NewDestination), File.ReadAllText(workspace.Combine(ChoicePath)));
         Assert.Equal(before[AutomaticPath], workspace.SnapshotHashes()[AutomaticPath]);
+        Assert.Equal("automatic", Assert.Single(result.RootElement.GetProperty("data").GetProperty("remaining").EnumerateArray()).GetProperty("kind").GetString());
+        Assert.Equal("open-forge repair --automatic", result.RootElement.GetProperty("next").GetProperty("command").GetString());
     }
 
     [Fact(DisplayName = "A preview without a selection shows the automatic repairs and the open choices in text and JSON")]

@@ -143,7 +143,7 @@
           "line": 9,
           "column": 8
         },
-        "kind": "manual",
+        "kind": "automatic",
         "candidates": []
       }
     ],

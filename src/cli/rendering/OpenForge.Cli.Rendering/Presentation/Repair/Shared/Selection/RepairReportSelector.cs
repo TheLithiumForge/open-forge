@@ -201,7 +201,7 @@ internal static class RepairReportSelector
         {
             Path = proposal.SourceCanonicalPath,
             Location = new RepairDataLocation(proposal.OccurrenceView.Line, proposal.OccurrenceView.Column),
-            Kind = proposal.IsGuided ? "guided" : "manual",
+            Kind = proposal.IsGuided ? "guided" : proposal.IsSafeExact ? "automatic" : "manual",
             Candidates = CandidateShape(candidates, detail),
             TextCandidates = candidates.Select(candidate => Candidate(candidate, includeReasons: true,
                 sourceCanonicalPath: proposal.SourceCanonicalPath)).ToArray(),
@@ -474,11 +474,13 @@ internal static class RepairReportSelector
             CliSemanticStatus.Complete
                 => new(RepairWording.Repaired(repaired), CliHeadlineKind.Done),
             CliSemanticStatus.Attention when repaired == 0
-                => new(RepairWording.NothingAutomatic(result.Counts.Guided, result.Counts.Manual), CliHeadlineKind.Warnings),
+                => new(Automatic(result) is > 0 and var automatic
+                    ? global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.Remainder(result.Counts.Guided, Edits(result), automatic)
+                    : RepairWording.NothingAutomatic(result.Counts.Guided, result.Counts.Manual), CliHeadlineKind.Warnings),
             CliSemanticStatus.Attention when result.Mode == RepairMode.DryRun
-                => new(RepairWording.WouldRepairWithRemaining(repaired, result.Counts.Guided, result.Counts.Manual), CliHeadlineKind.Warnings),
+                => new(RepairWording.WouldRepairWithRemaining(repaired, result.Counts.Guided, Edits(result), Automatic(result)), CliHeadlineKind.Warnings),
             CliSemanticStatus.Attention
-                => new(RepairWording.RepairedWithRemaining(repaired, result.Counts.Guided, result.Counts.Manual), CliHeadlineKind.Warnings),
+                => new(RepairWording.RepairedWithRemaining(repaired, result.Counts.Guided, Edits(result), Automatic(result)), CliHeadlineKind.Warnings),
             CliSemanticStatus.Incomplete
                 => IncompleteHeadline(result, repaired),
             CliSemanticStatus.Invalid
@@ -771,7 +773,20 @@ internal static class RepairReportSelector
                 || finding.OccurrenceView is null && item.Location is null));
     }
 
+    private static int Automatic(RepairResult result) => PendingProposals(result).Count(proposal => proposal.IsSafeExact);
+
+    private static int Edits(RepairResult result) => Math.Max(0, result.Counts.Manual - Automatic(result));
+
+    // The chosen links are repaired by now, so the next step never names them again.
     private static CliNextAction? Next(RepairResult result)
+    {
+        var chosen = result is { Mode: RepairMode.Apply, SelectionMode: RepairSelectionMode.ExplicitRelinks, Status: CliSemanticStatus.Attention };
+        if (chosen && Automatic(result) > 0 && !ListsCopyableChoices(result))
+            return new("open-forge repair --automatic", global::OpenForge.Cli.OutputText.Repair.RepairMaintenanceText.RepairRestReason()) { StartsNewRequest = true };
+        return ReadNext(result) is { } next ? next with { StartsNewRequest = chosen } : null;
+    }
+
+    private static CliNextAction? ReadNext(RepairResult result)
     {
         if (result.Recovery.ResidualPath is not null || result.Findings.Any(finding =>
             finding.Code == global::OpenForge.Cli.Core.Commands.Repair.RepairFindingCode.RecoveryArtifactRetained)) return result.Next;

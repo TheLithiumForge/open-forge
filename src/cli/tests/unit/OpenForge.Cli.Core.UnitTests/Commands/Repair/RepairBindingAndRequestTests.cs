@@ -148,9 +148,10 @@ public sealed class RepairBindingAndRequestTests
     }
 
     [Trait("Boundary", "Processing")]
-    [Fact(DisplayName = "Repair source locations also parse the form that Doctor and References print"), Trait("Feature", "repair"), Trait("Evidence", "Unit")]
-    public void SourceLocationAcceptsPrintedPosition()
-        => Assert.Equal(RepairSourceLocation.Parse(".agents/docs/guide@draft.md@12:8"), RepairSourceLocation.Parse(".agents/docs/guide@draft.md:12:8"));
+    [Theory(DisplayName = "Repair source locations also parse the forms that Doctor and References print"), Trait("Feature", "repair"), Trait("Evidence", "Unit")]
+    [InlineData(".agents/docs/guide@draft.md:12:8"), InlineData("./.agents/docs/guide@draft.md:12:8")]
+    public void SourceLocationAcceptsPrintedPosition(string printed)
+        => Assert.Equal(RepairSourceLocation.Parse(".agents/docs/guide@draft.md@12:8"), RepairSourceLocation.Parse(printed));
 
     [Trait("Boundary", "Processing")]
     [Theory(DisplayName = "Repair source locations reject malformed and non-positive coordinates")]
