@@ -1239,7 +1239,7 @@ exposing parent.
 
 Under `## Entries`, Index writes its own rows first and keeps your other lines after them, such as a plain list, links to other places, to a heading or to a file that isn't Markdown. A description becomes one line, whatever it contains. In a registered outside folder, the line of a deleted page stays until you delete it, and Doctor names the page and the catalogue.
 
-If you already listed a page yourself, that line stays. For example, `- [Always test the release](release.md) - #LoadNow` for a page without metadata gives the page that description and that tag, so the rule still loads. A page with its own description and tags wins over the line. If that takes `#LoadNow`, `#KeepInMind` or an `applyTo` away, Index says so and names what to add to the page.
+If you already listed a page yourself, that line stays. For example, `- [Always test the release](release.md) - #LoadNow` for a page without metadata gives the page that description and that tag, so the rule still loads. A page with its own description and tags wins over the line. If that changes whether or for which files the page loads, Index says so and names what to change in the page.
 
 If the loader or a catalogue has no `## Entries` section, Index adds it at the end and keeps the existing text. If it finds two sections or can't safely add one, Index warns and skips that file. It still updates the other files. Unsafe paths and files that change during the command still stop the write.
 

@@ -52,6 +52,6 @@ Entries sections
 Recovery data:
   <recovery-bundle>
     final recovery bundle, verified
-19 routed files, 7 startup files, 3977 startup tokens, 1 may-load-again files, 243 may-load-again tokens, 29502 all routed tokens, 13.47948037861519036683642773 startup share, 7 root categories, 12 current Entries sections, 20 current Framework files, 1 recovery bundles, 1 warnings.
+19 routed files, 7 startup files, 3977 startup tokens, 1 may-load-again files, 243 may-load-again tokens, 29501 all routed tokens, 13.480051523677163485983525982 startup share, 7 root categories, 12 current Entries sections, 20 current Framework files, 1 recovery bundles, 1 warnings.
   Review and remove the recovery data.
 Next: open-forge cleanup

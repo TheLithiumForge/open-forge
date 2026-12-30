@@ -47,7 +47,12 @@ internal sealed record IndexDataMetadata(string Path, IReadOnlyList<string> Fiel
 internal sealed record IndexDataEntrypoint(string Path, string Outcome);
 internal sealed record IndexDataLeftOutTags(string Path, IReadOnlyList<string> Tags);
 internal sealed record IndexDataFormerList(string Folder, string Listed);
-internal sealed record IndexDataLostFromLine(string Path, IReadOnlyList<string> Tags, IReadOnlyList<string> ApplyTo);
+internal sealed record IndexDataLostFromLine(string Path, IReadOnlyList<string> Tags, IReadOnlyList<string> ApplyTo)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool EveryFile { get; init; }
+    [JsonIgnore] internal bool IsLimited { get; init; }
+}
 internal sealed record IndexDataSource(string Id, string Path);
 internal sealed record IndexDataSelection(string Origin, string Scope, IReadOnlyList<IndexDataSource> Sources);
 internal sealed record IndexDataRegion(string Path, string Action, string Outcome)

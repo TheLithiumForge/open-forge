@@ -402,16 +402,24 @@ Index keeps such a line, and Doctor names it.
 
 When Index completes a page without a description or tags, it takes them from the
 line that already lists the page: its label, its tags and its `applyTo`. The line
-then stays as it was, and what it loads still loads. Index never writes metadata
-into a README or through a link, so there the line itself keeps saying it.
+then stays as it was, and what it loads still loads. When several lines with tags
+or conditions lead to the page, they become one: the words of the first, with the
+tags and conditions of all. Index never writes metadata into a README or through a
+link, so there the line itself keeps saying it.
 
-A page with its own metadata wins over its line. When that takes `#LoadNow`,
-`#KeepInMind` or a condition away, one line per page says so:
+A page with its own metadata wins over its line. When that changes whether or for
+which files the page loads, one line per page says so:
 
-| Mode    | Text                                                                                              |
-| ------- | ------------------------------------------------------------------------------------------------- |
-| Preview | `<path>  its line has <what>, but the page's own metadata wins. To keep that, add <what to add>.` |
-| Applied | `<path>  its line had <what>, but the page's own metadata wins. To keep that, add <what to add>.` |
+| Mode    | Text                                                                                         |
+| ------- | -------------------------------------------------------------------------------------------- |
+| Preview | `<path>  its line has <what>, but the page's own metadata wins. To keep that, <what to do>.` |
+| Applied | `<path>  its line had <what>, but the page's own metadata wins. To keep that, <what to do>.` |
+
+| The line had                            | `<what>`              | `<what to do>`                                                                   |
+| --------------------------------------- | --------------------- | -------------------------------------------------------------------------------- |
+| A required tag the page doesn't have    | `#LoadNow`            | `add LoadNow to its tags`                                                        |
+| A pattern the page doesn't have         | `"applies to src/**"` | `add applyTo: ["src/**"]`, or `add "src/**" to its applyTo` when it has patterns |
+| No condition, but the page has patterns | `no condition`        | `remove its applyTo`                                                             |
 
 ### Repositories inside a registered folder
 
@@ -570,8 +578,9 @@ order. See [Forgiving Maintenance](#forgiving-maintenance) for their contents.
 `leftOutTags: [ { path, tags } ]` comes after them when a written row leaves out
 a tag, and `formerLists: [ { folder, listed } ]` when the loader names an earlier
 entrypoint of a registered folder. `lostFromLines: [ { path, tags, applyTo } ]` names
-what the page's own metadata takes from its line, and `leftOutRepositories: [ path ]`
-the repositories inside registered folders. Each of them is absent when empty.
+what the page's own metadata takes from its line. `everyFile: true` is added when the
+line had no condition and the page has one. `leftOutRepositories: [ path ]` names the
+repositories inside registered folders. Each of them is absent when empty.
 
 | Level    | `data`                                                                                                          |
 | -------- | --------------------------------------------------------------------------------------------------------------- |

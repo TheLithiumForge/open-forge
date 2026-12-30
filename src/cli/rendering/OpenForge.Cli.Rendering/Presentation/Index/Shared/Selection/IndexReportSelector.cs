@@ -39,7 +39,7 @@ internal static class IndexReportSelector
             .Select(item => new IndexDataLeftOutTags(item.Path, item.Tags)).ToArray();
         var lostFromLines = result.Regions.Where(region => region.Outcome is IndexRegionOutcome.Applied or IndexRegionOutcome.Verified or IndexRegionOutcome.NotRequested)
             .SelectMany(region => region.Change?.LostFromLines ?? [])
-            .Select(item => new IndexDataLostFromLine(item.Path, item.Tags, item.ApplyTo)).ToArray();
+            .Select(item => new IndexDataLostFromLine(item.Path, item.Tags, item.ApplyTo) { EveryFile = item.EveryFile, IsLimited = item.IsLimited }).ToArray();
         return new CliReport<IndexData>
         {
             Command = result.Command,
