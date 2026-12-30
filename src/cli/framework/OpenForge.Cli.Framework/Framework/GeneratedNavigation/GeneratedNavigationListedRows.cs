@@ -1,7 +1,10 @@
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models;
 using OpenForge.Cli.Core.Framework.Documents.Markdown.Models.Structure;
+using OpenForge.Cli.Core.Framework.Documents.Metadata;
+using OpenForge.Cli.Core.Framework.Documents.Shared.Applicability.Models;
 using OpenForge.Cli.Core.Framework.Documents.Shared.Entries;
 using OpenForge.Cli.Core.Framework.Documents.Shared.Entries.Models;
+using OpenForge.Cli.Core.Framework.GeneratedNavigation.Models;
 using OpenForge.Cli.Core.Framework.Sources.Loading;
 using OpenForge.Cli.Core.Framework.Sources.Models.Identity;
 using OpenForge.Cli.Core.Framework.Sources.Models.Inventory;
@@ -12,14 +15,36 @@ namespace OpenForge.Cli.Core.Framework.GeneratedNavigation;
 internal static class GeneratedNavigationListedRows
 {
     /// <summary>
-    /// The line that says most about the page: the first with tags or conditions, or else the first. It fills in what the page
-    /// itself doesn't say. An ID as the label only stood in for a missing description.
+    /// What the lines say about the page, which fills in what the page itself doesn't say. The first line with tags or
+    /// conditions gives the words, or else the first. When several have tags or conditions, all of those count, so what any of
+    /// them loads still loads. An ID as the label only stood in for a missing description.
     /// </summary>
-    internal static MarkdownEntryRow? Choose(IEnumerable<MarkdownEntryRow> rows, SourceLogicalSource page)
+    internal static MarkdownEntryRow? Combine(IEnumerable<MarkdownEntryRow> rows, SourceLogicalSource page)
     {
         var told = rows.Where(row => row.Description != page.Identity.AutomaticId).ToArray();
-        return told.FirstOrDefault(row => row.Tags.Count > 0 || row.ApplyTo.Count > 0) ?? told.FirstOrDefault();
+        var declared = told.Where(row => row.Tags.Count > 0 || row.ApplyTo.Count > 0).ToArray();
+        return declared.Length < 2
+            ? declared.FirstOrDefault() ?? told.FirstOrDefault()
+            : new MarkdownEntryRow(declared[0].Description, declared[0].Destination, declared.SelectMany(row => row.Tags).Distinct(StringComparer.Ordinal),
+                declared.Any(LoadsForEveryFile) ? [] : declared.SelectMany(row => row.ApplyTo).DistinctBy(pattern => pattern.Text, StringComparer.Ordinal).OrderBy(pattern => pattern.Text, StringComparer.Ordinal));
     }
+
+    /// <summary>What the lines said about when the page loads and its new row doesn't. Null when the row says all of it.</summary>
+    internal static GeneratedNavigationLineLoss? ReadLoss(IReadOnlyCollection<MarkdownEntryRow> rows, IReadOnlyList<string> tags, IReadOnlyList<ApplyToPattern> applyTo)
+    {
+        var everyFile = applyTo.Count > 0 && rows.Any(LoadsForEveryFile);
+        var loss = new GeneratedNavigationLineLoss(
+            [.. rows.SelectMany(row => row.Tags).Where(FrameworkDocumentMetadataTagGrammar.IsRequired).Distinct(StringComparer.Ordinal).Except(tags, StringComparer.Ordinal)],
+            everyFile ? [] : [.. rows.SelectMany(row => row.ApplyTo).Select(pattern => pattern.Text).Distinct(StringComparer.OrdinalIgnoreCase)
+                .Except(applyTo.Select(pattern => pattern.Text), StringComparer.OrdinalIgnoreCase)])
+        {
+            EveryFile = everyFile,
+            IsLimited = applyTo.Count > 0,
+        };
+        return everyFile || loss.Tags.Count + loss.ApplyTo.Count > 0 ? loss : null;
+    }
+
+    private static bool LoadsForEveryFile(MarkdownEntryRow row) => row.ApplyTo.Count == 0 && row.Tags.Any(FrameworkDocumentMetadataTagGrammar.IsRequired);
 
     /// <summary>The rows of a list by the page each one leads to. A large folder has many of both, so the list is read once.</summary>
     internal static ILookup<string, MarkdownEntryRow> Read(SourceCatalogue catalogue, SourceLogicalSource list, MarkdownDocumentFacts document)

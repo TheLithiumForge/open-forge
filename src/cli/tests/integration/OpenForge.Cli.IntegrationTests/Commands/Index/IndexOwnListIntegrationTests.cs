@@ -74,23 +74,58 @@ public sealed class IndexOwnListIntegrationTests
         await Execute(site, "doctor");
     }
 
-    [Fact(DisplayName = "Index says when a page's own metadata takes a required tag or a condition from its line")]
+    [Fact(DisplayName = "Index joins several lines for one page, so it loads for every file that one of them names")]
+    public async Task LinesForOnePageCountTogether()
+    {
+        using var site = InstallOperationWorkspace.Create("own-list-several-lines");
+        site.WriteText(List, "# Local rules\n\n## Entries\n\n- [Before you ship](release.md) - #LoadNow - applies to `src/**`\n- [Before you change the API](release.md) - #KeepInMind - applies to `api/**`\n"
+            + "- [Ask first](ask.md) - #LoadNow - applies to `src/**`\n- [Ask always](ask.md) - #LoadNow\n");
+        foreach (var page in new[] { "release", "ask" }) site.WriteText($"docs/{page}.md", $"# Page\n\nMARKER {page}\n");
+        await Execute(site, "install", "--automatic");
+        await Execute(site, "route", "include", "docs");
+
+        await Execute(site, "index");
+        foreach (var (file, pages) in new[] { ("src/app.cs", "ask release"), ("api/app.cs", "ask release"), ("test/app.cs", "ask") }) Assert.Equal(pages, await Loaded(file));
+        Assert.EndsWith("## Entries\n\n- [Ask first](ask.md) - #LoadNow\n- [Before you ship](release.md) - #LoadNow #KeepInMind - applies to `api/**`, `src/**`\n", File.ReadAllText(site.Combine(List)), StringComparison.Ordinal);
+        Assert.Contains("Nothing to do.", await Execute(site, "index"), StringComparison.Ordinal);
+
+        async Task<string> Loaded(string file)
+        {
+            var context = await Execute(site, "context", "./" + List, "--for", file);
+            return string.Join(' ', context.Split('\n').Where(line => line.StartsWith("MARKER ", StringComparison.Ordinal)).Select(line => line[7..].TrimEnd('\r')).Order(StringComparer.Ordinal));
+        }
+    }
+
+    [Fact(DisplayName = "Index says when a page's own metadata changes when its line loaded it")]
     public async Task PageMetadataWinsAndIsNamed()
     {
         using var site = InstallOperationWorkspace.Create("own-list-metadata");
         const string kept = "- [Ask Ann before you deploy](deploy.md)";
-        site.WriteText(List, "# Local rules\n\n## Entries\n\n- [Always test](release.md) - #LoadNow - applies to `src/**`\n- [Plain](plain.md) - #Team\n" + kept + "\n");
+        (string Page, string Line, string Metadata, string? Lost)[] pages =
+        [
+            ("release", " - #LoadNow - applies to `src/**`", "tags: [Docs]", " #LoadNow and \"applies to src/**\", but the page's own metadata wins. To keep that, add LoadNow to its tags and add applyTo: [\"src/**\"]."),
+            ("replaced", " - #LoadNow - applies to `src/*.ts`", "tags: [LoadNow]\napplyTo: ['*.json']", " \"applies to src/*.ts\", but the page's own metadata wins. To keep that, add \"src/*.ts\" to its applyTo."),
+            ("partly", " - #LoadNow - applies to `lib/**`, `src/**`", "tags: [LoadNow]\napplyTo: ['src/**']", " \"applies to lib/**\", but the page's own metadata wins. To keep that, add \"lib/**\" to its applyTo."),
+            ("limited", " - #LoadNow", "tags: [LoadNow]\napplyTo: ['*.json']", " no condition, but the page's own metadata wins. To keep that, remove its applyTo."),
+            ("plain", " - #Team", "tags: [Docs]", null),
+            ("wider", " - #LoadNow - applies to `src/**`", "tags: [LoadNow]\napplyTo: ['lib/**', 'src/**']", null),
+        ];
+        site.WriteText(List, "# Local rules\n\n## Entries\n\n" + string.Concat(pages.Select(page => $"- [My words]({page.Page}.md){page.Line}\n")) + kept + "\n");
         site.WriteText("docs/deploy.md", "---\ntags: [how to]\n---\n# Deploy\n");
-        foreach (var page in new[] { "release", "plain" }) site.WriteText($"docs/{page}.md", $"---\ndescription: Page {page}\ntags: [Docs]\n---\n# Page\n");
+        foreach (var (page, _, metadata, _) in pages) site.WriteText($"docs/{page}.md", $"---\ndescription: Page {page}\n{metadata}\n---\n# Page\n");
         await Execute(site, "install", "--automatic");
         await Execute(site, "route", "include", "docs");
 
+        Assert.Contains("{\"path\":\"docs/limited.md\",\"tags\":[],\"applyTo\":[],\"everyFile\":true}", await Execute(site, "index", "--dry-run", "--format", "json"), StringComparison.Ordinal);
         var preview = await Execute(site, "index", "--dry-run");
         var index = await Execute(site, "index");
-        const string lost = " #LoadNow and \"applies to src/**\", but the page's own metadata wins. To keep that, add LoadNow to its tags and applyTo: [\"src/**\"].";
-        Assert.Contains("docs/release.md  its line has" + lost, preview, StringComparison.Ordinal);
-        Assert.Contains("docs/release.md  its line had" + lost, index, StringComparison.Ordinal);
-        Assert.DoesNotContain("docs/plain.md  its line", index, StringComparison.Ordinal);
+        Assert.All(pages, page =>
+        {
+            Assert.Equal(page.Lost is not null, index.Contains($"docs/{page.Page}.md  its line", StringComparison.Ordinal));
+            if (page.Lost is null) return;
+            Assert.Contains($"docs/{page.Page}.md  its line has{page.Lost}", preview, StringComparison.Ordinal);
+            Assert.Contains($"docs/{page.Page}.md  its line had{page.Lost}", index, StringComparison.Ordinal);
+        });
         Assert.Contains("- [Page release](release.md) - #Docs", File.ReadAllText(site.Combine(List)), StringComparison.Ordinal);
         Assert.Contains(kept, File.ReadAllLines(site.Combine(List)));
         await Execute(site, "doctor");
